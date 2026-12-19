@@ -2,10 +2,12 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+78.1** · [6bffc51](https://github.com/mcbradd/GTFM_Party/commit/6bffc51954e0e89b51e23dc848dbe016a5e045db) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50520350975) · Built 2026-12-19T17:57:22.738Z
+Verified **v0.1.2+80.1** · [8a37c79](https://github.com/mcbradd/GTFM_Party/commit/8a37c799226bf40684371ee8ca7e1e09490e8d54) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50520613440) · Built 2026-12-19T18:00:05.518Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [8a37c79](https://github.com/mcbradd/GTFM_Party/commit/8a37c799226bf40684371ee8ca7e1e09490e8d54) | Lead animals with toys, food or an irresistible creation during a crossing (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [229fdd6](https://github.com/mcbradd/GTFM_Party/commit/229fdd6597c1972e5620b33cb54269a81730cf43) | Let the next maker remix the original challenge or start fresh (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [6bffc51](https://github.com/mcbradd/GTFM_Party/commit/6bffc51954e0e89b51e23dc848dbe016a5e045db) | Inherit lift, cargo and temperature across river wildlife and plural phrases (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [07ded57](https://github.com/mcbradd/GTFM_Party/commit/07ded578b78f6aa9ce6e658eff5b5ee049153dba) | Let the maker hold moving obstacles in place until the race starts (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [be68e20](https://github.com/mcbradd/GTFM_Party/commit/be68e20f96e04cda03024e64cb06e6000ba946ec) | Make fire spread through wood, spare metal and yield to ice or the river (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
