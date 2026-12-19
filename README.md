@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+241.1** · [5b48a1b](https://github.com/mcbradd/GTFM_Party/commit/5b48a1b50b4353577bec3c746a002e073cd20a2c) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50548996501) · Built 2026-12-19T22:39:15.627Z
+Verified **v0.1.2+242.1** · [def793e](https://github.com/mcbradd/GTFM_Party/commit/def793eed8682ef40576ec7ef782f7420015806e) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50549271879) · Built 2026-12-19T22:42:08.109Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -39,11 +39,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [def793e](https://github.com/mcbradd/GTFM_Party/commit/def793eed8682ef40576ec7ef782f7420015806e) | Let the host enforce the 35-second maker deadline from the last shared course (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [5b48a1b](https://github.com/mcbradd/GTFM_Party/commit/5b48a1b50b4353577bec3c746a002e073cd20a2c) | Apply weight edits to shared obstacles and rides in six-player races (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [10c4f48](https://github.com/mcbradd/GTFM_Party/commit/10c4f48ccb483330a60163f110e041056d3c501e) | Release stale online controls and signal a stalled race host to the other five players (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [da9f2a0](https://github.com/mcbradd/GTFM_Party/commit/da9f2a07f3f1987c193b1f34e18651029a7c43db) | Keep online maker edits intact when correcting a misspelled word (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [870d4fe](https://github.com/mcbradd/GTFM_Party/commit/870d4fe9ed35793b9fbdcf27f8e1f575cd887565) | Show all six rivals' item ownership and switch targets during crowded races (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [7e5492c](https://github.com/mcbradd/GTFM_Party/commit/7e5492ccef4ea5be17b865a858cd56463850cef6) | Distinguish required pickups from edible scenery for every online racer (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
