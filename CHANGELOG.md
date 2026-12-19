@@ -2,10 +2,12 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+255.1** · [f350f46](https://github.com/mcbradd/GTFM_Party/commit/f350f4675f6eb3c2e66318eed8f62c92e88c4729) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50551893563) · Built 2026-12-19T23:08:51.095Z
+Verified **v0.1.2+257.1** · [490f4eb](https://github.com/mcbradd/GTFM_Party/commit/490f4ebd3fa66674f620883ee76eb637e466e561) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50552355863) · Built 2026-12-19T23:13:41.593Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [490f4eb](https://github.com/mcbradd/GTFM_Party/commit/490f4ebd3fa66674f620883ee76eb637e466e561) | Let each online racer select switches by name or cycle backwards (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [2a90828](https://github.com/mcbradd/GTFM_Party/commit/2a90828aded7394c40ac29dd488fc26b7f293a37) | Keep light bouncy surfaces portable during shared races (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [f350f46](https://github.com/mcbradd/GTFM_Party/commit/f350f4675f6eb3c2e66318eed8f62c92e88c4729) | Release placed cargo when makers edit its weight to light (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [904c4a6](https://github.com/mcbradd/GTFM_Party/commit/904c4a606e62a7544f1fbccf0b38d442c1321f6f) | Respect the grab and switch targets each runner saw when pressing the button (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [d516464](https://github.com/mcbradd/GTFM_Party/commit/d51646462570e9352912e6710c54d8d29b5a8bc5) | Let shared floating springs and spring-loaded terrain launch every runner (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
