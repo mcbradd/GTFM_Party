@@ -11,7 +11,10 @@ const label = document.querySelector("#version") as HTMLElement;
 label.textContent = `v${version} / ${sha.slice(0, 7)}`;
 const clock = document.querySelector("time") as HTMLTimeElement;
 clock.dateTime = time;
-clock.textContent = `BUILT ${time.slice(0, 19).replace("T", " ")} UTC`;
+clock.textContent = `BUILT ${new Date(time).toLocaleString(undefined, {
+  dateStyle: "short",
+  timeStyle: "long",
+})}`;
 const button = document.querySelector("button") as HTMLButtonElement;
 button.onclick = () => {
   const enabled = toggle();

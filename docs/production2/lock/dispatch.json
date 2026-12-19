@@ -1,5 +1,5 @@
 {
-  "version": "L0.001",
+  "version": "L0.002",
   "claim": "https://github.com/mcbradd/GTFM_Party/issues/3",
   "readOnlyUntilSigned": true,
   "pathReservations": "index.json/location",
@@ -240,7 +240,8 @@
       "installer": "Integrator, own slot 1, npm ci in 4s, 361733720 dependency bytes, Playwright 1.66.1 Chromium 161.0.8219.4 launch and close. No project result.",
       "tools": "Five model/effort combinations plus AU available in model inventory. Human, paid, external network, private credentials, alternate operating system and physical devices unassumed. Preserve blocked rows per p0:420.",
       "CfreeBytes": 43755880448,
-      "DfreeBytes": 4500571230208
+      "DfreeBytes": 4500571230208,
+      "recorder": "Executive confirmed /root/wp_recorder, gpt-6.2-sol high (SH), wp/3-recorder-001. L0 storage checks complete. Re-register before any later work."
     },
     "C": {
       "unit": "GiB",

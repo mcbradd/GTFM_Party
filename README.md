@@ -121,7 +121,7 @@ Read [AGENTS.md](AGENTS.md) for parallel work. Open a PR to run the test job. Me
 
 [Release](.github/workflows/pages.yml) uploads the tested dist directory. Only the deployment job gets Pages write access. The verify job retrieves the exact artifact and runs `npm run live` against [public metadata](https://mcbradd.github.io/GTFM_Party/build.json) and the rendered site. A local rebuild has a different timestamp. To repeat verification locally, download the run's github-pages artifact and extract artifact.tar into dist first.
 
-Change the release version with `npm version patch --no-git-tag-version` and commit both package files. Each build already receives a unique time and source revision. To roll back, revert the offending change through a PR and confirm the new live revision.
+Change the release version with `npm version patch --no-git-tag-version` and commit both package files. The footer adds the Release run and attempt to the package version (for example, `v0.1.2+52.1`). Local builds use `+local.` followed by the build time in milliseconds since the Unix epoch. The footer shows the build date and time in your browser's local time zone. The public metadata preserves the same instant in UTC. To roll back, revert the offending change through a PR and confirm the new live revision.
 
 The repository is public. Only commit assets cleared for public distribution. Bundled third-party terms are in [public/licenses](public/licenses).
 
