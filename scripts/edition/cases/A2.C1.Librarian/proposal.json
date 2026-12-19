@@ -1,0 +1,363 @@
+{
+  "packet": "C1.v1",
+  "owner": "Librarian",
+  "input": {
+    "trustedRelease": {
+      "git": "2222222222222222222222222222222222222222",
+      "buildTime": "2026-12-19T11:45:00.000Z",
+      "versions": {
+        "app": "0.1.2+synthetic.2",
+        "protocol": "edition-protocol-1",
+        "rules": "edition-r1",
+        "engine": "rapier-deterministic-0.21.0",
+        "survey": "survey-r3",
+        "data": "edition-data-1",
+        "save": "edition-save-1",
+        "source": "reviewed-source-r2",
+        "publicCatalog": "catalogue-r2",
+        "rights": "rights-r2",
+        "build": "fixture-build-r2",
+        "receipt": "fixture-receipt-v1"
+      },
+      "hashes": {
+        "boardGraphs": "a641622d68480ed4f8c22a036cab52a4baf33c195909198244ca3e2b834492b2",
+        "rulesTables": "9e1eefccd819faeec35d4c69de3fd718965c69b2df3ad98aa1be116ad2aafb70",
+        "receiverFixtures": "ca43e4a33ed8588477235f75125012465d449fd26de30daeca85f7d2705751df",
+        "catalogue": "0230a0e24b23083ea2adac16ccab4c5c2e5a82891d39210c9fca270042ea9763",
+        "plates": "5ca5b0a5e62f8b3d6e138f36a4781d5917c8bf6c4319829226493bf1113fa615",
+        "presentation": "138058bcdd6d1d9b4d589248d082888300b61240a2eadc683807421639a083c4",
+        "fileManifest": "25269b2e9920db027167171c8f7c9be299868183596eb11cc31f27cdf54da138"
+      }
+    },
+    "candidate": {
+      "release": {
+        "git": "2222222222222222222222222222222222222222",
+        "buildTime": "2026-12-19T11:45:00.000Z",
+        "versions": {
+          "app": "0.1.2+synthetic.2",
+          "protocol": "edition-protocol-1",
+          "rules": "edition-r1",
+          "engine": "rapier-deterministic-0.21.0",
+          "survey": "survey-r3",
+          "data": "edition-data-1",
+          "save": "edition-save-1",
+          "source": "reviewed-source-r2",
+          "publicCatalog": "catalogue-r2",
+          "rights": "rights-r2",
+          "build": "fixture-build-r2",
+          "receipt": "fixture-receipt-v1"
+        },
+        "hashes": {
+          "boardGraphs": "a641622d68480ed4f8c22a036cab52a4baf33c195909198244ca3e2b834492b2",
+          "rulesTables": "9e1eefccd819faeec35d4c69de3fd718965c69b2df3ad98aa1be116ad2aafb70",
+          "receiverFixtures": "ca43e4a33ed8588477235f75125012465d449fd26de30daeca85f7d2705751df",
+          "catalogue": "0230a0e24b23083ea2adac16ccab4c5c2e5a82891d39210c9fca270042ea9763",
+          "plates": "5ca5b0a5e62f8b3d6e138f36a4781d5917c8bf6c4319829226493bf1113fa615",
+          "presentation": "138058bcdd6d1d9b4d589248d082888300b61240a2eadc683807421639a083c4",
+          "fileManifest": "25269b2e9920db027167171c8f7c9be299868183596eb11cc31f27cdf54da138"
+        }
+      },
+      "content": {
+        "boardGraphs": "{\"board\":7,\"directedLanes\":[[11,\"out\"],[11,\"back\"]]}\n",
+        "rulesTables": "{\"rules\":\"edition-r1\",\"maxOperations\":4}\n",
+        "receiverFixtures": "{\"receiver\":5,\"requiredAction\":\"move\"}\n",
+        "catalogue": "[{\"slug\":\"weir-sample\",\"path\":\"samples/weir-comparison.txt\",\"kind\":\"comparison\"}]\n",
+        "plates": "{\"world\":2,\"plate\":7}\n",
+        "presentation": "Low weir · revised comparison\nThe spoon now moves the float.\n",
+        "fileManifest": "[\"samples/weir-comparison.txt\",\"138058bcdd6d1d9b4d589248d082888300b61240a2eadc683807421639a083c4\",\"Synthetic fixture author\",\"fixture:weir-comparison-r2\",\"Synthetic redistribution permission r2\"]\n"
+      },
+      "comparison": {
+        "slug": "weir-sample",
+        "path": "samples/weir-comparison.txt",
+        "revision": "2222222222222222222222222222222222222222",
+        "pageHash": "138058bcdd6d1d9b4d589248d082888300b61240a2eadc683807421639a083c4"
+      },
+      "credit": [
+        {
+          "path": "samples/weir-comparison.txt",
+          "author": "Synthetic fixture author",
+          "source": "fixture:weir-comparison-r2",
+          "terms": "Synthetic redistribution permission r2"
+        }
+      ],
+      "reservation": {
+        "grant": "reserve-weir-017",
+        "comparisonHash": "3e02ab4f75e4dcbf8ba3c3bf6a61af8cbe44f810b8c481a08df1d59f046f772c",
+        "receipt": "weir-public-proof-r1"
+      },
+      "proof": {
+        "revision": "2222222222222222222222222222222222222222",
+        "pageHash": "138058bcdd6d1d9b4d589248d082888300b61240a2eadc683807421639a083c4",
+        "receipt": "weir-public-proof-r2"
+      }
+    },
+    "prior": {
+      "slug": "weir-sample",
+      "reservation": {
+        "grant": "reserve-weir-017",
+        "comparisonHash": "3e02ab4f75e4dcbf8ba3c3bf6a61af8cbe44f810b8c481a08df1d59f046f772c",
+        "receipt": "weir-public-proof-r1"
+      }
+    },
+    "registry": {
+      "prior": [
+        {
+          "id": 264,
+          "key": "spoon.utensil",
+          "state": "active"
+        },
+        {
+          "id": 265,
+          "key": "spoon.retired-decoy",
+          "state": "tombstone"
+        },
+        {
+          "id": 267,
+          "key": "weir.water-control",
+          "state": "active"
+        }
+      ],
+      "source": [
+        {
+          "id": 267,
+          "key": "weir.water-control",
+          "state": "active"
+        },
+        {
+          "id": 265,
+          "key": "spoon.retired-decoy",
+          "state": "tombstone"
+        },
+        {
+          "id": 65535,
+          "key": "float.buoy",
+          "state": "active"
+        },
+        {
+          "id": 264,
+          "key": "spoon.utensil",
+          "state": "active"
+        }
+      ],
+      "canonical": [
+        {
+          "id": 264,
+          "key": "spoon.utensil",
+          "state": "active"
+        },
+        {
+          "id": 265,
+          "key": "spoon.retired-decoy",
+          "state": "tombstone"
+        },
+        {
+          "id": 267,
+          "key": "weir.water-control",
+          "state": "active"
+        },
+        {
+          "id": 65535,
+          "key": "float.buoy",
+          "state": "active"
+        }
+      ],
+      "used": [264, 267, 65535]
+    },
+    "seed": {
+      "value": 91723,
+      "trace": {
+        "layout": ["918f3fdb"],
+        "encounter": ["8af31621", "8de5f9dc"],
+        "encounterWithExtraLayoutDraw": ["8af31621", "8de5f9dc"]
+      }
+    }
+  },
+  "expected": {
+    "comparisonHash": "138058bcdd6d1d9b4d589248d082888300b61240a2eadc683807421639a083c4",
+    "reservation": {
+      "grant": "reserve-weir-017",
+      "comparisonHash": "3e02ab4f75e4dcbf8ba3c3bf6a61af8cbe44f810b8c481a08df1d59f046f772c",
+      "receipt": "weir-public-proof-r1"
+    },
+    "senseIds": [264, 265, 267, 65535]
+  },
+  "refusals": [
+    {
+      "case": "drift-app",
+      "reason": "release-version",
+      "path": ["candidate", "release", "versions", "app"],
+      "value": "app-stale"
+    },
+    {
+      "case": "drift-protocol",
+      "reason": "release-version",
+      "path": ["candidate", "release", "versions", "protocol"],
+      "value": "protocol-stale"
+    },
+    {
+      "case": "drift-rules",
+      "reason": "release-version",
+      "path": ["candidate", "release", "versions", "rules"],
+      "value": "rules-stale"
+    },
+    {
+      "case": "drift-engine",
+      "reason": "release-version",
+      "path": ["candidate", "release", "versions", "engine"],
+      "value": "engine-stale"
+    },
+    {
+      "case": "drift-survey",
+      "reason": "release-version",
+      "path": ["candidate", "release", "versions", "survey"],
+      "value": "survey-stale"
+    },
+    {
+      "case": "drift-data",
+      "reason": "release-version",
+      "path": ["candidate", "release", "versions", "data"],
+      "value": "data-stale"
+    },
+    {
+      "case": "drift-save",
+      "reason": "release-version",
+      "path": ["candidate", "release", "versions", "save"],
+      "value": "save-stale"
+    },
+    {
+      "case": "drift-source",
+      "reason": "release-version",
+      "path": ["candidate", "release", "versions", "source"],
+      "value": "source-stale"
+    },
+    {
+      "case": "drift-publicCatalog",
+      "reason": "release-version",
+      "path": ["candidate", "release", "versions", "publicCatalog"],
+      "value": "publicCatalog-stale"
+    },
+    {
+      "case": "drift-rights",
+      "reason": "release-version",
+      "path": ["candidate", "release", "versions", "rights"],
+      "value": "rights-stale"
+    },
+    {
+      "case": "drift-build",
+      "reason": "release-version",
+      "path": ["candidate", "release", "versions", "build"],
+      "value": "build-stale"
+    },
+    {
+      "case": "drift-receipt",
+      "reason": "release-version",
+      "path": ["candidate", "release", "versions", "receipt"],
+      "value": "receipt-stale"
+    },
+    {
+      "case": "short-revision",
+      "reason": "release-identity",
+      "path": ["candidate", "release", "git"],
+      "value": "2222222"
+    },
+    {
+      "case": "reorder-canonical",
+      "reason": "canonical-order",
+      "path": ["registry", "canonical"],
+      "value": [
+        {
+          "id": 267,
+          "key": "weir.water-control",
+          "state": "active"
+        },
+        {
+          "id": 265,
+          "key": "spoon.retired-decoy",
+          "state": "tombstone"
+        },
+        {
+          "id": 264,
+          "key": "spoon.utensil",
+          "state": "active"
+        },
+        {
+          "id": 65535,
+          "key": "float.buoy",
+          "state": "active"
+        }
+      ]
+    },
+    {
+      "case": "reassign-id",
+      "reason": "immutable-sense-id",
+      "path": ["registry", "source", "3", "id"],
+      "value": 266
+    },
+    {
+      "case": "reuse-tombstone",
+      "reason": "immutable-sense-id",
+      "path": ["registry", "source", "1", "state"],
+      "value": "active"
+    },
+    {
+      "case": "overflow-sense",
+      "reason": "invalid-sense-id",
+      "path": ["registry", "source", "2", "id"],
+      "value": 65536
+    },
+    {
+      "case": "use-tombstone",
+      "reason": "inactive-sense",
+      "path": ["registry", "used"],
+      "value": [264, 265]
+    },
+    {
+      "case": "corrupt-page",
+      "reason": "content-digest",
+      "path": ["candidate", "content", "presentation"],
+      "value": "Low weir · revised comparison\nThe spoon now moves the float.\nChanged bytes.\n"
+    },
+    {
+      "case": "omit-credit",
+      "reason": "missing-credit",
+      "path": ["candidate", "credit"],
+      "value": []
+    },
+    {
+      "case": "change-credit",
+      "reason": "credit-mismatch",
+      "path": ["candidate", "credit", "0", "terms"],
+      "value": "Different rights"
+    },
+    {
+      "case": "leak-stream-state",
+      "reason": "seed-stream",
+      "path": ["seed", "trace", "encounterWithExtraLayoutDraw"],
+      "value": ["8de5f9dc", "7e6c13df"]
+    },
+    {
+      "case": "change-slug",
+      "reason": "sample-mismatch",
+      "path": ["candidate", "comparison", "slug"],
+      "value": "weir-sample-r2"
+    },
+    {
+      "case": "stale-sample",
+      "reason": "sample-mismatch",
+      "path": ["candidate", "comparison", "pageHash"],
+      "value": "3e02ab4f75e4dcbf8ba3c3bf6a61af8cbe44f810b8c481a08df1d59f046f772c"
+    },
+    {
+      "case": "rewrite-reservation",
+      "reason": "reservation-changed",
+      "path": ["candidate", "reservation", "comparisonHash"],
+      "value": "138058bcdd6d1d9b4d589248d082888300b61240a2eadc683807421639a083c4"
+    },
+    {
+      "case": "reuse-proof",
+      "reason": "fresh-proof",
+      "path": ["candidate", "proof", "receipt"],
+      "value": "weir-public-proof-r1"
+    }
+  ]
+}

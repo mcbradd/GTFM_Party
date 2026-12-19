@@ -1,0 +1,127 @@
+{
+  "packet": "C1.v1",
+  "owner": "Integrator",
+  "input": {
+    "release": {
+      "app": "0.1.2",
+      "build": "11.1",
+      "catalog": "press-v1",
+      "data": "data-v1",
+      "engine": "@dimforge/rapier2d-deterministic-compat@0.21.0",
+      "protocol": "edition-v1",
+      "receipt": "proof-v1",
+      "rights": "credits-v1",
+      "rules": "rules-v1",
+      "save": "gtfm-edition-save-v1",
+      "sha": "0123456789abcdef0123456789abcdef01234567",
+      "source": "origins-v1",
+      "survey": "survey-v1",
+      "time": "2026-12-19T00:00:00.000Z"
+    },
+    "senses": [[17, "reed"], [2048, "heron"]],
+    "refs": {
+      "direction": 1,
+      "form": 4294967295,
+      "lane": 65535,
+      "operation": 65535,
+      "part": 70000,
+      "sense": 17
+    },
+    "seed": 4294967295,
+    "pages": {
+      "boards": "ferry:out,return",
+      "catalogue": "17=reed;2048=heron",
+      "plates": "0100ff80",
+      "presentation": "boat:bell",
+      "receivers": "pin:iron",
+      "rules": "one-crossing"
+    },
+    "credit": "Integrator, original synthetic C1 sample",
+    "sample": {
+      "slug": "press-m01",
+      "comparison": "reed ferry A/B v1",
+      "grant": 10001,
+      "eligible": true
+    }
+  },
+  "expected": {
+    "reversed": [2048, 17],
+    "pages": {
+      "boards": "22b289a1abf0aaf03bfc8001429991ae5bca3372a48b42c57f21410fcb6d7d90",
+      "catalogue": "898bb2230adc51312f7234660366819722336096e70742ab18631aa8b7df56e7",
+      "plates": "a1b1dc0150b3206b24fc08b348466e51d86b93d7e168d9b6ff78ba9d4e6a0c41",
+      "presentation": "bbbd0cfa00e936f828a9464f3dcf5f5e7975c2d16204e9aa2f026e9000d0858b",
+      "receivers": "b018ac46f62306c69909e6ea95a9a63be36946e2341b2adf0684e55bb439c1e6",
+      "rules": "00386b404567af148a3b8b51b3f7462233be040ebb9e6efd4c2f240a1300a8dc"
+    },
+    "manifest": "30a522c79da03112d1008041ec99a596b3a83c42d05a6c0bd7d8ad1b3a652f4a",
+    "content": "8e29ceb2bba2904f6f96722bd814b5bce9ab4fd944b0c9a15e0f75ce0f58ad2d",
+    "receipt": "c1ba1549b017b75cd2401f074ed04e0a6df9103278e2d9d1a77e43176b748395",
+    "draws": {
+      "atlas": [450735009, 1361125874],
+      "behavior": [2136177549, 1422254629],
+      "bots": [402905620, 851307246],
+      "decoration": [770360640, 3387377475],
+      "relationships": [2776774596, 1699990608],
+      "terrain": [3525407703, 1831698847]
+    },
+    "afterDecoration": [450735009, 2136177549, 402905620, 3387377475, 2776774596, 3525407703]
+  },
+  "refusals": [
+    {
+      "case": "tombstone",
+      "reason": "sense-in-use",
+      "grant": 10001
+    },
+    {
+      "case": "rebind",
+      "reason": "id-rebound",
+      "grant": 10001
+    },
+    {
+      "case": "absent",
+      "reason": "range",
+      "grant": 10001
+    },
+    {
+      "case": "overflow",
+      "reason": "range",
+      "grant": 10001
+    },
+    {
+      "case": "operation",
+      "reason": "range",
+      "grant": 10001
+    },
+    {
+      "case": "form",
+      "reason": "range",
+      "grant": 10001
+    },
+    {
+      "case": "direction",
+      "reason": "range",
+      "grant": 10001
+    },
+    {
+      "case": "page",
+      "reason": "page-mismatch",
+      "grant": 10001
+    },
+    {
+      "case": "credit",
+      "reason": "missing-credit",
+      "grant": 10001
+    },
+    {
+      "case": "comparison",
+      "reason": "new-proof",
+      "grant": 10001
+    },
+    {
+      "case": "attempt",
+      "reason": "build-mismatch",
+      "grant": 10001
+    }
+  ]
+}

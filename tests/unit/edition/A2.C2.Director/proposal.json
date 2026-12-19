@@ -1,0 +1,222 @@
+{
+  "packet": "C2.v1",
+  "owner": "Director",
+  "input": {
+    "recipe": {
+      "version": 1,
+      "sense": 1,
+      "noun": "tea kettle",
+      "operations": [[1, 1], [2, 1], [3, 1], [4, 1]],
+      "parts": ["handle opening", "pour spout", "wing hinge below lid", "pole"],
+      "retains": ["heat", "pour"],
+      "costStamps": 1
+    },
+    "traits": [
+      {
+        "id": 1,
+        "name": "tiny",
+        "still": "clearance at grate"
+      },
+      {
+        "id": 2,
+        "name": "hungry",
+        "still": "spout toward crumb",
+        "effect": "F20"
+      },
+      {
+        "id": 3,
+        "name": "winged",
+        "still": "belly above ledge or strain below"
+      },
+      {
+        "id": 4,
+        "name": "magnetic",
+        "still": "pole and iron edge",
+        "effect": "F15"
+      }
+    ],
+    "probes": [
+      {
+        "omit": 0,
+        "spoon": "iron",
+        "full": false,
+        "decoy": true
+      },
+      {
+        "omit": 1,
+        "spoon": "iron",
+        "full": false,
+        "decoy": true
+      },
+      {
+        "omit": 2,
+        "spoon": "iron",
+        "full": false,
+        "decoy": true
+      },
+      {
+        "omit": 3,
+        "spoon": "iron",
+        "full": false,
+        "decoy": true
+      },
+      {
+        "omit": 4,
+        "spoon": "iron",
+        "full": false,
+        "decoy": true
+      },
+      {
+        "omit": 0,
+        "spoon": "wood",
+        "full": false,
+        "decoy": true
+      },
+      {
+        "omit": 0,
+        "spoon": "iron",
+        "full": true,
+        "decoy": true
+      },
+      {
+        "omit": 0,
+        "spoon": "iron",
+        "full": false,
+        "decoy": false
+      }
+    ],
+    "rangesMm": {
+      "kettle": 260,
+      "spoon": 240,
+      "decoy": 90,
+      "decoyToSpoon": 100
+    },
+    "profile": {
+      "id": 1,
+      "effect": "F17",
+      "marks": ["low notch", "middle notch", "high notch"],
+      "caption": "pulse number, pitch and received strength",
+      "channel": "goal",
+      "tickHz": 60,
+      "drop": "incidental same pair and channel only"
+    },
+    "strikeKey": {
+      "tickOrigin": 120,
+      "durationTicks": 4,
+      "absent": null,
+      "ordinals": "one-based signal and contributor in each incident",
+      "incident": "one-based row",
+      "receiver": 7,
+      "emitter": "1 or ordinal for six simultaneous",
+      "pitches": ["low", "middle", "high"],
+      "repeatPitchCycle": true
+    },
+    "signals": [[0, 5], [0, 6], [0, 7], [0, 0, 0, 0, 0, 0], [0, null]],
+    "attribution": [
+      {
+        "owner": 3,
+        "operator": 4,
+        "causes": [2, 3]
+      },
+      {
+        "owner": 4,
+        "operator": 3,
+        "causes": [2, 3]
+      },
+      {
+        "owner": 3,
+        "operator": null,
+        "causes": []
+      }
+    ]
+  },
+  "expected": {
+    "views": [
+      {
+        "rules": ["through grate", "faces crumb", "clears ledge", "kettle pulls spoon"],
+        "Workshop": ["through grate", "faces crumb", "clears ledge", "kettle pulls spoon"],
+        "Index": ["through grate", "faces crumb", "clears ledge", "kettle pulls spoon"],
+        "presentation": ["through grate", "faces crumb", "clears ledge", "kettle pulls spoon"]
+      },
+      {
+        "rules": ["blocked by grate", "faces crumb", "clears ledge", "kettle pulls spoon"],
+        "Workshop": ["blocked by grate", "faces crumb", "clears ledge", "kettle pulls spoon"],
+        "Index": ["blocked by grate", "faces crumb", "clears ledge", "kettle pulls spoon"],
+        "presentation": ["blocked by grate", "faces crumb", "clears ledge", "kettle pulls spoon"]
+      },
+      {
+        "rules": ["through grate", "ignores crumb", "clears ledge", "kettle pulls spoon"],
+        "Workshop": ["through grate", "ignores crumb", "clears ledge", "kettle pulls spoon"],
+        "Index": ["through grate", "ignores crumb", "clears ledge", "kettle pulls spoon"],
+        "presentation": ["through grate", "ignores crumb", "clears ledge", "kettle pulls spoon"]
+      },
+      {
+        "rules": ["through grate", "faces crumb", "grounded", "kettle pulls spoon"],
+        "Workshop": ["through grate", "faces crumb", "grounded", "kettle pulls spoon"],
+        "Index": ["through grate", "faces crumb", "grounded", "kettle pulls spoon"],
+        "presentation": ["through grate", "faces crumb", "grounded", "kettle pulls spoon"]
+      },
+      {
+        "rules": ["through grate", "faces crumb", "clears ledge", "spoon stays"],
+        "Workshop": ["through grate", "faces crumb", "clears ledge", "spoon stays"],
+        "Index": ["through grate", "faces crumb", "clears ledge", "spoon stays"],
+        "presentation": ["through grate", "faces crumb", "clears ledge", "spoon stays"]
+      },
+      {
+        "rules": ["through grate", "faces crumb", "clears ledge", "spoon stays"],
+        "Workshop": ["through grate", "faces crumb", "clears ledge", "spoon stays"],
+        "Index": ["through grate", "faces crumb", "clears ledge", "spoon stays"],
+        "presentation": ["through grate", "faces crumb", "clears ledge", "spoon stays"]
+      },
+      {
+        "rules": ["through grate", "faces crumb", "strains below ledge", "kettle pulls spoon"],
+        "Workshop": ["through grate", "faces crumb", "strains below ledge", "kettle pulls spoon"],
+        "Index": ["through grate", "faces crumb", "strains below ledge", "kettle pulls spoon"],
+        "presentation": [
+          "through grate",
+          "faces crumb",
+          "strains below ledge",
+          "kettle pulls spoon"
+        ]
+      },
+      {
+        "rules": ["through grate", "faces crumb", "clears ledge", "kettle pulls spoon"],
+        "Workshop": ["through grate", "faces crumb", "clears ledge", "kettle pulls spoon"],
+        "Index": ["through grate", "faces crumb", "clears ledge", "kettle pulls spoon"],
+        "presentation": ["through grate", "faces crumb", "clears ledge", "kettle pulls spoon"]
+      }
+    ],
+    "audible": [[1, 2], [1, 2], [1, 2], [1, 2, 3, 4, 5, 6], [1]],
+    "still": [[1, 2], [1, 2], [1, 2], [1, 2, 3, 4, 5, 6], [1]],
+    "mutedMarks": [[1, 2], [1, 2], [1, 2], [1, 2, 3, 4, 5, 6], [1]],
+    "seals": [3, 4, 3],
+    "actors": [4, 3, null],
+    "preservedCauses": [[2, 3], [2, 3], []]
+  },
+  "refusals": [
+    {
+      "case": "Workshop pulls without trait 4",
+      "reason": "preview-only capability"
+    },
+    {
+      "case": "wood moves",
+      "reason": "no ferrous receiver"
+    },
+    {
+      "case": "nearer decoy credited",
+      "reason": "outside field"
+    },
+    {
+      "case": "loaded flight",
+      "reason": "over lift limit"
+    },
+    {
+      "case": "five ticks debounced",
+      "reason": "required onset lost"
+    },
+    {
+      "case": "missed bounce rings",
+      "reason": "no strike"
+    }
+  ]
+}

@@ -1,0 +1,363 @@
+{
+  "packet": "C4.v1",
+  "owner": "Session",
+  "input": {
+    "command": {
+      "match": 17,
+      "epoch": 2,
+      "contest": 1,
+      "phase": "Run",
+      "phaseRevision": 7,
+      "intendedTick": 134,
+      "bindingGeneration": 6,
+      "timingEpoch": 4,
+      "inputRevision": 11,
+      "sequence": 8,
+      "intent": {
+        "kind": "stamp",
+        "action": "amend",
+        "target": {
+          "contest": 1,
+          "slot": 8,
+          "generation": 3
+        },
+        "socket": 2,
+        "expectedRevision": 5,
+        "operation": 3,
+        "value": 1,
+        "request": 44
+      }
+    },
+    "seatFromBinding": 6,
+    "stock": 3,
+    "event": {
+      "id": {
+        "match": 17,
+        "epoch": 2,
+        "contest": 1,
+        "phaseRevision": 7,
+        "compositionRevision": 6,
+        "tick": 140,
+        "ordinal": 3
+      },
+      "kind": "strike",
+      "subject": {
+        "contest": 1,
+        "slot": 8,
+        "generation": 3
+      },
+      "emitter": {
+        "entity": {
+          "contest": 1,
+          "slot": 8,
+          "generation": 3
+        },
+        "socket": 2
+      },
+      "receiver": {
+        "contest": 1,
+        "slot": 9,
+        "generation": 1
+      },
+      "owner": 3,
+      "actor": 4,
+      "operatorAction": 77,
+      "reason": "ring",
+      "before": 0,
+      "after": 1,
+      "parents": [
+        {
+          "transfer": 81,
+          "kind": "amend",
+          "actor": 6
+        },
+        {
+          "transfer": 82,
+          "kind": "wake",
+          "actor": 4
+        }
+      ],
+      "contact": {
+        "pointMm": [800, 500],
+        "normal": [0, 1]
+      }
+    },
+    "requiredParents": [81, 82],
+    "signals": [
+      {
+        "id": 1,
+        "emitter": {
+          "entity": {
+            "contest": 1,
+            "slot": 8,
+            "generation": 3
+          },
+          "socket": 2
+        },
+        "receiver": {
+          "contest": 1,
+          "slot": 9,
+          "generation": 1
+        },
+        "signal": "score",
+        "channel": "bell",
+        "pitch": "low",
+        "incident": 9,
+        "contributors": [81, 82],
+        "onset": 140,
+        "end": 142
+      },
+      {
+        "id": 2,
+        "emitter": {
+          "entity": {
+            "contest": 1,
+            "slot": 8,
+            "generation": 3
+          },
+          "socket": 2
+        },
+        "receiver": {
+          "contest": 1,
+          "slot": 9,
+          "generation": 1
+        },
+        "signal": "score",
+        "channel": "bell",
+        "pitch": "low",
+        "incident": 9,
+        "contributors": [81, 82],
+        "onset": 145,
+        "end": 147
+      },
+      {
+        "id": 3,
+        "emitter": {
+          "entity": {
+            "contest": 1,
+            "slot": 8,
+            "generation": 3
+          },
+          "socket": 2
+        },
+        "receiver": {
+          "contest": 1,
+          "slot": 9,
+          "generation": 1
+        },
+        "signal": "score",
+        "channel": "bell",
+        "pitch": "low",
+        "incident": 9,
+        "contributors": [81, 82],
+        "onset": 151,
+        "end": 153
+      },
+      {
+        "id": 4,
+        "emitter": {
+          "entity": {
+            "contest": 1,
+            "slot": 8,
+            "generation": 3
+          },
+          "socket": 2
+        },
+        "receiver": {
+          "contest": 1,
+          "slot": 9,
+          "generation": 1
+        },
+        "signal": "score",
+        "channel": "bell",
+        "pitch": "low",
+        "incident": 9,
+        "contributors": [81, 82],
+        "onset": 158,
+        "end": 160
+      }
+    ],
+    "deck": {
+      "ref": {
+        "contest": 1,
+        "slot": 1,
+        "generation": 2
+      },
+      "sampleTick": 120,
+      "presentationRevision": 3,
+      "attached": ["rider", "held tool", "grip", "load"],
+      "staleOffsetMs": 100,
+      "releaseTick": 121,
+      "predictedAt": 115,
+      "acquiredAt": 116,
+      "missedFrame": 121
+    },
+    "warning": {
+      "incident": 9,
+      "pulses": [132, 133],
+      "coverage": 2,
+      "revision": 3,
+      "seat": 4,
+      "controllerGeneration": 8,
+      "support": 1,
+      "controls": ["Jump", "left"],
+      "warningAt": 60,
+      "clearTicks": [75, 120],
+      "displayReceipt": {
+        "seat": 4,
+        "revision": 3,
+        "confirmed": true
+      },
+      "lossTiedWithClosure": true,
+      "D": 120,
+      "F": 132,
+      "sampled": "Jump",
+      "closedThrough": 17,
+      "gapAt": 121
+    },
+    "frame": {
+      "tick": 119,
+      "phase": "Run",
+      "deadline": 2399,
+      "acknowledgedInput": 17,
+      "binding": 8,
+      "poseMm": [800, 500],
+      "support": 1,
+      "actions": ["Jump", "left"],
+      "conditions": ["gripping"],
+      "budget": 3,
+      "finishMask": 0,
+      "score": [0, 0, 0, 0, 0, 0]
+    }
+  },
+  "expected": {
+    "final": {
+      "request": 44,
+      "tick": 134,
+      "state": "applied",
+      "reason": "accepted",
+      "reservation": 0,
+      "delta": -1,
+      "affected": [
+        {
+          "ref": {
+            "contest": 1,
+            "slot": 8,
+            "generation": 3
+          },
+          "revision": 6
+        }
+      ]
+    },
+    "retry": {
+      "request": 44,
+      "tick": 134,
+      "state": "applied",
+      "reason": "accepted",
+      "reservation": 0,
+      "delta": -1,
+      "affected": [
+        {
+          "ref": {
+            "contest": 1,
+            "slot": 8,
+            "generation": 3
+          },
+          "revision": 6
+        }
+      ]
+    },
+    "reused": {
+      "request": 44,
+      "tick": 134,
+      "state": "refused",
+      "reason": "target changed",
+      "reservation": 0,
+      "delta": 0,
+      "affected": []
+    },
+    "unsealed": {
+      "request": 44,
+      "state": "interrupted",
+      "delta": 0
+    },
+    "confirmed": {
+      "actor": 4,
+      "sound": "ring",
+      "score": 1
+    },
+    "missing": {
+      "actor": null,
+      "sound": "ring",
+      "score": null
+    },
+    "miss": {
+      "actor": null,
+      "sound": null,
+      "score": null
+    },
+    "audible": [1, 2, 3, 4],
+    "visible": [1, 2, 3, 4],
+    "deck": {
+      "allSampleAt": 120,
+      "predictedOwnership": false,
+      "acquired": true,
+      "detachAt": 121,
+      "recoverAt": 122,
+      "heldAfterRecovery": false
+    },
+    "stop": {
+      "occupied": 120,
+      "retain": "Jump",
+      "unprovedGap": 121,
+      "force": "suppress",
+      "replacement": null,
+      "provedVacancy": {
+        "step": 121,
+        "earlyTap": "discard",
+        "fresh": "left",
+        "actor": "human"
+      },
+      "unavailable": {
+        "step": 121,
+        "actor": "CPU",
+        "returnAfter": 133,
+        "require": ["sync", "Resume"]
+      }
+    }
+  },
+  "refusals": [
+    {
+      "case": "recycled slot",
+      "reason": "target changed"
+    },
+    {
+      "case": "two charges on retry",
+      "reason": "already applied"
+    },
+    {
+      "case": "credit without transfer 81",
+      "reason": "incomplete ancestry"
+    },
+    {
+      "case": "pose six ticks behind",
+      "reason": "deck sample mismatch"
+    },
+    {
+      "case": "reopen occupied D",
+      "reason": "choice preserved"
+    },
+    {
+      "case": "replace unexplained D+1 gap",
+      "reason": "no proved vacancy"
+    },
+    {
+      "case": "accept tap before opening",
+      "reason": "fresh edge required"
+    },
+    {
+      "case": "debit with unsealed K",
+      "reason": "interrupted"
+    }
+  ]
+}

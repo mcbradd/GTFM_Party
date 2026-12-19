@@ -1,0 +1,320 @@
+{
+  "version": "L0.002",
+  "claim": "https://github.com/mcbradd/GTFM_Party/issues/3",
+  "readOnlyUntilSigned": true,
+  "pathReservations": "index.json/location",
+  "batchPolicy": "p0:57-61",
+  "slots": [
+    {
+      "slot": 1,
+      "dev": 5181,
+      "preview": 4181
+    },
+    {
+      "slot": 2,
+      "dev": 5182,
+      "preview": 4182
+    },
+    {
+      "slot": 3,
+      "dev": 5183,
+      "preview": 4183
+    }
+  ],
+  "registration": [
+    "digest",
+    "order.step",
+    "role",
+    "appointedPrincipal",
+    "actualPrincipal",
+    "conversation",
+    "model",
+    "effort",
+    "scope",
+    "trigger",
+    "dependenciesWithAcceptedRecordHashes",
+    "approvalSHA",
+    "main",
+    "acceptedParent",
+    "rollback",
+    "branch",
+    "root",
+    "allowedFiles",
+    "toolchain",
+    "secretClass",
+    "permissions",
+    "priorAccess",
+    "profile",
+    "evidenceRoot",
+    "slot",
+    "ports",
+    "resourceCheck",
+    "serviceBudget",
+    "startUTC",
+    "stopUTC",
+    "signer"
+  ],
+  "execution": [
+    "earlierChecklistCommit",
+    "redCommit",
+    "redObservation",
+    "mutationOrOfflineRefusal",
+    "greenCommit",
+    "targetedChecks",
+    "fullResult",
+    "diff",
+    "reviewHash",
+    "combinedSHA",
+    "boundaryReplay",
+    "evidenceDigest",
+    "deploymentRunAttempt",
+    "identity",
+    "liveChecks",
+    "publicVerdict",
+    "recordedCosts",
+    "supersession"
+  ],
+  "initial": [
+    [
+      1,
+      "Integrator",
+      "A1.1",
+      "L0 signed",
+      "test only",
+      "!tests/unit/edition-a1.test.ts and A1 case subtree",
+      "Recurse into edition tests. Plant nested red, duplicate shard, zero selection, mixed revision, invalid fixture, altered legacy order, export and dependency controls.",
+      "Commit expected failure and Done before any runner or dependency edit, witness red on accepted parent. Keep original root tests active. Never use missing files as red."
+    ],
+    [
+      2,
+      "Packages",
+      "Q01.red.1",
+      "L0 signed",
+      "test only",
+      "!tests/unit/edition-q01.test.ts and Q01.red case subtree",
+      "Exercise existing Node root discovery independently, empty sentinel, incorrect engine/package or native export, wrong worker boundary, duplicate and mixed artifact.",
+      "Keep independent negative and positive contract, red evidence and own commit before oracle. No package edits. No consultation of A1 implementation."
+    ],
+    [
+      3,
+      "Cross",
+      "A1.0",
+      "L0 signed",
+      "observe",
+      "~A1",
+      "Compare current commands, trusted matcher, pins and nested omissions before witnesses arrive.",
+      "Read-only collision and acceptance check. Reserve third lane for Cross, then Builder. Never rewrite either test."
+    ],
+    [
+      1,
+      "Integrator",
+      "A1.2",
+      "A1.1 and Q01.red.1 accepted",
+      "write",
+      "orders:A1",
+      "Preserve graph of check, design, unit, build and Playwright. Reject false positives under tiny mutations.",
+      "Exact Node 24 traversal and deterministic dependencies in te:31-35. DOM-free worker, approved platform proof, targeted and full tests. Keep .github changes confined to pages.yml if required."
+    ],
+    [
+      2,
+      "Packages",
+      "Q01.red.2",
+      "Q01.red.1 accepted",
+      "write",
+      "orders:Q01.red",
+      "Independent mutation on approved predecessor controls.",
+      "Publish oracle record. Cross and Builder rerun from isolated trees. Keep Z1 Q01 acceptance pending."
+    ],
+    [
+      3,
+      "Builder",
+      "Q01.red.3",
+      "Q01.red.2 and own registration",
+      "inspect",
+      "~Q01.red",
+      "Reject skipped negative or missing export receipt.",
+      "Different principal and checkout, original test and counterexample. Cross also reviews separately."
+    ]
+  ],
+  "admission": [
+    "Verify expected main against current origin and accepted integration. Stop on unresolved drift. Never rewrite another checkout.",
+    "At every window record all fields before any work including writing tests. Producer owns the append-only appointment register outside the immutable ledger. Use preassigned principal or advance a signed amendment before work. Close with actual costs and evidence. Integrity chain on antecedent digests. No secrets, blind IDs only.",
+    "The three concurrent slots include all active operators, examiners and Producer. Executive coordinates only. A paused principal frees a slot. Do not run the same principal in two slots, reuse a port pair or share output. Pre-register windows sequentially before filling three. At most two concurrent changes when review is queued. Exclusive host for timing, performance and scored media. Rotate service coverage every six hours.",
+    "Depth and tail in orders are structural precedence and longest dependent chain in accepted order records. Within earliest ready sprint sort by descending remaining tail then ID. Dependencies outrank schedule. Overlay blockers and approved early subrecords take precedence over depth. No S4 multiplication before verified CO-05. No full X close before all prior cumulative work. Apply earliest partial records at first dependency, including silent diagnostics.",
+    "Every release sample has independent Z1..4.sample records. Candidate-only Q15 and CO-08.rc anticipate final release, actual public closure follows Z4. Final Q12 is Z5's full witness, Q18 is convened by Executive after Z5 and ratified at Z6. No duplicate work or reliance on an unreleased later job."
+  ],
+  "isolation": [
+    "Deny self-review and matching principal or memory even under other names. Bind one runtime per named principal, one role per independent reading. Check disjoint absolute path, ACL, execution time, generation, source ancestry and profile. Missing identifier or unsupported model blocks.",
+    "For any contaminated examiner reserve Review-{role}-{task}-r1 with same qualification/model/effort, fresh restricted authority and separate paths. If invalid advance positive revision N, retaining every earlier finding. Independent signers may attest a co-designed test's observation only. No adverse finding can be replaced by another vote. Auditor checks all custody evidence, Cross checks Auditor, Executive checks Cross and Producer. Reviewer of review is never the reviewer being checked.",
+    "Restrict blind sessions before launch to signed projections by allowlist and unidirectional deposit. No repo checkout, shared shell, Git objects, credentials, solution-bearing URLs, hidden test names, unlocked illustration, prior trial, hint or community packet. Isolate review credentials from production and public communication. Prove access only to expected opening and rightful output before launch and reject answer path, reused identity and linked example. No launch if isolation unavailable. Agent names and distinct paths alone do not prove access separation.",
+    "Steward controls access, auditor sees custody metadata. Preserve failed attempts and rotate revoked access and cohort before retry. Source witnesses under ~J restricted by Dispatch and Logic, approved art separate. U deposition before related illustration disclosure, J.close, Y or Press. Eye-close never doubles as I reader. No shared profile between U, community, Cold, Q16, GuestFree or Public. Masked specialists receive only needed evidence. Paid decision or claimed action must be performed, never inferred from watching."
+  ],
+  "conditional": [
+    [
+      "{id}.r1",
+      "same owner",
+      "original defect inputs + failed result",
+      "own .1 first, affected closure replay under current independently signed set. Never repeat a favorable subset."
+    ],
+    [
+      "Review-{role}-{task}-r1",
+      "inherit role qualification and exposure restrictions",
+      "conflict or contaminated author/examiner",
+      "Producer binds a fresh principal at .0. Preserve original negative. Do not allow one producer to approve their fixture."
+    ],
+    [
+      "A5.r1",
+      "ArtTools",
+      "A9 native export failure",
+      "p0:387 Chromium comparison. Builder and Eye inspect."
+    ],
+    [
+      "B1.r1",
+      "Mechanic",
+      "hoist instability",
+      "p0:387 direct link vs hinge. Logic and Dynamics."
+    ],
+    [
+      "C02.r1",
+      "Wire",
+      "head of line blocking",
+      "p0:387 negotiated independent motion channel. Logic and Transport."
+    ],
+    [
+      "C14.r1",
+      "Stage",
+      "frame budget failure",
+      "p0:387 batch versus working Canvas. Eye and Performance."
+    ],
+    [
+      "M-{board}-{world}.paint.r1",
+      "Painter-{board}",
+      "map memory or transport excess",
+      "p0:387 compare caching and rolling tile exports. C21 and A5 each own their repair, Eye inspects."
+    ],
+    [
+      "CO-{row}-{cut}-{slug}-{receipt}-r1",
+      "PressEditor",
+      "new brief, reservation or request",
+      "p0:314-371. Real source only. Domain change must take its own signed order. Never use a submitted path."
+    ],
+    [
+      "Z1..Z7.r1",
+      "original owners",
+      "drift, failure or interrupted promotion",
+      "p0:461-477. Recheck phased impact and exact publication. Rebuild invalidates all panel answers and partials under standby public cohort. Genuine failed final qualification or negative vote triggers full new cycle."
+    ],
+    [
+      "revert-{cut}.r1",
+      "Integrator",
+      "critical public failure",
+      "p0:477. Narrow PR, current community retained, full tests, independent review by Cross, verified remedy by Release. No forced reset."
+    ],
+    [
+      "H0..H3.next",
+      "Editor",
+      "material change or adverse final gate",
+      "mandate.md, commission.md, p0:18-32. Executive moderates, same ten paper heads and independent fresh public evaluation. New signed lock mandatory."
+    ]
+  ],
+  "releaseRoles": {
+    "inspection": "Cross",
+    "cover": "Editor",
+    "custody": "Steward",
+    "receipt": "Release",
+    "registration": "Producer",
+    "integration": "Integrator",
+    "countersignature": "Executive"
+  },
+  "resources": {
+    "mode": "one provisional build/test lease, up to two concurrent separate no-install agents. Serialize clean installs, builds, browser and test suites including reviews. Production code and discovery development independent except A1.2 guard. Rebook after measured peaks.",
+    "buildLeases": 1,
+    "preflight": {
+      "host": "Windows 11 Pro i9-13900K 24 physical/32 logical",
+      "ramKiB": 66843380,
+      "freeRAMKiB": 45646440,
+      "git": "2.54.0.windows.1",
+      "node": "24.16.0",
+      "npm": "11.13.0",
+      "portsAtPreflight": "all six absent from local TCP listeners, Integrator verified 5181/4181",
+      "installer": "Integrator, own slot 1, npm ci in 4s, 361733720 dependency bytes, Playwright 1.66.1 Chromium 161.0.8219.4 launch and close. No project result.",
+      "tools": "Five model/effort combinations plus AU available in model inventory. Human, paid, external network, private credentials, alternate operating system and physical devices unassumed. Preserve blocked rows per p0:420.",
+      "CfreeBytes": 43755880448,
+      "DfreeBytes": 4500571230208,
+      "recorder": "Executive confirmed /root/wp_recorder, gpt-6.2-sol high (SH), wp/3-recorder-001. L0 storage checks complete. Re-register before any later work."
+    },
+    "C": {
+      "unit": "GiB",
+      "checkout": 0.1,
+      "dependencies": 4,
+      "build": 2,
+      "profiles": 2,
+      "results": 2,
+      "temp": 2,
+      "retainedFailure": 2,
+      "allowance": 14.1,
+      "headroom": 14.1,
+      "one": 28.2,
+      "two": 42.3,
+      "three": 56.4,
+      "renew": "resample before each slot with measured concurrent peaks plus max(12 GiB, largest measured additional slot), background growth and retained failures. Do not install into parked trees."
+    },
+    "D": {
+      "unit": "GB",
+      "scope": "D:/GTFM_Party-Evidence/issue-3/private-local",
+      "allowed": "non-sensitive synthetic project evidence only",
+      "record": "966fb506ea18f701052b8a7e2028968cc00ef6fa docs/production2/operations/storage.md",
+      "limitation": "No ordinary share or sync. Protected ACL with NETWORK denial, current user and SYSTEM. Built-in administrative mapping. P3 supplemental localhost privileged read succeeded. Strict remote or administrative isolation is unverified. Never rely on this root to isolate readers. No identifying or sensitive capture. Block until a separate independently verified target exists where required.",
+      "first": "G3.D stop pilot up to 1 h including setup. Six 3 Mbit/s views and six stereo outputs plus traces. Reserve 14.25 + 14.25 retained failure + 18.25 staging and scratch = 46.75 GB. Measure before admission.",
+      "stress": "6 × 230.4 h video at 3 Mbit/s = 1866.24 GB. Stress including six uncompressed mixes 2821.75 GB. Failed pass plus replacement 5643.51 GB before next working set. Oversize, HOLD. Admit smaller measured waves only if total retained history, failures, simultaneous next working set and forecast all fit, or secure verified capacity. Never discard unmatched proof to fit.",
+      "proof": "Recorder times actual capture, decode, evidence, compression, leak and dedup trials at G3.D and X, Auditor verifies planted private leak. Reject any unmatched loss. Store identical content once only with independent equality and custody record. No private data in git or logs."
+    }
+  },
+  "registrationControls": {
+    "ready": "Each assigned runtime handle in roster is a reservation. Require exact actual model and effort, empty cross-history, independent execution and separate active window at .0. Current L0-only bindings cannot run later work until registered again. No actual future IDs, ports, payments or authorizations claimed.",
+    "replacement": "Use reserved alternate, and on exhaustion require signed extension, increment ordinal and runtime principal. Lowercase and replace hyphens and dots with underscores after wp_ for new runtime names, hyphen separators in identity, check case-folded names, path length, uniqueness and existing worktrees. Resolve a collision by signed registry extension before any assignment.",
+    "managed": "Store actual .0 records append-only in Producer-owned lock register amendment outside this immutable payload. Bind receipt SHA and accepted integration SHA before work. Private custody metadata retained separately, never include actual secrets or identifying data. Producer commits approved public-safe records by digest. No direct contributor edit to the lock.",
+    "eligibility": "Every material change to scope, owner, branch, path, tool or fixture revision requires reviewed signed amendment before tests. Normal activation only supplies values for explicitly reserved positions. No silent reuse, alias, overlap or inherited first exposure. An absent model or credential blocks only dependent orders."
+  },
+  "trust": [
+    [
+      "14172b5017b610d862e9eaf2a0c2e62ec3ff3c21",
+      "Release queues max including edited and draft PR events. Contribution steward queues max and records each unaccepted revision by updating the same decision. Confirmed failures follow review policy. Green PR without merge may republish only trusted matching main."
+    ],
+    [
+      "0c6e5460b36bf5f6015be2201d8f4fd05461a824",
+      "Preserve four welcome links, banner.svg, images-off paths and anchors."
+    ],
+    [
+      "6a997bda2cd5a5245a8b69336398776dfc80919d",
+      "Require workflow_run.path == .github/workflows/pages.yml in successful pull_request completion condition, not just workflow name. Main completion must not trigger this step. 405/409 competing merge records rejection and allows remaining decisions, other errors propagate."
+    ],
+    [
+      "a82dc606e8ef58ded8e86621b8d0f0384cc3a5bc",
+      "Published source includes all approved docs and planning links. No product credit."
+    ],
+    [
+      "233bb80a06b0a2d5edbe055829afff087b9a939e",
+      "Keep current README navigation and plain-language Classic copy, title preview docs/screens/title.png and index.html changes. Guide D6 qualifies Edition changes separately. A3 splits entry without losing Classic selectors. Never infer delivery from previous main."
+    ]
+  ],
+  "legacy": {
+    "board": [
+      "ember-arch",
+      "opal-forks",
+      "pearl-plaza"
+    ],
+    "tactic": [
+      "amber-jump",
+      "ember-jump"
+    ],
+    "link": "test actual #5 file names, selectors, labels and outcomes in addition to all retained entries including future accepted IDs. Preserve Classic prefix gtfm-party-v1-, meanings of every query and legacy ordinary multiplayer.",
+    "checks": "p0:93-95 p0:461-477 te:9-13 vf:383-422",
+    "flow": "npm ci then npm test including check, design, unit, build, Playwright. Trusted workflow and exact head/base tests, reviewed merge, main checks, Pages upload, deployment, npm run live, report and audit. Preserve all five workflows, steward recovery, action pins and non-force event-SHA checks. Repeat at every cut with live resource hashes."
+  },
+  "tabletop": {
+    "checks": "c2da59ac372ebad89d9362adc8a59d6cad0d4035",
+    "results": "870957ba455f1ffb37432aa8ff034418cfc00b8e",
+    "rulings": "operations/drift.md, eight ordered fixtures. Require 49 identity boundaries without partner, or reprice changed waves. No vote inheritance. Qualifying replacement reserves Q12 and Q18 34 active and 4 machine hours plus actual repeats and approval."
+  }
+}

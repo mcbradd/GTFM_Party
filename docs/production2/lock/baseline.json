@@ -1,0 +1,7 @@
+{
+  "paperSHA": "a82dc606e8ef58ded8e86621b8d0f0384cc3a5bc",
+  "proof": "Release 50478178384, report fc3f1968af651a0e69a218372a1af910d737abb2 (EP check of all 20 files and listed community entries). This is a distinct baseline.",
+  "integrated": "bd4643b warm baseline from Integrator 56+18 in 33.814 seconds. Minimum C free 40.734 GiB and available RAM 42.12 GiB.",
+  "lease": "One build now. Independent Node-only red checks with no install or build may run concurrently. A successful measured overlap rehearsal and fresh capacity admission are necessary before a second build lease. Trial 10.6 GiB/slot plus 12 GiB reserve = 33.2 GiB for two, 43.8 for three. Three builds unavailable.",
+  "copy": "Main 233bb80 Release 50478512781 and report ad0cda9, all twenty files and docs verified by Executive. Carry forward exact Classic plain-language baseline. No game result."
+}

@@ -1,0 +1,352 @@
+{
+  "packet": "C2.v1",
+  "owner": "Mix",
+  "input": {
+    "recipe": {
+      "version": 1,
+      "sense": 1,
+      "noun": "tea kettle",
+      "operations": [[1, 1], [2, 1], [3, 1], [4, 1]],
+      "costStamps": 1
+    },
+    "traits": [
+      {
+        "id": 1,
+        "trait": "tiny",
+        "part": 1,
+        "anchor": "belly",
+        "cue": 1
+      },
+      {
+        "id": 2,
+        "trait": "hungry",
+        "part": 2,
+        "anchor": "spout",
+        "cue": 2
+      },
+      {
+        "id": 3,
+        "trait": "winged",
+        "part": 3,
+        "anchor": "wing hinge",
+        "cue": 3
+      },
+      {
+        "id": 4,
+        "trait": "magnetic",
+        "part": 4,
+        "anchor": "pole",
+        "cue": 4
+      }
+    ],
+    "probes": [
+      {
+        "omit": 0,
+        "wood": false,
+        "full": false
+      },
+      {
+        "omit": 1,
+        "wood": false,
+        "full": false
+      },
+      {
+        "omit": 2,
+        "wood": false,
+        "full": false
+      },
+      {
+        "omit": 3,
+        "wood": false,
+        "full": false
+      },
+      {
+        "omit": 4,
+        "wood": false,
+        "full": false
+      },
+      {
+        "omit": 0,
+        "wood": true,
+        "full": false
+      },
+      {
+        "omit": 0,
+        "wood": false,
+        "full": true
+      }
+    ],
+    "profile": {
+      "id": 1,
+      "effect": "F17",
+      "channel": "goal",
+      "tickHz": 60,
+      "marks": ["low notch", "middle notch", "high notch"],
+      "caption": "pulse number, pitch and received strength",
+      "drop": "incidental same pair and channel only"
+    },
+    "repeats": [
+      {
+        "kind": "incidental",
+        "gap": 5,
+        "pair": [1, 2],
+        "channel": "shell"
+      },
+      {
+        "kind": "incidental",
+        "gap": 6,
+        "pair": [1, 2],
+        "channel": "shell"
+      },
+      {
+        "kind": "incidental",
+        "gap": 7,
+        "pair": [1, 2],
+        "channel": "shell"
+      },
+      {
+        "kind": "scored",
+        "gap": 5,
+        "pair": [1, 2],
+        "channel": "shell"
+      },
+      {
+        "kind": "scored",
+        "gap": 6,
+        "pair": [1, 2],
+        "channel": "shell"
+      },
+      {
+        "kind": "scored",
+        "gap": 7,
+        "pair": [1, 2],
+        "channel": "shell"
+      },
+      {
+        "kind": "taught",
+        "gap": 5,
+        "pair": [1, 2],
+        "channel": "shell"
+      },
+      {
+        "kind": "taught",
+        "gap": 6,
+        "pair": [1, 2],
+        "channel": "shell"
+      },
+      {
+        "kind": "taught",
+        "gap": 7,
+        "pair": [1, 2],
+        "channel": "shell"
+      }
+    ],
+    "strike": {
+      "incident": 1,
+      "signal": 1,
+      "emitter": 1,
+      "receiver": 7,
+      "pitch": "low",
+      "contributors": [2, 3],
+      "owner": 3,
+      "operator": 4,
+      "onset": 120,
+      "end": 124,
+      "sustain": false
+    },
+    "energy": {
+      "sent": 8,
+      "damping": 3,
+      "received": 5,
+      "threshold": 5
+    }
+  },
+  "expected": {
+    "views": [
+      {
+        "rules": {
+          "cues": [1, 2, 3, 4],
+          "still": ["through grate", "faces crumb", "clears ledge", "iron pulled"],
+          "retains": ["heat", "pour"]
+        },
+        "Workshop": {
+          "cues": [1, 2, 3, 4],
+          "still": ["through grate", "faces crumb", "clears ledge", "iron pulled"],
+          "retains": ["heat", "pour"]
+        },
+        "Index": {
+          "cues": [1, 2, 3, 4],
+          "still": ["through grate", "faces crumb", "clears ledge", "iron pulled"],
+          "retains": ["heat", "pour"]
+        },
+        "presentation": {
+          "cues": [1, 2, 3, 4],
+          "still": ["through grate", "faces crumb", "clears ledge", "iron pulled"],
+          "retains": ["heat", "pour"]
+        }
+      },
+      {
+        "rules": {
+          "cues": [2, 3, 4],
+          "still": ["blocked", "faces crumb", "clears ledge", "iron pulled"],
+          "retains": ["heat", "pour"]
+        },
+        "Workshop": {
+          "cues": [2, 3, 4],
+          "still": ["blocked", "faces crumb", "clears ledge", "iron pulled"],
+          "retains": ["heat", "pour"]
+        },
+        "Index": {
+          "cues": [2, 3, 4],
+          "still": ["blocked", "faces crumb", "clears ledge", "iron pulled"],
+          "retains": ["heat", "pour"]
+        },
+        "presentation": {
+          "cues": [2, 3, 4],
+          "still": ["blocked", "faces crumb", "clears ledge", "iron pulled"],
+          "retains": ["heat", "pour"]
+        }
+      },
+      {
+        "rules": {
+          "cues": [1, 3, 4],
+          "still": ["through grate", "ignores crumb", "clears ledge", "iron pulled"],
+          "retains": ["heat", "pour"]
+        },
+        "Workshop": {
+          "cues": [1, 3, 4],
+          "still": ["through grate", "ignores crumb", "clears ledge", "iron pulled"],
+          "retains": ["heat", "pour"]
+        },
+        "Index": {
+          "cues": [1, 3, 4],
+          "still": ["through grate", "ignores crumb", "clears ledge", "iron pulled"],
+          "retains": ["heat", "pour"]
+        },
+        "presentation": {
+          "cues": [1, 3, 4],
+          "still": ["through grate", "ignores crumb", "clears ledge", "iron pulled"],
+          "retains": ["heat", "pour"]
+        }
+      },
+      {
+        "rules": {
+          "cues": [1, 2, 4],
+          "still": ["through grate", "faces crumb", "grounded", "iron pulled"],
+          "retains": ["heat", "pour"]
+        },
+        "Workshop": {
+          "cues": [1, 2, 4],
+          "still": ["through grate", "faces crumb", "grounded", "iron pulled"],
+          "retains": ["heat", "pour"]
+        },
+        "Index": {
+          "cues": [1, 2, 4],
+          "still": ["through grate", "faces crumb", "grounded", "iron pulled"],
+          "retains": ["heat", "pour"]
+        },
+        "presentation": {
+          "cues": [1, 2, 4],
+          "still": ["through grate", "faces crumb", "grounded", "iron pulled"],
+          "retains": ["heat", "pour"]
+        }
+      },
+      {
+        "rules": {
+          "cues": [1, 2, 3],
+          "still": ["through grate", "faces crumb", "clears ledge", "spoon stays"],
+          "retains": ["heat", "pour"]
+        },
+        "Workshop": {
+          "cues": [1, 2, 3],
+          "still": ["through grate", "faces crumb", "clears ledge", "spoon stays"],
+          "retains": ["heat", "pour"]
+        },
+        "Index": {
+          "cues": [1, 2, 3],
+          "still": ["through grate", "faces crumb", "clears ledge", "spoon stays"],
+          "retains": ["heat", "pour"]
+        },
+        "presentation": {
+          "cues": [1, 2, 3],
+          "still": ["through grate", "faces crumb", "clears ledge", "spoon stays"],
+          "retains": ["heat", "pour"]
+        }
+      },
+      {
+        "rules": {
+          "cues": [1, 2, 3],
+          "still": ["through grate", "faces crumb", "clears ledge", "spoon stays"],
+          "retains": ["heat", "pour"]
+        },
+        "Workshop": {
+          "cues": [1, 2, 3],
+          "still": ["through grate", "faces crumb", "clears ledge", "spoon stays"],
+          "retains": ["heat", "pour"]
+        },
+        "Index": {
+          "cues": [1, 2, 3],
+          "still": ["through grate", "faces crumb", "clears ledge", "spoon stays"],
+          "retains": ["heat", "pour"]
+        },
+        "presentation": {
+          "cues": [1, 2, 3],
+          "still": ["through grate", "faces crumb", "clears ledge", "spoon stays"],
+          "retains": ["heat", "pour"]
+        }
+      },
+      {
+        "rules": {
+          "cues": [1, 2, 3, 4],
+          "still": ["through grate", "faces crumb", "strains", "iron pulled"],
+          "retains": ["heat", "pour"]
+        },
+        "Workshop": {
+          "cues": [1, 2, 3, 4],
+          "still": ["through grate", "faces crumb", "strains", "iron pulled"],
+          "retains": ["heat", "pour"]
+        },
+        "Index": {
+          "cues": [1, 2, 3, 4],
+          "still": ["through grate", "faces crumb", "strains", "iron pulled"],
+          "retains": ["heat", "pour"]
+        },
+        "presentation": {
+          "cues": [1, 2, 3, 4],
+          "still": ["through grate", "faces crumb", "strains", "iron pulled"],
+          "retains": ["heat", "pour"]
+        }
+      }
+    ],
+    "secondAttack": [false, true, true, true, true, true, true, true, true],
+    "strike": {
+      "attack": 1,
+      "caption": "1 low 5",
+      "mark": "low notch",
+      "muted": {
+        "attack": null,
+        "caption": "1 low 5",
+        "mark": "low notch"
+      },
+      "response": "at threshold"
+    }
+  },
+  "refusals": [
+    {
+      "case": "Workshop sings the pole cue without magnetism",
+      "reason": "preview-only capability"
+    },
+    {
+      "case": "debounce second taught pulse at five ticks",
+      "reason": "required onset lost"
+    },
+    {
+      "case": "drop second incidental at six ticks",
+      "reason": "outside 100 ms window"
+    },
+    {
+      "case": "mute removes pulse caption",
+      "reason": "lasting fact lost"
+    }
+  ]
+}

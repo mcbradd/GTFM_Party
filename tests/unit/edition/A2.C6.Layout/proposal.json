@@ -1,0 +1,720 @@
+{
+  "packet": "C6.v1",
+  "owner": "Layout",
+  "input": {
+    "view": {
+      "phase": "Orders",
+      "phaseRevision": 10,
+      "seat": 2,
+      "maker": 1,
+      "role": "scout",
+      "goal": "Load the pan on the next visit",
+      "clock": "running",
+      "inventoryFare": 2,
+      "publicClaims": [],
+      "forecast": "B if awarded",
+      "threat": "Earlier claim can win",
+      "focus": "Lock",
+      "neighbors": ["Review", "Travel only"],
+      "returnStack": ["Route"],
+      "scrollKey": "M.w",
+      "device": "touch",
+      "held": [],
+      "inputRevision": 3,
+      "timeout": "Hold for free"
+    },
+    "quote": {
+      "route": ["B.s", "M.s", "M.w"],
+      "tolls": 0,
+      "waivers": 0,
+      "addedSteps": 1,
+      "priceFare": 1,
+      "before": 2,
+      "after": 1,
+      "deadline": 899,
+      "mark": "Millwater",
+      "offer": "pan B",
+      "condition": "only on winning priority, next visit",
+      "revision": 7,
+      "target": 22,
+      "generation": 3,
+      "action": "Lock",
+      "binding": 4,
+      "owner": 2
+    },
+    "devices": [
+      {
+        "device": "keys",
+        "down": "Space",
+        "navigate": "Tab",
+        "back": "Esc"
+      },
+      {
+        "device": "mouse",
+        "down": "Click Lock",
+        "navigate": "Select route",
+        "back": "Click Back to play"
+      },
+      {
+        "device": "touch",
+        "down": "Tap Lock",
+        "navigate": "Tap route",
+        "back": "Tap Back to play"
+      },
+      {
+        "device": "pad",
+        "down": "South",
+        "navigate": "D-pad",
+        "back": "East"
+      }
+    ],
+    "switchTrace": [
+      {
+        "tick": 880,
+        "event": "touch edits",
+        "device": "touch",
+        "focus": "offer",
+        "revision": 3,
+        "terms": {
+          "route": ["B.s", "M.s", "M.w"],
+          "tolls": 0,
+          "waivers": 0,
+          "addedSteps": 1,
+          "priceFare": 1,
+          "before": 2,
+          "after": 1,
+          "deadline": 899,
+          "mark": "Millwater",
+          "offer": "pan B",
+          "condition": "only on winning priority, next visit"
+        }
+      },
+      {
+        "tick": 881,
+        "event": "keys during composition",
+        "device": "keys",
+        "focus": "offer",
+        "revision": 4,
+        "terms": {
+          "route": ["B.s", "M.s", "M.w"],
+          "tolls": 0,
+          "waivers": 0,
+          "addedSteps": 1,
+          "priceFare": 1,
+          "before": 2,
+          "after": 1,
+          "deadline": 899,
+          "mark": "Millwater",
+          "offer": "pan B",
+          "condition": "only on winning priority, next visit"
+        }
+      },
+      {
+        "tick": 882,
+        "event": "composition settled and key released",
+        "device": "keys",
+        "focus": "offer",
+        "revision": 4,
+        "terms": {
+          "route": ["B.s", "M.s", "M.w"],
+          "tolls": 0,
+          "waivers": 0,
+          "addedSteps": 1,
+          "priceFare": 1,
+          "before": 2,
+          "after": 1,
+          "deadline": 899,
+          "mark": "Millwater",
+          "offer": "pan B",
+          "condition": "only on winning priority, next visit"
+        }
+      },
+      {
+        "tick": 883,
+        "event": "ready neutral",
+        "device": "pad",
+        "focus": "offer",
+        "revision": 4,
+        "terms": {
+          "route": ["B.s", "M.s", "M.w"],
+          "tolls": 0,
+          "waivers": 0,
+          "addedSteps": 1,
+          "priceFare": 1,
+          "before": 2,
+          "after": 1,
+          "deadline": 899,
+          "mark": "Millwater",
+          "offer": "pan B",
+          "condition": "only on winning priority, next visit"
+        }
+      },
+      {
+        "tick": 884,
+        "event": "navigate to Lock",
+        "device": "pad",
+        "focus": "Lock",
+        "revision": 5,
+        "terms": {
+          "route": ["B.s", "M.s", "M.w"],
+          "tolls": 0,
+          "waivers": 0,
+          "addedSteps": 1,
+          "priceFare": 1,
+          "before": 2,
+          "after": 1,
+          "deadline": 899,
+          "mark": "Millwater",
+          "offer": "pan B",
+          "condition": "only on winning priority, next visit"
+        }
+      },
+      {
+        "tick": 885,
+        "event": "paint quote 7",
+        "device": "pad",
+        "focus": "Lock",
+        "revision": 5,
+        "terms": {
+          "route": ["B.s", "M.s", "M.w"],
+          "tolls": 0,
+          "waivers": 0,
+          "addedSteps": 1,
+          "priceFare": 1,
+          "before": 2,
+          "after": 1,
+          "deadline": 899,
+          "mark": "Millwater",
+          "offer": "pan B",
+          "condition": "only on winning priority, next visit"
+        }
+      },
+      {
+        "tick": 886,
+        "event": "fresh South armed",
+        "device": "pad",
+        "focus": "Lock",
+        "revision": 5,
+        "terms": {
+          "route": ["B.s", "M.s", "M.w"],
+          "tolls": 0,
+          "waivers": 0,
+          "addedSteps": 1,
+          "priceFare": 1,
+          "before": 2,
+          "after": 1,
+          "deadline": 899,
+          "mark": "Millwater",
+          "offer": "pan B",
+          "condition": "only on winning priority, next visit"
+        }
+      },
+      {
+        "tick": 887,
+        "event": "send 31",
+        "device": "pad",
+        "focus": "Lock",
+        "revision": 5,
+        "terms": {
+          "route": ["B.s", "M.s", "M.w"],
+          "tolls": 0,
+          "waivers": 0,
+          "addedSteps": 1,
+          "priceFare": 1,
+          "before": 2,
+          "after": 1,
+          "deadline": 899,
+          "mark": "Millwater",
+          "offer": "pan B",
+          "condition": "only on winning priority, next visit"
+        }
+      },
+      {
+        "tick": 888,
+        "event": "custody 31",
+        "device": "pad",
+        "focus": "Pending",
+        "revision": 5,
+        "terms": {
+          "route": ["B.s", "M.s", "M.w"],
+          "tolls": 0,
+          "waivers": 0,
+          "addedSteps": 1,
+          "priceFare": 1,
+          "before": 2,
+          "after": 1,
+          "deadline": 899,
+          "mark": "Millwater",
+          "offer": "pan B",
+          "condition": "only on winning priority, next visit"
+        }
+      },
+      {
+        "tick": 889,
+        "event": "pad lost",
+        "device": "none",
+        "focus": "Pending",
+        "revision": 6,
+        "terms": {
+          "route": ["B.s", "M.s", "M.w"],
+          "tolls": 0,
+          "waivers": 0,
+          "addedSteps": 1,
+          "priceFare": 1,
+          "before": 2,
+          "after": 1,
+          "deadline": 899,
+          "mark": "Millwater",
+          "offer": "pan B",
+          "condition": "only on winning priority, next visit"
+        }
+      },
+      {
+        "tick": 890,
+        "event": "touch reviews",
+        "device": "touch",
+        "focus": "Pending",
+        "revision": 7,
+        "terms": {
+          "route": ["B.s", "M.s", "M.w"],
+          "tolls": 0,
+          "waivers": 0,
+          "addedSteps": 1,
+          "priceFare": 1,
+          "before": 2,
+          "after": 1,
+          "deadline": 899,
+          "mark": "Millwater",
+          "offer": "pan B",
+          "condition": "only on winning priority, next visit"
+        }
+      },
+      {
+        "tick": 891,
+        "event": "acknowledge 31 once",
+        "device": "touch",
+        "focus": "Locked",
+        "revision": 7,
+        "terms": {
+          "route": ["B.s", "M.s", "M.w"],
+          "tolls": 0,
+          "waivers": 0,
+          "addedSteps": 1,
+          "priceFare": 1,
+          "before": 2,
+          "after": 1,
+          "deadline": 899,
+          "mark": "Millwater",
+          "offer": "pan B",
+          "condition": "only on winning priority, next visit"
+        }
+      }
+    ],
+    "alternatives": {
+      "free": "Stop at M.s for 0 Fare",
+      "blocked": "Hovering kettle misses the pan",
+      "repair": "Ground the kettle or choose Travel only"
+    },
+    "layout": {
+      "widthCss": 504,
+      "heightCss": 304,
+      "topCss": 44,
+      "bottomCss": 56,
+      "quoteCss": 56,
+      "typeHeaderCss": 92,
+      "minTargetCss": 44,
+      "gapCss": 4,
+      "optionalProse": false,
+      "lesson": false
+    },
+    "custody": {
+      "request": 31,
+      "intendedTick": 887,
+      "deadline": 899,
+      "ingress": 888,
+      "private": true,
+      "orderedPayload": "quote-7",
+      "reserve": 0
+    },
+    "alarm": {
+      "phase": "Run",
+      "incident": 3,
+      "controller": 7,
+      "coverage": 4,
+      "revision": 8,
+      "D": 100,
+      "K": 127,
+      "wallHz": 60,
+      "U": 15,
+      "O": 45,
+      "S": 90,
+      "receiptBefore": 105,
+      "R": 120
+    }
+  },
+  "expected": {
+    "transitions": [
+      {
+        "from": "keys",
+        "to": "keys",
+        "inputRevision": 3,
+        "direct": "send once",
+        "navigateThenFresh": "send once",
+        "at899": "pending",
+        "pendingId": 31
+      },
+      {
+        "from": "keys",
+        "to": "mouse",
+        "inputRevision": 3,
+        "direct": "send once",
+        "navigateThenFresh": "send once",
+        "at899": "pending",
+        "pendingId": 31
+      },
+      {
+        "from": "keys",
+        "to": "touch",
+        "inputRevision": 4,
+        "direct": "Confirm again",
+        "navigateThenFresh": "send once",
+        "at899": "Hold for free",
+        "pendingId": 31
+      },
+      {
+        "from": "keys",
+        "to": "pad",
+        "inputRevision": 4,
+        "direct": "Confirm again",
+        "navigateThenFresh": "send once",
+        "at899": "Hold for free",
+        "pendingId": 31
+      },
+      {
+        "from": "mouse",
+        "to": "keys",
+        "inputRevision": 3,
+        "direct": "send once",
+        "navigateThenFresh": "send once",
+        "at899": "pending",
+        "pendingId": 31
+      },
+      {
+        "from": "mouse",
+        "to": "mouse",
+        "inputRevision": 3,
+        "direct": "send once",
+        "navigateThenFresh": "send once",
+        "at899": "pending",
+        "pendingId": 31
+      },
+      {
+        "from": "mouse",
+        "to": "touch",
+        "inputRevision": 4,
+        "direct": "Confirm again",
+        "navigateThenFresh": "send once",
+        "at899": "Hold for free",
+        "pendingId": 31
+      },
+      {
+        "from": "mouse",
+        "to": "pad",
+        "inputRevision": 4,
+        "direct": "Confirm again",
+        "navigateThenFresh": "send once",
+        "at899": "Hold for free",
+        "pendingId": 31
+      },
+      {
+        "from": "touch",
+        "to": "keys",
+        "inputRevision": 4,
+        "direct": "Confirm again",
+        "navigateThenFresh": "send once",
+        "at899": "Hold for free",
+        "pendingId": 31
+      },
+      {
+        "from": "touch",
+        "to": "mouse",
+        "inputRevision": 4,
+        "direct": "Confirm again",
+        "navigateThenFresh": "send once",
+        "at899": "Hold for free",
+        "pendingId": 31
+      },
+      {
+        "from": "touch",
+        "to": "touch",
+        "inputRevision": 3,
+        "direct": "send once",
+        "navigateThenFresh": "send once",
+        "at899": "pending",
+        "pendingId": 31
+      },
+      {
+        "from": "touch",
+        "to": "pad",
+        "inputRevision": 4,
+        "direct": "Confirm again",
+        "navigateThenFresh": "send once",
+        "at899": "Hold for free",
+        "pendingId": 31
+      },
+      {
+        "from": "pad",
+        "to": "keys",
+        "inputRevision": 4,
+        "direct": "Confirm again",
+        "navigateThenFresh": "send once",
+        "at899": "Hold for free",
+        "pendingId": 31
+      },
+      {
+        "from": "pad",
+        "to": "mouse",
+        "inputRevision": 4,
+        "direct": "Confirm again",
+        "navigateThenFresh": "send once",
+        "at899": "Hold for free",
+        "pendingId": 31
+      },
+      {
+        "from": "pad",
+        "to": "touch",
+        "inputRevision": 4,
+        "direct": "Confirm again",
+        "navigateThenFresh": "send once",
+        "at899": "Hold for free",
+        "pendingId": 31
+      },
+      {
+        "from": "pad",
+        "to": "pad",
+        "inputRevision": 3,
+        "direct": "send once",
+        "navigateThenFresh": "send once",
+        "at899": "pending",
+        "pendingId": 31
+      }
+    ],
+    "layout": {
+      "routeCss": 148,
+      "nineTargetsCss": 428,
+      "labels": ["Lock · 1 Fare", "2 → 1", "Millwater", "Hold for free", "Travel only"],
+      "always": ["deadline", "focus", "role", "threat", "offer", "contingency", "repair"],
+      "modes": ["quiet", "still", "high contrast", "large text", "mirrored touch"],
+      "proseRequired": false
+    },
+    "directSwitch": ["Confirm again", "paint", "release", "fresh press", "send once"],
+    "invalidates": [
+      {
+        "change": "price",
+        "action": "Review changed quote",
+        "release": true,
+        "paint": true,
+        "fresh": true,
+        "submissionsBeforeReview": 0
+      },
+      {
+        "change": "target",
+        "action": "Review changed quote",
+        "release": true,
+        "paint": true,
+        "fresh": true,
+        "submissionsBeforeReview": 0
+      },
+      {
+        "change": "binding",
+        "action": "Review changed quote",
+        "release": true,
+        "paint": true,
+        "fresh": true,
+        "submissionsBeforeReview": 0
+      }
+    ],
+    "settlements": [
+      {
+        "state": "pending",
+        "request": 31,
+        "reserved": 0,
+        "spent": 0,
+        "public": "waiting",
+        "next": "Inspect"
+      },
+      {
+        "state": "locked",
+        "request": 31,
+        "reserved": 1,
+        "spent": 0,
+        "public": "sealed",
+        "next": "Wait for Journey"
+      },
+      {
+        "state": "paid",
+        "request": 31,
+        "reserved": 0,
+        "spent": 1,
+        "public": "Millwater · rival won pan",
+        "next": "Inspect priority"
+      },
+      {
+        "state": "replayed",
+        "request": 31,
+        "reserved": 0,
+        "spent": 1,
+        "public": "Millwater · rival won pan",
+        "next": "Inspect priority"
+      }
+    ],
+    "invalidOffers": [
+      {
+        "reason": "hovering",
+        "state": "refused",
+        "route": ["B.s", "M.s", "M.w"],
+        "editable": true,
+        "reserved": 0,
+        "spent": 0,
+        "claim": false,
+        "public": "waiting",
+        "next": "Ground the kettle or review the receiver"
+      },
+      {
+        "reason": "stale",
+        "state": "refused",
+        "route": ["B.s", "M.s", "M.w"],
+        "editable": true,
+        "reserved": 0,
+        "spent": 0,
+        "claim": false,
+        "public": "waiting",
+        "next": "Ground the kettle or review the receiver"
+      }
+    ],
+    "travelOnly": {
+      "route": ["B.s", "M.s", "M.w"],
+      "tolls": 0,
+      "waivers": 0,
+      "addedSteps": 1,
+      "priceFare": 1,
+      "before": 2,
+      "after": 1,
+      "deadline": 899,
+      "mark": "Millwater",
+      "offer": null,
+      "condition": null,
+      "revision": 8,
+      "locked": false,
+      "spent": 0,
+      "next": "Lock",
+      "draft": "retained locally"
+    },
+    "expired": {
+      "at": 900,
+      "action": "Hold",
+      "spent": 0,
+      "public": "Hold"
+    },
+    "interruption": {
+      "request": 31,
+      "state": "pending",
+      "retry": "same ID",
+      "additionalSpend": 0,
+      "delayedStamp": "keep original target tick",
+      "lockClockDeduction": 0,
+      "runStamp": {
+        "id": 32,
+        "targetTick": 114,
+        "ingressMs": 100,
+        "firstFrozen": 100,
+        "releaseMs": 2000,
+        "status": "applied",
+        "debits": 1,
+        "replayedDebits": 0
+      },
+      "orderFinal": {
+        "id": 31,
+        "status": "locked",
+        "additionalReservations": 0
+      }
+    },
+    "replayLobby": {
+      "seat": 2,
+      "binding": 4,
+      "record": 31,
+      "controls": "touch",
+      "draft": false,
+      "staleBinding": "refuse"
+    },
+    "exit": {
+      "during": "composition",
+      "action": "Back to play",
+      "focus": "Run",
+      "beforeBlur": "fence revision",
+      "retain": "local selection and composition",
+      "ignore": ["late release", "late IME", "stale click", "old focus"],
+      "held": "Release, then Jump",
+      "fresh": "Move immediately",
+      "submitted": 0,
+      "movementOnExit": 0
+    },
+    "stop": {
+      "revoked": "stop before force",
+      "missingClosure": "stop before force",
+      "lostFocus": "restore current legal action",
+      "heldAtD": "keep sampled direction",
+      "heldAtK": "no new edge",
+      "heldAtO": "Release, then Jump",
+      "pressTicks": [44, 45, 54, 81, 90, 91],
+      "admitted": [false, true, true, true, true, false],
+      "atReceipt105": false,
+      "at29": "CPU for this incident",
+      "sample": "pending",
+      "execute": 120,
+      "handback": "Resume after safe sync"
+    }
+  },
+  "refusals": [
+    {
+      "case": "second Lock on pad loss",
+      "reason": "31 still pending"
+    },
+    {
+      "case": "visible draft in replay",
+      "reason": "private composition"
+    },
+    {
+      "case": "unpainted price",
+      "reason": "review required"
+    },
+    {
+      "case": "deadline renewed on switch",
+      "reason": "clock continues"
+    },
+    {
+      "case": "navigation guarded twice",
+      "reason": "fresh presented choice"
+    },
+    {
+      "case": "Travel only debits",
+      "reason": "requires separate Lock"
+    },
+    {
+      "case": "late composition submits",
+      "reason": "stale revision"
+    },
+    {
+      "case": "carry Space to Jump",
+      "reason": "fresh movement required"
+    },
+    {
+      "case": "replace sampled D",
+      "reason": "no proven vacancy"
+    },
+    {
+      "case": "accept authority equality",
+      "reason": "strict proof cutoff"
+    }
+  ]
+}

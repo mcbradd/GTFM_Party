@@ -1,0 +1,372 @@
+{
+  "packet": "C2.v1",
+  "owner": "ArtTools",
+  "input": {
+    "recipe": {
+      "version": 1,
+      "sense": 4097,
+      "form": 70001,
+      "noun": "tea kettle",
+      "operations": [
+        {
+          "id": 1,
+          "value": 500,
+          "label": "tiny",
+          "part": 11,
+          "cue": "grate clearance"
+        },
+        {
+          "id": 161,
+          "value": 1,
+          "label": "hungry",
+          "part": 12,
+          "cue": "spout faces crumb"
+        },
+        {
+          "id": 103,
+          "value": 1,
+          "label": "winged",
+          "part": 14,
+          "cue": "wing effort"
+        },
+        {
+          "id": 81,
+          "value": 1,
+          "label": "magnetic",
+          "part": 15,
+          "cue": "iron leaves balance"
+        }
+      ],
+      "hullMm": [500, 400],
+      "massG": 800,
+      "material": "steel",
+      "sockets": [
+        {
+          "part": 11,
+          "role": "belly",
+          "xyMm": [250, 400]
+        },
+        {
+          "part": 12,
+          "role": "spout",
+          "xyMm": [500, 100]
+        },
+        {
+          "part": 13,
+          "role": "open handle",
+          "xyMm": [50, 200]
+        },
+        {
+          "part": 14,
+          "role": "wing hinge",
+          "xyMm": [200, 160]
+        },
+        {
+          "part": 15,
+          "role": "pole",
+          "xyMm": [350, 300]
+        },
+        {
+          "part": 16,
+          "role": "lid",
+          "xyMm": [250, 40]
+        }
+      ],
+      "channels": ["thermal", "liquid", "food", "lift", "magnetic"],
+      "needs": ["crumb"],
+      "actuators": ["turn spout", "beat wings", "attract iron"],
+      "exclusions": ["wooden target"],
+      "rigLayers": [14, 11, 13, 16, 12, 15],
+      "actions": ["heat", "pour"],
+      "palette": ["simmer", "stream", "flutter", "clink"],
+      "previewStamps": 0
+    },
+    "bench": {
+      "grateMm": 300,
+      "tinyMassG": 100,
+      "liftCapacityG": 150,
+      "normalLiftCapacityG": 900,
+      "waterG": 0,
+      "spoon": "iron",
+      "poleReachMm": 400,
+      "poleDistanceMm": 300,
+      "decoyReachMm": 100,
+      "decoyDistanceMm": 110
+    },
+    "probes": [
+      {
+        "name": "full",
+        "remove": 0
+      },
+      {
+        "name": "no-size",
+        "remove": 1
+      },
+      {
+        "name": "no-hunger",
+        "remove": 161
+      },
+      {
+        "name": "no-wings",
+        "remove": 103
+      },
+      {
+        "name": "no-pull",
+        "remove": 81
+      },
+      {
+        "name": "wood",
+        "remove": 0,
+        "spoon": "wood"
+      },
+      {
+        "name": "overload",
+        "remove": 0,
+        "waterG": 200
+      },
+      {
+        "name": "no-decoy",
+        "remove": 0,
+        "decoy": false
+      }
+    ],
+    "signalParts": [
+      {
+        "id": 17,
+        "role": "clapper"
+      },
+      {
+        "id": 18,
+        "role": "receiver"
+      },
+      {
+        "id": 19,
+        "role": "nearer magnet"
+      }
+    ],
+    "signals": [
+      {
+        "id": 21,
+        "incident": 20,
+        "emitter": 17,
+        "receiver": 18,
+        "signal": "score",
+        "pitch": "low",
+        "contributors": [21],
+        "owner": 3,
+        "operator": 6,
+        "onset": 60,
+        "end": 68
+      },
+      {
+        "id": 22,
+        "incident": 20,
+        "emitter": 17,
+        "receiver": 18,
+        "signal": "material chatter",
+        "pitch": "low",
+        "contributors": [22],
+        "owner": 3,
+        "operator": 6,
+        "onset": 61,
+        "end": 69
+      },
+      {
+        "id": 23,
+        "incident": 20,
+        "emitter": 17,
+        "receiver": 18,
+        "signal": "score",
+        "pitch": "high",
+        "contributors": [23],
+        "owner": 3,
+        "operator": 6,
+        "onset": 65,
+        "end": 73
+      }
+    ]
+  },
+  "expected": {
+    "readings": [
+      {
+        "name": "full",
+        "widthMm": 250,
+        "clears": true,
+        "crumb": "pursue",
+        "wings": "lift",
+        "pullPart": 15,
+        "pourPart": 12,
+        "pourMm": [250, 50]
+      },
+      {
+        "name": "no-size",
+        "widthMm": 500,
+        "clears": false,
+        "crumb": "pursue",
+        "wings": "lift",
+        "pullPart": 15,
+        "pourPart": 12,
+        "pourMm": [500, 100]
+      },
+      {
+        "name": "no-hunger",
+        "widthMm": 250,
+        "clears": true,
+        "crumb": "ignore",
+        "wings": "lift",
+        "pullPart": 15,
+        "pourPart": 12,
+        "pourMm": [250, 50]
+      },
+      {
+        "name": "no-wings",
+        "widthMm": 250,
+        "clears": true,
+        "crumb": "turn",
+        "wings": "grounded",
+        "pullPart": 15,
+        "pourPart": 12,
+        "pourMm": [250, 50]
+      },
+      {
+        "name": "no-pull",
+        "widthMm": 250,
+        "clears": true,
+        "crumb": "pursue",
+        "wings": "lift",
+        "pullPart": 0,
+        "pourPart": 12,
+        "pourMm": [250, 50]
+      },
+      {
+        "name": "wood",
+        "widthMm": 250,
+        "clears": true,
+        "crumb": "pursue",
+        "wings": "lift",
+        "pullPart": 0,
+        "pourPart": 12,
+        "pourMm": [250, 50]
+      },
+      {
+        "name": "overload",
+        "widthMm": 250,
+        "clears": true,
+        "crumb": "turn",
+        "wings": "strain",
+        "pullPart": 15,
+        "pourPart": 12,
+        "pourMm": [250, 50]
+      },
+      {
+        "name": "no-decoy",
+        "widthMm": 250,
+        "clears": true,
+        "crumb": "pursue",
+        "wings": "lift",
+        "pullPart": 15,
+        "pourPart": 12,
+        "pourMm": [250, 50]
+      }
+    ],
+    "consumers": {
+      "rules": [
+        "full",
+        "no-size",
+        "no-hunger",
+        "no-wings",
+        "no-pull",
+        "wood",
+        "overload",
+        "no-decoy"
+      ],
+      "Workshop": [
+        "full",
+        "no-size",
+        "no-hunger",
+        "no-wings",
+        "no-pull",
+        "wood",
+        "overload",
+        "no-decoy"
+      ],
+      "Index": [
+        "full",
+        "no-size",
+        "no-hunger",
+        "no-wings",
+        "no-pull",
+        "wood",
+        "overload",
+        "no-decoy"
+      ],
+      "presentation": [
+        "full",
+        "no-size",
+        "no-hunger",
+        "no-wings",
+        "no-pull",
+        "wood",
+        "overload",
+        "no-decoy"
+      ]
+    },
+    "attacks": [
+      {
+        "id": 21,
+        "onset": 60,
+        "mark": "1 low",
+        "caption": "Low strike"
+      },
+      {
+        "id": 23,
+        "onset": 65,
+        "mark": "2 high",
+        "caption": "High strike"
+      }
+    ],
+    "discarded": [22]
+  },
+  "refusals": [
+    {
+      "case": "stale-socket",
+      "reason": "geometry"
+    },
+    {
+      "case": "fifth-effect",
+      "reason": "recipe"
+    },
+    {
+      "case": "preview-only",
+      "reason": "consumers"
+    },
+    {
+      "case": "handle-pour",
+      "reason": "working-part"
+    },
+    {
+      "case": "decoy-credit",
+      "reason": "working-part"
+    },
+    {
+      "case": "wood-pull",
+      "reason": "working-part"
+    },
+    {
+      "case": "overloaded-flight",
+      "reason": "working-part"
+    },
+    {
+      "case": "reversed-credit",
+      "reason": "signal"
+    },
+    {
+      "case": "missing-cause",
+      "reason": "signal"
+    },
+    {
+      "case": "lost-score",
+      "reason": "lasting-fact"
+    }
+  ]
+}
