@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.1** · [f021406](https://github.com/mcbradd/GTFM_Party/commit/f021406ab4be94d101c570793a91ca216ddefc06) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50465369974) · Built 2026-12-19T08:30:50.361Z
+Verified **v0.1.1** · [a52e07b](https://github.com/mcbradd/GTFM_Party/commit/a52e07b5e88edd1f64f205c546c37b6d3269528e) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50465706229) · Built 2026-12-19T08:39:01.300Z
 
 Release compared all 20 [published files](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) with the tested build, ran desktop and phone Chromium scenarios and opened every listed community entry on Pages.
 
@@ -33,11 +33,11 @@ Release compared all 20 [published files](https://github.com/mcbradd/GTFM_Party/
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [7b75436](https://github.com/mcbradd/GTFM_Party/commit/7b75436249bab7b0d1fe789dbd7db4ae16aa57a6) | Use the GTFM&#95;Party name in the welcome artwork and instructions | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [992ae20](https://github.com/mcbradd/GTFM_Party/commit/992ae20301dd2658b8058d51fd92e94f3ef69973) | Align the newly merged contribution guide with the Release workflow | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [6b53d64](https://github.com/mcbradd/GTFM_Party/commit/6b53d64d2887ec2eb5ddabad29613fad0ff0861b) | Use GTFM&#95;Party as the sole project name across the game, docs and release pipeline | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [a29932d](https://github.com/mcbradd/GTFM_Party/commit/a29932d235cd37936f3eedb75d691ec6ee45c1ca) | Welcome players and first-time makers with four direct paths and automatic Impeccable checks | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [ed4a0cb](https://github.com/mcbradd/GTFM_Party/commit/ed4a0cb8ae1e3b8294a04fbff9a4916b4354daf1) | Explain automatic contribution checks and maintainer handoff | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [ba6dee8](https://github.com/mcbradd/GTFM_Party/commit/ba6dee8c34761bdf4d2123ce780f3834386e8025) | Track linked CRs, audit failures and bound settled history | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [901a989](https://github.com/mcbradd/GTFM_Party/commit/901a9895bf19698e8ccd074333defb540c49b147) | Reconcile community intake, CI reviews and verified releases on GitHub runners | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Play the collection
 
