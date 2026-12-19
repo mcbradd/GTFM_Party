@@ -2,10 +2,13 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+141.1** · [f8e9c05](https://github.com/mcbradd/GTFM_Party/commit/f8e9c05c61ef72504d24942c352a51164d013a6d) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50530375990) · Built 2026-12-19T19:33:36.696Z
+Verified **v0.1.2+144.1** · [b9bdf9b](https://github.com/mcbradd/GTFM_Party/commit/b9bdf9bf21ab9b570940593f39494d8f386bfc41) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50530771543) · Built 2026-12-19T19:37:50.786Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [b9bdf9b](https://github.com/mcbradd/GTFM_Party/commit/b9bdf9bf21ab9b570940593f39494d8f386bfc41) | Aim creations upside down, sideways or upright and preserve manual tilts through handoff (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [abddb55](https://github.com/mcbradd/GTFM_Party/commit/abddb55b4d8cdb012c47df02b5054888bbbc365c) | Let makers require a creation to survive the run and retry on the same clock (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [58d1005](https://github.com/mcbradd/GTFM_Party/commit/58d1005cbb6039859331ec9af62cd4a460d11073) | Water seeds by touch, dry wet creations with heat and wash away beam-blocking smoke (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [f8e9c05](https://github.com/mcbradd/GTFM_Party/commit/f8e9c05c61ef72504d24942c352a51164d013a6d) | Let makers put the finish on a creation for a moving tag challenge (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [4371a43](https://github.com/mcbradd/GTFM_Party/commit/4371a434e09202290bd7c231d2e2fe8c7d3bf80f) | Reshape creations into round or square bodies and keep their material and cargo rules (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [068467d](https://github.com/mcbradd/GTFM_Party/commit/068467d7cead4206b8450bdae6818e7efc96ffa4) | Show what opened each runner's flag and retain progress on reload (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
