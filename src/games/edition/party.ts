@@ -901,13 +901,17 @@ export async function play() {
     sentAt = 0;
   const queued = new Map<number, Map<number, number>>();
   const lastSample = Array<number>(6).fill(-1);
-  function schedule(seat: number, mask: number, sample: unknown) {
+  function schedule(seat: number, mask: number, sample: unknown, viewed: unknown = sample) {
     if (
       typeof sample !== "number" ||
       !Number.isInteger(sample) ||
       sample < 0 ||
       sample > ticks ||
-      (mask !== 0 && ticks - sample >= staleTicks) ||
+      typeof viewed !== "number" ||
+      !Number.isInteger(viewed) ||
+      viewed < 0 ||
+      viewed > sample ||
+      (mask !== 0 && ticks - viewed >= staleTicks) ||
       sample < lastSample[seat]
     )
       return;
@@ -922,7 +926,7 @@ export async function play() {
     // pulse for jump, drop or interaction and restore the latest held state.
     const prior = changes.get(seat) ?? 0;
     const pulse = phase === "race" ? prior & ~masks[seat] & ~mask & (0xfc | previousDevice) : 0;
-    const seen = targets[sample % staleTicks][seat];
+    const seen = targets[viewed % staleTicks][seat];
     const held = mask | (mask & 16 ? seen & 0xf00 : 0) | (mask & 32 ? seen & 0xf000 : 0);
     const tapped = pulse | (pulse & 16 ? prior & 0xf00 : 0) | (pulse & 32 ? prior & 0xf000 : 0);
     changes.set(seat, held | tapped);
@@ -1029,11 +1033,13 @@ export async function play() {
       taps.has("PreviousDevice") ? previousDevice : 0,
     );
     taps.clear();
-    if (sent === mask && (!mask || displayedTick - sentAt < refreshTicks)) return;
-    sentAt = displayedTick;
+    // Guests replay steps between draws. Schedule from the latest simulation
+    // tick like the host, but target the item visible when the player pressed.
+    if (sent === mask && (!mask || ticks - sentAt < refreshTicks)) return;
+    sentAt = ticks;
     sent = mask;
-    if (room.seat) room.send(["keys", turn(), mask, displayedTick]);
-    else schedule(0, mask, displayedTick);
+    if (room.seat) room.send(["keys", turn(), mask, ticks, displayedTick]);
+    else schedule(0, mask, ticks, displayedTick);
   }
   // The host sequences the same inputs for every deterministic physics step.
   // Only the host advances the race clock. Clients replay ordered frame batches.
@@ -1049,7 +1055,7 @@ export async function play() {
       validMask(value) &&
       (phase === "ready" || phase === "race")
     ) {
-      schedule(from, value, values[0]);
+      schedule(from, value, values[0], values[1]);
     } else if (
       kind === "clock" &&
       phase === "build" &&
