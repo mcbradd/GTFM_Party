@@ -480,7 +480,10 @@ export async function play() {
     scene.requireSwitch = !prior;
     remaining ||= 35;
     status.textContent = scene.requireSwitch
-      ? "Each runner must start or stop any device with E, Enter or gamepad X before finishing."
+      ? "Each runner must " +
+        (room && touchScreen ? "tap " : "press ") +
+        switchControl +
+        " near a device before finishing."
       : "Switches are optional again.";
   };
   function placing(i: number, times = seats.map((s) => s.finish)) {
@@ -879,6 +882,9 @@ export async function play() {
         requestAnimationFrame(frame);
       })
     : undefined;
+  // Each online player uses their own keyboard or touch controls.
+  const switchControl = room ? (touchScreen ? "Switch" : "E") : "E, Enter or gamepad X";
+  const grabControl = room ? "F" : "F, right Shift or gamepad LT";
   const masks = Array<number>(6).fill(0);
   // Allow ten 120 Hz steps for a displayed frame to reach a player and
   // their response to return. Late input takes the next open step, never
@@ -1564,7 +1570,7 @@ export async function play() {
     else if (idea.handling === "carry")
       status.textContent = touchScreen
         ? "Tap Grab near this item. Closest wins a contested grab."
-        : "Anyone can grab and drop this with F, right Shift or gamepad LT. Closest wins a contested grab.";
+        : "Grab or drop with " + grabControl + ". Closest wins a contested grab.";
     else if (idea.soundRange && idea.switchedOff)
       status.textContent =
         "Switch on to wake sleepers inside the dotted circle, even with sound muted.";
@@ -1574,11 +1580,13 @@ export async function play() {
     else if (idea.switchedOff)
       status.textContent = touchScreen
         ? "Starts off. Run close and tap Switch to turn it on for everyone."
-        : "Starts off. Run close and use E, Enter or gamepad X to switch it for everyone.";
+        : "Starts off. Run close and press " + switchControl + " to switch it for everyone.";
     else if (idea.bouncy && idea.trigger === "device")
       status.textContent = touchScreen
         ? "Land on top to bounce. Add firm for steady ground, or tap Switch nearby."
-        : "Land on top to bounce. Add firm for a steady surface, or switch the bounce with E, Enter or gamepad X.";
+        : "Land on top to bounce. Add firm for a steady surface, or switch the bounce with " +
+          switchControl +
+          ".";
     else if (idea.magnetic)
       status.textContent =
         "Pulls loose metal. Try a steel ball or light metal crate. Grab it to break the pull.";
