@@ -1,0 +1,341 @@
+{
+  "issue": 3,
+  "revision": "L0.002",
+  "status": "proposal. implementation forbidden until independent audit, Cross and Executive countersignature on these exact bytes",
+  "owner": "Producer",
+  "onlyWrite": "docs/production2/lock/",
+  "precheck": "62282e08cbb4c0dc8dc209802347607bf586c889",
+  "checkoutBase": "3e0d41d96c27fe9d855e8b6e90b78511eb1b52a2",
+  "snapshot": "908180f2d8c7a05b063e5703cc035aed56aff396",
+  "snapshotSHA256": "519ae662025a293f3b0d43aa6fbfe1071f2acb55a3b1278c38c3f4a3a9368e09",
+  "approval": "af48f56773742bcae501d88af0ec8a390894e6cc",
+  "main": "233bb80a06b0a2d5edbe055829afff087b9a939e",
+  "launchBase": "accepted integration descendant of main with this lock and separate signed review records. Recheck main before every .0 and release.",
+  "sourceBase": "docs/production2/",
+  "sourceUnit": "1-based LF lines, inclusive. Entire named paragraph, table row, section and applicable linked tests are binding. Static source bytes at snapshot. h3 and approvals at approval.",
+  "source": {
+    "p0": "production.md",
+    "vf": "verification.md",
+    "ct": "content.md",
+    "te": "technology.md",
+    "dc": "discovery.md",
+    "dr": "direction.md",
+    "ec": "ecology.md",
+    "bd": "board.md",
+    "la": "language.md",
+    "co": "community.md",
+    "pr": "product.md",
+    "in": "controls.md",
+    "sh": "show.md",
+    "h3": "reviews/r4/moderation.md"
+  },
+  "scope": [
+    "mandate.md",
+    "decisions/community-request.md",
+    "commission.md",
+    "hearing.md",
+    "p0:1-660",
+    "vf:1-456",
+    "h3:1-28",
+    "AGENTS.md at current main"
+  ],
+  "schemas": {
+    "orders": [
+      "id",
+      "sprint",
+      "agent",
+      "after",
+      "independent",
+      "paths",
+      "testAndDone",
+      "pool",
+      "depth",
+      "tail",
+      "optionalNegative",
+      "optionalAcceptance"
+    ],
+    "roster": [
+      "agent",
+      "model",
+      "exposureClass",
+      "identity",
+      "principal",
+      "activation"
+    ],
+    "products": [
+      "id",
+      "parent",
+      "orderedAxes",
+      "capacity",
+      "executor",
+      "testAndDone",
+      "qualification",
+      "subset"
+    ],
+    "suites": [
+      "case",
+      "testAndDone",
+      "supplierOrder",
+      "supplier",
+      "qualification",
+      "independentChallenger"
+    ],
+    "contracts": [
+      "packet",
+      "writer",
+      "contributors",
+      "fixtures"
+    ],
+    "lots": [
+      "id",
+      "agent",
+      "afterSpaceSeparated",
+      "reviewersSpaceSeparated",
+      "pathsSpaceSeparated",
+      "testAndDoneProductionLine",
+      "pool"
+    ],
+    "kits": [
+      "package-kit",
+      "exactBrief",
+      "source"
+    ],
+    "operations": [
+      "desk-operation",
+      "exactBrief",
+      "source"
+    ],
+    "plates": [
+      "worldPlate",
+      "name",
+      "source"
+    ],
+    "districts": [
+      "boardWorld",
+      "plateDigits",
+      "source"
+    ],
+    "sites": [
+      "boardWorldAddress",
+      "name",
+      "worldPlate",
+      "source"
+    ],
+    "cold": [
+      "phase",
+      "probe",
+      "worldJobOrBoard",
+      "pass",
+      "primary",
+      "alternate",
+      "assignedVisitorBoard",
+      "assignedVisitorPace"
+    ],
+    "q16": [
+      "world",
+      "pass",
+      "phase",
+      "stratum",
+      "count",
+      "sourceColumn"
+    ],
+    "desk": [
+      "slot",
+      "cut",
+      "type",
+      "eligibility",
+      "searcher"
+    ],
+    "appearances": [
+      "cut",
+      "type",
+      "localOrdinal",
+      "runnerMinutes"
+    ],
+    "capacity": [
+      "productionLine",
+      "verbatimCellsInSourceOrder"
+    ],
+    "annex": [
+      "key",
+      "source",
+      "owner",
+      "order",
+      "reviewer",
+      "scope"
+    ]
+  },
+  "rowFiles": ".ndjson, one array per LF, no header",
+  "models": {
+    "AU": [
+      "gpt-6.3-astra",
+      "ultra"
+    ],
+    "AX": [
+      "gpt-6.3-astra",
+      "xhigh"
+    ],
+    "AH": [
+      "gpt-6.3-astra",
+      "high"
+    ],
+    "SH": [
+      "gpt-6.2-sol",
+      "high"
+    ],
+    "SM": [
+      "gpt-6.2-sol",
+      "medium"
+    ],
+    "TH": [
+      "gpt-6.1-terra",
+      "high"
+    ]
+  },
+  "location": {
+    "worktree": "C:/Projects/wp-{identity}",
+    "branch": "wp/3-{identity}-{cut}",
+    "cut": "001 first. Advance serial only after recorded closure. No other writer.",
+    "private": "D:/GTFM_Party-Evidence/issue-3/private-local/{digest}/{identity}/{order}/{attempt}",
+    "executive": "/root coordination and decisions only, C:/Projects/GTFM_Party feat/edition-production. No implementation or self-review.",
+    "blind": "signed detached play or media projection at the reserved path. Branch identifier held by Integrator outside the reader environment. No .git, repository or credentials for a blind principal."
+  },
+  "paths": {
+    "": "src/games/edition/",
+    "!": "",
+    "@": "art/edition/",
+    "+": "scripts/edition/",
+    "~": "tests and segregated evidence only per p0:65",
+    "cases": [
+      "tests/unit/edition/{order}/",
+      "tests/browser/edition/{order}/",
+      "scripts/edition/cases/{order}/"
+    ]
+  },
+  "stepFactor": [
+    [
+      "0",
+      "Producer",
+      "Integrator",
+      "p0:42",
+      "register actual runtime, disjoint principal and slot, current accepted parents, rollback proof, budget, fixture and fingerprint"
+    ],
+    [
+      "1",
+      "agent",
+      "independent",
+      "p0:43",
+      "own earlier separate checklist, decisions, Done, negative and positive tests. Require observed red on parent or controlled mutation before any production."
+    ],
+    [
+      "2",
+      "agent",
+      "independent",
+      "p0:44",
+      "only listed output. Execute targeted checks plus npm test, diffs, evidence, provenance and topic push."
+    ],
+    [
+      "3",
+      "independent",
+      "Auditor",
+      "p0:45",
+      "from another tree run original test plus a fresh disproof. All assigned reviewers must pass."
+    ],
+    [
+      "4",
+      "Integrator",
+      "Cross",
+      "p0:46",
+      "preserve both commits. Integrate accepted dependencies, full tests and production browser replay on combined tree."
+    ],
+    [
+      "5",
+      "Auditor",
+      "Producer",
+      "p0:47",
+      "link exact integrated and public receipts with tests, deployment and live confirmations. Keep open if missing."
+    ]
+  ],
+  "scopePerStep": "Every order, occurrence, factor member, receipt, revisit, overlay, fault or repair has .0 through .5. A report task uses a preregistered checklist and planted offline control in .1 before observation. Escalate any co-authorship per dispatch.json. Producer closes after .5. Cross validates Auditor, Executive validates Producer and Cross.",
+  "guard": {
+    "A1.2": [
+      "A1.1",
+      "Q01.red.1"
+    ],
+    "A2.2": [
+      "A2.1",
+      "all A2.C*.4"
+    ],
+    "A3-A9.2": [
+      "Q.ready.4",
+      "own .1"
+    ],
+    "L0.4": [
+      "L0.3",
+      "Audit.result",
+      "Cross.result",
+      "Executive.signature"
+    ],
+    "Z2.4": [
+      "all Q except Q12 and Q18 signed on candidate",
+      "CO-08.rc.4"
+    ],
+    "Z7.5": [
+      "same live identity",
+      "all live proofs",
+      "10 fresh yes pairs",
+      "Executive verdict"
+    ]
+  },
+  "gates": [
+    "L0",
+    "G1",
+    "G2",
+    "G3",
+    "CO-05",
+    "X-1",
+    "CO-06.1",
+    "X-2",
+    "CO-06.2",
+    "X-3",
+    "CO-06.3",
+    "X-4",
+    "CO-06.4",
+    "G4",
+    "G5",
+    "Z1",
+    "Z2",
+    "Z3",
+    "Z4",
+    "Q12",
+    "Z5",
+    "Q18",
+    "Z6",
+    "Z7"
+  ],
+  "forecast": {
+    "base": 1838.25,
+    "repair": 368,
+    "service": 32,
+    "active": 2238.25,
+    "fixedRunner": 971.304,
+    "branchIllustration": 3080,
+    "waitUpperAdditional": 2.4,
+    "measurement": "p0:479-660",
+    "amendments": "p0:547-572",
+    "pools": "@ marks shared base hours for one order including its red/fixture subrecords. Indexed rows share capacity lines 489..501. SHARED draws from p0:550 and specific sprint increases, CO-01..08 use p0:318-325 once. No implied duplicate booking. Measure and fund before a larger scope. Runner lines 580..597 plus actual divergent branches.",
+    "bell": "p0:562. Existing 60 min, charge 15 combined minutes to the three A2.C4 contributors, five combined at C24.Bell and the remaining 40 at the actual Bell work. Q03 and the independent audio rehearsals retain separate bookings. Reprice actual service, no double charge."
+  },
+  "paperMain": "a82dc606e8ef58ded8e86621b8d0f0384cc3a5bc",
+  "paperTreeMatches": "719581ae37a4132bf108c1eddf2e55d287ca5190",
+  "integration": "bd4643b787f1008d633590e25953fa5ae3b1edcd",
+  "previous": {
+    "revision": "L0.001",
+    "commit": "9bb0051705c1fa0a9d9dedd5b296459ad8d38740",
+    "digest": "ce3a5274f4503171391a87f726e52f819977ba119997b1db424d7569e77125d4"
+  },
+  "prechecks": [
+    "96470f93a7b82f86f5b207db438d21a17a9e083d",
+    "2cc0cd92a5e2e9398e5dbddf0d36c5991167378f"
+  ]
+}

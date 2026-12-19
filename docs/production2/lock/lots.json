@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "cartesian": [
+    "pkg",
+    "kit",
+    "lot"
+  ],
+  "axes": "axes.json",
+  "roles": "lots.ndjson",
+  "step": "step",
+  "senses": "registry (1..2048 per package, immutable, unrelated to row ordinal)",
+  "positions": "row",
+  "bounds": {
+    "kits": 256,
+    "reservedLotsPerKit": 32,
+    "reservedWindows": 8192,
+    "reservedOrders": 32768,
+    "positionsPerLot": 64,
+    "maxProposalsPerWindow": 64,
+    "noMix": true
+  },
+  "activation": [
+    "K brief accepted on its own .1 control, L may then proceed before final K. A4/B4 required. Lot predecessor R uses completed K and L, each .4.",
+    "T.assigned means accepted operation subrecords for the declared traits in the signed C2 consumer manifest. Freeze the actual input IDs and C2 crossover records before .1. Bind approved R/T subrecords as inputs before every receiver, district, suggestion, encounter, bench, story, animation, family, dispatch, play projection and Y. No placeholder may pass.",
+    "At R.2 results are restricted. V and F each perform .0-.4 on distinct masked views. Their separately signed .4 records are the .3 joint gate of R. Neither sees the other's answer. Auditor verifies controls, provenance, coverage and invocations. No graph edge R.4 to V or F. If inspection fails retain the row and repair before any credit.",
+    "Close Lots-{p}-{k} only after every activated R.4 for that kit and receipt for rejected and unopened positions. X-q recomputes on the cumulative active set. Carry proof only under p0:422-439, ct:268-322, vf:48. Trigger V/F fresh reads by kit and exact rival edge, using PrintJudge-{p}-r1 and UseJudge-{p}-r1 on freeze or invalidation, advance rN thereafter.",
+    "Pilot positions and density plus only needed early senses or T parts are S3. T-{d}.op-{j}, K, L, R, V, F, map and art portions accepted before C27 are debited once. Pilot.catalog joins only the records named at p0:304. No whole Lots, X, full T desk, completed N-E or G/Y prerequisite to pilot.",
+    "All 001..032 windows have assigned owners even unopened. No spend, acceptance or automatic quota from empty cells. Extend n, package overflow or replacement kit by explicit pre-test amendment only. New forms, sources or seeds use reserved ordinals in order of signed intake. Reject an unresolved active row, unknown license, duplicated stable ID, overflow or unreviewed edge."
+  ],
+  "budget": "Use measured per-unit service rates p0:487-506, increments p0:550-572 and independent reread reserve. 640 lots is an initial forecast. Reprice expanded queue before opening."
+}
