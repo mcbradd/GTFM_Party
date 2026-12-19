@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+272.1** · [d0b943e](https://github.com/mcbradd/GTFM_Party/commit/d0b943e6e972e3fe6b54bdaaab0e85efe4a33a9c) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50555562618) · Built 2026-12-19T23:47:03.495Z
+Verified **v0.1.2+273.1** · [8d10278](https://github.com/mcbradd/GTFM_Party/commit/8d102781c5d9a892f7dbf633f21f700c5c9b98f5) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50555924953) · Built 2026-12-19T23:50:56.374Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [8d10278](https://github.com/mcbradd/GTFM_Party/commit/8d102781c5d9a892f7dbf633f21f700c5c9b98f5) | Recalculate cargo weight and shared flotation when wood replaces dense materials (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [d0b943e](https://github.com/mcbradd/GTFM_Party/commit/d0b943e6e972e3fe6b54bdaaab0e85efe4a33a9c) | Apply stone weight and nonmagnetic behavior to shared cargo and platforms (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [f55c23a](https://github.com/mcbradd/GTFM_Party/commit/f55c23afaa5ea4db383a83a6402fa51d5b6655e8) | Treat wood as a material edit on selected cargo and a noun on its own (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [6c69a30](https://github.com/mcbradd/GTFM_Party/commit/6c69a30737980d5ed3089327653d636f88bcc5cc) | Explain missed collection goals consistently through six-player scoring and match export (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
