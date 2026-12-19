@@ -62,13 +62,18 @@
         "occluded": false
       }
     ],
-    "selection": { "scheme": "touch", "selections": 1, "sends": 0, "focus": "Buy 1 step" },
+    "selection": {
+      "scheme": "touch",
+      "selections": 1,
+      "sends": 0,
+      "focus": "Buy 1 step"
+    },
     "review": {
       "focus": "Lock",
       "name": "Lock · Runner Shed · Sail · 1 Fare",
       "remaining": 0,
       "through": 899,
-      "fallback": "Hold at Windbreak · Sail · free"
+      "fallback": "Windbreak → Cracked Summit · Leaf · automatic flag bid · free"
     },
     "navigate": [
       ["896 pad neutral", "ready", 0],
@@ -80,7 +85,7 @@
       ["898 touch focus Lock", "review visible", 0],
       ["899 South down", "Confirm again", 0],
       ["899 South up", "consumed", 0],
-      ["900 deadline", "Hold at Windbreak · Sail · free", 0]
+      ["900 deadline", "Windbreak → Cracked Summit · Leaf · automatic flag bid · free", 0]
     ],
     "repair": [
       ["pad to touch down 9 at 440,270", "Confirm again", 0],
@@ -132,19 +137,134 @@
       [56, "authority acknowledges", "one occupied slot"],
       [57, "Space up", "no retraction"],
       [120, "common restart", "execute once"]
-    ]
+    ],
+    "expiry": {
+      "visible": [
+        [0, "Orders open", "Windbreak → Cracked Summit · Leaf · automatic flag bid · free"],
+        [1, "first touch 8", "Windbreak → Cracked Summit · Leaf · automatic flag bid · free"],
+        [
+          898,
+          "paid proposal in focus",
+          "Windbreak → Cracked Summit · Leaf · automatic flag bid · free"
+        ]
+      ],
+      "noRequest": {
+        "reason": "Time ran out before confirmation",
+        "journey": {
+          "route": ["Windbreak", "Cracked Summit"],
+          "steps": 1,
+          "mark": "Leaf",
+          "passage": [],
+          "automatic": ["Cracked Summit flag bid"],
+          "optional": [],
+          "privateOfferSubmitted": false,
+          "spend": 0,
+          "faresLeft": 1,
+          "wordSubmitted": false,
+          "unfinishedWord": "retained privately"
+        }
+      },
+      "pendingAccepted": [
+        ["deadline", 31, "wait"],
+        ["accepted", 31, "retain Lock"],
+        ["reveal", 31, "Runner Shed · Sail · 1 Fare · no flag bid"]
+      ],
+      "pendingRefused": [
+        ["deadline", 31, "wait"],
+        ["refused", 31, "no Lock"],
+        [
+          "timeout",
+          31,
+          {
+            "route": ["Windbreak", "Cracked Summit"],
+            "steps": 1,
+            "mark": "Leaf",
+            "passage": [],
+            "automatic": ["Cracked Summit flag bid"],
+            "optional": [],
+            "privateOfferSubmitted": false,
+            "spend": 0,
+            "faresLeft": 1,
+            "wordSubmitted": false,
+            "unfinishedWord": "retained privately"
+          }
+        ]
+      ],
+      "voluntaryHold": {
+        "actions": ["Hold here", "Lock", "accepted"],
+        "journey": {
+          "route": ["Windbreak"],
+          "steps": 0,
+          "mark": "Sail",
+          "automatic": [],
+          "spend": 0
+        }
+      },
+      "recoveryHold": {
+        "reason": "Exceptional recovery requires staying",
+        "published": "Hold at Windbreak · Sail · free",
+        "journey": {
+          "route": ["Windbreak"],
+          "steps": 0,
+          "mark": "Sail",
+          "automatic": [],
+          "spend": 0
+        }
+      }
+    }
   },
   "refusals": [
-    { "case": "reflow to paid action", "reason": "focus displaced" },
-    { "case": "reuse support slot", "reason": "deck replaced" },
-    { "case": "keyboard over landing", "reason": "landing covered" },
-    { "case": "shrink before shift", "reason": "clipped landmark" },
-    { "case": "stale camera", "reason": "wrong contact" },
-    { "case": "old touch region", "reason": "hit misses landing" },
-    { "case": "switch press sends Lock", "reason": "Confirm again" },
-    { "case": "changed price, target or binding", "reason": "Review new quote" },
-    { "case": "pending retry", "reason": "Waiting for host" },
-    { "case": "missing closure", "reason": "Unproven slot" },
-    { "case": "hold across Now", "reason": "Release, then Jump" }
+    {
+      "case": "reflow to paid action",
+      "reason": "focus displaced"
+    },
+    {
+      "case": "reuse support slot",
+      "reason": "deck replaced"
+    },
+    {
+      "case": "keyboard over landing",
+      "reason": "landing covered"
+    },
+    {
+      "case": "shrink before shift",
+      "reason": "clipped landmark"
+    },
+    {
+      "case": "stale camera",
+      "reason": "wrong contact"
+    },
+    {
+      "case": "old touch region",
+      "reason": "hit misses landing"
+    },
+    {
+      "case": "switch press sends Lock",
+      "reason": "Confirm again"
+    },
+    {
+      "case": "changed price, target or binding",
+      "reason": "Review new quote"
+    },
+    {
+      "case": "pending retry",
+      "reason": "Waiting for host"
+    },
+    {
+      "case": "ordinary timeout holds",
+      "reason": "Take published free journey"
+    },
+    {
+      "case": "default before pending receipt",
+      "reason": "Wait for host decision"
+    },
+    {
+      "case": "missing closure",
+      "reason": "Unproven slot"
+    },
+    {
+      "case": "hold across Now",
+      "reason": "Release, then Jump"
+    }
   ]
 }
