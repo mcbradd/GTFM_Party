@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+146.1** · [7c25e89](https://github.com/mcbradd/GTFM_Party/commit/7c25e89ca47ac46d15d6a91536c28aa216486665) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50530983249) · Built 2026-12-19T19:40:35.693Z
+Verified **v0.1.2+148.1** · [2a5d6f0](https://github.com/mcbradd/GTFM_Party/commit/2a5d6f00e99e7be4ad7a69272663f23926df5d80) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50531300677) · Built 2026-12-19T19:43:05.227Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -38,11 +38,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [2a5d6f0](https://github.com/mcbradd/GTFM_Party/commit/2a5d6f00e99e7be4ad7a69272663f23926df5d80) | Run wind turbines and unlock flags with unobstructed airflow across challenge reloads (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [1c4fe48](https://github.com/mcbradd/GTFM_Party/commit/1c4fe48aed081da976fd89d273e3971177a0bc17) | Preview whether an opening tool will force a retry or unlock the flag (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [7c25e89](https://github.com/mcbradd/GTFM_Party/commit/7c25e89ca47ac46d15d6a91536c28aa216486665) | Track switch loads, parcel pickup and moving finishes during inspection and play (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [80f96d3](https://github.com/mcbradd/GTFM_Party/commit/80f96d3cb1ca0a0a8d5901037caf0faa9648ece8) | Use sunlight and aimed beams to run solar creations, feed circuits and unlock flags (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [b9bdf9b](https://github.com/mcbradd/GTFM_Party/commit/b9bdf9bf21ab9b570940593f39494d8f386bfc41) | Aim creations upside down, sideways or upright and preserve manual tilts through handoff (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [abddb55](https://github.com/mcbradd/GTFM_Party/commit/abddb55b4d8cdb012c47df02b5054888bbbc365c) | Let makers require a creation to survive the run and retry on the same clock (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [58d1005](https://github.com/mcbradd/GTFM_Party/commit/58d1005cbb6039859331ec9af62cd4a460d11073) | Water seeds by touch, dry wet creations with heat and wash away beam-blocking smoke (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Play the collection
 
