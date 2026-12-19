@@ -2,10 +2,12 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+172.1** · [cffe231](https://github.com/mcbradd/GTFM_Party/commit/cffe2312b606c4d47950379d52dce455c374b616) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50535933309) · Built 2026-12-19T20:29:16.539Z
+Verified **v0.1.2+174.1** · [df0aa67](https://github.com/mcbradd/GTFM_Party/commit/df0aa6775b7671f9b88decd1a2a07ddc27a39e56) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50536396771) · Built 2026-12-19T20:33:06.414Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [df0aa67](https://github.com/mcbradd/GTFM_Party/commit/df0aa6775b7671f9b88decd1a2a07ddc27a39e56) | Hatch species from eggs and cocoons with inherited traits and nearby warmth (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [7e44ea4](https://github.com/mcbradd/GTFM_Party/commit/7e44ea4215771dfeb13d4fe339b4b30300f676ad) | Select the nearby device to use without dropping carried cargo (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [6a1357d](https://github.com/mcbradd/GTFM_Party/commit/6a1357d41e2fe03b26c99a09db319a80b3db6611) | Let mechanics and repair tools restore broken devices and complete Repair tasks (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [8df685f](https://github.com/mcbradd/GTFM_Party/commit/8df685f1ababe966ef9daf5f641a33e274ba6a1a) | Require the original marked object in hand at the finish and step up with cargo (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [75dbeab](https://github.com/mcbradd/GTFM_Party/commit/75dbeab2f413ffdb7864c6cb9e04a296bb5ccacb) | Gate rain, locks and spring effects and document courier controls (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
