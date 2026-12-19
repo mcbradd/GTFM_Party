@@ -2,10 +2,12 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+184.1** · [b78ca98](https://github.com/mcbradd/GTFM_Party/commit/b78ca9864500858ad2d1ac3aa66b9d1d3f413d62) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50538392823) · Built 2026-12-19T20:53:15.003Z
+Verified **v0.1.2+185.1** · [d95e4d0](https://github.com/mcbradd/GTFM_Party/commit/d95e4d03b7af158d10abd8d451d9ae157f0732ac) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50538561209) · Built 2026-12-19T20:55:02.583Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [d95e4d0](https://github.com/mcbradd/GTFM_Party/commit/d95e4d03b7af158d10abd8d451d9ae157f0732ac) | Identify pickup targets and let released objects ride belts, springs and wind (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [d950bea](https://github.com/mcbradd/GTFM_Party/commit/d950bea1a36193c6d2f29aaa346855a1277b77e8) | Let six couriers contest, carry and drop light course pieces independently (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [b78ca98](https://github.com/mcbradd/GTFM_Party/commit/b78ca9864500858ad2d1ac3aa66b9d1d3f413d62) | Share fans and gusts across six couriers without blocking each other's wind (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [ec8e608](https://github.com/mcbradd/GTFM_Party/commit/ec8e608beec48b34413a741493ce2fc3dffb9f8a) | Catch quick taps and align bridge placements just clear of the banks (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [bef5012](https://github.com/mcbradd/GTFM_Party/commit/bef501281203ae85240cdcaee95bbed84e42878b) | Resolve shared device actions per seat before the common physics tick (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
