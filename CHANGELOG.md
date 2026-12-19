@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+189.1** · [b651774](https://github.com/mcbradd/GTFM_Party/commit/b6517744a1b5d2588803c978af7067434642ad65) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50539026786) · Built 2026-12-19T21:00:30.273Z
+Verified **v0.1.2+190.1** · [2eea377](https://github.com/mcbradd/GTFM_Party/commit/2eea377d428ec517712c2617f5a9c9abad05f364) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50539259346) · Built 2026-12-19T21:02:17.559Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [2eea377](https://github.com/mcbradd/GTFM_Party/commit/2eea377d428ec517712c2617f5a9c9abad05f364) | Give shared races rolling sports balls, inherited variants and visible seams (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [d1ffd6c](https://github.com/mcbradd/GTFM_Party/commit/d1ffd6c4d5e5ffd80dc22ccf3037f32df60cbb62) | Lead with the joke of losing to your own trap and tuck instructions under How to play | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [6614801](https://github.com/mcbradd/GTFM_Party/commit/66148017b5bf3af674218688b1dd6a93f9bb7dd7) | Race through maker-placed parcel checkpoints with independent credit after a splash (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [caac80d](https://github.com/mcbradd/GTFM_Party/commit/caac80d7b2a8c71de881bc7306eaab96dca434b1) | Keep oily belts playable without offering an ineffective switch (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
