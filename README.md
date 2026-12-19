@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+160.1** · [3d7df81](https://github.com/mcbradd/GTFM_Party/commit/3d7df81ce564b6b6104f08e6a0f77609619f359e) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50533469125) · Built 2026-12-19T20:04:32.606Z
+Verified **v0.1.2+162.1** · [a298d4c](https://github.com/mcbradd/GTFM_Party/commit/a298d4c9a221ddd7b066038460222407a827e8f3) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50533753572) · Built 2026-12-19T20:07:46.188Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -38,11 +38,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [a298d4c](https://github.com/mcbradd/GTFM_Party/commit/a298d4c9a221ddd7b066038460222407a827e8f3) | Feed hungry creations once, restore their disposition and score feeding challenges (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [ed7d8f3](https://github.com/mcbradd/GTFM_Party/commit/ed7d8f3774e834445af235c7d3b95e45ce3cd71c) | Reuse either player's revealed phrases in practice or the next build (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [3d7df81](https://github.com/mcbradd/GTFM_Party/commit/3d7df81ce564b6b6104f08e6a0f77609619f359e) | Compare players' final scenes from either round without changing the challenge (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [14a004c](https://github.com/mcbradd/GTFM_Party/commit/14a004c6652d62da8454fc8e6c296dbd22637492) | Let chameleons and color-changing creations copy a color on contact and complete painting tasks (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [f42334f](https://github.com/mcbradd/GTFM_Party/commit/f42334feb2cb6687cd14697580e4b79d69359d05) | Show live win conditions and let makers remove individual rules while remixing (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [c7b98ad](https://github.com/mcbradd/GTFM_Party/commit/c7b98ad546562141e47b54ee270d77e0e8c3b060) | Keep colors and patterns beneath paint and support cleaning tasks with sponges or rain (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [82745ad](https://github.com/mcbradd/GTFM_Party/commit/82745ad8b82d1464308b996f61401345a94b230f) | Let makers mark a no-build zone that permits physical interactions across it (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Play the collection
 
