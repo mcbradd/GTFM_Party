@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+71.1** · [235bb6b](https://github.com/mcbradd/GTFM_Party/commit/235bb6b1d091368bb6b5098136d803e7c607c283) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50518786341) · Built 2026-12-19T17:41:56.411Z
+Verified **v0.1.2+72.1** · [f3c1e08](https://github.com/mcbradd/GTFM_Party/commit/f3c1e08465be2afc20458f5d5f129516f9acaec4) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50519066850) · Built 2026-12-19T17:44:46.176Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -38,11 +38,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [f3c1e08](https://github.com/mcbradd/GTFM_Party/commit/f3c1e08465be2afc20458f5d5f129516f9acaec4) | Let birds lift, carry and release creations as their mass changes (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [235bb6b](https://github.com/mcbradd/GTFM_Party/commit/235bb6b1d091368bb6b5098136d803e7c607c283) | Give two local players the same crossing, score the maker and swap roles (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [8aa756f](https://github.com/mcbradd/GTFM_Party/commit/8aa756f5850271da38b81e04b829f88920704f2f) | Write, aim, edit and cross with a standard browser controller (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [be7c012](https://github.com/mcbradd/GTFM_Party/commit/be7c0127e7ab0b506c5011bd36dea238c8aaf370) | Use GTFM&#95;Party consistently in the playable build and README (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [42cc9b5](https://github.com/mcbradd/GTFM_Party/commit/42cc9b5becbdc90885bc3954c3c08f890cb542cf) | Let players combine familiar nouns and physical traits to ride across River Run (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [bd4f100](https://github.com/mcbradd/GTFM_Party/commit/bd4f100b80be15d766d7d225f7d50ff77b57c4b9) | Edit a creation on the river without losing it on cancel (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Play the collection
 
