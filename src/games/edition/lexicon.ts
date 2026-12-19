@@ -223,7 +223,7 @@ export function extendLibrary(nouns: Map<string, Traits>) {
   inherit("apple", "lime|kiwi|avocado", { color: "#98c64d" });
   inherit("melon", "watermelon|honeydew|cantaloupe", { w: 62, h: 62, color: "#53a755" });
   inherit("melon", "coconut", { w: 45, h: 45, floating: true, color: "#914729" });
-  inherit("box", "parcel|package|cardboard box|carton|gift|present|gift box", {
+  inherit("box", "parcel|package|gift|present|gift box", {
     w: 52,
     h: 42,
     material: "fabric",
@@ -234,8 +234,20 @@ export function extendLibrary(nouns: Map<string, Traits>) {
     h: 16,
     color: "#fff6de",
   });
-  inherit("parcel", "supply crate|cargo|freight|shipping crate|packing crate", { w: 102, h: 74 });
+  // Give packing materials their own handling without turning mail or
+  // the gold parcel objective into contested cargo.
+  inherit(
+    "parcel",
+    "cardboard box|carton|cardboard carton|shipping box|packing box|moving box|shipping carton|packing carton",
+    { courseCargo: true },
+  );
+  inherit(
+    "crate",
+    "supply crate|cargo|freight|shipping crate|packing crate|cargo crate|freight crate|storage crate",
+    { courseSurface: true, w: 102, h: 74 },
+  );
   inherit("steel block", "shipping container|cargo container|freight container", {
+    courseCargo: true,
     w: 174,
     h: 72,
     color: "#b0533e",
