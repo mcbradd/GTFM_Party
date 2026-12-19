@@ -1,0 +1,123 @@
+{
+  "issue": 3,
+  "id": "W002",
+  "status": "STAGED",
+  "authorized": false,
+  "producer": "/root/production",
+  "preregistered": "fe1d18ad7302b55854a507ef5a893bd9c5b44ad0",
+  "approvalSHA": "5930be1a2bf73ae544c0734714a151312f9aadd0",
+  "lock": "L0.002",
+  "lockTree": "e2e832e3de692d1303773917c9795ce805a3551e",
+  "sha256": "3ba877c984d3e584cfca0f5ab83d3c06dd5b2bf908812b3094097955522b89e2",
+  "priorStagingBlob": "39c1730b84546d611460ebb3a4019aee3716a2cb",
+  "baseMain": "2693c9ad95deb1c7ca7244060ebaee4561900e61",
+  "impactBlob": "920ef023d805fcf6f25ff95901422e7d04c581c2",
+  "join": {
+    "source": "Use approvalSHA:docs/production2/lock Git blobs. Inherit index.json models, location, stepFactor and path semantics, dispatch.json registration, execution, isolation and slots, plus every locked test and Done source. Hold mismatches.",
+    "rosterBlob": "1ffad1b824c92edcf891dbbc45e83ef9ebcf846b",
+    "principal": "Exact role in roster.ndjson binds its literal principal, context, model key and identity. Resolve model and effort through models and checkout and branch through location. First cut 001. Advance only after recorded closure. Executive coordinates. No implicit activation from a prior slot.",
+    "columns": [
+      "group",
+      "author",
+      "packets"
+    ],
+    "proposal": "A2.{packet}.{author}",
+    "members": "For each group, substitute each packets element and that group's author into proposal. The resulting ordered list is the group's members. A .4 suffix requires the accepted replay digest for that exact order.",
+    "packet": "{packet}.v1",
+    "order": "Resolve one orders.ndjson row per ID. Inherit after, independent, paths, pool, tests and Done. Cross-check producer and references in contracts.ndjson. Expand each member separately even on shared commits.",
+    "after": [
+      "A1.4"
+    ],
+    "scope": "Examples and negative controls only per ~ID and p0:65. Author owns tests/{unit,browser}/edition/<ID>/ and scripts/edition/cases/<ID>/. Preserve sealed examiner answers. No canonical source or consumer implementation."
+  },
+  "groups": [
+    ["B01","Integrator",["C1"]],
+    ["B02","Librarian",["C1"]],
+    ["B03","PressEditor",["C1"]],
+    ["B04","ArtTools",["C2"]],
+    ["B05","Director",["C2","C4"]],
+    ["B06","Layout",["C2","C4","C6"]],
+    ["B07","Lexicographer",["C2"]],
+    ["B08","Matter",["C2","C4"]],
+    ["B09","Mix",["C2","C4"]],
+    ["B10","Session",["C2","C4","C5","C6"]],
+    ["B11","Spark",["C2","C4","C5"]],
+    ["B12","Atlas",["C3"]],
+    ["B13","Cartographer",["C3"]],
+    ["B14","Habitat",["C3"]],
+    ["B15","Receiver",["C3"]],
+    ["B16","Survey",["C3"]],
+    ["B17","Animator",["C4","C5"]],
+    ["B18","Dispatch-B",["C4"]],
+    ["B19","Mechanic",["C4"]],
+    ["B20","Mission",["C4"]],
+    ["B21","Rooms",["C4","C5","C6"]],
+    ["B22","Safety",["C4","C5"]],
+    ["B23","Wire",["C4","C5"]],
+    ["B24","Conductor",["C5","C6"]],
+    ["B25","Decisions",["C5","C6"]],
+    ["B26","Vault",["C5","C6"]],
+    ["B27","Hands",["C6"]],
+    ["B28","Lens",["C6"]],
+    ["B29","Scribe",["C6"]]
+  ],
+  "freeze": {
+    "group": "F01",
+    "order": "A2",
+    "author": "Integrator",
+    "after": [
+      "A1.4",
+      "groups[*].members[*].4"
+    ],
+    "members": 47,
+    "require": [
+      "Matched C1.v1 through C6.v1 fixtures and signatures including C4 Bell B5 Matter, Mission and Dispatch-B before B3.",
+      "Director, Spark and Integrator sign all 40 effects rows before freeze. Rooms and Wire bind the common stop timeline and worked trace."
+    ],
+    "scope": "A2 cases plus src/games/edition/{contracts,data/registry} only. Freeze bounds, canonical bytes, versioned dependency manifest, migration hooks and accepted vectors. Refuse invalid vectors per packet, tombstones in use, overflow, reordered IDs, stale saves and unsupported epochs."
+  },
+  "steps": {
+    "0": "Producer registers actual appointments. Integrator verifies clean accepted parents, toolchain, rollback and reservations. Executive signs dispatch before any exposure. Batch identical context once with per-ID dependencies and decisions. See event below.",
+    "1": "Author commits each named decision, expected behavior, Done, positive and hostile tests first. One test commit per group may cover all members. Require meaningful observed red on predecessor or controlled mutation per ID. Reject setup errors and empty selections. Retain raw observation, ancestry and independent check.",
+    "2": "Same author on accepted .1 only. Separate descendant satisfying unchanged tests with per-member diff, positives and refusals. Target each, then npm test once per topic, inspect git diff and git diff --check, provenance and evidence, push topic. One failure holds the set.",
+    "3": "Independent signers in own trees replay each original plus fresh disproof. Cross can inspect any ready set of exact paired tips together. Auditor checks custody. Preserve all findings.",
+    "4": "Integrator combines accepted pairs preserving ancestry and manifests, runs npm test, affected suites and production browser boundary replay on combined SHA. Cross checks. Assign distinct signed .4 per member. No dependent freeze before all pass.",
+    "5": "Pending. No public verification or delivery in this window."
+  },
+  "review": {
+    "allProposals": [
+      "Cross"
+    ],
+    "alsoEye": [
+      "B05/C2",
+      "B05/C4",
+      "B11/C2",
+      "B11/C4",
+      "B11/C5"
+    ],
+    "freeze": [
+      "Cross",
+      "Logic"
+    ],
+    "conditional": "Keep all additional p0:49-53 and lock/README checks, including Eye for visuals, Ear for sound, Access for playable decisions, Logic for simulations and Builder for sources and tools. Apply Review-{role}-{task}-rN before exposure for any conflict. Never self-approve. Cross checks Auditor. Executive checks Producer and Cross."
+  },
+  "event": {
+    "key": "W002/{group-or-list}/{role}/{steps}/{attempt}",
+    "template": "Reuse one signed context by hash, joined to this blob, approval, main impact and verified roster. Refresh origin/main. Reconcile drift before affected work. For each actual interval append exact dispatch.registration values or immutable references. Preserve the prior event digest. No reservation is an appointment.",
+    "start": "Producer and Integrator may record .0 for a list against a common accepted integration SHA, including all accepted .4 references, initial checks and conditional leases. Executive binds each actual runtime and invocation before exposure and confirms match before work. Fresh event on recall. No concurrent principal or hidden fourth slot.",
+    "transition": "One author interval may reserve .1 then conditional .2. Append test SHA, negative and acceptance per ID before opening .2. Bind inspection to exact tips and .4 to approved reviews. Store execution fields by reference as observed. Incomplete conditions hold only affected work.",
+    "stop": "Append signed actual stop, costs, evidence digests and release slots and lease. Use the restricted journal and publish only safe batched receipts. Preserve failures and restart affected closure with separate .rN tests."
+  },
+  "capacity": {
+    "authorSlots": [
+      1,
+      2
+    ],
+    "supportSlot": 3,
+    "heavyLeases": 1,
+    "reserveGiB": 12,
+    "syntheticGB": 46.75,
+    "queue": "Take next ready group in listed order at either free author slot. No pair barrier. Rotate support among registration, examination and integration. Park before reuse. Integrator cannot occupy author and support slots together. Count all active contributors.",
+    "lease": "Issue to one ready operator at a time. Serialize installs, builds and full suites. Release immediately on completion. Dependency-free isolated Node checks may overlap. Check current capacity and ports on every grant. No shared dependencies or outputs. Apply storage.md including failed P3. Only bounded non-sensitive synthetic evidence there, no blind material."
+  }
+}
