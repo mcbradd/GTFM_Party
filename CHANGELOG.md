@@ -2,10 +2,12 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+247.1** · [fa8fcaf](https://github.com/mcbradd/GTFM_Party/commit/fa8fcaf40f47c7beddeaf6a6200a8624cb3b0349) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50550262853) · Built 2026-12-19T22:52:24.641Z
+Verified **v0.1.2+249.1** · [936f03d](https://github.com/mcbradd/GTFM_Party/commit/936f03dfd52e63122ef629cfa9a5db24a9f13156) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50550560135) · Built 2026-12-19T22:55:35.992Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [936f03d](https://github.com/mcbradd/GTFM_Party/commit/936f03dfd52e63122ef629cfa9a5db24a9f13156) | Fit long planks on both banks in shared maker layouts (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [e9a3ffa](https://github.com/mcbradd/GTFM_Party/commit/e9a3ffac4b6f3fe7937403fcf811e40b54ecb2b8) | Honor arrow keys and Space for every online runner without stealing maker input (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [fa8fcaf](https://github.com/mcbradd/GTFM_Party/commit/fa8fcaf40f47c7beddeaf6a6200a8624cb3b0349) | Release shared race objectives when a wheeled carrier sinks (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [486e403](https://github.com/mcbradd/GTFM_Party/commit/486e403a271863cade6f565dfa0bcd1ee86ded82) | Collect six-player playtest observations with an optional final match summary (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [8c2feeb](https://github.com/mcbradd/GTFM_Party/commit/8c2feeb479f8e70104e34a17e9d04843696fd7cd) | Keep wooden flag carriers afloat after online material edits (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
