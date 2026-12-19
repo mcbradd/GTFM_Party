@@ -1,6 +1,6 @@
 {
   "name": "gtfm_party",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "GTFM_Party browser game",
   "scripts": {
     "test": "npm run check && npm run design && npm run unit && npm run build && playwright test",
