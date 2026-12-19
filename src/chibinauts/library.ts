@@ -1,9 +1,160 @@
-import { drawCourier, drawItem, drawStation } from "./art/index.ts";
-import { type Composition, type FeatureLibrary, lands, type Page, tasks } from "./edition.ts";
+import {
+  drawCourier,
+  drawItem,
+  drawMachine,
+  drawPlatform,
+  drawSky,
+  drawStation,
+} from "./art/index.ts";
+import {
+  type Composition,
+  commission,
+  crew,
+  type Evidence,
+  type FeatureLibrary,
+  lands,
+  type Page,
+  proofReady,
+  tasks,
+} from "./edition.ts";
 import { footprint, proof } from "./printing.ts";
 import { localWork } from "./world.ts";
 
-type Entry = { version: string; solutions: string[][] };
+type Solution = { signature: string; actions: string[]; used: string[] };
+type Entry = { version: string; solutions: Solution[] };
+const changed = [
+  "Pin out",
+  "Lift grounded",
+  "Bell padded",
+  "Counter lowered",
+  "Steam diverted",
+  "Swarm steered",
+  "Metal lifted",
+  "Ice cracked",
+];
+const intact = [
+  "Pin retained",
+  "Lift free",
+  "Bell free",
+  "Counter free",
+  "Jet straight",
+  "Swarm unsteered",
+  "Prints safe",
+  "Ice intact",
+];
+function solution(result: Evidence): Solution {
+  const actions = result.facts
+    .filter((f) => ["shortcut", "held", "altered", "unloaded", "replaced", "roost"].includes(f))
+    .sort();
+  // Include objects with observed contacts or world effects only. Ignore cosmetic changes and aliases.
+  const used = [...new Set(result.applied ?? [])];
+  const patterns = used.map((phrase) => {
+    try {
+      const o = proof(phrase);
+      return JSON.stringify([
+        o.word,
+        o.w,
+        o.h,
+        o.heavy,
+        o.metal,
+        o.fixed,
+        o.flying,
+        o.floating,
+        o.magnetic,
+        o.noise,
+        o.bouncy,
+        o.conveyor,
+        o.modifiers.includes("padded"),
+      ]);
+    } catch {
+      return phrase;
+    }
+  });
+  return { signature: JSON.stringify([actions, [...new Set(patterns)].sort()]), actions, used };
+}
+function solutionNote(land: number, s: Solution) {
+  const labels = [s.actions.includes("altered") ? changed[land] : intact[land]];
+  if (s.actions.includes("replaced")) labels.push("pin replaced");
+  if (s.actions.includes("unloaded")) labels.push("picker released");
+  if (s.actions.includes("roost")) labels.push("roost awake");
+  if (s.actions.includes("shortcut")) labels.push("rode the deck");
+  if (s.actions.includes("held")) labels.push("held cargo");
+  return [...labels, ...s.used].join(" · ");
+}
+function vignette(land: number, variant: number, solution?: Solution) {
+  return drawing(240, 113, (c) => {
+    const event = solution?.actions ?? [];
+    const flipped = variant === 3 || variant === 5;
+    const rider = event.includes("shortcut");
+    const altered = event.includes("altered");
+    const active =
+      land === 2
+        ? event.includes("roost")
+        : land === 0
+          ? !altered || event.includes("replaced")
+          : land === 1
+            ? !altered || event.includes("unloaded")
+            : land === 7
+              ? !altered
+              : true;
+    const prop = ["paper", "parcel", "switch", "apple", "parcel", "apple"][variant];
+    c.beginPath();
+    c.roundRect(0, 0, 240, 113, 9);
+    c.clip();
+    drawSky(c, 240, 113, land, 0.3);
+    c.save();
+    if (flipped) {
+      c.translate(240, 0);
+      c.scale(-1, 1);
+    }
+    drawMachine(c, 126, 101, 93, land, variant * 0.5, active);
+    drawPlatform(c, -1, 94, 242, 22, land);
+    const level =
+      land === 7 && altered
+        ? 104
+        : (land === 1 && altered && !active) || (land === 3 && altered)
+          ? 88
+          : 74;
+    drawPlatform(c, 87, level, 80, 9, land, true);
+    if (solution) {
+      drawCourier(
+        c,
+        rider ? 101 : 46,
+        rider ? level : 94,
+        rider ? 53 : 63,
+        0,
+        2.6,
+        event.includes("held") ? "grab" : "win",
+      );
+      if (!solution.used.length) drawItem(c, 196, 78, 37, 31, "paper");
+      solution.used.slice(0, 3).forEach((phrase, j) => {
+        const gx = solution.used.length === 1 ? 198 : 184 + j * 17,
+          gy = solution.used.length === 1 ? 87 : 42 + j * 25;
+        drawItem(
+          c,
+          gx,
+          gy,
+          solution.used.length === 1 ? 60 : 40,
+          solution.used.length === 1 ? 44 : 26,
+          phrase,
+        );
+      });
+    } else {
+      drawCourier(
+        c,
+        42,
+        94,
+        62,
+        (variant + land) % 6,
+        1.1,
+        ["run", "grab", "print", "jump", "jump", "run"][variant],
+      );
+      drawItem(c, 194, variant === 4 ? 46 : 84, 34, 30, prop);
+      if (variant === 5) drawItem(c, 222, 84, 30, 27, prop);
+    }
+    c.restore();
+  });
+}
 const prefix = "chibinauts.press.1.";
 const cache = new Map<string, string>();
 function load<T>(key: string): T | undefined {
@@ -91,14 +242,16 @@ function book(page: Page, land = 0) {
   const stats = lands.map((_, i) =>
     tasks.map((_, v) => {
       const record = load<Entry>(keyFor(i, v));
-      return record?.version === page.version ? record.solutions : [];
+      return record?.version === page.version && Array.isArray(record.solutions)
+        ? record.solutions.filter((s) => s && Array.isArray(s.actions) && Array.isArray(s.used))
+        : [];
     }),
   );
   const completed = stats.flat().filter((v) => v.length > 0).length;
   const root = pageTop(
     page,
     "Fieldbook",
-    `${completed} of 48 deliveries · Finish a route with a different set of printed words to earn a second illustration.`,
+    `${completed} of 48 deliveries · Deliver after both tasks. Change the route, cargo, or an object you actually use to earn a second illustration.`,
   );
   const panel = group("grid commissions");
   root.append(
@@ -113,33 +266,21 @@ function book(page: Page, land = 0) {
     const card = action("", () => page.launch(start(page, land, i), "Fieldbook"));
     const solutions = stats[land][i];
     card.append(
-      drawing(240, 106, (c) => {
-        drawStation(c, 116, 104, 99, land, i * 0.5);
-        drawCourier(
-          c,
-          46,
-          96,
-          solutions.length ? 72 : 59,
-          i,
-          0.4,
-          solutions.length ? "win" : "idle",
-        );
-        const prop = ["paper", "parcel", "switch", "apple", "parcel", "apple"][i];
-        drawItem(c, 182, i === 4 ? 46 : 72, 35, 30, prop);
-        if (i === 5) drawItem(c, 216, 72, 30, 27, prop);
-        if (solutions.length > 1) drawCourier(c, 185, 105, 54, (i + 2) % 6, 0.4, "win", -1);
-      }),
-      node("strong", task),
-      node(
-        "small",
-        solutions.length
-          ? solutions.length === 2
-            ? "Two solutions ✓"
-            : "Delivered ✓ · Try another way"
-          : `Commission ${land * 6 + i + 1}`,
-      ),
+      node("small", `Commission ${land * 6 + i + 1}`),
+      node("strong", commission(land, i).brief),
+      node("span", task),
     );
-    for (const recipe of solutions) card.append(node("small", recipe.join(" + ") || "No prints"));
+    if (!solutions.length) card.append(vignette(land, i));
+    for (const record of solutions) {
+      card.append(vignette(land, i, record), node("small", solutionNote(land, record)));
+    }
+    if (solutions.length)
+      card.append(
+        node(
+          "strong",
+          solutions.length === 2 ? "Two solutions ✓" : "Delivered ✓ · Try another way",
+        ),
+      );
     panel.append(card);
   });
   if (cache.size)
@@ -162,6 +303,8 @@ function compatible(page: Page, course: Composition) {
         Number.isInteger(piece.author) &&
         piece.author >= 0 &&
         piece.author < 6 &&
+        (piece.editor === undefined ||
+          (Number.isInteger(piece.editor) && piece.editor >= 0 && piece.editor < 6)) &&
         [-1, 1].includes(piece.facing) &&
         typeof piece.phrase === "string" &&
         piece.phrase.length <= 64 &&
@@ -214,13 +357,16 @@ function studio(page: Page, current?: Composition) {
           action("Try the heron and drum", () => {
             const example = start(page);
             example.wooden = course.wooden;
-            example.pieces.push({
-              phrase: "noisy floating drum",
-              x: 416,
-              y: 96,
-              author: 0,
-              facing: 1,
-            });
+            example.pieces.push(
+              { phrase: "sleepy magnetic heron", x: 576, y: 135, author: 2, facing: 1 },
+              {
+                phrase: "noisy floating drum",
+                x: 416,
+                y: 96,
+                author: 3,
+                facing: 1,
+              },
+            );
             studio(page, example);
           }),
         ),
@@ -232,13 +378,14 @@ function studio(page: Page, current?: Composition) {
           "row",
           node(
             "span",
-            `P${piece.author + 1} · ${piece.phrase} ${piece.facing < 0 ? "←" : "→"} (${piece.x}, ${piece.y})`,
+            `P${piece.author + 1} ${crew[piece.author]} printed ${piece.phrase}${piece.editor === undefined ? "" : ` · ${crew[piece.editor]} edited`} ${piece.facing < 0 ? "←" : "→"} (${piece.x}, ${piece.y})`,
           ),
           ...(swapDrum
             ? [
                 action(piece.phrase === "padded drum" ? "Make noisy" : "Pad drum", () => {
                   piece.phrase =
                     piece.phrase === "padded drum" ? "noisy floating drum" : "padded drum";
+                  piece.editor = 0;
                   studio(page, course);
                 }),
               ]
@@ -301,6 +448,7 @@ const comparisons = [
   ["sleepy magnetic heron", "awake magnetic heron"],
   ["iron pin", "wooden pin"],
   ["noisy floating drum", "padded drum"],
+  ["heavy drum", "floating drum"],
   ["heavy basket", "basket"],
   ["padded clapper", "bell"],
   ["iron ladder", "wooden ladder"],
@@ -342,6 +490,17 @@ function index(page: Page, phrase = "") {
       const text = field.value.trim();
       const result = text ? page.inspect(text) : "Enter a phrase";
       const notes: Record<string, string> = {
+        "heavy basket":
+          "The orchard lift stalls with this load. Move it away to let the picker rise.",
+        basket: "Leave the basket light and the fruit lift can rise.",
+        "padded clapper":
+          "Keep it near the keeper to quiet the bell. A noisy pan can still wake the roost.",
+        tray: "Place across the Cinder Works vent to send the steam right.",
+        pan: "An impact can wake the roost. The steam jet stays put.",
+        lamp: "Hold it in Lantern Fen to lead the swarm.",
+        shade: "The swarm moves away from this shade in Lantern Fen.",
+        log: "The long log spans two paddles in the opening and jams the wheel.",
+        cork: "The short cork can ride the paddle out of the channel.",
         "sleepy magnetic heron": "A drum impact can wake it. Padding absorbs the beat.",
         "awake magnetic heron": "An iron pin comes loose. A wooden pin stays put.",
         "iron ladder": "The crane in Lodestone Yard lifts it.",
@@ -354,14 +513,30 @@ function index(page: Page, phrase = "") {
       add.disabled = !text || result.startsWith("Try ");
       add.textContent = "Pin phrase";
       image.replaceChildren();
-      if (!add.disabled)
+      if (!add.disabled) {
+        const item = proof(text);
+        const traits: string[] = [];
+        if (item.heavy) traits.push("Heavy loads lower the counter and crack ice.");
+        if (item.floating) traits.push("Floats on water.");
+        if (item.metal && !item.fixed) traits.push("The yard crane attracts this metal.");
+        if (item.modifiers.includes("padded")) traits.push("Padding silences impact.");
+        else if (item.noise)
+          traits.push(
+            item.instrument === "drum" || item.word.endsWith("pan")
+              ? "A hard landing wakes sleepers within 300 units."
+              : "Can wake the Bell Cavern roost.",
+          );
+        if (item.fixed) traits.push("Anchored where stamped.");
+        if (item.handling === "carry") traits.push("Fits in a glove.");
+        if (item.magnetic) traits.push("Attracts loose metal.");
+        if (traits.length) info.append(node("small", traits.join(" "), "properties"));
         image.append(
           drawing(190, 96, (c) => {
-            const item = proof(text);
             const scale = Math.min(140 / item.w, 80 / item.h);
             drawItem(c, 95, 48 + (item.h * scale) / 2, item.w * scale, item.h * scale, text);
           }),
         );
+      }
     }
     field.oninput = refresh;
     refresh();
@@ -500,17 +675,22 @@ export const library: FeatureLibrary = {
         break;
     }
   },
-  record(course, won, phrases) {
-    if (!won) return;
+  record(course, won, _phrases, result) {
+    if (
+      !won ||
+      !result?.facts.includes("delivered") ||
+      !proofReady(course.land, course.variant, result)
+    )
+      return;
     const key = keyFor(course.land, course.variant);
     const existing = load<Entry>(key);
-    const solutions = existing?.version === course.version ? existing.solutions : [];
-    const normalized = [...new Set(phrases.map((p) => p.trim().toLowerCase()))].sort();
-    if (
-      solutions.length < 2 &&
-      !solutions.some((set) => JSON.stringify(set) === JSON.stringify(normalized))
-    ) {
-      solutions.push(normalized);
+    const solutions =
+      existing?.version === course.version && Array.isArray(existing.solutions)
+        ? existing.solutions.filter((s) => s?.signature)
+        : [];
+    const next = solution(result);
+    if (solutions.length < 2 && !solutions.some((s) => s.signature === next.signature)) {
+      solutions.push(next);
       store(key, { version: course.version, solutions });
     }
   },

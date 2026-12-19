@@ -26,7 +26,8 @@ try {
   assert.equal(saved.seed, 1);
   assert.equal(saved.wooden, true);
   assert.deepEqual(saved.pieces, [
-    { phrase: "noisy floating drum", x: 416, y: 96, author: 0, facing: 1 },
+    { phrase: "sleepy magnetic heron", x: 576, y: 135, author: 2, facing: 1 },
+    { phrase: "noisy floating drum", x: 416, y: 96, author: 3, facing: 1 },
   ]);
   assert.match(saved.version, /^[a-f0-9]{16}$/);
   await page.reload();
