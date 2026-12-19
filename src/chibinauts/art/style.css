@@ -648,3 +648,67 @@ footer small {
 .console .pad button.primary {
   background: var(--brass);
 }
+.stage {
+  position: relative;
+}
+#wheel {
+  color: var(--stock);
+}
+@media (orientation: portrait) {
+  .game {
+    grid-template-rows: auto 50vw auto;
+    align-content: center;
+    gap: 1.2em;
+  }
+  .game header {
+    justify-content: center;
+    gap: 0.42em;
+  }
+  .game header strong {
+    font-size: 1.7em;
+    text-align: center;
+  }
+  .game header #objective {
+    flex: 1 1 68%;
+    font-size: 1em;
+  }
+  .game header time {
+    text-align: right;
+  }
+  .game header :first-of-type:is(button) {
+    margin-left: auto;
+  }
+  .game header button {
+    flex: auto;
+  }
+  .game .console .pad button,
+  .game .console .press button {
+    min-height: 3.25em;
+  }
+  .game .console {
+    gap: 0.95em;
+  }
+  .game .console .press {
+    gap: 0.54em 0.25em;
+  }
+  .game .console .press input {
+    flex-basis: 72%;
+  }
+  .game .console .status {
+    min-height: 4em;
+  }
+}
+@media (orientation: landscape) and (max-width: 700px) {
+  .ticket label:first-child {
+    flex: 0.6;
+  }
+  footer button {
+    flex: 1 1 auto;
+  }
+  .ticket {
+    gap: 0.26em;
+  }
+  .game .console #draft {
+    font-size: 0.92em;
+  }
+}
