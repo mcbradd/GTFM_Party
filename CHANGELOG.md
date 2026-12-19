@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+190.1** · [2eea377](https://github.com/mcbradd/GTFM_Party/commit/2eea377d428ec517712c2617f5a9c9abad05f364) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50539259346) · Built 2026-12-19T21:02:17.559Z
+Verified **v0.1.2+191.1** · [f3f6a16](https://github.com/mcbradd/GTFM_Party/commit/f3f6a167687817dfa41dc97c1cb31b6bf3786330) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50539426629) · Built 2026-12-19T21:03:44.528Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [f3f6a16](https://github.com/mcbradd/GTFM_Party/commit/f3f6a167687817dfa41dc97c1cb31b6bf3786330) | Give each gamepad maker the word wheel, placement and round controls on their turn (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [2eea377](https://github.com/mcbradd/GTFM_Party/commit/2eea377d428ec517712c2617f5a9c9abad05f364) | Give shared races rolling sports balls, inherited variants and visible seams (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [d1ffd6c](https://github.com/mcbradd/GTFM_Party/commit/d1ffd6c4d5e5ffd80dc22ccf3037f32df60cbb62) | Lead with the joke of losing to your own trap and tuck instructions under How to play | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [6614801](https://github.com/mcbradd/GTFM_Party/commit/66148017b5bf3af674218688b1dd6a93f9bb7dd7) | Race through maker-placed parcel checkpoints with independent credit after a splash (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
