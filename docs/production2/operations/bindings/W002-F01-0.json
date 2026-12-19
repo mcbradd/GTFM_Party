@@ -1,0 +1,42 @@
+{
+  "issue": 3,
+  "id": "W002/F01/Producer/0/1",
+  "status": "CONDITIONAL",
+  "activated": false,
+  "registration": "Producer AX under W002/B01-B29+F01/Producer/receipt+0/1 at 2026-12-19T13:55:11Z. No runtime launch, permission or release from this file.",
+  "basis": {
+    "approval": "5930be1a2bf73ae544c0734714a151312f9aadd0",
+    "lock": "e2e832e3de692d1303773917c9795ce805a3551e",
+    "staging": "030472267542719aac6eed845808b0627e616fe4",
+    "priorContextSHA256": "6a2f3cae1ba314c504b2c7b6da299505642a828e883785726c859786cad4689a",
+    "main": "8d85646c356adc01198dcdf6735bb58a8a054a93",
+    "parent": "59578616d4c766eb4dcf5075067140a528655fc7",
+    "tree": "89bea369c0b5c61f424ea70ff3623b8a2ea98313",
+    "rollback": "59578616d4c766eb4dcf5075067140a528655fc7",
+    "A1": "b4c46772b1d6f9b9708b40a4b41dfae45df4a03a",
+    "proposals": "a316d4210ef4577e2ad1e82ac22315fd95da6ea3",
+    "journal": "3a788dfaafc1dab2277b29f84f2e1e51fbccb668c6a00c770ca1f824026894ef",
+    "manifest": "0aadce869351648e51b8026e0ebd4e824bd390c235c46456347340d1171830a5",
+    "effects": "91a69cf6f186a8717bb919e7e2ff95b8237c068fccc88ff29721e2a15cc25cb8",
+    "sourcePack": "4ad4099bf73978fe6578cae6a53aedd0951d1bfbf3cd4f8faf6173f2ae41ee50"
+  },
+  "roster": "Exact W002-0 team, model, location and identity by role. All cuts 001 for these roles. New Logic AH /root/wp_logic C:/Projects/wp-logic wp/3-logic-001 restricted to own checkout, published contract sources, synthetic witnesses and isolated outputs. No author edits, shared output, install or build by readers.",
+  "steps": {
+    "0": "Producer AX and Integrator AH verify A1.4 and W002.groups all 47 .4 digests, signatures, Bell B5 Matter/Mission/Dispatch-B, shared stop timeline and Rooms/Wire worked trace. Require fresh Auditor AH custody and Cross AX check before .1. Re-fetch main, reconcile current parent and queue, verify toolchain, role conflicts, ancestry, initial status and rollback. Record exact files and individual dispatch.registration values before exposure, including reviewer isolation, slot, clock and lease. Executive signs actual appointments by W002 event key.",
+    "1": "Integrator commits six packet decisions, fixtures, paired consumer checks, hostile mutations and Done before any production. Demonstrate valid controls and a meaningful observed refusal or failure per packet before .2. Missing imports, shape errors and empty discovery earn nothing. Keep independent expected failures sealed.",
+    "2": "Integrator alone on signed .1. Cases in tests/unit/edition/A2/, tests/browser/edition/A2/ and scripts/edition/cases/A2/. Only production subtrees src/games/edition/contracts/ and src/games/edition/data/registry/. Never edit the proposals. Separate descendant, targeted checks per packet then npm test, scope and diff checks, ancestry, provenance and authorized topic push.",
+    "3": "Logic AH and Cross AX independently replay original and fresh counterexamples in separate trees on exact tips. Logic checks semantics, bounds, migration and independent decode. Cross checks coverage, negative controls and all handoffs. Auditor checks custody. Executive checks Cross and Producer. Apply dispatch recusals and required surface signers. Stop and reprice if a reader needs a build.",
+    "4": "Integrator preserves both ancestors. Run npm test, combined boundary and subpath browser replay. Preserve complete raw evidence and actual timing. Cross verifies replay and Auditor verifies coverage independently. Hold reverse dependents on failure. Repair on a separate .r1 preserving all failures. No W003 activation here.",
+    "5": "Open until exact deployment, live verification, independent public receipt and Producer close."
+  },
+  "tests": "Every contracts.ndjson member and additional fixture plus p0:65,67–91,106 and te:37–57 in full. Six v1 packets, exact tags, units, signed and unsigned bounds, fixed byte order, fixture bytes and hashes, dependency and ownership manifest, distinct prefixes, versioned migration or explicit refusal and all paired consumers. Reject overflow, invalid tags, malformed, stale and unsupported versions.",
+  "packets": [
+    "C1 stable IDs, reordered input, tombstones, independent streams, corrupt page, missing credit and invalid comparison replacement.",
+    "C2 four-effect omission per consumer and shared six-source signal identity, correct order, movement, still and cancellation.",
+    "C3 path, toll, losing offer, override, lift, receiver, seal, verdict and identical endpoint with distinct route history.",
+    "C4 causal edges, slot reuse, repeated receipt, all Bell vectors, safe support and each required decision through D+1 including tie, vacancy and interrupted hold.",
+    "C5 epochs, bindings, drift, stop and restart trace with explicit tick origins, full Lock and timed stamp at trusted ingress, watchdog, partial saves, stale or corrupt replay, bounded Fare and one debit.",
+    "C6 pending quote, unchanged travel after offer removal, actual free timeout route and mark, one direct guard followed by fresh confirmation, held and changed terms, revocation, emergency opening and recovery."
+  ],
+  "budget": "Reserve 1.5–2.5 Integrator hours including .1. Record .1 separately, then actual C1 roundtrip and refusal, seconds per distinct consumer and bytes. Reprice before further production. Review and combined replay use shared pools. One heavy lease, three contributors maximum, fresh storage-f01 check at dispatch and each grant, no new capture approval."
+}
