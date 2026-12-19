@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+212.1** · [bf6c3f1](https://github.com/mcbradd/GTFM_Party/commit/bf6c3f1e3847edfb62a0826ea7030910849d2dc5) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50543316476) · Built 2026-12-19T21:42:50.138Z
+Verified **v0.1.2+213.1** · [f36a9a7](https://github.com/mcbradd/GTFM_Party/commit/f36a9a747da0e804471054694a7d161f9dfac71c) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50543665889) · Built 2026-12-19T21:45:56.831Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -38,11 +38,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [f36a9a7](https://github.com/mcbradd/GTFM_Party/commit/f36a9a747da0e804471054694a7d161f9dfac71c) | Give each runner independent cargo and switch selection in crowded races (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [bf6c3f1](https://github.com/mcbradd/GTFM_Party/commit/bf6c3f1e3847edfb62a0826ea7030910849d2dc5) | Share reusable parachutes, gliders and umbrellas with independent dives and retries (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [2d85190](https://github.com/mcbradd/GTFM_Party/commit/2d8519078c14d86f6fa8aa519fef9b814b9bf0c4) | Show each selected course's maker, points and missed objectives alongside match totals (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [83b94c3](https://github.com/mcbradd/GTFM_Party/commit/83b94c3ed9e313fdf8e12919e50b7bd4aea30df6) | Browse and remix earlier courses between six-player maker turns (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [cc4bf14](https://github.com/mcbradd/GTFM_Party/commit/cc4bf1408f0fde703a30072b127069bde9d9a77c) | Ride vehicles and wheeled objects on shared roads with contact traction (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [bdf762a](https://github.com/mcbradd/GTFM_Party/commit/bdf762ae40129dcd16984249780d3c8d4020c028) | Check every contributed pair in both orders and exercise first-time delivery authorization (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
