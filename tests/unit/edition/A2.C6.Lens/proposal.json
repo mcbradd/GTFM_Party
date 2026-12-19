@@ -1,0 +1,150 @@
+{
+  "packet": "C6.v1",
+  "owner": "Lens",
+  "input": {
+    "view": {
+      "safe": [504, 304],
+      "detail": [152, 92],
+      "support": 7,
+      "dx": 2,
+      "landmarks": ["sole", "socket", "grip", "route", "landing"],
+      "world": [[10, 130], [60, 152], [100, 158], [230, 172], [410, 208]]
+    },
+    "orders": {
+      "role": "Quill scout",
+      "route": ["Windbreak", "Cracked Summit", "Runner Shed"],
+      "fare": 1,
+      "step": 1,
+      "mark": "Sail",
+      "through": 899,
+      "optionalProse": false,
+      "touch": [[8, "down", 60, 90], [8, "up", 60, 90], [8, "compatibility click"]],
+      "lock": [420, 248, 44, 44]
+    },
+    "alarm": {
+      "seat": 3,
+      "owner": "guest",
+      "composing": true,
+      "oldFinger": 1,
+      "held": "Space",
+      "hz": 60,
+      "wallOrigin": "H",
+      "K": 15
+    }
+  },
+  "expected": {
+    "frames": [
+      {
+        "focus": "Back to play",
+        "generation": 7,
+        "origin": [0, 0],
+        "height": 212,
+        "marks": [[10, 130], [60, 152], [100, 158], [230, 172], [410, 208]],
+        "hit": [410, 208],
+        "occluded": false
+      },
+      {
+        "focus": "Back to play",
+        "generation": 7,
+        "origin": [2, 8],
+        "height": 212,
+        "marks": [[10, 122], [60, 144], [100, 150], [230, 164], [410, 200]],
+        "hit": [410, 200],
+        "occluded": false
+      },
+      {
+        "focus": "field",
+        "generation": 7,
+        "origin": [4, 8],
+        "height": 204,
+        "marks": [[10, 122], [60, 144], [100, 150], [230, 164], [410, 200]],
+        "hit": [410, 200],
+        "occluded": false
+      }
+    ],
+    "selection": { "scheme": "touch", "selections": 1, "sends": 0, "focus": "Buy 1 step" },
+    "review": {
+      "focus": "Lock",
+      "name": "Lock · Runner Shed · Sail · 1 Fare",
+      "remaining": 0,
+      "through": 899,
+      "fallback": "Hold at Windbreak · Sail · free"
+    },
+    "navigate": [
+      ["896 pad neutral", "ready", 0],
+      ["897 pad next", "focus Lock", 0],
+      ["898 pad paint", "review visible", 0],
+      ["899 South down", "armed and sent", 1]
+    ],
+    "direct": [
+      ["898 touch focus Lock", "review visible", 0],
+      ["899 South down", "Confirm again", 0],
+      ["899 South up", "consumed", 0],
+      ["900 deadline", "Hold at Windbreak · Sail · free", 0]
+    ],
+    "repair": [
+      ["pad to touch down 9 at 440,270", "Confirm again", 0],
+      ["up 9 and compatibility click", "consumed", 0],
+      ["touch paint", "review visible", 0],
+      ["touch down 10 at 440,270", "armed", 0],
+      ["touch up 10 at 440,270", "sent", 1],
+      ["compatibility click 10", "consumed", 1]
+    ],
+    "changed": {
+      "price": ["disarm", "Review new quote", "release", "paint", "fresh Lock"],
+      "target": ["disarm", "Review new quote", "release", "paint", "fresh Lock"],
+      "binding": ["disarm", "Review new quote", "release", "paint", "fresh Lock"]
+    },
+    "desktop": ["Tab to Lock", "paint", "mouse click", "sent once"],
+    "refused": ["Not locked · Fare kept", "edit route", "Travel only", "new quote", "fresh Lock"],
+    "pending": [
+      ["custody", 31, "Waiting for host", 0, 0],
+      ["switch to keys and press Enter", 31, "Waiting for host", 0, 0],
+      ["accepted", 31, "Locked", 1, 0],
+      ["late custody", 31, "Locked", 1, 0],
+      ["reveal", 31, "Paid", 0, 1],
+      ["replayed receipt", 31, "Paid", 0, 1]
+    ],
+    "exit": [
+      "touch 2 Back to play",
+      "fence editor",
+      "retain private span",
+      "focus field",
+      "finger 1 up inert",
+      "late composition inert",
+      "touch 3 moves"
+    ],
+    "proof": [
+      "acknowledged",
+      "focus lost",
+      "revoke",
+      "block force",
+      "missing closure cannot invite"
+    ],
+    "renewal": [
+      [15, "K closed", "Space held, no new edge"],
+      [15, "paint forecast", "empty slot proved"],
+      [42, "touch 4 down Jump", "Too early"],
+      [45, "paint Jump now", "Release, then Jump"],
+      [46, "touch 4 up", "no edge"],
+      [47, "Space up", "ready"],
+      [54, "Space down", "Jump sent"],
+      [56, "authority acknowledges", "one occupied slot"],
+      [57, "Space up", "no retraction"],
+      [120, "common restart", "execute once"]
+    ]
+  },
+  "refusals": [
+    { "case": "reflow to paid action", "reason": "focus displaced" },
+    { "case": "reuse support slot", "reason": "deck replaced" },
+    { "case": "keyboard over landing", "reason": "landing covered" },
+    { "case": "shrink before shift", "reason": "clipped landmark" },
+    { "case": "stale camera", "reason": "wrong contact" },
+    { "case": "old touch region", "reason": "hit misses landing" },
+    { "case": "switch press sends Lock", "reason": "Confirm again" },
+    { "case": "changed price, target or binding", "reason": "Review new quote" },
+    { "case": "pending retry", "reason": "Waiting for host" },
+    { "case": "missing closure", "reason": "Unproven slot" },
+    { "case": "hold across Now", "reason": "Release, then Jump" }
+  ]
+}
