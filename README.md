@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+53.1** · [2693c9a](https://github.com/mcbradd/GTFM_Party/commit/2693c9ad95deb1c7ca7244060ebaee4561900e61) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50479180294) · Built 2026-12-19T11:00:44.481Z
+Verified **v0.1.2+57.1** · [8d85646](https://github.com/mcbradd/GTFM_Party/commit/8d85646c356adc01198dcdf6735bb58a8a054a93) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50482736187) · Built 2026-12-19T11:39:14.087Z
 
 Release compared all 20 [published files](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) with the tested build, ran desktop and phone Chromium scenarios and opened every listed community entry on Pages.
 
@@ -38,11 +38,11 @@ Release compared all 20 [published files](https://github.com/mcbradd/GTFM_Party/
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
-| 2026-12-19 | [095cfc9](https://github.com/mcbradd/GTFM_Party/commit/095cfc97530ec1d4f07fbd5a790e498b7114139a) | Identify each Release build and show its timestamp in local time | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [dd20d24](https://github.com/mcbradd/GTFM_Party/commit/dd20d244c1852f7db3561d9d5cdcb9ac6651ce2a) | Show how words become obstacles and refresh the title preview | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [d58d543](https://github.com/mcbradd/GTFM_Party/commit/d58d54322e0e57164bb3320d3d6e7ccd578175e8) | Pitch the obstacle race and show first-time players what they can build | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [cab94b8](https://github.com/mcbradd/GTFM_Party/commit/cab94b89f67db02b99f57e53d39418197614a40a) | Link plans, development and future community trials from the welcome page (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [95a9571](https://github.com/mcbradd/GTFM_Party/commit/95a957196edb36019632bac971d607189367c719) | Match Release by path and reconcile competing merge decisions | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [0f0e457](https://github.com/mcbradd/GTFM_Party/commit/0f0e4576ea0a8d6d859d1c0f39e0e8a5d9843131) | Run all Node suites recursively and verify worker and export toolchain (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [eb68a14](https://github.com/mcbradd/GTFM_Party/commit/eb68a14f3b77c4573616e250ee1cefb4fff6a185) | Apply Biome spacing to Q01 refusal types (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [4846f0b](https://github.com/mcbradd/GTFM_Party/commit/4846f0b316a9c6e8ba4e6b68a279cb947184de1d) | Give the falling solver probe a collider while retaining the unladen control (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [95a886d](https://github.com/mcbradd/GTFM_Party/commit/95a886d3a5040daf1dee45dff22a46ffc12a7313) | Record the failed zero-mass probe and require a stationary solver control (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [c024189](https://github.com/mcbradd/GTFM_Party/commit/c0241894fc6e4565fc37325a6c1a6471675d2e2c) | Add independent Q01 observation oracle and replay (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Play the collection
 
