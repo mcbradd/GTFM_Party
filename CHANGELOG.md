@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+154.1** · [09bb66b](https://github.com/mcbradd/GTFM_Party/commit/09bb66b0735e2878ce2081df575e197a550cf9a2) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50532536312) · Built 2026-12-19T19:55:29.395Z
+Verified **v0.1.2+155.1** · [2dde83b](https://github.com/mcbradd/GTFM_Party/commit/2dde83b1f36f639d2fa1f3606e8c958a84a9a169) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50532726529) · Built 2026-12-19T19:57:09.349Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [2dde83b](https://github.com/mcbradd/GTFM_Party/commit/2dde83b1f36f639d2fa1f3606e8c958a84a9a169) | Transfer color from art supplies to creations and let makers finish on a Paint task (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [09bb66b](https://github.com/mcbradd/GTFM_Party/commit/09bb66b0735e2878ce2081df575e197a550cf9a2) | Let makers try a draft under runner rules and restore it before scoring (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [8d34720](https://github.com/mcbradd/GTFM_Party/commit/8d347202a108df1b0fb468a201d0d5fd5f821739) | Recognize irregular plurals, paired tools and typographic spellings without moving the draft cursor (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [52929df](https://github.com/mcbradd/GTFM_Party/commit/52929df0c51dbb80a2d2e722c980752b018fef28) | Offer illustrated word meanings and keep chosen creations intact on handoff (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
