@@ -1,0 +1,100 @@
+{
+  "issue": 3,
+  "id": "W003/W003-0/Producer/0/1",
+  "utc": "2026-12-19T16:34:16Z",
+  "signedBy": "Producer AX /root/production",
+  "authority": "Executive /root",
+  "slot": 2,
+  "lease": "none",
+  "activated": false,
+  "scope": "Shared Producer .0 for the 27 single-predecessor rows only. No author, examiner, alternate, observation or lease admitted here. Require Integrator .0 and individual Executive events. Keep Q.ready, A3–8 and CO-01.rights gated.",
+  "contextHash": "SHA-256 of W003-0.json Git blob, UTF-8 LF with final newline. Join immutable W003.json including basis, team, isolation, dependencies, schedule, paths and steps.",
+  "approval": "5930be1a2bf73ae544c0734714a151312f9aadd0",
+  "lockTree": "e2e832e3de692d1303773917c9795ce805a3551e",
+  "digest": "3ba877c984d3e584cfca0f5ab83d3c06dd5b2bf908812b3094097955522b89e2",
+  "bindingBlob": "27cd49212b4e717d8727594749c614b248459ed8",
+  "bindingSHA256": "2d49d8632ff0a5c9412a222c42b084b1eaf674c5a15192a878e4ca0be68162dd",
+  "checksBlob": "f33f183374aa0741a42842d934ca78439e256b76",
+  "previous": {
+    "journalThrough438": "90dfb03ef1c39b68bd795cd3bbd81dbc4e17df4f43e3dd30a9c328f4fa5d95d6",
+    "terminal": "f939cb3436389c3c9c117484fe5011978c45b678be02757f840a10493630ba3c",
+    "receiptThrough425": "985df4253a30c3f43000967a0d2eca3b551f434a",
+    "f01": "00a12235c6b95bcd4bbcc791289bab455b6d697c",
+    "coverage": "Executive A2.4 at 424 on 16:21:43 UTC after Logic and Cross 413–414, Auditor 416 and 423, independent confirmation 425. Retain all six holds and resolutions. Entries 426–438 cover subsequent custody and W002 release preparation only. No .5 here."
+  },
+  "impact": {
+    "oldMain": "8d85646c356adc01198dcdf6735bb58a8a054a93",
+    "accepted": "fa715d9808d650f9cb59ae82cf184f9c96645dc9",
+    "integration": "6b50a0bf826f19c14b65c019945be41881595df5",
+    "sameTree": "71cc1143a448e24977638cd7ccfb785d8fb879ce",
+    "receiptChecks": "1283b41ce056fa85a102d95f4e6e9c0f0daa0f2c",
+    "head": "c8f0f3bcae36c14de6126f7af6a8b984899e9f45",
+    "main": "8cb846300122133b1f04493228a928b7b6470d6a",
+    "headAndMainTree": "4592f41d29c79b5623313a0fdfcda3ef8b9a33b5",
+    "decision": "Only W002-F01-checks.md and W002-F01.md above accepted integration. Main #38 merges oldMain and head. Exact signed release preflight 436, 438 and Executive PR run 50511461078 passed 947 + 24, CodeQL green. Main Release 50511695142 pending at appointment. Check latest main, queue, drift, exact metadata and resources again before every activation or promotion.",
+    "legacy": "Preserve main-036 and dispatch.legacy. Q15.red and Q15 retain two open README restoration controls per community:23, #build-the-game-with-one-paste and #make-your-first-contribution. Inherited omissions, outside A2. Include prompt, Classic, board and tactic compatibility. No README change under this registration."
+  },
+  "base": {
+    "producerHead": "334063804ea76b14652c6d26c46ae9fd92d23b9a",
+    "producerBranch": "wp/3-producer-001",
+    "producerRoot": "C:/Projects/wp-producer",
+    "acceptedParent": "8cb846300122133b1f04493228a928b7b6470d6a",
+    "rollback": "8cb846300122133b1f04493228a928b7b6470d6a",
+    "difference": "Producer checkout used for registration only. Bindings and lock identical to #38. Materialize actual accepted integration, sidecar blob and rollback separately at each dispatch. Reject changed dependencies."
+  },
+  "input": {
+    "record": "A2.4",
+    "manifest": "2cf7abb0ae7743eccc2d606541618534154e7e0a",
+    "vectors": "e90fba40c6eedf083cad398c1a01ccac77518714",
+    "manifestSHA256": "1a76ebf403726da1c5aee54dd93e9cacc5c58ba9dca88420cc3e2e91e3a3f57d",
+    "policy": "C1–6 v1, manifest and eleven witnesses revision 4. All 47 sources unheld, 40 effects signed three ways, 24 Bell triples and Rooms/Wire timing. Preserve canonical bytes, authority, refusal of earlier or unknown evidence and independent reconstruction. Quarantine affected dependents on drift."
+  },
+  "admission": {
+    "selection": "W003.core rows 1–27 inclusive in listed order. Resolve by literal order ID with locked agent, independent, paths, testAndDone, pool, optional controls and tail. Bind actual role via W003.team and models and locked index.location. Verify existing Integrator 004 and Mechanic 002. Preserve Auditor, Release and Cross 001 histories. After signed release of earlier use, reserve wp/3-auditor-002 and wp/3-release-002 for authored work from the actual approved basis in each owner's existing checkout. Preserve all branches without transplanting review history or adding a serial copy.",
+    "batches": [
+      [
+        "Auditor",
+        "Audit.family",
+        "Audit.force",
+        "Audit.release",
+        "Audit.rooms",
+        "Audit.service",
+        "Audit.time",
+        "Audit.title"
+      ],
+      [
+        "Transport",
+        "Q08.red",
+        "A7.timing"
+      ],
+      [
+        "Strategist",
+        "Q13.red",
+        "A7.branch"
+      ],
+      [
+        "Parity",
+        "Q14.red",
+        "A7.parity"
+      ],
+      [
+        "Steward",
+        "Q16.red",
+        "Q17.red",
+        "A7.decks"
+      ]
+    ],
+    "order": "Other rows singly. These optional same-author batches preserve individual gates and results. Take earliest ready sprint by descending tail then ID. Start available Auditor or Census, then other eligible orders on free slots. Keep A7 methods independent of the early Q oracles. Split a batch before dispatch if necessary. A failed batch holds every member.",
+    "paths": "For each literal full ID including .red, the assigned author alone owns tests/unit/edition/{ID}/, tests/browser/edition/{ID}/ and scripts/edition/cases/{ID}/. Restrict ~ to tests and segregated evidence. At individual .0 list exact files, such as decision.md and named .test.ts in .1, oracle.ts in .2 and necessary fixtures. No general suite, root runner, production, public, lock or other ownership. Only synthetic records. No sealed answer or trial.",
+    "review": "Cross AX checks each Audit and Q oracle and A7.parity. Auditor AH checks A7.timing, A7.decks and A7.branch, with Ledger SH also on A7.branch. Apply W003.isolation.extra and locked stepFactor. Check overlap with Audit.time and Q06.red before examining. Retain all disproofs. Cross checks Auditor and replacements. Executive checks Cross and Producer.",
+    "recusal": "For separate custody of each Auditor-authored Audit order use Review-Auditor-{order}-r1 AH per W003.isolation.replacement. Reserve the distinct Review-Auditor-Q.ready-r1 AH for later. Replace any conflicted examiner or custody duty by its own fresh equally qualified indexed role before access, including Auditor where checking itself. Keep independent signatures. Check model, effort, history, isolation, contacts, conflicts and serial anew. Recuse any Release author on their own subsequent Q12 verification. Never replace an adverse decision.",
+    "pending": "Require separately signed .0 for each later gate. Q.ready needs all seven Audit and 17 early Q .4 records including W001 Q01.red.4 via blob 522b30a265e1b11289c40a4fc00bc26858101e12. No full Q01 substitution. A3–8 and CO-01.rights require A2 and Q.ready. A7 additionally needs branch, decks, parity and timing. Keep A9, CO-01 and G1 outside this registration."
+  },
+  "dispatch": {
+    "key": "W003/{order-or-list}/{role}/{steps}/{attempt}",
+    "event": "Record signed key, context hash and earlier event digest, exact registration and execution fields per dispatch.json. Verify checkout, accepted inputs and rollback with Integrator. Match named principal and actual invocation before disclosure. Refresh slot, ports, checks, budget, fingerprint and UTC. Release before reuse. Re-register every resumed interval.",
+    "checks": "Before observation commit per-ID decisions, Done, positive and negative controls. Show meaningful predecessor failure or controlled refusal, including planted omissions or duplicates. No setup-only red. Executive signs before separate descendant .2. Preserve targeted, full and independent original plus fresh checks and combined .4 replay. Public .5 remains separate.",
+    "capacity": "Three slots with dev 5180 + slot and preview 4180 + slot. At intake W002 Release holds slot 1 and sole heavy lease. Respect actual release evidence. At most two changes when review is queued. Use available support for independent reviews or integration. No overlapping installs, full tests, builds or measured device work. Permit disjoint dependency-free Node work.",
+    "initial": "Windows Git 2.54.0, Node 24.16.0, npm 11.13.0. C free 28406030336 bytes and RAM available 45522816 KiB. W002 Recorder 356–363 sets 25.1 GiB floor for one comparable lease including eight no-install replacement readers and 12 GiB reserve. Reprice actual demand before grants or added copies. No disposal credit. Preserve P3 failure and 46.75 GB initial bounded synthetic envelope. Six-hour service check separately by 17:09:22 UTC."
+  }
+}
