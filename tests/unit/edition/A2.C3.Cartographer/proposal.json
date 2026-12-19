@@ -1,0 +1,203 @@
+{
+  "packet": "C3.v1",
+  "owner": "Cartographer",
+  "input": {
+    "lanes": [
+      [1, "EMl", "EMa", 0, true],
+      [2, "EMd", "EMl", 0, true],
+      [3, "EMa", "EMs", 0, true],
+      [4, "EMs", "EMd", 0, true],
+      [5, "HBl", "HBb", 0, true],
+      [6, "HBl", "HBc", 0, true],
+      [7, "HBc", "HBs", 0, true],
+      [8, "HBl", "HBa", 0, true],
+      [9, "HBa", "HBs", 0, true],
+      [10, "NCd", "NCb", 0, true],
+      [11, "NCl", "NCd", 0, true],
+      [12, "NCb", "NCs", 0, true],
+      [13, "NCl", "NCs", 0, true],
+      [14, "ESa", "ESs", 0, true],
+      [15, "ESs", "ECs", 0, true],
+      [16, "ECa", "ECs", 0, true],
+      [17, "ECa", "EMa", 0, true],
+      [18, "NCa", "NMb", 1, false],
+      [19, "NMb", "NMs", 0, true],
+      [20, "NMl", "NMs", 0, true],
+      [21, "EMl", "EFl", 1, true],
+      [22, "EMw", "EMl", 0, true],
+      [23, "EMs", "ETs", 0, true],
+      [24, "NOa", "NTb", 1, false]
+    ],
+    "pairs": [
+      { "contest": 7, "maker": 1, "from": "EMa", "walks": [[[1, -1], [2, -1]], [[3, 1], [4, 1]]] },
+      {
+        "contest": 1,
+        "maker": 1,
+        "from": "HBb",
+        "walks": [[[5, -1], [6, 1], [7, 1]], [[5, -1], [8, 1], [9, 1]]]
+      },
+      {
+        "contest": 5,
+        "maker": 5,
+        "from": "NCb",
+        "walks": [[[10, -1], [11, -1]], [[12, 1], [13, -1]]]
+      }
+    ],
+    "departures": [["EMa"], ["HBa", "HCa"], ["NCa"]],
+    "estuary": {
+      "contest": 7,
+      "origins": ["EMa", "EMl", "ETs", "EMl", "EFl", "EBb"],
+      "walks": [[[3, 1], [4, 1]], [[22, -1]], [[23, -1]], [[22, -1]], [[21, -1]], []],
+      "purses": [1, 1, 1, 1, 1, 1],
+      "flagEF": null,
+      "claim": "none",
+      "base": "A",
+      "prior": [6, 5, "C"],
+      "offers": [[4, "A", "fan"], [2, "B", "grounded kettle"]],
+      "gauge": true
+    },
+    "fourStep": [[14, 1], [15, 1], [16, -1], [17, 1]],
+    "floorOrder": ["HS", "HO", "HB", "HC", "HM", "HY", "HF", "HT"],
+    "floors": [[], [], [2], [3], [], [], [], []],
+    "high": "SBYT",
+    "masks": "MOBTCFYS",
+    "frontOrder": "OMBSYTCF",
+    "exchange": {
+      "head": "Y",
+      "width": 3,
+      "direction": 1,
+      "charge": 0,
+      "claim": "none",
+      "rider": 6,
+      "tram": [[18, 1], [19, 1], [20, -1]]
+    },
+    "final": {
+      "contest": 12,
+      "length": 12,
+      "head": "F",
+      "direction": -1,
+      "width": 5,
+      "ride": [[24, 1]],
+      "purse": 1
+    }
+  },
+  "expected": {
+    "pairs": [
+      {
+        "landing": ["EMd", "M6", "G", "depot"],
+        "steps": 2,
+        "fares": 0,
+        "old": ["EFc"],
+        "branches": [{ "passes": [], "next": ["EFc"] }, { "passes": [["EM", 1]], "next": ["ESp"] }]
+      },
+      {
+        "landing": ["HBs", "B3", "S", "no-claim"],
+        "steps": 3,
+        "fares": 0,
+        "old": ["HYw", null],
+        "branches": [
+          { "passes": [], "next": ["HYw", null] },
+          { "passes": [], "next": [null, "HMw"] }
+        ]
+      },
+      {
+        "landing": ["NCl", "C3", "L", "flag"],
+        "steps": 2,
+        "fares": 0,
+        "old": [null],
+        "branches": [{ "passes": [], "next": [null] }, { "passes": [["NC", 1]], "next": ["NMb"] }]
+      }
+    ],
+    "fourStep": [["ES", 1], ["EC", 2]],
+    "ledger": {
+      "seal": [2, 3, 4, 5, 6, 1],
+      "marks": "GSSSLS",
+      "afterReveal": [1, 1, 1, 1, 0, 1],
+      "afterDepot": [2, 1, 1, 1, 0, 1],
+      "receipts": [[1, 0, 1], [2, 0, 0], [3, 0, 0], [4, 0, 0], [5, -1, 0], [6, 0, 0]],
+      "events": [
+        [900, 1, 5, "steamer toll", 5],
+        [1200, 1, null, "consume C", 1],
+        [1200, 2, 1, "depot", 1],
+        [1200, 3, 1, "EM ratchet", null],
+        [1200, 4, 5, "EM flag", 5],
+        [1200, 5, 2, "pending B", null],
+        [1200, 6, 4, "lost to 2", null]
+      ],
+      "played": "C",
+      "nextBase": "A",
+      "pending": [2, 7, "B"],
+      "seatTargets": ["ESp", "ESp", "ESp", "ESp", "ESp", "ESp"]
+    },
+    "line": [
+      { "loads": [0, 0, 1, 1, 0, 0, 0, 0], "high": "SBYT" },
+      { "loads": [0, 0, 2, 1, 0, 0, 0, 0], "high": "SCYT" }
+    ],
+    "power": {
+      "front": [196, 200, 122],
+      "chargeAfterFive": [0, 16],
+      "keepAfterPass": 0,
+      "six": {
+        "spent": 1,
+        "expired": 16,
+        "pass": [["NM", 2]],
+        "landing": ["NMl", "M1", "L", "flag"],
+        "charge": 1,
+        "headNext": "Y",
+        "directionNext": -1
+      }
+    },
+    "final": { "spent": 1, "mark": "L", "next": null },
+    "rematch": [
+      {
+        "r": 0,
+        "opener": 1,
+        "chairs": [1, 2, 3, 4, 5, 6],
+        "leads": [6, 1, 2, 3, 4, 5, 2, 3, 4, 5, 6, 1, 5, 6, 1, 2, 3, 4, 3, 4, 5, 6, 1, 2]
+      },
+      {
+        "r": 1,
+        "opener": 2,
+        "chairs": [2, 3, 4, 5, 6, 1],
+        "leads": [1, 2, 3, 4, 5, 6, 3, 4, 5, 6, 1, 2, 6, 1, 2, 3, 4, 5, 4, 5, 6, 1, 2, 3]
+      },
+      {
+        "r": 2,
+        "opener": 3,
+        "chairs": [3, 4, 5, 6, 1, 2],
+        "leads": [2, 3, 4, 5, 6, 1, 4, 5, 6, 1, 2, 3, 1, 2, 3, 4, 5, 6, 5, 6, 1, 2, 3, 4]
+      },
+      {
+        "r": 3,
+        "opener": 4,
+        "chairs": [4, 5, 6, 1, 2, 3],
+        "leads": [3, 4, 5, 6, 1, 2, 5, 6, 1, 2, 3, 4, 2, 3, 4, 5, 6, 1, 6, 1, 2, 3, 4, 5]
+      },
+      {
+        "r": 4,
+        "opener": 5,
+        "chairs": [5, 6, 1, 2, 3, 4],
+        "leads": [4, 5, 6, 1, 2, 3, 6, 1, 2, 3, 4, 5, 3, 4, 5, 6, 1, 2, 1, 2, 3, 4, 5, 6]
+      },
+      {
+        "r": 5,
+        "opener": 6,
+        "chairs": [6, 1, 2, 3, 4, 5],
+        "leads": [5, 6, 1, 2, 3, 4, 1, 2, 3, 4, 5, 6, 4, 5, 6, 1, 2, 3, 2, 3, 4, 5, 6, 1]
+      }
+    ]
+  },
+  "refusals": [
+    { "case": "merge paths", "reason": "collapsed departure" },
+    { "case": "count endpoint", "reason": "strict interior" },
+    { "case": "reverse tram", "reason": "wrong direction" },
+    { "case": "lose first switch", "reason": "missing consecutive pass" },
+    { "case": "ignore load", "reason": "lift punches" },
+    { "case": "keep old reserve", "reason": "charge window" },
+    { "case": "duplicate toll", "reason": "ledger precedence" },
+    { "case": "new offer played", "reason": "ledger precedence" },
+    { "case": "forecast past end", "reason": "terminal service" },
+    { "case": "ignore rematch", "reason": "wrong seal" },
+    { "case": "hide changed exit", "reason": "ledger precedence" }
+  ]
+}

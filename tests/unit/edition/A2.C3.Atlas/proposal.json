@@ -1,0 +1,579 @@
+{
+  "packet": "C3.v1",
+  "owner": "Atlas",
+  "input": {
+    "bitOrder": "MOBTCFYS",
+    "frontOrder": "OMBSYTCF",
+    "starts": {
+      "E": ["EMa", "EFb", "ETw", "ESb", "EYw", "EBb"],
+      "H": ["HBb", "HBp", "HCb", "HSc", "HYw", "HFd"],
+      "N": ["NOa", "NOl", "NMb", "NFd", "NFa", "NMa"]
+    },
+    "lanes": [
+      [1, "EMa", "EMl", 1, 0, 0],
+      [2, "EMl", "EMd", 1, 0, 0],
+      [3, "EMa", "EMs", 1, 0, 0],
+      [4, "EMs", "EMd", 1, 0, 0],
+      [5, "ETs", "EMs", 1, 0, 0],
+      [6, "EMs", "EMc", 1, 0, 0],
+      [7, "ESa", "ESs", 1, 0, 0],
+      [8, "ESs", "ECs", 1, 0, 0],
+      [9, "ECs", "ECa", 1, 0, 0],
+      [10, "ECa", "EMa", 1, 0, 0],
+      [11, "HBb", "HBl", 1, 0, 0],
+      [12, "HBl", "HBc", 1, 0, 0],
+      [13, "HBc", "HBs", 1, 0, 0],
+      [14, "HBl", "HBa", 1, 0, 0],
+      [15, "HBa", "HBs", 1, 0, 0],
+      [16, "HBb", "HBa", 1, 0, 0],
+      [17, "HBp", "HBa", 1, 0, 0],
+      [18, "HBp", "HBs", 1, 0, 0],
+      [19, "HCb", "HCa", 1, 0, 0],
+      [20, "HBa", "HYw", 1, 0, 1],
+      [21, "HCa", "HMw", 1, 0, 1],
+      [22, "NCb", "NCd", 1, 0, 0],
+      [23, "NCd", "NCl", 1, 0, 0],
+      [24, "NCb", "NCs", 1, 0, 0],
+      [25, "NCs", "NCl", 1, 0, 0],
+      [26, "NCa", "NMb", 1, 1, 1],
+      [27, "NMb", "NMs", 1, 0, 0],
+      [28, "NMs", "NMl", 1, 0, 0],
+      [29, "NCa", "NCl", 1, 0, 0],
+      [30, "NCl", "NMc", 1, 1, 1],
+      [31, "NMc", "NMs", 1, 0, 0],
+      [32, "NCl", "NYs", 1, 0, 0],
+      [33, "NYs", "NYl", 1, 0, 0],
+      [34, "NOl", "NCs", 1, 0, 0],
+      [35, "NOa", "NTb", 1, 1, 1],
+      [36, "ESa", "EMa", 2, 1, 1],
+      [37, "EMd", "EMw", 1, 0, 0],
+      [38, "EMl", "EMw", 1, 0, 0]
+    ],
+    "routes": {
+      "wheel": { "origin": "EMa", "legs": [[1, 1], [2, 1]] },
+      "lever": { "origin": "EMa", "legs": [[3, 1], [4, 1]] },
+      "arrival": { "origin": "ETs", "legs": [[5, 1]] },
+      "second": { "origin": "EMa", "legs": [[3, 1], [6, 1]] },
+      "double": { "origin": "ESa", "legs": [[7, 1], [8, 1], [9, 1], [10, 1]] },
+      "set": { "origin": "EMa", "legs": [[3, 1]] },
+      "hold": { "origin": "EMa", "legs": [] },
+      "stairs": { "origin": "HBb", "legs": [[11, 1], [12, 1], [13, 1]] },
+      "scale": { "origin": "HBb", "legs": [[11, 1], [14, 1], [15, 1]] },
+      "short": { "origin": "HBb", "legs": [[11, 1], [12, 1]] },
+      "long": { "origin": "HBb", "legs": [[16, 1], [15, 1], [13, -1]] },
+      "direct": { "origin": "HBp", "legs": [[17, 1]] },
+      "paid": { "origin": "HBp", "legs": [[18, 1], [13, -1]] },
+      "fire": { "origin": "HCb", "legs": [[19, 1]] },
+      "leaving": { "origin": "HBa", "legs": [[20, 1]] },
+      "holding": { "origin": "HBa", "legs": [] },
+      "descent": { "origin": "HCa", "legs": [[21, 1]] },
+      "depot": { "origin": "NCb", "legs": [[22, 1], [23, 1]] },
+      "relay": { "origin": "NCb", "legs": [[24, 1], [25, 1]] },
+      "stop": { "origin": "NCl", "legs": [[25, -1]] },
+      "tram": { "origin": "NCa", "legs": [[26, 1], [27, 1], [28, 1]] },
+      "tube": { "origin": "NCa", "legs": [[29, 1], [30, 1], [31, 1], [28, 1]] },
+      "fallback": { "origin": "NCa", "legs": [[29, 1], [32, 1], [33, 1]] },
+      "rival": { "origin": "NOl", "legs": [[34, 1]] },
+      "ride": { "origin": "NOa", "legs": [[35, 1]] },
+      "wait": { "origin": "NOa", "legs": [] },
+      "pip": { "origin": "ECa", "legs": [] },
+      "tack": { "origin": "EFa", "legs": [] },
+      "pearl": { "origin": "ETp", "legs": [] },
+      "quill": { "origin": "ESa", "legs": [[36, 1], [1, 1]] },
+      "snip": { "origin": "EMd", "legs": [[37, 1]] },
+      "mallow": { "origin": "EMl", "legs": [[38, 1]] }
+    },
+    "ledger": {
+      "orders": ["pip", "tack", "pearl", "quill", "snip", "mallow"],
+      "fares": [1, 1, 2, 1, 1, 1],
+      "scores": [0, 0, 0, 0, 0, 0],
+      "votes": ["G", "G", "L", "L", "S", "S"],
+      "cargo": { "seat": 3, "mark": "G" },
+      "base": "A",
+      "previous": { "seat": 2, "family": "B" },
+      "offers": [[5, "A"], [6, "B"]],
+      "boomOverFarChannel": true,
+      "finishMask": 15
+    },
+    "last": {
+      "contest": 12,
+      "length": 12,
+      "sender": 4,
+      "cargo": "S",
+      "votes": ["L", "L", "L", "S", "S", "L"]
+    }
+  },
+  "expected": {
+    "routes": {
+      "wheel": { "endpoint": "EMd", "steps": 2, "tolls": 0, "through": [] },
+      "lever": { "endpoint": "EMd", "steps": 2, "tolls": 0, "through": [["EMs", 1, 2]] },
+      "arrival": { "endpoint": "EMs", "steps": 1, "tolls": 0, "through": [] },
+      "second": { "endpoint": "EMc", "steps": 2, "tolls": 0, "through": [["EMs", 1, 2]] },
+      "double": {
+        "endpoint": "EMa",
+        "steps": 4,
+        "tolls": 0,
+        "through": [["ESs", 1, 2], ["ECs", 2, 3]]
+      },
+      "set": { "endpoint": "EMs", "steps": 1, "tolls": 0, "through": [] },
+      "hold": { "endpoint": "EMa", "steps": 0, "tolls": 0, "through": [] },
+      "stairs": { "endpoint": "HBs", "steps": 3, "tolls": 0, "through": [] },
+      "scale": { "endpoint": "HBs", "steps": 3, "tolls": 0, "through": [] },
+      "short": { "endpoint": "HBc", "steps": 2, "tolls": 0, "through": [] },
+      "long": { "endpoint": "HBc", "steps": 3, "tolls": 0, "through": [] },
+      "direct": { "endpoint": "HBa", "steps": 1, "tolls": 0, "through": [] },
+      "paid": { "endpoint": "HBc", "steps": 2, "tolls": 0, "through": [] },
+      "fire": { "endpoint": "HCa", "steps": 1, "tolls": 0, "through": [] },
+      "leaving": { "endpoint": "HYw", "steps": 1, "tolls": 0, "through": [] },
+      "holding": { "endpoint": "HBa", "steps": 0, "tolls": 0, "through": [] },
+      "descent": { "endpoint": "HMw", "steps": 1, "tolls": 0, "through": [] },
+      "depot": { "endpoint": "NCl", "steps": 2, "tolls": 0, "through": [] },
+      "relay": { "endpoint": "NCl", "steps": 2, "tolls": 0, "through": [["NCs", 1, 2]] },
+      "stop": { "endpoint": "NCs", "steps": 1, "tolls": 0, "through": [] },
+      "tram": { "endpoint": "NMl", "steps": 3, "tolls": 1, "through": [["NMs", 2, 3]] },
+      "tube": { "endpoint": "NMl", "steps": 4, "tolls": 1, "through": [["NMs", 3, 4]] },
+      "fallback": { "endpoint": "NYl", "steps": 3, "tolls": 0, "through": [["NYs", 2, 3]] },
+      "rival": { "endpoint": "NCs", "steps": 1, "tolls": 0, "through": [] },
+      "ride": { "endpoint": "NTb", "steps": 1, "tolls": 1, "through": [] },
+      "wait": { "endpoint": "NOa", "steps": 0, "tolls": 0, "through": [] },
+      "pip": { "endpoint": "ECa", "steps": 0, "tolls": 0, "through": [] },
+      "tack": { "endpoint": "EFa", "steps": 0, "tolls": 0, "through": [] },
+      "pearl": { "endpoint": "ETp", "steps": 0, "tolls": 0, "through": [] },
+      "quill": { "endpoint": "EMl", "steps": 3, "tolls": 1, "through": [] },
+      "snip": { "endpoint": "EMw", "steps": 1, "tolls": 0, "through": [] },
+      "mallow": { "endpoint": "EMw", "steps": 1, "tolls": 0, "through": [] }
+    },
+    "services": {
+      "wheel": ["G", "M6", "depot", 0, 0],
+      "lever": ["G", "M6", "depot", 0, 0],
+      "second": ["L", "M5", "none", 1, 0],
+      "arrival": ["S", "M4", "switch", 0, 0],
+      "stairs": ["S", "B3", "switch", 0, 0],
+      "scale": ["S", "B3", "switch", 0, 0],
+      "paid": ["L", "B6", "none", 1, 0],
+      "holding": ["L", "B5", "none", 0, 0],
+      "depot": ["L", "C3", "flag", 0, 0],
+      "relay": ["L", "C3", "flag", 0, 0],
+      "tram": ["L", "M1", "flag", 0, 1],
+      "ride": ["L", "T1", "none", 0, 1],
+      "wait": ["S", "O3", "none", 0, 0],
+      "pearl": ["L", "T1", "none", 0, 0],
+      "quill": ["L", "M1", "flag", 0, 1],
+      "snip": ["S", "M1", "workshop", 0, 0],
+      "mallow": ["S", "M1", "workshop", 0, 0]
+    },
+    "dry": { "mask": 144, "selected": ["EMa", "ETb"], "open": ["EMa", null] },
+    "estuary": [
+      {
+        "pip": "wheel",
+        "tack": "hold",
+        "pearl": "none",
+        "mask": 0,
+        "winner": null,
+        "old": "EFc",
+        "next": "EFc",
+        "views": ["EFc", "EFc", "EFc", "EFc", "EFc", "EFc"]
+      },
+      {
+        "pip": "lever",
+        "tack": "hold",
+        "pearl": "none",
+        "mask": 1,
+        "winner": null,
+        "old": "EFc",
+        "next": "ESp",
+        "views": ["ESp", "ESp", "ESp", "ESp", "ESp", "ESp"]
+      },
+      {
+        "pip": "lever",
+        "tack": "hold",
+        "pearl": "keep",
+        "mask": 1,
+        "winner": 3,
+        "old": "EFc",
+        "next": "EFc",
+        "views": ["EFc", "EFc", "EFc", "EFc", "EFc", "EFc"]
+      },
+      {
+        "pip": "wheel",
+        "tack": "hold",
+        "pearl": "set",
+        "mask": 0,
+        "winner": 3,
+        "old": "EFc",
+        "next": "ESp",
+        "views": ["ESp", "ESp", "ESp", "ESp", "ESp", "ESp"]
+      },
+      {
+        "pip": "lever",
+        "tack": "second",
+        "pearl": "none",
+        "mask": 3,
+        "winner": null,
+        "old": "EFc",
+        "next": "ESp",
+        "views": ["ESp", "ESp", "ESp", "ESp", "ESp", "ESp"]
+      },
+      {
+        "pip": "lever",
+        "tack": "set",
+        "pearl": "keep",
+        "mask": 1,
+        "winner": 2,
+        "old": "EFc",
+        "next": "ESp",
+        "views": ["ESp", "ESp", "ESp", "ESp", "ESp", "ESp"]
+      }
+    ],
+    "line": [
+      {
+        "pip": "stairs",
+        "tack": "direct",
+        "punches": [2, 4],
+        "occupants": [2, 4],
+        "high": "B",
+        "next": "HYw",
+        "result": "tie"
+      },
+      {
+        "pip": "scale",
+        "tack": "direct",
+        "punches": [3, 4],
+        "occupants": [2, 4],
+        "high": "C",
+        "next": "HMw",
+        "result": "reversal"
+      },
+      {
+        "pip": "stairs",
+        "tack": "paid",
+        "punches": [0, 4],
+        "occupants": [0, 4],
+        "high": "B",
+        "next": "HYw",
+        "result": "strain"
+      },
+      {
+        "pip": "scale",
+        "tack": "paid",
+        "punches": [1, 4],
+        "occupants": [0, 4],
+        "high": "B",
+        "next": "HYw",
+        "result": "tie"
+      },
+      {
+        "pip": "short",
+        "tack": "direct",
+        "punches": [2, 4],
+        "occupants": [2, 4],
+        "high": "B",
+        "next": "HYw",
+        "result": "tie"
+      },
+      {
+        "pip": "long",
+        "tack": "direct",
+        "punches": [3, 4],
+        "occupants": [2, 4],
+        "high": "C",
+        "next": "HMw",
+        "result": "reversal"
+      },
+      {
+        "pip": "leaving",
+        "tack": "holding",
+        "punches": [1, 0],
+        "occupants": [2, 0],
+        "high": "C",
+        "next": "HMw",
+        "result": "reversal"
+      }
+    ],
+    "night": [
+      {
+        "snip": "depot",
+        "bid": "none",
+        "selected": "NMb",
+        "winding": 0,
+        "reserve": 0,
+        "old": null,
+        "next": null
+      },
+      {
+        "snip": "relay",
+        "bid": "none",
+        "selected": "NMb",
+        "winding": 16,
+        "reserve": 16,
+        "old": null,
+        "next": "NMb"
+      },
+      {
+        "snip": "relay",
+        "bid": "keep",
+        "selected": "NMb",
+        "winding": 16,
+        "reserve": 0,
+        "old": null,
+        "next": null
+      },
+      {
+        "snip": "relay",
+        "bid": "set-over-keep",
+        "selected": "NSb",
+        "winding": 16,
+        "reserve": 0,
+        "old": null,
+        "next": null
+      }
+    ],
+    "power": [
+      {
+        "contest": 5,
+        "front": 196,
+        "reserve": 0,
+        "enabled": 196,
+        "redundant": 0,
+        "rides": [],
+        "fresh": 16
+      },
+      {
+        "contest": 6,
+        "front": 200,
+        "reserve": 16,
+        "enabled": 216,
+        "redundant": 0,
+        "rides": ["tram"],
+        "fresh": 1
+      },
+      {
+        "contest": 7,
+        "front": 122,
+        "reserve": 1,
+        "enabled": 123,
+        "redundant": 0,
+        "rides": [],
+        "fresh": 0
+      },
+      {
+        "contest": 6,
+        "front": 200,
+        "reserve": 255,
+        "enabled": 255,
+        "redundant": 200,
+        "rides": [],
+        "fresh": 0
+      }
+    ],
+    "seals": [
+      {
+        "board": "E",
+        "contest": 4,
+        "rematch": 0,
+        "starts": ["EMa", "EFb", "ETw", "ESb", "EYw", "EBb"],
+        "maker": 4,
+        "ring": [3, 4, 5, 6, 1, 2]
+      },
+      {
+        "board": "H",
+        "contest": 1,
+        "rematch": 0,
+        "starts": ["HBb", "HBp", "HCb", "HSc", "HYw", "HFd"],
+        "maker": 1,
+        "ring": [6, 1, 2, 3, 4, 5]
+      },
+      {
+        "board": "N",
+        "contest": 5,
+        "rematch": 0,
+        "starts": ["NOa", "NOl", "NMb", "NFd", "NFa", "NMa"],
+        "maker": 5,
+        "ring": [4, 5, 6, 1, 2, 3]
+      },
+      {
+        "board": "E",
+        "contest": 7,
+        "rematch": 0,
+        "starts": ["EMa", "EFb", "ETw", "ESb", "EYw", "EBb"],
+        "maker": 1,
+        "ring": [2, 3, 4, 5, 6, 1]
+      },
+      {
+        "board": "N",
+        "contest": 12,
+        "rematch": 0,
+        "starts": ["NOa", "NOl", "NMb", "NFd", "NFa", "NMa"],
+        "maker": 6,
+        "ring": [1, 2, 3, 4, 5, 6]
+      },
+      {
+        "board": "E",
+        "contest": 1,
+        "rematch": 1,
+        "starts": ["EFb", "ETw", "ESb", "EYw", "EBb", "EMa"],
+        "maker": 2,
+        "ring": [1, 2, 3, 4, 5, 6]
+      },
+      {
+        "board": "H",
+        "contest": 13,
+        "rematch": 2,
+        "starts": ["HCb", "HSc", "HYw", "HFd", "HBb", "HBp"],
+        "maker": 3,
+        "ring": [1, 2, 3, 4, 5, 6]
+      },
+      {
+        "board": "N",
+        "contest": 19,
+        "rematch": 5,
+        "starts": ["NMa", "NOa", "NOl", "NMb", "NFd", "NFa"],
+        "maker": 6,
+        "ring": [2, 3, 4, 5, 6, 1]
+      }
+    ],
+    "ledger": {
+      "reserved": [0, 0, 0, 1, 0, 0],
+      "debits": [0, 0, 0, 1, 0, 0],
+      "paid": [1, 1, 2, 0, 1, 1],
+      "totals": [4, 2, 2],
+      "winner": "G",
+      "plate": "M1",
+      "played": "B",
+      "result": "C",
+      "offers": [[5, "A", "won"], [6, "B", "lost"]],
+      "pending": { "seat": 5, "family": "A" },
+      "delta": 2,
+      "scores": [0, 0, 0, 2, 0, 0],
+      "fares": [2, 2, 3, 1, 1, 1],
+      "effects": [
+        {
+          "tick": 900,
+          "ordinal": 1,
+          "effect": "debit",
+          "actor": 4,
+          "cause": "ESa-EMa",
+          "beneficiary": 4
+        },
+        {
+          "tick": 901,
+          "ordinal": 1,
+          "effect": "cargo",
+          "actor": 3,
+          "cause": "prior-G",
+          "beneficiary": 4
+        },
+        {
+          "tick": 901,
+          "ordinal": 2,
+          "effect": "consume",
+          "actor": 2,
+          "cause": "prior-B",
+          "beneficiary": 4
+        },
+        {
+          "tick": 901,
+          "ordinal": 3,
+          "effect": "flag",
+          "actor": 4,
+          "cause": "EMl",
+          "beneficiary": 4
+        },
+        {
+          "tick": 901,
+          "ordinal": 4,
+          "effect": "pending",
+          "actor": 5,
+          "cause": "fan-A",
+          "beneficiary": null
+        },
+        {
+          "tick": 901,
+          "ordinal": 5,
+          "effect": "lost",
+          "actor": 6,
+          "cause": "seal-5",
+          "beneficiary": 5
+        },
+        {
+          "tick": 3000,
+          "ordinal": 1,
+          "effect": "successor",
+          "actor": null,
+          "cause": "boom-over-far-channel",
+          "beneficiary": null
+        },
+        {
+          "tick": 3000,
+          "ordinal": 2,
+          "effect": "score",
+          "actor": 4,
+          "cause": "finish-15",
+          "beneficiary": 4
+        },
+        {
+          "tick": 3000,
+          "ordinal": 3,
+          "effect": "fare",
+          "actor": 1,
+          "cause": "finish",
+          "beneficiary": 1
+        },
+        {
+          "tick": 3000,
+          "ordinal": 4,
+          "effect": "fare",
+          "actor": 2,
+          "cause": "finish",
+          "beneficiary": 2
+        },
+        {
+          "tick": 3000,
+          "ordinal": 5,
+          "effect": "fare",
+          "actor": 3,
+          "cause": "finish",
+          "beneficiary": 3
+        },
+        {
+          "tick": 3000,
+          "ordinal": 6,
+          "effect": "fare",
+          "actor": 4,
+          "cause": "finish",
+          "beneficiary": 4
+        }
+      ]
+    },
+    "last": {
+      "tally": [0, 4, 4],
+      "decidedBy": 1,
+      "winner": "L",
+      "nextContest": null,
+      "forecast": null
+    }
+  },
+  "refusals": [
+    { "case": "reverse-tram", "reason": "invalid direction" },
+    { "case": "lane-overflow", "reason": "lane identity" },
+    { "case": "omit-pass", "reason": "path evidence" },
+    { "case": "end-as-pass", "reason": "path evidence" },
+    { "case": "pass-collects", "reason": "endpoint service only" },
+    { "case": "dry-crossing", "reason": "closed departure" },
+    { "case": "two-turns", "reason": "ratchet or winning pin" },
+    { "case": "split-view", "reason": "seat disagreement" },
+    { "case": "lose-punch", "reason": "punches and actual chute" },
+    { "case": "weigh-holder", "reason": "punches and actual chute" },
+    { "case": "ignore-keep", "reason": "charge precedence" },
+    { "case": "bank-reserve", "reason": "old power expires" },
+    { "case": "lose-high-bit", "reason": "effective departure" },
+    { "case": "seat-one-seal", "reason": "maker-relative seal" },
+    { "case": "rotate-starts-forward", "reason": "reverse starts" },
+    { "case": "double-toll", "reason": "pay once" },
+    { "case": "erase-loser", "reason": "losing offer retained" },
+    { "case": "premature-override", "reason": "family precedence" },
+    { "case": "double-receipt", "reason": "effect receipts" },
+    { "case": "transfer-credit", "reason": "effect receipts" },
+    { "case": "promise-trip-13", "reason": "no later visit" }
+  ]
+}
