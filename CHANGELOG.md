@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+89.1** · [93784d6](https://github.com/mcbradd/GTFM_Party/commit/93784d6c1878f183dd9671500b88ba72cdd6f9a6) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50521654710) · Built 2026-12-19T18:09:45.010Z
+Verified **v0.1.2+90.1** · [088a915](https://github.com/mcbradd/GTFM_Party/commit/088a915ec85a412f4c7b85d3417d304f33bce90c) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50521922667) · Built 2026-12-19T18:12:13.087Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [088a915](https://github.com/mcbradd/GTFM_Party/commit/088a915ec85a412f4c7b85d3417d304f33bce90c) | Grow seeds into standable plants with river water, drops or rain beneath open skies (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [93784d6](https://github.com/mcbradd/GTFM_Party/commit/93784d6c1878f183dd9671500b88ba72cdd6f9a6) | Show actual wind direction and cover during both players’ inspection (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [e43ed5a](https://github.com/mcbradd/GTFM_Party/commit/e43ed5acb36253eacb4e50c056b99a096572bd08) | Direct wind at couriers and cargo, with solid cover and upward vents (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [08c820a](https://github.com/mcbradd/GTFM_Party/commit/08c820ae568bbd1c9dca5817b1502dca3a3f5725) | Explain maker points with both outcomes and the words each player used (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
