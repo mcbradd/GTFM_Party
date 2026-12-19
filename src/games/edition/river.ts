@@ -1873,11 +1873,21 @@ export function river(
     return events;
   }
   type Racer = ReturnType<typeof runner>;
+  // A free hull needs enough displacement for the whole group. A runner
+  // picking it up should only have to lift the item's own mass.
+  function supportPassengers(item: Prop) {
+    if (!item.waterRide) return;
+    const passengers = racers.reduce((sum, r) => sum + r.shape.mass(), 0);
+    const hull = item.body.collider(0);
+    const capacity = passengers * (item.heavy ? 4 : 1);
+    if (hull.mass() < capacity) hull.setMass(capacity);
+  }
   function releaseCargo(r: Racer) {
     if (!r.cargo) return;
     const { item, joint } = r.cargo;
     world.removeImpulseJoint(world.getImpulseJoint(joint), true);
     r.cargo = undefined;
+    supportPassengers(item);
     // A runner overlapping a released piece passes through until clear.
     for (const other of racers) {
       if (!other.finished && other.shape.contactCollider(item.body.collider(0), 0))
@@ -1912,6 +1922,7 @@ export function river(
         notices.push("P" + (seat + 1) + " needs room to lift");
         continue;
       }
+      if (item.waterRide) item.body.collider(0).setDensity(item.density);
       r.cargo = { item, joint: grip.joint };
       notices.push("P" + (seat + 1) + " took " + item.name);
     }
@@ -2505,15 +2516,7 @@ export function river(
       return staging;
     },
     startRace() {
-      // Give even a small shared hull enough displacement to support the
-      // whole group. Keep the normal draft penalty for heavy materials.
-      const passengers = racers.reduce((sum, r) => sum + r.shape.mass(), 0);
-      for (const item of props) {
-        if (!item.waterRide) continue;
-        const hull = item.body.collider(0);
-        const capacity = passengers * (item.heavy ? 4 : 1);
-        if (hull.mass() < capacity) hull.setMass(capacity);
-      }
+      for (const item of props) supportPassengers(item);
       staging = false;
       if (flagCarrier) flag = flagSpot(flagCarrier);
       for (const r of racers) {

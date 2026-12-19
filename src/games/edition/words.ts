@@ -1890,10 +1890,16 @@ export function coursePiece(
         modifiers.includes("left") ||
         modifiers.includes("right");
       const resting = piece.sleeping || modifiers.includes("stopped");
+      // Buoyancy alone doesn't turn hand-held cargo into a powered ride.
+      const carry =
+        portable &&
+        !powered &&
+        !piece.launchSpeed &&
+        (base.courseSurface || base.courseCargo || piece.noun === "ball");
       return {
         ...piece,
         fixed: false,
-        handling: "push" as const,
+        handling: carry ? ("carry" as const) : ("push" as const),
         trigger: undefined,
         waterRide: true,
         floating: true,
