@@ -202,6 +202,7 @@ nav {
   bottom: calc(100% + 6px);
   left: 0;
   display: grid;
+  overflow-y: auto;
   gap: 3px;
   background: #102636;
   border: 2px solid #ffe9b6;
@@ -365,6 +366,10 @@ main:has(.touching) {
   .word-entry input {
     font-size: 16px;
     padding: 4px 6px;
+  }
+  #pieces:not([hidden]):has(button:nth-child(3)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(60vw, 350px);
   }
 }
 

@@ -10,6 +10,16 @@ export function courseWordMenu(
 ) {
   let active = -1;
   const options: HTMLButtonElement[] = [];
+  function fitSuggestions() {
+    if (document.activeElement !== input) return;
+    const viewport = window.visualViewport;
+    const top = viewport?.offsetTop ?? 0;
+    const height = viewport?.height ?? window.innerHeight;
+    const field = input.getBoundingClientRect();
+    if (field.bottom > top + height) input.scrollIntoView({ block: "end", inline: "nearest" });
+    list.style.maxHeight = Math.max(48, height - field.height - 12) + "px";
+  }
+  window.visualViewport?.addEventListener("resize", fitSuggestions);
   function clear() {
     active = -1;
     options.length = 0;
@@ -60,14 +70,18 @@ export function courseWordMenu(
         option.prepend(icon);
       }
       option.onpointerdown = (e) => e.preventDefault();
-      option.onclick = () => {
+      option.onclick = (event) => {
         highlight(index);
         choose();
+        // Editing in place still needs Enter to confirm the change.
+        if (!target() && event instanceof PointerEvent && event.pointerType === "touch")
+          input.blur();
       };
       options.push(option);
       list.append(option);
     }
     list.hidden = !options.length;
+    fitSuggestions();
     input.setAttribute("aria-expanded", String(!list.hidden));
   }
   function explain(focus: boolean) {
