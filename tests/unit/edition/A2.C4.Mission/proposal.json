@@ -1,0 +1,3444 @@
+{
+  "packet": "C4.v1",
+  "owner": "Mission",
+  "input": {
+    "header": {
+      "match": 1,
+      "epoch": 2,
+      "contest": 1,
+      "phase": "Run",
+      "phaseRevision": 2,
+      "compositionRevision": 7,
+      "rateHz": 60
+    },
+    "bell": {
+      "plate": "B5",
+      "commission": "Three Shells",
+      "trials": [
+        {
+          "name": "six",
+          "score": [[120, "H"], [120, "L"], [120, "M"], [120, "M"], [120, "H"], [120, "L"]],
+          "sources": [
+            {
+              "id": 1,
+              "tick": 120,
+              "ordinal": 80,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 700,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 51,
+              "striker": 61,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "H",
+              "signal": 101,
+              "onset": 120,
+              "end": 121,
+              "contributors": [201, 301],
+              "response": "goal"
+            },
+            {
+              "id": 2,
+              "tick": 120,
+              "ordinal": 79,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 701,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 52,
+              "striker": 62,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "L",
+              "signal": 102,
+              "onset": 120,
+              "end": 121,
+              "contributors": [202, 302],
+              "response": "goal"
+            },
+            {
+              "id": 3,
+              "tick": 120,
+              "ordinal": 78,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 702,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 53,
+              "striker": 63,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "M",
+              "signal": 103,
+              "onset": 120,
+              "end": 121,
+              "contributors": [203, 303],
+              "response": "goal"
+            },
+            {
+              "id": 4,
+              "tick": 120,
+              "ordinal": 77,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 703,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 54,
+              "striker": 64,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "M",
+              "signal": 104,
+              "onset": 120,
+              "end": 121,
+              "contributors": [204, 304],
+              "response": "goal"
+            },
+            {
+              "id": 5,
+              "tick": 120,
+              "ordinal": 76,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 704,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 55,
+              "striker": 65,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "H",
+              "signal": 105,
+              "onset": 120,
+              "end": 121,
+              "contributors": [205, 305],
+              "response": "goal"
+            },
+            {
+              "id": 6,
+              "tick": 120,
+              "ordinal": 75,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 705,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 56,
+              "striker": 66,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "L",
+              "signal": 106,
+              "onset": 120,
+              "end": 121,
+              "contributors": [206, 306],
+              "response": "goal"
+            }
+          ],
+          "wake": null,
+          "delivery": [6, 5, 4, 3, 2, 1, 1]
+        },
+        {
+          "name": "ordered frame",
+          "score": [[120, "L"], [121, "M"], [122, "H"]],
+          "sources": [
+            {
+              "id": 1,
+              "tick": 120,
+              "ordinal": 80,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 700,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 51,
+              "striker": 61,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "L",
+              "signal": 101,
+              "onset": 120,
+              "end": 121,
+              "contributors": [201, 301],
+              "response": "goal"
+            },
+            {
+              "id": 2,
+              "tick": 121,
+              "ordinal": 79,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 701,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 52,
+              "striker": 62,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "M",
+              "signal": 102,
+              "onset": 121,
+              "end": 122,
+              "contributors": [202, 302],
+              "response": "goal"
+            },
+            {
+              "id": 3,
+              "tick": 122,
+              "ordinal": 78,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 702,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 53,
+              "striker": 63,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "H",
+              "signal": 103,
+              "onset": 122,
+              "end": 123,
+              "contributors": [203, 303],
+              "response": "goal"
+            }
+          ],
+          "wake": null,
+          "delivery": [3, 2, 1, 1]
+        },
+        {
+          "name": "tied frame",
+          "score": [[120, "L"], [120, "M"], [122, "H"]],
+          "sources": [
+            {
+              "id": 1,
+              "tick": 120,
+              "ordinal": 80,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 700,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 51,
+              "striker": 61,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "L",
+              "signal": 101,
+              "onset": 120,
+              "end": 121,
+              "contributors": [201, 301],
+              "response": "goal"
+            },
+            {
+              "id": 2,
+              "tick": 120,
+              "ordinal": 79,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 701,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 52,
+              "striker": 62,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "M",
+              "signal": 102,
+              "onset": 120,
+              "end": 121,
+              "contributors": [202, 302],
+              "response": "goal"
+            },
+            {
+              "id": 3,
+              "tick": 122,
+              "ordinal": 78,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 702,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 53,
+              "striker": 63,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "H",
+              "signal": 103,
+              "onset": 122,
+              "end": 123,
+              "contributors": [203, 303],
+              "response": "goal"
+            }
+          ],
+          "wake": null,
+          "delivery": [3, 2, 1, 1]
+        },
+        {
+          "name": "tight",
+          "score": [[120, "L"], [121, "M"], [136, "H"]],
+          "sources": [
+            {
+              "id": 1,
+              "tick": 120,
+              "ordinal": 80,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 700,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 51,
+              "striker": 61,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "L",
+              "signal": 101,
+              "onset": 120,
+              "end": 121,
+              "contributors": [201, 301],
+              "response": "goal"
+            },
+            {
+              "id": 2,
+              "tick": 121,
+              "ordinal": 79,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 701,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 52,
+              "striker": 62,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "M",
+              "signal": 102,
+              "onset": 121,
+              "end": 122,
+              "contributors": [202, 302],
+              "response": "goal"
+            },
+            {
+              "id": 3,
+              "tick": 136,
+              "ordinal": 78,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 702,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 53,
+              "striker": 63,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "H",
+              "signal": 103,
+              "onset": 136,
+              "end": 137,
+              "contributors": [203, 303],
+              "response": "goal"
+            }
+          ],
+          "wake": null,
+          "delivery": [3, 2, 1, 1]
+        },
+        {
+          "name": "tight tie",
+          "score": [[120, "L"], [120, "M"], [136, "H"]],
+          "sources": [
+            {
+              "id": 1,
+              "tick": 120,
+              "ordinal": 80,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 700,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 51,
+              "striker": 61,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "L",
+              "signal": 101,
+              "onset": 120,
+              "end": 121,
+              "contributors": [201, 301],
+              "response": "goal"
+            },
+            {
+              "id": 2,
+              "tick": 120,
+              "ordinal": 79,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 701,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 52,
+              "striker": 62,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "M",
+              "signal": 102,
+              "onset": 120,
+              "end": 121,
+              "contributors": [202, 302],
+              "response": "goal"
+            },
+            {
+              "id": 3,
+              "tick": 136,
+              "ordinal": 78,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 702,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 53,
+              "striker": 63,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "H",
+              "signal": 103,
+              "onset": 136,
+              "end": 137,
+              "contributors": [203, 303],
+              "response": "goal"
+            }
+          ],
+          "wake": null,
+          "delivery": [3, 2, 1, 1]
+        },
+        {
+          "name": "two lows",
+          "score": [[120, "L"], [120, "L"], [121, "M"]],
+          "sources": [
+            {
+              "id": 1,
+              "tick": 120,
+              "ordinal": 80,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 700,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 51,
+              "striker": 61,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "L",
+              "signal": 101,
+              "onset": 120,
+              "end": 121,
+              "contributors": [201, 301],
+              "response": "goal"
+            },
+            {
+              "id": 2,
+              "tick": 120,
+              "ordinal": 79,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 701,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 52,
+              "striker": 62,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "L",
+              "signal": 102,
+              "onset": 120,
+              "end": 121,
+              "contributors": [202, 302],
+              "response": "goal"
+            },
+            {
+              "id": 3,
+              "tick": 121,
+              "ordinal": 78,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 702,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 53,
+              "striker": 63,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "M",
+              "signal": 103,
+              "onset": 121,
+              "end": 122,
+              "contributors": [203, 303],
+              "response": "goal"
+            }
+          ],
+          "wake": null,
+          "delivery": [3, 2, 1, 1]
+        },
+        {
+          "name": "clear then restart",
+          "score": [[119, "L"], [120, "M"], [120, "H"], [121, "L"]],
+          "sources": [
+            {
+              "id": 1,
+              "tick": 119,
+              "ordinal": 80,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 700,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 51,
+              "striker": 61,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "L",
+              "signal": 101,
+              "onset": 119,
+              "end": 120,
+              "contributors": [201, 301],
+              "response": "goal"
+            },
+            {
+              "id": 2,
+              "tick": 120,
+              "ordinal": 79,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 701,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 52,
+              "striker": 62,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "M",
+              "signal": 102,
+              "onset": 120,
+              "end": 121,
+              "contributors": [202, 302],
+              "response": "goal"
+            },
+            {
+              "id": 3,
+              "tick": 120,
+              "ordinal": 78,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 702,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 53,
+              "striker": 63,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "H",
+              "signal": 103,
+              "onset": 120,
+              "end": 121,
+              "contributors": [203, 303],
+              "response": "goal"
+            },
+            {
+              "id": 4,
+              "tick": 121,
+              "ordinal": 77,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 703,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 54,
+              "striker": 64,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "L",
+              "signal": 104,
+              "onset": 121,
+              "end": 122,
+              "contributors": [204, 304],
+              "response": "goal"
+            }
+          ],
+          "wake": null,
+          "delivery": [4, 3, 2, 1, 1]
+        },
+        {
+          "name": "wrong",
+          "score": [[120, "L"], [121, "H"], [122, "M"]],
+          "sources": [
+            {
+              "id": 1,
+              "tick": 120,
+              "ordinal": 80,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 700,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 51,
+              "striker": 61,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "L",
+              "signal": 101,
+              "onset": 120,
+              "end": 121,
+              "contributors": [201, 301],
+              "response": "goal"
+            },
+            {
+              "id": 2,
+              "tick": 121,
+              "ordinal": 79,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 701,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 52,
+              "striker": 62,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "H",
+              "signal": 102,
+              "onset": 121,
+              "end": 122,
+              "contributors": [202, 302],
+              "response": "goal"
+            },
+            {
+              "id": 3,
+              "tick": 122,
+              "ordinal": 78,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 702,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 53,
+              "striker": 63,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "M",
+              "signal": 103,
+              "onset": 122,
+              "end": 123,
+              "contributors": [203, 303],
+              "response": "goal"
+            }
+          ],
+          "wake": null,
+          "delivery": [3, 2, 1, 1]
+        },
+        {
+          "name": "restart",
+          "score": [[120, "L"], [121, "M"], [122, "L"], [123, "M"], [124, "H"]],
+          "sources": [
+            {
+              "id": 1,
+              "tick": 120,
+              "ordinal": 80,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 700,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 51,
+              "striker": 61,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "L",
+              "signal": 101,
+              "onset": 120,
+              "end": 121,
+              "contributors": [201, 301],
+              "response": "goal"
+            },
+            {
+              "id": 2,
+              "tick": 121,
+              "ordinal": 79,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 701,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 52,
+              "striker": 62,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "M",
+              "signal": 102,
+              "onset": 121,
+              "end": 122,
+              "contributors": [202, 302],
+              "response": "goal"
+            },
+            {
+              "id": 3,
+              "tick": 122,
+              "ordinal": 78,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 702,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 53,
+              "striker": 63,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "L",
+              "signal": 103,
+              "onset": 122,
+              "end": 123,
+              "contributors": [203, 303],
+              "response": "goal"
+            },
+            {
+              "id": 4,
+              "tick": 123,
+              "ordinal": 77,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 703,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 54,
+              "striker": 64,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "M",
+              "signal": 104,
+              "onset": 123,
+              "end": 124,
+              "contributors": [204, 304],
+              "response": "goal"
+            },
+            {
+              "id": 5,
+              "tick": 124,
+              "ordinal": 76,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 704,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 55,
+              "striker": 65,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "H",
+              "signal": 105,
+              "onset": 124,
+              "end": 125,
+              "contributors": [205, 305],
+              "response": "goal"
+            }
+          ],
+          "wake": null,
+          "delivery": [5, 4, 3, 2, 1, 1]
+        },
+        {
+          "name": "damped high",
+          "score": [[120, "L"], [121, "M"], [122, "D"]],
+          "sources": [
+            {
+              "id": 1,
+              "tick": 120,
+              "ordinal": 80,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 700,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 51,
+              "striker": 61,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "L",
+              "signal": 101,
+              "onset": 120,
+              "end": 121,
+              "contributors": [201, 301],
+              "response": "goal"
+            },
+            {
+              "id": 2,
+              "tick": 121,
+              "ordinal": 79,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 701,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 52,
+              "striker": 62,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "M",
+              "signal": 102,
+              "onset": 121,
+              "end": 122,
+              "contributors": [202, 302],
+              "response": "goal"
+            },
+            {
+              "id": 3,
+              "tick": 122,
+              "ordinal": 78,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 702,
+              "energy": 16,
+              "loss": 2,
+              "damping": 7,
+              "received": 7,
+              "threshold": 10,
+              "emitter": 53,
+              "striker": 63,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "H",
+              "signal": 103,
+              "onset": 122,
+              "end": 123,
+              "contributors": [203, 303],
+              "response": "damped"
+            }
+          ],
+          "wake": null,
+          "delivery": [3, 2, 1, 1]
+        },
+        {
+          "name": "other",
+          "score": [[120, "L"], [121, "X"], [122, "M"], [124, "H"]],
+          "sources": [
+            {
+              "id": 1,
+              "tick": 120,
+              "ordinal": 80,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 700,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 51,
+              "striker": 61,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "L",
+              "signal": 101,
+              "onset": 120,
+              "end": 121,
+              "contributors": [201, 301],
+              "response": "goal"
+            },
+            {
+              "id": 2,
+              "tick": 121,
+              "ordinal": 79,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 701,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 52,
+              "striker": 62,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "X",
+              "signal": 102,
+              "onset": 121,
+              "end": 122,
+              "contributors": [202, 302],
+              "response": "other"
+            },
+            {
+              "id": 3,
+              "tick": 122,
+              "ordinal": 78,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 702,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 53,
+              "striker": 63,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "M",
+              "signal": 103,
+              "onset": 122,
+              "end": 123,
+              "contributors": [203, 303],
+              "response": "goal"
+            },
+            {
+              "id": 4,
+              "tick": 124,
+              "ordinal": 77,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 703,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 54,
+              "striker": 64,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "H",
+              "signal": 104,
+              "onset": 124,
+              "end": 125,
+              "contributors": [204, 304],
+              "response": "goal"
+            }
+          ],
+          "wake": null,
+          "delivery": [4, 3, 2, 1, 1]
+        },
+        {
+          "name": "other wakes",
+          "score": [[120, "L"], [121, "X"], [122, "M"], [124, "H"]],
+          "sources": [
+            {
+              "id": 1,
+              "tick": 120,
+              "ordinal": 80,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 700,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 51,
+              "striker": 61,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "L",
+              "signal": 101,
+              "onset": 120,
+              "end": 121,
+              "contributors": [201, 301],
+              "response": "goal"
+            },
+            {
+              "id": 2,
+              "tick": 121,
+              "ordinal": 79,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 701,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 52,
+              "striker": 62,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "X",
+              "signal": 102,
+              "onset": 121,
+              "end": 122,
+              "contributors": [202, 302],
+              "response": "other"
+            },
+            {
+              "id": 3,
+              "tick": 122,
+              "ordinal": 78,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 702,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 53,
+              "striker": 63,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "M",
+              "signal": 103,
+              "onset": 122,
+              "end": 123,
+              "contributors": [203, 303],
+              "response": "goal"
+            },
+            {
+              "id": 4,
+              "tick": 124,
+              "ordinal": 77,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 703,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 54,
+              "striker": 64,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "H",
+              "signal": 104,
+              "onset": 124,
+              "end": 125,
+              "contributors": [204, 304],
+              "response": "goal"
+            }
+          ],
+          "wake": 121,
+          "delivery": [4, 3, 2, 1, 1]
+        },
+        {
+          "name": "14-forward-sleep",
+          "score": [[120, "L"], [150, "M"], [194, "H"]],
+          "sources": [
+            {
+              "id": 1,
+              "tick": 120,
+              "ordinal": 80,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 700,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 51,
+              "striker": 61,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "L",
+              "signal": 101,
+              "onset": 120,
+              "end": 121,
+              "contributors": [201, 301],
+              "response": "goal"
+            },
+            {
+              "id": 2,
+              "tick": 150,
+              "ordinal": 79,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 701,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 52,
+              "striker": 62,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "M",
+              "signal": 102,
+              "onset": 150,
+              "end": 151,
+              "contributors": [202, 302],
+              "response": "goal"
+            },
+            {
+              "id": 3,
+              "tick": 194,
+              "ordinal": 78,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 702,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 53,
+              "striker": 63,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "H",
+              "signal": 103,
+              "onset": 194,
+              "end": 195,
+              "contributors": [203, 303],
+              "response": "goal"
+            }
+          ],
+          "wake": null,
+          "delivery": [3, 2, 1, 1]
+        },
+        {
+          "name": "14-forward-wake",
+          "score": [[120, "L"], [150, "M"], [194, "H"]],
+          "sources": [
+            {
+              "id": 1,
+              "tick": 120,
+              "ordinal": 80,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 700,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 51,
+              "striker": 61,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "L",
+              "signal": 101,
+              "onset": 120,
+              "end": 121,
+              "contributors": [201, 301],
+              "response": "goal"
+            },
+            {
+              "id": 2,
+              "tick": 150,
+              "ordinal": 79,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 701,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 52,
+              "striker": 62,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "M",
+              "signal": 102,
+              "onset": 150,
+              "end": 151,
+              "contributors": [202, 302],
+              "response": "goal"
+            },
+            {
+              "id": 3,
+              "tick": 194,
+              "ordinal": 78,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 702,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 53,
+              "striker": 63,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "H",
+              "signal": 103,
+              "onset": 194,
+              "end": 195,
+              "contributors": [203, 303],
+              "response": "goal"
+            }
+          ],
+          "wake": 194,
+          "delivery": [3, 2, 1, 1]
+        },
+        {
+          "name": "14-reverse-sleep",
+          "score": [[120, "L"], [164, "M"], [194, "H"]],
+          "sources": [
+            {
+              "id": 1,
+              "tick": 120,
+              "ordinal": 80,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 700,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 51,
+              "striker": 61,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "L",
+              "signal": 101,
+              "onset": 120,
+              "end": 121,
+              "contributors": [201, 301],
+              "response": "goal"
+            },
+            {
+              "id": 2,
+              "tick": 164,
+              "ordinal": 79,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 701,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 52,
+              "striker": 62,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "M",
+              "signal": 102,
+              "onset": 164,
+              "end": 165,
+              "contributors": [202, 302],
+              "response": "goal"
+            },
+            {
+              "id": 3,
+              "tick": 194,
+              "ordinal": 78,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 702,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 53,
+              "striker": 63,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "H",
+              "signal": 103,
+              "onset": 194,
+              "end": 195,
+              "contributors": [203, 303],
+              "response": "goal"
+            }
+          ],
+          "wake": null,
+          "delivery": [3, 2, 1, 1]
+        },
+        {
+          "name": "14-reverse-wake",
+          "score": [[120, "L"], [164, "M"], [194, "H"]],
+          "sources": [
+            {
+              "id": 1,
+              "tick": 120,
+              "ordinal": 80,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 700,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 51,
+              "striker": 61,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "L",
+              "signal": 101,
+              "onset": 120,
+              "end": 121,
+              "contributors": [201, 301],
+              "response": "goal"
+            },
+            {
+              "id": 2,
+              "tick": 164,
+              "ordinal": 79,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 701,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 52,
+              "striker": 62,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "M",
+              "signal": 102,
+              "onset": 164,
+              "end": 165,
+              "contributors": [202, 302],
+              "response": "goal"
+            },
+            {
+              "id": 3,
+              "tick": 194,
+              "ordinal": 78,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 702,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 53,
+              "striker": 63,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "H",
+              "signal": 103,
+              "onset": 194,
+              "end": 195,
+              "contributors": [203, 303],
+              "response": "goal"
+            }
+          ],
+          "wake": 194,
+          "delivery": [3, 2, 1, 1]
+        },
+        {
+          "name": "15-forward-sleep",
+          "score": [[120, "L"], [150, "M"], [195, "H"]],
+          "sources": [
+            {
+              "id": 1,
+              "tick": 120,
+              "ordinal": 80,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 700,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 51,
+              "striker": 61,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "L",
+              "signal": 101,
+              "onset": 120,
+              "end": 121,
+              "contributors": [201, 301],
+              "response": "goal"
+            },
+            {
+              "id": 2,
+              "tick": 150,
+              "ordinal": 79,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 701,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 52,
+              "striker": 62,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "M",
+              "signal": 102,
+              "onset": 150,
+              "end": 151,
+              "contributors": [202, 302],
+              "response": "goal"
+            },
+            {
+              "id": 3,
+              "tick": 195,
+              "ordinal": 78,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 702,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 53,
+              "striker": 63,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "H",
+              "signal": 103,
+              "onset": 195,
+              "end": 196,
+              "contributors": [203, 303],
+              "response": "goal"
+            }
+          ],
+          "wake": null,
+          "delivery": [3, 2, 1, 1]
+        },
+        {
+          "name": "15-forward-wake",
+          "score": [[120, "L"], [150, "M"], [195, "H"]],
+          "sources": [
+            {
+              "id": 1,
+              "tick": 120,
+              "ordinal": 80,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 700,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 51,
+              "striker": 61,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "L",
+              "signal": 101,
+              "onset": 120,
+              "end": 121,
+              "contributors": [201, 301],
+              "response": "goal"
+            },
+            {
+              "id": 2,
+              "tick": 150,
+              "ordinal": 79,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 701,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 52,
+              "striker": 62,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "M",
+              "signal": 102,
+              "onset": 150,
+              "end": 151,
+              "contributors": [202, 302],
+              "response": "goal"
+            },
+            {
+              "id": 3,
+              "tick": 195,
+              "ordinal": 78,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 702,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 53,
+              "striker": 63,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "H",
+              "signal": 103,
+              "onset": 195,
+              "end": 196,
+              "contributors": [203, 303],
+              "response": "goal"
+            }
+          ],
+          "wake": 195,
+          "delivery": [3, 2, 1, 1]
+        },
+        {
+          "name": "15-reverse-sleep",
+          "score": [[120, "L"], [165, "M"], [195, "H"]],
+          "sources": [
+            {
+              "id": 1,
+              "tick": 120,
+              "ordinal": 80,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 700,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 51,
+              "striker": 61,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "L",
+              "signal": 101,
+              "onset": 120,
+              "end": 121,
+              "contributors": [201, 301],
+              "response": "goal"
+            },
+            {
+              "id": 2,
+              "tick": 165,
+              "ordinal": 79,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 701,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 52,
+              "striker": 62,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "M",
+              "signal": 102,
+              "onset": 165,
+              "end": 166,
+              "contributors": [202, 302],
+              "response": "goal"
+            },
+            {
+              "id": 3,
+              "tick": 195,
+              "ordinal": 78,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 702,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 53,
+              "striker": 63,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "H",
+              "signal": 103,
+              "onset": 195,
+              "end": 196,
+              "contributors": [203, 303],
+              "response": "goal"
+            }
+          ],
+          "wake": null,
+          "delivery": [3, 2, 1, 1]
+        },
+        {
+          "name": "15-reverse-wake",
+          "score": [[120, "L"], [165, "M"], [195, "H"]],
+          "sources": [
+            {
+              "id": 1,
+              "tick": 120,
+              "ordinal": 80,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 700,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 51,
+              "striker": 61,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "L",
+              "signal": 101,
+              "onset": 120,
+              "end": 121,
+              "contributors": [201, 301],
+              "response": "goal"
+            },
+            {
+              "id": 2,
+              "tick": 165,
+              "ordinal": 79,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 701,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 52,
+              "striker": 62,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "M",
+              "signal": 102,
+              "onset": 165,
+              "end": 166,
+              "contributors": [202, 302],
+              "response": "goal"
+            },
+            {
+              "id": 3,
+              "tick": 195,
+              "ordinal": 78,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 702,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 53,
+              "striker": 63,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "H",
+              "signal": 103,
+              "onset": 195,
+              "end": 196,
+              "contributors": [203, 303],
+              "response": "goal"
+            }
+          ],
+          "wake": 195,
+          "delivery": [3, 2, 1, 1]
+        },
+        {
+          "name": "16-forward-sleep",
+          "score": [[120, "L"], [150, "M"], [196, "H"]],
+          "sources": [
+            {
+              "id": 1,
+              "tick": 120,
+              "ordinal": 80,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 700,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 51,
+              "striker": 61,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "L",
+              "signal": 101,
+              "onset": 120,
+              "end": 121,
+              "contributors": [201, 301],
+              "response": "goal"
+            },
+            {
+              "id": 2,
+              "tick": 150,
+              "ordinal": 79,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 701,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 52,
+              "striker": 62,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "M",
+              "signal": 102,
+              "onset": 150,
+              "end": 151,
+              "contributors": [202, 302],
+              "response": "goal"
+            },
+            {
+              "id": 3,
+              "tick": 196,
+              "ordinal": 78,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 702,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 53,
+              "striker": 63,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "H",
+              "signal": 103,
+              "onset": 196,
+              "end": 197,
+              "contributors": [203, 303],
+              "response": "goal"
+            }
+          ],
+          "wake": null,
+          "delivery": [3, 2, 1, 1]
+        },
+        {
+          "name": "16-forward-wake",
+          "score": [[120, "L"], [150, "M"], [196, "H"]],
+          "sources": [
+            {
+              "id": 1,
+              "tick": 120,
+              "ordinal": 80,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 700,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 51,
+              "striker": 61,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "L",
+              "signal": 101,
+              "onset": 120,
+              "end": 121,
+              "contributors": [201, 301],
+              "response": "goal"
+            },
+            {
+              "id": 2,
+              "tick": 150,
+              "ordinal": 79,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 701,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 52,
+              "striker": 62,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "M",
+              "signal": 102,
+              "onset": 150,
+              "end": 151,
+              "contributors": [202, 302],
+              "response": "goal"
+            },
+            {
+              "id": 3,
+              "tick": 196,
+              "ordinal": 78,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 702,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 53,
+              "striker": 63,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "H",
+              "signal": 103,
+              "onset": 196,
+              "end": 197,
+              "contributors": [203, 303],
+              "response": "goal"
+            }
+          ],
+          "wake": 196,
+          "delivery": [3, 2, 1, 1]
+        },
+        {
+          "name": "16-reverse-sleep",
+          "score": [[120, "L"], [166, "M"], [196, "H"]],
+          "sources": [
+            {
+              "id": 1,
+              "tick": 120,
+              "ordinal": 80,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 700,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 51,
+              "striker": 61,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "L",
+              "signal": 101,
+              "onset": 120,
+              "end": 121,
+              "contributors": [201, 301],
+              "response": "goal"
+            },
+            {
+              "id": 2,
+              "tick": 166,
+              "ordinal": 79,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 701,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 52,
+              "striker": 62,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "M",
+              "signal": 102,
+              "onset": 166,
+              "end": 167,
+              "contributors": [202, 302],
+              "response": "goal"
+            },
+            {
+              "id": 3,
+              "tick": 196,
+              "ordinal": 78,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 702,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 53,
+              "striker": 63,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "H",
+              "signal": 103,
+              "onset": 196,
+              "end": 197,
+              "contributors": [203, 303],
+              "response": "goal"
+            }
+          ],
+          "wake": null,
+          "delivery": [3, 2, 1, 1]
+        },
+        {
+          "name": "16-reverse-wake",
+          "score": [[120, "L"], [166, "M"], [196, "H"]],
+          "sources": [
+            {
+              "id": 1,
+              "tick": 120,
+              "ordinal": 80,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 700,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 51,
+              "striker": 61,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "L",
+              "signal": 101,
+              "onset": 120,
+              "end": 121,
+              "contributors": [201, 301],
+              "response": "goal"
+            },
+            {
+              "id": 2,
+              "tick": 166,
+              "ordinal": 79,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 701,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 52,
+              "striker": 62,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "M",
+              "signal": 102,
+              "onset": 166,
+              "end": 167,
+              "contributors": [202, 302],
+              "response": "goal"
+            },
+            {
+              "id": 3,
+              "tick": 196,
+              "ordinal": 78,
+              "owner": 3,
+              "operator": 4,
+              "channel": "sound",
+              "struckPart": 702,
+              "energy": 16,
+              "loss": 2,
+              "damping": 4,
+              "received": 10,
+              "threshold": 10,
+              "emitter": 53,
+              "striker": 63,
+              "receiver": 20,
+              "incident": 7,
+              "pitch": "H",
+              "signal": 103,
+              "onset": 196,
+              "end": 197,
+              "contributors": [203, 303],
+              "response": "goal"
+            }
+          ],
+          "wake": 196,
+          "delivery": [3, 2, 1, 1]
+        }
+      ],
+      "audio": {
+        "picture": [0, 0, 100],
+        "delayMs": [50, 10, 50],
+        "ticks": [120, 121, 122]
+      }
+    },
+    "triggers": {
+      "contacts": [
+        {
+          "id": 1,
+          "tick": 120,
+          "ordinal": 1,
+          "incident": 1,
+          "emitter": 1,
+          "striker": 21,
+          "struckPart": 700,
+          "channel": "sound",
+          "pitch": "low",
+          "onset": 120,
+          "end": 124,
+          "sustainTicks": 4,
+          "signal": 101,
+          "receiver": 20,
+          "contact": {
+            "xMm": 200,
+            "yMm": 120,
+            "normal": [0, 1],
+            "impulseNs": 2
+          },
+          "owner": 3,
+          "operator": 4,
+          "contributors": [201, 301],
+          "parents": [
+            {
+              "id": 201,
+              "kind": "swing"
+            },
+            {
+              "id": 301,
+              "kind": "current"
+            }
+          ],
+          "energy": 16,
+          "loss": 2,
+          "damping": 4,
+          "received": 10,
+          "threshold": 10,
+          "response": "accepted",
+          "reason": "threshold met"
+        },
+        {
+          "id": 2,
+          "tick": 125,
+          "ordinal": 2,
+          "incident": 1,
+          "emitter": 1,
+          "striker": 21,
+          "struckPart": 700,
+          "channel": "sound",
+          "pitch": "low",
+          "onset": 125,
+          "end": 129,
+          "sustainTicks": 4,
+          "signal": 102,
+          "receiver": 20,
+          "contact": {
+            "xMm": 200,
+            "yMm": 120,
+            "normal": [0, 1],
+            "impulseNs": 2
+          },
+          "owner": 3,
+          "operator": 4,
+          "contributors": [202, 302],
+          "parents": [
+            {
+              "id": 202,
+              "kind": "swing"
+            },
+            {
+              "id": 302,
+              "kind": "current"
+            }
+          ],
+          "energy": 16,
+          "loss": 2,
+          "damping": 4,
+          "received": 10,
+          "threshold": 10,
+          "response": "accepted",
+          "reason": "threshold met"
+        },
+        {
+          "id": 3,
+          "tick": 160,
+          "ordinal": 3,
+          "incident": 2,
+          "emitter": 1,
+          "striker": 21,
+          "struckPart": 700,
+          "channel": "sound",
+          "pitch": "low",
+          "onset": 160,
+          "end": 164,
+          "sustainTicks": 4,
+          "signal": 103,
+          "receiver": 20,
+          "contact": {
+            "xMm": 200,
+            "yMm": 120,
+            "normal": [0, 1],
+            "impulseNs": 2
+          },
+          "owner": 3,
+          "operator": 4,
+          "contributors": [203, 303],
+          "parents": [
+            {
+              "id": 203,
+              "kind": "swing"
+            },
+            {
+              "id": 303,
+              "kind": "current"
+            }
+          ],
+          "energy": 16,
+          "loss": 2,
+          "damping": 4,
+          "received": 10,
+          "threshold": 10,
+          "response": "accepted",
+          "reason": "threshold met"
+        },
+        {
+          "id": 4,
+          "tick": 166,
+          "ordinal": 4,
+          "incident": 2,
+          "emitter": 1,
+          "striker": 21,
+          "struckPart": 700,
+          "channel": "sound",
+          "pitch": "low",
+          "onset": 166,
+          "end": 170,
+          "sustainTicks": 4,
+          "signal": 104,
+          "receiver": 20,
+          "contact": {
+            "xMm": 200,
+            "yMm": 120,
+            "normal": [0, 1],
+            "impulseNs": 2
+          },
+          "owner": 3,
+          "operator": 4,
+          "contributors": [204, 304],
+          "parents": [
+            {
+              "id": 204,
+              "kind": "swing"
+            },
+            {
+              "id": 304,
+              "kind": "current"
+            }
+          ],
+          "energy": 16,
+          "loss": 2,
+          "damping": 4,
+          "received": 10,
+          "threshold": 10,
+          "response": "accepted",
+          "reason": "threshold met"
+        },
+        {
+          "id": 5,
+          "tick": 200,
+          "ordinal": 5,
+          "incident": 3,
+          "emitter": 1,
+          "striker": 21,
+          "struckPart": 700,
+          "channel": "sound",
+          "pitch": "low",
+          "onset": 200,
+          "end": 204,
+          "sustainTicks": 4,
+          "signal": 105,
+          "receiver": 20,
+          "contact": {
+            "xMm": 200,
+            "yMm": 120,
+            "normal": [0, 1],
+            "impulseNs": 2
+          },
+          "owner": 3,
+          "operator": 4,
+          "contributors": [205, 305],
+          "parents": [
+            {
+              "id": 205,
+              "kind": "swing"
+            },
+            {
+              "id": 305,
+              "kind": "current"
+            }
+          ],
+          "energy": 16,
+          "loss": 2,
+          "damping": 4,
+          "received": 10,
+          "threshold": 10,
+          "response": "accepted",
+          "reason": "threshold met"
+        },
+        {
+          "id": 6,
+          "tick": 207,
+          "ordinal": 6,
+          "incident": 3,
+          "emitter": 1,
+          "striker": 21,
+          "struckPart": 700,
+          "channel": "sound",
+          "pitch": "low",
+          "onset": 207,
+          "end": 211,
+          "sustainTicks": 4,
+          "signal": 106,
+          "receiver": 20,
+          "contact": {
+            "xMm": 200,
+            "yMm": 120,
+            "normal": [0, 1],
+            "impulseNs": 2
+          },
+          "owner": 3,
+          "operator": 4,
+          "contributors": [206, 306],
+          "parents": [
+            {
+              "id": 206,
+              "kind": "swing"
+            },
+            {
+              "id": 306,
+              "kind": "current"
+            }
+          ],
+          "energy": 16,
+          "loss": 2,
+          "damping": 4,
+          "received": 10,
+          "threshold": 10,
+          "response": "accepted",
+          "reason": "threshold met"
+        }
+      ],
+      "miss": {
+        "tick": 245,
+        "contact": false
+      }
+    },
+    "aim": {
+      "command": {
+        "match": 1,
+        "epoch": 2,
+        "contest": 1,
+        "phase": "Run",
+        "phaseRevision": 2,
+        "compositionRevision": 7,
+        "intendedTick": 110,
+        "bindingGeneration": 3,
+        "inputRevision": 2,
+        "timingEpoch": 2,
+        "sequence": 1,
+        "intent": {
+          "kind": "stamp",
+          "request": 77,
+          "target": {
+            "contest": 1,
+            "slot": 9,
+            "generation": 12
+          },
+          "socket": 2,
+          "expectedRevision": 7,
+          "operation": "amend"
+        }
+      },
+      "current": {
+        "contest": 1,
+        "slot": 9,
+        "generation": 13
+      },
+      "receipts": [
+        {
+          "request": 77,
+          "authorityTick": 111,
+          "state": "refused",
+          "reason": "target changed",
+          "reservation": 0,
+          "delta": 0,
+          "affected": [
+            {
+              "contest": 1,
+              "slot": 9,
+              "generation": 13
+            }
+          ],
+          "revision": 8
+        },
+        {
+          "request": 77,
+          "authorityTick": 111,
+          "state": "refused",
+          "reason": "target changed",
+          "reservation": 0,
+          "delta": 0,
+          "affected": [
+            {
+              "contest": 1,
+              "slot": 9,
+              "generation": 13
+            }
+          ],
+          "revision": 8
+        }
+      ]
+    }
+  },
+  "expected": {
+    "bell": {
+      "message": "Together. Start again on low.",
+      "trials": [
+        {
+          "name": "six",
+          "progress": [0],
+          "brackets": [120],
+          "result": "retry",
+          "sleeper": "asleep",
+          "page": false,
+          "mastery": false,
+          "captions": [101, 102, 103, 104, 105, 106],
+          "gaps": [],
+          "difference": null,
+          "next": "L",
+          "attacks": [101, 102, 103, 104, 105, 106],
+          "marks": [101, 102, 103, 104, 105, 106]
+        },
+        {
+          "name": "ordered frame",
+          "progress": [1, 2, 3],
+          "brackets": [],
+          "result": "mastery",
+          "sleeper": "asleep",
+          "page": true,
+          "mastery": true,
+          "captions": [101, 102, 103],
+          "gaps": [1, 1],
+          "difference": 0,
+          "next": "done",
+          "attacks": [101, 102, 103],
+          "marks": [101, 102, 103]
+        },
+        {
+          "name": "tied frame",
+          "progress": [0, 0],
+          "brackets": [120],
+          "result": "retry",
+          "sleeper": "asleep",
+          "page": false,
+          "mastery": false,
+          "captions": [101, 102, 103],
+          "gaps": [],
+          "difference": null,
+          "next": "L",
+          "attacks": [101, 102, 103],
+          "marks": [101, 102, 103]
+        },
+        {
+          "name": "tight",
+          "progress": [1, 2, 3],
+          "brackets": [],
+          "result": "mastery",
+          "sleeper": "asleep",
+          "page": true,
+          "mastery": true,
+          "captions": [101, 102, 103],
+          "gaps": [1, 15],
+          "difference": 14,
+          "next": "done",
+          "attacks": [101, 102, 103],
+          "marks": [101, 102, 103]
+        },
+        {
+          "name": "tight tie",
+          "progress": [0, 0],
+          "brackets": [120],
+          "result": "retry",
+          "sleeper": "asleep",
+          "page": false,
+          "mastery": false,
+          "captions": [101, 102, 103],
+          "gaps": [],
+          "difference": null,
+          "next": "L",
+          "attacks": [101, 102, 103],
+          "marks": [101, 102, 103]
+        },
+        {
+          "name": "two lows",
+          "progress": [1, 2],
+          "brackets": [],
+          "result": "retry",
+          "sleeper": "asleep",
+          "page": false,
+          "mastery": false,
+          "captions": [101, 102, 103],
+          "gaps": [],
+          "difference": null,
+          "next": "H",
+          "attacks": [101, 102, 103],
+          "marks": [101, 102, 103]
+        },
+        {
+          "name": "clear then restart",
+          "progress": [1, 0, 1],
+          "brackets": [120],
+          "result": "retry",
+          "sleeper": "asleep",
+          "page": false,
+          "mastery": false,
+          "captions": [101, 102, 103, 104],
+          "gaps": [],
+          "difference": null,
+          "next": "M",
+          "attacks": [101, 102, 103, 104],
+          "marks": [101, 102, 103, 104]
+        },
+        {
+          "name": "wrong",
+          "progress": [1, 0, 0],
+          "brackets": [],
+          "result": "retry",
+          "sleeper": "asleep",
+          "page": false,
+          "mastery": false,
+          "captions": [101, 102, 103],
+          "gaps": [],
+          "difference": null,
+          "next": "L",
+          "attacks": [101, 102, 103],
+          "marks": [101, 102, 103]
+        },
+        {
+          "name": "restart",
+          "progress": [1, 2, 1, 2, 3],
+          "brackets": [],
+          "result": "mastery",
+          "sleeper": "asleep",
+          "page": true,
+          "mastery": true,
+          "captions": [101, 102, 103, 104, 105],
+          "gaps": [1, 1],
+          "difference": 0,
+          "next": "done",
+          "attacks": [101, 102, 103, 104, 105],
+          "marks": [101, 102, 103, 104, 105]
+        },
+        {
+          "name": "damped high",
+          "progress": [1, 2, 2],
+          "brackets": [],
+          "result": "retry",
+          "sleeper": "asleep",
+          "page": false,
+          "mastery": false,
+          "captions": [101, 102, 103],
+          "gaps": [],
+          "difference": null,
+          "next": "H",
+          "attacks": [101, 102, 103],
+          "marks": [101, 102, 103]
+        },
+        {
+          "name": "other",
+          "progress": [1, 1, 2, 3],
+          "brackets": [],
+          "result": "mastery",
+          "sleeper": "asleep",
+          "page": true,
+          "mastery": true,
+          "captions": [101, 102, 103, 104],
+          "gaps": [2, 2],
+          "difference": 0,
+          "next": "done",
+          "attacks": [101, 102, 103, 104],
+          "marks": [101, 102, 103, 104]
+        },
+        {
+          "name": "other wakes",
+          "progress": [1, 1, 2, 3],
+          "brackets": [],
+          "result": "wake",
+          "sleeper": "awake",
+          "page": false,
+          "mastery": false,
+          "captions": [101, 102, 103, 104],
+          "gaps": [2, 2],
+          "difference": 0,
+          "next": "done",
+          "attacks": [101, 102, 103, 104],
+          "marks": [101, 102, 103, 104]
+        },
+        {
+          "name": "14-forward-sleep",
+          "progress": [1, 2, 3],
+          "brackets": [],
+          "result": "mastery",
+          "sleeper": "asleep",
+          "page": true,
+          "mastery": true,
+          "captions": [101, 102, 103],
+          "gaps": [30, 44],
+          "difference": 14,
+          "next": "done",
+          "attacks": [101, 102, 103],
+          "marks": [101, 102, 103]
+        },
+        {
+          "name": "14-forward-wake",
+          "progress": [1, 2, 3],
+          "brackets": [],
+          "result": "wake",
+          "sleeper": "awake",
+          "page": false,
+          "mastery": false,
+          "captions": [101, 102, 103],
+          "gaps": [30, 44],
+          "difference": 14,
+          "next": "done",
+          "attacks": [101, 102, 103],
+          "marks": [101, 102, 103]
+        },
+        {
+          "name": "14-reverse-sleep",
+          "progress": [1, 2, 3],
+          "brackets": [],
+          "result": "mastery",
+          "sleeper": "asleep",
+          "page": true,
+          "mastery": true,
+          "captions": [101, 102, 103],
+          "gaps": [44, 30],
+          "difference": 14,
+          "next": "done",
+          "attacks": [101, 102, 103],
+          "marks": [101, 102, 103]
+        },
+        {
+          "name": "14-reverse-wake",
+          "progress": [1, 2, 3],
+          "brackets": [],
+          "result": "wake",
+          "sleeper": "awake",
+          "page": false,
+          "mastery": false,
+          "captions": [101, 102, 103],
+          "gaps": [44, 30],
+          "difference": 14,
+          "next": "done",
+          "attacks": [101, 102, 103],
+          "marks": [101, 102, 103]
+        },
+        {
+          "name": "15-forward-sleep",
+          "progress": [1, 2, 3],
+          "brackets": [],
+          "result": "mastery",
+          "sleeper": "asleep",
+          "page": true,
+          "mastery": true,
+          "captions": [101, 102, 103],
+          "gaps": [30, 45],
+          "difference": 15,
+          "next": "done",
+          "attacks": [101, 102, 103],
+          "marks": [101, 102, 103]
+        },
+        {
+          "name": "15-forward-wake",
+          "progress": [1, 2, 3],
+          "brackets": [],
+          "result": "wake",
+          "sleeper": "awake",
+          "page": false,
+          "mastery": false,
+          "captions": [101, 102, 103],
+          "gaps": [30, 45],
+          "difference": 15,
+          "next": "done",
+          "attacks": [101, 102, 103],
+          "marks": [101, 102, 103]
+        },
+        {
+          "name": "15-reverse-sleep",
+          "progress": [1, 2, 3],
+          "brackets": [],
+          "result": "mastery",
+          "sleeper": "asleep",
+          "page": true,
+          "mastery": true,
+          "captions": [101, 102, 103],
+          "gaps": [45, 30],
+          "difference": 15,
+          "next": "done",
+          "attacks": [101, 102, 103],
+          "marks": [101, 102, 103]
+        },
+        {
+          "name": "15-reverse-wake",
+          "progress": [1, 2, 3],
+          "brackets": [],
+          "result": "wake",
+          "sleeper": "awake",
+          "page": false,
+          "mastery": false,
+          "captions": [101, 102, 103],
+          "gaps": [45, 30],
+          "difference": 15,
+          "next": "done",
+          "attacks": [101, 102, 103],
+          "marks": [101, 102, 103]
+        },
+        {
+          "name": "16-forward-sleep",
+          "progress": [1, 2, 3],
+          "brackets": [],
+          "result": "page",
+          "sleeper": "asleep",
+          "page": true,
+          "mastery": false,
+          "captions": [101, 102, 103],
+          "gaps": [30, 46],
+          "difference": 16,
+          "next": "done",
+          "attacks": [101, 102, 103],
+          "marks": [101, 102, 103]
+        },
+        {
+          "name": "16-forward-wake",
+          "progress": [1, 2, 3],
+          "brackets": [],
+          "result": "wake",
+          "sleeper": "awake",
+          "page": false,
+          "mastery": false,
+          "captions": [101, 102, 103],
+          "gaps": [30, 46],
+          "difference": 16,
+          "next": "done",
+          "attacks": [101, 102, 103],
+          "marks": [101, 102, 103]
+        },
+        {
+          "name": "16-reverse-sleep",
+          "progress": [1, 2, 3],
+          "brackets": [],
+          "result": "page",
+          "sleeper": "asleep",
+          "page": true,
+          "mastery": false,
+          "captions": [101, 102, 103],
+          "gaps": [46, 30],
+          "difference": 16,
+          "next": "done",
+          "attacks": [101, 102, 103],
+          "marks": [101, 102, 103]
+        },
+        {
+          "name": "16-reverse-wake",
+          "progress": [1, 2, 3],
+          "brackets": [],
+          "result": "wake",
+          "sleeper": "awake",
+          "page": false,
+          "mastery": false,
+          "captions": [101, 102, 103],
+          "gaps": [46, 30],
+          "difference": 16,
+          "next": "done",
+          "attacks": [101, 102, 103],
+          "marks": [101, 102, 103]
+        }
+      ],
+      "actions": [
+        {
+          "name": "six",
+          "frames": [
+            {
+              "tick": 120,
+              "steps": 0,
+              "next": "L"
+            }
+          ]
+        },
+        {
+          "name": "ordered frame",
+          "frames": [
+            {
+              "tick": 120,
+              "steps": 1,
+              "next": "M"
+            },
+            {
+              "tick": 121,
+              "steps": 2,
+              "next": "H"
+            },
+            {
+              "tick": 122,
+              "steps": 3,
+              "next": "done"
+            }
+          ]
+        },
+        {
+          "name": "tied frame",
+          "frames": [
+            {
+              "tick": 120,
+              "steps": 0,
+              "next": "L"
+            },
+            {
+              "tick": 122,
+              "steps": 0,
+              "next": "L"
+            }
+          ]
+        },
+        {
+          "name": "tight",
+          "frames": [
+            {
+              "tick": 120,
+              "steps": 1,
+              "next": "M"
+            },
+            {
+              "tick": 121,
+              "steps": 2,
+              "next": "H"
+            },
+            {
+              "tick": 136,
+              "steps": 3,
+              "next": "done"
+            }
+          ]
+        },
+        {
+          "name": "tight tie",
+          "frames": [
+            {
+              "tick": 120,
+              "steps": 0,
+              "next": "L"
+            },
+            {
+              "tick": 136,
+              "steps": 0,
+              "next": "L"
+            }
+          ]
+        },
+        {
+          "name": "two lows",
+          "frames": [
+            {
+              "tick": 120,
+              "steps": 1,
+              "next": "M"
+            },
+            {
+              "tick": 121,
+              "steps": 2,
+              "next": "H"
+            }
+          ]
+        },
+        {
+          "name": "clear then restart",
+          "frames": [
+            {
+              "tick": 119,
+              "steps": 1,
+              "next": "M"
+            },
+            {
+              "tick": 120,
+              "steps": 0,
+              "next": "L"
+            },
+            {
+              "tick": 121,
+              "steps": 1,
+              "next": "M"
+            }
+          ]
+        },
+        {
+          "name": "wrong",
+          "frames": [
+            {
+              "tick": 120,
+              "steps": 1,
+              "next": "M"
+            },
+            {
+              "tick": 121,
+              "steps": 0,
+              "next": "L"
+            },
+            {
+              "tick": 122,
+              "steps": 0,
+              "next": "L"
+            }
+          ]
+        },
+        {
+          "name": "restart",
+          "frames": [
+            {
+              "tick": 120,
+              "steps": 1,
+              "next": "M"
+            },
+            {
+              "tick": 121,
+              "steps": 2,
+              "next": "H"
+            },
+            {
+              "tick": 122,
+              "steps": 1,
+              "next": "M"
+            },
+            {
+              "tick": 123,
+              "steps": 2,
+              "next": "H"
+            },
+            {
+              "tick": 124,
+              "steps": 3,
+              "next": "done"
+            }
+          ]
+        },
+        {
+          "name": "damped high",
+          "frames": [
+            {
+              "tick": 120,
+              "steps": 1,
+              "next": "M"
+            },
+            {
+              "tick": 121,
+              "steps": 2,
+              "next": "H"
+            },
+            {
+              "tick": 122,
+              "steps": 2,
+              "next": "H"
+            }
+          ]
+        },
+        {
+          "name": "other",
+          "frames": [
+            {
+              "tick": 120,
+              "steps": 1,
+              "next": "M"
+            },
+            {
+              "tick": 121,
+              "steps": 1,
+              "next": "M"
+            },
+            {
+              "tick": 122,
+              "steps": 2,
+              "next": "H"
+            },
+            {
+              "tick": 124,
+              "steps": 3,
+              "next": "done"
+            }
+          ]
+        },
+        {
+          "name": "other wakes",
+          "frames": [
+            {
+              "tick": 120,
+              "steps": 1,
+              "next": "M"
+            },
+            {
+              "tick": 121,
+              "steps": 1,
+              "next": "M"
+            },
+            {
+              "tick": 122,
+              "steps": 2,
+              "next": "H"
+            },
+            {
+              "tick": 124,
+              "steps": 3,
+              "next": "done"
+            }
+          ]
+        },
+        {
+          "name": "14-forward-sleep",
+          "frames": [
+            {
+              "tick": 120,
+              "steps": 1,
+              "next": "M"
+            },
+            {
+              "tick": 150,
+              "steps": 2,
+              "next": "H"
+            },
+            {
+              "tick": 194,
+              "steps": 3,
+              "next": "done"
+            }
+          ]
+        },
+        {
+          "name": "14-forward-wake",
+          "frames": [
+            {
+              "tick": 120,
+              "steps": 1,
+              "next": "M"
+            },
+            {
+              "tick": 150,
+              "steps": 2,
+              "next": "H"
+            },
+            {
+              "tick": 194,
+              "steps": 3,
+              "next": "done"
+            }
+          ]
+        },
+        {
+          "name": "14-reverse-sleep",
+          "frames": [
+            {
+              "tick": 120,
+              "steps": 1,
+              "next": "M"
+            },
+            {
+              "tick": 164,
+              "steps": 2,
+              "next": "H"
+            },
+            {
+              "tick": 194,
+              "steps": 3,
+              "next": "done"
+            }
+          ]
+        },
+        {
+          "name": "14-reverse-wake",
+          "frames": [
+            {
+              "tick": 120,
+              "steps": 1,
+              "next": "M"
+            },
+            {
+              "tick": 164,
+              "steps": 2,
+              "next": "H"
+            },
+            {
+              "tick": 194,
+              "steps": 3,
+              "next": "done"
+            }
+          ]
+        },
+        {
+          "name": "15-forward-sleep",
+          "frames": [
+            {
+              "tick": 120,
+              "steps": 1,
+              "next": "M"
+            },
+            {
+              "tick": 150,
+              "steps": 2,
+              "next": "H"
+            },
+            {
+              "tick": 195,
+              "steps": 3,
+              "next": "done"
+            }
+          ]
+        },
+        {
+          "name": "15-forward-wake",
+          "frames": [
+            {
+              "tick": 120,
+              "steps": 1,
+              "next": "M"
+            },
+            {
+              "tick": 150,
+              "steps": 2,
+              "next": "H"
+            },
+            {
+              "tick": 195,
+              "steps": 3,
+              "next": "done"
+            }
+          ]
+        },
+        {
+          "name": "15-reverse-sleep",
+          "frames": [
+            {
+              "tick": 120,
+              "steps": 1,
+              "next": "M"
+            },
+            {
+              "tick": 165,
+              "steps": 2,
+              "next": "H"
+            },
+            {
+              "tick": 195,
+              "steps": 3,
+              "next": "done"
+            }
+          ]
+        },
+        {
+          "name": "15-reverse-wake",
+          "frames": [
+            {
+              "tick": 120,
+              "steps": 1,
+              "next": "M"
+            },
+            {
+              "tick": 165,
+              "steps": 2,
+              "next": "H"
+            },
+            {
+              "tick": 195,
+              "steps": 3,
+              "next": "done"
+            }
+          ]
+        },
+        {
+          "name": "16-forward-sleep",
+          "frames": [
+            {
+              "tick": 120,
+              "steps": 1,
+              "next": "M"
+            },
+            {
+              "tick": 150,
+              "steps": 2,
+              "next": "H"
+            },
+            {
+              "tick": 196,
+              "steps": 3,
+              "next": "done"
+            }
+          ]
+        },
+        {
+          "name": "16-forward-wake",
+          "frames": [
+            {
+              "tick": 120,
+              "steps": 1,
+              "next": "M"
+            },
+            {
+              "tick": 150,
+              "steps": 2,
+              "next": "H"
+            },
+            {
+              "tick": 196,
+              "steps": 3,
+              "next": "done"
+            }
+          ]
+        },
+        {
+          "name": "16-reverse-sleep",
+          "frames": [
+            {
+              "tick": 120,
+              "steps": 1,
+              "next": "M"
+            },
+            {
+              "tick": 166,
+              "steps": 2,
+              "next": "H"
+            },
+            {
+              "tick": 196,
+              "steps": 3,
+              "next": "done"
+            }
+          ]
+        },
+        {
+          "name": "16-reverse-wake",
+          "frames": [
+            {
+              "tick": 120,
+              "steps": 1,
+              "next": "M"
+            },
+            {
+              "tick": 166,
+              "steps": 2,
+              "next": "H"
+            },
+            {
+              "tick": 196,
+              "steps": 3,
+              "next": "done"
+            }
+          ]
+        }
+      ],
+      "playback": {
+        "mute": {
+          "attacks": [],
+          "proof": "facts only",
+          "result": "mastery",
+          "marks": [101, 102, 103]
+        },
+        "masked": {
+          "attacks": [101, 103],
+          "proof": "reject loss",
+          "result": "mastery",
+          "marks": [101, 102, 103]
+        },
+        "delayed": {
+          "attacks": [102, 101, 103],
+          "proof": "reject order",
+          "result": "mastery",
+          "marks": [101, 102, 103]
+        }
+      }
+    },
+    "triggers": [
+      {
+        "signal": 101,
+        "onset": 120,
+        "contributors": [201, 301]
+      },
+      {
+        "signal": 102,
+        "onset": 125,
+        "contributors": [202, 302]
+      },
+      {
+        "signal": 103,
+        "onset": 160,
+        "contributors": [203, 303]
+      },
+      {
+        "signal": 104,
+        "onset": 166,
+        "contributors": [204, 304]
+      },
+      {
+        "signal": 105,
+        "onset": 200,
+        "contributors": [205, 305]
+      },
+      {
+        "signal": 106,
+        "onset": 207,
+        "contributors": [206, 306]
+      }
+    ],
+    "aim": {
+      "receipt": {
+        "request": 77,
+        "authorityTick": 111,
+        "state": "refused",
+        "reason": "target changed",
+        "reservation": 0,
+        "delta": 0,
+        "affected": [
+          {
+            "contest": 1,
+            "slot": 9,
+            "generation": 13
+          }
+        ],
+        "revision": 8
+      },
+      "cost": 0,
+      "score": 0,
+      "cues": [],
+      "next": "re-aim"
+    }
+  },
+  "refusals": [
+    {
+      "case": "chord as melody",
+      "reason": "wrong ordered steps"
+    },
+    {
+      "case": "credit swapped middle and high",
+      "reason": "wrong ordered steps"
+    },
+    {
+      "case": "second low advances",
+      "reason": "wrong ordered steps"
+    },
+    {
+      "case": "one low erased",
+      "reason": "lost contact"
+    },
+    {
+      "case": "keep prefix across chord",
+      "reason": "wrong ordered steps"
+    },
+    {
+      "case": "unmarked chord",
+      "reason": "missing bracket"
+    },
+    {
+      "case": "ask for high after restart",
+      "reason": "wrong next pitch"
+    },
+    {
+      "case": "score damped high",
+      "reason": "unqualified strike"
+    },
+    {
+      "case": "ignore earlier wake",
+      "reason": "missed wake"
+    },
+    {
+      "case": "resolve before wake",
+      "reason": "invalid page"
+    },
+    {
+      "case": "seal at 16",
+      "reason": "invalid mastery"
+    },
+    {
+      "case": "deny seal at 15",
+      "reason": "invalid mastery"
+    },
+    {
+      "case": "drop resolving edge",
+      "reason": "missing attribution"
+    },
+    {
+      "case": "owner as operator",
+      "reason": "wrong actor"
+    },
+    {
+      "case": "missing report",
+      "reason": "missing strike"
+    }
+  ]
+}
