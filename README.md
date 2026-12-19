@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+252.1** · [908e3b6](https://github.com/mcbradd/GTFM_Party/commit/908e3b6d8865576be351c7083c1b98b5667353c2) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50551332781) · Built 2026-12-19T23:03:33.373Z
+Verified **v0.1.2+253.1** · [d516464](https://github.com/mcbradd/GTFM_Party/commit/d51646462570e9352912e6710c54d8d29b5a8bc5) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50551514419) · Built 2026-12-19T23:05:07.523Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -39,11 +39,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [d516464](https://github.com/mcbradd/GTFM_Party/commit/d51646462570e9352912e6710c54d8d29b5a8bc5) | Let shared floating springs and spring-loaded terrain launch every runner (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [908e3b6](https://github.com/mcbradd/GTFM_Party/commit/908e3b6d8865576be351c7083c1b98b5667353c2) | Let runners carry light instruments and activate them independently in shared races (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [15e6eb8](https://github.com/mcbradd/GTFM_Party/commit/15e6eb893444ed55f01dbac9e4414617d5a0b435) | Keep the maker's noun when repairing incompatible race adjectives (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [2d3571f](https://github.com/mcbradd/GTFM_Party/commit/2d3571f8b3a8f82e9a78f153b34a2f811e151469) | Scale step distance with runner pace so Down clears muddy obstacles (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [936f03d](https://github.com/mcbradd/GTFM_Party/commit/936f03dfd52e63122ef629cfa9a5db24a9f13156) | Fit long planks on both banks in shared maker layouts (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [e9a3ffa](https://github.com/mcbradd/GTFM_Party/commit/e9a3ffac4b6f3fe7937403fcf811e40b54ecb2b8) | Honor arrow keys and Space for every online runner without stealing maker input (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
