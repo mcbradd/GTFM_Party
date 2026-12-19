@@ -3,10 +3,12 @@ import { controller, gamepads } from "../games/edition/controller.ts";
 import { badge, cue, mute, wordmark } from "./art/index.ts";
 import {
   type Composition,
+  commission,
   crew,
   type Feature,
   lands,
   type Page,
+  proofReady,
   routes,
   tasks,
 } from "./edition.ts";
@@ -437,7 +439,9 @@ function playPage(s: Snapshot) {
     mode !== "Journey" ? press("rewind", "Rewind") : build ? press("rewind", "Retry") : "";
   shell(
     title,
-    player() + " · " + tasks[s.course!.variant] + " · " + crew[s.maker] + " makes",
+    mode === "Fieldbook"
+      ? tasks[s.course!.variant] + " · " + commission(s.course!.land, s.course!.variant).brief
+      : player() + " · " + tasks[s.course!.variant] + " · " + crew[s.maker] + " makes",
     toolbar,
   );
   if (extra || rewind) button("mute").insertAdjacentHTML("beforebegin", extra + rewind);
@@ -659,10 +663,15 @@ function results(s: Snapshot) {
   const complete = s.round + 1 >= s.length;
   const lead = Math.max(...s.scores);
   const winners = crew.filter((_, i) => s.scores[i] === lead).join(" & ");
+  const evidence = host?.result ?? { facts: [], subjects: [] };
+  const satisfied =
+    s.mode !== "Fieldbook" || proofReady(report.course.land, report.course.variant, evidence);
   const headline = personal
     ? report.finishes[0] === null
       ? "Missed the post"
-      : "Paper delivered"
+      : satisfied
+        ? "Paper delivered"
+        : "Delivered · Assignment incomplete"
     : complete
       ? "Dawn · " + winners + " won"
       : "Race " + (s.round + 1) + " · " + crew[(s.maker + 1) % 6] + " makes next";
@@ -674,7 +683,12 @@ function results(s: Snapshot) {
     })
     .join("");
   if (s.mode === "Fieldbook")
-    library.record(report.course, report.finishes[0] !== null, host?.accepted ?? []);
+    library.record(
+      report.course,
+      report.finishes[0] !== null && satisfied,
+      host?.accepted ?? [],
+      evidence,
+    );
   const history = (s.round + 1) % 6 === 0 ? s.history.slice(-6) : [report];
   const items = history
     .map(
@@ -686,7 +700,19 @@ function results(s: Snapshot) {
   page(`<main class="paper"><h1>${esc(headline)}</h1>
     ${
       personal
-        ? "<p>" + esc(tasks[report.course.variant]) + " · " + lands[report.course.land] + "</p>"
+        ? "<p>" +
+          esc(tasks[report.course.variant]) +
+          " · " +
+          lands[report.course.land] +
+          "</p>" +
+          (
+            s.mode === "Fieldbook"
+              ? "<p>" +
+                (satisfied ? "✓ " : "Still needed · ") +
+                esc(commission(report.course.land, report.course.variant).brief) +
+                "</p>"
+              : ""
+          )
         : `<table><thead><tr><th>Courier</th><th>Arrival</th><th>Change</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table>
     <p>One point per later rival or miss. Ties earn neither courier a point. ★ Maker gets +1 for delivering or −5 for a miss.</p>`
     }
