@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+66.1** · [3319abc](https://github.com/mcbradd/GTFM_Party/commit/3319abc6c8203c7097e130714a61ffc9b66a40b9) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50515130435) · Built 2026-12-19T17:07:16.569Z
+Verified **v0.1.2+67.1** · [bd4f100](https://github.com/mcbradd/GTFM_Party/commit/bd4f100b80be15d766d7d225f7d50ff77b57c4b9) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50516146080) · Built 2026-12-19T17:16:41.798Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -38,11 +38,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [bd4f100](https://github.com/mcbradd/GTFM_Party/commit/bd4f100b80be15d766d7d225f7d50ff77b57c4b9) | Edit a creation on the river without losing it on cancel (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [233c6ef](https://github.com/mcbradd/GTFM_Party/commit/233c6efe82d97b3dbd589ded4a90ab11b5b301aa) | Let the grounded courier step onto a low bridge without pushing it away (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [f457d69](https://github.com/mcbradd/GTFM_Party/commit/f457d69256839f7a601efa8b3ca8b727edd8173c) | Point Classic journeys at ?classic and check the current Pages release path | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [3319abc](https://github.com/mcbradd/GTFM_Party/commit/3319abc6c8203c7097e130714a61ffc9b66a40b9) | Open on River Run with free placement, word combinations and a physical crossing (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [879c689](https://github.com/mcbradd/GTFM_Party/commit/879c689048f850f542f04e70e6daa07177d644a7) | Prioritize one playable crossing and ship directly from a Vite build until Alpha (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [c8f0f3b](https://github.com/mcbradd/GTFM_Party/commit/c8f0f3bcae36c14de6126f7af6a8b984899e9f45) | Record W002 contract freeze, retained holds and measured service through A2.4 (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [1283b41](https://github.com/mcbradd/GTFM_Party/commit/1283b41ce056fa85a102d95f4e6e9c0f0daa0f2c) | Preregister F01 cumulative receipt and offline disproofs | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [450ee85](https://github.com/mcbradd/GTFM_Party/commit/450ee858cd05b30b38cc0e74d4ed72fc4d33ef8f) | Verify Edition physical capabilities, contested flags and live slot timelines (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Play the collection
 
