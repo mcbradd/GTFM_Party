@@ -1,0 +1,81 @@
+import { coverage } from "./cases.ts";
+
+coverage(import.meta.url, "Audit.family", "content.md:378-389", [
+  [
+    "382",
+    "custody",
+    "Archive",
+    "IDs join origins, verified rights, approved forms and shipped bytes",
+    "Missing credit, repeated sense, broken export, false synonym, unsafe pair or stale reference escapes quarantine",
+  ],
+  [
+    "383",
+    "rivals",
+    "Reviewer",
+    "12288 identities and 256 kits include action, contact, material and neutral reads with measured phone decisions",
+    "Neighbor distinguished by name or hue alone despite swapped hull, absent verb, duplicate body or detached socket",
+  ],
+  [
+    "384",
+    "phrase",
+    "Maker",
+    "All 256 operations show repair before payment and equal outcome across preview, Workshop, play, save and replay",
+    "Unpinned post-Go repair fails one of four inputs or exceeds budget under pressure",
+  ],
+  [
+    "384",
+    "independence",
+    "Examiner",
+    "Public P03 and blind P04 have distinct examiners and reserved cases",
+    "A retained blind score guides tuning",
+  ],
+  [
+    "385",
+    "screen",
+    "Survey",
+    "54 cells per world with at least 19 candidates and two contrasting selected seeds each",
+    "One cell gets 18 candidates while a neighboring surplus masks it",
+  ],
+  [
+    "385",
+    "starts",
+    "Runner",
+    "192 sites by 18 outcomes resolve to 864 reconstructable starts with 1/4/10/60 second activity checks",
+    "A distinct field simulation shares a digest claim or a changed start has no receiver",
+  ],
+  [
+    "385",
+    "crossing",
+    "Courier",
+    "Every start has a 22 to 30 second unstamped crossing plus a systemic solution and every plate another solution",
+    "A wrong choice passes after upstream removal without an independent substitute",
+  ],
+  [
+    "386",
+    "stories",
+    "Commissioner",
+    "48 jobs each have three positive and three matched wrong takes, seal and base wins, and both alternate orders",
+    "Palette swap earns alternate credit or evidence loss erases earned first credit",
+  ],
+  [
+    "386",
+    "pictures",
+    "Illustrator",
+    "48 before, 96 distinct accounts, 48 mastery impressions and final page link to observed substitutions",
+    "One-tick miss, event reorder or buffer exhaustion grants an unproved account",
+  ],
+  [
+    "387",
+    "cold",
+    "Guest",
+    "Every district and board includes changed choices before recall, including silent phone, guest, Workshop and finale",
+    "A coached second attempt, missed handoff or departure is counted as transfer",
+  ],
+  [
+    "389",
+    "ledger",
+    "Archive",
+    "Accepted revision separates proposals and retains misses",
+    "Unresolved family, inaccessible method, dead minute or blind miss promoted",
+  ],
+]);
