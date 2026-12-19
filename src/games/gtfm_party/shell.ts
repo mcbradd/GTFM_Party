@@ -115,7 +115,7 @@ function mountGame() {
     `<section id="game">
  <div id="bar"><button id="home">Home</button><strong id="status"></strong><span id="timer"></span></div>
  <div id="scores"></div>
- <div id="panel"></div><div id="stage"><canvas id="course" width="1040" height="560" aria-label="Wordway course"></canvas><div id="editor"></div><div id="rail"></div></div>
+ <div id="panel"></div><div id="stage"><canvas id="course" width="1040" height="560" aria-label="GTFM_Party course"></canvas><div id="editor"></div><div id="rail"></div></div>
  <div role="status" id="notice"></div></section>`,
   );
   el("home").onclick = home;

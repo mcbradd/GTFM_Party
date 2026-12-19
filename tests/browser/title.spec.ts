@@ -9,7 +9,9 @@ test("renders the released scene and toggles audio", async ({ page, request }, i
   expect(await (await request.get(`build.json${query}`)).json()).toEqual(build);
   await page.goto(`./${query}`);
   await expect(page.locator("body")).toHaveAttribute("data-scene", "ready");
-  await expect(page.getByRole("heading")).toHaveText("GTFM Party");
+  await expect(page).toHaveTitle("GTFM_Party");
+  await expect(page.locator("header span")).toHaveText("GTFM_Party • PREVIEW");
+  await expect(page.getByRole("heading")).toHaveText("GTFM_Party");
   await expect(page.locator("#version")).toHaveText(`v${build.version} / ${build.sha.slice(0, 7)}`);
   await expect(page.locator("time")).toHaveAttribute("datetime", build.time);
   await expect(page.locator("time")).toHaveText(

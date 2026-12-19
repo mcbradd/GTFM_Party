@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
 import test from "node:test";
 import type Peer from "peerjs";
-import { host, join } from "../../src/games/wordway/room.ts";
-import type { State } from "../../src/games/wordway/types.ts";
+import { host, join } from "../../src/games/gtfm_party/room.ts";
+import type { State } from "../../src/games/gtfm_party/types.ts";
 
 class Wire extends EventEmitter {
   sent: unknown[] = [];

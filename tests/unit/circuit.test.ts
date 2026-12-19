@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { act, advance, create } from "../../src/games/wordway/match.ts";
-import { path } from "../../src/games/wordway/physics.ts";
+import { act, advance, create } from "../../src/games/gtfm_party/match.ts";
+import { path } from "../../src/games/gtfm_party/physics.ts";
 
 for (let people = 0; people <= 6; people++) {
   test(`${people} humans can finish a full circuit`, () => {

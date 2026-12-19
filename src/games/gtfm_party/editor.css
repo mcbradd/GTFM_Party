@@ -17,21 +17,21 @@
   display: none;
 }
 
-#editor .ww-editor-header,
-#editor .ww-editor-pickers,
-#editor .ww-editor-form,
-#editor .ww-editor-actions {
+#editor .gtfm-editor-header,
+#editor .gtfm-editor-pickers,
+#editor .gtfm-editor-form,
+#editor .gtfm-editor-actions {
   display: flex;
   align-items: center;
   gap: 6px;
 }
 
-#editor .ww-editor-header {
+#editor .gtfm-editor-header {
   justify-content: space-between;
   gap: 4px;
 }
 
-#editor .ww-editor-heading {
+#editor .gtfm-editor-heading {
   margin: 0;
   color: var(--editor-paper);
   font:
@@ -40,7 +40,7 @@
   letter-spacing: 0.035em;
 }
 
-#editor .ww-editor-count {
+#editor .gtfm-editor-count {
   flex: none;
   border-radius: 20px;
   padding: 3px 6px;
@@ -49,30 +49,30 @@
   font-size: 11px;
 }
 
-#editor .ww-editor-hint,
-#editor .ww-editor-preview {
+#editor .gtfm-editor-hint,
+#editor .gtfm-editor-preview {
   min-height: 2.5em;
   margin: 5px 0;
   font-size: clamp(11px, 1.35vw, 14px);
   line-height: 1.25;
 }
 
-#editor .ww-editor-preview {
+#editor .gtfm-editor-preview {
   color: var(--editor-mint);
 }
 
-#editor .ww-editor-preview[data-invalid="true"] {
+#editor .gtfm-editor-preview[data-invalid="true"] {
   color: #ffc4ac;
 }
 
-#editor .ww-editor-picker {
+#editor .gtfm-editor-picker {
   flex: 1;
   min-width: 0;
   color: #e5d5ef;
   font-size: 11px;
 }
 
-#editor .ww-editor-form {
+#editor .gtfm-editor-form {
   margin: 6px 0 0;
 }
 
@@ -111,12 +111,12 @@
   cursor: pointer;
 }
 
-#editor .ww-editor-actions button {
+#editor .gtfm-editor-actions button {
   flex: 1;
   min-height: 42px;
 }
 
-#editor .ww-editor-go {
+#editor .gtfm-editor-go {
   background: var(--editor-mint);
   font:
     400 23px / 1 Bangers,

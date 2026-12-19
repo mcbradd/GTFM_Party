@@ -3,7 +3,7 @@ import type { Action, Phase, State } from "./types.ts";
 import { parse } from "./words.ts";
 
 const broker = (id?: string) => (id ? new Peer(id) : new Peer());
-const address = (code: string) => `gtfm-wordway-v1-${code}`;
+const address = (code: string) => `gtfm-party-v1-${code}`;
 function record(x: unknown): x is Record<string, unknown> {
   return x !== null && typeof x === "object" && !Array.isArray(x);
 }

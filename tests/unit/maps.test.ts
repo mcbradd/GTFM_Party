@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { layout } from "../../scripts/stories.ts";
-import { defaults, maps } from "../../src/games/wordway/maps.ts";
+import { defaults, maps } from "../../src/games/gtfm_party/maps.ts";
 
 const community = readdirSync("boards")
   .filter((f) => f.endsWith(".json"))

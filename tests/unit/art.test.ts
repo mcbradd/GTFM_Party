@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { drawCourse } from "../../src/games/wordway/art.ts";
-import { maps } from "../../src/games/wordway/maps.ts";
-import type { State } from "../../src/games/wordway/types.ts";
-import { adjectives, nouns } from "../../src/games/wordway/words.ts";
+import { drawCourse } from "../../src/games/gtfm_party/art.ts";
+import { maps } from "../../src/games/gtfm_party/maps.ts";
+import type { State } from "../../src/games/gtfm_party/types.ts";
+import { adjectives, nouns } from "../../src/games/gtfm_party/words.ts";
 
 Object.defineProperty(globalThis, "Path2D", {
   value: class {

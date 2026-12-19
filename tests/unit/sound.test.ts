@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { cue, silence } from "../../src/games/wordway/sound.ts";
+import { cue, silence } from "../../src/games/gtfm_party/sound.ts";
 
 test("cues are opt-in and mute stops active and scheduled notes", (t) => {
   const starts: number[] = [];

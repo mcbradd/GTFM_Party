@@ -71,9 +71,9 @@ const roadmap = issues
   .join("\n");
 const points = scores(history);
 const link = (sha: string) => `[${sha.slice(0, 7)}](${github}/commit/${sha})`;
-const header = `[Play Wordway](${site}) · [Release report](${branch}/README.md) · [High Score](${branch}/HIGH_SCORE.md) · [Change log](${branch}/CHANGELOG.md) · [Remaining work](${branch}/TODO.md)
+const header = `[Play GTFM_Party](${site}) · [Release report](${branch}/README.md) · [High Score](${branch}/HIGH_SCORE.md) · [Change log](${branch}/CHANGELOG.md) · [Remaining work](${branch}/TODO.md)
 
-Verified **v${build.version}** · ${link(build.sha)} · [Arcade run](${github}/actions/runs/${process.env.GITHUB_RUN_ID}) · Built ${build.time}`;
+Verified **v${build.version}** · ${link(build.sha)} · [Release run](${github}/actions/runs/${process.env.GITHUB_RUN_ID}) · Built ${build.time}`;
 mkdirSync("report", { recursive: true });
 function save(file: string, body: string) {
   writeFileSync(`report/${file}`, `${body}\n`);
@@ -81,18 +81,45 @@ function save(file: string, body: string) {
 function page(file: string, title: string, body: string) {
   save(`${file}.md`, `# ${title}\n\n${header}\n\n${body}`);
 }
+// Keep public release notes current while preserving the original commit links.
+const releaseNotes: Record<string, string> = {
+  f6b79cf893541d0c025bd73771727dc9f3c9d797:
+    "Audit every live Pages file and publish GTFM_Party progress and High Score",
+  ae5241cc11c017cbc8bacd09175a20505f3168a6:
+    "Assign and publish GTFM_Party boards and CPU tactics through issue comments",
+  d4c4d75e583ace4252ef539e159f05a5cf9af50d: "Add GTFM_Party community board (#7)",
+  a72357d4e183b38cf4e6e683b0361ec5a693ed54:
+    "Open GTFM_Party to reserved, independently tested community boards",
+  d8c737cbbe219198700afbde95940bf03bb9f265: "Add opt-in GTFM_Party sound cues",
+  ac1ec66a9a83e08809669649d2c81997bd27bd68: "Draw six GTFM_Party courier mascots",
+  "8c673f3cc0474989d3fecaa1515d4ce26d65459c": "Build the GTFM_Party maker editor",
+  b2f92fd7209c6b3a5e8050b27e2731cfcbb8aa0b: "Test the GTFM_Party maker editor flow",
+  d2211778bf73cef82100b64d9e2f8501f31ce236:
+    "Build and race through GTFM_Party courses with CPU seats (#1)",
+  d0b4f4c9f3aec4a126d28ee69676ca1ad17404a0:
+    "Drive GTFM_Party turn clock, maker edits, runners and scoring (#1)",
+  a0df631407524ce070f277983ea4599ce652e62f: "Resolve GTFM_Party movement and ordinary routes (#1)",
+  "602b23e5dd7d1b91e9ac504945a7c73513fcdab5": "Cover GTFM_Party movement and safe routing",
+  "938d6f4cbd989ff8aa475e9e0878893001627a38": "Implement GTFM_Party vocabulary and water reaction",
+  bc23c01feadf2a2d769f816a69d0dde71c048028: "Test GTFM_Party vocabulary and reactions",
+  e387d86e71d2f120fd0094bc1b38acd40c9ad09b: "Add six connected GTFM_Party boards (#1)",
+  d5f0c9db962891d3572c25d25a309d9e36ceb23f: "Test GTFM_Party maps and every legal entrance (#1)",
+  fb267d325f06e68197c888ef9a743ca71aabf233:
+    "Lock GTFM_Party v1.3 after third cross-discipline review",
+  c1fd49e92e7ef4cda4a9f9e66355ee7165bba2b4: "Draft GTFM_Party product and production v1.0 for #1",
+};
 const changes = history
   .filter((c) => c.parents <= 1)
   .map(
     (c) =>
-      `| ${c.date} | ${link(c.sha)} | ${safe(c.subject)} | ${c.name} | ${c.bot ? "—" : "+1"} |`,
+      `| ${c.date} | ${link(c.sha)} | ${safe(releaseNotes[c.sha] ?? c.subject)} | ${c.name} | ${c.bot ? "—" : "+1"} |`,
   );
 const table = "| UTC | Commit | Change | Author | Points |\n| --- | --- | --- | --- | ---: |\n";
 page("CHANGELOG", "Change log", table + changes.join("\n"));
 page(
   "HIGH_SCORE",
   "High Score",
-  `Thanks to everyone who helped ship Wordway. Each human-authored commit in this release’s history earns **one point** for its GitHub author, including code, tests, design, documentation and Studio deliveries. Merge commits and bots earn none. A squash counts once. Unlinked authors appear by commit until GitHub links their account. These credits are separate from race scores.
+  `Thanks to everyone who helped ship GTFM_Party. Each human-authored commit in this release’s history earns **one point** for its GitHub author, including code, tests, design, documentation and Studio deliveries. Merge commits and bots earn none. A squash counts once. Unlinked authors appear by commit until GitHub links their account. These credits are separate from race scores.
 
 | Contributor | Points |
 | --- | ---: |
@@ -127,8 +154,8 @@ const files = manifest("dist");
 save("manifest.json", JSON.stringify(files, null, 2));
 page(
   "README",
-  "Wordway · Live release",
-  `Arcade compared all ${Object.keys(files.files).length} [published files](${branch}/manifest.json) with the tested build, ran desktop and phone Chromium scenarios and opened every listed community entry on Pages.
+  "GTFM_Party · Live release",
+  `Release compared all ${Object.keys(files.files).length} [published files](${branch}/manifest.json) with the tested build, ran desktop and phone Chromium scenarios and opened every listed community entry on Pages.
 
 ## Project progress
 

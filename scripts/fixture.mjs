@@ -11,7 +11,7 @@ try {
   await page.goto("http://127.0.0.1:5199/GTFM_Party/");
   for (const reduced of [false, true]) {
     const result = await page.evaluate(async (reduced) => {
-      const base = "./src/games/wordway/";
+      const base = "./src/games/gtfm_party/";
       const { drawCourse } = await import(`${base}art.ts`);
       const { drawCast } = await import(`${base}cast.ts`);
       const { create } = await import(`${base}match.ts`);

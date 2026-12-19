@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { reservations, strategy, target } from "../../scripts/stories.ts";
-import { useStrategy } from "../../src/games/wordway/bots.ts";
-import { advance, create } from "../../src/games/wordway/match.ts";
-import { path } from "../../src/games/wordway/physics.ts";
+import { useStrategy } from "../../src/games/gtfm_party/bots.ts";
+import { advance, create } from "../../src/games/gtfm_party/match.ts";
+import { path } from "../../src/games/gtfm_party/physics.ts";
 
 test("only the studio can assign another login and first reservation wins", () => {
   const time = new Date().toISOString();

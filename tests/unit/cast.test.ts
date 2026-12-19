@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { drawCast } from "../../src/games/wordway/cast.ts";
-import type { State } from "../../src/games/wordway/types.ts";
+import { drawCast } from "../../src/games/gtfm_party/cast.ts";
+import type { State } from "../../src/games/gtfm_party/types.ts";
 
 function record(
   time: number,

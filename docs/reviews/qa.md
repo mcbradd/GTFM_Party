@@ -1,4 +1,4 @@
-# Wordway QA review
+# GTFM_Party QA review
 
 ## Product specification
 

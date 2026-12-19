@@ -1,5 +1,5 @@
-name: Arcade
-run-name: ${{ github.event_name == 'pull_request' && format('Arcade PR {0} base {1}', github.event.number, github.event.pull_request.base.sha) || format('Arcade {0}', github.sha) }}
+name: Release
+run-name: ${{ github.event_name == 'pull_request' && format('Release PR {0} base {1}', github.event.number, github.event.pull_request.base.sha) || format('Release {0}', github.sha) }}
 on:
   push:
     branches: [main]
@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: arcade-${{ github.ref }}
+  group: release-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   test:
@@ -97,5 +97,5 @@ jobs:
             git fetch --depth=1 origin refs/heads/live-report
             parent=(-p FETCH_HEAD)
           fi
-          commit=$(git commit-tree "$tree" "${parent[@]}" -m "Verified Wordway $GITHUB_SHA")
+          commit=$(git commit-tree "$tree" "${parent[@]}" -m "Verified GTFM_Party $GITHUB_SHA")
           git push origin "$commit:refs/heads/live-report"

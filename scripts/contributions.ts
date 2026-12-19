@@ -223,17 +223,17 @@ async function review(n: number, main: string, runs: Run[]) {
       `actions/workflows/pages.yml/runs?event=pull_request&head_sha=${sha}`,
       "workflow_runs",
     )
-  ).find((r) => r.display_title.startsWith(`Arcade PR ${n} base `));
+  ).find((r) => r.display_title.startsWith(`Release PR ${n} base `));
   if (!run?.conclusion) return;
   const outcome = result(run, await jobs(run));
   if (outcome === "fail")
-    return request(n, sha, run, comments, reviews, "The Arcade npm test step failed.");
+    return request(n, sha, run, comments, reviews, "The Release npm test step failed.");
   if (outcome !== "pass") {
     if (pr.head.repo?.full_name === repo && pr.user.login === "mcbradd") await retry(run);
     return;
   }
   if (pr.draft) return;
-  if (run.display_title !== `Arcade PR ${n} base ${main}`) {
+  if (run.display_title !== `Release PR ${n} base ${main}`) {
     await say(
       n,
       `base-${sha}-${main}`,
@@ -250,7 +250,7 @@ async function review(n: number, main: string, runs: Run[]) {
     await say(
       n,
       `hold-${sha}`,
-      "[Arcade passed](" +
+      "[Release passed](" +
         run.html_url +
         ") for `" +
         sha.slice(0, 7) +
@@ -304,7 +304,7 @@ async function release(main: string, runs: Run[], issues: Issue[]) {
         (await api("commits/main")).sha === main
       ) {
         await api("actions/workflows/pages.yml/dispatches", "POST", { ref: "main" });
-        log(`Recovered missing Arcade deployment for ${main}`);
+        log(`Recovered missing Release deployment for ${main}`);
       }
       return;
     }
@@ -323,10 +323,10 @@ async function release(main: string, runs: Run[], issues: Issue[]) {
       await change(
         issues,
         `release-${main}`,
-        `Arcade ${failed.name} failed for ${main.slice(0, 7)}`,
+        `Release ${failed.name} failed for ${main.slice(0, 7)}`,
         "Inspect [the failed step](" +
           latest.html_url +
-          "), correct the problem and pass Arcade including public verification.",
+          "), correct the problem and pass Release including public verification.",
         main,
       );
     } else await retry(latest);
@@ -345,7 +345,7 @@ async function release(main: string, runs: Run[], issues: Issue[]) {
   for (const doc of [changes, score, collection])
     assert(doc.includes(`/commit/${main})`), "Report revision mismatch");
   log(
-    "Verified [Arcade](" +
+    "Verified [Release](" +
       latest.html_url +
       "), public build, collection, changelog and High Score for " +
       main,
@@ -502,7 +502,7 @@ async function follow(i: Issue, live: NonNullable<Release>, main: string) {
       "published",
       "[Published](" +
         play +
-        ") and [verified by Arcade](" +
+        ") and [verified by Release](" +
         live.link +
         ") at `" +
         main.slice(0, 7) +
@@ -567,7 +567,7 @@ async function triage(i: Issue, issues: Issue[], live: Release) {
     await say(
       i.number,
       "needs-link",
-      "Link the implementing PR by number so its Arcade checks and published revision can be tracked here.",
+      "Link the implementing PR by number so its Release checks and published revision can be tracked here.",
       comments,
     );
     return;
@@ -591,14 +591,14 @@ async function triage(i: Issue, issues: Issue[], live: Release) {
         `actions/workflows/pages.yml/runs?event=pull_request&head_sha=${sha}`,
         "workflow_runs",
       )
-    ).find((r) => r.display_title.startsWith(`Arcade PR ${item.number} base `));
+    ).find((r) => r.display_title.startsWith(`Release PR ${item.number} base `));
     if (!run?.conclusion) continue;
     const state = result(run, await jobs(run));
     if (state !== "wait")
       await say(
         i.number,
         `checks-${sha}-${state}`,
-        `[Arcade](${run.html_url}) ${state === "pass" ? "passed" : "failed"} for #${item.number} at \`${sha.slice(0, 7)}\`. ${state === "pass" ? "Public verification is pending." : "Correct the failing suite and push a new revision."}`,
+        `[Release](${run.html_url}) ${state === "pass" ? "passed" : "failed"} for #${item.number} at \`${sha.slice(0, 7)}\`. ${state === "pass" ? "Public verification is pending." : "Correct the failing suite and push a new revision."}`,
         comments,
       );
   }

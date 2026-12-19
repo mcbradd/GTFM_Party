@@ -49,5 +49,5 @@ jobs:
         run: |
           set -eo pipefail
           gh api -X PUT "repos/$GITHUB_REPOSITORY/pulls/$PR/merge" \
-            -f sha="$SHA" -f merge_method=squash -f commit_title="Add Wordway community board (#$PR)" -f commit_message="" | jq -e '.merged'
+            -f sha="$SHA" -f merge_method=squash -f commit_title="Add GTFM_Party community board (#$PR)" -f commit_message="" | jq -e '.merged'
           gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main

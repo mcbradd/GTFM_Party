@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { maps } from "../../src/games/wordway/maps.ts";
-import { act, advance, create } from "../../src/games/wordway/match.ts";
-import { path } from "../../src/games/wordway/physics.ts";
-import type { State } from "../../src/games/wordway/types.ts";
+import { maps } from "../../src/games/gtfm_party/maps.ts";
+import { act, advance, create } from "../../src/games/gtfm_party/match.ts";
+import { path } from "../../src/games/gtfm_party/physics.ts";
+import type { State } from "../../src/games/gtfm_party/types.ts";
 
 function tick(s: State, n: number) {
   for (let i = 0; i < n; i++) advance(s);

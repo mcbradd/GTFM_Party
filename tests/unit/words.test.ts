@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { adjectives, effect, nouns, parse } from "../../src/games/wordway/words.ts";
+import { adjectives, effect, nouns, parse } from "../../src/games/gtfm_party/words.ts";
 
 test("parses the complete noun catalogue and each adjective override", () => {
   const base = {

@@ -25,7 +25,7 @@ function element<K extends keyof HTMLElementTagNameMap>(
 }
 
 function picker(name: string, prompt: string, choices: string[]) {
-  const label = element("label", "ww-editor-picker", name);
+  const label = element("label", "gtfm-editor-picker", name);
   const select = document.createElement("select");
   select.add(new Option(prompt, ""));
   for (const choice of choices) select.add(new Option(choice, choice));
@@ -34,39 +34,39 @@ function picker(name: string, prompt: string, choices: string[]) {
 }
 
 export function editor(root: HTMLElement, send: (action: Action) => void) {
-  const header = element("div", "ww-editor-header");
-  const heading = element("h2", "ww-editor-heading", "Course Builder");
-  const count = element("span", "ww-editor-count");
+  const header = element("div", "gtfm-editor-header");
+  const heading = element("h2", "gtfm-editor-heading", "Course Builder");
+  const count = element("span", "gtfm-editor-count");
   count.setAttribute("aria-label", "Stamp count");
   header.append(heading, count);
-  const hint = element("p", "ww-editor-hint");
+  const hint = element("p", "gtfm-editor-hint");
   hint.setAttribute("aria-live", "polite");
 
-  const pickers = element("div", "ww-editor-pickers");
+  const pickers = element("div", "gtfm-editor-pickers");
   const modifier = picker("Modifier", "None", adjectives);
   const object = picker("Object", "Choose", nouns);
   pickers.append(modifier.label, object.label);
 
-  const form = element("form", "ww-editor-form");
+  const form = element("form", "gtfm-editor-form");
   const input = document.createElement("input");
   input.setAttribute("aria-label", "Stamp words");
-  input.setAttribute("aria-describedby", "ww-editor-preview");
+  input.setAttribute("aria-describedby", "gtfm-editor-preview");
   input.placeholder = "frozen rock";
   input.enterKeyHint = "done";
   input.autocomplete = "off";
   input.autocapitalize = "none";
   input.spellcheck = false;
   input.maxLength = 32;
-  const done = element("button", "ww-editor-done", "Done");
+  const done = element("button", "gtfm-editor-done", "Done");
   done.type = "submit";
   form.append(input, done);
-  const preview = element("p", "ww-editor-preview");
-  preview.id = "ww-editor-preview";
+  const preview = element("p", "gtfm-editor-preview");
+  preview.id = "gtfm-editor-preview";
   preview.setAttribute("aria-live", "polite");
 
-  const actions = element("div", "ww-editor-actions");
-  const undo = element("button", "ww-editor-undo", "Undo");
-  const go = element("button", "ww-editor-go", "Go");
+  const actions = element("div", "gtfm-editor-actions");
+  const undo = element("button", "gtfm-editor-undo", "Undo");
+  const go = element("button", "gtfm-editor-go", "Go");
   undo.type = "button";
   go.type = "button";
   actions.append(undo, go);

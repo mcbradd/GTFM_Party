@@ -21,7 +21,7 @@ button.onclick = () => {
 };
 mount();
 
-import "./games/wordway/shell.css";
-import { boot } from "./games/wordway/shell.ts";
+import "./games/gtfm_party/shell.css";
+import { boot } from "./games/gtfm_party/shell.ts";
 
 boot();

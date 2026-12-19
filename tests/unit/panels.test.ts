@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { summary } from "../../src/games/wordway/panels.ts";
+import { summary } from "../../src/games/gtfm_party/panels.ts";
 
 const scores = [-1, 2, 0, 2, -5, 0];
 function report(arrived: boolean) {

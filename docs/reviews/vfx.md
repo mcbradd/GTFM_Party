@@ -1,4 +1,4 @@
-# VFX review · Wordway
+# VFX review · GTFM_Party
 
 ## Product specification
 

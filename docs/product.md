@@ -1,6 +1,6 @@
-# Wordway · Product specification 1.3 · locked
+# GTFM_Party · Product specification 1.3 · locked
 
-A six-seat tabletop sprint for friends on phones and PCs. Pitch it as "Type the trap. Beat your own course." The maker plans the course. Can a rival spot a faster line? Play in a browser with no account. Original night carnival of tiny luminous courier creatures, cut-paper scenery and folding gates on the existing GTFM Party neon skyline. Reference research in words.md and feel.md.
+A six-seat tabletop sprint for friends on phones and PCs. Pitch it as "Type the trap. Beat your own course." The maker plans the course. Can a rival spot a faster line? Play in a browser with no account. Original night carnival of tiny luminous courier creatures, cut-paper scenery and folding gates on the existing GTFM_Party neon skyline. Reference research in words.md and feel.md.
 
 ## Journey
 

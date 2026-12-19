@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { parse } from "../src/games/wordway/words.ts";
+import { parse } from "../src/games/gtfm_party/words.ts";
 
 const themes =
   "ember frost coral lunar amber neon cloud mist jade dawn dusk snow rain solar river moss opal storm pearl mint".split(

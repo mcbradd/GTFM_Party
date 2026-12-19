@@ -1,8 +1,8 @@
-# Wordway · Production plan 1.3 · locked
+# GTFM_Party · Production plan 1.3 · locked
 
 One prototype #1. Integration owns shared entry, dependencies and release. Separate worktrees off the contract commit per contributor. Tests first per row, scoped commits and integration review. Each row is an epic and a bounded task. Merge only when its named check passes plus style/types, attribution and screenshot for visible work. Sprints are parallelizable within each milestone via typed fixtures.
 
-|Milestone / sprint|Epic and sole file under src/games/wordway|Acceptance test and definition of done|
+|Milestone / sprint|Epic and sole file under src/games/gtfm_party|Acceptance test and definition of done|
 |---|---|---|
 |Playable rules / 1|Board maps.ts|Six unique connected layouts, safe defaults, 91 cells each|
 |1 / 1|Words words.ts|Parse catalogue, reject bad text, test each override and water/fire undo|

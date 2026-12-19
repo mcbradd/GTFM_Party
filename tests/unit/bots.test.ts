@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildBot, pilot } from "../../src/games/wordway/bots.ts";
-import { maps } from "../../src/games/wordway/maps.ts";
-import { path, step } from "../../src/games/wordway/physics.ts";
-import type { State } from "../../src/games/wordway/types.ts";
-import { parse } from "../../src/games/wordway/words.ts";
+import { buildBot, pilot } from "../../src/games/gtfm_party/bots.ts";
+import { maps } from "../../src/games/gtfm_party/maps.ts";
+import { path, step } from "../../src/games/gtfm_party/physics.ts";
+import type { State } from "../../src/games/gtfm_party/types.ts";
+import { parse } from "../../src/games/gtfm_party/words.ts";
 
 function fixture(turn: number): State {
   return {

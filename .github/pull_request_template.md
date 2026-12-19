@@ -10,4 +10,4 @@
 
 ## Follow-up after merge
 
-Confirm the Arcade verify job and live footer match main.
+Confirm the Release verify job and live footer match main.

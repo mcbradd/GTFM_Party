@@ -1,7 +1,7 @@
 {
-  "name": "gtfm-party",
+  "name": "gtfm_party",
   "version": "0.1.1",
-  "description": "GTFM Party browser arcade",
+  "description": "GTFM_Party browser game",
   "scripts": {
     "test": "npm run check && npm run unit && npm run build && playwright test",
     "dev": "vite",

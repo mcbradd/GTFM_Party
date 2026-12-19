@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { maps } from "../../src/games/wordway/maps.ts";
-import { path, step } from "../../src/games/wordway/physics.ts";
-import type { Stamp, State } from "../../src/games/wordway/types.ts";
+import { maps } from "../../src/games/gtfm_party/maps.ts";
+import { path, step } from "../../src/games/gtfm_party/physics.ts";
+import type { Stamp, State } from "../../src/games/gtfm_party/types.ts";
 
 function state(turn: number, start: number, end: number, stamps: Stamp[] = []): State {
   return {

@@ -103,7 +103,7 @@ switch (process.argv[2]) {
     execFileSync("gh", ["workflow", "run", "pages.yml", "--repo", repo, "--ref", "main"]);
     const url = `https://mcbradd.github.io/GTFM_Party/?${tactics.has(key) ? "tactic" : "board"}=${key}`;
     post(
-      `@${login} accepted **${key}** in ${sha}. [Checks](${run}) passed. [Play](${url}) after [Arcade verification](https://github.com/${repo}/actions/workflows/pages.yml). Post /release ${key}.`,
+      `@${login} accepted **${key}** in ${sha}. [Checks](${run}) passed. [Play](${url}) after [Release verification](https://github.com/${repo}/actions/workflows/pages.yml). Post /release ${key}.`,
     );
     break;
   }

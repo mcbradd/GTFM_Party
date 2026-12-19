@@ -1,4 +1,4 @@
-# Wordway · Marketing review
+# GTFM_Party · Marketing review
 
 ## Product specification 1.0
 

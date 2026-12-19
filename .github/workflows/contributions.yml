@@ -1,7 +1,7 @@
 name: Contribution steward
 on:
   workflow_run:
-    workflows: [Arcade, Community studio, Community boards, Live drift audit]
+    workflows: [Release, Community studio, Community boards, Live drift audit]
     types: [completed]
   schedule:
     - cron: '2-59/5 * * * *'
