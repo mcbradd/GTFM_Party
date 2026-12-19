@@ -1,0 +1,183 @@
+{
+  "issue": 3,
+  "id": "W003",
+  "status": "STAGED",
+  "authorized": false,
+  "preregistered": "a812d2540817758b6d41d659493e5c0b379d3d8b",
+  "producer": "/root/production",
+  "basis": {
+    "approval": "5930be1a2bf73ae544c0734714a151312f9aadd0",
+    "lock": "L0.002",
+    "tree": "e2e832e3de692d1303773917c9795ce805a3551e",
+    "sha256": "3ba877c984d3e584cfca0f5ab83d3c06dd5b2bf908812b3094097955522b89e2",
+    "orders": "18862193f04abe14b7b3afbf1543f00a23166a90",
+    "roster": "1ffad1b824c92edcf891dbbc45e83ef9ebcf846b",
+    "dispatch": "3b5112a0f879c18fdbbbb197e80eb38f21c014a0",
+    "index": "3966e0b17b42db3177e3af045e13749c8d67cd52",
+    "comparisonOnly": "2de6916c40a6bfb1e0733771979c077cc9fddd92",
+    "previousRegister": "ee6b0260c225e6ff0f9ac041022f8b6d81645eda",
+    "previousMain": "8d85646c356adc01198dcdf6735bb58a8a054a93"
+  },
+  "join": "Use raw Git blobs under approval:docs/production2/lock. Expand one orders.ndjson row per ID. Inherit after, paths, pool, testAndDone and optional controls, approved source lines, annex, suites, H3 overlays, index.json paths, location, guards and all stepFactor signers. Reject mismatch. Only named owner writes cases in tests/{unit,browser}/edition/{order}/ and scripts/edition/cases/{order}/. Keep full .red ID. ~ allows tests and segregated evidence only. Exact file list at actual .0.",
+  "dependencies": {
+    "all": "Hold every reservation through signed A2.4 with all 47 unheld .4 proposals, effects signatures, Bell, timing and other joins, six frozen packet versions, Cross and Logic acceptance and combined replay. Inherit condition transitively. Reopen affected dependencies on any invalidation.",
+    "afterConvention": "Each bare reference means independently accepted .4 record and digest including .3. Order ID is primary. Resolve all predecessors in the locked row. No implied dependencies from file order.",
+    "directAfterA2": "Audit.*, Q02.red through Q17.red, A7.branch, A7.decks, A7.parity and A7.timing.",
+    "external": "Q01.red.4 from W001-receipt.md blob 522b30a265e1b11289c40a4fc00bc26858101e12. Link and check ancestry and impact once. No duplicate Q01.red or full Q01 acceptance.",
+    "ready": "Q.ready requires all 17 .red and seven Audit .4 receipts. Reconcile initial definitions, isolation and refusal anchors. Drop Q11 or expose a synthetic Q16 key to prove refusal. No dependency on A7 or a future qualification run.",
+    "afterReady": "A3 through A8 and the separate CO-01.rights sibling each need A2.4 and Q.ready.4. Only A7 also requires all four A7 input .4 records. Take eligible work immediately.",
+    "next": "Outside this register, stage CO-01 after CO-01.rights, A9 after A3–8 and Q.ready, G1 after A9 and CO-01. Do not dispatch those from this file."
+  },
+  "resolveAfter": "For each full order ID take the locked orders.ndjson after column directly. Validate against the following compact expansion. All references here select accepted .4.",
+  "after": {
+    "Audit.*": ["A2"],
+    "Q02.red..Q17.red": ["A2"],
+    "A7.*": ["A2"],
+    "Q.ready": ["Q01.red","Q02.red","Q03.red","Q04.red","Q05.red","Q06.red","Q07.red","Q08.red","Q09.red","Q10.red","Q11.red","Q12.red","Q13.red","Q14.red","Q15.red","Q16.red","Q17.red","Audit.title","Audit.family","Audit.rooms","Audit.force","Audit.time","Audit.release","Audit.service"],
+    "A3": ["A2","Q.ready"],
+    "A4": ["A2","Q.ready"],
+    "A5": ["A2","Q.ready"],
+    "A6": ["A2","Q.ready"],
+    "A7": ["A2","Q.ready","A7.timing","A7.parity","A7.branch","A7.decks"],
+    "A8": ["A2","Q.ready"],
+    "CO-01.rights": ["A2","Q.ready"]
+  },
+  "columns": [
+    "order",
+    "author",
+    "independent",
+    "tail"
+  ],
+  "core": [
+    ["Audit.family","Auditor",["Cross"],96],
+    ["Audit.force","Auditor",["Cross"],96],
+    ["Audit.release","Auditor",["Cross"],96],
+    ["Audit.rooms","Auditor",["Cross"],96],
+    ["Audit.service","Auditor",["Cross"],96],
+    ["Audit.time","Auditor",["Cross"],96],
+    ["Audit.title","Auditor",["Cross"],96],
+    ["Q02.red","Census",["Cross"],96],
+    ["Q03.red","Inspector",["Cross"],96],
+    ["Q04.red","Dynamics",["Cross"],96],
+    ["Q05.red","Adversary",["Cross"],96],
+    ["Q06.red","Ledger",["Cross"],96],
+    ["Q07.red","Tactician",["Cross"],96],
+    ["Q08.red","Transport",["Cross"],96],
+    ["Q09.red","Restore",["Cross"],96],
+    ["Q10.red","Screening",["Cross"],96],
+    ["Q11.red","Endurance",["Cross"],96],
+    ["Q12.red","Release",["Cross"],96],
+    ["Q13.red","Strategist",["Cross"],96],
+    ["Q14.red","Parity",["Cross"],96],
+    ["Q15.red","Archive",["Cross"],96],
+    ["Q16.red","Steward",["Cross"],96],
+    ["Q17.red","Steward",["Cross"],96],
+    ["A7.branch","Strategist",["Auditor","Ledger"],95],
+    ["A7.decks","Steward",["Auditor"],95],
+    ["A7.parity","Parity",["Cross"],95],
+    ["A7.timing","Transport",["Auditor"],95],
+    ["Q.ready","Auditor",["Cross"],95],
+    ["A3","Integrator",["Cross","Access","Eye","Ear"],94],
+    ["A4","Librarian",["Builder"],94],
+    ["A5","ArtTools",["Builder"],94],
+    ["A6","Recorder",["Builder"],94],
+    ["A7","Examiner",["Cross"],94],
+    ["A8","Mechanic",["Logic"],94]
+  ],
+  "sibling": [
+    ["CO-01.rights","Librarian",["Builder","Steward"],94]
+  ],
+  "roleColumns": [
+    "role",
+    "modelKey",
+    "identity",
+    "reservedPrincipal"
+  ],
+  "models": {
+    "AU": [
+      "gpt-6.3-astra",
+      "ultra"
+    ],
+    "AX": [
+      "gpt-6.3-astra",
+      "xhigh"
+    ],
+    "AH": [
+      "gpt-6.3-astra",
+      "high"
+    ],
+    "SH": [
+      "gpt-6.2-sol",
+      "high"
+    ],
+    "TH": [
+      "gpt-6.1-terra",
+      "high"
+    ]
+  },
+  "team": [
+    ["Executive","AU","executive","/root"],
+    ["Producer","AX","producer","/root/production"],
+    ["Cross","AX","cross","/root/cross"],
+    ["Auditor","AH","auditor","/root/auditor"],
+    ["Access","AH","access","/root/wp_access"],
+    ["Logic","AH","logic","/root/wp_logic"],
+    ["Ear","AH","ear","/root/wp_ear"],
+    ["Release","AH","release","/root/release"],
+    ["Steward","AH","steward","/root/wp_steward"],
+    ["Eye","TH","eye","/root/wp_eye"],
+    ["Builder","SH","builder","/root/wp_builder"],
+    ["Archive","SH","archive","/root/wp_archive"],
+    ["Integrator","AH","integrator","/root/integrator"],
+    ["Librarian","SH","librarian","/root/wp_librarian"],
+    ["ArtTools","AH","arttools","/root/wp_arttools"],
+    ["Recorder","SH","recorder","/root/wp_recorder"],
+    ["Examiner","AH","examiner","/root/wp_examiner"],
+    ["Mechanic","AX","mechanic","/root/wp_mechanic"],
+    ["Census","AH","census","/root/wp_census"],
+    ["Inspector","AH","inspector","/root/wp_inspector"],
+    ["Dynamics","AX","dynamics","/root/wp_dynamics"],
+    ["Adversary","AH","adversary","/root/wp_adversary"],
+    ["Ledger","SH","ledger","/root/wp_ledger"],
+    ["Tactician","AH","tactician","/root/wp_tactician"],
+    ["Transport","AH","transport","/root/wp_transport"],
+    ["Restore","AX","restore","/root/wp_restore"],
+    ["Screening","AH","screening","/root/wp_screening"],
+    ["Endurance","AH","endurance","/root/wp_endurance"],
+    ["Strategist","AX","strategist","/root/wp_strategist"],
+    ["Parity","AH","parity","/root/wp_parity"]
+  ],
+  "account": "Use roster.ndjson team context and literal principal. Apply index.location to identity including Executive exception, first cut 001 or verified current serial. Preserve existing Mechanic 002 and all earlier cuts. Before actual exposure record assigned and returned identity, model and effort, disjoint checkout, branch and clean accepted tree. Advance serial only after recorded closure. No permissions granted here.",
+  "isolation": {
+    "author": "Audit.* and Q.ready are Auditor AH work. Auditor assembles coverage, never certifies its own output. Cross AX independently examines these records. Executive checks Cross and Producer. Integrator alone owns combined merges and cannot approve authored material.",
+    "recusal": "Use the reserved equal-qualified replacement for any conflicted examination or custody. At Q.ready use Review-Auditor-Q.ready-r1 AH for independent verification where Auditor authored the input or output. For separate custody on an Audit.* author’s work resolve the corresponding Review-Auditor-{order}-r1. No change to original authorship or Cross sign-off. A verifier checks others’ work only.",
+    "checks": "Test for overlapping authored material before A7.timing, A7.decks and A7.branch reviews by Auditor, including Audit.time. Compare Ledger’s Q06.red involvement against A7.branch cases. A prior unrelated job alone does not remove a signer. Never let Cross examine its own disproof as independent proof. Preserve existing recusals at later gates including Parity on renewal and handoff.",
+    "replacement": "Per dispatch.json reserve Review-{role}-{order}-r1 for each applicable independent duty. Key by affected order or distinct locked subcase. Use exact replaced role model, effort, expertise and exposure restrictions from team. Lowercase name, periods to hyphens for identity, then hyphens to underscores for /root/wp_{identity}. Use dedicated location, cut 001 and fresh context. Validate against roster and actual runtime before exposure. Advance rN on invalidity, preserving findings. No reassignment to improve a result.",
+    "extra": "Include Eye TH on visuals, Ear AH on sound, Access AH on playable decisions, Logic AH for simulation and Builder SH for tools or sources in addition to explicit rows when applicable. Cross checks independent suites and Auditor work. Executive checks Cross. Maintain separate qualified custody and no repeated principal under other names.",
+    "reserved": [
+      [
+        "Review-Auditor-Q.ready-r1",
+        "AH",
+        "review-auditor-q-ready-r1",
+        "/root/wp_review_auditor_q_ready_r1"
+      ]
+    ],
+    "reservedUse": "Conditional reserved rows use roleColumns and team model keys. Validate the effective model and effort of every replacement independently at actual dispatch. Cross checks Auditor and any replacement. No self-attestation or later final credit by a contributor to its own controls."
+  },
+  "schedule": {
+    "order": "Among ready S1 work use descending remaining tail then order ID. Two author slots and a rotating support slot. Fill a vacancy with ready review or unrelated eligible work. At most two simultaneous changes while review is queued. Count every active author, Producer, observer and reviewer. Executive coordinates only.",
+    "sameOwner": "One disjoint test commit and separate delivery per named batch may enumerate each ID first with separate statuses and per-ID evidence. Audit.* can share a batch. Q16.red and Q17.red can share a batch. Pair A7 inputs with their same author’s early Q contract where eligible, retaining distinct prerequisites and signers. A4 and CO-01.rights may share a window if ready. Never block an eligible unrelated order. A failed batch holds all its members.",
+    "execution": "Review exact ready tips together without a wave barrier. Preserve previous suite anchors. One active interval per principal. One isolated build, install or full test lease at once, ports 5181–5183 and 4181–4183 by slot. Separate Node-only work may overlap. Release explicitly before reuse. No shared dependencies or results.",
+    "resources": "Fresh capacity check before any dispatch and every heavy grant. Reprice from storage-w002.md for actual workload before granting. Preserve failures and reserve the greater of 12 GiB or a measured additional peak plus concurrent demand. No disposal credit. Keep failed P3 and 46.75 GB initial synthetic envelope. No sensitive or blind material on the surveyed store. Use synthetic probes here. No elicitation, held-out answers or blind session launch."
+  },
+  "steps": {
+    "0": "Separate Producer register and Integrator confirmation on approved parent. Executive signs individual dispatch before any exposure. Refresh main, drift, checkout, rollback, readiness, budget and conflicts. Join all dispatch.registration and execution fields through immutable references. Park on mismatch, sign a new event to resume.",
+    "1": "Commit decisions, Done, inputs and positive and negative tests first per ID. Observe meaningful failure or controlled mutation on clean predecessor before .2. For reports commit checklist and planted offline control before observation. Hold setup errors, empty discovery and missing controls.",
+    "2": "Only after signed own .1. Distinct descendant satisfying unchanged checks. Early Q contracts build independent oracles on fixtures before implementation. Audit contracts include specific missing or corrupt controls. A7 inputs fix methods and inventory before A7, keeping sealed data private. Target each member, run full npm test per topic, check diffs, scope, ancestry, evidence and rights. Push through authorized path.",
+    "3": "Each independent reviewer in another tree repeats original plus fresh disproof on exact tips, signs per ID. Auditor or unconflicted replacement checks custody. Retain failures, return to owner for separately registered .r1.",
+    "4": "Integrator preserves both ancestors, combines accepted records and runs npm test, affected suites and actual production browser replay per boundary. Cross checks combination. Retain raw transcripts, all signatures and costs per ID. Any changed dependency reopens affected work.",
+    "5": "Open until independent public receipt on exact deployment and Producer close. No qualification, promotion, publication or verdict by staging.",
+    "key": "W003/{order-or-list}/{role}/{steps}/{attempt}"
+  },
+  "resourcesReference": "The W002 proposal measurement does not automatically qualify a new workload. Reuse only when comparable. Preserve predecessor capacity rules, no automatic lease."
+}
