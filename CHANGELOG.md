@@ -2,10 +2,13 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+115.1** · [fa9e793](https://github.com/mcbradd/GTFM_Party/commit/fa9e7939f828fb80a6c91ec226da2a639bf620cb) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50525878907) · Built 2026-12-19T18:49:44.134Z
+Verified **v0.1.2+117.1** · [9d0d811](https://github.com/mcbradd/GTFM_Party/commit/9d0d81150731c0b1ea37e330954e002111ff6529) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50526073250) · Built 2026-12-19T18:51:35.368Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [9d0d811](https://github.com/mcbradd/GTFM_Party/commit/9d0d81150731c0b1ea37e330954e002111ff6529) | Align cargo ropes with tilted carriers during play and handoff (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [bade31c](https://github.com/mcbradd/GTFM_Party/commit/bade31cde187c84bec0fd88f280a108c8caa5e19) | Slow fragile falls and ferry cargo with gliders and parachutes (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [e2e4a57](https://github.com/mcbradd/GTFM_Party/commit/e2e4a57f9176056197aa325bee3c2466080bf5d2) | Show the starting angle and cooking behavior during handoff (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [fa9e793](https://github.com/mcbradd/GTFM_Party/commit/fa9e7939f828fb80a6c91ec226da2a639bf620cb) | Tilt ramps and aim creations with angle-aware placement, edits and opening drops (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [17e52a9](https://github.com/mcbradd/GTFM_Party/commit/17e52a9d6c8aa78d1ae4a2f83dbc493514f6edd3) | Cook ingredients with chefs, appliances and open flames across inherited food families (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [81e2127](https://github.com/mcbradd/GTFM_Party/commit/81e21275369571c3a5ae17ba3dbaeece111c2a6c) | Show whether a planned sound reaches a sleeping creation before the timer starts (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
