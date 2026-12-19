@@ -2,10 +2,13 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+91.1** · [73a849d](https://github.com/mcbradd/GTFM_Party/commit/73a849d7c65c6eff06dff95dca33889d4f82f6f3) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50522106343) · Built 2026-12-19T18:13:54.482Z
+Verified **v0.1.2+94.1** · [4f0466d](https://github.com/mcbradd/GTFM_Party/commit/4f0466dfbea597af08613e3e3339357e3b1012f9) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50522477131) · Built 2026-12-19T18:17:21.008Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [4f0466d](https://github.com/mcbradd/GTFM_Party/commit/4f0466dfbea597af08613e3e3339357e3b1012f9) | Restore animals that turned toward bait and explain lighting at handoff (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [709a3cc](https://github.com/mcbradd/GTFM_Party/commit/709a3cc77656a79976d08a0131acdb85550036c9) | Reveal invisible creations with lights and inherit patterned coats and colors (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [1c4255f](https://github.com/mcbradd/GTFM_Party/commit/1c4255faa1826a5685622eec68a37f835d21c268) | Invite two-player observations after scoring without uploading play data (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [73a849d](https://github.com/mcbradd/GTFM_Party/commit/73a849d7c65c6eff06dff95dca33889d4f82f6f3) | Preserve watered seeds and describe sharing and growth during handoff (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [8cf2d1c](https://github.com/mcbradd/GTFM_Party/commit/8cf2d1c43df41050c1925322a5a1169473bd5cf5) | Copy a maker’s setup as a link for a new local match (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [088a915](https://github.com/mcbradd/GTFM_Party/commit/088a915ec85a412f4c7b85d3417d304f33bce90c) | Grow seeds into standable plants with river water, drops or rain beneath open skies (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
