@@ -1,0 +1,154 @@
+{
+  "packet": "C6.v1",
+  "owner": "Scribe",
+  "input": {
+    "draft": { "committed": "青い凧", "replacement": [2, 3], "preedit": "鳥" },
+    "editorRevision": 7,
+    "instruments": {
+      "keyboard": {
+        "exit": "Tab then Space on Back to play",
+        "held": "Space",
+        "late": "compositionend and final input",
+        "fresh": "Space after release",
+        "freshAt": 900,
+        "heldFrom": 220,
+        "heldReleaseAt": 810,
+        "heldAtCutoff": true,
+        "heldAtOpening": true
+      },
+      "gamepad": {
+        "exit": "fresh East: Back to play",
+        "held": "South",
+        "late": "late compositionend and East release",
+        "fresh": "South from neutral",
+        "freshAt": 1350,
+        "heldFrom": 210,
+        "heldReleaseAt": 1100,
+        "heldAtCutoff": true,
+        "heldAtOpening": true
+      },
+      "touch": {
+        "exit": "pointer 2: Back to play",
+        "held": "pointer 1",
+        "late": "pointer 1: displaced letter release and click",
+        "fresh": "new pointer 3 on Jump",
+        "freshAt": 1500,
+        "heldFrom": 200,
+        "heldReleaseAt": 1510,
+        "heldAtCutoff": true,
+        "heldAtOpening": true
+      }
+    },
+    "ordinary": { "lastTick": 27, "endAt": 250, "focusLossAt": 250, "closure": "missing" },
+    "emergency": {
+      "vacancy": "positively-proved-empty",
+      "presentedAt": 250,
+      "opensAt": 750,
+      "lastSampleAt": 1500,
+      "authorityBefore": 1750,
+      "requiredReleaseBefore": 2100,
+      "requiredReleaseAt": 2116
+    },
+    "pending": { "id": "scribe-press-14", "intendedTick": 14, "quantity": 1 },
+    "switch": {
+      "initialOffer": { "price": 1, "target": "landing-4", "binding": "press-6" },
+      "order": ["keyboard", "gamepad", "touch", "keyboard"],
+      "changedOffers": {
+        "price": { "price": 2, "target": "landing-4", "binding": "press-6" },
+        "target": { "price": 1, "target": "landing-5", "binding": "press-6" },
+        "binding": { "price": 1, "target": "landing-4", "binding": "press-7" }
+      }
+    }
+  },
+  "expected": {
+    "draft": { "committed": "青い凧", "replacement": [2, 3], "preedit": "鳥" },
+    "draftPreview": "青い鳥",
+    "autoApply": false,
+    "autoFocusEditor": false,
+    "transmittedDraft": false,
+    "fencedRevision": 7,
+    "instruments": {
+      "keyboard": {
+        "focusAfterExit": "live-field",
+        "exitEffects": [],
+        "lateEditorEffects": [],
+        "heldEffects": [],
+        "releaseEffects": [],
+        "movement": { "edge": "Space after release", "at": 900, "count": 1 }
+      },
+      "gamepad": {
+        "focusAfterExit": "live-field",
+        "exitEffects": [],
+        "lateEditorEffects": [],
+        "heldEffects": [],
+        "releaseEffects": [],
+        "movement": { "edge": "South from neutral", "at": 1350, "count": 1 }
+      },
+      "touch": {
+        "focusAfterExit": "live-field",
+        "exitEffects": [],
+        "lateEditorEffects": [],
+        "heldEffects": [],
+        "releaseEffects": [],
+        "movement": { "edge": "new pointer 3 on Jump", "at": 1500, "count": 1 }
+      }
+    },
+    "warning": "revoked",
+    "ordinaryAt": {
+      "K-before-end": "ordinary-permitted-if-usable",
+      "K-end": "closed-before-new-input",
+      "K+1-old-epoch": "refused"
+    },
+    "lifecycle": [
+      { "stage": "ready", "at": 240 },
+      { "stage": "painted-forecast", "at": 250 },
+      { "stage": "painted-opening", "at": 750 },
+      { "stage": "armed-edge", "at": 900 },
+      { "stage": "acknowledged", "at": 1000 },
+      { "stage": "executed", "at": 2000 }
+    ],
+    "afterLateRequiredRelease": {
+      "occupied": true,
+      "proof": "revoked",
+      "replacementAllowed": false
+    },
+    "switch": {
+      "steps": [
+        "direct-switch-guarded",
+        "navigated",
+        "unchanged-quote-presented",
+        "fresh-confirmation-allowed"
+      ],
+      "changedOffers": {
+        "price": "fresh-review-required",
+        "target": "fresh-review-required",
+        "binding": "fresh-review-required"
+      }
+    },
+    "receipts": [
+      { "id": "scribe-press-14", "state": "custody", "delta": 0 },
+      { "id": "scribe-press-14", "state": "custody", "delta": 0 },
+      { "id": "scribe-press-14", "state": "applied", "delta": -1 },
+      { "id": "scribe-press-14", "state": "applied", "delta": -1 }
+    ],
+    "resolvedAtTick": 14,
+    "spendCount": 1
+  },
+  "refusals": [
+    { "case": "os-consumed-exit", "reason": "usable-focus-unproved" },
+    { "case": "late-editor-event", "reason": "editor-revision-fenced" },
+    { "case": "unproved-vacancy", "reason": "missing-closure-does-not-prove-empty" },
+    { "case": "occupied-choice", "reason": "accepted-choice-cannot-be-replaced" },
+    { "case": "focus-loss-at-closure", "reason": "obstruction-wins-tie" },
+    { "case": "ordinary-edge-at-cutoff", "reason": "end-of-K-is-exclusive" },
+    { "case": "held-key-repeat-at-open", "reason": "release-then-fresh-press" },
+    { "case": "held-pad-at-open", "reason": "return-to-neutral-then-press" },
+    { "case": "early-touch-release-at-open", "reason": "contact-began-before-open" },
+    { "case": "proof-at-authority-bound", "reason": "authority-deadline-is-strict" },
+    { "case": "direct-switch-commit", "reason": "fresh-navigation-required" },
+    { "case": "stale-price", "reason": "review-current-price" },
+    { "case": "stale-target", "reason": "review-current-target" },
+    { "case": "stale-binding", "reason": "review-current-binding" },
+    { "case": "duplicate-pending-request", "reason": "return-existing-disposition" }
+  ]
+}
