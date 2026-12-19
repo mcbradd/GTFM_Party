@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+215.1** · [9383958](https://github.com/mcbradd/GTFM_Party/commit/938395860a1e3f23697b42279989fd3de40e2ea6) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50544065122) · Built 2026-12-19T21:50:12.710Z
+Verified **v0.1.2+216.1** · [5be3ba3](https://github.com/mcbradd/GTFM_Party/commit/5be3ba352d111528967f899208d7c7a2872dac3f) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50544351108) · Built 2026-12-19T21:52:53.711Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -38,11 +38,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [5be3ba3](https://github.com/mcbradd/GTFM_Party/commit/5be3ba352d111528967f899208d7c7a2872dac3f) | Remove a selected course piece and undo with its attachments and switch rule (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [e63a632](https://github.com/mcbradd/GTFM_Party/commit/e63a632f10fdad92b6acf3ae02894496aa971b4e) | Honor held start-line actions on all six seats and align race cues to the route (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [74cf293](https://github.com/mcbradd/GTFM_Party/commit/74cf293fb55cb1a48fab7a27b289d3a7c2936b2c) | Give every racer independent midair jumps from jetpacks, rocket boots and powered objects (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [f36a9a7](https://github.com/mcbradd/GTFM_Party/commit/f36a9a747da0e804471054694a7d161f9dfac71c) | Give each runner independent cargo and switch selection in crowded races (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [bf6c3f1](https://github.com/mcbradd/GTFM_Party/commit/bf6c3f1e3847edfb62a0826ea7030910849d2dc5) | Share reusable parachutes, gliders and umbrellas with independent dives and retries (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [2d85190](https://github.com/mcbradd/GTFM_Party/commit/2d8519078c14d86f6fa8aa519fef9b814b9bf0c4) | Show each selected course's maker, points and missed objectives alongside match totals (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
