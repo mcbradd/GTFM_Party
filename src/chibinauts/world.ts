@@ -50,6 +50,7 @@ const controller = (keys: number, prior: number) => ({
 type Label = {
   id: number;
   owner: number;
+  editor: number;
   phrase: string;
   letter?: Placement;
   role: "press" | "deck" | "road" | "stock" | "switch" | "snack";
@@ -66,6 +67,7 @@ export type ObjectView = {
   id: number;
   word: string;
   owner: number;
+  editor: number;
   holder: number;
   role: Label["role"];
   off: boolean;
@@ -89,6 +91,7 @@ export type Frame = {
   active: boolean;
   workX: number;
   workY: number;
+  worker: { x: number; y: number; load: string; task: string };
   event: string;
   serial: number;
   sound: string;
@@ -133,6 +136,7 @@ export function world(course: Composition) {
       id: ++id,
       role,
       owner: letter?.author ?? -1,
+      editor: letter?.editor ?? -1,
       letter,
       phrase: letter?.phrase ?? idea.name,
     });
@@ -140,7 +144,7 @@ export function world(course: Composition) {
   }
   const road = proof("muddy boardwalk");
   Object.assign(road, { w: 320, h: 16, oneWay: false });
-  place(road, 500, 328, "road");
+  const roadPiece = place(road, 500, 328, "road");
   const deck = proof("fixed plank");
   Object.assign(deck, {
     w: [166, 118, 115, 153, 130, 114, 133, 168][land],
@@ -158,7 +162,7 @@ export function world(course: Composition) {
       y: variant === 1 ? 290 : 201,
     });
   if (variant === 2) {
-    stock("triggered tiny bell", 220, 288, "switch");
+    stock("triggered tiny bell", 220, 249, "switch");
     scene.requireSwitch = true;
   }
   if (variant === 3 || variant === 5) {
@@ -168,7 +172,8 @@ export function world(course: Composition) {
   }
   // Residents keep working on both clocks. The upper deck moves separately from the
   // protected street. A stalled shortcut can never remove the ordinary crossing.
-  if (land === 0) stock("sleepy magnetic heron", 576, 135);
+  if (land === 0 && !course.pieces.some((p) => /\bheron$/i.test(p.phrase)))
+    stock("sleepy magnetic heron", 576, 135);
   if (land === 1) stock("basket", 495, 192);
   if (land === 2) stock("sleepy bat", 536, 118);
   if (land === 3) stock("tiny wooden crate", 487, 184);
@@ -184,6 +189,16 @@ export function world(course: Composition) {
   const finish = crew.map<number | null>(() => null);
   const posed = crew.map(() => 0);
   const attempted = new Set<string>();
+  const facts = new Set<string>();
+  const subjects = new Set<string>();
+  const applied = new Set<string>();
+  const falling = crew.map(() => 0),
+    landed = crew.map(() => 0);
+  for (const p of course.pieces) {
+    subjects.add(p.phrase);
+    facts.add("printed");
+    if (typeof p.editor === "number") facts.add("edited");
+  }
   for (const letter of course.pieces)
     place(proof(letter.phrase, letter.facing), letter.x, letter.y, "press", letter);
   scene.startRace();
@@ -291,8 +306,13 @@ export function world(course: Composition) {
         }
         woken.delete(item);
         meta.phrase = letter.phrase;
+        meta.editor = seat;
         if (build && meta.letter)
-          Object.assign(meta.letter, { phrase: letter.phrase, facing: letter.facing });
+          Object.assign(meta.letter, {
+            phrase: letter.phrase,
+            facing: letter.facing,
+            editor: seat,
+          });
       } else {
         if (!scene.fits(next, at)) {
           messages[seat] = "Occupied · Aim at open space";
@@ -302,6 +322,10 @@ export function world(course: Composition) {
         if (build) courseCopy.pieces.push(letter);
       }
       attempted.add(letter.phrase);
+      if (seat === 0) {
+        facts.add(item ? "edited" : "printed");
+        subjects.add(letter.phrase);
+      }
       if (!build || !item) balances[seat]--;
       posed[seat] = tick + 32;
       messages[seat] = crew[seat] + (item ? " revised " : " stamped ") + letter.phrase;
@@ -325,9 +349,20 @@ export function world(course: Composition) {
   }
   const woken = new Map<Prop, { seat: number; source: Label }>();
   let machineTimer = 0;
+  // Each stop has a resident with a real job cycle. Returning to the machine
+  // replenishes power or changes its load, and riders can interrupt the routine.
+  let working = true,
+    loads = 0,
+    service = 0,
+    power = 1;
+  const worker = { x: 348, y: 320, load: "", task: "" };
+  let repaired = false;
+  let cooling = 0;
+  const cargo = ["log", "apple", "clapper", "fruit", "tray", "lamp", "iron pin", "sled"];
   function work() {
     const time = tick / hz;
-    const angle = time * (1.45 + variant * 0.14) + (seed % 8) * 0.5;
+    service += ((1.45 + variant * 0.14) * power) / hz;
+    const angle = service + (seed % 8) * 0.5;
     const nearby = scene.props.filter(
       (p) =>
         p !== ferry &&
@@ -341,16 +376,35 @@ export function world(course: Composition) {
         Math.abs(p.body.translation().x - workX) < 110,
     );
     const onTop = scene.racers.findIndex((r) => r.standing === ferry);
+    const held = (p: Prop) => scene.racers.some((r) => r.cargo?.item === p);
+    const stop = [440, 470, 455, 465, 445, 642, 550, 507][land];
+    const target = working ? stop : 317;
+    worker.x += clamp(target - worker.x, -120 / hz, 120 / hz);
+    worker.y = 320;
+    const unload = working && worker.x === stop;
+    if (unload) {
+      loads++;
+      working = false;
+    }
+    if (worker.x === 317) working = true;
+    worker.load = working ? cargo[land] : "";
+    worker.task = working ? "Loading" : "Returning";
+    power = 1;
     workX = 500 + Math.sin(angle) * 110;
     workY = 248 + Math.cos(angle) * 9;
     switch (land) {
       case 0: {
+        if (unload) cooling = tick + hz;
+        power = active ? (cooling > tick ? 1.3 : 0.72) : 0;
+        worker.task = active ? "Feeding the wheel" : "Repairing";
         const bird = nearby.find(
           (p) =>
             p.magnetic && !p.sleeping && dist(p.body.translation(), { x: workX, y: workY }) < 300,
         );
         if (bird && !course.wooden && active) {
           active = false;
+          facts.add("altered");
+          applied.add(bird.name);
           const cause = woken.get(bird);
           const story = incident(
             bird.word === "heron"
@@ -373,6 +427,16 @@ export function world(course: Composition) {
           pin.oneWay = true;
           place(pin, workX, workY - 22, "stock");
         }
+        if (!active && unload && !bird) {
+          const loose = nearby.find((p) => p.word === "pin" && !held(p) && !p.fixed);
+          if (loose) {
+            scene.remove(loose);
+            active = true;
+            repaired = true;
+            facts.add("replaced");
+            announce("The miller replaced the loose pin", "click");
+          }
+        }
         if (!active) {
           workX = 345;
           workY = 204;
@@ -380,14 +444,30 @@ export function world(course: Composition) {
         machine = active
           ? course.wooden
             ? "Wooden pin · immune"
-            : "Iron pin · engaged"
+            : repaired
+              ? "Pin replaced"
+              : "Iron pin · engaged"
           : "Pin out · ferry stalled";
         break;
       }
       case 1:
         workX = 500 + Math.sin(angle) * 42;
+        if (active && heavy) {
+          facts.add("altered");
+          applied.add(heavy.name);
+        }
+        if (!active && !heavy) {
+          facts.add("unloaded");
+          announce("The picker lifts off", "launch");
+        }
         active = !heavy;
-        workY = heavy ? 294 : 208 + Math.sin(angle) * 52;
+        power = active ? 1 : 0.25;
+        workY = heavy ? 294 : 208 + Math.sin(angle) * 52 + (loads % 3) * 7;
+        worker.task = heavy ? "Waiting for help" : "Fruit picker";
+        if (!working) {
+          worker.y = workY - 8;
+          worker.load = "apple";
+        }
         if (heavy && machineTimer < tick) {
           announce("Fruit lift grounded", "hit", incident("Fruit lift meets its match", heavy));
           machineTimer = tick + 300;
@@ -396,11 +476,18 @@ export function world(course: Composition) {
         break;
       case 2: {
         const padded = nearby.find((p) => p.modifiers.includes("padded"));
-        const loud = nearby.some((p) => p.noise > 0);
+        const loud = nearby.some((p) => p.noise > 0 || (labels.get(p)?.pulse ?? 0) > tick);
         const bat = nearby.find((p) => p.word === "bat");
-        active = loud || (!padded && Math.sin(angle) > 0.7);
+        if (unload && !padded) cooling = tick + hz;
+        active = loud || (!padded && tick < cooling);
+        if (padded) {
+          facts.add("altered");
+          applied.add(padded.name);
+        }
+        worker.task = padded ? "Muted" : "Bell keeper";
         if (bat?.sleeping && active) {
           scene.edit(bat, proof("awake bat"));
+          facts.add("roost");
           announce("The roost wakes", "bell");
         }
         if (active && tick > machineTimer) {
@@ -413,18 +500,36 @@ export function world(course: Composition) {
       }
       case 3:
         workX = 500 + Math.sin(angle) * 65;
-        workY = heavy ? 288 : 230 + Math.cos(angle * 0.8) * 42;
+        workY = heavy ? 288 : 230 + Math.cos(angle * 0.8) * 42 + (loads % 3) * 6;
+        if (heavy) {
+          facts.add("altered");
+          applied.add(heavy.name);
+        }
+        worker.y = workY - 8;
+        worker.task = "Weighing fruit";
         machine = heavy ? "Counter weighed down" : workY > 230 ? "Low tide" : "High tide";
         break;
       case 4: {
         const tray = nearby.find(
-          (p) => p.word === "tray" && Math.abs(p.body.translation().x - 480) < 80,
+          (p) =>
+            p.word === "tray" &&
+            Math.abs(p.body.translation().x - 480) < p.w / 2 + 30 &&
+            p.body.translation().y >= 155,
         );
+        if (unload) cooling = tick + Math.round(1.4 * hz);
+        active = tick < cooling;
+        worker.task = active ? "Cooling" : "Stoking";
+        if (tray && active) {
+          applied.add(tray.name);
+          facts.add("altered");
+          facts.add("diverted");
+        }
         workX = tray ? 625 : 480;
         workY = 252;
         for (const [seat, r] of scene.racers.entries()) {
           const v = r.body.translation();
-          if (r.finished || Math.abs(v.x - workX) > 40 || v.y < 170 || v.y > 310) continue;
+          if (!active || r.finished || Math.abs(v.x - workX) > 40 || v.y < 170 || v.y > 310)
+            continue;
           r.body.setLinvel({ x: r.body.linvel().x, y: -344 }, true);
           if (tray && tick > machineTimer) {
             announce(
@@ -435,13 +540,24 @@ export function world(course: Composition) {
             machineTimer = tick + 200;
           }
         }
-        machine = tray ? "Jet redirected" : "Steam vent";
+        machine = !active ? "Boiler warming" : tray ? "Jet redirected" : "Steam vent";
         break;
       }
       case 5: {
         const lamp = scene.props.findLast((p) => p.glow > 0 && !p.switchedOff);
         const shade = nearby.find((p) => p.word === "shade");
+        worker.task = lamp && held(lamp) ? "Lamp borrowed" : "Guiding lights";
+        worker.load = "";
+        if (lamp && !held(lamp) && !lamp.fixed && labels.get(lamp)?.role === "stock") {
+          const pos = lamp.body.translation();
+          lamp.body.setLinvel({ x: (worker.x + 25 - pos.x) * 6, y: (260 - pos.y) * 10 }, true);
+        }
+        if (shade || (lamp && held(lamp))) {
+          facts.add("altered");
+          applied.add((shade ?? lamp)!.name);
+        }
         active = !!lamp;
+        if (lamp && !shade) facts.add("lit");
         workX = shade
           ? 1000 - shade.body.translation().x
           : lamp
@@ -452,12 +568,23 @@ export function world(course: Composition) {
         break;
       }
       case 6: {
-        const iron = nearby.find(
+        worker.task = "Sorting scrap";
+        const iron = nearby.findLast(
           (p) => p.metal && !p.fixed && !scene.racers.some((r) => r.cargo?.item === p),
         );
         if (iron) {
+          if (labels.get(iron)?.role === "press") {
+            facts.add("altered");
+            applied.add(iron.name);
+          }
           const pos = iron.body.translation();
           iron.body.setLinvel({ x: (workX - pos.x) * 3, y: (workY - 42 - pos.y) * 6 }, true);
+          if (unload && !held(iron) && labels.get(iron)?.role === "stock") {
+            const spark = iron.body.translation();
+            iron.body.setTranslation({ x: 720, y: spark.y }, true);
+            iron.body.setLinvel({ x: 58, y: 0 }, true);
+            announce("Crane unloaded scrap", "chain");
+          }
           if (tick > machineTimer) {
             announce(
               "Crane found " + iron.word,
@@ -471,14 +598,22 @@ export function world(course: Composition) {
         break;
       }
       case 7:
+        worker.task = active ? "Testing ice" : "Convoy halted";
         if (heavy && active) {
           active = false;
+          facts.add("altered");
+          applied.add(heavy.name);
           announce("Ice cracked", "hit", incident("A heavy load splits the ice", heavy));
         }
         workX = 500;
         workY = active ? 254 : 359;
+        if (active && unload) {
+          const sled = scene.props.find((p) => p.word === "sled" && !held(p) && !p.fixed);
+          if (sled) sled.body.setLinvel({ x: reverse ? -213 : 213, y: -270 }, true);
+        }
         machine = active ? "Thin ice" : "Cracked · take the street";
     }
+    if (onTop === 0) facts.add("shortcut");
     ferry.body.setNextKinematicTranslation({ x: workX, y: workY });
     if (onTop >= 0 && land === 3 && workY < 208 && !story) {
       story = {
@@ -511,6 +646,8 @@ export function world(course: Composition) {
               continue;
             }
             if (scene.edit(q, awake)) {
+              applied.add(p.name);
+              if (q.word === "bat") facts.add("roost");
               woken.set(q, { seat, source: { ...meta } });
               announce(
                 p.word + " woke " + q.word,
@@ -536,10 +673,28 @@ export function world(course: Composition) {
     if (events.length)
       announce("P" + events[0].users.join(" + P") + " used " + events[0].device.word, "click");
     scene.racers.forEach((r, i) => {
+      const vy = r.body.linvel().y;
+      if (falling[i] > 235 && Math.abs(vy) < 15) landed[i] = tick + 28;
+      falling[i] = vy;
       prior[i] = masks[i];
       if (r.finished && finish[i] === null) {
         finish[i] = tick;
         announce(crew[i] + " delivered in " + (tick / hz).toFixed(2) + "s", "finish");
+      }
+      if (i === 0) {
+        if (r.finished) facts.add("delivered");
+        if (r.collected) facts.add("parcel");
+        if (r.switched) facts.add("switched");
+        if (r.snacks.size) facts.add("snack");
+        if (r.cargo) {
+          facts.add("held");
+          subjects.add(r.cargo.item.name);
+          applied.add(r.cargo.item.name);
+        }
+        if (r.standing && labels.get(r.standing)?.role === "press") {
+          subjects.add(r.standing.name);
+          applied.add(r.standing.name);
+        }
       }
     });
     for (const prop of [...scene.props]) {
@@ -548,7 +703,9 @@ export function world(course: Composition) {
   }
   function cpu(seat: number) {
     const r = scene.racers[seat];
-    if (r.finished || tick < ((seed + seat * 11) % 47) + 12) return 0;
+    // Each courier reads the same field. Their hesitation and shortcut choices
+    // rotate with the trip so the same seat never gets a guaranteed CPU advantage.
+    if (r.finished || tick < ((seed + seat * 17) % 63) + 18) return 0;
     const at = r.body.translation();
     const speed = r.body.linvel();
     const needsSwitch = scene.requireSwitch && !r.switched;
@@ -558,17 +715,30 @@ export function world(course: Composition) {
       (!r.collected ? scene.parcel : undefined) ??
       scene.flag;
     const dx = target.x - at.x;
+    if (r.standing && target.y - at.y > 51 && Math.abs(dx) < 50) return 8;
+    const style = (seat + seed) % 6;
+    const toDeck = (workX - at.x) * Math.sign(dx);
+    const canRide = active && toDeck > 0 && toDeck < 160 && workY > 217;
+    const obstacle = scene.props.some((p) => {
+      if (p.pickupOnly || p === ferry || p === roadPiece) return false;
+      const pos = p.body.translation();
+      const gap = (pos.x - at.x) * Math.sign(dx) - p.w / 2;
+      return gap > 0 && gap < 58 && Math.abs(pos.y - at.y) < 30;
+    });
     const up =
       r.grace &&
       ((target.y < at.y - 32 && Math.abs(dx) < 90) ||
         (Math.abs(speed.x) < 12 && Math.abs(dx) > 30) ||
-        (Math.abs(at.x - 500) < 235 && seat % 3 !== 1 && at.y > 270) ||
-        (Math.abs(at.x - 500) < 110 && at.y > 265));
+        (obstacle && style !== 5 && Math.abs(dx) > 115) ||
+        (canRide && style < 3 && at.y > 259) ||
+        (Math.abs(at.x - 500) < [241, 212, 170, 121, 88, 40][style] && at.y > 266));
     return (
       (dx < 0 ? 1 : 2) |
       (up ? 4 : 0) |
       (needsSwitch && r.target ? 16 : 0) |
-      (r.nearby && Math.abs(speed.x) < 8 ? 32 : 0)
+      ((r.cargo ? Math.abs(dx) < 105 : r.nearby && Math.abs(dx) > 129 && Math.abs(speed.x) < 8)
+        ? 32
+        : 0)
     );
   }
   function view(): Frame {
@@ -584,6 +754,7 @@ export function world(course: Composition) {
         id: meta.id,
         word: meta.phrase,
         owner: meta.owner,
+        editor: meta.editor,
         holder: scene.racers.findIndex((r) => r.cargo?.item === p),
         role: meta.role,
         off: !!p.switchedOff,
@@ -601,11 +772,13 @@ export function world(course: Composition) {
           ? "print"
           : r.cargo
             ? "grab"
-            : Math.abs(v.y) > 25
-              ? "jump"
-              : Math.abs(v.x) > 10
-                ? "run"
-                : "idle";
+            : landed[i] > tick && Math.abs(v.y) < 25
+              ? "land"
+              : Math.abs(v.y) > 25
+                ? "jump"
+                : Math.abs(v.x) > 10
+                  ? "run"
+                  : "idle";
       const goal = r.finished
         ? "Delivered"
         : scene.parcel && !r.collected
@@ -626,6 +799,10 @@ export function world(course: Composition) {
       active,
       workX: round(workX),
       workY: round(workY),
+      worker: {
+        ...worker,
+        x: round([1, 3].includes(land) && worker.y < 320 ? workX - 30 : worker.x),
+      },
       event,
       sound,
       serial,
@@ -642,6 +819,13 @@ export function world(course: Composition) {
     view,
     finish,
     attempted,
+    get result() {
+      return {
+        facts: [...facts, ...(facts.has("altered") ? [] : ["intact"])],
+        subjects: [...subjects],
+        applied: [...applied],
+      };
+    },
     course: courseCopy,
     dispose: scene.dispose,
     get story() {

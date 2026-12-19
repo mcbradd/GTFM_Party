@@ -393,6 +393,9 @@ export function journey(
       field?.dispose();
       field = undefined;
     },
+    get result() {
+      return field?.result ?? { facts: [], subjects: [] };
+    },
     get accepted() {
       return accepted;
     },

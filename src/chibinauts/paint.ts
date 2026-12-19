@@ -10,11 +10,11 @@ import {
   drawResident,
   drawSky,
   drawStation,
-  reduced,
 } from "./art/index.ts";
 import { crew, lands } from "./edition.ts";
 import { fares, maps, options, type Snapshot } from "./journey.ts";
 import { footprint, reach } from "./printing.ts";
+import { wheel, wheelAt } from "./wheel.ts";
 import { clamp, hz, type ObjectView, type Story } from "./world.ts";
 
 type Canvas = CanvasRenderingContext2D;
@@ -48,44 +48,31 @@ function line(c: Canvas, x: number, y: number, x2: number, y2: number, color: st
   c.stroke();
 }
 export function opening(c: Canvas, time: number, log: boolean) {
-  const phase = time % 6;
-  const t = Math.max(0, phase - 0.92);
-  const wheel = log && t > 0 ? 0.92 : phase;
+  const word = log ? "log" : "cork";
+  const p = wheelAt(word, time);
   drawSky(c, 1000, 500, 0, time);
   drawPlatform(c, -8, 369, 350, 175, 0);
   drawPlatform(c, 724, 271, 291, 253, 0);
-  drawMachine(c, 448, 438, 332, 0, wheel);
-  drawGoal(c, 914, 272, 112);
-  drawCourier(c, 90, 368, 86, 2, time, "idle");
-  drawCourier(c, 171, 368, 74, 4, time, "grab");
-  // The paddle catches the underside. A log spans two paddles and jams the hub.
-  // The lighter cork remains under the boots during the ballistic flight.
-  const launch = log ? 373 : 484;
-  const speed = log ? 198 : 472;
-  const gravity = 790;
-  const drop = log ? 0 : 48;
-  let x = 380 + t * speed,
-    y = 363 - launch * t + (gravity * t * t) / 2;
-  const landed = x > 724 && y + drop >= 271 && gravity * t > launch;
-  if (landed) {
-    x = Math.min(x, 797);
-    y = 271 - drop;
+  const size = wheel.radius * 2.12;
+  drawMachine(c, wheel.x, wheel.y + size / 2, size, 0, (p.angle - Math.PI / 2) / 0.78);
+  drawGoal(c, 951, 272, 112);
+  drawCourier(c, 85, 368, 90, 2, time, "idle");
+  drawCourier(c, 151, 368, 74, 4, time, "grab");
+  drawItem(c, p.stampX, p.stampY, p.width, p.height, word);
+  drawCourier(
+    c,
+    p.x,
+    p.y,
+    p.splash ? 117 : 135,
+    0,
+    time,
+    !p.contact ? "print" : p.landed ? "win" : p.jammed ? "hit" : "jump",
+  );
+  if (p.splash) tab(c, p.x + 91, 388, "Splash!", 24, paper, ink);
+  if (!p.contact || p.splash || p.landed) {
+    const label = p.jammed ? " · jammed" : p.landed ? " · delivered" : "";
+    tab(c, 808, 58, word.toUpperCase() + label, 23, gold, ink);
   }
-  if (log) {
-    c.save();
-    c.translate(374, 364);
-    c.rotate(-0.32);
-    drawItem(c, 0, 16, 233, 46, "log");
-    c.restore();
-  } else drawItem(c, x, y + drop, 83, 48, "cork");
-  if (y < 551)
-    drawCourier(c, x, y, 135, 0, time, t === 0 ? "print" : landed ? "win" : log ? "hit" : "jump");
-  if (log && y > 460) {
-    drawCourier(c, 557, 487, 113, 0, time, "hit");
-    tab(c, 640, 379, "Splash!", 24, paper, ink);
-  }
-  if (t === 0 || t > 1.6)
-    tab(c, 808, 58, log ? "LOG · jammed" : landed ? "CORK · delivered" : "CORK", 23, gold, ink);
 }
 export function atlas(c: Canvas, state: Snapshot, seat: number, t: number) {
   const { route, round, maker } = state;
@@ -134,12 +121,14 @@ export function field(c: Canvas, state: Snapshot, seat: number, lens?: Lens) {
   const t = frame.tick / hz;
   drawSky(c, 1000, 500, land, t);
   drawMachine(c, 495, 301, 184, land, t, active);
-  drawResident(c, 365 + Math.sin(reduced() ? 0 : t * 2) * 45, 320, 79, land, t);
+  const resident = frame.worker;
+  drawResident(c, resident.x, resident.y, 68, land, t);
+  if (resident.load) drawItem(c, resident.x + 25, resident.y - 21, 27, 21, resident.load);
   if (land === 0) {
     line(c, 495, 210, workX, workY, ink, 3);
     if (active) drawItem(c, 494, 222, 44, 22, frame.wooden ? "wooden pin" : "iron pin");
   }
-  if (land === 4) {
+  if (land === 4 && active) {
     for (let i = 0; i < 9; i++) {
       const y = 306 - ((t * 105 + i * 21) % 173);
       line(c, workX + Math.sin(y) * 25, y, workX + Math.sin(y) * 25, y - 17, "#ffffffb4", 6);
@@ -181,6 +170,13 @@ export function field(c: Canvas, state: Snapshot, seat: number, lens?: Lens) {
     c.restore();
     if (p.owner >= 0)
       tab(c, p.x, p.y + p.h / 2 + 12, "P" + (p.owner + 1), 14, colors[p.owner], "white");
+    if (p.editor >= 0)
+      tab(c, p.x, p.y + p.h / 2 + 34, "Edit " + (p.editor + 1), 13, colors[p.editor], "white");
+    if (p.holder >= 0) {
+      const holder = frame.runners[p.holder];
+      line(c, holder.x + holder.facing * 16, holder.y + 6, p.x, p.y, colors[p.holder], 4);
+      tab(c, p.x, p.y - p.h / 2 - 17, "Held " + (p.holder + 1), 15, colors[p.holder], "white");
+    }
     if (p.off || p.asleep || p.role === "snack" || p.role === "switch")
       tab(
         c,
@@ -199,7 +195,7 @@ export function field(c: Canvas, state: Snapshot, seat: number, lens?: Lens) {
   }
   const bodies = frame.runners
     .map((r, i) => {
-      const staging = state.phase === "ready" || (state.phase === "make" && i !== state.maker);
+      const staging = state.phase === "make" && i !== state.maker;
       const x = staging ? origin.x + Math.sign(flag.x - origin.x) * i * 41 : r.x;
       return { ...r, x, y: staging ? 295 : r.y, i };
     })
@@ -256,7 +252,7 @@ export function field(c: Canvas, state: Snapshot, seat: number, lens?: Lens) {
     tab(
       c,
       clamp(x, 34, 966),
-      Math.max(20, y - (idea?.h ?? 36) / 2 - 23),
+      y - (idea?.h ?? 36) / 2 < 93 ? y + (idea?.h ?? 36) / 2 + 23 : y - (idea?.h ?? 36) / 2 - 23,
       target ? "Edit" : "P" + (seat + 1) + (facing < 0 ? " ◀" : " ▶"),
       16,
       colors[seat],
