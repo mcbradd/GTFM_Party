@@ -7,11 +7,12 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "check": "biome check . && tsc --noEmit",
-    "unit": "node --test tests/unit/*.test.ts",
+    "check": "biome check . && tsc --noEmit && npm run worker",
+    "unit": "node scripts/edition/run/unit.ts",
     "format": "biome check --write .",
     "live": "node scripts/live.mjs",
-    "design": "impeccable detect --github README.md docs/welcome index.html src"
+    "design": "impeccable detect --github README.md docs/welcome index.html src",
+    "worker": "node scripts/edition/run/worker.ts"
   },
   "repository": {
     "type": "git",
@@ -28,10 +29,12 @@
     "@playwright/test": "1.66.1",
     "@types/node": "26.6.12",
     "impeccable": "4.13.8",
+    "sharp": "0.35.6",
     "typescript": "7.1.2",
     "vite": "8.4.4"
   },
   "dependencies": {
+    "@dimforge/rapier2d-deterministic-compat": "0.21.0",
     "@fontsource/bangers": "5.3.1",
     "@fontsource/press-start-2p": "5.3.1",
     "@fontsource/space-mono": "5.3.1",
