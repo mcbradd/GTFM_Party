@@ -1,0 +1,310 @@
+{
+  "packet": "C3.v1",
+  "owner": "Survey",
+  "input": {
+    "origin": { "board": "E", "district": "EM", "site": "EMa", "plate": "M2" },
+    "lanes": [
+      [1, "EMl", "EMa"],
+      [2, "EMd", "EMl"],
+      [3, "EMa", "EMs"],
+      [4, "EMs", "EMd"],
+      [5, "HBl", "HBb"],
+      [6, "HBl", "HBc"],
+      [7, "HBc", "HBs"],
+      [8, "HBl", "HBa"],
+      [9, "HBa", "HBs"],
+      [10, "NCd", "NCb"],
+      [11, "NCl", "NCd"],
+      [12, "NCb", "NCs"],
+      [13, "NCs", "NCl"]
+    ],
+    "pairs": [
+      {
+        "board": "E",
+        "contest": 7,
+        "maker": 1,
+        "paths": [
+          { "sites": ["EMa", "EMl", "EMd"], "legs": [[1, -1], [2, -1]] },
+          { "sites": ["EMa", "EMs", "EMd"], "legs": [[3, 1], [4, 1]] }
+        ],
+        "otherMoves": [[3, "ETs", "EMs"]]
+      },
+      {
+        "board": "H",
+        "contest": 1,
+        "maker": 1,
+        "paths": [
+          { "sites": ["HBb", "HBl", "HBc", "HBs"], "legs": [[5, -1], [6, 1], [7, 1]] },
+          { "sites": ["HBb", "HBl", "HBa", "HBs"], "legs": [[5, -1], [8, 1], [9, 1]] }
+        ],
+        "otherMoves": [[2, "HBp", "HBa"], [3, "HCb", "HCa"]]
+      },
+      {
+        "board": "N",
+        "contest": 5,
+        "maker": 5,
+        "paths": [
+          { "sites": ["NCb", "NCd", "NCl"], "legs": [[10, -1], [11, -1]] },
+          { "sites": ["NCb", "NCs", "NCl"], "legs": [[12, 1], [13, 1]] }
+        ],
+        "otherMoves": [[1, "NCl", "NCs"], [6, "NCd", "NCl"], [6, "NCl", "NCa"]]
+      }
+    ],
+    "bits": "MOBTCFYS",
+    "front": "OMBSYTCF",
+    "high": "SBYT",
+    "starts": {
+      "E": ["EMa", "EFb", "ETw", "ESb", "EYw", "EBb"],
+      "H": ["HBb", "HBp", "HCb", "HSc", "HYw", "HFd"],
+      "N": ["NOa", "NOl", "NMb", "NFd", "NFa", "NMa"]
+    },
+    "ledger": {
+      "contest": 7,
+      "maker": 1,
+      "base": "A",
+      "old": "B",
+      "offers": [[3, "C"], [2, "A"]],
+      "moves": [
+        ["EMa", "EMs", "EMd"],
+        ["EMl", "EMw"],
+        ["EMd", "EMw"],
+        ["EFl", "EMl"],
+        ["EYw"],
+        ["EBb"]
+      ],
+      "purses": [1, 1, 1, 1, 1, 1],
+      "finishes": [1, 0, 1, 0, 0, 0],
+      "delivery": ["reveal", "settle", "reveal", "settle"]
+    }
+  },
+  "expected": {
+    "branches": [
+      [
+        {
+          "site": "EMd",
+          "plate": "M6",
+          "service": "Depot",
+          "selection": null,
+          "mark": "Gear",
+          "steps": 2,
+          "fares": 0,
+          "passages": [],
+          "departures": ["EMa", "EMa"],
+          "before": "EFc",
+          "after": "EFc",
+          "beneficiary": 2,
+          "load": [],
+          "reserve": 0,
+          "views": ["EFc", "EFc", "EFc", "EFc", "EFc", "EFc"]
+        },
+        {
+          "site": "EMd",
+          "plate": "M6",
+          "service": "Depot",
+          "selection": null,
+          "mark": "Gear",
+          "steps": 2,
+          "fares": 0,
+          "passages": ["EMs"],
+          "departures": ["EMa", "EMa"],
+          "before": "EFc",
+          "after": "ESp",
+          "beneficiary": 2,
+          "load": [],
+          "reserve": 0,
+          "views": ["ESp", "ESp", "ESp", "ESp", "ESp", "ESp"]
+        }
+      ],
+      [
+        {
+          "site": "HBs",
+          "plate": "B3",
+          "service": "Switch",
+          "selection": "No claim",
+          "mark": "Sail",
+          "steps": 3,
+          "fares": 0,
+          "passages": [],
+          "departures": ["HBa", "HBa"],
+          "before": "HYw",
+          "after": "HYw",
+          "beneficiary": 2,
+          "load": [1, 1],
+          "reserve": 0,
+          "views": ["HYw", "HYw", "HYw", "HYw", "HYw", "HYw"]
+        },
+        {
+          "site": "HBs",
+          "plate": "B3",
+          "service": "Switch",
+          "selection": "No claim",
+          "mark": "Sail",
+          "steps": 3,
+          "fares": 0,
+          "passages": [],
+          "departures": ["HBa", "HCa"],
+          "before": "HYw",
+          "after": "HMw",
+          "beneficiary": 3,
+          "load": [2, 1],
+          "reserve": 0,
+          "views": ["HMw", "HMw", "HMw", "HMw", "HMw", "HMw"]
+        }
+      ],
+      [
+        {
+          "site": "NCl",
+          "plate": "C3",
+          "service": "Landmark",
+          "selection": "Claim",
+          "mark": "Leaf",
+          "steps": 2,
+          "fares": 0,
+          "passages": [],
+          "departures": ["NCa", "NCa"],
+          "before": "closed",
+          "after": "closed",
+          "beneficiary": 0,
+          "load": [],
+          "reserve": 0,
+          "views": ["closed", "closed", "closed", "closed", "closed", "closed"]
+        },
+        {
+          "site": "NCl",
+          "plate": "C3",
+          "service": "Landmark",
+          "selection": "Claim",
+          "mark": "Leaf",
+          "steps": 2,
+          "fares": 0,
+          "passages": ["NCs"],
+          "departures": ["NCa", "NCa"],
+          "before": "closed",
+          "after": "NMb",
+          "beneficiary": 6,
+          "load": [],
+          "reserve": 16,
+          "views": ["NMb", "NMb", "NMb", "NMb", "NMb", "NMb"]
+        }
+      ]
+    ],
+    "charge": [1, 2, 4, 8, 16, 32, 64, 128],
+    "lit": ["Y S B", "T Y S", "Y T C F O"],
+    "expiry": { "old": 16, "trips": ["NCa-NMb", "NCa-NMb"], "renewed": 0 },
+    "counter": {
+      "claim": "Keep",
+      "actor": 1,
+      "exits": ["closed", "closed", "closed", "closed", "closed", "closed"],
+      "reserve": 0
+    },
+    "rematch": {
+      "E": ["EFb", "ETw", "ESb", "EYw", "EBb", "EMa"],
+      "H": ["HBp", "HCb", "HSc", "HYw", "HFd", "HBb"],
+      "N": ["NOl", "NMb", "NFd", "NFa", "NMa", "NOa"]
+    },
+    "opener": 2,
+    "seal": [1, 2, 3, 4, 5, 6],
+    "ledger": {
+      "seal": [2, 3, 4, 5, 6, 1],
+      "receipts": [
+        {
+          "id": "toll",
+          "tick": 1,
+          "actor": 4,
+          "cause": "EFl-EMl",
+          "beneficiary": 4,
+          "effect": "-1 Fare"
+        },
+        {
+          "id": "old",
+          "tick": 2,
+          "actor": 1,
+          "cause": "EMd",
+          "beneficiary": 1,
+          "effect": "consume B"
+        },
+        {
+          "id": "depot",
+          "tick": 2,
+          "actor": 1,
+          "cause": "EMd",
+          "beneficiary": 1,
+          "effect": "+1 Fare"
+        },
+        {
+          "id": "offer",
+          "tick": 2,
+          "actor": 2,
+          "cause": "EMw",
+          "beneficiary": 2,
+          "effect": "queue A"
+        },
+        {
+          "id": "lost",
+          "tick": 2,
+          "actor": 3,
+          "cause": "priority",
+          "beneficiary": 2,
+          "effect": "reject C"
+        },
+        {
+          "id": "flag",
+          "tick": 2,
+          "actor": 4,
+          "cause": "EMl",
+          "beneficiary": 4,
+          "effect": "claim"
+        },
+        { "id": "turn", "tick": 2, "actor": 1, "cause": "EMs", "beneficiary": 2, "effect": "ESp" },
+        { "id": "base", "tick": 3, "actor": 1, "cause": "B true", "beneficiary": 1, "effect": "C" },
+        {
+          "id": "income1",
+          "tick": 3,
+          "actor": 1,
+          "cause": "finish",
+          "beneficiary": 1,
+          "effect": "+1 Fare"
+        },
+        {
+          "id": "income3",
+          "tick": 3,
+          "actor": 3,
+          "cause": "finish",
+          "beneficiary": 3,
+          "effect": "+1 Fare"
+        },
+        {
+          "id": "score",
+          "tick": 3,
+          "actor": 1,
+          "cause": "one rival through",
+          "beneficiary": 1,
+          "effect": "+4"
+        }
+      ],
+      "purses": [3, 1, 2, 0, 1, 1],
+      "delta": 4,
+      "played": "B",
+      "nextBase": "C",
+      "pending": "A",
+      "last": { "archive": "A", "next": null }
+    }
+  },
+  "refusals": [
+    { "case": "seat drift", "reason": "shared junction" },
+    { "case": "rollover", "reason": "shared window" },
+    { "case": "negative lane", "reason": "lane bound" },
+    { "case": "overflow", "reason": "lane bound" },
+    { "case": "reverse", "reason": "wrong traversal" },
+    { "case": "endpoint", "reason": "strict interior" },
+    { "case": "service", "reason": "endpoint service" },
+    { "case": "occupants", "reason": "lift load" },
+    { "case": "front as mask", "reason": "bit order" },
+    { "case": "stale power", "reason": "next charge" },
+    { "case": "counter ignored", "reason": "drain" },
+    { "case": "fixed opener", "reason": "rematch priority" },
+    { "case": "duplicate toll", "reason": "single receipts" },
+    { "case": "early use", "reason": "override precedence" },
+    { "case": "future promise", "reason": "finale" }
+  ]
+}
