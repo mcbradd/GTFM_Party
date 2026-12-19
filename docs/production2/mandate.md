@@ -1,6 +1,6 @@
 # Production mandate · cycle 2
 
-Issue [#3](https://github.com/mcbradd/GTFM_Party/issues/3) starts from main 8ca2316. The first release demonstrated a complete network loop. Its breadth, freedom, depth and presentation were rejected. The new product must stand on its own as a premium original game. Keep all prior materials as historical evidence. Resolve old and new instructions in favor of these newer requirements.
+Issue [#3](https://github.com/mcbradd/GTFM_Party/issues/3) started from main 8ca2316. The first release demonstrated a complete network loop. Its breadth, freedom, depth and presentation were rejected. The new product must stand on its own as a premium original game. Keep all prior materials as historical evidence. Resolve old and new instructions in favor of these newer requirements.
 
 ## What must ship
 
@@ -24,7 +24,11 @@ The executive producer coordinates. Contributors conduct research, develop the p
 
 The 2.0 six-stop circuit is rejected. Six seats describe participation. They cannot set the scale of the board. A branching party board must be a major playable and presentational experience in its own right. The player should see their courier travel through a large connected landscape, choose between meaningful routes, reason about other couriers and changing paths, and encounter the consequences later. A choice between two destinations followed by a new landscape or a linear six-marker itinerary fails, however attractive the illustration. Require a full game beyond one rotation, with repeated maker turns, legible spatial strategy, play across the board and durable reasons to take a different route next time.
 
-The next common draft is 2.1. Reconcile every affected plan, test, estimate, supporting asset, save format and presentation before the first ballot. Isolate obsolete 2.0 statements in Git history. The mandatory panel now includes explicit board scale, depth and presentation scrutiny in each department.
+This correction governed the 2.1 draft and continues to apply to every affected plan, test, estimate, supporting asset, save format and presentation. Isolate obsolete 2.0 statements in Git history. The mandatory panel now includes explicit board scale, depth and presentation scrutiny in each department.
+
+## Participation during production
+
+The [participation request](decisions/community-request.md) applies from the second hearing onward. Retain the Classic community paths. Offer useful, tested public comparisons while the work can still change, with both personal and AI-assisted contribution routes. Keep the full first-party offer independent of volunteer supply. Separate contribution credit from playtest evidence and blind judgments.
 
 ## Learn from play · binding across every surface
 
