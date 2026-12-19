@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+175.1** · [106d30f](https://github.com/mcbradd/GTFM_Party/commit/106d30fd0eef7b6e23c5807e207cc59dad27ce95) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50536612118) · Built 2026-12-19T20:35:09.486Z
+Verified **v0.1.2+176.1** · [e2630aa](https://github.com/mcbradd/GTFM_Party/commit/e2630aae6511766adc1b3aa372a7a8fd62f25621) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50536869687) · Built 2026-12-19T20:37:44.319Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -38,11 +38,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [e2630aa](https://github.com/mcbradd/GTFM_Party/commit/e2630aae6511766adc1b3aa372a7a8fd62f25621) | Raise young animals and baby creations with food while preserving their traits (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [106d30f](https://github.com/mcbradd/GTFM_Party/commit/106d30fd0eef7b6e23c5807e207cc59dad27ce95) | Require six-player shared-screen minigames and share Classic maker scoring (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [df0aa67](https://github.com/mcbradd/GTFM_Party/commit/df0aa6775b7671f9b88decd1a2a07ddc27a39e56) | Hatch species from eggs and cocoons with inherited traits and nearby warmth (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [7e44ea4](https://github.com/mcbradd/GTFM_Party/commit/7e44ea4215771dfeb13d4fe339b4b30300f676ad) | Select the nearby device to use without dropping carried cargo (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [6a1357d](https://github.com/mcbradd/GTFM_Party/commit/6a1357d41e2fe03b26c99a09db319a80b3db6611) | Let mechanics and repair tools restore broken devices and complete Repair tasks (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [8df685f](https://github.com/mcbradd/GTFM_Party/commit/8df685f1ababe966ef9daf5f641a33e274ba6a1a) | Require the original marked object in hand at the finish and step up with cargo (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Play the collection
 
