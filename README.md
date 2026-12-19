@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+98.1** · [d10dca0](https://github.com/mcbradd/GTFM_Party/commit/d10dca06778ff5ce4f020941e7d30cd535cbbe5a) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50523167224) · Built 2026-12-19T18:23:44.223Z
+Verified **v0.1.2+99.1** · [2b84c78](https://github.com/mcbradd/GTFM_Party/commit/2b84c786b78d4a53071ab61b71b885f6eaf2beaa) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50523275499) · Built 2026-12-19T18:24:44.472Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -38,11 +38,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [2b84c78](https://github.com/mcbradd/GTFM_Party/commit/2b84c786b78d4a53071ab61b71b885f6eaf2beaa) | Cut material-specific obstacles with workshop tools and reinforce them against contact (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [d10dca0](https://github.com/mcbradd/GTFM_Party/commit/d10dca06778ff5ce4f020941e7d30cd535cbbe5a) | Preview and position one opening creation before each timed attempt (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [26a2938](https://github.com/mcbradd/GTFM_Party/commit/26a29385b25338ac5d5ed287ce1e1a4a1a2325e8) | Let makers place a required parcel before the flag for both players (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [63ebb89](https://github.com/mcbradd/GTFM_Party/commit/63ebb89a75371e5bc636bc3970914e5e4de10a1e) | Separate neutral rectangular bodies from combustible wood inheritance (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [7c983f4](https://github.com/mcbradd/GTFM_Party/commit/7c983f4704bc15c28a08f2d0127efd944a77d704) | Keep a responder's pursuit direction in a shared challenge (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [bd0a36f](https://github.com/mcbradd/GTFM_Party/commit/bd0a36fa6de50b54982d9ae94b0d06f2b886d8fb) | Send firefighters to flames and aim water equipment at fires and seeds (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Play the collection
 
