@@ -354,6 +354,7 @@ export async function play() {
   });
   const lens = placementLens(get(".field"), canvas);
   let touchAim: number | undefined;
+  let placementPointer: number | undefined;
   function cancelAim() {
     if (touchAim === undefined) return;
     touchAim = undefined;
@@ -1382,6 +1383,7 @@ export async function play() {
   };
   canvas.onpointerdown = (e) => {
     if (input.hidden || !e.isPrimary || e.button !== 0 || drag) return;
+    placementPointer = e.pointerId;
     const at = locate(e);
     if (e.pointerType === "touch") {
       touchAim = e.pointerId;
@@ -1400,11 +1402,15 @@ export async function play() {
     if (e.pointerId === touchAim) cancelAim();
   };
   canvas.onpointercancel = (e) => {
+    if (placementPointer === e.pointerId) placementPointer = undefined;
     if (e.pointerId === touchAim) cancelAim();
     if (drag?.id === e.pointerId) deselect();
   };
   canvas.onpointerup = (e) => {
     if (input.hidden || !e.isPrimary || e.button !== 0) return;
+    // A canceled drag must not place the previous draft on release.
+    if (placementPointer !== e.pointerId) return;
+    placementPointer = undefined;
     const at = locate(e);
     if (e.pointerType === "touch") {
       if (touchAim !== e.pointerId) return;
@@ -1832,8 +1838,17 @@ export async function play() {
       removePiece.click();
       return;
     }
-    if (phase === "build" && e.key === "Escape" && (route || aiming || selected)) {
-      undo.click();
+    if (phase === "build" && e.key === "Escape" && !input.hidden && !e.isComposing) {
+      placementPointer = undefined;
+      if (route || aiming || selected) undo.click();
+      else if (room) {
+        input.value = "";
+        input.placeholder = "Type an object";
+        input.blur();
+        words.clear();
+        status.textContent = "Placement canceled. Type an object or select a piece to edit.";
+      }
+      cancelAim();
       return;
     }
     if (
