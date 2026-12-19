@@ -2,10 +2,12 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+127.1** · [eda6915](https://github.com/mcbradd/GTFM_Party/commit/eda69152f958e61539a6e25bea6ee078e4af101a) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50527854223) · Built 2026-12-19T19:09:06.695Z
+Verified **v0.1.2+129.1** · [0f3f990](https://github.com/mcbradd/GTFM_Party/commit/0f3f990c9dcf83f447791a3e32edc534a44bca89) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50528187767) · Built 2026-12-19T19:12:29.940Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [0f3f990](https://github.com/mcbradd/GTFM_Party/commit/0f3f990c9dcf83f447791a3e32edc534a44bca89) | Let players review and copy feedback for the selected round locally (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [2881682](https://github.com/mcbradd/GTFM_Party/commit/288168200a83566c19994be4cf1947721a8584fa) | Reel in passing fish and steer swimmers above and below the waterline (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [eda6915](https://github.com/mcbradd/GTFM_Party/commit/eda69152f958e61539a6e25bea6ee078e4af101a) | Show the direction of rotating obstacles at handoff (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [ba679dd](https://github.com/mcbradd/GTFM_Party/commit/ba679dd9990be34ab292c6acff830c04379663c8) | Let makers limit both runners to one active creation and keep the rule in shared challenges (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [49ccab5](https://github.com/mcbradd/GTFM_Party/commit/49ccab502541da33f9463379fb0eba18ec12e427) | Drive spinning platforms, rotary toys and returning projectiles through physics and power (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
