@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+203.1** · [b5d88f9](https://github.com/mcbradd/GTFM_Party/commit/b5d88f97114955a61a10f2ad90f99b926e5b5a7f) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50542192663) · Built 2026-12-19T21:31:06.735Z
+Verified **v0.1.2+207.1** · [199aed4](https://github.com/mcbradd/GTFM_Party/commit/199aed4e71ad1e2c69daffa1c4613030773fa15f) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50542558471) · Built 2026-12-19T21:34:43.155Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -38,11 +38,16 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
-| 2026-12-19 | [b5d88f9](https://github.com/mcbradd/GTFM_Party/commit/b5d88f97114955a61a10f2ad90f99b926e5b5a7f) | Let makers require each runner to switch a shared device before finishing (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [d7d16f6](https://github.com/mcbradd/GTFM_Party/commit/d7d16f66a61970b2bb36ae23e3e7924cdf1928a2) | Share six-seat opening courses with editable routes and fresh scores (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [5123df1](https://github.com/mcbradd/GTFM_Party/commit/5123df1e9eb81d366e63457b195813bf2662ce3c) | Keep the pitch in About and go straight to play instructions in the README | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [f7de8c5](https://github.com/mcbradd/GTFM_Party/commit/f7de8c52bc2dc7bc7becd457e3c531107441f34a) | Let six runners share flying mounts, ride winged terrain and chase aerial flags (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [5f14317](https://github.com/mcbradd/GTFM_Party/commit/5f14317239b7e85fe9801a6ceb9a5f74518b1879) | Help makers correct phrases and choose playable race pieces from the keyboard or gamepad (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [cb9b36c](https://github.com/mcbradd/GTFM_Party/commit/cb9b36c01da485e1c2680fd76e464f352bcd702e) | Rotate five playable maker courses through vacant seats with shared route rules (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [aa6247b](https://github.com/mcbradd/GTFM_Party/commit/aa6247b1f7bde518fc0cd1512a4fb96f850dbe9b) | Add object-building from &#35;5 (comment 7875078504) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [2b685ec](https://github.com/mcbradd/GTFM_Party/commit/2b685ece381301b13de0e3f63c333d21a5932eee) | Ride shared rafts, powered boats and swimming animals across the river (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [ae0fdee](https://github.com/mcbradd/GTFM_Party/commit/ae0fdee3aa33e442d672174766842fb4887fc19d) | Resolve object dependencies in a single ordered pass per physics frame (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [2fa89ae](https://github.com/mcbradd/GTFM_Party/commit/2fa89ae6113707ec05888e01cc50c81b2efee802) | Check rendered activation, named stimuli and release regressions and document both LLM paths (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+
+## Object library
+
+- [building](https://mcbradd.github.io/GTFM_Party/?object=building)
+- [shirt](https://mcbradd.github.io/GTFM_Party/?object=shirt)
 
 ## Play the collection
 
