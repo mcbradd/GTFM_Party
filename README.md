@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+124.1** · [756a197](https://github.com/mcbradd/GTFM_Party/commit/756a197eaecf0eaf9bf619febcdc56436f0d9c5e) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50527331953) · Built 2026-12-19T19:03:58.184Z
+Verified **v0.1.2+125.1** · [c6aa34c](https://github.com/mcbradd/GTFM_Party/commit/c6aa34cbf9ca873545e6528b299d3c40bc33dcb7) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50527536579) · Built 2026-12-19T19:05:52.504Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -38,11 +38,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [c6aa34c](https://github.com/mcbradd/GTFM_Party/commit/c6aa34cbf9ca873545e6528b299d3c40bc33dcb7) | Let makers rewind motion to a paused setup before handing it over (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [756a197](https://github.com/mcbradd/GTFM_Party/commit/756a197eaecf0eaf9bf619febcdc56436f0d9c5e) | Give roles inherited pursuits, costumes and interactions with seeds, treasure and other creations (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [813efc4](https://github.com/mcbradd/GTFM_Party/commit/813efc4654499dd7f3481ce6f916f791fd6e4382) | Compare both courier paths, parcel pickups and restarts after scoring (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [6ae7d26](https://github.com/mcbradd/GTFM_Party/commit/6ae7d2601f90d89a43790975981c5d62eb921098) | Change traction with spills, wash mud in rain and scrub surfaces clean (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [e5f8423](https://github.com/mcbradd/GTFM_Party/commit/e5f8423fe944db5672e721770974d6a465deb895) | Resolve paused circuits before lock-in and explain power during inspection (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [aec3b2e](https://github.com/mcbradd/GTFM_Party/commit/aec3b2edece583274a3b799665f9010e687aa40c) | Let makers attach the gold parcel to a moving creation and share the chase (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Play the collection
 
