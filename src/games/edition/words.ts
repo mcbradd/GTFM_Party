@@ -457,7 +457,7 @@ refine(
 // Opt in inert metal cargo after inheritance. Powered tools and locks
 // also descend from steel block, but have different activation rules.
 refine(
-  "steel block|anvil|cannonball|metal|steel|iron|scrap|scrap metal|sheet metal|sheet of metal|metal plate|ingot|iron ingot|steel ingot|iron bar|rebar|girder|crowbar|chain|pipe",
+  "steel block|anvil|cannonball|metal|steel|iron|scrap|scrap metal|sheet metal|sheet of metal|metal plate|ingot|iron ingot|steel ingot|iron bar|rebar|girder|crowbar|chain|pipe|tube|rod",
   { courseCargo: true },
 );
 // A plural still names one placement. Keep these forms out of prefix suggestions.
@@ -1954,12 +1954,12 @@ export function coursePiece(
     ) {
       return { ...piece, fixed: true, handling: "anchored" as const, pickupOnly: true };
     }
-    // Portable surfaces bounce on contact like balls. Only anchored pads
-    // expose a switch, so grabbing a crate does not also target a device.
+    // Cargo too large to carry stays pushable and can still be pulled by
+    // magnets. Portable surfaces bounce on contact without a switch.
     if (
       passive &&
-      portable &&
-      (piece.noun === "ball" || base.courseCargo || (base.courseSurface && piece.bouncy))
+      (base.courseCargo ||
+        (portable && (piece.noun === "ball" || (base.courseSurface && piece.bouncy))))
     ) {
       return { ...piece, trigger: undefined };
     }
