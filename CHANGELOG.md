@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+159.1** · [14a004c](https://github.com/mcbradd/GTFM_Party/commit/14a004c6652d62da8454fc8e6c296dbd22637492) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50533277037) · Built 2026-12-19T20:02:40.157Z
+Verified **v0.1.2+160.1** · [3d7df81](https://github.com/mcbradd/GTFM_Party/commit/3d7df81ce564b6b6104f08e6a0f77609619f359e) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50533469125) · Built 2026-12-19T20:04:32.606Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [3d7df81](https://github.com/mcbradd/GTFM_Party/commit/3d7df81ce564b6b6104f08e6a0f77609619f359e) | Compare players' final scenes from either round without changing the challenge (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [14a004c](https://github.com/mcbradd/GTFM_Party/commit/14a004c6652d62da8454fc8e6c296dbd22637492) | Let chameleons and color-changing creations copy a color on contact and complete painting tasks (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [f42334f](https://github.com/mcbradd/GTFM_Party/commit/f42334feb2cb6687cd14697580e4b79d69359d05) | Show live win conditions and let makers remove individual rules while remixing (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [c7b98ad](https://github.com/mcbradd/GTFM_Party/commit/c7b98ad546562141e47b54ee270d77e0e8c3b060) | Keep colors and patterns beneath paint and support cleaning tasks with sponges or rain (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
