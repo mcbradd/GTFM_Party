@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+85.1** · [ab29475](https://github.com/mcbradd/GTFM_Party/commit/ab29475a86bc3f76b8cab0b4b565d58e2334c91f) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50521076211) · Built 2026-12-19T18:04:23.287Z
+Verified **v0.1.2+86.1** · [b91f1be](https://github.com/mcbradd/GTFM_Party/commit/b91f1bec371dc7b0fbb00f3c6ee7c6389e757fb2) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50521218806) · Built 2026-12-19T18:05:38.191Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [b91f1be](https://github.com/mcbradd/GTFM_Party/commit/b91f1bec371dc7b0fbb00f3c6ee7c6389e757fb2) | Choose word suggestions with keyboard or controller and inspect fragile obstacles (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [ab29475](https://github.com/mcbradd/GTFM_Party/commit/ab29475a86bc3f76b8cab0b4b565d58e2334c91f) | Shatter fragile creations under impact and let makers reinforce them (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [a3150da](https://github.com/mcbradd/GTFM_Party/commit/a3150dae6c08ed25787f5754bfd6547cadbf73f0) | Prepare an optional opening phrase before each timed attempt (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [aff08e4](https://github.com/mcbradd/GTFM_Party/commit/aff08e4325698e6d5470afef13d384122f286851) | Scale the outline so tiny seeds cannot stop the canvas (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
