@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+104.1** · [6d58e8f](https://github.com/mcbradd/GTFM_Party/commit/6d58e8f9127f2cbf5edad1b076327a138bd356ab) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50524044819) · Built 2026-12-19T18:32:04.792Z
+Verified **v0.1.2+105.1** · [668fccd](https://github.com/mcbradd/GTFM_Party/commit/668fccd1cae52ace70858b946cd333e86e0d04a3) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50524267459) · Built 2026-12-19T18:34:07.102Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -38,11 +38,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [668fccd](https://github.com/mcbradd/GTFM_Party/commit/668fccd1cae52ace70858b946cd333e86e0d04a3) | Preview what creatures pursue or flee when a player plans a drop and prioritize fires over patrols (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [6d58e8f](https://github.com/mcbradd/GTFM_Party/commit/6d58e8f9127f2cbf5edad1b076327a138bd356ab) | Let creatures and enchanted objects follow, flee, chase and resist scares (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [824c082](https://github.com/mcbradd/GTFM_Party/commit/824c082ad32808a1cba40bf851e0124275eac475) | Review both makers’ scores and remix either starting layout from the match result (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [342ad00](https://github.com/mcbradd/GTFM_Party/commit/342ad0018f82e2b20291e8c745b9a70876610376) | Keep inspected obstacles visible while aiming and show conveyor direction and grip (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [be54252](https://github.com/mcbradd/GTFM_Party/commit/be54252f574e40895e8101f715e344c8b7600c8f) | Carry riders and cargo on reversible belts and conveying surfaces (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [a3d999f](https://github.com/mcbradd/GTFM_Party/commit/a3d999f62172069f6e7f1d15aeac9f7491f6c7d0) | Compare a prepared creation with the inspected obstacle using the simulation's cutting rule (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Play the collection
 
