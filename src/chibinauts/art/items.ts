@@ -1,3 +1,33 @@
+import { painter } from "../../games/edition/draw.ts";
+import { proof } from "../printing.ts";
+
+// The rest of the print vocabulary shares the base game's live object illustrator.
+// Keep the drawing bounded on long matches and never feed user text into HTML.
+const blocks = new Map<string, { canvas: HTMLCanvasElement; w: number; h: number } | null>();
+function printBlock(c: Canvas, phrase: string) {
+  if (!blocks.has(phrase)) {
+    if (blocks.size >= 64) blocks.delete(blocks.keys().next().value as string);
+    try {
+      const idea = proof(phrase);
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 192;
+      const context = canvas.getContext("2d");
+      if (!context) return false;
+      painter(context).icon(idea);
+      const scale = (192 * 0.84) / Math.max(idea.w, idea.h);
+      blocks.set(phrase, { canvas, w: scale * idea.w, h: scale * idea.h });
+    } catch {
+      blocks.set(phrase, null);
+    }
+  }
+  const block = blocks.get(phrase);
+  if (!block) return false;
+  const w = 19200 / block.w,
+    h = 19200 / block.h;
+  c.drawImage(block.canvas, 50 - w / 2, 50 - h / 2, w, h);
+  return true;
+}
+
 import { brass, brush, type Canvas, ink, ivory, paper, red } from "./brush";
 /** Object bounds follow the live body, bottom center at x, y. */
 export function drawItem(c: Canvas, x: number, y: number, w: number, h: number, phrase: string) {
@@ -42,7 +72,7 @@ export function drawItem(c: Canvas, x: number, y: number, w: number, h: number, 
       dot(w - r, h / 2, r, "#ffce8e", ink, l, h * 0.49);
       dot(w - r, h / 2, r * 0.55, "", "#8f522d", 1.5, h * 0.32);
     }
-  } else if (/pin|nail|bolt/.test(q)) {
+  } else if (/\b(pin|nail|bolt)\b/.test(q)) {
     if (h >= w) {
       rect(w * 0.28, 0, w * 0.44, h, surface, 3, ink, l);
       rect(0, 0, w, h * 0.32, surface, 3, ink, l);
@@ -128,7 +158,7 @@ export function drawItem(c: Canvas, x: number, y: number, w: number, h: number, 
       path("M54 25 Q19 31 21 2Q48 0 54 25Z", "#a7cf3e", ink, 5);
       line(ink, 5, 53, 27, 67, 5);
       dot(26, 44, 7, ivory);
-    } else if (/magnet/.test(q)) {
+    } else if (/magnet$/.test(q)) {
       path("M4 4V57A46 40 0 0 0 96 57V4H66V57A16 14 0 0 1 34 57V4Z", red, ink, 5);
       for (const side of [4, 66]) rect(side, 4, 30, 22, ivory, 2, ink, 4);
     } else if (/swarm|bee/.test(q)) {
@@ -141,13 +171,13 @@ export function drawItem(c: Canvas, x: number, y: number, w: number, h: number, 
         dot(u, v, 17, brass, ink, 4, 10);
         line(ink, 5, u - 4, v - 10, u - 4, v + 10);
       }
-    } else if (/ball|bubble|wheel|stone|rock|boulder/.test(q)) {
+    } else if (/\b(ball|bubble|wheel|stone|rock|boulder)\b/.test(q)) {
       dot(50, 50, 48, /stone|rock|boulder/.test(q) ? "#97a8ae" : paint, ink, 5);
       dot(31, 28, 10, ivory);
     } else if (/paper|letter|news/.test(q)) {
       rect(1, 1, 98, 98, paper, 4, ink, 5);
       for (let i = 0; i < 4; i++) line(ink, i ? 5 : 11, 15, 18 + i * 20, 85, 18 + i * 20);
-    } else {
+    } else if (!printBlock(c, q)) {
       // Unillustrated words retain their bounding box and initial on a printer's type block.
       rect(0, 0, 100, 100, paint, 8, ink, 5);
       rect(8, 8, 84, 84, paper, 4, ink, 3);

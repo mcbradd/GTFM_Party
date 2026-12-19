@@ -358,7 +358,7 @@ export function drawMachine(
   } else {
     path("M-48 -6L-39 -51L-28 -32L-11 -95L0 -36L25 -71L47 -5Z", paint, ink);
     path("M-48 -6L-39 -51L-36 -16L-11 -95L-22 -12L25 -71L1 -5Z", glint);
-    if (active) path("M-14 -46L-3 -22L-12 -21L-3 -4", "", shadow, 3);
+    if (!active) path("M-14 -46L-3 -22L-12 -21L-3 -4", "", shadow, 3);
     drawItem(c, 15, -3, 66, 34, "sled");
   }
   c.restore();

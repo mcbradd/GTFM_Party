@@ -588,3 +588,63 @@ footer small {
     transform: none;
   }
 }
+.library .row:first-child button {
+  flex: 0 0 6em;
+}
+.library .commissions {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.library .commissions button,
+.slot,
+.sample {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.52em;
+  padding: 0.8em;
+  background: #fff8e6;
+}
+.library .commissions button:hover {
+  background: #ffdf84;
+}
+.library small {
+  color: var(--blue);
+}
+.slot,
+.sample {
+  border-radius: 0.6em;
+  border: 2px dashed var(--blue);
+  justify-content: space-between;
+}
+.sample p {
+  text-align: center;
+}
+.sample button,
+.slot button {
+  width: 100%;
+}
+.specimen {
+  min-height: 96px;
+}
+.slots {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.55em;
+}
+.slots > span {
+  padding: 0.8em;
+  background: #e9d7b4;
+  border-radius: 0.5em;
+  color: #24586a;
+}
+@media (max-width: 700px) {
+  .library .commissions,
+  .library .slots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .library .commissions button {
+    padding: 0.5em;
+  }
+}
+.console .pad button.primary {
+  background: var(--brass);
+}
