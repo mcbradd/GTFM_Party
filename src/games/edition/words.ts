@@ -1208,7 +1208,9 @@ export function describe(text: string, selected?: Existing) {
         ? "#cf9050"
         : has("metal")
           ? "#8f9bac"
-          : undefined
+          : has("stone")
+            ? "#968d92"
+            : undefined
       : undefined;
   const coating =
     (["oily", "gluey", "muddy"] as const).find(has) ??
@@ -1764,7 +1766,10 @@ export function coursePiece(
       modifiers.some((t) => t === "activated" || t === "triggered");
     const mechanism = controlled || modifiers.includes("spring-loaded");
     const movableLoad = (base.courseSurface || base.courseCargo) && !piece.pinned && !mechanism;
-    const metalLoad = movableLoad && piece.metal && !piece.launchSpeed;
+    // Explicit stone adds mass like metal without inheriting its attraction.
+    // Keep naturally heavy scenery (rocks, pillars) anchored by default.
+    const denseLoad =
+      movableLoad && !piece.launchSpeed && (piece.metal || modifiers.includes("stone"));
     // Material swaps must not turn loose cargo into anchored terrain.
     // Hand-sized cargo keeps its grab action and floats when released.
     const woodenLoad =
@@ -1788,19 +1793,20 @@ export function coursePiece(
     const rolling = mobile && piece.wheels && !airborne && !afloat;
     // A material edit releases ordinary terrain. Preserve explicit anchors in
     // typed phrases and saved courses, including old "fixed metal" layouts.
+    const materialWord = (word: string) => category(word) === category("metal");
     const materialEdit =
-      (metalLoad || woodenLoad) &&
+      (denseLoad || woodenLoad) &&
       anchor >= 0 &&
       selected?.word === piece.word &&
-      !selected.modifiers.some((m) => traits.get(m) === "metal" || traits.get(m) === "wooden") &&
-      (modifiers.includes("metal") || modifiers.includes("wooden")) &&
+      !selected.modifiers.some(materialWord) &&
+      piece.modifiers.some(materialWord) &&
       !normalize(text)
         .split(" ")
         .some((m) => traits.get(m) === "stationary");
     const weighted =
       movableLoad &&
       (modifiers.includes("heavy") ||
-        (metalLoad && piece.heavy) ||
+        (denseLoad && piece.heavy) ||
         (modifiers.includes("light") &&
           !piece.fixed &&
           (piece.handling === "push" || piece.launchSpeed)));
@@ -1830,6 +1836,7 @@ export function coursePiece(
       const trait = traits.get(mod) ?? "";
       if (trait === "flying" || trait === "winged") continue;
       if (trait === "floating" || trait === "swimming") continue;
+      if (trait === "stone" && (base.courseSurface || base.courseCargo)) continue;
       if (trait === "sinking" && (movableLoad || base.noun === "boat")) continue;
       if (trait === "wheeled" || trait === "wheel-less") continue;
       if (
