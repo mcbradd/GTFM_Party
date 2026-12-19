@@ -1,0 +1,4 @@
+["L-{p}-{k}-{n}","Words-{p}","A4 B4 K-{p}-{k}","Builder","data/family/{p}/{k}/forms/{n}",277,"L"]
+["R-{p}-{k}-{n}","Cut-{p}","K-{p}-{k} L-{p}-{k}-{n} T.assigned","V-{p}-{k}-{n} F-{p}-{k}-{n}","data/family/{p}/{k}/recipes/{n} @family/{p}/{k}/variants/{n}",278,"R"]
+["V-{p}-{k}-{n}","PrintJudge-{p}","R-{p}-{k}-{n}.2","Auditor","~V-{p}-{k}-{n}",279,"V/F"]
+["F-{p}-{k}-{n}","UseJudge-{p}","R-{p}-{k}-{n}.2","Auditor","~F-{p}-{k}-{n}",280,"V/F"]
