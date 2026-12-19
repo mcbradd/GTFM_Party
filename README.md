@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+139.1** · [068467d](https://github.com/mcbradd/GTFM_Party/commit/068467d7cead4206b8450bdae6818e7efc96ffa4) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50529855563) · Built 2026-12-19T19:28:50.600Z
+Verified **v0.1.2+140.1** · [4371a43](https://github.com/mcbradd/GTFM_Party/commit/4371a434e09202290bd7c231d2e2fe8c7d3bf80f) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50530010431) · Built 2026-12-19T19:30:35.137Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -38,11 +38,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [4371a43](https://github.com/mcbradd/GTFM_Party/commit/4371a434e09202290bd7c231d2e2fe8c7d3bf80f) | Reshape creations into round or square bodies and keep their material and cargo rules (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [068467d](https://github.com/mcbradd/GTFM_Party/commit/068467d7cead4206b8450bdae6818e7efc96ffa4) | Show what opened each runner's flag and retain progress on reload (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [7f988a6](https://github.com/mcbradd/GTFM_Party/commit/7f988a6cbdb10bda839e6a8c15a98ae35f7b61f5) | Carry cargo with wings, steer rocket thrust and motorize ordinary objects (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [0b2a0c1](https://github.com/mcbradd/GTFM_Party/commit/0b2a0c19c2dbc15a87cd05c2833ddb0284ff5697) | Let makers lock the finish to a pressure plate, abacus or sundial for each attempt (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [47a3da8](https://github.com/mcbradd/GTFM_Party/commit/47a3da8bd6f3f201269a9cad6164bd43c46392bc) | Let jumpers leap from support and aim spring launches at cargo or couriers (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [0c4152f](https://github.com/mcbradd/GTFM_Party/commit/0c4152fbd70e787a8c2cb222a1bcaebf57bea988) | Trigger wired creations from light or count loads with plates and abacuses (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Play the collection
 
