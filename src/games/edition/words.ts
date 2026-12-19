@@ -1750,11 +1750,12 @@ export function coursePiece(
     const wind = !!base.airflow || modifiers.includes("windy");
     // Explicit weight frees ordinary terrain for shared pushing. Built-in
     // weight (e.g. a rock) and switches keep their original anchoring.
-    const mechanism =
+    const controlled =
       piece.magnetic ||
       piece.hasBelt ||
       wind ||
-      modifiers.some((t) => t === "activated" || t === "triggered" || t === "spring-loaded");
+      modifiers.some((t) => t === "activated" || t === "triggered");
+    const mechanism = controlled || modifiers.includes("spring-loaded");
     const movableLoad = (base.courseSurface || base.courseCargo) && !piece.pinned && !mechanism;
     const metalLoad = movableLoad && piece.metal && !piece.launchSpeed;
     // Material swaps must not turn loose cargo into anchored terrain.
@@ -1878,7 +1879,10 @@ export function coursePiece(
       };
     }
     if (afloat) {
-      if (!passive) return;
+      // Contact launches work on a shared hull at any weight. Switched
+      // mechanisms still need an anchor, even on a spring-loaded surface.
+      const floatingPad = base.courseSurface && piece.launchSpeed && !controlled;
+      if (!passive && !floatingPad) return;
       const powered =
         piece.swimming ||
         !!piece.speed ||
