@@ -2,10 +2,12 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+157.1** · [c7b98ad](https://github.com/mcbradd/GTFM_Party/commit/c7b98ad546562141e47b54ee270d77e0e8c3b060) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50532962165) · Built 2026-12-19T19:59:41.018Z
+Verified **v0.1.2+159.1** · [14a004c](https://github.com/mcbradd/GTFM_Party/commit/14a004c6652d62da8454fc8e6c296dbd22637492) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50533277037) · Built 2026-12-19T20:02:40.157Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [14a004c](https://github.com/mcbradd/GTFM_Party/commit/14a004c6652d62da8454fc8e6c296dbd22637492) | Let chameleons and color-changing creations copy a color on contact and complete painting tasks (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [f42334f](https://github.com/mcbradd/GTFM_Party/commit/f42334feb2cb6687cd14697580e4b79d69359d05) | Show live win conditions and let makers remove individual rules while remixing (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [c7b98ad](https://github.com/mcbradd/GTFM_Party/commit/c7b98ad546562141e47b54ee270d77e0e8c3b060) | Keep colors and patterns beneath paint and support cleaning tasks with sponges or rain (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [82745ad](https://github.com/mcbradd/GTFM_Party/commit/82745ad8b82d1464308b996f61401345a94b230f) | Let makers mark a no-build zone that permits physical interactions across it (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [2dde83b](https://github.com/mcbradd/GTFM_Party/commit/2dde83b1f36f639d2fa1f3606e8c958a84a9a169) | Transfer color from art supplies to creations and let makers finish on a Paint task (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
