@@ -1,0 +1,97 @@
+{
+  "valid": {
+    "packet": "C1.v1",
+    "evidence": 4,
+    "catalog": "press-v1",
+    "notice": "credits-v1",
+    "source": [17, 2048, 65535],
+    "compiled": [2048, 17, 65535],
+    "rendered": [65535, 2048, 17],
+    "usable": [17, 65535, 2048],
+    "forms": { "reed": 17, "heron": 2048, "otter": 65535, "crane-bird": 2048 },
+    "assembly": {
+      "17": { "hull": "stalk", "socket": "root", "verb": "bend" },
+      "2048": { "hull": "wing", "socket": "beak", "verb": "peck" },
+      "65535": { "hull": "torso", "socket": "paw", "verb": "grasp" }
+    },
+    "rivals": [
+      {
+        "from": 17,
+        "to": 2048,
+        "reasons": ["semantic", "use"],
+        "visual": "V2e",
+        "functional": "F2e"
+      },
+      {
+        "from": 17,
+        "to": 65535,
+        "reasons": ["semantic", "silhouette"],
+        "visual": "V2a",
+        "functional": "F2a"
+      },
+      { "from": 2048, "to": 17, "reasons": ["semantic"], "visual": "V2f", "functional": "F2f" },
+      {
+        "from": 2048,
+        "to": 65535,
+        "reasons": ["silhouette", "use"],
+        "visual": "V2b",
+        "functional": "F2b"
+      },
+      {
+        "from": 65535,
+        "to": 17,
+        "reasons": ["semantic", "silhouette"],
+        "visual": "V2c",
+        "functional": "F2c"
+      },
+      { "from": 65535, "to": 2048, "reasons": ["use"], "visual": "V2d", "functional": "F2d" }
+    ],
+    "compatibility": [
+      "17/lift:rooted",
+      "17/tint:amber",
+      "2048/lift:rise",
+      "2048/tint:amber",
+      "65535/lift:rise",
+      "65535/tint:amber"
+    ],
+    "families": ["plant/plant", "plant/animal", "animal/plant", "animal/animal"],
+    "operations": ["lift/lift", "lift/tint", "tint/lift", "tint/tint"],
+    "studio": {
+      "mix": [30, 30, 20, 20],
+      "takes": 1,
+      "clock": false,
+      "blindCredit": 0,
+      "checkpoints": [
+        {
+          "ordinal": 1,
+          "action": "pull peg",
+          "cue": "short bar",
+          "seats": [1, 2, 3, 4, 5, 6],
+          "openingBodies": 22
+        },
+        {
+          "ordinal": 50,
+          "action": "set stop",
+          "cue": "low marimba",
+          "seats": [1, 2, 3, 4, 5, 6],
+          "openingBodies": 23
+        },
+        {
+          "ordinal": 100,
+          "action": "draw spoon",
+          "cue": "muffled bell",
+          "seats": [1, 2, 3, 4, 5, 6],
+          "openingBodies": 24
+        }
+      ],
+      "withoutMagnet": "spoon stays"
+    }
+  },
+  "duplicateTie": {
+    "from": 17,
+    "to": 2048,
+    "reasons": ["semantic", "use"],
+    "visual": "V2e",
+    "functional": "F2e"
+  }
+}
