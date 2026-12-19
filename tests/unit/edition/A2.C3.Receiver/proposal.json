@@ -1,0 +1,146 @@
+{
+  "packet": "C3.v1",
+  "owner": "Receiver",
+  "input": {
+    "bench": [
+      ["fan", "A", true, true, 100, 6],
+      ["bellows", "A", true, true, 101, 6],
+      ["fan", "A", true, true, 99, 6],
+      ["idle", "A", false, true, 0, 6],
+      ["shield", "A", true, false, 0, 6],
+      ["reverse", "A", true, true, -101, 6],
+      ["short", "A", true, true, 101, 5],
+      ["kettle", "B", true, true, 200, 4],
+      ["stone", "B", true, true, 201, 4],
+      ["light", "B", true, true, 199, 4],
+      ["hover", "B", true, false, 0, 4]
+    ],
+    "quote": { "path": ["EMb", "EMl", "EMw"], "fare": 1, "trial": 11 },
+    "controls": {
+      "paddle": [100, 6],
+      "diverter": [200, 4],
+      "boom": [100, 80],
+      "replacement": [6, 8],
+      "ferry": [[36, 1, 2, 1], [1, 1, 1, 0]]
+    },
+    "paths": [
+      [[11, 1], [12, 1]],
+      [[16, 1], [15, 1], [13, -1]],
+      [[22, 1], [23, 1]],
+      [[24, 1], [25, 1]]
+    ],
+    "traffic": {
+      "bits": "MOBTCFYS",
+      "front": "OMBSYTCF",
+      "high": "SBYT",
+      "bell": [2],
+      "fire": [3],
+      "held": 4,
+      "old": [0, 16, 255, 0],
+      "keep": [false, false, false, true],
+      "ride": [false, true, false, false]
+    },
+    "ledger": {
+      "match": 1,
+      "epoch": 1,
+      "contest": 4,
+      "boardRevision": 4,
+      "authority": "host",
+      "endpoints": ["ECa", "EFa", "ETp", "EMl", "EMw", "EMw"],
+      "votes": "GGLLSS",
+      "fares": [1, 1, 2, 1, 1, 1],
+      "base": "A",
+      "old": [2, "B"],
+      "cargo": [3, "G"],
+      "offers": [[5, 1], [6, 8]],
+      "lastUsed": [1, 0],
+      "finish": 15,
+      "lastTick": 3000
+    },
+    "gauges": [[100, false], [99, false], [101, false], [81, true], [80, true], [79, true]],
+    "rematches": [[0, 4], [1, 7], [2, 13], [5, 24]]
+  },
+  "expected": {
+    "preview": [true, true, false, false, false, false, false, true, true, false, false],
+    "authority": [true, true, false, false, false, false, false, true, true, false, false],
+    "rejection": {
+      "editable": true,
+      "reserved": 0,
+      "spent": 0,
+      "vote": null,
+      "sealed": false,
+      "claim": false
+    },
+    "passed": [[], [], [], [5, 1, 2]],
+    "services": ["none", "none", "flag", "flag"],
+    "lift": [[2, 4], [3, 4]],
+    "high": ["SBYT", "SCYT"],
+    "departures": [["HYw", null], [null, "HMw"], [null, null], [null, "NMb"]],
+    "power": [
+      [200, 0, 200, 0, 0],
+      [200, 16, 216, 0, 1],
+      [200, 255, 255, 200, 0],
+      [200, 0, 200, 0, 0]
+    ],
+    "views": ["NMb", "NMb", "NMb", "NMb", "NMb", "NMb"],
+    "leads": [
+      [4, 3, 4, 5, 6, 1, 2],
+      [2, 3, 4, 5, 6, 1, 2],
+      [3, 1, 2, 3, 4, 5, 6],
+      [5, 1, 2, 3, 4, 5, 6]
+    ],
+    "starts": ["EFb", "ETw", "ESb", "EYw", "EBb", "EMa"],
+    "settlement": {
+      "totals": [4, 2, 2],
+      "played": "B",
+      "kit": "G",
+      "plate": "M1",
+      "start": 2,
+      "offers": [5, 6],
+      "base": "C",
+      "pending": [5, "A"],
+      "replacement": [6, "B"],
+      "scores": [0, 0, 0, 2, 0, 0],
+      "paid": [0, 0, 0, 1, 0, 0],
+      "fares": [2, 2, 3, 1, 1, 1],
+      "receipts": [
+        [2, 900, 1, "debit", 4, "ESa-EMa", 4],
+        [2, 901, 1, "cargo", 3, "prior-G", 4],
+        [2, 901, 2, "consume", 2, "prior-B", 4],
+        [2, 901, 3, "flag", 4, "EMl", 4],
+        [2, 901, 4, "pending", 5, "fan-A", null],
+        [2, 901, 5, "lost", 6, "seal-5", 5],
+        [5, 3000, 1, "successor", null, "boom-over-far-channel", null],
+        [5, 3000, 2, "score", 4, "finish-15", 4],
+        [5, 3000, 3, "fare", 1, "finish", 1],
+        [5, 3000, 4, "fare", 2, "finish", 2],
+        [5, 3000, 5, "fare", 3, "finish", 3],
+        [5, 3000, 6, "fare", 4, "finish", 4]
+      ]
+    },
+    "successors": ["C", "A", "C", "C", "A", "A"],
+    "last": { "contest": 12, "length": 12, "unused": "A", "forecast": null, "next": null }
+  },
+  "refusals": [
+    { "case": "hover", "reason": "working transfer" },
+    { "case": "dry", "reason": "working transfer" },
+    { "case": "different-host", "reason": "preview mismatch" },
+    { "case": "partial-purchase", "reason": "atomic refusal" },
+    { "case": "landing-as-pass", "reason": "strict interior" },
+    { "case": "free-depot", "reason": "arrival only" },
+    { "case": "count-hold", "reason": "moving seat masks" },
+    { "case": "same-chute", "reason": "effective departure" },
+    { "case": "bank-old", "reason": "backup window" },
+    { "case": "split-view", "reason": "shared departure" },
+    { "case": "wrong-opener", "reason": "actual maker" },
+    { "case": "forget-loser", "reason": "retain losing offer" },
+    { "case": "pay-again", "reason": "single toll" },
+    { "case": "early-override", "reason": "old override" },
+    { "case": "erase-base", "reason": "separate replacement" },
+    { "case": "invent-credit", "reason": "one receipt per effect" },
+    { "case": "duplicate", "reason": "one receipt per effect" },
+    { "case": "wrong-boundary", "reason": "last legal gauge" },
+    { "case": "promise", "reason": "archive only" },
+    { "case": "reverse", "reason": "directed lane" }
+  ]
+}

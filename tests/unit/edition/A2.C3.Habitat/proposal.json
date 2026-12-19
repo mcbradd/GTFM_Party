@@ -1,0 +1,261 @@
+{
+  "packet": "C3.v1",
+  "owner": "Habitat",
+  "input": {
+    "lanes": [
+      [1, "EMa", "EMl"],
+      [2, "EMl", "EMd"],
+      [3, "EMa", "EMs"],
+      [4, "EMs", "EMd"],
+      [11, "HBb", "HBl"],
+      [12, "HBl", "HBc"],
+      [13, "HBc", "HBs"],
+      [14, "HBl", "HBa"],
+      [15, "HBa", "HBs"],
+      [22, "NCb", "NCd"],
+      [23, "NCd", "NCl"],
+      [24, "NCb", "NCs"],
+      [25, "NCs", "NCl"],
+      [36, "ESa", "EMa"],
+      [37, "EMd", "EMw"],
+      [38, "EMl", "EMw"]
+    ],
+    "weights": ["HBa", "HCa"],
+    "high": "SBYT",
+    "bits": "MOBTCFYS",
+    "front": "OMBSYTCF",
+    "starts": ["EMa", "EFb", "ETw", "ESb", "EYw", "EBb"],
+    "trip": {
+      "contest": 4,
+      "positions": ["ECa", "EFa", "ETp", "ESa", "EMd", "EMl"],
+      "fares": [1, 1, 2, 1, 1, 1],
+      "legs": [[], [], [], [[36, 1], [1, 1]], [[37, 1]], [[38, 1]]],
+      "marks": ["G", "G", "L", "L", "S", "S"],
+      "cargo": [3, "G"],
+      "base": "A",
+      "prior": [2, "B"],
+      "offers": [[5, "A"], [6, "B"]],
+      "finishMask": 15,
+      "boom": 65
+    },
+    "level": {
+      "key": ["M", "M1", "B", "G", 2],
+      "seed": 4294967295,
+      "streams": {
+        "atlas": 42,
+        "terrain": 15,
+        "relationships": 81,
+        "behavior": 32,
+        "bots": 11,
+        "decoration": 7
+      },
+      "terrain": [[-2000, 0], [122000, 0]],
+      "volumes": { "flume": [30000, -5000, 90000, -1000], "spill": [50000, -8000, 60000, -5000] },
+      "gates": [
+        ["entrance", 0, 0, true, [-2000, 0, 2000, 3000]],
+        ["exit", 120000, 0, true, [118000, 0, 122000, 3000]]
+      ],
+      "road": {
+        "trace": "M1-B-G-2/shoulder",
+        "ticks": 1500,
+        "margin": 100,
+        "envelope": [-435, -115, 120435, 1315]
+      },
+      "bodies": [
+        ["wheel", 35000, -3000, "feeding-spill"],
+        ["log", 40000, -2000, "floating"],
+        ["fork", 50000, -2200, "near"],
+        ["raft", 60000, -2000, "moored"],
+        ["beaver", 55000, -5500, "seeks-twig-or-shelter"],
+        ["twig", 53000, -5800, "dry"],
+        ["claw-hammer", 64000, -1600, "downstream"],
+        ["stop", 53000, -2500, "engaged"]
+      ],
+      "dependencies": [
+        ["flume", "log", "drift"],
+        ["log", "fork", "strike"],
+        ["fork", "raft", "divert"],
+        ["wheel", "spill", "feed"],
+        ["spill", "twig", "soak"],
+        ["twig", "beaver", "collect"],
+        ["beaver", "stop", "dislodge"],
+        ["claw-hammer", "stop", "pull"],
+        ["stop", "fork", "release"]
+      ],
+      "gauge": {
+        "target": "fork",
+        "unit": "degrees",
+        "initial": 0,
+        "off": 45,
+        "on": 60,
+        "missing": "inactive"
+      },
+      "revision": 1,
+      "edits": []
+    }
+  },
+  "expected": {
+    "paths": [
+      {
+        "sites": ["EMa", "EMl", "EMd"],
+        "legs": [[1, 1], [2, 1]],
+        "pass": [],
+        "plate": "M6",
+        "mark": "G",
+        "service": "depot",
+        "old": "EFc",
+        "views": ["EFc", "EFc", "EFc", "EFc", "EFc", "EFc"]
+      },
+      {
+        "sites": ["EMa", "EMs", "EMd"],
+        "legs": [[3, 1], [4, 1]],
+        "pass": [["EMs", 1, 2]],
+        "plate": "M6",
+        "mark": "G",
+        "service": "depot",
+        "old": "EFc",
+        "views": ["ESp", "ESp", "ESp", "ESp", "ESp", "ESp"]
+      },
+      {
+        "sites": ["HBb", "HBl", "HBc", "HBs"],
+        "legs": [[11, 1], [12, 1], [13, 1]],
+        "pass": [],
+        "plate": "B3",
+        "mark": "S",
+        "service": "switch",
+        "old": "HYw",
+        "views": ["HYw", "HYw", "HYw", "HYw", "HYw", "HYw"]
+      },
+      {
+        "sites": ["HBb", "HBl", "HBa", "HBs"],
+        "legs": [[11, 1], [14, 1], [15, 1]],
+        "pass": [],
+        "plate": "B3",
+        "mark": "S",
+        "service": "switch",
+        "old": "HYw",
+        "views": ["HMw", "HMw", "HMw", "HMw", "HMw", "HMw"]
+      },
+      {
+        "sites": ["NCb", "NCd", "NCl"],
+        "legs": [[22, 1], [23, 1]],
+        "pass": [],
+        "plate": "C3",
+        "mark": "L",
+        "service": "flag",
+        "old": null,
+        "views": [null, null, null, null, null, null]
+      },
+      {
+        "sites": ["NCb", "NCs", "NCl"],
+        "legs": [[24, 1], [25, 1]],
+        "pass": [["NCs", 1, 2]],
+        "plate": "C3",
+        "mark": "L",
+        "service": "flag",
+        "old": null,
+        "views": ["NMb", "NMb", "NMb", "NMb", "NMb", "NMb"]
+      }
+    ],
+    "punches": [[2, 4], [3, 4]],
+    "occupants": [[2, 4], [2, 4]],
+    "charge": [
+      [196, 0, 0, 196, 16],
+      [200, 16, 0, 216, 1],
+      [122, 1, 0, 123, 0],
+      [200, 255, 200, 255, 0]
+    ],
+    "seals": [
+      [0, 4, 4, [3, 4, 5, 6, 1, 2], ["EMa", "EFb", "ETw", "ESb", "EYw", "EBb"]],
+      [1, 1, 2, [1, 2, 3, 4, 5, 6], ["EFb", "ETw", "ESb", "EYw", "EBb", "EMa"]],
+      [1, 7, 2, [3, 4, 5, 6, 1, 2], ["EFb", "ETw", "ESb", "EYw", "EBb", "EMa"]],
+      [1, 13, 2, [6, 1, 2, 3, 4, 5], ["EFb", "ETw", "ESb", "EYw", "EBb", "EMa"]],
+      [1, 19, 2, [4, 5, 6, 1, 2, 3], ["EFb", "ETw", "ESb", "EYw", "EBb", "EMa"]]
+    ],
+    "arrival": {
+      "landing": "EMl",
+      "votes": [4, 2, 2],
+      "played": "B",
+      "consumed": ["G", "B"],
+      "pending": [5, "A"],
+      "paid": [1, 1, 2, 0, 1, 1],
+      "receipts": [
+        [900, 1, "toll", 4, "ESa-EMa", 4],
+        [901, 1, "cargo", 3, "prior-G", 4],
+        [901, 2, "consume", 2, "prior-B", 4],
+        [901, 3, "flag", 4, "EMl", 4],
+        [901, 4, "pending", 5, "fan-A", null],
+        [901, 5, "lost", 6, "seal-5", 5],
+        [3000, 1, "successor", null, "boom-over-far-channel", null],
+        [3000, 2, "score", 4, "finish-15", 4],
+        [3000, 3, "fare", 1, "finish", 1],
+        [3000, 4, "fare", 2, "finish", 2],
+        [3000, 5, "fare", 3, "finish", 3],
+        [3000, 6, "fare", 4, "finish", 4]
+      ]
+    },
+    "selection": [[[0, 0], 41, 42, 2, 2], [[3, 1], 42, 42, null, 2], [[0, 3], 42, 42, null, 1]],
+    "retry": [
+      ["before", "construction", "sibling", 1],
+      ["sibling", "construction", "stop", null],
+      ["sealed", "digest", "recover-exact", 2],
+      ["recall", "construction", "report", 2],
+      ["arrival", "version", "reload", 2]
+    ],
+    "opening": {
+      "digest": "c2c651b74dd60d4418f5fc86d86b13c43dd7e3f7ff6a8501cb0ab6003616f7b5",
+      "entry": ["entrance", "entrance", "entrance", "entrance", "entrance", "entrance"],
+      "returnTo": ["ECa", "EFa", "ETp", "EMl", "EMw", "EMw"],
+      "probes": [
+        [60, "flume", "log moves"],
+        [120, "log", "fork turns"],
+        [230, "fork", "raft diverts"],
+        [540, "raft", "boarding available"],
+        [3600, "spill", "twig soaks again"]
+      ],
+      "withoutFlow": ["log still", "fork near", "raft moored"]
+    },
+    "verdict": {
+      "active": true,
+      "successor": "C",
+      "next": "A",
+      "scores": [0, 0, 0, 2, 0, 0],
+      "fares": [2, 2, 3, 1, 1, 1]
+    },
+    "last": {
+      "contest": 12,
+      "marks": ["L", "L", "L", "S", "S", "L"],
+      "sender": 4,
+      "shipment": "S",
+      "votes": [0, 4, 4],
+      "decider": 1,
+      "kit": "live willow",
+      "next": null
+    }
+  },
+  "refusals": [
+    { "case": "missing-exit", "reason": "both fixed gates" },
+    { "case": "movable-start", "reason": "both fixed gates" },
+    { "case": "short-clearance", "reason": "protected shoulder" },
+    { "case": "orphan", "reason": "causal links" },
+    { "case": "empty-gear", "reason": "initial placements" },
+    { "case": "unaffected", "reason": "ablation" },
+    { "case": "reroll", "reason": "single draw on tie" },
+    { "case": "late-replace", "reason": "bounded recovery" },
+    { "case": "wrong-digest", "reason": "construction digest" },
+    { "case": "head-start", "reason": "shared start" },
+    { "case": "warp", "reason": "individual return" },
+    { "case": "reversed", "reason": "directed lane" },
+    { "case": "endpoint-pass", "reason": "strict interior" },
+    { "case": "split", "reason": "next departure for six" },
+    { "case": "pass-service", "reason": "endpoint only" },
+    { "case": "count-riders", "reason": "punches versus riders" },
+    { "case": "seven-bits", "reason": "eight backup bits" },
+    { "case": "fixed-opener", "reason": "maker seal" },
+    { "case": "repeat-toll", "reason": "one express debit" },
+    { "case": "lost-offer", "reason": "one receipt per effect" },
+    { "case": "fan-now", "reason": "prior before pending" },
+    { "case": "wrong-successor", "reason": "last legal gauge" },
+    { "case": "trip-thirteen", "reason": "no later visit" }
+  ]
+}
