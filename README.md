@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+90.1** · [088a915](https://github.com/mcbradd/GTFM_Party/commit/088a915ec85a412f4c7b85d3417d304f33bce90c) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50521922667) · Built 2026-12-19T18:12:13.087Z
+Verified **v0.1.2+91.1** · [73a849d](https://github.com/mcbradd/GTFM_Party/commit/73a849d7c65c6eff06dff95dca33889d4f82f6f3) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50522106343) · Built 2026-12-19T18:13:54.482Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -38,11 +38,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [73a849d](https://github.com/mcbradd/GTFM_Party/commit/73a849d7c65c6eff06dff95dca33889d4f82f6f3) | Preserve watered seeds and describe sharing and growth during handoff (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [8cf2d1c](https://github.com/mcbradd/GTFM_Party/commit/8cf2d1c43df41050c1925322a5a1169473bd5cf5) | Copy a maker’s setup as a link for a new local match (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [088a915](https://github.com/mcbradd/GTFM_Party/commit/088a915ec85a412f4c7b85d3417d304f33bce90c) | Grow seeds into standable plants with river water, drops or rain beneath open skies (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [93784d6](https://github.com/mcbradd/GTFM_Party/commit/93784d6c1878f183dd9671500b88ba72cdd6f9a6) | Show actual wind direction and cover during both players’ inspection (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [e43ed5a](https://github.com/mcbradd/GTFM_Party/commit/e43ed5acb36253eacb4e50c056b99a096572bd08) | Direct wind at couriers and cargo, with solid cover and upward vents (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [08c820a](https://github.com/mcbradd/GTFM_Party/commit/08c820ae568bbd1c9dca5817b1502dca3a3f5725) | Explain maker points with both outcomes and the words each player used (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [b91f1be](https://github.com/mcbradd/GTFM_Party/commit/b91f1bec371dc7b0fbb00f3c6ee7c6389e757fb2) | Choose word suggestions with keyboard or controller and inspect fragile obstacles (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Play the collection
 
