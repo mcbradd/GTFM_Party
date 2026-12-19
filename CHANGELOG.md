@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+246.1** · [486e403](https://github.com/mcbradd/GTFM_Party/commit/486e403a271863cade6f565dfa0bcd1ee86ded82) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50550021884) · Built 2026-12-19T22:49:53.177Z
+Verified **v0.1.2+247.1** · [fa8fcaf](https://github.com/mcbradd/GTFM_Party/commit/fa8fcaf40f47c7beddeaf6a6200a8624cb3b0349) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50550262853) · Built 2026-12-19T22:52:24.641Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [fa8fcaf](https://github.com/mcbradd/GTFM_Party/commit/fa8fcaf40f47c7beddeaf6a6200a8624cb3b0349) | Release shared race objectives when a wheeled carrier sinks (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [486e403](https://github.com/mcbradd/GTFM_Party/commit/486e403a271863cade6f565dfa0bcd1ee86ded82) | Collect six-player playtest observations with an optional final match summary (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [8c2feeb](https://github.com/mcbradd/GTFM_Party/commit/8c2feeb479f8e70104e34a17e9d04843696fd7cd) | Keep wooden flag carriers afloat after online material edits (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [effea03](https://github.com/mcbradd/GTFM_Party/commit/effea039260ff09d0b3d122426c61e8739ae4d20) | Open the six-player online room from the public game and README (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
