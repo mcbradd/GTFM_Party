@@ -1,0 +1,222 @@
+{
+  "packet": "C5.v1",
+  "owner": "Decisions",
+  "input": {
+    "order": {
+      "seat": 4,
+      "binding": 7,
+      "epoch": 2,
+      "phase": "Orders",
+      "closeExclusive": 900,
+      "quote": 18,
+      "route": ["S.b", "S.l", "S.w"],
+      "fare": 1,
+      "buyStep": 1,
+      "toll": 0,
+      "waiver": 0,
+      "mark": "Sail",
+      "offer": {
+        "receiver": "S.w",
+        "quotedRevision": 8,
+        "actualRevision": 9
+      },
+      "privateDraft": "hovering load"
+    },
+    "actions": [
+      [780, "Lock", 18, 41],
+      [800, "Travel only", 19, null],
+      [820, "Lock", 19, 42],
+      [821, "disconnect", 19, 42],
+      [850, "rejoin", 19, 42]
+    ],
+    "otherVisit": {
+      "offerValid": true,
+      "priority": [3, 4, 5, 6, 1, 2],
+      "bids": [4, 3]
+    },
+    "recovery": {
+      "host": 4,
+      "provenSeats": [4, 3],
+      "confirmed": [3, 4],
+      "chains": [[10, 11, 12], [10, 11]],
+      "partial": 10,
+      "reveal": 11,
+      "settled": 12
+    },
+    "timingMs": {
+      "lock": {
+        "sample": 100,
+        "displayed": 600
+      },
+      "stamp": {
+        "request": 71,
+        "sample": 1000,
+        "custody": 1100,
+        "stop": 1200,
+        "resume": 2200,
+        "interrupt": 1300,
+        "displayed": 2400,
+        "repeatedCustody": 2450
+      }
+    }
+  },
+  "expected": {
+    "refused": {
+      "balance": 1,
+      "reserved": 0,
+      "debit": 0,
+      "vote": null,
+      "claim": null,
+      "seal": false,
+      "request": 41,
+      "reason": "receiver changed",
+      "editable": true,
+      "route": ["S.b", "S.l", "S.w"],
+      "draft": "hovering load",
+      "next": ["Edit", "Travel only"]
+    },
+    "requoted": {
+      "balance": 1,
+      "reserved": 0,
+      "debit": 0,
+      "vote": null,
+      "claim": null,
+      "seal": false,
+      "quote": 19,
+      "route": ["S.b", "S.l", "S.w"],
+      "draft": "hovering load",
+      "offer": null,
+      "price": 1,
+      "mark": "Sail",
+      "flag": false,
+      "next": "Lock"
+    },
+    "pending": {
+      "balance": 1,
+      "reserved": 0,
+      "debit": 0,
+      "vote": null,
+      "claim": null,
+      "seal": false,
+      "request": 42,
+      "next": "Check status"
+    },
+    "locked": {
+      "balance": 1,
+      "reserved": 1,
+      "debit": 0,
+      "vote": null,
+      "claim": null,
+      "seal": true,
+      "request": 42,
+      "quote": 19,
+      "editable": false,
+      "public": {
+        "seat": 4,
+        "sealed": true
+      },
+      "rejoinTick": 850,
+      "remaining": 50,
+      "resend": false
+    },
+    "paid": {
+      "route": ["S.b", "S.l", "S.w"],
+      "balance": 0,
+      "reserved": 0,
+      "debit": 1,
+      "vote": "Sail",
+      "flag": false,
+      "claim": null,
+      "request": 42,
+      "reason": "Travel only"
+    },
+    "lost": {
+      "route": ["S.b", "S.l", "S.w"],
+      "balance": 0,
+      "reserved": 0,
+      "debit": 1,
+      "vote": "Sail",
+      "flag": false,
+      "claim": null,
+      "winner": 3,
+      "reason": "higher priority",
+      "refund": 0
+    },
+    "replayed": {
+      "epoch": 3,
+      "hostSeat": 4,
+      "human": [3, 4],
+      "cpu": [1, 2, 5, 6],
+      "agreed": [3, 4],
+      "common": 11,
+      "excluded": [12],
+      "accepted": [[4, 820, "Lock", 19, 42]],
+      "settlement": {
+        "route": ["S.b", "S.l", "S.w"],
+        "balance": 0,
+        "reserved": 0,
+        "debit": 1,
+        "vote": "Sail",
+        "flag": false,
+        "claim": null
+      },
+      "newLock": false
+    },
+    "otherCommonMilestones": [
+      {
+        "common": 10,
+        "phase": "Orders",
+        "tick": 0,
+        "balance": 1,
+        "reserved": 0,
+        "debit": 0,
+        "vote": null,
+        "claim": null,
+        "seal": false
+      },
+      {
+        "common": 12,
+        "phase": "Make",
+        "balance": 0,
+        "newDebits": 0,
+        "newVotes": 0
+      }
+    ],
+    "timingMs": {
+      "lockGross": 500,
+      "lockDeduction": 0,
+      "stampGross": 1400,
+      "stampAdjusted": 400,
+      "custodyDebit": 0,
+      "dispositions": [
+        {
+          "request": 71,
+          "state": "applied",
+          "stampDelta": -1
+        }
+      ]
+    }
+  },
+  "refusals": [
+    {
+      "case": "stale receiver",
+      "reason": "reject whole order"
+    },
+    {
+      "case": "epoch 2 after replay",
+      "reason": "old authority"
+    },
+    {
+      "case": "corrupt last page",
+      "reason": "preserve archive and decline unverified state"
+    },
+    {
+      "case": "seat 3 silent",
+      "reason": "missing agreement"
+    },
+    {
+      "case": "second disposition",
+      "reason": "return recorded result"
+    }
+  ]
+}

@@ -1,0 +1,184 @@
+{
+  "packet": "C6.v1",
+  "owner": "Decisions",
+  "input": {
+    "view": {
+      "seat": 4,
+      "binding": 7,
+      "epoch": 2,
+      "role": "scout",
+      "phase": "Orders",
+      "closeExclusive": 900,
+      "scheme": "touch",
+      "optionalProse": false,
+      "privateDraft": "hovering load",
+      "route": ["S.b", "S.l", "S.w"],
+      "offer": "Workshop",
+      "target": "S.w",
+      "balance": 1,
+      "price": 1,
+      "mark": "Sail"
+    },
+    "repair": [[780, "Lock", 18, "stale receiver"], [800, "Travel only", 19, null]],
+    "direct": [[899, "pad South", "Lock"]],
+    "navigated": [
+      [894, "pad neutral"],
+      [895, "move to Lock"],
+      [896, "release"],
+      [897, "paint"],
+      [899, "fresh South"],
+      [899, "switch to keyboard while pending"]
+    ]
+  },
+  "expected": {
+    "refused": {
+      "quote": 18,
+      "editable": true,
+      "route": ["S.b", "S.l", "S.w"],
+      "draft": "hovering load",
+      "reason": "receiver changed",
+      "next": ["Edit", "Travel only"],
+      "debit": 0,
+      "reserved": 0,
+      "vote": null
+    },
+    "preview": {
+      "quote": 19,
+      "route": ["S.b", "S.l", "S.w"],
+      "flag": false,
+      "offer": null,
+      "price": 1,
+      "mark": "Sail",
+      "next": "Lock",
+      "name": "Lock Runner Shed · 1 Fare · Sail · no Workshop change",
+      "draft": "hovering load",
+      "debit": 0,
+      "sends": 0
+    },
+    "direct": {
+      "sends": 0,
+      "debit": 0,
+      "prompt": "Confirm again",
+      "consumeRelease": true,
+      "timeout": "free default",
+      "draft": "hovering load",
+      "closeExclusive": 900
+    },
+    "navigated": {
+      "ready": 894,
+      "focus": "Lock",
+      "painted": 897,
+      "visible": {
+        "quote": 19,
+        "route": ["S.b", "S.l", "S.w"],
+        "flag": false,
+        "offer": null,
+        "price": 1,
+        "mark": "Sail",
+        "next": "Lock",
+        "name": "Lock Runner Shed · 1 Fare · Sail · no Workshop change"
+      },
+      "accessible": "Lock Runner Shed · 1 Fare · Sail · no Workshop change",
+      "armed": 899,
+      "execution": [899, 42, 19],
+      "sends": 1,
+      "closeExclusive": 900,
+      "pending": {
+        "scheme": "keyboard",
+        "request": 42,
+        "next": "Check status",
+        "debit": 0,
+        "draft": "hovering load",
+        "public": {
+          "seat": 4,
+          "sealed": false
+        }
+      },
+      "acknowledged": {
+        "request": 42,
+        "reserved": 1,
+        "public": {
+          "seat": 4,
+          "sealed": true
+        }
+      },
+      "reveal": {
+        "request": 42,
+        "debit": 1,
+        "vote": "Sail",
+        "effect": null,
+        "reason": "Travel only"
+      }
+    },
+    "earlyGuard": [["direct South", 0], ["release", 0], ["paint quote 19", 0], ["fresh South", 1]],
+    "changed": [
+      {
+        "field": "price",
+        "staleSends": 0,
+        "next": ["release", "review revised quote", "fresh Lock"],
+        "newSends": 1
+      },
+      {
+        "field": "target",
+        "staleSends": 0,
+        "next": ["release", "review revised quote", "fresh Lock"],
+        "newSends": 1
+      },
+      {
+        "field": "binding",
+        "staleSends": 0,
+        "next": ["release", "review revised quote", "fresh Lock"],
+        "newSends": 1
+      }
+    ],
+    "otherVisit": {
+      "valid": true,
+      "debit": 1,
+      "vote": "Sail",
+      "effect": null,
+      "winner": 3,
+      "why": "Seat 3 leads priority",
+      "next": "Inspect winning offer"
+    },
+    "replay": {
+      "originalSeat": 4,
+      "common": "six-lock reveal",
+      "accepted": [899, 42, 19],
+      "next": "Confirm replay",
+      "why": "Keep the accepted trip without a second Lock"
+    },
+    "stamp": {
+      "request": 71,
+      "states": ["private custody", "interrupted", "applied"],
+      "stampDelta": [0, 0, -1],
+      "repeatedReceiptDelta": 0,
+      "lockClockCredit": 0
+    }
+  },
+  "refusals": [
+    {
+      "case": "release on displaced focus",
+      "reason": "control changed"
+    },
+    {
+      "case": "held after rebind",
+      "reason": "wait for neutral"
+    },
+    {
+      "case": "press before paint",
+      "reason": "review required"
+    },
+    {
+      "case": "repeat pending Lock",
+      "reason": "check request 42"
+    },
+    {
+      "case": "tick 900",
+      "reason": "Orders closed"
+    },
+    {
+      "case": "draft in public seal",
+      "reason": "private work"
+    }
+  ]
+}
