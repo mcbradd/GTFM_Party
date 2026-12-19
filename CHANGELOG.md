@@ -2,10 +2,13 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+185.1** · [d95e4d0](https://github.com/mcbradd/GTFM_Party/commit/d95e4d03b7af158d10abd8d451d9ae157f0732ac) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50538561209) · Built 2026-12-19T20:55:02.583Z
+Verified **v0.1.2+187.1** · [caac80d](https://github.com/mcbradd/GTFM_Party/commit/caac80d7b2a8c71de881bc7306eaab96dca434b1) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50538844770) · Built 2026-12-19T20:57:59.698Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [caac80d](https://github.com/mcbradd/GTFM_Party/commit/caac80d7b2a8c71de881bc7306eaab96dca434b1) | Keep oily belts playable without offering an ineffective switch (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [7f04f7f](https://github.com/mcbradd/GTFM_Party/commit/7f04f7fbf9d6e9c37056f0cc129f1f25ae486d91) | Let couriers jump mud, lose traction on oil and grip ice on everyday roads and paths (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [51260cd](https://github.com/mcbradd/GTFM_Party/commit/51260cd7d6418c4284c4d2d7c3938213e320d121) | Lead the GitHub README with the shared race and a six-player pitch | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [d95e4d0](https://github.com/mcbradd/GTFM_Party/commit/d95e4d03b7af158d10abd8d451d9ae157f0732ac) | Identify pickup targets and let released objects ride belts, springs and wind (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [d950bea](https://github.com/mcbradd/GTFM_Party/commit/d950bea1a36193c6d2f29aaa346855a1277b77e8) | Let six couriers contest, carry and drop light course pieces independently (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [b78ca98](https://github.com/mcbradd/GTFM_Party/commit/b78ca9864500858ad2d1ac3aa66b9d1d3f413d62) | Share fans and gusts across six couriers without blocking each other's wind (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
