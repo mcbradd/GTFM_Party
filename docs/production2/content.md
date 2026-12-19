@@ -190,7 +190,7 @@ The ridge is a storm shelter roof. Break the right ledge for a descent and the w
 
 ## Let the first visit explain the world
 
-No teaching sequence. A friend joining in the middle of a game has the same problem as a first-time Solo player starting on any board. Use the actual cause and target in the landing picture. Carry one continuous contour and one moving mechanism into the field. Keep the local courier, brass exit, role, time, spend and likely effect visible alongside normal play as specified in [discovery](discovery.md). A player can ignore the mechanism and act immediately. A still presentation shows source, direction and destination through cut shape, contact and state change. Nothing depends on prior visits, hover, hearing, typing a suggested phrase or opening Inspect.
+No teaching sequence. A friend reclaiming their own seat mid-game needs the same clarity as a first-time Solo player starting on any board. New guests join in the lobby. Use the actual cause and target in the landing picture. Carry one continuous contour and one moving mechanism into the field. Keep the local courier, brass exit, role, time, spend and likely effect visible alongside normal play as specified in [discovery](discovery.md). A player can ignore the mechanism and act immediately. A still presentation shows source, direction and destination through cut shape, contact and state change. Nothing depends on prior visits, hover, hearing, typing a suggested phrase or opening Inspect.
 
 | Land | What a newcomer can see immediately | What an intervention makes clear |
 | --- | --- | --- |
