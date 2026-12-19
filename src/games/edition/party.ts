@@ -3,7 +3,7 @@ import { checkpoint, readMatch, type RoundRecord } from "./raceHistory";
 import { instruments } from "../../audio/instruments";
 import { cpuCourse } from "./cpuCourses";
 import R from "@dimforge/rapier2d-deterministic-compat";
-import { raceLink, openRace } from "./raceLink";
+import { boundaryHint, raceLink, openRace } from "./raceLink";
 import { courseWordMenu } from "./courseWordMenu";
 import { controller, gamepads } from "./controller";
 import { communityAdjectives, communityObjects, courseNames, coursePiece } from "./words";
@@ -1390,16 +1390,6 @@ export async function play() {
     }
     if (aiming) return parcelAllowed(at);
     return !!fits(at) && (!!selected || scene.props.length < 8);
-  }
-  function boundaryHint(at: Point, piece: { w: number; h: number }) {
-    if (piece.w > 550) return "Too wide for the course. Try short or tiny.";
-    if (at.x - piece.w / 2 < 280)
-      return "Move right until the whole piece is inside the build area.";
-    if (at.x + piece.w / 2 > 830)
-      return "Move left until the whole piece is inside the build area.";
-    if (at.y + piece.h / 2 > 365)
-      return "Move the piece higher, above the bottom of the build area.";
-    if (at.y < piece.h / 2) return "Move the piece down until it fits on screen.";
   }
   function fits(at: Point) {
     const idea = piece();

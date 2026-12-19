@@ -1779,7 +1779,8 @@ export function river(
     racers.forEach((r, i) => {
       r.facing = direction;
       // Show the grid during building. At the gun every seat shares the same origin.
-      r.body.setTranslation({ x: start.x < 500 ? 40 + 43 * i : 980 - 26 * i, y: bank - 26 }, true);
+      const inset = 20 + 26 * i;
+      r.body.setTranslation({ x: start.x < 500 ? inset : 1000 - inset, y: bank - 26 }, true);
     });
     world.propagateModifiedBodyPositionsToColliders();
   }
