@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+264.1** · [986c76e](https://github.com/mcbradd/GTFM_Party/commit/986c76e77ee294cb2210affe384bcbc9ba12fde3) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50553808997) · Built 2026-12-19T23:28:43.187Z
+Verified **v0.1.2+265.1** · [c170d12](https://github.com/mcbradd/GTFM_Party/commit/c170d12e9f18c7d43471365badbbaa42f731c839) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50553996010) · Built 2026-12-19T23:30:51.442Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -39,11 +39,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [c170d12](https://github.com/mcbradd/GTFM_Party/commit/c170d12e9f18c7d43471365badbbaa42f731c839) | Inherit shared plank behavior for structural timber and wooden beams (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [986c76e](https://github.com/mcbradd/GTFM_Party/commit/986c76e77ee294cb2210affe384bcbc9ba12fde3) | Preserve the maker's exact platform height at the banks (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [1a61df3](https://github.com/mcbradd/GTFM_Party/commit/1a61df364a8642d4ca65466163930cd110325aa9) | Let makers reverse buoyancy on shared platforms, cargo and boats (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [b8744d7](https://github.com/mcbradd/GTFM_Party/commit/b8744d71946d163314c43886a8f1370aae267a08) | Cancel online maker drafts and drags without starting the build clock (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [4889959](https://github.com/mcbradd/GTFM_Party/commit/48899598704f72f2f97ebeb9e8be2d292d1ed58e) | Guide waiting players back into the six-seat lobby after P1 updates (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [7a7e07f](https://github.com/mcbradd/GTFM_Party/commit/7a7e07f11e11fc756151efa13284bf08dd897040) | Schedule cargo race inputs on simulated ticks while targeting the displayed item (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
