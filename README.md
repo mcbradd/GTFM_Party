@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+183.1** · [ec8e608](https://github.com/mcbradd/GTFM_Party/commit/ec8e608beec48b34413a741493ce2fc3dffb9f8a) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50538075778) · Built 2026-12-19T20:50:18.400Z
+Verified **v0.1.2+184.1** · [b78ca98](https://github.com/mcbradd/GTFM_Party/commit/b78ca9864500858ad2d1ac3aa66b9d1d3f413d62) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50538392823) · Built 2026-12-19T20:53:15.003Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -38,11 +38,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [b78ca98](https://github.com/mcbradd/GTFM_Party/commit/b78ca9864500858ad2d1ac3aa66b9d1d3f413d62) | Share fans and gusts across six couriers without blocking each other's wind (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [ec8e608](https://github.com/mcbradd/GTFM_Party/commit/ec8e608beec48b34413a741493ce2fc3dffb9f8a) | Catch quick taps and align bridge placements just clear of the banks (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [bef5012](https://github.com/mcbradd/GTFM_Party/commit/bef501281203ae85240cdcaee95bbed84e42878b) | Resolve shared device actions per seat before the common physics tick (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [90eceea](https://github.com/mcbradd/GTFM_Party/commit/90eceea1a69b7d2a24463178209ee29fc3001633) | Document scoring incentives, seat fairness and two live timed rotations (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [4e672c9](https://github.com/mcbradd/GTFM_Party/commit/4e672c93f366be69d67634cfaa8ba96c4462d76f) | Let all six couriers ride shared conveyors and change belt direction with words (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [8c6064e](https://github.com/mcbradd/GTFM_Party/commit/8c6064e064c3c29f55eecabb54b9b157d66890c8) | Accept shared surface phrases in the six-player course editor (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Play the collection
 
