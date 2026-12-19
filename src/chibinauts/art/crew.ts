@@ -37,16 +37,32 @@ export function drawCourier(
     printing = pose === "print",
     reach = printing || pose === "grab";
   const clock = reduced() ? 0 : t;
+  // Stagger the poses so the whole line never performs a flourish at once.
+  const land = pose === "land";
+  const habit =
+    pose === "idle" && !reduced() ? Math.max(0, Math.cos(clock * 1.6 + seat * 2.3)) ** 3 : 0;
+  const lean = [0.15, -0.08, -0.055, 0.09, 0.035, -0.08][seat] * habit;
+  const folded = hit || land;
+  const handling = pose === "grab";
   const phase = clock * 3 + seat,
     stride = run ? (reduced() ? 0.65 : Math.sin(clock * 16)) : 0;
-  const bounce = hit ? 5 : jump ? 0 : run ? -4 * Math.abs(stride) : Math.sin(phase) * 1.4;
+  const bounce = land
+    ? 7
+    : hit
+      ? 5
+      : jump
+        ? 0
+        : run
+          ? -4 * Math.abs(stride)
+          : Math.sin(phase) * 1.4;
   const anticipation = printing ? Math.sin(clock * 16) : 0;
   const suit = grad(-43, -14, ivory, "#fffae7", "#acc6c7");
   if (!jump) dot(0, 0, 24, "#0e233952", "", 0, 4);
   if (seat === 4) {
     c.save();
     c.translate(-12, -40);
-    c.rotate(0.12 * Math.sin(phase) + (run ? 0.42 : 0));
+    c.rotate(0.12 * Math.sin(phase) + (run ? 0.42 : 0) + habit * 0.2);
+    if (folded) c.scale(1, -0.88);
     path("M0 0 Q-22 -1 -36 -19 Q-36 -3 -27 0 L-47 -2 Q-37 23 2 20Z", color, ink, 3);
     path("M0 14 Q-24 21 -40 4 L-14 5 L-25 -4Z", dark);
     c.restore();
@@ -64,12 +80,25 @@ export function drawCourier(
   }
   c.translate(0, bounce);
   c.rotate(
-    (run ? 0.11 : hit ? -0.17 : win ? -0.04 : 0.015 * Math.sin(phase)) + anticipation * 0.06,
+    handling
+      ? 0
+      : (run ? 0.11 : hit ? -0.17 : win ? -0.04 : land ? 0.095 : lean + 0.015 * Math.sin(phase)) +
+          anticipation * 0.06,
   );
   // Satchel hinge, flap and buckled expedition suit
-  rect(-28, -46, 25, 29, dark, 6, ink, 3);
-  rect(-28, -42, 20, 11, color, 3, ink);
-  rect(-24, -34, 6, 6, brass, 1, ink, 1.5);
+  rect(-32, -43, 25, 28, dark, 5, ink, 3);
+  if (printing) {
+    // The clasp folds back to reveal paper and an empty die socket.
+    rect(-37, -49, 21, 13, ivory, 1, ink, 2);
+    rect(-42, -45, 22, 12, ivory, 1, ink, 2);
+    line(dark, 1.5, -39, -40, -26, -40);
+    path("M-30 -40L-51 -32L-50 -20L-29 -30Z", color, ink, 2);
+    dot(-46, -28, 3, brass, ink, 1.4);
+    line(ink, 4, -27, -37, -27, -21);
+  } else {
+    path("M-33 -42H-13V-31L-23 -26L-33 -30Z", color, ink, 2);
+    rect(-28, -30, 7, 9, brass, 1, ink, 1.5);
+  }
   path("M-13 -44 Q-21 -28 -19 -18 Q-3 -12 19 -18 L15 -43Z", suit, ink, 3);
   path("M-14 -42 L16 -21 L16 -16 L-18 -38Z", "#80462f");
   line(ink, 4, -16, -20, -2, -18, 17, -20);
@@ -78,8 +107,28 @@ export function drawCourier(
   dot(8, -32, 2, ivory);
   function arm(side: number) {
     const swing = side * stride;
-    const gx = side * (24 + (hit || jump ? 9 : 0)) - 11 * swing;
-    const gy = win ? -61 : jump ? -43 + side * 7 : hit ? -45 : -24 - 8 * Math.abs(swing);
+    let gx = side * (24 + (folded || jump ? 9 : 0)) - 11 * swing;
+    let gy = win ? -61 : jump ? -43 + side * 7 : hit ? -45 : -24 - 8 * Math.abs(swing);
+    if (side < 0) {
+      // Pip leans into the launch. Tack tests the air, Pearl wipes her visor,
+      // Quill points, Snip checks the cape, Mallow tips the survey brim.
+      const xAim = [-34, -42, 7 + Math.sin(clock * 8) * 12, 34, -45, -23][seat];
+      const yAim = [-15, -72, -54, -35, -40, -77][seat];
+      gx += (xAim - gx) * habit;
+      gy += (yAim - gy) * habit;
+      if (printing) {
+        gx = -15;
+        gy = -23;
+      }
+      if (land && seat === 1) {
+        gx = -20;
+        gy = -54;
+      }
+      if (land && seat === 5) {
+        gx = -20;
+        gy = -62;
+      }
+    }
     c.save();
     c.translate(side * 14, -35);
     const dx = reach && side > 0 ? 16 : gx - side * 14,
@@ -93,6 +142,15 @@ export function drawCourier(
       dot(5, -20, 8, brass, ink, 3);
       rect(-10, 3, 32, 9, brass, 2, ink, 3);
       star(24, -10, 10);
+    }
+    if (habit > 0.45 && side < 0 && seat === 2) {
+      path("M-8 -16L12 -16L14 4L-6 7Z", ivory, ink, 1.5);
+      star(12, -17, 7);
+    }
+    if (habit > 0.45 && side < 0 && seat === 3) {
+      line(ink, 6, 3, 2, 18, 5);
+      line(brass, 3, 3, 2, 16, 5);
+      path("M15 0L26 6L15 10Z", brass, ink, 1.7);
     }
     dot(0, 0, 9, "#34495c", ink, 3);
     dot(-side * 7, -3, 4, "#526e78", ink, 1.5);
@@ -118,13 +176,14 @@ export function drawCourier(
   }
   const radius = seat === 2 ? 33 : 31;
   dot(-1, -66, radius, grad(-96, -38, ivory, ivory, "#9cb7be"), ink, 3, 28);
-  const eyeline = seat === 5 && hit ? 11 : 0;
+  const eyeline = seat === 5 && folded ? 16 : seat === 5 ? -habit * 6 : 0;
   if (seat === 0) {
     for (const s of [-1, 1]) {
       c.save();
       c.translate(s * 17, -87);
       c.rotate(
-        s * (hit ? 1.1 + s * 0.4 : 0.32 + s * 0.09 * Math.sin(phase)) - Math.abs(stride) * 0.25,
+        s * (folded ? 1.1 + s * 0.4 : 0.32 + s * 0.09 * Math.sin(phase) + habit * 0.21) -
+          Math.abs(stride) * 0.25,
       );
       rect(-6, -26, 12, 28, color, 6, ink, 3);
       if (s < 0) {
@@ -138,7 +197,8 @@ export function drawCourier(
   if (seat === 3) {
     c.save();
     c.translate(-5, -89);
-    c.rotate(hit ? 1.7 : 0.11 * Math.sin(phase));
+    c.rotate(folded ? -1.3 : 0.11 * Math.sin(phase) + habit * 1.55);
+    if (folded) c.scale(1.5, 0.75);
     path(
       "M2 1 Q-6 -15 -23 -7 Q-44 -3 -37 -23 C-32 -35 -13 -30 -18 -19 Q-20 -13 -26 -15 Q-21 -20 -27 -21 Q-32 -18 -28 -15 C-22 -11 -4 -28 7 -1Z",
       color,
@@ -159,7 +219,7 @@ export function drawCourier(
     c.translate(5 + side * 10, -61);
     dot(side * 4, 5, 4, "#f55c5088", "", 0, 2.7);
     if (blink || win) path("M-4 0 Q0 -6 4 0", "", ink, 2.7);
-    else if (hit) line(ink, 2.7, side * 4, -4, -side * 3, 0, side * 4, 2);
+    else if (hit || (land && seat !== 5)) line(ink, 2.7, side * 4, -4, -side * 3, 0, side * 4, 2);
     else {
       dot(1, 0, 3.7, ink, "", 0, 5.5);
       dot(2, -2, 1.4, ivory);
@@ -181,9 +241,14 @@ export function drawCourier(
     line(ink, 3, -27, -67, -27, -59);
     dot(19 - 13 * Math.cos(phase), -49, 3, "#aae9ed", ivory, 1);
   }
+  if (seat === 1 && folded) {
+    path("M-34 -85L-29 -51L9 -61Z", color, ink, 3);
+    path("M-29 -77L-24 -55L-4 -62Z", ivory);
+  }
   if (seat === 5) {
     c.save();
     c.translate(0, eyeline);
+    c.rotate(habit * 0.15);
     path("M-24 -85 L-19 -99 L-7 -97 L0 -101 Q25 -100 24 -82Z", color, ink, 3);
     path("M-32 -84 L34 -86 L40 -80 L30 -79 L30 -76 Q-9 -72 -32 -80Z", color, ink, 3);
     line(ivory, 2, -24, -82, 17, -83);
@@ -191,6 +256,9 @@ export function drawCourier(
   }
   c.restore();
   arm(-1);
+  if (land) {
+    for (const s of [-1, 1]) line(ink, 2, s * 25, -8, s * 35, -11);
+  }
   if (win) {
     star(-34, -85, 11, brass);
     star(42, -65, 9, brass);
