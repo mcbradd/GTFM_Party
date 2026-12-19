@@ -2,10 +2,12 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.1** · [a82dc60](https://github.com/mcbradd/GTFM_Party/commit/a82dc606e8ef58ded8e86621b8d0f0384cc3a5bc) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50478178384) · Built 2026-12-19T10:53:38.809Z
+Verified **v0.1.1** · [233bb80](https://github.com/mcbradd/GTFM_Party/commit/233bb80a06b0a2d5edbe055829afff087b9a939e) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50478512781) · Built 2026-12-19T10:57:09.580Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [dd20d24](https://github.com/mcbradd/GTFM_Party/commit/dd20d244c1852f7db3561d9d5cdcb9ac6651ce2a) | Show how words become obstacles and refresh the title preview | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [d58d543](https://github.com/mcbradd/GTFM_Party/commit/d58d54322e0e57164bb3320d3d6e7ccd578175e8) | Pitch the obstacle race and show first-time players what they can build | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [cab94b8](https://github.com/mcbradd/GTFM_Party/commit/cab94b89f67db02b99f57e53d39418197614a40a) | Link plans, development and future community trials from the welcome page (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [95a9571](https://github.com/mcbradd/GTFM_Party/commit/95a957196edb36019632bac971d607189367c719) | Match Release by path and reconcile competing merge decisions | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [ccc7281](https://github.com/mcbradd/GTFM_Party/commit/ccc72812859df7977e4383fa7d006daedfa4ff63) | Endorse the unchanged 2.4 plans with a 2.5 handoff and hearing record (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
