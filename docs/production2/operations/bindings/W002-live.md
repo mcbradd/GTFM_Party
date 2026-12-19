@@ -1,0 +1,7 @@
+# Issue 3 · W002 public receipt and six-hour production check
+
+Producer AX · W002/F01.r3/Producer/5/1 · 19 December 2026, 16:46:40 UTC. Commit these controls before observing results. Apply [W002](W002-checks.md), [F01](W002-F01-checks.md) and Release's checklist at `64c4bef`. This registration admits no browser, build, posting or deployment.
+
+**Checks and Done.** Reconcile the signed W002 and parallel W003 journal cuts and previous accepted record. Match test ancestry, reviewed scopes, both receipt blobs, PR, main and report identity, deployment, raw evidence digests and independent decisions. Keep Classic and isolated contract proofs separate. Track inherited alias omissions through their assigned successors. Report UTC service window, status, per-step contributor occupancy, costs, failures, held work, resource and queue measurements, coverage and forecast once per activity. Hold any disputed cell. Do not declare later or public qualification.
+
+Before observation use an invented valid receipt, then independently change the tested tree, report predecessor, released count or accepted scope, omit each signer, drop either alias follow-up, substitute codec playback for gameplay, duplicate a charged interval, credit an open interval, overlap a slot or heavy grant, claim unmetered costs or miss the six-hour deadline. Require each mutant to fail for that reason. Append observations in a separate commit.
