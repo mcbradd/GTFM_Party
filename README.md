@@ -7,31 +7,39 @@
 
 <p align="center"><img src="docs/welcome/banner.svg" width="590" alt="GTFM_Party"></p>
 
-# Welcome to GTFM_Party!
+# Can you beat your own obstacle course?
 
-**Type a trap. Beat your own course.** Six players take turns building a race with words. Try a *bouncy crate* and see who finds the shortcut. Choose **Solo** to play against five bots or **Host** to invite friends. You can play right in your browser without an account.
+**GTFM_Party is a browser game for 1–6 players.** Take turns building obstacle courses and racing through them together. The trick is to slow your friends down without getting stuck yourself.
 
-First time on GitHub? You’re welcome here. If you can draw a maze with dots or pick five words for a bot, you can make something everyone gets to play. Both ways to contribute use a free [GitHub account](https://github.com/signup). Your username and design will be public.
+**35 seconds to build.** Choose words to place obstacles on the course. A `crate` blocks the path. A `bouncy crate` launches racers forward. Can you hide a shortcut in plain sight?
 
-[How to play](#how-to-play) · [Play community creations](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md#play-the-collection) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Developer guide](#developer-guide)
+**20 seconds to race.** Everyone races for the exit. Beat your own course and earn a point for each rival left behind. Run out of time and lose a point for each rival who made it. The highest score after six rounds wins.
+
+**[Play now](https://mcbradd.github.io/GTFM_Party/)** against five computer opponents or invite your friends. No download or account needed.
+
+## Help build the next race
+
+Draw a maze with `.` and `#` or choose five objects for a computer opponent to place. **No coding experience needed.** When your design goes live, you get credit and a link you can send to friends. See if they can beat it.
+
+[Make your own design](#contribute-yourself) · [Use an AI agent](#contribute-with-ai) · [Try community creations](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md#play-the-collection) · [How to play](#how-to-play) · [Developer guide](#developer-guide)
 
 ## Contribute yourself
 
-**Pick a small project.** Try either example first, then copy the command for the one you’d like to make.
+First time on GitHub? All you need is a [free account](https://github.com/signup) and a few public comments. No coding required. Try an example, then copy the command beside it.
 
-| Your idea | Try one | Copy this |
+| Make something | Try it | Copy this |
 | --- | --- | --- |
-| Draw a course using `.` for floor and `#` for walls | [Race Opal Forks](https://mcbradd.github.io/GTFM_Party/?board=opal-forks) | `/join board` |
-| Choose five words or phrases for a bot to build with | [Watch Ember Jump](https://mcbradd.github.io/GTFM_Party/?tactic=ember-jump) | `/join tactic` |
+| Draw a maze with `.` for floor and `#` for walls | [Race Opal Forks](https://mcbradd.github.io/GTFM_Party/?board=opal-forks) | `/join board` |
+| Choose five objects for a computer opponent to place | [Watch Ember Jump](https://mcbradd.github.io/GTFM_Party/?tactic=ember-jump) | `/join tactic` |
 
-1. **Say hello with the command.** Sign in and open [the sign-up conversation](https://github.com/mcbradd/GTFM_Party/issues/5). GitHub calls this an *issue*. Scroll to the comment box at the bottom, paste the command and click **Comment**.
-2. **Look for your name.** Wait for **github-actions[bot]** to reply with your **active story**. That’s a little design challenge reserved for you for four hours.
-3. **Send your design.** Follow the [examples and rules](CONTRIBUTING.md#comment-delivery) and post your `/deliver` message in a new comment. If a check fails, you can fix your design and try again in another comment.
-4. **Share your game.** After acceptance, post `/release` followed by your story name. Once the game updates, open the playable link in the bot’s reply and send it to a friend.
+1. **Claim a challenge.** Sign in and open [the sign-up thread](https://github.com/mcbradd/GTFM_Party/issues/5). Paste your command in the box at the bottom and click **Comment**.
+2. **Make it yours.** Look for a reply from **github-actions[bot]** with your name and **active story**. That’s your challenge for the next four hours.
+3. **Send it in.** Follow the [design rules and example](CONTRIBUTING.md#comment-delivery) to post a new `/deliver` comment. If a check fails, fix it and try again in a fresh comment.
+4. **Challenge a friend.** Once accepted, post `/release` followed by your story name. When the game updates, share the playable link from the bot’s reply.
 
 ## Contribute with AI
 
-Prefer to let an agent handle the steps? Copy the whole prompt below into an AI agent that can read GitHub and post comments on your behalf. It will ask for a design challenge, make a submission and check whether it went live. You don’t need to install anything or share a password.
+**Let an AI agent design a course or pick obstacles for you.** Copy the prompt into an AI agent that can read GitHub and post public comments from your account. It submits the design, checks the results and brings you the playable link. Your username and design will be public.
 
 ```text
 Help me develop GTFM_Party at https://github.com/mcbradd/GTFM_Party.
@@ -48,7 +56,7 @@ Never expose credentials. If GitHub isn't connected, tell me how to connect it.
 
 [![The six stops of a GTFM_Party race. Play Ember Arch.](docs/community.png)](https://mcbradd.github.io/GTFM_Party/?board=ember-arch)
 
-Look for your name on [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md). Each human-authored change saved to the project earns a point, excluding merges. The [change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) shows who made each change.
+Find your name on [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md). Each published design earns you a point. The [change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) shows who made each change.
 
 [![Last verified release and community course and CPU tactic counts. Open the full report for exact figures.](https://raw.githubusercontent.com/mcbradd/GTFM_Party/live-report/scoreboard.svg)](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md)
 
@@ -56,15 +64,21 @@ Look for your name on [High Score](https://github.com/mcbradd/GTFM_Party/blob/li
 
 ## How to play
 
-Type a trap. Beat your own course. Choose **Solo** for five CPU rivals or **Watch** for a six-CPU exhibition. To invite friends, choose **Host**, share the site and four-letter code, then start. Everyone else chooses **Join** and enters those letters before the host starts. One player per browser. Empty seats automatically play. Keep the host tab active. A closed host ends the game, and a departing guest yields their seat to a CPU. Start a new room for a rematch.
+**Pick your race.** Choose **Solo** to play against five bots or **Watch** to see six bots compete. On a phone, turn the screen sideways. Sound starts off.
 
-Play on PC or rotate a phone to landscape. The room clock continues during rotation. Each of six stops gives a different maker 35 seconds to tap two doors at least six tiles apart, then type or pick words and tap empty floor. Leave an ordinary route. Try **bouncy crate** to cross three cells or add water next to fire to put it out. Undo reverses the most recent edit. Go starts the countdown early.
+**Bring friends.** Choose **Host** and share the game link and four-letter code. Friends choose **Join** and enter the code on their own devices before you start. Bots fill empty seats. Keep the host tab open and active.
 
-Race to the gold exit within 20 seconds with arrows, WASD or the directional pad. Hold to repeat. Runners can overlap. Fire and spikes return you to the entrance. Only the maker scores. Finish and gain one per opponent left behind. Miss and lose one per opponent who finished. High score wins, including ties. Sound starts off.
+1. **Build for 35 seconds.** Place the entrance and exit at least six tiles apart. Type or pick a word, then tap an empty tile. Place up to eight objects and leave a clear path. **Undo** takes back a move. **Go** starts the race early.
+2. **Race for 20 seconds.** Use the arrow keys, WASD or the on-screen pad. Hold to keep moving. Run through other players, dodge spikes and avoid fire. Both hazards send you back to the start. Place water beside fire during the build to put it out.
+3. **Score on your turn.** Only the builder scores. If three rivals finish and two miss, you earn **2 points** if you finish or lose **3 points** if you miss. Everyone builds once. After six races, the highest score wins. Tied players share the win.
 
-### Preview scope
+### About this prototype
 
-The ten nouns and four optional modifiers form a curated English catalogue. Rooms use [PeerJS](https://peerjs.com/client/getting-started) signaling and WebRTC. Share codes with trusted friends. A code is an invitation, not authentication. Restricted networks, sleeping browsers and service outages can prevent play. There is no account, host migration, mid-match joining or persistent score store. No physical-phone or cross-network qualification is implied.
+Choose from ten objects and four modifiers. Try `frozen rock` to slide or `sticky tree` to slow runners down.
+
+Rooms use [PeerJS](https://peerjs.com/client/getting-started) and WebRTC. Share codes only with friends you trust. Anyone with the code can join before the race starts. If a guest leaves, a bot takes over. If the host leaves, the game ends. Start a new room for a rematch.
+
+The timer keeps running when you rotate your phone. Network restrictions, sleeping browsers and service outages can interrupt play. Scores reset between games. Physical phones and play across different networks haven’t been fully tested.
 
 [Product spec](docs/product.md) · [Production plan](docs/production.md) · [Interface contract](docs/contract.md) · [Review decisions](docs/moderation.md) · [All review records](docs/reviews) · [Entity research](docs/words.md) · [Party design research](docs/feel.md)
 
