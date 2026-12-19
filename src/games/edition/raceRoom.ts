@@ -51,11 +51,17 @@ export function raceRoom(receive: Receive, begin: () => void) {
     if (closed) return;
     for (const wire of wires.values()) if (wire.open) wire.send(packet);
   }
-  // A deployment can land while five players are joining. Check the public
-  // revision only after a mismatch. Never close a lobby on a guest's say-so.
-  async function versionHelp(host: boolean, hostSha: unknown) {
+  // A deployment can land while five players are joining. Seated guests
+  // only see a closed connection when P1 reloads to update the room.
+  async function versionHelp(reason: "host" | "rejected" | "lost", hostSha?: unknown) {
+    const host = reason === "host";
     if (host) help.textContent = "A player has a different game version. Checking for updates…";
-    else fail(mismatch);
+    else
+      fail(
+        reason === "lost"
+          ? "Lost connection to P1. Ask P1 which code to use before rejoining."
+          : mismatch,
+      );
     try {
       const response = await fetch("build.json?check=" + Date.now(), {
         cache: "no-store",
@@ -68,7 +74,7 @@ export function raceRoom(receive: Receive, begin: () => void) {
         if (host)
           help.textContent =
             "A player needs to reload. Keep this room open and share the same code.";
-        else
+        else if (reason === "rejected")
           output.textContent =
             "Your game is current. Ask P1 to reload, host again and share the new code.";
         return;
@@ -119,7 +125,11 @@ export function raceRoom(receive: Receive, begin: () => void) {
       let id = -1;
       const lost = () => {
         if (closed) return;
-        if (!host) return fail("Host disconnected or room full.");
+        if (!host) {
+          if (!active && seat > 0) void versionHelp("lost");
+          else fail("Host disconnected or room full.");
+          return;
+        }
         if (wires.get(id) !== wire) return;
         wires.delete(id);
         if (active) fail("P" + (id + 1) + " disconnected. Match stopped.");
@@ -135,7 +145,7 @@ export function raceRoom(receive: Receive, begin: () => void) {
         const full = active || wires.size >= 5;
         if (full || wire.metadata !== __BUILD__.sha) {
           wire.send(full ? ["reject", "Room full."] : ["reject", mismatch, __BUILD__.sha]);
-          if (!full) void versionHelp(true, __BUILD__.sha);
+          if (!full) void versionHelp("host");
           setTimeout(() => wire.close(), 500);
           return;
         }
@@ -152,7 +162,7 @@ export function raceRoom(receive: Receive, begin: () => void) {
         } else if (active) receive(0, raw);
         else if (raw[0] === "reject") {
           if (raw[1] === mismatch || raw[1] === "Refresh to match the host version.")
-            void versionHelp(false, raw[2]);
+            void versionHelp("rejected", raw[2]);
           else fail(String(raw[1]).slice(0, 80));
         } else if (raw[0] === "seat" && Number.isInteger(raw[1]) && raw[1] >= 1 && raw[1] <= 5) {
           seat = raw[1];
