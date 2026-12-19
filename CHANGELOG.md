@@ -2,10 +2,12 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+265.1** · [c170d12](https://github.com/mcbradd/GTFM_Party/commit/c170d12e9f18c7d43471365badbbaa42f731c839) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50553996010) · Built 2026-12-19T23:30:51.442Z
+Verified **v0.1.2+267.1** · [9568caa](https://github.com/mcbradd/GTFM_Party/commit/9568caa30933fe881ea05bad183b115331570384) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50554434419) · Built 2026-12-19T23:35:01.116Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [9568caa](https://github.com/mcbradd/GTFM_Party/commit/9568caa30933fe881ea05bad183b115331570384) | Give shipping crates, cartons and steel containers their shared cargo behavior (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [abeff2d](https://github.com/mcbradd/GTFM_Party/commit/abeff2d3a868dd1d8b40549136821d88656d2787) | Match maker prompts to the online grab and switch controls (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [c170d12](https://github.com/mcbradd/GTFM_Party/commit/c170d12e9f18c7d43471365badbbaa42f731c839) | Inherit shared plank behavior for structural timber and wooden beams (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [986c76e](https://github.com/mcbradd/GTFM_Party/commit/986c76e77ee294cb2210affe384bcbc9ba12fde3) | Preserve the maker's exact platform height at the banks (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [1a61df3](https://github.com/mcbradd/GTFM_Party/commit/1a61df364a8642d4ca65466163930cd110325aa9) | Let makers reverse buoyancy on shared platforms, cargo and boats (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
