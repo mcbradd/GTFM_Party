@@ -21,7 +21,23 @@
       "device": "touch",
       "held": [],
       "inputRevision": 3,
-      "timeout": "Hold for free"
+      "timeout": "Timeout · Split Hammer → Twin Pipes · 0 Fare · Sail · No claim"
+    },
+    "fallback": {
+      "board": "The Hanging Line",
+      "published": "before input",
+      "route": ["B.s", "M.s"],
+      "steps": 1,
+      "addedSteps": 0,
+      "tolls": 0,
+      "priceFare": 0,
+      "floorTouches": [],
+      "automaticEvents": [],
+      "arrival": "Twin Pipes",
+      "district": "Millwater",
+      "mark": "Sail",
+      "claim": "No claim",
+      "offer": null
     },
     "quote": {
       "route": ["B.s", "M.s", "M.w"],
@@ -32,7 +48,11 @@
       "before": 2,
       "after": 1,
       "deadline": 899,
-      "mark": "Millwater",
+      "arrival": "Axle Room",
+      "district": "Millwater",
+      "floorTouches": [],
+      "automaticEvents": [],
+      "mark": "Sail",
       "offer": "pan B",
       "condition": "only on winning priority, next visit",
       "revision": 7,
@@ -84,7 +104,11 @@
           "before": 2,
           "after": 1,
           "deadline": 899,
-          "mark": "Millwater",
+          "arrival": "Axle Room",
+          "district": "Millwater",
+          "floorTouches": [],
+          "automaticEvents": [],
+          "mark": "Sail",
           "offer": "pan B",
           "condition": "only on winning priority, next visit"
         }
@@ -104,7 +128,11 @@
           "before": 2,
           "after": 1,
           "deadline": 899,
-          "mark": "Millwater",
+          "arrival": "Axle Room",
+          "district": "Millwater",
+          "floorTouches": [],
+          "automaticEvents": [],
+          "mark": "Sail",
           "offer": "pan B",
           "condition": "only on winning priority, next visit"
         }
@@ -124,7 +152,11 @@
           "before": 2,
           "after": 1,
           "deadline": 899,
-          "mark": "Millwater",
+          "arrival": "Axle Room",
+          "district": "Millwater",
+          "floorTouches": [],
+          "automaticEvents": [],
+          "mark": "Sail",
           "offer": "pan B",
           "condition": "only on winning priority, next visit"
         }
@@ -144,7 +176,11 @@
           "before": 2,
           "after": 1,
           "deadline": 899,
-          "mark": "Millwater",
+          "arrival": "Axle Room",
+          "district": "Millwater",
+          "floorTouches": [],
+          "automaticEvents": [],
+          "mark": "Sail",
           "offer": "pan B",
           "condition": "only on winning priority, next visit"
         }
@@ -164,7 +200,11 @@
           "before": 2,
           "after": 1,
           "deadline": 899,
-          "mark": "Millwater",
+          "arrival": "Axle Room",
+          "district": "Millwater",
+          "floorTouches": [],
+          "automaticEvents": [],
+          "mark": "Sail",
           "offer": "pan B",
           "condition": "only on winning priority, next visit"
         }
@@ -184,7 +224,11 @@
           "before": 2,
           "after": 1,
           "deadline": 899,
-          "mark": "Millwater",
+          "arrival": "Axle Room",
+          "district": "Millwater",
+          "floorTouches": [],
+          "automaticEvents": [],
+          "mark": "Sail",
           "offer": "pan B",
           "condition": "only on winning priority, next visit"
         }
@@ -204,7 +248,11 @@
           "before": 2,
           "after": 1,
           "deadline": 899,
-          "mark": "Millwater",
+          "arrival": "Axle Room",
+          "district": "Millwater",
+          "floorTouches": [],
+          "automaticEvents": [],
+          "mark": "Sail",
           "offer": "pan B",
           "condition": "only on winning priority, next visit"
         }
@@ -224,7 +272,11 @@
           "before": 2,
           "after": 1,
           "deadline": 899,
-          "mark": "Millwater",
+          "arrival": "Axle Room",
+          "district": "Millwater",
+          "floorTouches": [],
+          "automaticEvents": [],
+          "mark": "Sail",
           "offer": "pan B",
           "condition": "only on winning priority, next visit"
         }
@@ -244,7 +296,11 @@
           "before": 2,
           "after": 1,
           "deadline": 899,
-          "mark": "Millwater",
+          "arrival": "Axle Room",
+          "district": "Millwater",
+          "floorTouches": [],
+          "automaticEvents": [],
+          "mark": "Sail",
           "offer": "pan B",
           "condition": "only on winning priority, next visit"
         }
@@ -264,7 +320,11 @@
           "before": 2,
           "after": 1,
           "deadline": 899,
-          "mark": "Millwater",
+          "arrival": "Axle Room",
+          "district": "Millwater",
+          "floorTouches": [],
+          "automaticEvents": [],
+          "mark": "Sail",
           "offer": "pan B",
           "condition": "only on winning priority, next visit"
         }
@@ -284,7 +344,11 @@
           "before": 2,
           "after": 1,
           "deadline": 899,
-          "mark": "Millwater",
+          "arrival": "Axle Room",
+          "district": "Millwater",
+          "floorTouches": [],
+          "automaticEvents": [],
+          "mark": "Sail",
           "offer": "pan B",
           "condition": "only on winning priority, next visit"
         }
@@ -304,14 +368,18 @@
           "before": 2,
           "after": 1,
           "deadline": 899,
-          "mark": "Millwater",
+          "arrival": "Axle Room",
+          "district": "Millwater",
+          "floorTouches": [],
+          "automaticEvents": [],
+          "mark": "Sail",
           "offer": "pan B",
           "condition": "only on winning priority, next visit"
         }
       }
     ],
     "alternatives": {
-      "free": "Stop at M.s for 0 Fare",
+      "free": "Timeout · Split Hammer → Twin Pipes · 0 Fare · Sail · No claim",
       "blocked": "Hovering kettle misses the pan",
       "repair": "Ground the kettle or choose Travel only"
     },
@@ -378,7 +446,7 @@
         "inputRevision": 4,
         "direct": "Confirm again",
         "navigateThenFresh": "send once",
-        "at899": "Hold for free",
+        "at899": "Timeout · Split Hammer → Twin Pipes · 0 Fare · Sail · No claim",
         "pendingId": 31
       },
       {
@@ -387,7 +455,7 @@
         "inputRevision": 4,
         "direct": "Confirm again",
         "navigateThenFresh": "send once",
-        "at899": "Hold for free",
+        "at899": "Timeout · Split Hammer → Twin Pipes · 0 Fare · Sail · No claim",
         "pendingId": 31
       },
       {
@@ -414,7 +482,7 @@
         "inputRevision": 4,
         "direct": "Confirm again",
         "navigateThenFresh": "send once",
-        "at899": "Hold for free",
+        "at899": "Timeout · Split Hammer → Twin Pipes · 0 Fare · Sail · No claim",
         "pendingId": 31
       },
       {
@@ -423,7 +491,7 @@
         "inputRevision": 4,
         "direct": "Confirm again",
         "navigateThenFresh": "send once",
-        "at899": "Hold for free",
+        "at899": "Timeout · Split Hammer → Twin Pipes · 0 Fare · Sail · No claim",
         "pendingId": 31
       },
       {
@@ -432,7 +500,7 @@
         "inputRevision": 4,
         "direct": "Confirm again",
         "navigateThenFresh": "send once",
-        "at899": "Hold for free",
+        "at899": "Timeout · Split Hammer → Twin Pipes · 0 Fare · Sail · No claim",
         "pendingId": 31
       },
       {
@@ -441,7 +509,7 @@
         "inputRevision": 4,
         "direct": "Confirm again",
         "navigateThenFresh": "send once",
-        "at899": "Hold for free",
+        "at899": "Timeout · Split Hammer → Twin Pipes · 0 Fare · Sail · No claim",
         "pendingId": 31
       },
       {
@@ -459,7 +527,7 @@
         "inputRevision": 4,
         "direct": "Confirm again",
         "navigateThenFresh": "send once",
-        "at899": "Hold for free",
+        "at899": "Timeout · Split Hammer → Twin Pipes · 0 Fare · Sail · No claim",
         "pendingId": 31
       },
       {
@@ -468,7 +536,7 @@
         "inputRevision": 4,
         "direct": "Confirm again",
         "navigateThenFresh": "send once",
-        "at899": "Hold for free",
+        "at899": "Timeout · Split Hammer → Twin Pipes · 0 Fare · Sail · No claim",
         "pendingId": 31
       },
       {
@@ -477,7 +545,7 @@
         "inputRevision": 4,
         "direct": "Confirm again",
         "navigateThenFresh": "send once",
-        "at899": "Hold for free",
+        "at899": "Timeout · Split Hammer → Twin Pipes · 0 Fare · Sail · No claim",
         "pendingId": 31
       },
       {
@@ -486,7 +554,7 @@
         "inputRevision": 4,
         "direct": "Confirm again",
         "navigateThenFresh": "send once",
-        "at899": "Hold for free",
+        "at899": "Timeout · Split Hammer → Twin Pipes · 0 Fare · Sail · No claim",
         "pendingId": 31
       },
       {
@@ -502,7 +570,14 @@
     "layout": {
       "routeCss": 148,
       "nineTargetsCss": 428,
-      "labels": ["Lock · 1 Fare", "2 → 1", "Millwater", "Hold for free", "Travel only"],
+      "labels": [
+        "Lock · 1 Fare",
+        "2 → 1",
+        "Millwater",
+        "Axle Room · Sail",
+        "Timeout · Split Hammer → Twin Pipes · 0 Fare · Sail · No claim",
+        "Travel only"
+      ],
       "always": ["deadline", "focus", "role", "threat", "offer", "contingency", "repair"],
       "modes": ["quiet", "still", "high contrast", "large text", "mirrored touch"],
       "proseRequired": false
@@ -556,7 +631,7 @@
         "request": 31,
         "reserved": 0,
         "spent": 1,
-        "public": "Millwater · rival won pan",
+        "public": "Axle Room · Sail · rival won pan",
         "next": "Inspect priority"
       },
       {
@@ -564,7 +639,7 @@
         "request": 31,
         "reserved": 0,
         "spent": 1,
-        "public": "Millwater · rival won pan",
+        "public": "Axle Room · Sail · rival won pan",
         "next": "Inspect priority"
       }
     ],
@@ -601,7 +676,11 @@
       "before": 2,
       "after": 1,
       "deadline": 899,
-      "mark": "Millwater",
+      "arrival": "Axle Room",
+      "district": "Millwater",
+      "floorTouches": [],
+      "automaticEvents": [],
+      "mark": "Sail",
       "offer": null,
       "condition": null,
       "revision": 8,
@@ -612,10 +691,96 @@
     },
     "expired": {
       "at": 900,
-      "action": "Hold",
+      "reason": "timeout",
+      "action": "Travel",
+      "route": ["B.s", "M.s"],
+      "steps": 1,
+      "addedSteps": 0,
+      "tolls": 0,
+      "priceFare": 0,
+      "floorTouches": [],
+      "automaticEvents": [],
+      "arrival": "Twin Pipes",
+      "district": "Millwater",
+      "mark": "Sail",
+      "claim": "No claim",
+      "offer": null,
       "spent": 0,
-      "public": "Hold"
+      "reserved": 0,
+      "remainingFare": 2,
+      "submittedWord": false,
+      "unfinishedWord": "retained locally",
+      "public": "Twin Pipes · Sail · No claim"
     },
+    "deadlineCases": [
+      {
+        "south": 899,
+        "prior": "touch",
+        "dispatched": 0,
+        "arrival": null,
+        "accepted": 0,
+        "paid": 0,
+        "result": ["B.s", "M.s"]
+      },
+      {
+        "south": 899,
+        "prior": "pad navigated and painted",
+        "dispatched": 1,
+        "arrival": "before cutoff",
+        "accepted": 1,
+        "paid": 1,
+        "result": ["B.s", "M.s", "M.w"]
+      },
+      {
+        "south": 899,
+        "prior": "pad navigated and painted",
+        "dispatched": 1,
+        "arrival": "at cutoff",
+        "accepted": 0,
+        "paid": 0,
+        "result": ["B.s", "M.s"]
+      },
+      {
+        "pending": 31,
+        "dispatched": 0,
+        "order": ["settle accepted", "honor lock"],
+        "paid": 1,
+        "result": ["B.s", "M.s", "M.w"]
+      },
+      {
+        "pending": 31,
+        "dispatched": 0,
+        "order": ["settle refused", "use fallback"],
+        "paid": 0,
+        "result": ["B.s", "M.s"]
+      }
+    ],
+    "holds": [
+      {
+        "reason": "chosen",
+        "action": "Hold",
+        "route": ["B.s"],
+        "arrival": null,
+        "mark": "Sail",
+        "floorTouches": [],
+        "automaticEvents": [],
+        "spent": 0,
+        "offer": null,
+        "claim": "No claim"
+      },
+      {
+        "reason": "exceptional recovery",
+        "action": "Hold",
+        "route": ["B.s"],
+        "arrival": null,
+        "mark": "Sail",
+        "floorTouches": [],
+        "automaticEvents": [],
+        "spent": 0,
+        "offer": null,
+        "claim": "No claim"
+      }
+    ],
     "interruption": {
       "request": 31,
       "state": "pending",
@@ -676,6 +841,22 @@
     }
   },
   "refusals": [
+    {
+      "case": "ordinary timeout stays at Split Hammer",
+      "reason": "use the published free trip to Twin Pipes"
+    },
+    {
+      "case": "district used as supply mark",
+      "reason": "Twin Pipes and Axle Room each vote Sail"
+    },
+    {
+      "case": "apply fallback while a Lock awaits authority",
+      "reason": "settle the original request first"
+    },
+    {
+      "case": "submit unfinished word at expiry",
+      "reason": "keep the word local"
+    },
     {
       "case": "second Lock on pad loss",
       "reason": "31 still pending"

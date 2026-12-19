@@ -1,4 +1,20 @@
 const instruments = ["keys", "mouse", "touch", "pad"];
+// On the Hanging Line neither trip touches a weighing floor. The vote belongs to the landing.
+const timeout = "Timeout · Split Hammer → Twin Pipes · 0 Fare · Sail · No claim";
+const freeTrip = {
+  route: ["B.s", "M.s"],
+  steps: 1,
+  addedSteps: 0,
+  tolls: 0,
+  priceFare: 0,
+  floorTouches: [],
+  automaticEvents: [],
+  arrival: "Twin Pipes",
+  district: "Millwater",
+  mark: "Sail",
+  claim: "No claim",
+  offer: null,
+};
 const terms = {
   route: ["B.s", "M.s", "M.w"],
   tolls: 0,
@@ -8,7 +24,11 @@ const terms = {
   before: 2,
   after: 1,
   deadline: 899,
-  mark: "Millwater",
+  arrival: "Axle Room",
+  district: "Millwater",
+  floorTouches: [],
+  automaticEvents: [],
+  mark: "Sail",
   offer: "pan B",
   condition: "only on winning priority, next visit",
 };
@@ -40,7 +60,7 @@ const view = {
   device: "touch",
   held: [],
   inputRevision: 3,
-  timeout: "Hold for free",
+  timeout,
 };
 const transitions = instruments.flatMap((from) =>
   instruments.map((to) => {
@@ -51,7 +71,8 @@ const transitions = instruments.flatMap((from) =>
       inputRevision: switched ? 4 : 3,
       direct: switched ? "Confirm again" : "send once",
       navigateThenFresh: "send once",
-      at899: switched ? "Hold for free" : "pending",
+      // Direct press with no prior order. pendingId covers a separate already-sent request.
+      at899: switched ? timeout : "pending",
       pendingId: 31,
     };
   }),
@@ -87,11 +108,12 @@ export const example = {
   owner: "Layout",
   input: {
     view,
+    fallback: { board: "The Hanging Line", published: "before input", ...freeTrip },
     quote,
     devices,
     switchTrace,
     alternatives: {
-      free: "Stop at M.s for 0 Fare",
+      free: timeout,
       blocked: "Hovering kettle misses the pan",
       repair: "Ground the kettle or choose Travel only",
     },
@@ -137,7 +159,7 @@ export const example = {
     layout: {
       routeCss: 148,
       nineTargetsCss: 428,
-      labels: ["Lock · 1 Fare", "2 → 1", "Millwater", "Hold for free", "Travel only"],
+      labels: ["Lock · 1 Fare", "2 → 1", "Millwater", "Axle Room · Sail", timeout, "Travel only"],
       always: ["deadline", "focus", "role", "threat", "offer", "contingency", "repair"],
       modes: ["quiet", "still", "high contrast", "large text", "mirrored touch"],
       proseRequired: false,
@@ -166,7 +188,7 @@ export const example = {
         request: 31,
         reserved: 0,
         spent: 1,
-        public: "Millwater · rival won pan",
+        public: "Axle Room · Sail · rival won pan",
         next: "Inspect priority",
       },
       {
@@ -174,7 +196,7 @@ export const example = {
         request: 31,
         reserved: 0,
         spent: 1,
-        public: "Millwater · rival won pan",
+        public: "Axle Room · Sail · rival won pan",
         next: "Inspect priority",
       },
     ],
@@ -199,7 +221,73 @@ export const example = {
       next: "Lock",
       draft: "retained locally",
     },
-    expired: { at: 900, action: "Hold", spent: 0, public: "Hold" },
+    expired: {
+      at: 900,
+      reason: "timeout",
+      action: "Travel",
+      ...freeTrip,
+      spent: 0,
+      reserved: 0,
+      remainingFare: 2,
+      submittedWord: false,
+      unfinishedWord: "retained locally",
+      public: "Twin Pipes · Sail · No claim",
+    },
+    deadlineCases: [
+      {
+        south: 899,
+        prior: "touch",
+        dispatched: 0,
+        arrival: null,
+        accepted: 0,
+        paid: 0,
+        result: freeTrip.route,
+      },
+      {
+        south: 899,
+        prior: "pad navigated and painted",
+        dispatched: 1,
+        arrival: "before cutoff",
+        accepted: 1,
+        paid: 1,
+        result: terms.route,
+      },
+      {
+        south: 899,
+        prior: "pad navigated and painted",
+        dispatched: 1,
+        arrival: "at cutoff",
+        accepted: 0,
+        paid: 0,
+        result: freeTrip.route,
+      },
+      {
+        pending: 31,
+        dispatched: 0,
+        order: ["settle accepted", "honor lock"],
+        paid: 1,
+        result: terms.route,
+      },
+      {
+        pending: 31,
+        dispatched: 0,
+        order: ["settle refused", "use fallback"],
+        paid: 0,
+        result: freeTrip.route,
+      },
+    ],
+    holds: ["chosen", "exceptional recovery"].map((reason) => ({
+      reason,
+      action: "Hold",
+      route: ["B.s"],
+      arrival: null,
+      mark: "Sail",
+      floorTouches: [],
+      automaticEvents: [],
+      spent: 0,
+      offer: null,
+      claim: "No claim",
+    })),
     interruption: {
       request: 31,
       state: "pending",
@@ -256,6 +344,16 @@ export const example = {
     },
   },
   refusals: [
+    {
+      case: "ordinary timeout stays at Split Hammer",
+      reason: "use the published free trip to Twin Pipes",
+    },
+    { case: "district used as supply mark", reason: "Twin Pipes and Axle Room each vote Sail" },
+    {
+      case: "apply fallback while a Lock awaits authority",
+      reason: "settle the original request first",
+    },
+    { case: "submit unfinished word at expiry", reason: "keep the word local" },
     { case: "second Lock on pad loss", reason: "31 still pending" },
     { case: "visible draft in replay", reason: "private composition" },
     { case: "unpainted price", reason: "review required" },
