@@ -1,0 +1,34 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { drawCast } from "../../src/games/wordway/cast.ts";
+import type { State } from "../../src/games/wordway/types.ts";
+
+function record(time: number, reduced: boolean, done = false, clustered = true, seat = 2) {
+  const calls: unknown[][] = [];
+  const ctx = new Proxy({}, {
+    get: (_, key) => (...args: unknown[]) => calls.push([key, ...args]),
+    set: (_, key, value) => { calls.push([key, value]); return true; },
+  }) as CanvasRenderingContext2D;
+  const state: State = {
+    turn: 0, phase: "race", left: 150, humans: [], scores: [], start: 0, end: 90, stamps: [], delta: 0,
+    runners: Array.from({length: 6}, (_, index) => ({ cell: clustered ? 0 : index, done: done && index === 2, wait: 0 })),
+  };
+  drawCast(ctx, state, seat, time, reduced);
+  return calls;
+}
+
+test("numbers every courier and draws the local face atop a six-seat overlap", () => {
+  const calls = record(0, true);
+  const labels = calls.filter(([method]) => method === "fillText").map(([, label]) => label);
+  assert.deepEqual(labels, ["1", "2", "4", "5", "6", "3", "×6"]);
+  assert.deepEqual(record(0, true, false, false, -1).filter(([method]) => method === "fillText").map(([, label]) => label), ["1", "2", "3", "4", "5", "6"]);
+});
+
+test("keeps the gate band clear and preserves local and finish marks without motion", () => {
+  const calls = record(0, true);
+  assert.ok(calls.filter(([method]) => method === "translate").every(([, , y]) => Number(y) >= 40));
+  assert.notDeepEqual(calls, record(0, true, false, true, -1));
+  assert.notDeepEqual(calls, record(0, true, true));
+  assert.deepEqual(record(0, true, true), record(404, true, true));
+  assert.notDeepEqual(record(0, false, true), record(404, false, true));
+});
