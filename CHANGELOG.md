@@ -2,10 +2,12 @@
 
 [Play Wordway](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.1** · [16cd0d4](https://github.com/mcbradd/GTFM_Party/commit/16cd0d4b7d75dbff4d259d1e5d0ac45d44e7fcb5) · [Arcade run](https://github.com/mcbradd/GTFM_Party/actions/runs/50462110102) · Built 2026-12-19T07:53:52.573Z
+Verified **v0.1.1** · [0cb07b2](https://github.com/mcbradd/GTFM_Party/commit/0cb07b271f7bf12ac1e5f219c70c11773d7b30cb) · [Arcade run](https://github.com/mcbradd/GTFM_Party/actions/runs/50464008814) · Built 2026-12-19T08:14:06.256Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [ba6dee8](https://github.com/mcbradd/GTFM_Party/commit/ba6dee8c34761bdf4d2123ce780f3834386e8025) | Track linked CRs, audit failures and bound settled history | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [901a989](https://github.com/mcbradd/GTFM_Party/commit/901a9895bf19698e8ccd074333defb540c49b147) | Reconcile community intake, CI reviews and verified releases on GitHub runners | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [e3b928c](https://github.com/mcbradd/GTFM_Party/commit/e3b928cb05b12b9efd77dd54628f358080d60716) | Quote the manifest command so the production integrity audit can run | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [f6b79cf](https://github.com/mcbradd/GTFM_Party/commit/f6b79cf893541d0c025bd73771727dc9f3c9d797) | Audit every live Pages file and publish Wordway progress and High Score | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [00416fd](https://github.com/mcbradd/GTFM_Party/commit/00416fd5817117a1eb335296d3565a1401bbaf7e) | Add amber-jump from &#35;5 (comment 7863248973) | [@mcbradd](https://github.com/mcbradd) | +1 |
