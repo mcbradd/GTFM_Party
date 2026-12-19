@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+163.1** · [a29d559](https://github.com/mcbradd/GTFM_Party/commit/a29d5594c18fafd18acb3c70f4c23608b73f2057) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50534008963) · Built 2026-12-19T20:09:50.656Z
+Verified **v0.1.2+164.1** · [bb32c8c](https://github.com/mcbradd/GTFM_Party/commit/bb32c8cd9549e473029415f2b76217badbc18dfa) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50534223943) · Built 2026-12-19T20:11:46.114Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [bb32c8c](https://github.com/mcbradd/GTFM_Party/commit/bb32c8cd9549e473029415f2b76217badbc18dfa) | Match food preferences across pursuit, meal previews and feeding tasks (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [a29d559](https://github.com/mcbradd/GTFM_Party/commit/a29d5594c18fafd18acb3c70f4c23608b73f2057) | Choose a task while placing a creation or start with a suggested challenge (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [a298d4c](https://github.com/mcbradd/GTFM_Party/commit/a298d4c9a221ddd7b066038460222407a827e8f3) | Feed hungry creations once, restore their disposition and score feeding challenges (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [ed7d8f3](https://github.com/mcbradd/GTFM_Party/commit/ed7d8f3774e834445af235c7d3b95e45ce3cd71c) | Reuse either player's revealed phrases in practice or the next build (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
