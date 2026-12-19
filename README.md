@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+75.1** · [ad93698](https://github.com/mcbradd/GTFM_Party/commit/ad93698a4108c5bf9d95de3f2e1b4b0307aff4db) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50519735676) · Built 2026-12-19T17:51:15.756Z
+Verified **v0.1.2+76.1** · [be68e20](https://github.com/mcbradd/GTFM_Party/commit/be68e20f96e04cda03024e64cb06e6000ba946ec) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50520075150) · Built 2026-12-19T17:54:54.815Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -38,11 +38,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [be68e20](https://github.com/mcbradd/GTFM_Party/commit/be68e20f96e04cda03024e64cb06e6000ba946ec) | Make fire spread through wood, spare metal and yield to ice or the river (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [ad93698](https://github.com/mcbradd/GTFM_Party/commit/ad93698a4108c5bf9d95de3f2e1b4b0307aff4db) | Let the maker place a shared start and flag for both attempts (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [a1a5bbc](https://github.com/mcbradd/GTFM_Party/commit/a1a5bbcaa1f07209f9ec8f7833dfd858f4a23ae7) | Apply adjectives directly to a selected creation during a timed turn (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [f37f133](https://github.com/mcbradd/GTFM_Party/commit/f37f133b7947a91d257b7621985eaf7a2a69c07d) | Open GTFM&#95;Party on a two-maker match and keep the concept unproven (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [f3c1e08](https://github.com/mcbradd/GTFM_Party/commit/f3c1e08465be2afc20458f5d5f129516f9acaec4) | Let birds lift, carry and release creations as their mass changes (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [235bb6b](https://github.com/mcbradd/GTFM_Party/commit/235bb6b1d091368bb6b5098136d803e7c607c283) | Give two local players the same crossing, score the maker and swap roles (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Play the collection
 
