@@ -1,0 +1,371 @@
+{
+  "packet": "C2.v1",
+  "owner": "Matter",
+  "input": {
+    "recipe": {
+      "version": 1,
+      "sense": 27,
+      "form": 81,
+      "key": [[71, 220], [72, 16], [73, 4], [74, 4]],
+      "effects": [
+        {
+          "operation": 71,
+          "value": 220,
+          "part": 701,
+          "socket": "rim",
+          "rig": "tuning ring",
+          "action": "tune",
+          "visible": "low notch",
+          "cue": 91
+        },
+        {
+          "operation": 72,
+          "value": 16,
+          "part": 702,
+          "socket": "head",
+          "rig": "hammer",
+          "action": "boost",
+          "visible": "wide pulse",
+          "cue": 92
+        },
+        {
+          "operation": 73,
+          "value": 4,
+          "part": 703,
+          "socket": "stem",
+          "rig": "spring",
+          "action": "hold",
+          "visible": "four bars",
+          "cue": 93
+        },
+        {
+          "operation": 74,
+          "value": 4,
+          "part": 704,
+          "socket": "shell",
+          "rig": "felt",
+          "action": "damp",
+          "visible": "felt wrap",
+          "cue": 94
+        }
+      ],
+      "dimensionsMm": [400, 600],
+      "hullMm": [[-200, 0], [200, 0], [100, 600], [-100, 600]],
+      "basePart": 700,
+      "baseCue": 90,
+      "massGrams": 900,
+      "material": "brass",
+      "magnetic": false,
+      "channels": ["sound", "impact"],
+      "needs": ["new impact"],
+      "actuators": ["ring"],
+      "exclusions": ["sustained rest"],
+      "cost": {
+        "stamps": 1
+      },
+      "profile": {
+        "trigger": "new impact",
+        "band": "low",
+        "frequencyHz": 220,
+        "energy": 16,
+        "lossPerMetre": 2,
+        "damping": 4,
+        "sustainTicks": 4,
+        "interrupt": "stop on separation from driver or exhausted energy",
+        "threshold": 10,
+        "cue": "ring",
+        "still": "low notch with received strength"
+      },
+      "bare": {
+        "frequencyHz": 440,
+        "energy": 10,
+        "sustainTicks": 1,
+        "damping": 0
+      }
+    },
+    "distanceMetres": 1,
+    "rateHz": 60,
+    "pulses": [
+      {
+        "id": 1,
+        "signal": 101,
+        "incident": 1,
+        "emitter": 1,
+        "receiver": 20,
+        "striker": 21,
+        "pitch": "low",
+        "onset": 120,
+        "end": 124,
+        "owner": 3,
+        "operator": 4,
+        "contributors": [201, 301],
+        "channel": "sound",
+        "purpose": "score"
+      },
+      {
+        "id": 2,
+        "signal": 102,
+        "incident": 1,
+        "emitter": 1,
+        "receiver": 20,
+        "striker": 21,
+        "pitch": "low",
+        "onset": 125,
+        "end": 129,
+        "owner": 3,
+        "operator": 4,
+        "contributors": [202, 302],
+        "channel": "sound",
+        "purpose": "score"
+      },
+      {
+        "id": 3,
+        "signal": 103,
+        "incident": 2,
+        "emitter": 1,
+        "receiver": 20,
+        "striker": 21,
+        "pitch": "low",
+        "onset": 160,
+        "end": 164,
+        "owner": 3,
+        "operator": 4,
+        "contributors": [203, 303],
+        "channel": "sound",
+        "purpose": "score"
+      },
+      {
+        "id": 4,
+        "signal": 104,
+        "incident": 2,
+        "emitter": 1,
+        "receiver": 20,
+        "striker": 21,
+        "pitch": "low",
+        "onset": 166,
+        "end": 170,
+        "owner": 3,
+        "operator": 4,
+        "contributors": [204, 304],
+        "channel": "sound",
+        "purpose": "score"
+      },
+      {
+        "id": 5,
+        "signal": 105,
+        "incident": 3,
+        "emitter": 1,
+        "receiver": 20,
+        "striker": 21,
+        "pitch": "low",
+        "onset": 200,
+        "end": 204,
+        "owner": 3,
+        "operator": 4,
+        "contributors": [205, 305],
+        "channel": "sound",
+        "purpose": "score"
+      },
+      {
+        "id": 6,
+        "signal": 106,
+        "incident": 3,
+        "emitter": 1,
+        "receiver": 20,
+        "striker": 21,
+        "pitch": "low",
+        "onset": 207,
+        "end": 211,
+        "owner": 3,
+        "operator": 4,
+        "contributors": [206, 306],
+        "channel": "sound",
+        "purpose": "taught"
+      },
+      {
+        "id": 7,
+        "signal": 107,
+        "incident": 4,
+        "emitter": 1,
+        "receiver": 20,
+        "striker": 21,
+        "pitch": "low",
+        "onset": 240,
+        "end": 244,
+        "owner": 3,
+        "operator": 4,
+        "contributors": [207, 307],
+        "channel": "sound",
+        "purpose": "score"
+      },
+      {
+        "id": 8,
+        "signal": 108,
+        "incident": 4,
+        "emitter": 2,
+        "receiver": 20,
+        "striker": 22,
+        "pitch": "low",
+        "onset": 240,
+        "end": 244,
+        "owner": 3,
+        "operator": 4,
+        "contributors": [208, 308],
+        "channel": "sound",
+        "purpose": "score"
+      },
+      {
+        "id": 9,
+        "signal": 109,
+        "incident": 4,
+        "emitter": 3,
+        "receiver": 20,
+        "striker": 23,
+        "pitch": "low",
+        "onset": 240,
+        "end": 244,
+        "owner": 3,
+        "operator": 4,
+        "contributors": [209, 309],
+        "channel": "sound",
+        "purpose": "score"
+      },
+      {
+        "id": 10,
+        "signal": 110,
+        "incident": 4,
+        "emitter": 4,
+        "receiver": 20,
+        "striker": 24,
+        "pitch": "low",
+        "onset": 240,
+        "end": 244,
+        "owner": 3,
+        "operator": 4,
+        "contributors": [210, 310],
+        "channel": "sound",
+        "purpose": "score"
+      },
+      {
+        "id": 11,
+        "signal": 111,
+        "incident": 4,
+        "emitter": 5,
+        "receiver": 20,
+        "striker": 25,
+        "pitch": "low",
+        "onset": 240,
+        "end": 244,
+        "owner": 3,
+        "operator": 4,
+        "contributors": [211, 311],
+        "channel": "sound",
+        "purpose": "score"
+      },
+      {
+        "id": 12,
+        "signal": 112,
+        "incident": 4,
+        "emitter": 6,
+        "receiver": 20,
+        "striker": 26,
+        "pitch": "low",
+        "onset": 240,
+        "end": 244,
+        "owner": null,
+        "operator": null,
+        "contributors": [212, 312],
+        "channel": "sound",
+        "purpose": "score"
+      }
+    ],
+    "miss": {
+      "tick": 245,
+      "contact": false
+    },
+    "driverCut": 122
+  },
+  "expected": {
+    "consumers": [
+      {
+        "removed": 0,
+        "rules": [220, 10, 4, true, [701, 702, 703, 704], [91, 92, 93, 94]],
+        "Workshop": [220, 10, 4, true, [701, 702, 703, 704], [91, 92, 93, 94]],
+        "Index": [220, 10, 4, true, [701, 702, 703, 704], [91, 92, 93, 94]],
+        "presentation": [220, 10, 4, true, [701, 702, 703, 704], [91, 92, 93, 94]]
+      },
+      {
+        "removed": 71,
+        "rules": [440, 10, 4, true, [702, 703, 704], [92, 93, 94]],
+        "Workshop": [440, 10, 4, true, [702, 703, 704], [92, 93, 94]],
+        "Index": [440, 10, 4, true, [702, 703, 704], [92, 93, 94]],
+        "presentation": [440, 10, 4, true, [702, 703, 704], [92, 93, 94]]
+      },
+      {
+        "removed": 72,
+        "rules": [220, 4, 4, false, [701, 703, 704], [91, 93, 94]],
+        "Workshop": [220, 4, 4, false, [701, 703, 704], [91, 93, 94]],
+        "Index": [220, 4, 4, false, [701, 703, 704], [91, 93, 94]],
+        "presentation": [220, 4, 4, false, [701, 703, 704], [91, 93, 94]]
+      },
+      {
+        "removed": 73,
+        "rules": [220, 10, 1, true, [701, 702, 704], [91, 92, 94]],
+        "Workshop": [220, 10, 1, true, [701, 702, 704], [91, 92, 94]],
+        "Index": [220, 10, 1, true, [701, 702, 704], [91, 92, 94]],
+        "presentation": [220, 10, 1, true, [701, 702, 704], [91, 92, 94]]
+      },
+      {
+        "removed": 74,
+        "rules": [220, 14, 4, true, [701, 702, 703], [91, 92, 93]],
+        "Workshop": [220, 14, 4, true, [701, 702, 703], [91, 92, 93]],
+        "Index": [220, 14, 4, true, [701, 702, 703], [91, 92, 93]],
+        "presentation": [220, 14, 4, true, [701, 702, 703], [91, 92, 93]]
+      }
+    ],
+    "attacks": [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112],
+    "marks": [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112],
+    "captions": [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112],
+    "muted": {
+      "attacks": [],
+      "marks": [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112]
+    },
+    "materialTicks": [[120], [160, 166], [200, 207]],
+    "miss": [],
+    "interruptedEnd": 122
+  },
+  "refusals": [
+    {
+      "case": "silent second score",
+      "reason": "required attacks"
+    },
+    {
+      "case": "Workshop claims missing boost",
+      "reason": "consumer disagreement"
+    },
+    {
+      "case": "debounce at six ticks",
+      "reason": "material boundary"
+    },
+    {
+      "case": "swap owner and operator",
+      "reason": "wrong attribution"
+    },
+    {
+      "case": "missing cause",
+      "reason": "wrong attribution"
+    },
+    {
+      "case": "invent bounce",
+      "reason": "no contact"
+    },
+    {
+      "case": "unpowered tail",
+      "reason": "interrupt"
+    },
+    {
+      "case": "mutable stock",
+      "reason": "instance state"
+    }
+  ]
+}
