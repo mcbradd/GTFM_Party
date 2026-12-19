@@ -2,15 +2,16 @@
 
 [Play Wordway](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.1** · [00416fd](https://github.com/mcbradd/GTFM_Party/commit/00416fd5817117a1eb335296d3565a1401bbaf7e) · [Arcade run](https://github.com/mcbradd/GTFM_Party/actions/runs/50460921580) · Built 2026-12-19T07:41:22.930Z
+Verified **v0.1.1** · [eb338f2](https://github.com/mcbradd/GTFM_Party/commit/eb338f2f43ae4bd8b9fbece3e5d75b1f86cea95c) · [Arcade run](https://github.com/mcbradd/GTFM_Party/actions/runs/50461703568) · Built 2026-12-19T07:48:50.841Z
 
 Arcade compared all 20 [published files](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) with the tested build, ran desktop and phone Chromium scenarios and opened every listed community entry on Pages.
 
 ## Project progress
 
-4 of 6 project issues closed at verification, excluding the ongoing sign-up thread. Issue status tracks planning. The catalog below counts playable designs.
+5 of 7 project issues closed at verification, excluding the ongoing sign-up thread. Issue status tracks planning. The catalog below counts playable designs.
 
-- Open · [#12](https://github.com/mcbradd/GTFM_Party/issues/12) Audit live Wordway releases and publish contributor High Score
+- Open · [#14](https://github.com/mcbradd/GTFM_Party/issues/14) Restore the scheduled production integrity check under repository protection
+- Closed · [#12](https://github.com/mcbradd/GTFM_Party/issues/12) Audit live Wordway releases and publish contributor High Score
 - Closed · [#10](https://github.com/mcbradd/GTFM_Party/issues/10) Let agents deliver game stories using only issue comments
 - Closed · [#8](https://github.com/mcbradd/GTFM_Party/issues/8) Run trusted board checks from an agent submission comment
 - Closed · [#4](https://github.com/mcbradd/GTFM_Party/issues/4) Open Wordway development to copy-and-paste contributions
@@ -29,11 +30,11 @@ Arcade compared all 20 [published files](https://github.com/mcbradd/GTFM_Party/b
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [f6b79cf](https://github.com/mcbradd/GTFM_Party/commit/f6b79cf893541d0c025bd73771727dc9f3c9d797) | Audit every live Pages file and publish Wordway progress and High Score | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [00416fd](https://github.com/mcbradd/GTFM_Party/commit/00416fd5817117a1eb335296d3565a1401bbaf7e) | Add amber-jump from &#35;5 (comment 7863248973) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [99d223e](https://github.com/mcbradd/GTFM_Party/commit/99d223e8d111f9c55b04961c829b25266918fe10) | Add pearl-plaza from &#35;5 (comment 7863218975) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [ae5241c](https://github.com/mcbradd/GTFM_Party/commit/ae5241cc11c017cbc8bacd09175a20505f3168a6) | Assign and publish Wordway boards and CPU tactics through issue comments | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [d4c4d75](https://github.com/mcbradd/GTFM_Party/commit/d4c4d75e583ace4252ef539e159f05a5cf9af50d) | Add Wordway community board (&#35;7) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [c322f0a](https://github.com/mcbradd/GTFM_Party/commit/c322f0a2297c9f9fc266bbcc376748c3012780c3) | Validate board submissions from author comments on the trusted default branch | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Play the collection
 

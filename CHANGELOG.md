@@ -2,10 +2,11 @@
 
 [Play Wordway](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.1** · [00416fd](https://github.com/mcbradd/GTFM_Party/commit/00416fd5817117a1eb335296d3565a1401bbaf7e) · [Arcade run](https://github.com/mcbradd/GTFM_Party/actions/runs/50460921580) · Built 2026-12-19T07:41:22.930Z
+Verified **v0.1.1** · [eb338f2](https://github.com/mcbradd/GTFM_Party/commit/eb338f2f43ae4bd8b9fbece3e5d75b1f86cea95c) · [Arcade run](https://github.com/mcbradd/GTFM_Party/actions/runs/50461703568) · Built 2026-12-19T07:48:50.841Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [f6b79cf](https://github.com/mcbradd/GTFM_Party/commit/f6b79cf893541d0c025bd73771727dc9f3c9d797) | Audit every live Pages file and publish Wordway progress and High Score | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [00416fd](https://github.com/mcbradd/GTFM_Party/commit/00416fd5817117a1eb335296d3565a1401bbaf7e) | Add amber-jump from &#35;5 (comment 7863248973) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [99d223e](https://github.com/mcbradd/GTFM_Party/commit/99d223e8d111f9c55b04961c829b25266918fe10) | Add pearl-plaza from &#35;5 (comment 7863218975) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [ae5241c](https://github.com/mcbradd/GTFM_Party/commit/ae5241cc11c017cbc8bacd09175a20505f3168a6) | Assign and publish Wordway boards and CPU tactics through issue comments | [@mcbradd](https://github.com/mcbradd) | +1 |
