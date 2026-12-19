@@ -1,0 +1,236 @@
+{
+  "packet": "C5.v1",
+  "owner": "Spark",
+  "input": {
+    "support": {
+      "slot": 3,
+      "generation": 6,
+      "sample": 90,
+      "speedMmPerSecond": 2000,
+      "reach": 81,
+      "acquire": 84,
+      "release": 89,
+      "paint": [82, 90]
+    },
+    "warning": {
+      "incident": 8,
+      "seat": 2,
+      "controller": "guest",
+      "supportGeneration": 6,
+      "inputRevision": 3,
+      "coverage": 2,
+      "from": "right",
+      "response": "Jump left",
+      "clearFrom": 100,
+      "close": 160,
+      "force": 172
+    },
+    "stop": {
+      "D": 160,
+      "K": 187,
+      "Hms": 0,
+      "Rms": 2000,
+      "firstFrozen": 160
+    },
+    "disruptions": [
+      "blocked admission",
+      "overlapping unsafe pulse",
+      "interrupted Return",
+      "handback",
+      "occupied D",
+      "D+1 gap",
+      "early tap held",
+      "proved vacant",
+      "unsealed K",
+      "wrong restart"
+    ],
+    "opportunity": {
+      "bindingGeneration": 4,
+      "warningRevision": 2,
+      "display": [100, 160],
+      "control": "pad",
+      "jointSeats": [2, 5],
+      "distinctSupportEdges": [1, 2],
+      "unobscured": true,
+      "pulses": [172, 180],
+      "orderedClosure": [160, 161],
+      "required": ["Jump left", "steer right"],
+      "impact": 172
+    },
+    "tickHz": 60,
+    "slotColumns": ["choice", "carry", "unavailable", "proved"],
+    "slots": [
+      ["jump", false, false, true],
+      [null, false, true, false],
+      [null, false, true, true],
+      [null, true, true, true],
+      ["release", false, true, true],
+      ["neutral", false, true, true]
+    ],
+    "renewal": {
+      "units": "wall ticks after H",
+      "U": 15,
+      "O": 45,
+      "S": 90,
+      "presses": [44, 54, 81],
+      "releasedAt": 50,
+      "cutoffExclusive": 105,
+      "R": 120
+    },
+    "pair": {
+      "seats": [1, 2],
+      "tick": 174,
+      "sampleMs": 25,
+      "ingressMs": [25, 100],
+      "cutoffTicks": 14
+    },
+    "order": {
+      "seat": 2,
+      "epoch": 1,
+      "control": "pad",
+      "fare": 1,
+      "purse": 3,
+      "tick": 480,
+      "lastTick": 899,
+      "requests": [11, 11]
+    },
+    "states": [
+      "custody",
+      "stale offer",
+      "Travel only",
+      "locked",
+      "healthy rejoin",
+      "live reveal",
+      "lost bid",
+      "same receipt"
+    ],
+    "orderColumns": ["state", "reserved", "paid", "newEffects"],
+    "replay": {
+      "seat": 2,
+      "control": "pad",
+      "epoch": 2,
+      "parent": 1,
+      "common": "Journey",
+      "excluded": 2,
+      "successor": 3
+    },
+    "interruptions": [
+      "partial Lock",
+      "six revealed",
+      "settled Journey",
+      "unsealed Make",
+      "interrupted Run",
+      "verdict",
+      "corrupt page 24",
+      "epoch 1"
+    ],
+    "reentryColumns": ["resume", "purse"],
+    "archive": {
+      "live": 16384,
+      "pages": 24,
+      "pageBytes": 2048,
+      "make": 2160,
+      "run": 2400,
+      "holds": 6,
+      "staged": 6222
+    },
+    "controllers": [1, 2, 3, 4, 5, 6],
+    "eventColumns": ["ordinal", "effect", "actor"],
+    "publicEvents": [[1, "B05", 2], [2, "B08", 4], [3, "F17", 6], [4, "F30", 1]]
+  },
+  "expected": {
+    "poses": {
+      "deck": 90,
+      "boot": 90,
+      "grip": 90,
+      "tool": 90,
+      "load": 90,
+      "at82": "pending",
+      "at90": "detached",
+      "strip": [84, 89]
+    },
+    "restart": 160,
+    "responses": [
+      "refuse before spend",
+      "suppress second force",
+      "clear F28 meter",
+      "retire CPU prompt after sync",
+      "keep jump",
+      "require independent proof",
+      "release and press on Now",
+      "one fresh movement",
+      "interrupt without spend",
+      "stay stopped"
+    ],
+    "canOffer": [false, false, true, false, false, false],
+    "edge": ["early", "pending", "already occupied"],
+    "resume": {
+      "executeAtR": 160,
+      "pairAfterTicks": 14,
+      "nextOpen": 188,
+      "openAfterTicks": 15,
+      "lastAfterTicks": 27,
+      "hit": false
+    },
+    "orders": [
+      ["pending", 0, 0, []],
+      ["editable", 0, 0, []],
+      ["new Lock required", 0, 0, []],
+      ["sealed", 1, 0, []],
+      ["sealed", 1, 0, []],
+      ["paid", 0, 1, ["B05"]],
+      ["paid", 0, 1, []],
+      ["paid", 0, 1, []]
+    ],
+    "reentry": [
+      ["Orders 0", 3],
+      ["replay six once", 2],
+      ["landing", 2],
+      ["landing", 2],
+      ["Run start", 2],
+      ["settled result", 2],
+      ["previous recap", null],
+      ["refuse", null]
+    ],
+    "compactBytes": 65536,
+    "reconstructionBytes": 388864,
+    "controllers": [1, 2, 3, 4, 5, 6],
+    "reconstructed": [[1, "B05", 2], [2, "B08", 4], [3, "F17", 6], [4, "F30", 1]],
+    "history": ["B05", "B08", "F17", "F30"],
+    "fired": [],
+    "recovery": {
+      "caption": "reconstructed",
+      "audio": 0,
+      "grants": 0,
+      "scoreDelta": 0,
+      "parcelHoles": [1, 2],
+      "privateDraft": false
+    }
+  },
+  "refusals": [
+    {
+      "case": "replay F30",
+      "reason": "replayed crossing"
+    },
+    {
+      "case": "unsealed K",
+      "reason": "unsealed prefix"
+    },
+    {
+      "case": "restart at 161",
+      "reason": "wrong frozen step"
+    },
+    {
+      "case": "missing parcel",
+      "reason": "missing public fact"
+    },
+    {
+      "case": "page 24 damaged",
+      "reason": "retain previous recap"
+    },
+    {
+      "case": "old epoch",
+      "reason": "wrong branch"
+    }
+  ]
+}

@@ -1,0 +1,465 @@
+{
+  "packet": "C2.v1",
+  "owner": "Session",
+  "input": {
+    "hz": 60,
+    "recipe": {
+      "version": 1,
+      "sense": 19,
+      "noun": "piano",
+      "effects": [
+        {
+          "operation": 1,
+          "value": 1,
+          "fact": "small hull"
+        },
+        {
+          "operation": 2,
+          "value": 1,
+          "fact": "wooden resonance"
+        },
+        {
+          "operation": 3,
+          "value": 1,
+          "fact": "rolling wheels"
+        },
+        {
+          "operation": 4,
+          "value": 1,
+          "fact": "loud attack"
+        }
+      ]
+    },
+    "owner": 3,
+    "operator": 4,
+    "trials": {
+      "five": [
+        {
+          "id": 1,
+          "emitter": 21,
+          "receiver": 40,
+          "channel": "wood",
+          "signal": "material",
+          "pitch": "low",
+          "incident": 9,
+          "contributors": [81, 82],
+          "onset": 100,
+          "end": 102,
+          "hit": true
+        },
+        {
+          "id": 2,
+          "emitter": 21,
+          "receiver": 40,
+          "channel": "wood",
+          "signal": "material",
+          "pitch": "low",
+          "incident": 9,
+          "contributors": [81, 82],
+          "onset": 105,
+          "end": 107,
+          "hit": true
+        }
+      ],
+      "six": [
+        {
+          "id": 1,
+          "emitter": 21,
+          "receiver": 40,
+          "channel": "wood",
+          "signal": "material",
+          "pitch": "low",
+          "incident": 9,
+          "contributors": [81, 82],
+          "onset": 100,
+          "end": 102,
+          "hit": true
+        },
+        {
+          "id": 2,
+          "emitter": 21,
+          "receiver": 40,
+          "channel": "wood",
+          "signal": "material",
+          "pitch": "low",
+          "incident": 9,
+          "contributors": [81, 82],
+          "onset": 106,
+          "end": 108,
+          "hit": true
+        }
+      ],
+      "seven": [
+        {
+          "id": 1,
+          "emitter": 21,
+          "receiver": 40,
+          "channel": "wood",
+          "signal": "material",
+          "pitch": "low",
+          "incident": 9,
+          "contributors": [81, 82],
+          "onset": 100,
+          "end": 102,
+          "hit": true
+        },
+        {
+          "id": 2,
+          "emitter": 21,
+          "receiver": 40,
+          "channel": "wood",
+          "signal": "material",
+          "pitch": "low",
+          "incident": 9,
+          "contributors": [81, 82],
+          "onset": 107,
+          "end": 109,
+          "hit": true
+        }
+      ],
+      "otherPair": [
+        {
+          "id": 1,
+          "emitter": 21,
+          "receiver": 40,
+          "channel": "wood",
+          "signal": "material",
+          "pitch": "low",
+          "incident": 9,
+          "contributors": [81, 82],
+          "onset": 100,
+          "end": 102,
+          "hit": true
+        },
+        {
+          "id": 2,
+          "emitter": 21,
+          "receiver": 41,
+          "channel": "wood",
+          "signal": "material",
+          "pitch": "low",
+          "incident": 9,
+          "contributors": [81, 82],
+          "onset": 105,
+          "end": 107,
+          "hit": true
+        }
+      ],
+      "otherEmitter": [
+        {
+          "id": 1,
+          "emitter": 21,
+          "receiver": 40,
+          "channel": "wood",
+          "signal": "material",
+          "pitch": "low",
+          "incident": 9,
+          "contributors": [81, 82],
+          "onset": 100,
+          "end": 102,
+          "hit": true
+        },
+        {
+          "id": 2,
+          "emitter": 22,
+          "receiver": 40,
+          "channel": "wood",
+          "signal": "material",
+          "pitch": "low",
+          "incident": 9,
+          "contributors": [81, 82],
+          "onset": 105,
+          "end": 107,
+          "hit": true
+        }
+      ],
+      "otherChannel": [
+        {
+          "id": 1,
+          "emitter": 21,
+          "receiver": 40,
+          "channel": "wood",
+          "signal": "material",
+          "pitch": "low",
+          "incident": 9,
+          "contributors": [81, 82],
+          "onset": 100,
+          "end": 102,
+          "hit": true
+        },
+        {
+          "id": 2,
+          "emitter": 21,
+          "receiver": 40,
+          "channel": "rim",
+          "signal": "material",
+          "pitch": "low",
+          "incident": 9,
+          "contributors": [81, 82],
+          "onset": 105,
+          "end": 107,
+          "hit": true
+        }
+      ],
+      "scored": [
+        {
+          "id": 1,
+          "emitter": 21,
+          "receiver": 40,
+          "channel": "wood",
+          "signal": "score",
+          "pitch": "low",
+          "incident": 9,
+          "contributors": [81, 82],
+          "onset": 100,
+          "end": 102,
+          "hit": true
+        },
+        {
+          "id": 2,
+          "emitter": 21,
+          "receiver": 40,
+          "channel": "wood",
+          "signal": "score",
+          "pitch": "low",
+          "incident": 9,
+          "contributors": [81, 82],
+          "onset": 105,
+          "end": 107,
+          "hit": true
+        }
+      ],
+      "learned": [
+        {
+          "id": 1,
+          "emitter": 21,
+          "receiver": 40,
+          "channel": "wood",
+          "signal": "material",
+          "pitch": "low",
+          "incident": 9,
+          "contributors": [81, 82],
+          "onset": 100,
+          "end": 102,
+          "hit": true
+        },
+        {
+          "id": 2,
+          "emitter": 21,
+          "receiver": 40,
+          "channel": "wood",
+          "signal": "learned",
+          "pitch": "middle",
+          "incident": 9,
+          "contributors": [81, 82],
+          "onset": 105,
+          "end": 107,
+          "hit": true
+        }
+      ],
+      "miss": [
+        {
+          "id": 1,
+          "emitter": 21,
+          "receiver": 40,
+          "channel": "wood",
+          "signal": "score",
+          "pitch": "low",
+          "incident": 9,
+          "contributors": [81, 82],
+          "onset": 100,
+          "end": 102,
+          "hit": false
+        }
+      ],
+      "crowd": [
+        {
+          "id": 1,
+          "emitter": 21,
+          "receiver": 40,
+          "channel": "wood",
+          "signal": "score",
+          "pitch": "low",
+          "incident": 9,
+          "contributors": [81],
+          "onset": 120,
+          "end": 122,
+          "hit": true
+        },
+        {
+          "id": 2,
+          "emitter": 22,
+          "receiver": 40,
+          "channel": "wood",
+          "signal": "score",
+          "pitch": "low",
+          "incident": 9,
+          "contributors": [82],
+          "onset": 120,
+          "end": 122,
+          "hit": true
+        },
+        {
+          "id": 3,
+          "emitter": 23,
+          "receiver": 40,
+          "channel": "wood",
+          "signal": "score",
+          "pitch": "low",
+          "incident": 9,
+          "contributors": [83],
+          "onset": 120,
+          "end": 122,
+          "hit": true
+        },
+        {
+          "id": 4,
+          "emitter": 24,
+          "receiver": 40,
+          "channel": "wood",
+          "signal": "score",
+          "pitch": "low",
+          "incident": 9,
+          "contributors": [84],
+          "onset": 120,
+          "end": 122,
+          "hit": true
+        },
+        {
+          "id": 5,
+          "emitter": 25,
+          "receiver": 40,
+          "channel": "wood",
+          "signal": "score",
+          "pitch": "low",
+          "incident": 9,
+          "contributors": [85],
+          "onset": 120,
+          "end": 122,
+          "hit": true
+        },
+        {
+          "id": 6,
+          "emitter": 26,
+          "receiver": 40,
+          "channel": "wood",
+          "signal": "score",
+          "pitch": "low",
+          "incident": 9,
+          "contributors": [86],
+          "onset": 120,
+          "end": 122,
+          "hit": true
+        }
+      ]
+    }
+  },
+  "expected": {
+    "passes": [
+      {
+        "remove": 0,
+        "rules": ["small hull", "wooden resonance", "rolling wheels", "loud attack"],
+        "workshop": ["small hull", "wooden resonance", "rolling wheels", "loud attack"],
+        "index": ["small hull", "wooden resonance", "rolling wheels", "loud attack"],
+        "presentation": ["small hull", "wooden resonance", "rolling wheels", "loud attack"]
+      },
+      {
+        "remove": 1,
+        "rules": ["wooden resonance", "rolling wheels", "loud attack"],
+        "workshop": ["wooden resonance", "rolling wheels", "loud attack"],
+        "index": ["wooden resonance", "rolling wheels", "loud attack"],
+        "presentation": ["wooden resonance", "rolling wheels", "loud attack"]
+      },
+      {
+        "remove": 2,
+        "rules": ["small hull", "rolling wheels", "loud attack"],
+        "workshop": ["small hull", "rolling wheels", "loud attack"],
+        "index": ["small hull", "rolling wheels", "loud attack"],
+        "presentation": ["small hull", "rolling wheels", "loud attack"]
+      },
+      {
+        "remove": 3,
+        "rules": ["small hull", "wooden resonance", "loud attack"],
+        "workshop": ["small hull", "wooden resonance", "loud attack"],
+        "index": ["small hull", "wooden resonance", "loud attack"],
+        "presentation": ["small hull", "wooden resonance", "loud attack"]
+      },
+      {
+        "remove": 4,
+        "rules": ["small hull", "wooden resonance", "rolling wheels"],
+        "workshop": ["small hull", "wooden resonance", "rolling wheels"],
+        "index": ["small hull", "wooden resonance", "rolling wheels"],
+        "presentation": ["small hull", "wooden resonance", "rolling wheels"]
+      }
+    ],
+    "evidence": {
+      "five": {
+        "audible": [1],
+        "visible": [1, 2]
+      },
+      "six": {
+        "audible": [1, 2],
+        "visible": [1, 2]
+      },
+      "seven": {
+        "audible": [1, 2],
+        "visible": [1, 2]
+      },
+      "otherPair": {
+        "audible": [1, 2],
+        "visible": [1, 2]
+      },
+      "otherEmitter": {
+        "audible": [1, 2],
+        "visible": [1, 2]
+      },
+      "otherChannel": {
+        "audible": [1, 2],
+        "visible": [1, 2]
+      },
+      "scored": {
+        "audible": [1, 2],
+        "visible": [1, 2]
+      },
+      "learned": {
+        "audible": [1, 2],
+        "visible": [1, 2]
+      },
+      "miss": {
+        "audible": [],
+        "visible": []
+      },
+      "crowd": {
+        "audible": [1, 2, 3, 4, 5, 6],
+        "visible": [1, 2, 3, 4, 5, 6]
+      }
+    },
+    "credit": {
+      "owner": 3,
+      "actor": 4,
+      "parents": [81, 82]
+    }
+  },
+  "refusals": [
+    {
+      "case": "preview-only advance",
+      "reason": "recipe disagreement"
+    },
+    {
+      "case": "drop second score",
+      "reason": "required strike"
+    },
+    {
+      "case": "score missed bounce",
+      "reason": "no contact"
+    },
+    {
+      "case": "credit owner for operator",
+      "reason": "unproved actor"
+    },
+    {
+      "case": "erase competing transfer",
+      "reason": "incomplete ancestry"
+    }
+  ]
+}

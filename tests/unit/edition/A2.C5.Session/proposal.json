@@ -1,0 +1,346 @@
+{
+  "packet": "C5.v1",
+  "owner": "Session",
+  "input": {
+    "clock": {
+      "unitsPerSecond": 3000,
+      "unitsPerTick": 50,
+      "transitTicks": 12,
+      "lastTick": {
+        "Orders": 899,
+        "Make": 2159,
+        "Run": 2399
+      }
+    },
+    "stop": {
+      "phase": "Run",
+      "epoch": 4,
+      "incident": 9,
+      "D": 120,
+      "H": 6650,
+      "K": 147,
+      "R": 12650,
+      "frozenCursor": 119,
+      "warningRevision": 3,
+      "lastGrant": 146,
+      "noticeAt": 6950,
+      "sealAcksAt": 11750,
+      "commonRosterDigest": "00c2df18140ef4f60145ddfbbd841490e31e96ef6d42a229eb720df13f548653",
+      "mask": 63,
+      "seats": [
+        {
+          "seat": 1,
+          "generation": 6,
+          "highWater": 8
+        },
+        {
+          "seat": 2,
+          "generation": 6,
+          "highWater": 8
+        },
+        {
+          "seat": 3,
+          "generation": 6,
+          "highWater": 8
+        },
+        {
+          "seat": 4,
+          "generation": 8,
+          "highWater": 17
+        },
+        {
+          "seat": 5,
+          "generation": 6,
+          "highWater": 8
+        },
+        {
+          "seat": 6,
+          "generation": 6,
+          "highWater": 8
+        }
+      ]
+    },
+    "stamp": {
+      "request": 44,
+      "intendedTick": 134,
+      "originalDeadline": 7350,
+      "sample": 6725,
+      "ingress": 6950,
+      "orderedPayload": [17, 2, 1, 7, 134, 6, 4, 11, 8, "amend", 8, 3, 2, 5, 3, 1, 44]
+    },
+    "alternateAdmissions": {
+      "guest": 6950,
+      "host": 6725,
+      "exact": 7350,
+      "late": 7351
+    },
+    "interruption": {
+      "seat": 4,
+      "occupied": {
+        "tick": 120,
+        "edge": "Jump",
+        "closureRevoked": true
+      },
+      "alternatives": ["unproved D+1 gap", "proved vacancy at D+1", "unavailable at D+1"],
+      "gap": 121,
+      "U": 7400,
+      "O": 8900,
+      "S": 11150,
+      "early": 8850,
+      "separateTakes": [9350, 10700],
+      "lastPulse": 133,
+      "handback": 134
+    },
+    "scout": {
+      "seat": 3,
+      "fares": 1,
+      "offer": "Workshop",
+      "price": 1,
+      "quote": 7,
+      "snapshot": 3,
+      "submitted": 899
+    },
+    "branch": {
+      "id": 17,
+      "epoch": 2,
+      "originalHumans": [1, 3, 5],
+      "hostSeat": 3,
+      "registrationSeconds": 30,
+      "confirmSeconds": 20,
+      "verified": [1, 3],
+      "confirmed": [1, 3],
+      "agreedControls": ["seat 1 guest", "seat 3 host"],
+      "common": ["orders", "reveal", "settled"],
+      "excluded": "incomplete page",
+      "successor": 18
+    },
+    "archiveBytes": {
+      "board": 4096,
+      "travel": 4096,
+      "field": 8192,
+      "page": 2048,
+      "pages": 24,
+      "make": 103680,
+      "run": 268800,
+      "metadata": 16384
+    }
+  },
+  "expected": {
+    "closes": [
+      6650, 6700, 6750, 6800, 6850, 6900, 6950, 7000, 7050, 7100, 7150, 7200, 7250, 7300, 7350,
+      7400, 7450, 7500, 7550, 7600, 7650, 7700, 7750, 7800, 7850, 7900, 7950, 8000
+    ],
+    "privateCustody": {
+      "request": 44,
+      "intendedTick": 134,
+      "originalDeadline": 7350,
+      "ingress": 6950,
+      "payloadSHA256": "1ca9b22dbeb8fa36b762a19c12cb6f78e1bd165c9c94df9c2daa40d747a6c2e9",
+      "reservation": 0,
+      "delta": 0
+    },
+    "result": {
+      "state": "applied",
+      "tick": 134,
+      "due": 13350,
+      "delta": -1
+    },
+    "alternativeResults": {
+      "guest": {
+        "state": "applied",
+        "tick": 134,
+        "due": 13350,
+        "delta": -1
+      },
+      "host": {
+        "state": "applied",
+        "tick": 134,
+        "due": 13350,
+        "delta": -1
+      },
+      "exact": {
+        "state": "late",
+        "delta": 0
+      },
+      "late": {
+        "state": "late",
+        "delta": 0
+      }
+    },
+    "retry": "return final 44",
+    "restart": {
+      "tick": 120,
+      "at": 12650,
+      "shift": 6000,
+      "nextInput": 148,
+      "nextOpensAt": 13400,
+      "nextEpoch": 5,
+      "lastResolution": 14000,
+      "oldEpochThrough": 147,
+      "backlogHz": 60
+    },
+    "emergency": {
+      "occupied": "keep Jump",
+      "unverified": "suppress unsafe force",
+      "vacantOnly": 121,
+      "ignoreEarly": true,
+      "validTakes": [9350, 10700],
+      "executeAt": 12700,
+      "unavailable": "CPU",
+      "resume": ["incident ended", "fresh sync", "explicit Resume"],
+      "newGeneration": 9
+    },
+    "orders": {
+      "invalid": {
+        "editable": true,
+        "reserved": 0,
+        "delta": 0,
+        "sealed": false
+      },
+      "stale": {
+        "editable": true,
+        "reserved": 0,
+        "delta": 0,
+        "sealed": false
+      },
+      "travelOnly": {
+        "offer": null,
+        "quote": 8,
+        "price": 1,
+        "locked": false,
+        "action": "Lock"
+      },
+      "pending": {
+        "private": true,
+        "request": 45,
+        "reserved": 0,
+        "delta": 0
+      },
+      "sealed": {
+        "request": 45,
+        "reserved": 1,
+        "delta": 0,
+        "public": ["locked"]
+      },
+      "confirmedTravelOnly": {
+        "quote": 8,
+        "request": 46,
+        "reserved": 1,
+        "delta": 0
+      },
+      "travelOnlyReveal": {
+        "request": 46,
+        "reserved": 0,
+        "delta": -1,
+        "mark": "Sail",
+        "claim": null
+      },
+      "reveal": {
+        "request": 45,
+        "reserved": 0,
+        "delta": -1,
+        "mark": "Sail",
+        "claim": "lost",
+        "fares": 0
+      },
+      "late": {
+        "tick": 900,
+        "route": "free default",
+        "delta": 0
+      }
+    },
+    "live": {
+      "independentEarlierLock": true,
+      "ordersTick": 700,
+      "remaining": 200,
+      "keepLock": true,
+      "keepReservation": 1,
+      "oldCues": 0
+    },
+    "replay": {
+      "hostSeat": 3,
+      "humans": [1, 3],
+      "cpu": [2, 4, 5, 6],
+      "branch": 18,
+      "epoch": 3,
+      "partial": {
+        "restart": "Orders",
+        "tick": 0,
+        "remaining": 900,
+        "locks": 0,
+        "reserved": 0,
+        "fares": 1
+      },
+      "reveal": {
+        "restart": "Journey",
+        "sealedRoutes": 6,
+        "debits": 1,
+        "reopenOrders": false
+      },
+      "settled": {
+        "restart": "Arrival",
+        "voteAgain": false,
+        "newDebit": 0,
+        "sameOpening": true,
+        "fares": 0
+      },
+      "corruptLastPage": {
+        "status": "incomplete",
+        "retry": true,
+        "branchAllowed": false
+      },
+      "secondLoss": {
+        "source": 18,
+        "excludedAncestorPoints": 2,
+        "acceptedPoints": -3,
+        "head": 19
+      }
+    }
+  },
+  "refusals": [
+    {
+      "case": "arrival at cutoff",
+      "reason": "late"
+    },
+    {
+      "case": "missing K seal",
+      "reason": "interrupted"
+    },
+    {
+      "case": "restart at D+1",
+      "reason": "skipped frozen step"
+    },
+    {
+      "case": "old timing epoch after K",
+      "reason": "stale epoch"
+    },
+    {
+      "case": "replace Jump",
+      "reason": "occupied"
+    },
+    {
+      "case": "gap without proof",
+      "reason": "unsafe force"
+    },
+    {
+      "case": "stale offer",
+      "reason": "whole order refused"
+    },
+    {
+      "case": "auto Lock Travel only",
+      "reason": "confirmation required"
+    },
+    {
+      "case": "missing last page digest",
+      "reason": "incomplete archive"
+    },
+    {
+      "case": "seat without proof",
+      "reason": "CPU fills absence"
+    },
+    {
+      "case": "reclaim discarded +2",
+      "reason": "superseded branch"
+    }
+  ]
+}
