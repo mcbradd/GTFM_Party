@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+231.1** · [9f051d4](https://github.com/mcbradd/GTFM_Party/commit/9f051d4aa7c252842cb20ac37873dd3a6e8f65db) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50546896090) · Built 2026-12-19T22:18:20.693Z
+Verified **v0.1.2+232.1** · [29ca8fc](https://github.com/mcbradd/GTFM_Party/commit/29ca8fcdda4227056d65db9ea48c482e1af92869) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50547048723) · Built 2026-12-19T22:19:52.700Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -39,11 +39,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [29ca8fc](https://github.com/mcbradd/GTFM_Party/commit/29ca8fcdda4227056d65db9ea48c482e1af92869) | Connect six online makers and replay synchronized river races through PeerJS (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [9f051d4](https://github.com/mcbradd/GTFM_Party/commit/9f051d4aa7c252842cb20ac37873dd3a6e8f65db) | Assign the clearest typed-word implementations first and show confidence in the queue (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [0510ee9](https://github.com/mcbradd/GTFM_Party/commit/0510ee9a71c28b4411908a82f8f8603a77934f9d) | Give each runner independent lift and release from shared balloons (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [c6960b1](https://github.com/mcbradd/GTFM_Party/commit/c6960b1af44c3fa99d71f3b7ccc741ed71abcbd9) | Restrict work to the six-player proof and exclude local multiplayer and two-player mode (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [15fa523](https://github.com/mcbradd/GTFM_Party/commit/15fa523361d31615898c4fd6c305e46519f31377) | Wake sleeping animals with shared musical switches and visible sound ranges (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [ade078f](https://github.com/mcbradd/GTFM_Party/commit/ade078fb1e70aadba09053c4df1330a7e8b12943) | Put all four directions on the left and support running jumps with one thumb (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
