@@ -1,0 +1,147 @@
+{
+  "packet": "C5.v1",
+  "owner": "Vault",
+  "input": {
+    "epoch": 4,
+    "lock": {
+      "seat": 2,
+      "requestId": "orders-lock-2",
+      "route": ["supply-yard", "causeway", "field-gate"],
+      "fare": 3
+    },
+    "draft": {
+      "seat": 5,
+      "route": ["depot", "south-gate"]
+    },
+    "rejoin": {
+      "seat": 2,
+      "priorBinding": 6,
+      "nextBinding": 7,
+      "tick": 824
+    },
+    "journey": {
+      "startBalance": 9,
+      "destination": "field-gate",
+      "opening": "qualified-field-17"
+    },
+    "replay": {
+      "originalSeats": [2, 5],
+      "confirmedSeats": [2, 5],
+      "controlsAccepted": true,
+      "newEpoch": 5,
+      "commonCheckpoints": ["orders-start", "reveal", "journey-settled"]
+    },
+    "recap": {
+      "completedPointer": "recap-match-41",
+      "updatePointer": "recap-match-42",
+      "requiredPages": 24,
+      "writes": {
+        "interrupted": {
+          "pagesWritten": 23,
+          "lastPageTag": null,
+          "expectedLastPageTag": "match-42-contest-24"
+        },
+        "corrupt-last-page": {
+          "pagesWritten": 24,
+          "lastPageTag": "bad-page-24",
+          "expectedLastPageTag": "match-42-contest-24"
+        },
+        "complete": {
+          "pagesWritten": 24,
+          "lastPageTag": "match-42-contest-24",
+          "expectedLastPageTag": "match-42-contest-24"
+        }
+      }
+    }
+  },
+  "expected": {
+    "rejoin": {
+      "seat": 2,
+      "binding": 7,
+      "epoch": 4,
+      "tick": 824,
+      "lock": {
+        "seat": 2,
+        "requestId": "orders-lock-2",
+        "route": ["supply-yard", "causeway", "field-gate"],
+        "fare": 3
+      },
+      "reservedFare": 3,
+      "privateDraft": null
+    },
+    "publicBeforeReveal": {
+      "lockedSeats": [2]
+    },
+    "replay": {
+      "originalSeats": [2, 5],
+      "controlsAccepted": true,
+      "epoch": 5,
+      "orders": {
+        "tick": 0,
+        "balance": 9,
+        "reservedFare": 0,
+        "locks": []
+      },
+      "reveal": {
+        "route": ["supply-yard", "causeway", "field-gate"],
+        "debit": 3,
+        "balance": 6,
+        "duplicateDebit": 0
+      },
+      "settled": {
+        "phase": "make",
+        "location": "field-gate",
+        "opening": "qualified-field-17",
+        "balance": 6,
+        "debit": 0
+      }
+    },
+    "recap": {
+      "interrupted": "recap-match-41",
+      "corrupt-last-page": "recap-match-41",
+      "complete": "recap-match-42"
+    }
+  },
+  "refusals": [
+    {
+      "case": "stale-epoch",
+      "reason": "authority-epoch-changed"
+    },
+    {
+      "case": "stale-binding",
+      "reason": "seat-binding-changed"
+    },
+    {
+      "case": "missing-original-seat-confirmation",
+      "reason": "replay-agreement-incomplete"
+    },
+    {
+      "case": "unaccepted-controls",
+      "reason": "replay-agreement-incomplete"
+    },
+    {
+      "case": "divergent-record",
+      "reason": "common-record-unverified"
+    },
+    {
+      "case": "different-journey-for-same-id",
+      "reason": "conflicting-disposition"
+    },
+    {
+      "case": "interrupted-recap",
+      "reason": "page-set-incomplete"
+    },
+    {
+      "case": "corrupt-last-page",
+      "reason": "page-verification-failed"
+    },
+    {
+      "case": "denied-save",
+      "reason": "storage-unavailable"
+    },
+    {
+      "case": "incompatible-save",
+      "reason": "unsupported-save-schema"
+    }
+  ]
+}

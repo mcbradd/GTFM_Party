@@ -1,0 +1,153 @@
+{
+  "packet": "C6.v1",
+  "owner": "Vault",
+  "input": {
+    "lock": {
+      "seat": 5,
+      "quote": {
+        "revision": 18,
+        "fare": 3,
+        "route": ["north-yard", "workshop", "bridge"],
+        "offer": "weighted-offer"
+      },
+      "rejectedQuoteRevision": 17,
+      "travelOnlyQuote": {
+        "revision": 19,
+        "fare": 2,
+        "route": ["north-yard", "workshop", "bridge"],
+        "offer": null
+      },
+      "receipt": {
+        "requestId": "orders-5-21",
+        "intendedTick": 881,
+        "deadlineTick": 899,
+        "payloadDigest": "62817e710662731c79b5c4adc1a3d09522be6d4e45fdce12c8f9e601c160ed38",
+        "ingressTick": 882
+      },
+      "switch": {
+        "from": "pad",
+        "to": "touch",
+        "tick": 883,
+        "directCommitment": true
+      }
+    },
+    "stamp": {
+      "receipt": {
+        "requestId": "stamp-5-22",
+        "intendedTick": 1045,
+        "deadlineTick": 1045,
+        "payloadDigest": "e87902798b4d7c9ca05de649c4d7328f30588d9c333c84dc92fb68577d3d42b2",
+        "ingressTick": 1044
+      },
+      "originalSampleMs": 21000,
+      "serviceWatchdogMs": 34000,
+      "creditedShiftMs": 2000
+    }
+  },
+  "expected": {
+    "pendingLock": {
+      "receipt": {
+        "requestId": "orders-5-21",
+        "intendedTick": 881,
+        "deadlineTick": 899,
+        "payloadDigest": "62817e710662731c79b5c4adc1a3d09522be6d4e45fdce12c8f9e601c160ed38",
+        "ingressTick": 882
+      },
+      "viewerSeat": 5,
+      "route": ["north-yard", "workshop", "bridge"],
+      "fare": 3,
+      "publicOrders": [],
+      "reservedFare": 0,
+      "debit": 0,
+      "submissions": 1,
+      "remainingTicks": 16
+    },
+    "staleOffer": {
+      "status": "refused",
+      "route": ["north-yard", "workshop", "bridge"],
+      "debit": 0,
+      "lock": null,
+      "recovery": "review-current-quote"
+    },
+    "travelOnly": {
+      "quoteRevision": 19,
+      "route": ["north-yard", "workshop", "bridge"],
+      "fare": 2,
+      "offer": null,
+      "locked": false
+    },
+    "locked": {
+      "requestId": "orders-5-21",
+      "reservedFare": 3,
+      "debit": 0
+    },
+    "paid": {
+      "requestId": "orders-5-21",
+      "debit": 3,
+      "contestedEffect": "lost",
+      "dispositionCount": 1
+    },
+    "interruptedStamp": {
+      "status": "service-interrupted",
+      "requestId": "stamp-5-22",
+      "visibleByMs": 34000,
+      "finalReceipt": null
+    },
+    "settledStamp": {
+      "requestId": "stamp-5-22",
+      "status": "applied",
+      "resourceDelta": -1,
+      "authorityTick": 1045
+    },
+    "recoveredStamp": {
+      "receipt": {
+        "requestId": "stamp-5-22",
+        "status": "applied",
+        "resourceDelta": -1,
+        "authorityTick": 1045
+      },
+      "additionalDelta": 0,
+      "additionalSignals": 0,
+      "dispositionCount": 1,
+      "publicCustody": null
+    }
+  },
+  "refusals": [
+    {
+      "case": "stale-offer",
+      "reason": "offer-quote-changed"
+    },
+    {
+      "case": "invalid-offer",
+      "reason": "offer-invalid"
+    },
+    {
+      "case": "switch-onto-lock",
+      "reason": "fresh-confirmation-required"
+    },
+    {
+      "case": "late-lock",
+      "reason": "lock-deadline-closed"
+    },
+    {
+      "case": "competing-pending-lock",
+      "reason": "request-already-pending"
+    },
+    {
+      "case": "stamp-ruling-unavailable",
+      "reason": "service-interrupted"
+    },
+    {
+      "case": "different-stamp-for-same-id",
+      "reason": "custody-payload-changed"
+    },
+    {
+      "case": "replaced-pending-id",
+      "reason": "original-request-required"
+    },
+    {
+      "case": "stale-epoch",
+      "reason": "authority-epoch-changed"
+    }
+  ]
+}
