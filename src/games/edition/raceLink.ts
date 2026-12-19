@@ -14,6 +14,19 @@ export type RaceLayout = [
 ];
 const pair = ({ x, y }: Point): XY => [x, y];
 
+// Reserve the same staging strip on both banks. A maker and all five
+// peers must accept the same dimensions, including a centered long plank.
+const margin = 170;
+export function boundaryHint(at: Point, piece: { w: number; h: number }) {
+  if (piece.w > 1000 - 2 * margin) return "Too wide for the course. Try short or tiny.";
+  if (at.x - piece.w / 2 < margin)
+    return "Move right until the whole piece is inside the build area.";
+  if (at.x + piece.w / 2 > 1000 - margin)
+    return "Move left until the whole piece is inside the build area.";
+  if (at.y + piece.h / 2 > 365) return "Move the piece higher, above the bottom of the build area.";
+  if (at.y < piece.h / 2) return "Move the piece down until it fits on screen.";
+}
+
 export function courseHash(layout: RaceLayout, switches = false) {
   return (switches ? switchPrefix : prefix) + encodeURIComponent(JSON.stringify(layout));
 }
@@ -60,15 +73,7 @@ export function openRace(scene: Scene, hash: string) {
       const at = point(coords);
       if (typeof name !== "string" || name.length > 256) return false;
       const idea = coursePiece(name);
-      if (
-        !idea ||
-        idea.name !== name ||
-        at.x - idea.w / 2 < 280 ||
-        at.x + idea.w / 2 > 830 ||
-        at.y - idea.h / 2 < 0 ||
-        at.y + idea.h / 2 > 365
-      )
-        return false;
+      if (!idea || idea.name !== name || boundaryHint(at, idea)) return false;
       scene.drop(idea, at);
     }
     const carrier = Number.isInteger(goal) ? scene.props[goal] : undefined;

@@ -912,6 +912,24 @@ function category(word: string) {
   const key = traits.get(word);
   return key && (categories.get(key) ?? key);
 }
+// Match the parser's compound modifiers while preserving the maker's original spacing.
+export function rejectedModifier(text: string, word: string, selected?: Existing) {
+  const parts = [...text.matchAll(/[^,，\s]+/g)];
+  for (let i = 0; i < parts.length; i++) {
+    const start = parts[i].index;
+    const modifier = normalize(text.slice(start)).split(" ")[0];
+    if (!category(modifier)) continue;
+    let end = start + parts[i][0].length;
+    while (normalize(text.slice(start, end)) !== modifier && i + 1 < parts.length) {
+      const next = parts[++i];
+      end = next.index + next[0].length;
+    }
+    const rest = text.slice(0, start) + text.slice(end);
+    const repaired = normalize(rest) ? coursePiece(rest, selected) : selected;
+    if (repaired?.word === word) return { start, end };
+  }
+}
+
 // Map the rejected suffix back to the original input only on a miss. Accepted
 // phrases can contain articles, comma separators and multiword modifiers.
 export class UnknownWord extends Error {
@@ -1732,11 +1750,12 @@ export function coursePiece(
     const wind = !!base.airflow || modifiers.includes("windy");
     // Explicit weight frees ordinary terrain for shared pushing. Built-in
     // weight (e.g. a rock) and switches keep their original anchoring.
-    const mechanism =
+    const controlled =
       piece.magnetic ||
       piece.hasBelt ||
       wind ||
-      modifiers.some((t) => t === "activated" || t === "triggered" || t === "spring-loaded");
+      modifiers.some((t) => t === "activated" || t === "triggered");
+    const mechanism = controlled || modifiers.includes("spring-loaded");
     const movableLoad = (base.courseSurface || base.courseCargo) && !piece.pinned && !mechanism;
     const metalLoad = movableLoad && piece.metal && !piece.launchSpeed;
     // Material swaps must not turn loose cargo into anchored terrain.
@@ -1777,8 +1796,19 @@ export function coursePiece(
         (modifiers.includes("light") &&
           !piece.fixed &&
           (piece.handling === "push" || piece.launchSpeed)));
+    // Release the default anchor when the maker adds light. Re-resolve
+    // without fixed so size still determines whether to carry or push.
+    const lightEdit =
+      (piece.instrument || movableLoad) &&
+      selected?.word === piece.word &&
+      modifiers.includes("light") &&
+      !selected.modifiers.some((m) => traits.get(m) === "light") &&
+      !normalize(text)
+        .split(" ")
+        .some((m) => traits.get(m) === "stationary");
     if (
       (materialEdit ||
+        lightEdit ||
         airborne ||
         afloat ||
         rolling ||
@@ -1849,7 +1879,10 @@ export function coursePiece(
       };
     }
     if (afloat) {
-      if (!passive) return;
+      // Contact launches work on a shared hull at any weight. Switched
+      // mechanisms still need an anchor, even on a spring-loaded surface.
+      const floatingPad = base.courseSurface && piece.launchSpeed && !controlled;
+      if (!passive && !floatingPad) return;
       const powered =
         piece.swimming ||
         !!piece.speed ||
@@ -1898,14 +1931,28 @@ export function coursePiece(
     if (passive && (piece.noun === "ball" || base.courseCargo) && piece.handling === "carry") {
       return { ...piece, trigger: undefined };
     }
-    // A light, hand-sized piece can move. Keep anchored devices on their existing circuit.
-    if (!piece.fixed && piece.modifiers.some((m) => traits.get(m) === "light")) {
-      return piece.handling === "carry" && !piece.trigger ? piece : undefined;
+    // A portable instrument uses the same switch states as a fixed one.
+    // Keep force-producing mechanisms on their anchored circuit.
+    const loose = !piece.fixed && modifiers.includes("light");
+    if (loose) {
+      if (piece.handling !== "carry") return;
+      if (!piece.trigger) return piece;
+      if (
+        !piece.instrument ||
+        !piece.soundRange ||
+        piece.trigger !== "device" ||
+        piece.magnetic ||
+        wind ||
+        piece.hasBelt ||
+        piece.bouncy ||
+        piece.launchSpeed
+      )
+        return;
     }
-    const fixed = piece.fixed ? piece : describe("fixed", piece);
-    if (fixed.trigger) {
+    const resolved = loose || piece.fixed ? piece : describe("fixed", piece);
+    if (resolved.trigger) {
       // Both switch states must fit the phrase budget before the race starts.
-      const off = fixed.switchedOff ? fixed : describe("triggered", fixed);
+      const off = resolved.switchedOff ? resolved : describe("triggered", resolved);
       const active = describe("activated", off);
       if (
         !active.noise &&
@@ -1917,10 +1964,10 @@ export function coursePiece(
         if (!active.conveyor) return;
         // A slick belt is usable terrain, but switching it would have no effect.
         if (!active.friction)
-          return fixed.switchedOff ? undefined : { ...fixed, trigger: undefined };
+          return resolved.switchedOff ? undefined : { ...resolved, trigger: undefined };
       }
     }
-    return fixed;
+    return resolved;
   } catch {
     // Incomplete input has no preview. The maker keeps the original draft.
     return;
@@ -1967,11 +2014,16 @@ export function raceSuggestions(text: string, selected?: Existing) {
       const idea = describe(text, selected);
       // Offer the noun without the incompatible modifier, never apply it automatically.
       for (let i = 0; i < idea.modifiers.length && candidates.size < 4; i++) {
-        add([...idea.modifiers.filter((_, j) => i !== j), idea.word].join(" "));
+        add(
+          objectPhrase(
+            idea.modifiers.filter((_, j) => i !== j),
+            idea.word,
+          ),
+        );
       }
       add(idea.word);
       for (const noun of ["plank", "dog", "spring deck", "soccer ball"]) {
-        if (idea.modifiers.length) add([...idea.modifiers, noun].join(" "));
+        if (idea.modifiers.length) add(objectPhrase(idea.modifiers, noun));
       }
     } catch {
       // UnknownWord supplies the exact range to correct on submit.

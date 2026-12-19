@@ -1,41 +1,110 @@
-name: Release
-run-name: ${{ github.event_name == 'pull_request' && format('Release PR {0} base {1}', github.event.number, github.event.pull_request.base.sha) || format('Release {0}', github.sha) }}
+name: Chibinauts release
 on:
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
-    types: [opened, synchronize, reopened, ready_for_review]
+  schedule:
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
+    inputs:
+      sync:
+        description: Incorporate the latest GTFM_Party main
+        required: true
+        type: boolean
+        default: true
 permissions:
   contents: read
 concurrency:
-  group: release-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: chibinauts-pages
+  cancel-in-progress: false
+env:
+  UPSTREAM: https://github.com/mcbradd/GTFM_Party.git
+  SITE: https://mcbradd.github.io/Chibinauts/
 jobs:
   build:
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    if: github.repository == 'mcbradd/Chibinauts' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
+    outputs:
+      sha: ${{ steps.plan.outputs.sha }}
+      upstream: ${{ steps.plan.outputs.upstream }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Resolve exact revisions and recover any missed deployment
+        id: plan
+        env:
+          SYNC: ${{ github.event_name != 'workflow_dispatch' || inputs.sync }}
+          PAUSED: ${{ vars.PAUSE_SYNC }}
+        run: |
+          base=$(cat .github/release/upstream)
+          upstream=$base
+          if [[ "$SYNC" == true && "$PAUSED" != true ]]; then
+            upstream=$(git ls-remote --exit-code "$UPSTREAM" refs/heads/main | cut -f1)
+          fi
+          [[ "$upstream" =~ ^[0-9a-f]{40}$ ]]
+          if [[ "$GITHUB_EVENT_NAME" == schedule && "$base" == "$upstream" ]] &&
+            curl -fsS --max-time 10 "${SITE}build.json?check=$GITHUB_RUN_ID" |
+              jq -e --arg sha "$GITHUB_SHA" --arg upstream "$upstream" '.sha == $sha and .upstream == $upstream'; then
+            echo "Already current"
+            exit 0
+          fi
+          if [[ "$upstream" != "$base" ]]; then
+            git fetch --no-tags "$UPSTREAM" refs/heads/main
+            test "$(git rev-parse FETCH_HEAD)" = "$upstream"
+          fi
+          sha=$(node .github/release/sync.mjs "$upstream")
+          echo "upstream=$upstream" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.plan.outputs.sha
         with:
           node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci --prefer-offline --no-audit --no-fund
-      - run: node scripts/check-objects.mjs
-      - run: npm run build
+          package-manager-cache: false
+      - name: Check and build the candidate without write permissions
+        if: steps.plan.outputs.sha
+        env:
+          PRODUCT_SHA: ${{ steps.plan.outputs.sha }}
+        run: |
+          node .github/release/test-sync.mjs
+          npm ci --no-audit --no-fund
+          node scripts/check-objects.mjs
+          npx --no-install tsc --noEmit
+          npm run build
+          npx --no-install playwright install chromium --only-shell
+          node .github/release/smoke.mjs
+          node .github/release/studio.mjs
+          jq -e --arg sha "$PRODUCT_SHA" '.sha == $sha' dist/build.json
+          grep -F '/Chibinauts/assets/' dist/index.html
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
-        if: github.ref == 'refs/heads/main'
+        if: steps.plan.outputs.sha
         with:
           path: dist
-  deploy:
-    if: github.ref == 'refs/heads/main'
+  promote:
+    if: needs.build.outputs.sha != ''
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Reproduce the tested commit without executing the candidate
+        env:
+          EXPECTED: ${{ needs.build.outputs.sha }}
+          NEXT: ${{ needs.build.outputs.upstream }}
+        run: |
+          test "$(git ls-remote --exit-code origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          if [[ "$EXPECTED" != "$GITHUB_SHA" ]]; then
+            git fetch --no-tags "$UPSTREAM" refs/heads/main
+            git merge-base --is-ancestor "$NEXT" FETCH_HEAD
+            test "$(node .github/release/sync.mjs "$NEXT")" = "$EXPECTED"
+            git push origin HEAD:refs/heads/main
+          fi
+  deploy:
+    needs: [build, promote]
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
     permissions:
       pages: write
       id-token: write
@@ -47,18 +116,18 @@ jobs:
         id: pages
         with:
           reporting_interval: 2000
-      - name: Confirm public revision
+      - name: Confirm both public revisions
         env:
-          SITE: ${{ steps.pages.outputs.page_url }}
+          EXPECTED: ${{ needs.build.outputs.sha }}
+          NEXT: ${{ needs.build.outputs.upstream }}
         run: |
-          set -eu
           for attempt in {1..30}; do
-            if curl -fsS --max-time 5 "${SITE%/}/build.json?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$attempt" |
-              jq -e --arg sha "$GITHUB_SHA" '.sha == $sha' >/dev/null; then
-              echo "Live at $SITE ($GITHUB_SHA)"
+            if curl -fsS --max-time 5 "${SITE}build.json?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$attempt" |
+              jq -e --arg sha "$EXPECTED" --arg upstream "$NEXT" '.sha == $sha and .upstream == $upstream'; then
+              echo "Live at $SITE ($EXPECTED, GTFM_Party $NEXT)" >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
             sleep 2
           done
-          echo "::error::Pages did not serve $GITHUB_SHA"
+          echo "::error::Pages did not serve $EXPECTED and $NEXT"
           exit 1

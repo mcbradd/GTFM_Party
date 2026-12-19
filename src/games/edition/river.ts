@@ -555,6 +555,13 @@ export function river(
     );
     carrier.grip = { cargo: target.handle, joint: joint.handle, length };
   }
+  function detachMarkers(prop: Prop) {
+    if (prop === flagCarrier) flagCarrier = undefined;
+    if (prop === parcelCarrier) {
+      parcel = parcelSpot(prop);
+      parcelCarrier = undefined;
+    }
+  }
   function remove(prop: Prop) {
     loseCargo(prop);
     if (prop.body.handle === dropping) dropping = undefined;
@@ -562,12 +569,8 @@ export function river(
       if (!hero.isFixed()) lostObject = prop.name;
       protectedObject = undefined;
     }
-    if (prop === flagCarrier) flagCarrier = undefined;
+    detachMarkers(prop);
     if (pending(prop)) openFlag(prop, "removed", []);
-    if (prop === parcelCarrier) {
-      parcel = parcelSpot(prop);
-      parcelCarrier = undefined;
-    }
     release(prop);
     props.splice(props.indexOf(prop), 1);
     world.removeRigidBody(prop.body);
@@ -1610,9 +1613,13 @@ export function river(
       : v.y >= -10;
     standing = support && landing ? support : undefined;
     if (direction) facing = Math.sign(direction);
+    const walkSpeed = 280;
+    const pace = (support?.coating === "muddy" ? 100 : walkSpeed) * (sprint ? 1.5 : 1);
+    // A step covers a short distance relative to the surface. Mud and
+    // sprint change how long that takes, even halfway through a step.
     if (stride > 0) {
       direction ||= facing;
-      stride--;
+      stride = Math.max(0, stride - pace / walkSpeed);
     }
     const padAngle = support?.launchSpeed ? support.body.rotation() : 0;
     const pad =
@@ -1644,7 +1651,7 @@ export function river(
         if (!direction) facing = Math.sign(p.x - at.x) || facing;
         const distance = extent + (at.x - p.x) * facing + 16;
         direction = facing;
-        stride = Math.min(23, Math.ceil(distance / (280 * world.timestep)));
+        stride = Math.min(23, Math.ceil(distance / (walkSpeed * world.timestep)));
       } else {
         standing = undefined;
         dropping = support.body.handle;
@@ -1740,8 +1747,7 @@ export function river(
           Math.cos(support.body.rotation())
         : 0;
     const boost = (launchDrift * Math.max(0, launchCooldown)) / 30;
-    const pace = support?.coating === "muddy" ? 100 : 280;
-    const target = direction * pace * (sprint ? 1.5 : 1) + ride + surface + boost;
+    const target = direction * pace + ride + surface + boost;
     const vx = support?.friction === 0 ? v.x + (target - v.x) * 0.012 : target;
     hero.setLinvel({ x: vx, y: vy }, true);
     // Snap down short stairs after the leading edge clears the previous tread.
@@ -1779,7 +1785,8 @@ export function river(
     racers.forEach((r, i) => {
       r.facing = direction;
       // Show the grid during building. At the gun every seat shares the same origin.
-      r.body.setTranslation({ x: start.x < 500 ? 40 + 43 * i : 980 - 26 * i, y: bank - 26 }, true);
+      const inset = 20 + 26 * i;
+      r.body.setTranslation({ x: start.x < 500 ? inset : 1000 - inset, y: bank - 26 }, true);
     });
     world.propagateModifiedBodyPositionsToColliders();
   }
@@ -1942,18 +1949,34 @@ export function river(
       take: boolean;
       nextCargo: boolean;
       nextDevice: boolean;
+      requestedDevice?: Prop;
+      requestedItem?: Prop;
     }[],
   ) {
-    // Resolve selection before actions, using everyone’s last visible choices.
+    // A deliberate cycle takes priority. Otherwise keep the displayed
+    // target if still reachable, never substitute its nearest neighbour.
+    const missed: string[] = [];
     racers.forEach((r, i) => {
       if (r.finished) return;
-      if (inputs[i].nextCargo && r.cargoOptions.length > 1)
+      const input = inputs[i];
+      if (input.nextCargo && r.cargoOptions.length > 1)
         r.nearby = r.chosenCargo = cycle(r.cargoOptions, r.nearby);
-      if (inputs[i].nextDevice && r.deviceOptions.length > 1)
+      else if (input.take && !r.cargo && input.requestedItem) {
+        r.nearby = r.cargoOptions.includes(input.requestedItem) ? input.requestedItem : undefined;
+        if (!r.nearby) missed.push("P" + (i + 1) + " can no longer grab that item.");
+      }
+      if (input.nextDevice && r.deviceOptions.length > 1)
         r.target = r.chosenDevice = cycle(r.deviceOptions, r.target);
+      else if (input.use && input.requestedDevice) {
+        r.target = r.deviceOptions.includes(input.requestedDevice)
+          ? input.requestedDevice
+          : undefined;
+        if (!r.target) missed.push("P" + (i + 1) + " moved out of switch range.");
+      }
     });
     const events = switchDevices(inputs);
     const notices = resolveGrabs(inputs);
+    notices.push(...missed);
     wakeNearby(notices);
     racers.forEach((r, i) => {
       if (r.finished) return;
@@ -2126,7 +2149,28 @@ export function river(
         item.roadRide ||
         (item.handling === "push" && !item.waterRide && (item.courseSurface || item.courseCargo)) ||
         (!item.floating && free.includes(item));
-      if (!item.fixed && sinks && item.body.translation().y > water + 40) remove(item);
+      if (item.fixed || !sinks || item.body.translation().y <= water + 40) continue;
+      if (requireSwitch && devices.includes(item) && item.handling === "carry") {
+        // Losing a portable switch must not lock out unfinished runners.
+        // Keep the device letter and each player's credit. As with other
+        // sunken cargo, leave the race markers behind.
+        detachMarkers(item);
+        for (const inset of [235, 70, 155, 285]) {
+          const at = { x: start.x < 500 ? inset : 1000 - inset, y: bank - item.h / 2 - 1 };
+          if (!fits(item, at, item, 0)) continue;
+          item.body.setTranslation(at, true);
+          item.body.setRotation(0, true);
+          item.body.setLinvel({ x: 0, y: 0 }, true);
+          item.body.setAngvel(0, true);
+          world.propagateModifiedBodyPositionsToColliders();
+          notices.push(
+            "Switch " +
+              String.fromCharCode(65 + devices.indexOf(item)) +
+              " returned to the starting bank.",
+          );
+          break;
+        }
+      } else remove(item);
     }
     for (const r of racers) {
       r.nearby = findTargets(r, r.finished || r.cargo ? [] : free, r.cargoOptions, r.chosenCargo);
