@@ -1,6 +1,6 @@
 {
   "issue": 3,
-  "revision": "L0.001",
+  "revision": "L0.002",
   "status": "proposal. implementation forbidden until independent audit, Cross and Executive countersignature on these exact bytes",
   "owner": "Producer",
   "onlyWrite": "docs/production2/lock/",
@@ -323,9 +323,19 @@
     "waitUpperAdditional": 2.4,
     "measurement": "p0:479-660",
     "amendments": "p0:547-572",
-    "pools": "@ marks shared base hours for one order including its red/fixture subrecords. Indexed rows share capacity lines 489..501. SHARED draws from p0:550 and specific sprint increases, CO-01..08 use p0:318-325 once. No implied duplicate booking. Measure and fund before a larger scope. Runner lines 580..597 plus actual divergent branches."
+    "pools": "@ marks shared base hours for one order including its red/fixture subrecords. Indexed rows share capacity lines 489..501. SHARED draws from p0:550 and specific sprint increases, CO-01..08 use p0:318-325 once. No implied duplicate booking. Measure and fund before a larger scope. Runner lines 580..597 plus actual divergent branches.",
+    "bell": "p0:562. Existing 60 min, charge 15 combined minutes to the three A2.C4 contributors, five combined at C24.Bell and the remaining 40 at the actual Bell work. Q03 and the independent audio rehearsals retain separate bookings. Reprice actual service, no double charge."
   },
   "paperMain": "a82dc606e8ef58ded8e86621b8d0f0384cc3a5bc",
   "paperTreeMatches": "719581ae37a4132bf108c1eddf2e55d287ca5190",
-  "integration": "bd4643b787f1008d633590e25953fa5ae3b1edcd"
+  "integration": "bd4643b787f1008d633590e25953fa5ae3b1edcd",
+  "previous": {
+    "revision": "L0.001",
+    "commit": "9bb0051705c1fa0a9d9dedd5b296459ad8d38740",
+    "digest": "ce3a5274f4503171391a87f726e52f819977ba119997b1db424d7569e77125d4"
+  },
+  "prechecks": [
+    "96470f93a7b82f86f5b207db438d21a17a9e083d",
+    "2cc0cd92a5e2e9398e5dbddf0d36c5991167378f"
+  ]
 }
