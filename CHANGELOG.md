@@ -2,10 +2,13 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+168.1** · [6503136](https://github.com/mcbradd/GTFM_Party/commit/65031365a96703b621aaba9b9237c10890d2ecb3) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50535169561) · Built 2026-12-19T20:21:02.293Z
+Verified **v0.1.2+170.1** · [75dbeab](https://github.com/mcbradd/GTFM_Party/commit/75dbeab2f413ffdb7864c6cb9e04a296bb5ccacb) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50535525443) · Built 2026-12-19T20:24:41.266Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [75dbeab](https://github.com/mcbradd/GTFM_Party/commit/75dbeab2f413ffdb7864c6cb9e04a296bb5ccacb) | Gate rain, locks and spring effects and document courier controls (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [c28e7f1](https://github.com/mcbradd/GTFM_Party/commit/c28e7f1c24f49410b8f83321ff45958e995c8951) | Separate moving, carrying and activating objects and traverse platforms vertically (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [c82efee](https://github.com/mcbradd/GTFM_Party/commit/c82efee224f9a61bb339b1cf016453ddf2aa860a) | Clear a physical path through unlocked gates for couriers and cargo (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [6503136](https://github.com/mcbradd/GTFM_Party/commit/65031365a96703b621aaba9b9237c10890d2ecb3) | Give keys, paint and locked creations a shared Unlock interaction (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [e3bee85](https://github.com/mcbradd/GTFM_Party/commit/e3bee858e8af1518d1f49d6fee2b419aa3dd1215) | Distinguish taking a drink from extinguishing a fire with ice (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [363941b](https://github.com/mcbradd/GTFM_Party/commit/363941ba0d9ad3818f4390066cf40773fb723816) | Let thirsty creations seek loose drinks and add Hydrate challenges (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
