@@ -698,7 +698,18 @@ export function world(course: Composition) {
       }
     });
     for (const prop of [...scene.props]) {
-      if (prop.body.translation().y > 530) scene.remove(prop);
+      const at = prop.body.translation();
+      if (at.y > 530) scene.remove(prop);
+      // Return loose cargo rolling into the common start or postbox. A tipped
+      // basket can be taller than a jump and jam the last few pixels of a bank.
+      else if (!prop.fixed && at.y > 190 && !scene.racers.some((r) => r.cargo?.item === prop)) {
+        const angle = prop.body.rotation();
+        const extent =
+          (Math.abs(Math.cos(angle)) * prop.w + Math.abs(Math.sin(angle)) * prop.h) / 2;
+        const side = at.x - extent < 100 ? 1 : at.x + extent > 900 ? -1 : 0;
+        if (side && prop.body.linvel().x * side < 100)
+          prop.body.setLinvel({ x: side * 134, y: prop.body.linvel().y }, true);
+      }
     }
   }
   function cpu(seat: number) {
