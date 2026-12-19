@@ -2,15 +2,15 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.1** · [6a997bd](https://github.com/mcbradd/GTFM_Party/commit/6a997bda2cd5a5245a8b69336398776dfc80919d) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50478031713) · Built 2026-12-19T10:49:58.734Z
+Verified **v0.1.1** · [a82dc60](https://github.com/mcbradd/GTFM_Party/commit/a82dc606e8ef58ded8e86621b8d0f0384cc3a5bc) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50478178384) · Built 2026-12-19T10:53:38.809Z
 
 Release compared all 20 [published files](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) with the tested build, ran desktop and phone Chromium scenarios and opened every listed community entry on Pages.
 
 ## Project progress
 
-12 of 14 project issues closed at verification, excluding the ongoing sign-up thread. Issue status tracks planning. The catalog below counts playable designs.
+13 of 14 project issues closed at verification, excluding the ongoing sign-up thread. Issue status tracks planning. The catalog below counts playable designs.
 
-- Open · [#32](https://github.com/mcbradd/GTFM_Party/issues/32) Explain what players build and how to make a first contribution
+- Closed · [#32](https://github.com/mcbradd/GTFM_Party/issues/32) Explain what players build and how to make a first contribution
 - Closed · [#30](https://github.com/mcbradd/GTFM_Party/issues/30) Identify successful PR Release events by workflow path
 - Closed · [#28](https://github.com/mcbradd/GTFM_Party/issues/28) Put four equal actions above the README banner
 - Closed · [#26](https://github.com/mcbradd/GTFM_Party/issues/26) Decide every PR and publish accepted revisions
@@ -37,11 +37,11 @@ Release compared all 20 [published files](https://github.com/mcbradd/GTFM_Party/
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [cab94b8](https://github.com/mcbradd/GTFM_Party/commit/cab94b89f67db02b99f57e53d39418197614a40a) | Link plans, development and future community trials from the welcome page (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [95a9571](https://github.com/mcbradd/GTFM_Party/commit/95a957196edb36019632bac971d607189367c719) | Match Release by path and reconcile competing merge decisions | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [0114441](https://github.com/mcbradd/GTFM_Party/commit/0114441447576537d801f8694442f0ed4351914f) | Put four equal-size actions above the GTFM&#95;Party banner | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [e252ded](https://github.com/mcbradd/GTFM_Party/commit/e252ded1483c43d905fa075058118e3af1a21e7e) | Decide every PR and queue trusted main publication for every successful Release pass | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [1072ab7](https://github.com/mcbradd/GTFM_Party/commit/1072ab7a6e2ee0d1f4cf2377a718597f2c64f552) | Limit steward summaries to fixed text and project links | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [f92b234](https://github.com/mcbradd/GTFM_Party/commit/f92b2342751a5415dc8d7f5168272a7585b56a31) | Match exact published story entries and keep steward summaries plain text | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [ccc7281](https://github.com/mcbradd/GTFM_Party/commit/ccc72812859df7977e4383fa7d006daedfa4ff63) | Endorse the unchanged 2.4 plans with a 2.5 handoff and hearing record (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [af48f56](https://github.com/mcbradd/GTFM_Party/commit/af48f56773742bcae501d88af0ec8a390894e6cc) | Approve the common 2.4 specification and production plan after four hearings (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [243d78e](https://github.com/mcbradd/GTFM_Party/commit/243d78e1024b875245834da4f8cead2b4011de85) | Record ten independent hearing 4 submissions before discussion (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Play the collection
 
