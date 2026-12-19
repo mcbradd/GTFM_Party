@@ -1,6 +1,6 @@
-# GTFM_Party · Community desk 2.3
+# GTFM_Party · Community desk 2.4
 
-**Issue 3 · proposal for production.** A visitor tries to move a ferry, discovers that the object they named does something unexpected, and can put that exact problem on an editor's desk. A later visitor can play the answer. Build this loop while the words, drawings and physical rules are still cheap to change. Keep the complete [product](product.md) and the [content](content.md) minimums funded with zero signups. All new commands, examples, numbers and gates here describe future work. Apply [the second hearing rulings](reviews/r2/moderation.md) and [shared handoff](reviews/r2/handoff.md) to the first hearing's ten proposals below.
+**Issue 3 · proposal for production.** A visitor tries to move a ferry, discovers that the object they named does something unexpected, and can put that exact problem on an editor's desk. A later visitor can play the answer. Build this loop while the words, drawings and physical rules are still cheap to change. Keep the complete [product](product.md) and the [content](content.md) minimums funded with zero signups. All new commands, examples, numbers and gates here describe future work. Apply [the second hearing rulings](reviews/r2/moderation.md) and [shared handoff](reviews/r2/handoff.md) to the first hearing's ten proposals below. Follow the [third rulings](reviews/r3/moderation.md) on separate receipts for a verified finding and a verified change to play. Recheck changed cues, mix, layout, neighbors, return paths and causes even at an unchanged link. Preserve the historical receipt separately from current verification.
 
 ## What to carry forward
 

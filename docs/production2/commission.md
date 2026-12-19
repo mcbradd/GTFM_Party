@@ -40,6 +40,12 @@ Apply the [second reports](reviews/r2/README.md), [rulings](reviews/r2/moderatio
 
 Production assigns each proof and books measured overruns and retries. Verification separates the four directed Q14 Long games from three additional uncoached starts and protects the sealed trials and later public panel. The editor checks shared figures and terminology before binding the candidate. Reassess all three paper judgments against that common revision.
 
+## Fourth hearing commission for 2.4
+
+Apply the [third reports](reviews/r3/README.md), [rulings](reviews/r3/moderation.md) and [joint decisions](reviews/r3/handoff.md). Vision and Systems align the last ordinary input, safe restart, emergency movement and the exact scope of the timing exception. Vision preserves the preparation test in Content. Controls and Discovery show what remains possible, when a movement becomes available and who controls the seat. Craft tests the same action in the visible scene and actual mix, including the change of view on exit. Preserve earlier counterexamples and community obligations.
+
+Verification preregisters the response populations and challenges both dissenting cases. Production prices the full timing campaign, handoffs and disputed evidence once each. The editor checks cross-references, shared clocks, sample sizes and costs before binding the eighteen documents. Every head reassesses the full pair and both objections independently.
+
 ## Integration boundary
 
 GTFM_Party is the sole project name. Classic and Edition are modes. Preserve the [merged naming and release paths](https://github.com/mcbradd/GTFM_Party/commit/f021406), [welcome and design checks](https://github.com/mcbradd/GTFM_Party/commit/a52e07b) and [pinned workflow actions and tested Studio base](https://github.com/mcbradd/GTFM_Party/commit/141cebc). At [e4ec8a9](https://github.com/mcbradd/GTFM_Party/blob/e4ec8a9/scripts/contributions.ts) preserve exact Classic collection rows, single-line logs and fixed steward summaries with project links only. Keep Classic at the public root during sample cuts. Edition becomes the default only at full release. Classic stays available through `?game=classic`, `?board=` and `?tactic=`, ahead of any `?press=` comparison. Keep known-board priority, tactic fallback and ordinary Classic when neither key resolves. [Technology](technology.md#what-changes-in-this-repository) defines dispatch and separation of runtime, data, artwork, styling, saves and room addresses. Never import community grids or tactics into Edition.
