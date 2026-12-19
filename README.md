@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+196.1** · [e5bdfce](https://github.com/mcbradd/GTFM_Party/commit/e5bdfce41801c330534f95d6a8b7acbbce2574de) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50540367399) · Built 2026-12-19T21:13:00.695Z
+Verified **v0.1.2+198.1** · [2419c82](https://github.com/mcbradd/GTFM_Party/commit/2419c82cf807c1d2c043014ef697974aca973e06) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50540934584) · Built 2026-12-19T21:18:41.638Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -38,11 +38,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [2419c82](https://github.com/mcbradd/GTFM_Party/commit/2419c82cf807c1d2c043014ef697974aca973e06) | Race after animals that follow toys, food and nearby couriers (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [77eae47](https://github.com/mcbradd/GTFM_Party/commit/77eae4795baeae15cc0f888a41ee4850a6069b22) | Open on the shared race and support six gamepads with seat recovery (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [08c6b0c](https://github.com/mcbradd/GTFM_Party/commit/08c6b0c925458cc3a108ad31afd9ddaf277199b4) | Set a common start and a fixed or moving finish for all six racers (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [f1dec10](https://github.com/mcbradd/GTFM_Party/commit/f1dec1031e85eec1ed1afbb6a75eca1e457c7e30) | Give every courier one sprint per snack or edible course piece (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [d98b6ca](https://github.com/mcbradd/GTFM_Party/commit/d98b6ca988e89acf6671c8fc8772273727ce6a93) | Focus GitHub on playing and contributing, with separate player and developer guides | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [9a1a709](https://github.com/mcbradd/GTFM_Party/commit/9a1a7094494b1f8638a21f1911c2960b3cf121dc) | Move or rewrite existing pieces during the maker turn and retain parcel links through undo (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [03d2ad9](https://github.com/mcbradd/GTFM_Party/commit/03d2ad9209c88eca76c0671abf90d6d60872fa83) | Pull loose metal cargo with shared switchable magnets and show active connections (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Play the collection
 
