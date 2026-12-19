@@ -2,10 +2,12 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+94.1** · [4f0466d](https://github.com/mcbradd/GTFM_Party/commit/4f0466dfbea597af08613e3e3339357e3b1012f9) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50522477131) · Built 2026-12-19T18:17:21.008Z
+Verified **v0.1.2+95.1** · [7c983f4](https://github.com/mcbradd/GTFM_Party/commit/7c983f4704bc15c28a08f2d0127efd944a77d704) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50522655710) · Built 2026-12-19T18:18:58.792Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [7c983f4](https://github.com/mcbradd/GTFM_Party/commit/7c983f4704bc15c28a08f2d0127efd944a77d704) | Keep a responder's pursuit direction in a shared challenge (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [bd0a36f](https://github.com/mcbradd/GTFM_Party/commit/bd0a36fa6de50b54982d9ae94b0d06f2b886d8fb) | Send firefighters to flames and aim water equipment at fires and seeds (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [4f0466d](https://github.com/mcbradd/GTFM_Party/commit/4f0466dfbea597af08613e3e3339357e3b1012f9) | Restore animals that turned toward bait and explain lighting at handoff (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [709a3cc](https://github.com/mcbradd/GTFM_Party/commit/709a3cc77656a79976d08a0131acdb85550036c9) | Reveal invisible creations with lights and inherit patterned coats and colors (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [1c4255f](https://github.com/mcbradd/GTFM_Party/commit/1c4255faa1826a5685622eec68a37f835d21c268) | Invite two-player observations after scoring without uploading play data (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
