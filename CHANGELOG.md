@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.1** · [233bb80](https://github.com/mcbradd/GTFM_Party/commit/233bb80a06b0a2d5edbe055829afff087b9a939e) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50478512781) · Built 2026-12-19T10:57:09.580Z
+Verified **v0.1.2+53.1** · [2693c9a](https://github.com/mcbradd/GTFM_Party/commit/2693c9ad95deb1c7ca7244060ebaee4561900e61) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50479180294) · Built 2026-12-19T11:00:44.481Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [095cfc9](https://github.com/mcbradd/GTFM_Party/commit/095cfc97530ec1d4f07fbd5a790e498b7114139a) | Identify each Release build and show its timestamp in local time | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [dd20d24](https://github.com/mcbradd/GTFM_Party/commit/dd20d244c1852f7db3561d9d5cdcb9ac6651ce2a) | Show how words become obstacles and refresh the title preview | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [d58d543](https://github.com/mcbradd/GTFM_Party/commit/d58d54322e0e57164bb3320d3d6e7ccd578175e8) | Pitch the obstacle race and show first-time players what they can build | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [cab94b8](https://github.com/mcbradd/GTFM_Party/commit/cab94b89f67db02b99f57e53d39418197614a40a) | Link plans, development and future community trials from the welcome page (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
