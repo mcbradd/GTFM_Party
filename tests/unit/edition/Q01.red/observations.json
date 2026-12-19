@@ -1,0 +1,34 @@
+{
+  "case": "Q01.red",
+  "valid": {
+    "caseIds": ["q01-root-sentinel", "q01-nested-sentinel"],
+    "shard": "unit/discovery",
+    "testRevision": "fixture-revision-a",
+    "artifactRevision": "fixture-revision-a",
+    "nodeMajor": 24,
+    "solver": "@dimforge/rapier2d-deterministic-compat@0.21.0",
+    "offlineExporter": "sharp@0.35.6",
+    "decodedExportMatches": true,
+    "workerHasDom": false,
+    "workerIncludesOfflineExporter": false,
+    "noticePresent": true
+  },
+  "mutations": [
+    { "id": "omitted-nested", "field": "caseIds", "value": ["q01-root-sentinel"] },
+    {
+      "id": "duplicate-case",
+      "field": "caseIds",
+      "value": ["q01-root-sentinel", "q01-nested-sentinel", "q01-nested-sentinel"]
+    },
+    { "id": "zero-cases", "field": "caseIds", "value": [] },
+    { "id": "wrong-shard", "field": "shard", "value": "unit/other" },
+    { "id": "mixed-revision", "field": "artifactRevision", "value": "fixture-revision-b" },
+    { "id": "wrong-node", "field": "nodeMajor", "value": 23 },
+    { "id": "wrong-solver", "field": "solver", "value": "@dimforge/rapier2d-compat@0.21.0" },
+    { "id": "wrong-exporter", "field": "offlineExporter", "value": "sharp@0.35.5" },
+    { "id": "different-native-export", "field": "decodedExportMatches", "value": false },
+    { "id": "dom-in-worker", "field": "workerHasDom", "value": true },
+    { "id": "exporter-in-worker", "field": "workerIncludesOfflineExporter", "value": true },
+    { "id": "missing-notice", "field": "noticePresent", "value": false }
+  ]
+}
