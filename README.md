@@ -50,7 +50,7 @@ Look for your name on [High Score](https://github.com/mcbradd/GTFM_Party/blob/li
 
 [![Last verified release and community course and CPU tactic counts. Open the full report for exact figures.](https://raw.githubusercontent.com/mcbradd/GTFM_Party/live-report/scoreboard.svg)](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md)
 
-[Live report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [Remaining stories](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md) · [Plans for version 2](https://github.com/mcbradd/GTFM_Party/issues/3)
+[Live report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [Remaining stories](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md) · [Plans for version 2](docs/production2/APPROVED.md) · [Track development](https://github.com/mcbradd/GTFM_Party/issues/3) · [Planned community trials](docs/production2/community.md)
 
 ## How to play
 
