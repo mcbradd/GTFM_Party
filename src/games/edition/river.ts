@@ -2159,7 +2159,9 @@ export function river(
       const sinks =
         item.animal ||
         item.roadRide ||
-        (item.handling === "push" && !item.waterRide && (item.courseSurface || item.courseCargo)) ||
+        (item.handling === "push" &&
+          !item.waterRide &&
+          (item.courseSurface || item.courseCargo || item.noun === "boat")) ||
         (!item.floating && free.includes(item));
       if (item.fixed || !sinks || item.body.translation().y <= water + 40) continue;
       if (requireSwitch && devices.includes(item) && item.handling === "carry") {
