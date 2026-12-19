@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+263.1** · [1a61df3](https://github.com/mcbradd/GTFM_Party/commit/1a61df364a8642d4ca65466163930cd110325aa9) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50553527307) · Built 2026-12-19T23:26:23.428Z
+Verified **v0.1.2+264.1** · [986c76e](https://github.com/mcbradd/GTFM_Party/commit/986c76e77ee294cb2210affe384bcbc9ba12fde3) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50553808997) · Built 2026-12-19T23:28:43.187Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [986c76e](https://github.com/mcbradd/GTFM_Party/commit/986c76e77ee294cb2210affe384bcbc9ba12fde3) | Preserve the maker's exact platform height at the banks (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [1a61df3](https://github.com/mcbradd/GTFM_Party/commit/1a61df364a8642d4ca65466163930cd110325aa9) | Let makers reverse buoyancy on shared platforms, cargo and boats (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [b8744d7](https://github.com/mcbradd/GTFM_Party/commit/b8744d71946d163314c43886a8f1370aae267a08) | Cancel online maker drafts and drags without starting the build clock (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [4889959](https://github.com/mcbradd/GTFM_Party/commit/48899598704f72f2f97ebeb9e8be2d292d1ed58e) | Guide waiting players back into the six-seat lobby after P1 updates (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
