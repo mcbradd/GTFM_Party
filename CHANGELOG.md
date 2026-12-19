@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.1** · [141cebc](https://github.com/mcbradd/GTFM_Party/commit/141cebc3860cc41dd9e03fc880fc71f76261971d) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50466371174) · Built 2026-12-19T08:42:24.580Z
+Verified **v0.1.1** · [d51c2d9](https://github.com/mcbradd/GTFM_Party/commit/d51c2d9d38e2568bd07e6f905d61ceef4e1a2520) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50468001639) · Built 2026-12-19T08:58:29.114Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [f92b234](https://github.com/mcbradd/GTFM_Party/commit/f92b2342751a5415dc8d7f5168272a7585b56a31) | Match exact published story entries and keep steward summaries plain text | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [7b75436](https://github.com/mcbradd/GTFM_Party/commit/7b75436249bab7b0d1fe789dbd7db4ae16aa57a6) | Use the GTFM&#95;Party name in the welcome artwork and instructions | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [992ae20](https://github.com/mcbradd/GTFM_Party/commit/992ae20301dd2658b8058d51fd92e94f3ef69973) | Align the newly merged contribution guide with the Release workflow | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [6b53d64](https://github.com/mcbradd/GTFM_Party/commit/6b53d64d2887ec2eb5ddabad29613fad0ff0861b) | Use GTFM&#95;Party as the sole project name across the game, docs and release pipeline | [@mcbradd](https://github.com/mcbradd) | +1 |
