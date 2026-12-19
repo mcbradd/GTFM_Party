@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+220.1** · [81f4cd4](https://github.com/mcbradd/GTFM_Party/commit/81f4cd487905a542dac16a8206830b46592b8b9f) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50544962267) · Built 2026-12-19T21:59:35.901Z
+Verified **v0.1.2+223.1** · [1b4af14](https://github.com/mcbradd/GTFM_Party/commit/1b4af14562d34cc1c4149f2e6ba038ef6f7f5b5c) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50545361362) · Built 2026-12-19T22:03:18.438Z
 
 Use `/join object` on [#5](https://github.com/mcbradd/GTFM_Party/issues/5). Assignments skip current reservations. This release snapshot includes reserved work.
 
@@ -10,14 +10,18 @@ Use `/join object` on [#5](https://github.com/mcbradd/GTFM_Party/issues/5). Assi
 
 | Word | Newly ready nouns | All descendants | Distinct reporters | Image-label counts |
 | --- | ---: | ---: | ---: | ---: |
-| adjective-rubberized | 5 | 10 | 0 | 13264 |
+| object-shoe | 5 | 5 | 0 | 8592 |
 | object-sign | 3 | 4 | 0 | 16938 |
 | object-hat | 3 | 4 | 0 | 13601 |
 | adjective-greased | 2 | 2 | 0 | 246 |
 | object-house | 0 | 0 | 0 | 3019 |
+| object-glove | 0 | 0 | 0 | 2810 |
 | object-jersey | 0 | 0 | 0 | 1117 |
 | object-store | 0 | 0 | 0 | 733 |
+| object-wristband | 0 | 0 | 0 | 683 |
+| object-mat | 0 | 0 | 0 | 614 |
 | object-tank-top | 0 | 0 | 0 | 584 |
+| object-headband | 0 | 0 | 0 | 565 |
 | object-sweatshirt | 0 | 0 | 0 | 446 |
 | object-blouse | 0 | 0 | 0 | 363 |
 | object-garage | 0 | 0 | 0 | 245 |
@@ -32,16 +36,11 @@ Use `/join object` on [#5](https://github.com/mcbradd/GTFM_Party/issues/5). Assi
 - object-beanie needs object-hat
 - object-visor needs object-hat
 - object-baseball-cap needs object-cap
-- object-shoe needs adjective-rubberized
 - object-boot needs object-shoe
 - object-sneaker needs object-shoe
 - object-sandal needs object-shoe
 - object-tennis-shoe needs object-shoe
 - object-cleat needs object-shoe
-- object-mat needs adjective-rubberized
-- object-glove needs adjective-rubberized
-- object-wristband needs adjective-rubberized
-- object-headband needs adjective-rubberized
 - object-pedal needs adjective-greased
 - object-gearbox needs adjective-greased
 

@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+220.1** · [81f4cd4](https://github.com/mcbradd/GTFM_Party/commit/81f4cd487905a542dac16a8206830b46592b8b9f) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50544962267) · Built 2026-12-19T21:59:35.901Z
+Verified **v0.1.2+223.1** · [1b4af14](https://github.com/mcbradd/GTFM_Party/commit/1b4af14562d34cc1c4149f2e6ba038ef6f7f5b5c) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50545361362) · Built 2026-12-19T22:03:18.438Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -38,11 +38,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [57496d5](https://github.com/mcbradd/GTFM_Party/commit/57496d558db97aa20bae0190a7b0e3368dc76f68) | Set a per-runner snack target for six-player collection races (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [bcb4594](https://github.com/mcbradd/GTFM_Party/commit/bcb459421e324273b4dd8e92cbe60ce9ac7c865c) | Add adjective-rubberized from &#35;5 (comment 7875463650) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [d6fea4e](https://github.com/mcbradd/GTFM_Party/commit/d6fea4e9776ea4d5c0c0455b8db399f50371474e) | Fill the browser, prompt for landscape and add simultaneous touch controls for P1 (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [81f4cd4](https://github.com/mcbradd/GTFM_Party/commit/81f4cd487905a542dac16a8206830b46592b8b9f) | Gate word delivery and publish dependency and review evidence for contributors (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [464513f](https://github.com/mcbradd/GTFM_Party/commit/464513f65d340c2ccf5edf7caade59fab95c73e2) | Prioritize typed words by verified prerequisites and require functional component checks (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [a389ba4](https://github.com/mcbradd/GTFM_Party/commit/a389ba4611e57a918191565557fe6947654aa143) | Recover completed six-seat rounds, inputs and maker rotation after reload (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [083447d](https://github.com/mcbradd/GTFM_Party/commit/083447d8098b98b4393b7e503aacca2d3ba56add) | Keep six race numbers clear of overlapping connectors, gear and goal markers (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [0882290](https://github.com/mcbradd/GTFM_Party/commit/0882290e3a75a43fd13e743cecfc57f7fe698b31) | Build shared furniture courses with firm and springy surfaces (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
@@ -51,7 +51,7 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 - [building](https://mcbradd.github.io/GTFM_Party/?object=building)
 - [shirt](https://mcbradd.github.io/GTFM_Party/?object=shirt)
 
-
+- [rubberized crate](https://mcbradd.github.io/GTFM_Party/?adjective=rubberized)
 
 ## Play the collection
 
