@@ -1,0 +1,165 @@
+{
+  "packet": "C4.v1",
+  "owner": "Safety",
+  "input": {
+    "incident": 73,
+    "seat": 2,
+    "binding": 9,
+    "inputRevision": 5,
+    "warning": 6,
+    "coverage": 7,
+    "deck": {
+      "contest": 1,
+      "slot": 8,
+      "generation": 4
+    },
+    "pulses": [
+      {
+        "id": 81,
+        "warningAt": 99,
+        "owner": 3,
+        "actor": 4,
+        "transfer": 91,
+        "routes": ["Jump/Right", "Jump/Left"]
+      },
+      {
+        "id": 82,
+        "warningAt": 100,
+        "owner": 6,
+        "actor": 5,
+        "transfer": 92,
+        "routes": ["Jump/Right"]
+      }
+    ],
+    "force": 172,
+    "lead": 12,
+    "controls": ["Jump", "Right"],
+    "display": {
+      "incident": 73,
+      "seat": 2,
+      "binding": 9,
+      "inputRevision": 5,
+      "warning": 6,
+      "coverage": 7,
+      "support": 4,
+      "from": 110,
+      "through": 161,
+      "allowance": 12,
+      "landing": "east",
+      "clear": true
+    },
+    "decisions": [
+      {
+        "at": 160,
+        "action": "Jump",
+        "sequence": 18,
+        "through": 18,
+        "received": 169,
+        "loss": null
+      },
+      {
+        "at": 161,
+        "action": "Right",
+        "sequence": 19,
+        "through": 19,
+        "received": 170,
+        "loss": null
+      }
+    ],
+    "recheck": {
+      "at": 172,
+      "support": 4,
+      "coverage": 7,
+      "clear": true,
+      "noActionImpact": 174
+    }
+  },
+  "expected": {
+    "admission": "joint",
+    "incident": 73,
+    "orderedPulses": [81, 82],
+    "transfers": [91, 92],
+    "response": "Jump/Right",
+    "lastSample": 161,
+    "actor": 2,
+    "outcome": "evaded",
+    "receipts": [73],
+    "responseDebit": 0,
+    "hitCues": 0,
+    "scoreDelta": 0
+  },
+  "refusals": [
+    {
+      "case": "opposed turns after common jump",
+      "reason": "conflict before debit"
+    },
+    {
+      "case": "late pulse",
+      "reason": "incomplete warning"
+    },
+    {
+      "case": "removed transfer",
+      "reason": "unsupported cause"
+    },
+    {
+      "case": "slot reused during aim",
+      "reason": "no usable alarm"
+    },
+    {
+      "case": "landing obscured",
+      "reason": "no usable alarm"
+    },
+    {
+      "case": "wrong controller",
+      "reason": "no usable alarm"
+    },
+    {
+      "case": "short interval",
+      "reason": "no usable alarm"
+    },
+    {
+      "case": "loss tied at D",
+      "reason": "stop before 160"
+    },
+    {
+      "case": "D proof at cutoff",
+      "reason": "stop before 160"
+    },
+    {
+      "case": "occupied D, absent D+1",
+      "reason": "missing continuation"
+    },
+    {
+      "case": "interrupted hold",
+      "reason": "stop before 161"
+    },
+    {
+      "case": "high-water gap",
+      "reason": "stop before 161"
+    },
+    {
+      "case": "support moved",
+      "reason": "suppress unsupported harm"
+    },
+    {
+      "case": "stale coverage",
+      "reason": "suppress unsupported harm"
+    },
+    {
+      "case": "receipt replayed twice",
+      "reason": "false disposition"
+    },
+    {
+      "case": "owner credited",
+      "reason": "false disposition"
+    },
+    {
+      "case": "impact on evasion",
+      "reason": "false disposition"
+    },
+    {
+      "case": "invented point",
+      "reason": "false disposition"
+    }
+  ]
+}

@@ -1,0 +1,186 @@
+{
+  "packet": "C5.v1",
+  "owner": "Safety",
+  "input": {
+    "phase": "Run",
+    "epoch": 4,
+    "incident": 73,
+    "seat": 2,
+    "binding": 9,
+    "inputRevision": 6,
+    "coverage": 7,
+    "warning": 6,
+    "D": 160,
+    "F": 172,
+    "J": 160,
+    "cursor": 159,
+    "K": 187,
+    "lastInput": 2399,
+    "occupiedD": null,
+    "ordinary": {
+      "unavailable": true,
+      "verified": true,
+      "choice": null,
+      "carry": false
+    },
+    "offer": {
+      "id": 36,
+      "at": 160,
+      "movement": "Jump",
+      "incident": 73,
+      "seat": 2,
+      "binding": 9,
+      "inputRevision": 6,
+      "coverage": 7,
+      "warning": 6,
+      "U": 15,
+      "O": 45,
+      "S": 90,
+      "uncertainty": 0,
+      "landingVisible": true
+    },
+    "independentSamples": [54, 81],
+    "movementTransit": 9,
+    "proofTransit": 10,
+    "seal": {
+      "through": 187,
+      "seats": 63,
+      "agreed": 63,
+      "timingEpoch": 4,
+      "frozen": 159,
+      "ack": 102
+    },
+    "R": 120,
+    "execute": 160,
+    "nextEpoch": 5,
+    "issued": 0,
+    "holds": 1,
+    "backup": {
+      "warned": true,
+      "joint": true,
+      "safeSync": true,
+      "resume": true,
+      "afterIncident": true
+    }
+  },
+  "expected": {
+    "controller": "human",
+    "disposition": "wait for release",
+    "authorizedCountPerTake": 1,
+    "executionWall": 120,
+    "forceWall": 132,
+    "nextOpenWall": 135,
+    "lastSealedDueWall": 147,
+    "firstFreshTick": 188,
+    "nextEpoch": 5,
+    "originalForce": 172,
+    "spend": 0,
+    "award": 0
+  },
+  "refusals": [
+    {
+      "case": "lost packet alone",
+      "reason": "vacancy unproved"
+    },
+    {
+      "case": "held direction",
+      "reason": "preserve choice"
+    },
+    {
+      "case": "release tied with loss",
+      "reason": "preserve choice"
+    },
+    {
+      "case": "deliberate neutral",
+      "reason": "preserve choice"
+    },
+    {
+      "case": "occupied D",
+      "reason": "preserve choice"
+    },
+    {
+      "case": "early tap",
+      "reason": "no fresh movement"
+    },
+    {
+      "case": "inherited hold",
+      "reason": "no fresh movement"
+    },
+    {
+      "case": "after S",
+      "reason": "no fresh movement"
+    },
+    {
+      "case": "stamp",
+      "reason": "no fresh movement"
+    },
+    {
+      "case": "second jump",
+      "reason": "first choice stands"
+    },
+    {
+      "case": "mask at sample",
+      "reason": "preserve edge and suppress"
+    },
+    {
+      "case": "device switch",
+      "reason": "wrong slot"
+    },
+    {
+      "case": "new coverage",
+      "reason": "wrong slot"
+    },
+    {
+      "case": "offer reused",
+      "reason": "incident already charged"
+    },
+    {
+      "case": "child restarts budget",
+      "reason": "incident already charged"
+    },
+    {
+      "case": "29 usable ticks",
+      "reason": "CPU for this incident"
+    },
+    {
+      "case": "lost landing without backup proof",
+      "reason": "suppress unsafe force"
+    },
+    {
+      "case": "proof exactly at fence",
+      "reason": "refuse late evidence"
+    },
+    {
+      "case": "movement exactly at fence",
+      "reason": "refuse late evidence"
+    },
+    {
+      "case": "window too short for proof",
+      "reason": "CPU for this incident"
+    },
+    {
+      "case": "unsealed K",
+      "reason": "interrupt unsealed prefix"
+    },
+    {
+      "case": "missing agreement",
+      "reason": "interrupt unsealed prefix"
+    },
+    {
+      "case": "seal at fence",
+      "reason": "interrupt unsealed prefix"
+    },
+    {
+      "case": "restart one step late",
+      "reason": "invalid restart"
+    },
+    {
+      "case": "extra wall tick",
+      "reason": "invalid restart"
+    },
+    {
+      "case": "old K+1 epoch",
+      "reason": "invalid restart"
+    }
+  ]
+}
