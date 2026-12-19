@@ -22,10 +22,7 @@ function fixture(turn: number): State {
 }
 
 function distance(from: number, to: number): number {
-  return (
-    Math.abs((from % 13) - (to % 13)) +
-    Math.abs(Math.floor(from / 13) - Math.floor(to / 13))
-  );
+  return Math.abs((from % 13) - (to % 13)) + Math.abs(Math.floor(from / 13) - Math.floor(to / 13));
 }
 
 test("each CPU maker finishes a varied legal challenge inside sixty ticks", () => {
