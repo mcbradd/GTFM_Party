@@ -1,0 +1,628 @@
+{
+  "packet": "C5.v1",
+  "owner": "Wire",
+  "input": {
+    "aligned": {
+      "unit": "1/3 ms",
+      "tick": 50,
+      "phase": "Run",
+      "epoch": 7,
+      "last": 180,
+      "D": 120,
+      "H": 6600,
+      "up": 225,
+      "down": 225,
+      "sample": 6675,
+      "intended": 134,
+      "host": 1,
+      "guest": 2
+    },
+    "origin": 2219,
+    "runTicks": 2400,
+    "paths": [
+      {
+        "up": 225,
+        "down": 225,
+        "error": 0
+      },
+      {
+        "up": 90,
+        "down": 360,
+        "error": 135
+      },
+      {
+        "up": 360,
+        "down": 90,
+        "error": -135
+      }
+    ],
+    "grants": [
+      {
+        "kind": "grant",
+        "epoch": 7,
+        "seq": 1,
+        "send": -111250
+      },
+      {
+        "kind": "grant",
+        "epoch": 7,
+        "seq": 2357,
+        "send": 6550
+      },
+      {
+        "kind": "grant",
+        "epoch": 7,
+        "seq": 2357,
+        "send": 6550
+      },
+      {
+        "kind": "grant",
+        "epoch": 7,
+        "seq": 2356,
+        "send": 6500
+      },
+      {
+        "kind": "heartbeat",
+        "epoch": 7,
+        "seq": 2358,
+        "send": 6575
+      },
+      {
+        "kind": "prediction",
+        "epoch": 7,
+        "seq": 2358,
+        "send": 6575
+      },
+      {
+        "kind": "grant",
+        "epoch": 6,
+        "seq": 2358,
+        "send": 6575
+      },
+      {
+        "kind": "grant",
+        "epoch": 7,
+        "seq": 2358,
+        "send": 6600
+      }
+    ],
+    "wakes": [
+      {
+        "H": 6600,
+        "fence": 180
+      },
+      {
+        "H": 6601,
+        "fence": 180
+      },
+      {
+        "H": 6600,
+        "fence": 145
+      },
+      {
+        "H": 8800,
+        "fence": 180
+      }
+    ],
+    "admissions": [
+      {
+        "n": 146,
+        "sample": 7299,
+        "ingress": 7899,
+        "epoch": 7
+      },
+      {
+        "n": 147,
+        "sample": 7349,
+        "ingress": 7949,
+        "epoch": 7
+      },
+      {
+        "n": 147,
+        "sample": 7349,
+        "ingress": 7950,
+        "epoch": 7
+      },
+      {
+        "n": 147,
+        "sample": 7350,
+        "ingress": 7500,
+        "epoch": 7
+      },
+      {
+        "n": 148,
+        "sample": 7350,
+        "ingress": 7500,
+        "epoch": 7
+      },
+      {
+        "n": 148,
+        "sample": 13350,
+        "ingress": 13575,
+        "epoch": 8
+      },
+      {
+        "n": 148,
+        "sample": 13350,
+        "ingress": 13575,
+        "epoch": 7
+      },
+      {
+        "n": 180,
+        "sample": 14999,
+        "ingress": 15599,
+        "epoch": 8
+      },
+      {
+        "n": 181,
+        "sample": 15000,
+        "ingress": 15001,
+        "epoch": 8
+      }
+    ],
+    "stop": {
+      "incident": 21,
+      "warning": 9,
+      "mask": 63,
+      "roster": "r6",
+      "cursor": 119,
+      "lease": 7300,
+      "notice": 6825,
+      "mirror": true,
+      "period": 50,
+      "sealed": 7950,
+      "releaseSent": 11850,
+      "stopBytes": 1048576,
+      "seats": [
+        {
+          "seat": 1,
+          "binding": 8,
+          "highWater": 91,
+          "digest": "private-1",
+          "accounted": true,
+          "seal": "s21",
+          "verified": true,
+          "ack": 11001
+        },
+        {
+          "seat": 2,
+          "binding": 8,
+          "highWater": 92,
+          "digest": "private-2",
+          "accounted": true,
+          "seal": "s21",
+          "verified": true,
+          "ack": 11002
+        },
+        {
+          "seat": 3,
+          "binding": 8,
+          "highWater": 93,
+          "digest": "private-3",
+          "accounted": true,
+          "seal": "s21",
+          "verified": true,
+          "ack": 11003
+        },
+        {
+          "seat": 4,
+          "binding": 8,
+          "highWater": 94,
+          "digest": "private-4",
+          "accounted": true,
+          "seal": "s21",
+          "verified": true,
+          "ack": 11004
+        },
+        {
+          "seat": 5,
+          "binding": 8,
+          "highWater": 95,
+          "digest": "private-5",
+          "accounted": true,
+          "seal": "s21",
+          "verified": true,
+          "ack": 11005
+        },
+        {
+          "seat": 6,
+          "binding": 8,
+          "highWater": 96,
+          "digest": "private-6",
+          "accounted": true,
+          "seal": "s21",
+          "verified": true,
+          "ack": 11006
+        }
+      ]
+    },
+    "trials": [
+      "aligned",
+      "notice at expiry",
+      "hole",
+      "missing ID",
+      "diverged",
+      "unsealed K",
+      "late ack",
+      "overflow",
+      "lost release"
+    ],
+    "stamps": [
+      {
+        "seat": 1,
+        "id": 20,
+        "price": 1,
+        "revision": 2,
+        "current": 2,
+        "copies": 1
+      },
+      {
+        "seat": 2,
+        "id": 21,
+        "price": 1,
+        "revision": 5,
+        "current": 5,
+        "copies": 2
+      }
+    ],
+    "shifted": {
+      "linkedH": 6700,
+      "secondH": 12850,
+      "heldAt": 132,
+      "released": 7351,
+      "revision": 5
+    },
+    "restoration": {
+      "board": 4096,
+      "travel": 4096,
+      "field": 8192,
+      "pages": 24,
+      "pageBytes": 2048,
+      "historyReserve": 16384,
+      "liveBranch": "b",
+      "verified": ["root", "Count"],
+      "peers": [["root", "Count", "x"], ["root", "Count", "y"]],
+      "lastPage": "bad",
+      "seats": [1, 2],
+      "controls": ["keys", "pad"]
+    },
+    "lock": {
+      "remaining": 31,
+      "route": [14, 9],
+      "balance": 3,
+      "price": 1,
+      "revisedQuote": 42,
+      "firstArrival": 1199,
+      "deadline": 1200
+    }
+  },
+  "expected": {
+    "aligned": {
+      "K": 147,
+      "hostIngress": 6675,
+      "guestIngress": 6900,
+      "stampClose": 7300,
+      "KClose": 7950,
+      "ackBefore": 11850,
+      "R": 12600,
+      "resumeD": 12600,
+      "resolveStamp": 13300,
+      "openNext": 13350,
+      "resolveK": 13950,
+      "nextEpoch": 8
+    },
+    "pathBounds": [
+      {
+        "slack": 375,
+        "wire": 875
+      },
+      {
+        "slack": 645,
+        "wire": 1145
+      },
+      {
+        "slack": 105,
+        "wire": 605
+      }
+    ],
+    "global": {
+      "D": 2339,
+      "K": 2366,
+      "last": 2399
+    },
+    "throughGlobal": [9, 2365, 2365, 2365, 2365, 2365, 2365, 2365],
+    "guestThroughGlobal": [9, 2365, 2365, 2365, 2365, 2365, 2365, 2365],
+    "limits": [
+      {
+        "grant": 147,
+        "K": 147
+      },
+      {
+        "grant": 147,
+        "K": 148
+      },
+      {
+        "grant": 145,
+        "K": 145
+      },
+      {
+        "grant": 180,
+        "K": 180
+      }
+    ],
+    "admitted": [true, true, false, false, false, true, false, true, false],
+    "trials": [
+      "resume",
+      "interrupt",
+      "interrupt",
+      "interrupt",
+      "interrupt",
+      "interrupt",
+      "interrupt",
+      "interrupt",
+      "peer stopped"
+    ],
+    "interruption": {
+      "visibleBy": 12600,
+      "substitute": false,
+      "disputedDebit": 0,
+      "K": 147
+    },
+    "private": [
+      {
+        "id": 20,
+        "custody": 6675,
+        "final": 13300,
+        "debits": 1
+      },
+      {
+        "id": 21,
+        "custody": 6900,
+        "final": 13300,
+        "debits": 1
+      }
+    ],
+    "stale": {
+      "id": 21,
+      "result": "target changed",
+      "debits": 0
+    },
+    "reconcile": {
+      "id": 21,
+      "extraDebits": 0
+    },
+    "motion": {
+      "restart": 12600,
+      "lastResume": 13950,
+      "nextOpen": 13350,
+      "heldExpires": 147,
+      "carry": false,
+      "revision": 6
+    },
+    "linked": {
+      "K": 147,
+      "R": 12600
+    },
+    "second": {
+      "K": 152,
+      "R": 18850
+    },
+    "capacity": {
+      "grants": 14400,
+      "notice": 38400,
+      "payload": 230400,
+      "live": 16384,
+      "interactive": 65536,
+      "history": 388864
+    },
+    "lock": {
+      "invalid": {
+        "route": [14, 9],
+        "editable": true,
+        "reserved": 0,
+        "debit": 0
+      },
+      "travelOnly": {
+        "quote": 42,
+        "offer": null,
+        "locked": false
+      },
+      "sameRoom": {
+        "remaining": 31,
+        "private": true,
+        "reservation": 1,
+        "debit": 0
+      },
+      "newRoom": {
+        "remaining": 900,
+        "locks": 0
+      },
+      "beforeJourney": "replay sealed orders once",
+      "afterJourney": "retain paid arrival",
+      "contestedLoss": {
+        "balance": 2,
+        "refund": 0
+      },
+      "late": "refused"
+    },
+    "restore": {
+      "checkpoint": "Count",
+      "parent": "b",
+      "epoch": 8,
+      "seats": [1, 2],
+      "controls": ["keys", "pad"],
+      "keepPriorPage": true,
+      "effects": 0
+    }
+  },
+  "refusals": [
+    {
+      "case": "treat inversion as steady",
+      "reason": "inverted path"
+    },
+    {
+      "case": "shortened Run",
+      "reason": "phase cap"
+    },
+    {
+      "case": "trim K",
+      "reason": "lost last tick"
+    },
+    {
+      "case": "guest receipt as sample",
+      "reason": "guest ingress"
+    },
+    {
+      "case": "give host more time",
+      "reason": "changed cutoff"
+    },
+    {
+      "case": "burst resumed steps",
+      "reason": "wrong cadence"
+    },
+    {
+      "case": "prime at phase start",
+      "reason": "late prime"
+    },
+    {
+      "case": "regress on reordered grant",
+      "reason": "guest lease"
+    },
+    {
+      "case": "heartbeat extends lease",
+      "reason": "guest lease"
+    },
+    {
+      "case": "host predicts grant",
+      "reason": "host lease"
+    },
+    {
+      "case": "renew old epoch",
+      "reason": "guest lease"
+    },
+    {
+      "case": "grant at stop",
+      "reason": "host lease"
+    },
+    {
+      "case": "round wake down",
+      "reason": "notice rounding"
+    },
+    {
+      "case": "undo tighter fence",
+      "reason": "notice rounding"
+    },
+    {
+      "case": "admit equality",
+      "reason": "ordinary admission"
+    },
+    {
+      "case": "sample after K",
+      "reason": "ordinary admission"
+    },
+    {
+      "case": "old epoch after restart",
+      "reason": "ordinary admission"
+    },
+    {
+      "case": "extra tick",
+      "reason": "ordinary admission"
+    },
+    {
+      "case": "omit mirror",
+      "reason": "bad notice"
+    },
+    {
+      "case": "stitch over hole",
+      "reason": "common seal"
+    },
+    {
+      "case": "unsealed K",
+      "reason": "common seal"
+    },
+    {
+      "case": "ack at deadline",
+      "reason": "common seal"
+    },
+    {
+      "case": "contradictory seals",
+      "reason": "common seal"
+    },
+    {
+      "case": "two seats share digest",
+      "reason": "common seal"
+    },
+    {
+      "case": "overflow by one byte",
+      "reason": "common seal"
+    },
+    {
+      "case": "lost release restarts",
+      "reason": "common seal"
+    },
+    {
+      "case": "guess vacancy",
+      "reason": "unsafe interruption"
+    },
+    {
+      "case": "charge both copies",
+      "reason": "duplicate spend"
+    },
+    {
+      "case": "stale stamp billed",
+      "reason": "stale target"
+    },
+    {
+      "case": "charge on reconcile",
+      "reason": "retry debit"
+    },
+    {
+      "case": "motion one tick early",
+      "reason": "replayed motion"
+    },
+    {
+      "case": "reset second mask",
+      "reason": "extended linked hold"
+    },
+    {
+      "case": "forget shifted schedule",
+      "reason": "lost displacement"
+    },
+    {
+      "case": "drop history reserve",
+      "reason": "recovery budget"
+    },
+    {
+      "case": "reserve invalid offer",
+      "reason": "partial lock"
+    },
+    {
+      "case": "travel alone commits",
+      "reason": "implicit lock"
+    },
+    {
+      "case": "publish private reservation",
+      "reason": "lock continuity"
+    },
+    {
+      "case": "preserve locks on fork",
+      "reason": "lock continuity"
+    },
+    {
+      "case": "refund contested loss",
+      "reason": "journey debit"
+    },
+    {
+      "case": "promote corrupt page",
+      "reason": "branch continuity"
+    },
+    {
+      "case": "advance one peer only",
+      "reason": "branch continuity"
+    },
+    {
+      "case": "exchange seats",
+      "reason": "seat swap"
+    }
+  ]
+}

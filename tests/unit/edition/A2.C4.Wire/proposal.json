@@ -1,0 +1,322 @@
+{
+  "packet": "C4.v1",
+  "owner": "Wire",
+  "input": {
+    "scope": {
+      "match": 17,
+      "epoch": 4,
+      "contest": 9,
+      "phase": "Run",
+      "phaseRevision": 2,
+      "timingEpoch": 7,
+      "inputRevision": 5,
+      "binding": 8,
+      "seat": 3
+    },
+    "deck": {
+      "slot": 9,
+      "generation": 6,
+      "tick": 2339,
+      "sample": 73,
+      "originMm": 4200,
+      "localMm": [0, 560, 610, 850],
+      "lagTicks": 6,
+      "staleOriginMm": 3900,
+      "roles": ["rider", "tool", "grip", "load"],
+      "aimGeneration": 5,
+      "acquired": 2338,
+      "release": 2340,
+      "frames": [2339, 2341]
+    },
+    "warning": {
+      "incident": 21,
+      "revision": 9,
+      "coverage": 8,
+      "W": 2261,
+      "D": 2339,
+      "F": 2351,
+      "lead": 12,
+      "pulses": [
+        {
+          "tick": 2261,
+          "ordinal": 2,
+          "source": 10
+        },
+        {
+          "tick": 2261,
+          "ordinal": 3,
+          "source": 11
+        }
+      ],
+      "support": [9, 6],
+      "controller": "human",
+      "controls": ["Jump", "release"],
+      "visible": [2270, 2339],
+      "marginTicks": 12
+    },
+    "takes": [
+      {
+        "name": "ordinary",
+        "edges": [80, 81],
+        "at": 6599,
+        "lost": 0,
+        "receipt": 6598,
+        "carry": false,
+        "choice": "Jump",
+        "unavailable": false
+      },
+      {
+        "name": "loss tied with sample",
+        "edges": [80, 81],
+        "at": 6599,
+        "lost": 81,
+        "receipt": 6598,
+        "carry": false,
+        "choice": "release",
+        "unavailable": true
+      },
+      {
+        "name": "closed silence",
+        "edges": [80, 81],
+        "at": 6599,
+        "lost": 0,
+        "receipt": 6598,
+        "carry": false,
+        "choice": "silence",
+        "unavailable": false
+      },
+      {
+        "name": "blocked",
+        "edges": [81],
+        "at": 6599,
+        "lost": 0,
+        "receipt": 6598,
+        "carry": false,
+        "choice": "unknown",
+        "unavailable": false
+      },
+      {
+        "name": "late closure",
+        "edges": [80, 81],
+        "at": 6600,
+        "lost": 0,
+        "receipt": 6598,
+        "carry": true,
+        "choice": "Jump",
+        "unavailable": false
+      },
+      {
+        "name": "late display proof",
+        "edges": [80, 81],
+        "at": 6599,
+        "lost": 0,
+        "receipt": 6600,
+        "carry": false,
+        "choice": "neutral",
+        "unavailable": false
+      },
+      {
+        "name": "true vacancy",
+        "edges": [80, 81],
+        "at": 6599,
+        "lost": 80,
+        "receipt": 6598,
+        "carry": false,
+        "choice": "none",
+        "unavailable": true
+      }
+    ],
+    "close": {
+      "prior": 79,
+      "highWater": 81,
+      "tick": 2339,
+      "warning": 9,
+      "coverage": 8,
+      "revision": 5,
+      "generation": 8,
+      "mirrors": 2
+    },
+    "interrupted": {
+      "D": "Jump",
+      "held": true,
+      "gap": 2340,
+      "requires": "steer left",
+      "frozenBefore": 2340
+    },
+    "renewed": {
+      "H": 6600,
+      "U": 7350,
+      "O": 8850,
+      "S": 11100,
+      "uncertainty": 50,
+      "early": 8849,
+      "released": 9000,
+      "fresh": 9300,
+      "received": 9525,
+      "actor": 3,
+      "offer": 42,
+      "expiry": 11100,
+      "R": 12600
+    },
+    "chain": {
+      "owner": 3,
+      "amender": 6,
+      "actor": 4,
+      "source": [9, 6],
+      "wake": 11,
+      "transfer": 12,
+      "contact": 13,
+      "scoreTicks": [2351, 2356],
+      "echoes": 2
+    }
+  },
+  "expected": {
+    "deck": {
+      "sampleIds": [73, 73, 73, 73],
+      "worldMm": [4200, 4760, 4810, 5050],
+      "prediction": "pending",
+      "attachedFrom": 2338,
+      "detachedAt": 2340,
+      "attachedAtNextFrame": false,
+      "staleAim": "target changed",
+      "charge": 0
+    },
+    "ordinary": [true, false, true, false, false, false, false],
+    "emergency": [false, false, false, false, false, false, true],
+    "retained": ["Jump", "release", "silence", "unknown", "Jump", "neutral", "none"],
+    "interrupted": {
+      "replaceD": false,
+      "assumeVacancy": false,
+      "force": false,
+      "holdAt": 2340,
+      "additionalBudget": 0
+    },
+    "renewed": {
+      "early": "discard",
+      "at": 9300,
+      "actor": 3,
+      "atAuthority": 9525,
+      "executeAt": 12600,
+      "actions": 1
+    },
+    "handback": {
+      "after": 2351,
+      "synced": true,
+      "resume": true,
+      "replayedPress": false
+    },
+    "causal": {
+      "owner": 3,
+      "amender": 6,
+      "actor": 4,
+      "source": [9, 6],
+      "edges": [[11, 12], [12, 13]],
+      "withoutTransfer": "unproved",
+      "extraScore": 0,
+      "extraCue": 0
+    },
+    "signals": [2351, 2356]
+  },
+  "refusals": [
+    {
+      "case": "old generation grip",
+      "reason": "split deck"
+    },
+    {
+      "case": "100 ms load drift",
+      "reason": "deck interpolation"
+    },
+    {
+      "case": "debit recycled slot",
+      "reason": "recycled target"
+    },
+    {
+      "case": "release postponed until paint",
+      "reason": "late detachment"
+    },
+    {
+      "case": "stale support",
+      "reason": "unsupported warning"
+    },
+    {
+      "case": "omit second pulse",
+      "reason": "joint opportunity"
+    },
+    {
+      "case": "view obscured before D",
+      "reason": "joint opportunity"
+    },
+    {
+      "case": "wrong generation",
+      "reason": "stale closure"
+    },
+    {
+      "case": "loss at closure ignored",
+      "reason": "ordinary closure"
+    },
+    {
+      "case": "mirror fills missing edge",
+      "reason": "ordinary closure"
+    },
+    {
+      "case": "closure on deadline",
+      "reason": "ordinary closure"
+    },
+    {
+      "case": "late proof trusted",
+      "reason": "ordinary closure"
+    },
+    {
+      "case": "erased release",
+      "reason": "deleted occupant"
+    },
+    {
+      "case": "replace a miss",
+      "reason": "invented vacancy"
+    },
+    {
+      "case": "grant on packet loss",
+      "reason": "invented vacancy"
+    },
+    {
+      "case": "carry at vacancy",
+      "reason": "invented vacancy"
+    },
+    {
+      "case": "rewrite D from later gap",
+      "reason": "occupied D"
+    },
+    {
+      "case": "force without steering proof",
+      "reason": "occupied D"
+    },
+    {
+      "case": "proof at deadline",
+      "reason": "unearned window"
+    },
+    {
+      "case": "queue early tap",
+      "reason": "queued press"
+    },
+    {
+      "case": "held edge at return",
+      "reason": "unsafe handback"
+    },
+    {
+      "case": "missing transfer",
+      "reason": "false credit"
+    },
+    {
+      "case": "operator as owner",
+      "reason": "false credit"
+    },
+    {
+      "case": "receipt echo awards score",
+      "reason": "false credit"
+    },
+    {
+      "case": "drop second score",
+      "reason": "missing signal"
+    }
+  ]
+}
