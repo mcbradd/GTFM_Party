@@ -1,0 +1,432 @@
+{
+  "packet": "C4.v1",
+  "owner": "Rooms",
+  "input": {
+    "scope": {
+      "match": "m4",
+      "epoch": 3,
+      "contest": 2,
+      "phase": "Run",
+      "phaseRevision": 6,
+      "boardRevision": 9,
+      "timingEpoch": 7
+    },
+    "deck": {
+      "slot": 4,
+      "generation": 3,
+      "tick": 110,
+      "mm": [1400, 800],
+      "quarterTurns": 1,
+      "offsetMs": 100,
+      "release": 111,
+      "nextPaint": 113,
+      "attached": [
+        {
+          "kind": "rider",
+          "local": [75, 0]
+        },
+        {
+          "kind": "tool",
+          "local": [100, 50]
+        },
+        {
+          "kind": "grip",
+          "local": [125, 0]
+        },
+        {
+          "kind": "load",
+          "local": [200, 25]
+        }
+      ]
+    },
+    "aim": {
+      "slot": 12,
+      "generation": 5,
+      "socket": 2,
+      "currentGeneration": 6,
+      "seat": 2,
+      "binding": 8,
+      "inputRevision": 4,
+      "sequence": 32,
+      "tick": 114,
+      "request": 18,
+      "verb": "Link",
+      "copies": 2,
+      "price": 1
+    },
+    "chain": {
+      "owner": 3,
+      "amender": 6,
+      "actor": 4,
+      "source": [8, 2],
+      "target": [9, 1],
+      "action": 30,
+      "transfers": [
+        {
+          "id": 31,
+          "from": 30,
+          "kind": "wake"
+        },
+        {
+          "id": 32,
+          "from": 31,
+          "kind": "move pin"
+        }
+      ]
+    },
+    "signals": [
+      {
+        "id": 33,
+        "parent": 32,
+        "emitter": [8, 2],
+        "receiver": [9, 1],
+        "pitch": "low",
+        "ordinal": 1,
+        "tick": 150,
+        "end": 151
+      },
+      {
+        "id": 34,
+        "parent": 32,
+        "emitter": [8, 2],
+        "receiver": [10, 1],
+        "pitch": "middle",
+        "ordinal": 1,
+        "tick": 155,
+        "end": 156
+      }
+    ],
+    "warning": {
+      "incident": 40,
+      "revision": 5,
+      "coverage": 2,
+      "seat": 2,
+      "binding": 8,
+      "inputRevision": 4,
+      "support": [4, 3],
+      "W": 55,
+      "unobscured": [60, 120],
+      "D": 120,
+      "turn": 121,
+      "L": 12,
+      "F": 132,
+      "pulses": [
+        {
+          "id": 41,
+          "force": 132,
+          "escape": "Jump then steer right"
+        },
+        {
+          "id": 42,
+          "force": 134,
+          "escape": "Jump then steer right"
+        }
+      ],
+      "blocked": {
+        "id": 43,
+        "escape": "steer left"
+      },
+      "controls": ["Jump", "right"],
+      "ordered": [
+        {
+          "tick": 120,
+          "edge": "Jump",
+          "sequence": 50,
+          "highWater": 50,
+          "closed": true
+        },
+        {
+          "tick": 121,
+          "edge": "unknown",
+          "sequence": 51,
+          "highWater": 50,
+          "closed": false
+        }
+      ]
+    },
+    "slots": [
+      {
+        "state": "gap",
+        "unavailable": false,
+        "complete": false,
+        "choice": null,
+        "carry": false,
+        "usableTicks": 0
+      },
+      {
+        "state": "interrupted hold",
+        "unavailable": true,
+        "complete": true,
+        "choice": null,
+        "carry": true,
+        "usableTicks": 0
+      },
+      {
+        "state": "vacant",
+        "unavailable": true,
+        "complete": true,
+        "choice": null,
+        "carry": false,
+        "usableTicks": 45
+      },
+      {
+        "state": "short window",
+        "unavailable": true,
+        "complete": true,
+        "choice": null,
+        "carry": false,
+        "usableTicks": 29
+      }
+    ],
+    "renewal": {
+      "unit": "wall ticks from H",
+      "U": 15,
+      "O": 45,
+      "S": 90,
+      "expiry": 105,
+      "R": 120,
+      "edges": [
+        {
+          "at": 44,
+          "action": "press"
+        },
+        {
+          "at": 46,
+          "action": "release"
+        },
+        {
+          "at": 54,
+          "action": "press"
+        },
+        {
+          "at": 81,
+          "action": "press"
+        }
+      ],
+      "independentJumpSamples": [44, 45, 54, 81, 90, 91],
+      "receipt": 85,
+      "atStep": 121,
+      "sealThrough": 148,
+      "firstSafeStep": 135,
+      "explicitResume": true,
+      "freshSync": true
+    },
+    "history": {
+      "board": 4096,
+      "control": 4096,
+      "field": 8192,
+      "page": 2048,
+      "pages": 24,
+      "makeTicks": 2160,
+      "runTicks": 2400,
+      "maskBytes": 12444,
+      "holds": 6,
+      "metadata": 3172,
+      "liveHead": "ac",
+      "branch": {
+        "parent": "ac",
+        "child": "bd",
+        "discarded": "ad"
+      }
+    }
+  },
+  "expected": {
+    "attachment": {
+      "before": "anticipation",
+      "acquired": 110,
+      "poses": [
+        {
+          "kind": "rider",
+          "tick": 110,
+          "generation": 3,
+          "mm": [1400, 875]
+        },
+        {
+          "kind": "tool",
+          "tick": 110,
+          "generation": 3,
+          "mm": [1350, 900]
+        },
+        {
+          "kind": "grip",
+          "tick": 110,
+          "generation": 3,
+          "mm": [1400, 925]
+        },
+        {
+          "kind": "load",
+          "tick": 110,
+          "generation": 3,
+          "mm": [1375, 1000]
+        }
+      ],
+      "detached": 111,
+      "nextPaint": "detached",
+      "hitTargets": []
+    },
+    "correction": {
+      "request": 18,
+      "authorityTick": 114,
+      "state": "refused",
+      "reason": "target changed",
+      "reservation": 0,
+      "delta": 0,
+      "affected": [12, 5],
+      "current": [12, 6],
+      "finals": 1,
+      "cues": 0,
+      "score": 0
+    },
+    "recovered": {
+      "owner": 3,
+      "amender": 6,
+      "actor": 4,
+      "emitter": [8, 2],
+      "path": [30, 31, 32],
+      "strikes": [33, 34],
+      "onsets": [150, 155],
+      "scores": [150, 155],
+      "replayCues": 0,
+      "replayAwards": 0,
+      "head": "bd"
+    },
+    "opportunity": {
+      "incident": 40,
+      "revision": 5,
+      "coverage": 2,
+      "seat": 2,
+      "binding": 8,
+      "inputRevision": 4,
+      "support": [4, 3],
+      "pulseIds": [41, 42],
+      "blocked": 43,
+      "blockedDelta": 0,
+      "occupied": 120,
+      "stopBefore": 121,
+      "force": 132,
+      "unprovedHits": 0,
+      "decisions": [
+        "interrupt",
+        "preserve hold and suppress",
+        "human right",
+        "CPU for this incident"
+      ]
+    },
+    "renewal": {
+      "independentJumps": [false, true, true, true, true, false],
+      "accepted": [54],
+      "executeAt": 120,
+      "step": 121,
+      "K": 148,
+      "handback": 135
+    },
+    "bytes": {
+      "live": 16384,
+      "interactive": 65536,
+      "chapter": 388864,
+      "spare": 4352
+    }
+  },
+  "refusals": [
+    {
+      "case": "second independent Jump lost",
+      "reason": "wrong emergency interval"
+    },
+    {
+      "case": "second Jump in a single take",
+      "reason": "premature or duplicate edge"
+    },
+    {
+      "case": "load sampled 100 ms late",
+      "reason": "deck sample"
+    },
+    {
+      "case": "reused deck generation",
+      "reason": "deck sample"
+    },
+    {
+      "case": "missed release frame",
+      "reason": "retired grip"
+    },
+    {
+      "case": "retarget reused socket",
+      "reason": "target changed"
+    },
+    {
+      "case": "repeat receipt",
+      "reason": "target changed"
+    },
+    {
+      "case": "missing causal edge",
+      "reason": "broken transfer"
+    },
+    {
+      "case": "owner credited as operator",
+      "reason": "false credit"
+    },
+    {
+      "case": "drop second score five ticks later",
+      "reason": "lost score"
+    },
+    {
+      "case": "replay sound",
+      "reason": "duplicate award"
+    },
+    {
+      "case": "stale controller",
+      "reason": "wrong controller"
+    },
+    {
+      "case": "obscured close",
+      "reason": "lost warning"
+    },
+    {
+      "case": "opposed second pulse",
+      "reason": "no joint escape"
+    },
+    {
+      "case": "charge blocked pulse",
+      "reason": "blocked admission"
+    },
+    {
+      "case": "replace occupied Jump",
+      "reason": "occupied decision"
+    },
+    {
+      "case": "ignore D plus one gap",
+      "reason": "follow through gap"
+    },
+    {
+      "case": "treat carried hold as vacant",
+      "reason": "unproved vacancy"
+    },
+    {
+      "case": "receipt at expiry",
+      "reason": "short renewal"
+    },
+    {
+      "case": "queue early tap",
+      "reason": "premature or duplicate edge"
+    },
+    {
+      "case": "resume motion one tick early",
+      "reason": "wrong restart"
+    },
+    {
+      "case": "unsealed K",
+      "reason": "wrong restart"
+    },
+    {
+      "case": "implicit handback",
+      "reason": "unsafe handback"
+    },
+    {
+      "case": "truncate a page",
+      "reason": "truncated recovery"
+    },
+    {
+      "case": "restore discarded suffix",
+      "reason": "mixed branch"
+    }
+  ]
+}

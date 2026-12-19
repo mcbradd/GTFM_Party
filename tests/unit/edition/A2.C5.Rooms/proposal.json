@@ -1,0 +1,749 @@
+{
+  "packet": "C5.v1",
+  "owner": "Rooms",
+  "input": {
+    "aligned": {
+      "unit": "1/3 ms",
+      "tick": 50,
+      "phase": "Run",
+      "epoch": 7,
+      "last": 180,
+      "D": 120,
+      "H": 6600,
+      "up": 225,
+      "down": 225,
+      "sample": 6675,
+      "intended": 134,
+      "host": 1,
+      "guest": 2
+    },
+    "stop": {
+      "incident": 21,
+      "warning": 9,
+      "roster": "r6",
+      "frozenCursor": 119,
+      "previousSend": 6550,
+      "liveMask": 63,
+      "notice": 6825,
+      "mirrored": true,
+      "repeatEvery": 50,
+      "sealAt": 7950,
+      "releaseSent": 11850,
+      "seats": [
+        {
+          "seat": 1,
+          "generation": 8,
+          "highWater": 91,
+          "gaps": [],
+          "digest": "p1",
+          "verified": true,
+          "ack": 11001
+        },
+        {
+          "seat": 2,
+          "generation": 8,
+          "highWater": 92,
+          "gaps": [],
+          "digest": "p2",
+          "verified": true,
+          "ack": 11002
+        },
+        {
+          "seat": 3,
+          "generation": 8,
+          "highWater": 93,
+          "gaps": [],
+          "digest": "p3",
+          "verified": true,
+          "ack": 11003
+        },
+        {
+          "seat": 4,
+          "generation": 8,
+          "highWater": 94,
+          "gaps": [],
+          "digest": "p4",
+          "verified": true,
+          "ack": 11004
+        },
+        {
+          "seat": 5,
+          "generation": 8,
+          "highWater": 95,
+          "gaps": [],
+          "digest": "p5",
+          "verified": true,
+          "ack": 11005
+        },
+        {
+          "seat": 6,
+          "generation": 8,
+          "highWater": 96,
+          "gaps": [],
+          "digest": "p6",
+          "verified": true,
+          "ack": 11006
+        }
+      ],
+      "occupant": {
+        "seat": 3,
+        "D": "Jump",
+        "laterGap": 121,
+        "carry": true,
+        "emergency": false,
+        "actor": "human"
+      }
+    },
+    "grants": [
+      {
+        "kind": "grant",
+        "epoch": 7,
+        "sequence": 1,
+        "send": -50
+      },
+      {
+        "kind": "grant",
+        "epoch": 7,
+        "sequence": 133,
+        "send": 6550
+      },
+      {
+        "kind": "heartbeat",
+        "epoch": 7,
+        "sequence": 134,
+        "send": 6600
+      },
+      {
+        "kind": "prediction",
+        "epoch": 7,
+        "sequence": 134,
+        "send": 6600
+      },
+      {
+        "kind": "grant",
+        "epoch": 6,
+        "sequence": 140,
+        "send": 6650
+      },
+      {
+        "kind": "grant",
+        "epoch": 7,
+        "sequence": 132,
+        "send": 6500
+      },
+      {
+        "kind": "grant",
+        "epoch": 7,
+        "sequence": 134,
+        "send": 6600
+      }
+    ],
+    "requests": [
+      {
+        "seat": 1,
+        "id": 20,
+        "sequence": 81,
+        "binding": 8,
+        "payload": "host-A",
+        "revision": 2,
+        "price": 1,
+        "copies": 1
+      },
+      {
+        "seat": 2,
+        "id": 21,
+        "sequence": 83,
+        "binding": 8,
+        "payload": "guest-B",
+        "revision": 5,
+        "price": 1,
+        "copies": 2
+      }
+    ],
+    "dueChecks": [
+      "binding at sample",
+      "reach",
+      "stock",
+      "eligibility",
+      "clearance",
+      "target",
+      "price",
+      "priority",
+      "joint safety"
+    ],
+    "offers": [
+      {
+        "name": "aligned",
+        "notice": 6825,
+        "expiry": 7300,
+        "accounted": true,
+        "sealed": true,
+        "ack": 11006,
+        "bytes": 1048576
+      },
+      {
+        "name": "late notice",
+        "notice": 7301,
+        "expiry": 7300,
+        "accounted": true,
+        "sealed": true,
+        "ack": 11006,
+        "bytes": 1048576
+      },
+      {
+        "name": "lease hole",
+        "notice": 6825,
+        "expiry": 6800,
+        "accounted": true,
+        "sealed": true,
+        "ack": 11006,
+        "bytes": 1048576
+      },
+      {
+        "name": "lost ID",
+        "notice": 6825,
+        "expiry": 7300,
+        "accounted": false,
+        "sealed": true,
+        "ack": 11006,
+        "bytes": 1048576
+      },
+      {
+        "name": "unsealed",
+        "notice": 6825,
+        "expiry": 7300,
+        "accounted": true,
+        "sealed": false,
+        "ack": 11006,
+        "bytes": 1048576
+      },
+      {
+        "name": "ack at cutoff",
+        "notice": 6825,
+        "expiry": 7300,
+        "accounted": true,
+        "sealed": true,
+        "ack": 11850,
+        "bytes": 1048576
+      },
+      {
+        "name": "overflow",
+        "notice": 6825,
+        "expiry": 7300,
+        "accounted": true,
+        "sealed": true,
+        "ack": 11006,
+        "bytes": 1048577
+      }
+    ],
+    "faults": [
+      "lost notice",
+      "lease hole",
+      "notice at expiry",
+      "missing ID",
+      "contradiction",
+      "divergent seal",
+      "ack at deadline",
+      "unsealed K",
+      "two colluding seats",
+      "authority stalled",
+      "overflow"
+    ],
+    "motion": {
+      "heldAt": 132,
+      "release": 147,
+      "physicalRelease": 7351,
+      "inputRevision": 5,
+      "nextInputRevision": 6
+    },
+    "limits": {
+      "firstGlobal": 2220,
+      "runLast": 2399,
+      "lateH": 6601,
+      "tighterK": 145,
+      "linkedH": 6700,
+      "secondH": 12850,
+      "hazardAt": 147,
+      "initiators": [1, 2, 3, 4, 5, 6, 1],
+      "phases": [
+        {
+          "phase": "Orders",
+          "count": 900
+        },
+        {
+          "phase": "Make",
+          "count": 2160
+        },
+        {
+          "phase": "Run",
+          "count": 2400
+        }
+      ]
+    },
+    "recovery": {
+      "sections": [4096, 4096, 8192],
+      "page": 2048,
+      "pages": 24,
+      "make": [2160, 48],
+      "run": [2400, 112],
+      "reserve": 16384,
+      "originalSeats": [1, 2, 3],
+      "source": "root",
+      "branches": [
+        {
+          "id": "b",
+          "parent": "root",
+          "start": "Count",
+          "exclude": "plus2",
+          "result": "minus3"
+        },
+        {
+          "id": "c",
+          "parent": "b",
+          "start": "minus3",
+          "exclude": null,
+          "result": null
+        }
+      ],
+      "peerChains": [
+        ["Orders", "reveal", "Journey", "Count", "plus2"],
+        ["Orders", "reveal", "Journey", "Count", "plus2"],
+        ["Orders", "reveal", "Journey", "Count"]
+      ],
+      "registrationMs": [1000, 2000, 29999],
+      "proposalMs": 31000,
+      "confirmMs": [32000, 33000, 50999],
+      "controls": ["pad", "keys", "touch"],
+      "priorArchive": "v1",
+      "updateFinalPage": "corrupt"
+    },
+    "lock": {
+      "seat": 2,
+      "route": [14, 9],
+      "offer": 8,
+      "quote": 41,
+      "cost": 1,
+      "purse": 3,
+      "deadline": 899,
+      "remaining": 31,
+      "locked": 2,
+      "contestWinner": 4
+    }
+  },
+  "expected": {
+    "aligned": {
+      "K": 147,
+      "hostIngress": 6675,
+      "guestIngress": 6900,
+      "stampClose": 7300,
+      "KClose": 7950,
+      "ackBefore": 11850,
+      "R": 12600,
+      "resumeD": 12600,
+      "resolveStamp": 13300,
+      "openNext": 13350,
+      "resolveK": 13950,
+      "nextEpoch": 8
+    },
+    "cumulative": [14, 146, 146, 146, 146, 146, 146],
+    "seal": {
+      "phase": "Run",
+      "epoch": 7,
+      "incident": 21,
+      "warning": 9,
+      "D": 120,
+      "cursor": 119,
+      "K": 147,
+      "roster": "r6",
+      "mask": 63,
+      "digests": ["p1", "p2", "p3", "p4", "p5", "p6"],
+      "release": 12600
+    },
+    "stopped": {
+      "oldGrant": 146,
+      "currentPicture": 119,
+      "force": false,
+      "charges": 0,
+      "clock": "frozen",
+      "exposedOrders": 0,
+      "ordinaryThrough": 147,
+      "editingAfterK": false,
+      "draft": "private readable",
+      "heldExpiry": 147,
+      "releaseSealed": 147,
+      "repeatPress": false
+    },
+    "stamps": [
+      {
+        "seat": 1,
+        "id": 20,
+        "payload": "host-A",
+        "tick": 134,
+        "deadline": 7300,
+        "ingress": 6675,
+        "custody": 6675,
+        "at": 13300,
+        "final": "applied",
+        "delta": -1
+      },
+      {
+        "seat": 2,
+        "id": 21,
+        "payload": "guest-B",
+        "tick": 134,
+        "deadline": 7300,
+        "ingress": 6900,
+        "custody": 6900,
+        "at": 13300,
+        "final": "applied",
+        "delta": -1
+      }
+    ],
+    "stale": {
+      "id": 21,
+      "at": 13300,
+      "final": "target changed",
+      "delta": 0
+    },
+    "noStop": [-1, -1],
+    "admission": [
+      {
+        "tick": 146,
+        "epoch": 7,
+        "sample": 7299,
+        "arrival": 7899,
+        "result": "accepted"
+      },
+      {
+        "tick": 147,
+        "epoch": 7,
+        "sample": 7349,
+        "arrival": 7949,
+        "result": "accepted"
+      },
+      {
+        "tick": 147,
+        "epoch": 7,
+        "sample": 7349,
+        "arrival": 7950,
+        "result": "late"
+      },
+      {
+        "tick": 147,
+        "epoch": 7,
+        "sample": 7349,
+        "arrival": 7951,
+        "result": "late"
+      },
+      {
+        "tick": 147,
+        "epoch": 7,
+        "sample": 7350,
+        "arrival": 7351,
+        "result": "closed"
+      },
+      {
+        "tick": 148,
+        "epoch": 7,
+        "sample": 7350,
+        "arrival": 7351,
+        "result": "stale epoch"
+      },
+      {
+        "tick": 148,
+        "epoch": 8,
+        "sample": 13350,
+        "arrival": 13575,
+        "result": "accepted"
+      }
+    ],
+    "outcomes": [
+      "release",
+      "interrupt",
+      "interrupt",
+      "interrupt",
+      "interrupt",
+      "interrupt",
+      "interrupt"
+    ],
+    "interruption": {
+      "by": 12600,
+      "visible": true,
+      "disputedDelta": 0,
+      "substitute": false,
+      "trim": false,
+      "adjudicate": false
+    },
+    "lostRelease": {
+      "peer": "stopped",
+      "reconcile": 21,
+      "finals": 1,
+      "trial": "failed"
+    },
+    "boundaries": {
+      "lateK": 148,
+      "lateGrant": 147,
+      "linkedK": 145,
+      "linkedR": 12600,
+      "secondK": 152,
+      "hazardK": 174,
+      "through": 2399,
+      "finalSamples": [899, 2159, 2399],
+      "afterLast": "settlement",
+      "holdTicks": 720,
+      "seventh": "denied"
+    },
+    "bytes": {
+      "interactive": 65536,
+      "history": 388864,
+      "grantPerSecond": 14400,
+      "noticePerSecond": 38400,
+      "stopMax": 1048576
+    },
+    "lock": {
+      "invalid": {
+        "route": [14, 9],
+        "editable": true,
+        "reserved": 0,
+        "debit": 0,
+        "claim": 0,
+        "locked": false
+      },
+      "travelOnly": {
+        "route": [14, 9],
+        "offer": null,
+        "quote": 42,
+        "requiresLock": true,
+        "debit": 0
+      },
+      "valid": {
+        "state": "locked",
+        "reserved": 1,
+        "debit": 0,
+        "private": true
+      },
+      "reveal": {
+        "state": "paid",
+        "balance": 2,
+        "arrived": true,
+        "won": false
+      },
+      "sameRoom": {
+        "remaining": 31,
+        "locks": 2
+      },
+      "newRoom": {
+        "tick": 0,
+        "locks": 0,
+        "reserved": 0
+      },
+      "beforeJourney": "replay six sealed routes once",
+      "afterJourney": "keep paid landing",
+      "repeatDebit": 0
+    },
+    "replay": {
+      "host": 3,
+      "seats": [1, 2, 3],
+      "controls": ["pad", "keys", "touch"],
+      "cpu": [4, 5, 6],
+      "common": "Count",
+      "branch": "b",
+      "epoch": 8,
+      "nextSource": "b",
+      "restart": "minus3",
+      "head": "c",
+      "restoredArchive": "v1",
+      "replayEffects": 0
+    }
+  },
+  "refusals": [
+    {
+      "case": "stitch a lease hole",
+      "reason": "unverified release"
+    },
+    {
+      "case": "overflow by one byte",
+      "reason": "unverified release"
+    },
+    {
+      "case": "heartbeat as grant",
+      "reason": "grant without authority"
+    },
+    {
+      "case": "predicted renewal",
+      "reason": "grant without authority"
+    },
+    {
+      "case": "stale grant",
+      "reason": "grant without authority"
+    },
+    {
+      "case": "grant after H",
+      "reason": "grant without authority"
+    },
+    {
+      "case": "backdate both stamps",
+      "reason": "bad sample"
+    },
+    {
+      "case": "retreat to previous grant",
+      "reason": "common last tick"
+    },
+    {
+      "case": "missing last notice",
+      "reason": "notice missing or late"
+    },
+    {
+      "case": "notice at lease expiry",
+      "reason": "notice missing or late"
+    },
+    {
+      "case": "late guest arrival",
+      "reason": "first arrival"
+    },
+    {
+      "case": "shift offered deadline",
+      "reason": "first arrival"
+    },
+    {
+      "case": "restart D one tick late",
+      "reason": "displaced cadence"
+    },
+    {
+      "case": "reopen K plus one early",
+      "reason": "displaced cadence"
+    },
+    {
+      "case": "burst play through K",
+      "reason": "displaced cadence"
+    },
+    {
+      "case": "apply force before D",
+      "reason": "frozen world"
+    },
+    {
+      "case": "replay held press",
+      "reason": "held across gap"
+    },
+    {
+      "case": "substitute after occupied D",
+      "reason": "occupied slot"
+    },
+    {
+      "case": "conflicting digest",
+      "reason": "divergent seal"
+    },
+    {
+      "case": "colluding seats share digest",
+      "reason": "unsealed prefix"
+    },
+    {
+      "case": "ack exactly at expiry",
+      "reason": "unsealed prefix"
+    },
+    {
+      "case": "missing adapter",
+      "reason": "unsealed prefix"
+    },
+    {
+      "case": "seal before K closed",
+      "reason": "unsealed prefix"
+    },
+    {
+      "case": "release at R without transit",
+      "reason": "late release"
+    },
+    {
+      "case": "repeat after control switch",
+      "reason": "repeat disposition"
+    },
+    {
+      "case": "missing commitment",
+      "reason": "unknown commitment"
+    },
+    {
+      "case": "pay at custody",
+      "reason": "custody or debit"
+    },
+    {
+      "case": "debit stale target",
+      "reason": "stale spend"
+    },
+    {
+      "case": "cutoff equality timely",
+      "reason": "admission changed"
+    },
+    {
+      "case": "old epoch K plus one",
+      "reason": "admission changed"
+    },
+    {
+      "case": "spend on interruption",
+      "reason": "unsafe interruption"
+    },
+    {
+      "case": "repair lost release by rebid",
+      "reason": "lost release retried"
+    },
+    {
+      "case": "roll late wake backward",
+      "reason": "rounded notice down"
+    },
+    {
+      "case": "concurrent resync resets budget",
+      "reason": "reset linked stop"
+    },
+    {
+      "case": "forgot first displacement",
+      "reason": "shifted prefix lost"
+    },
+    {
+      "case": "extra Run step",
+      "reason": "phase cap"
+    },
+    {
+      "case": "seventh initiating seat",
+      "reason": "extra hold"
+    },
+    {
+      "case": "omit history reserve",
+      "reason": "recovery overflow"
+    },
+    {
+      "case": "reserve invalid offer",
+      "reason": "partial lock"
+    },
+    {
+      "case": "Travel only sends",
+      "reason": "implicit lock"
+    },
+    {
+      "case": "refund later contested loss",
+      "reason": "journey charged twice"
+    },
+    {
+      "case": "reuse partial locks on new branch",
+      "reason": "partial restore"
+    },
+    {
+      "case": "confirmation at cutoff",
+      "reason": "late confirmation"
+    },
+    {
+      "case": "host swaps seats",
+      "reason": "wrong replay seat"
+    },
+    {
+      "case": "select longest chain",
+      "reason": "unverified start"
+    },
+    {
+      "case": "recover rejected suffix",
+      "reason": "broken ancestry"
+    },
+    {
+      "case": "promote corrupt recap",
+      "reason": "corrupt page"
+    }
+  ]
+}
