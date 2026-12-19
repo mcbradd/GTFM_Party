@@ -1,4 +1,4 @@
-import { coursePiece, describe, raceSuggestions, UnknownWord } from "./words";
+import { coursePiece, describe, raceSuggestions, rejectedModifier, UnknownWord } from "./words";
 import { painter } from "./draw";
 import type { Prop } from "./river";
 
@@ -78,14 +78,14 @@ export function courseWordMenu(
       const idea = describe(input.value, target());
       // Preserve the rest of a known phrase if one race-incompatible word can be isolated.
       if (coursePiece(idea.word)) {
-        for (const part of input.value.matchAll(/[^,\s]+/g)) {
-          const start = part.index,
-            end = start + part[0].length;
-          if (!coursePiece(input.value.slice(0, start) + input.value.slice(end), target()))
-            continue;
+        const range = rejectedModifier(input.value, idea.word, target());
+        if (range) {
+          const { start, end } = range;
           input.setSelectionRange(start, end);
           status.textContent =
-            "“" + part[0] + "” doesn’t work in this combination. Replace it or choose a match.";
+            "“" +
+            input.value.slice(start, end) +
+            "” doesn’t work in this combination. Replace it or choose a match.";
           return;
         }
       }

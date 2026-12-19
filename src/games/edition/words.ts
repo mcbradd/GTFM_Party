@@ -912,6 +912,24 @@ function category(word: string) {
   const key = traits.get(word);
   return key && (categories.get(key) ?? key);
 }
+// Match the parser's compound modifiers while preserving the maker's original spacing.
+export function rejectedModifier(text: string, word: string, selected?: Existing) {
+  const parts = [...text.matchAll(/[^,，\s]+/g)];
+  for (let i = 0; i < parts.length; i++) {
+    const start = parts[i].index;
+    const modifier = normalize(text.slice(start)).split(" ")[0];
+    if (!category(modifier)) continue;
+    let end = start + parts[i][0].length;
+    while (normalize(text.slice(start, end)) !== modifier && i + 1 < parts.length) {
+      const next = parts[++i];
+      end = next.index + next[0].length;
+    }
+    const rest = text.slice(0, start) + text.slice(end);
+    const repaired = normalize(rest) ? coursePiece(rest, selected) : selected;
+    if (repaired?.word === word) return { start, end };
+  }
+}
+
 // Map the rejected suffix back to the original input only on a miss. Accepted
 // phrases can contain articles, comma separators and multiword modifiers.
 export class UnknownWord extends Error {
@@ -1967,11 +1985,16 @@ export function raceSuggestions(text: string, selected?: Existing) {
       const idea = describe(text, selected);
       // Offer the noun without the incompatible modifier, never apply it automatically.
       for (let i = 0; i < idea.modifiers.length && candidates.size < 4; i++) {
-        add([...idea.modifiers.filter((_, j) => i !== j), idea.word].join(" "));
+        add(
+          objectPhrase(
+            idea.modifiers.filter((_, j) => i !== j),
+            idea.word,
+          ),
+        );
       }
       add(idea.word);
       for (const noun of ["plank", "dog", "spring deck", "soccer ball"]) {
-        if (idea.modifiers.length) add([...idea.modifiers, noun].join(" "));
+        if (idea.modifiers.length) add(objectPhrase(idea.modifiers, noun));
       }
     } catch {
       // UnknownWord supplies the exact range to correct on submit.
