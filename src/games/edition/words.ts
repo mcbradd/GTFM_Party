@@ -448,6 +448,7 @@ refine(
 );
 refine("firefly|lightning bug|light bulb|lightbulb|moon", { glow: 138 });
 nursery(nouns);
+refine("wood", { courseSurface: true, floating: true });
 // Opt in after inheritance so moving descendants of e.g. plank stay out.
 refine(
   "plank|board|beam|bridge|walkway|log|tree trunk|platform|footbridge|diving board|crate|box|block|cube|brick|barrel|wall|pillar|rock|stone|boulder|ice|ice cube|ice block|spring|trampoline|launch pad|bounce pad|jump pad|springboard|bouncy castle|rubber mat|foam pad|crash mat|sandbag",
@@ -1533,7 +1534,12 @@ export function describe(text: string, selected?: Existing) {
                 ? 0
                 : (base.gripFactor ?? 0.85),
     density: heavy ? 5 : has("light") ? 0.2 : 1,
-    floating: !has("sinking") && (has("floating") || swimming || has("wooden") || base.floating),
+    floating:
+      !has("sinking") &&
+      (has("floating") ||
+        swimming ||
+        has("wooden") ||
+        (base.floating && (!base.courseSurface || material === base.material))),
     bouncy: !broken && !switchedOff && bouncy,
   };
 }

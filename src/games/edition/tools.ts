@@ -145,9 +145,15 @@ export function workshop(inherit: Inherit) {
 
   inherit(
     "plank",
-    "lumber|timber|wood beam|wooden beam|floorboard|floor board|hardwood|softwood|plywood|particle board|chipboard|balsa wood|driftwood|firewood|rail|pole|branch|tree branch|bough|oar|paddle",
-    { w: 158, h: 18 },
+    // Keep structural timber at plank scale. A compound like "wooden beam"
+    // wins the noun lookup before the wooden modifier can apply to "beam".
+    "lumber|timber|wood beam|wooden beam|timber beam|wood plank|plank of wood|timber plank|floorboard|floor board|hardwood|softwood|plywood|particle board|chipboard|balsa wood",
+    { courseSurface: true, floating: true },
   );
+  inherit("plank", "driftwood|firewood|rail|pole|branch|tree branch|bough|oar|paddle", {
+    w: 158,
+    h: 18,
+  });
   inherit(
     "board",
     "fence|picket fence|barricade|barrier|gate|garden gate|palisade|fence panel|wood fence|fence post|railing|wooden gate|shutter|screen",
