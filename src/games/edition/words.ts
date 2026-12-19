@@ -1796,10 +1796,10 @@ export function coursePiece(
         (modifiers.includes("light") &&
           !piece.fixed &&
           (piece.handling === "push" || piece.launchSpeed)));
-    // An instrument placed without a weight is anchored by default. A
-    // subsequent light edit releases it, unless the edit also asks for fixed.
-    const lightenInstrument =
-      piece.instrument &&
+    // Release the default anchor when the maker adds light. Re-resolve
+    // without fixed so size still determines whether to carry or push.
+    const lightEdit =
+      (piece.instrument || movableLoad) &&
       selected?.word === piece.word &&
       modifiers.includes("light") &&
       !selected.modifiers.some((m) => traits.get(m) === "light") &&
@@ -1808,7 +1808,7 @@ export function coursePiece(
         .some((m) => traits.get(m) === "stationary");
     if (
       (materialEdit ||
-        lightenInstrument ||
+        lightEdit ||
         airborne ||
         afloat ||
         rolling ||
