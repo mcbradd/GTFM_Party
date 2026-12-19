@@ -1090,7 +1090,15 @@ export function describe(text: string, selected?: Existing) {
               ? "metal"
               : base.material;
   const metal = material === "metal";
-  const heavy = !has("light") && (has("heavy") || has("metal") || has("stone") || base.heavy);
+  // Replacing steel or stone with wood removes the material's weight.
+  // Explicit weight still wins, and size limits are evaluated separately.
+  const lighterMaterial =
+    has("wooden") &&
+    (base.courseCargo || base.courseSurface) &&
+    (base.metal || base.material === "stone");
+  const heavy =
+    !has("light") &&
+    (has("heavy") || has("metal") || has("stone") || (base.heavy && !lighterMaterial));
   const swimming = has("swimming") || has("diving") || (!!base.swimming && !has("sinking"));
   const diving =
     has("diving") || (!!base.diving && !has("swimming") && !has("floating") && !has("sinking"));
@@ -1782,12 +1790,12 @@ export function coursePiece(
       !piece.fallSpeed;
     const portable =
       piece.handling === "carry" &&
-      (base.courseCargo || piece.noun === "ball" || modifiers.includes("light"));
+      (base.courseCargo || piece.noun === "ball" || woodenLoad || modifiers.includes("light"));
     const watercraft =
       riverCraft(base) ||
       modifiers.includes("floating") ||
       modifiers.includes("swimming") ||
-      (woodenLoad && !portable);
+      woodenLoad;
     const sinking = modifiers.includes("sinking");
     const afloat = !sinking && !piece.flying && mobile && !piece.diving && watercraft;
     const rolling = mobile && piece.wheels && !airborne && !afloat;
