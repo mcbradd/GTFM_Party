@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.1** · [14172b5](https://github.com/mcbradd/GTFM_Party/commit/14172b5017b610d862e9eaf2a0c2e62ec3ff3c21) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50477271792) · Built 2026-12-19T10:39:21.100Z
+Verified **v0.1.1** · [0c6e546](https://github.com/mcbradd/GTFM_Party/commit/0c6e5460b36bf5f6015be2201d8f4fd05461a824) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50477549136) · Built 2026-12-19T10:42:31.011Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [0114441](https://github.com/mcbradd/GTFM_Party/commit/0114441447576537d801f8694442f0ed4351914f) | Put four equal-size actions above the GTFM&#95;Party banner | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [e252ded](https://github.com/mcbradd/GTFM_Party/commit/e252ded1483c43d905fa075058118e3af1a21e7e) | Decide every PR and queue trusted main publication for every successful Release pass | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [1072ab7](https://github.com/mcbradd/GTFM_Party/commit/1072ab7a6e2ee0d1f4cf2377a718597f2c64f552) | Limit steward summaries to fixed text and project links | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [f92b234](https://github.com/mcbradd/GTFM_Party/commit/f92b2342751a5415dc8d7f5168272a7585b56a31) | Match exact published story entries and keep steward summaries plain text | [@mcbradd](https://github.com/mcbradd) | +1 |
