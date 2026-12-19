@@ -190,7 +190,6 @@ export function field(c: Canvas, state: Snapshot, seat: number, lens?: Lens) {
     if (p.holder >= 0) {
       const holder = frame.runners[p.holder];
       line(c, holder.x + holder.facing * 16, holder.y + 6, p.x, p.y, colors[p.holder], 4);
-      tab(c, p.x, p.y - p.h / 2 - 17, "Held " + (p.holder + 1), 15, colors[p.holder], "white");
     }
     if (p.off || p.asleep || p.role === "snack" || p.role === "switch")
       tab(
@@ -218,9 +217,21 @@ export function field(c: Canvas, state: Snapshot, seat: number, lens?: Lens) {
   const sorted = [...bodies].sort((a, b) => a.x - b.x);
   // Anchor labels separately, keeping coincident physics bodies at their true contact points.
   const anchors: number[] = [];
-  for (const r of sorted) anchors.push(Math.max(r.x, (anchors.at(-1) ?? -12) + 48));
-  for (let i = anchors.length - 1; i >= 0; i--)
-    anchors[i] = Math.min(anchors[i], (anchors[i + 1] ?? 1014) - 48);
+  for (const r of sorted) anchors.push(Math.max(r.x, (anchors.at(-1) ?? -21) + 60));
+  // Center the fan above a pileup and keep the maker star and finish tick
+  // inside the canvas, including when the pileup is against a bank.
+  for (let i = 0; i < anchors.length; ) {
+    let j = i;
+    while (j + 1 < anchors.length && anchors[j + 1] - anchors[j] <= 60) j++;
+    const center = (sorted[i].x + sorted[j].x) / 2;
+    const left = clamp(
+      center - (j - i) * 30,
+      (anchors[i - 1] ?? -21) + 60,
+      961 - (anchors.length - 1 - i) * 60,
+    );
+    for (let k = i; k <= j; k++) anchors[k] = left + (k - i) * 60;
+    i = j + 1;
+  }
   for (const [j, r] of sorted.entries()) {
     const y = r.y - 63;
     line(c, anchors[j], y, r.x, r.y - 14, colors[r.i], 3);
@@ -229,17 +240,6 @@ export function field(c: Canvas, state: Snapshot, seat: number, lens?: Lens) {
     if (r.done) c.globalAlpha = 0.66;
     drawCourier(c, r.x, r.y + 24, 57, r.i, t, r.pose, r.facing);
     c.globalAlpha = 1;
-  }
-  for (const [j, r] of sorted.entries()) {
-    tab(
-      c,
-      anchors[j],
-      Math.max(21, r.y - 68),
-      (r.i === state.maker ? "★" : "") + (r.i + 1) + (r.done ? "✓" : ""),
-      17,
-      r.i === seat ? gold : colors[r.i],
-      r.i === seat ? ink : "white",
-    );
   }
   if (lens) {
     const { x, y, facing, idea, target } = lens;
@@ -277,6 +277,22 @@ export function field(c: Canvas, state: Snapshot, seat: number, lens?: Lens) {
   tab(c, 149, 37, lands[land], 23);
   tab(c, 500, 37, frame.machine, 19);
   if (state.phase === "ready") tab(c, 500, 146, "Ready · " + state.seconds, 44, gold, ink);
+  // Identity stays readable over preview ghosts, leader lines and scenery.
+  for (const [j, r] of sorted.entries()) {
+    const y = Math.max(21, r.y - 78);
+    if (frame.objects.some((p) => p.holder === r.i)) {
+      tab(c, anchors[j], y + 29, "Held", 14, ink, paper);
+    }
+    tab(
+      c,
+      anchors[j],
+      y,
+      (r.i === state.maker ? "★" : "") + (r.i + 1) + (r.done ? "✓" : ""),
+      19,
+      r.i === seat ? gold : colors[r.i],
+      r.i === seat ? ink : "white",
+    );
+  }
   if (state.mode === "Journey") {
     for (const [i, r] of frame.runners.entries()) {
       const name =
