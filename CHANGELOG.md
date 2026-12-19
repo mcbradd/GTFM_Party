@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+69.1** · [be7c012](https://github.com/mcbradd/GTFM_Party/commit/be7c0127e7ab0b506c5011bd36dea238c8aaf370) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50518305244) · Built 2026-12-19T17:37:15.839Z
+Verified **v0.1.2+70.1** · [8aa756f](https://github.com/mcbradd/GTFM_Party/commit/8aa756f5850271da38b81e04b829f88920704f2f) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50518537891) · Built 2026-12-19T17:39:39.332Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [8aa756f](https://github.com/mcbradd/GTFM_Party/commit/8aa756f5850271da38b81e04b829f88920704f2f) | Write, aim, edit and cross with a standard browser controller (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [be7c012](https://github.com/mcbradd/GTFM_Party/commit/be7c0127e7ab0b506c5011bd36dea238c8aaf370) | Use GTFM&#95;Party consistently in the playable build and README (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [42cc9b5](https://github.com/mcbradd/GTFM_Party/commit/42cc9b5becbdc90885bc3954c3c08f890cb542cf) | Let players combine familiar nouns and physical traits to ride across River Run (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [bd4f100](https://github.com/mcbradd/GTFM_Party/commit/bd4f100b80be15d766d7d225f7d50ff77b57c4b9) | Edit a creation on the river without losing it on cancel (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
