@@ -2,10 +2,14 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+180.1** · [8c6064e](https://github.com/mcbradd/GTFM_Party/commit/8c6064e064c3c29f55eecabb54b9b157d66890c8) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50537616093) · Built 2026-12-19T20:45:37.646Z
+Verified **v0.1.2+183.1** · [ec8e608](https://github.com/mcbradd/GTFM_Party/commit/ec8e608beec48b34413a741493ce2fc3dffb9f8a) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50538075778) · Built 2026-12-19T20:50:18.400Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [ec8e608](https://github.com/mcbradd/GTFM_Party/commit/ec8e608beec48b34413a741493ce2fc3dffb9f8a) | Catch quick taps and align bridge placements just clear of the banks (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [bef5012](https://github.com/mcbradd/GTFM_Party/commit/bef501281203ae85240cdcaee95bbed84e42878b) | Resolve shared device actions per seat before the common physics tick (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [90eceea](https://github.com/mcbradd/GTFM_Party/commit/90eceea1a69b7d2a24463178209ee29fc3001633) | Document scoring incentives, seat fairness and two live timed rotations (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [4e672c9](https://github.com/mcbradd/GTFM_Party/commit/4e672c93f366be69d67634cfaa8ba96c4462d76f) | Let all six couriers ride shared conveyors and change belt direction with words (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [8c6064e](https://github.com/mcbradd/GTFM_Party/commit/8c6064e064c3c29f55eecabb54b9b157d66890c8) | Accept shared surface phrases in the six-player course editor (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [fc48587](https://github.com/mcbradd/GTFM_Party/commit/fc485878ed575ed421cb3bd472b504d7c95a2fb4) | Derive shared course surfaces and constrain their playable modifiers (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [9230517](https://github.com/mcbradd/GTFM_Party/commit/9230517f88171bd1ceed287d82e251da96d70ce9) | Explain maker completion bonus and penalty across six shared seats (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
