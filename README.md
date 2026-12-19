@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+235.1** · [98ad80a](https://github.com/mcbradd/GTFM_Party/commit/98ad80a39d620d6c0bab747098b02258b77b5bc5) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50547662342) · Built 2026-12-19T22:26:27.020Z
+Verified **v0.1.2+236.1** · [f531433](https://github.com/mcbradd/GTFM_Party/commit/f531433a4b7361763a2e2312810c73519c9975cf) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50547925001) · Built 2026-12-19T22:28:37.840Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -39,11 +39,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [f531433](https://github.com/mcbradd/GTFM_Party/commit/f531433a4b7361763a2e2312810c73519c9975cf) | Schedule six online racers' inputs from the frame each saw at GO and in play (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [98ad80a](https://github.com/mcbradd/GTFM_Party/commit/98ad80a39d620d6c0bab747098b02258b77b5bc5) | Keep the maker's chosen carrier when movement words release it online (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [52f6982](https://github.com/mcbradd/GTFM_Party/commit/52f69824580d4daa2f5b97a32831d6226063229f) | Share live maker requirements and build clock with all six online racers (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [73d8599](https://github.com/mcbradd/GTFM_Party/commit/73d859983c247e306ce532a0768b0a42a8da2cc2) | Preserve maker edits that overlap species names across online race peers (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [29ca8fc](https://github.com/mcbradd/GTFM_Party/commit/29ca8fcdda4227056d65db9ea48c482e1af92869) | Connect six online makers and replay synchronized river races through PeerJS (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [9f051d4](https://github.com/mcbradd/GTFM_Party/commit/9f051d4aa7c252842cb20ac37873dd3a6e8f65db) | Assign the clearest typed-word implementations first and show confidence in the queue (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
