@@ -1,0 +1,250 @@
+{
+  "packet": "C6.v1",
+  "owner": "Hands",
+  "input": {
+    "quote": {
+      "seat": "Quill",
+      "role": "scout",
+      "phase": "Orders",
+      "epoch": 2,
+      "binding": 3,
+      "lastTick": 899,
+      "action": "Lock",
+      "route": ["Windbreak", "Cracked Summit", "Runner Shed"],
+      "extraSteps": 1,
+      "costFare": 1,
+      "mark": "Sail",
+      "passingClaim": false,
+      "accessibleName": "Lock to Runner Shed for 1 Fare, vote Sail",
+      "optionalProseVisible": false,
+      "fallback": "published free route"
+    },
+    "cases": {
+      "navigate": [
+        "touch select",
+        "pad neutral",
+        "pad right",
+        "paint pad quote",
+        "899 South down",
+        "switch to touch and press Lock",
+        "Q7 custody before cutoff",
+        "Q7 accepted",
+        "Q7 duplicate and late custody",
+        "reveal"
+      ],
+      "direct": [
+        "touch focus Lock",
+        "pad neutral",
+        "899 South down",
+        "paint pad quote with South held",
+        "900 South up"
+      ],
+      "late": [
+        "keys focus Lock and paint",
+        "899 mouse down up click Lock",
+        "Q8 arrives exactly at cutoff"
+      ],
+      "review": [
+        "pad focus Lock and paint",
+        "touch Lock down up click",
+        "paint touch quote",
+        "fresh touch Lock down up click"
+      ],
+      "price": [
+        "mouse down Lock on painted quote",
+        "change price",
+        "mouse up and delayed click",
+        "Enter before paint",
+        "release Enter and paint legal revision",
+        "fresh Enter"
+      ],
+      "target generation": [
+        "mouse down Lock on painted quote",
+        "change target generation",
+        "mouse up and delayed click",
+        "Enter before paint",
+        "release Enter and paint legal revision",
+        "fresh Enter"
+      ],
+      "binding": [
+        "mouse down Lock on painted quote",
+        "change binding",
+        "mouse up and delayed click",
+        "Enter before paint",
+        "release Enter and paint legal revision",
+        "fresh Enter"
+      ],
+      "offer": [
+        "authority rejects stale Workshop offer",
+        "Travel only",
+        "paint trip without offer",
+        "fresh Lock while open"
+      ],
+      "exit": [
+        "composition active, suggestions focused",
+        "Tab to Back to play then Space down",
+        "old compositionend, input, Enter and click",
+        "Space repeat",
+        "fresh ArrowRight",
+        "Space up",
+        "fresh Space",
+        "reopen after safety"
+      ],
+      "displaced": [
+        "touch down on suggestion",
+        "alarm displaces row under finger",
+        "ready pad East",
+        "old touch up and delayed click over Jump",
+        "fresh touch right"
+      ],
+      "revoked": [
+        "warning acknowledged",
+        "focus obstructed at D closure",
+        "late release after closure"
+      ],
+      "gap": ["D prefix missing closing sequence", "release at cutoff", "attempt renewed Jump"],
+      "ordinary": [
+        "K-1 Jump down",
+        "K held",
+        "end K still held",
+        "old K+1 release",
+        "new epoch K+1 fresh Jump"
+      ],
+      "renewed": [
+        "proven vacant slot, U=H+250ms",
+        "H+700ms press",
+        "H+750ms held at opening",
+        "release",
+        "H+900ms fresh press",
+        "release and press again",
+        "proof and seal before H+1750ms",
+        "common restart H+2000ms"
+      ],
+      "sample1350": [
+        "vacant, U=H+250ms, open H+750ms",
+        "fresh Jump H+1350ms",
+        "proof and seal H+1600ms",
+        "common restart H+2000ms"
+      ],
+      "sample1500": [
+        "vacant, U=H+250ms, open H+750ms",
+        "fresh Jump H+1500ms",
+        "proof and seal H+1600ms",
+        "common restart H+2000ms"
+      ],
+      "proofLate": ["vacant, U=H+250ms, open H+750ms", "fresh Jump H+1500ms", "proof H+1750ms"]
+    }
+  },
+  "expected": {
+    "cases": {
+      "navigate": [
+        "trip selected",
+        "ready",
+        "focus Lock once",
+        "Lock armed",
+        "send Q7 once",
+        "Q7 pending, same quote and deadline",
+        "waiting, zero reserved",
+        "locked, reserve 1 Fare",
+        "still locked, reserve unchanged",
+        "pay 1 Fare, Sail"
+      ],
+      "direct": [
+        "trip selected",
+        "ready",
+        "Confirm again",
+        "release required",
+        "timeout, published free route"
+      ],
+      "late": ["desktop armed", "send Q8 once", "expired, Fare kept, published free route"],
+      "review": ["pad armed", "Confirm again", "touch armed", "send Q9 once"],
+      "price": [
+        "contact captured",
+        "cancel activation",
+        "no send",
+        "review required",
+        "desktop armed",
+        "send revised order once"
+      ],
+      "target generation": [
+        "contact captured",
+        "cancel activation",
+        "no send",
+        "review required",
+        "desktop armed",
+        "send revised order once"
+      ],
+      "binding": [
+        "contact captured",
+        "cancel activation",
+        "no send",
+        "review required",
+        "desktop armed",
+        "send revised order once"
+      ],
+      "offer": [
+        "no route, vote or fee, keep editable trip",
+        "remove offer, retain private draft, no send",
+        "1 Fare, Sail, fresh Lock required",
+        "send trip without offer once"
+      ],
+      "exit": [
+        "committed, range and pre-edit separate",
+        "fence editor before blur, field focused, no Jump",
+        "ignore, no submit or disclosure",
+        "blocked until release",
+        "move right once",
+        "neutral, no Jump",
+        "Jump once",
+        "review original range locally, no automatic insertion"
+      ],
+      "displaced": [
+        "editor owns contact",
+        "cancel contact",
+        "Back to play, no Drop or movement",
+        "cleanup only",
+        "move right once"
+      ],
+      "revoked": ["proof current", "revoke, block force", "no repair or replacement"],
+      "gap": [
+        "block force, vacancy unproved",
+        "late, no rewrite",
+        "no invitation, interrupt if unresolved"
+      ],
+      "ordinary": [
+        "record edge",
+        "record hold, no second edge",
+        "seal prefix, block ordinary input",
+        "cleanup only",
+        "record fresh edge once"
+      ],
+      "renewed": [
+        "forecast Jump",
+        "too early",
+        "release then Jump",
+        "ready, no Jump",
+        "sample Jump once",
+        "occupied, original stands",
+        "acknowledge, wait",
+        "execute original once"
+      ],
+      "sample1350": ["Jump now", "sample once", "acknowledge, wait", "execute once"],
+      "sample1500": ["Jump now", "sample once", "acknowledge, wait", "execute once"],
+      "proofLate": ["Jump now", "sample once", "late, no certified execution or retry"]
+    },
+    "ledger": {
+      "navigate": { "sent": 1, "arrived": 1, "locked": 1, "debited": 1, "defaulted": false },
+      "direct": { "sent": 0, "arrived": 0, "locked": 0, "debited": 0, "defaulted": true },
+      "late": { "sent": 1, "arrived": 1, "locked": 0, "debited": 0, "defaulted": true }
+    }
+  },
+  "refusals": [
+    { "case": "direct", "reason": "A switch onto Lock consumes the gesture." },
+    { "case": "late", "reason": "Arrival must precede the cutoff." },
+    { "case": "exit", "reason": "The exit binding cannot also Jump." },
+    { "case": "revoked", "reason": "Obstruction wins a closure tie." },
+    { "case": "gap", "reason": "A missing closure does not prove vacancy." },
+    { "case": "renewed", "reason": "A held press cannot fill the slot at opening." },
+    { "case": "proofLate", "reason": "Proof at the receipt deadline is late." }
+  ]
+}
