@@ -2,10 +2,12 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+111.1** · [7360dee](https://github.com/mcbradd/GTFM_Party/commit/7360deed2983ad00681af10ac04e9117dc94fe6a) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50525314276) · Built 2026-12-19T18:44:13.353Z
+Verified **v0.1.2+113.1** · [81e2127](https://github.com/mcbradd/GTFM_Party/commit/81e21275369571c3a5ae17ba3dbaeece111c2a6c) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50525542698) · Built 2026-12-19T18:46:20.518Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [81e2127](https://github.com/mcbradd/GTFM_Party/commit/81e21275369571c3a5ae17ba3dbaeece111c2a6c) | Show whether a planned sound reaches a sleeping creation before the timer starts (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [65af02d](https://github.com/mcbradd/GTFM_Party/commit/65af02dac5c0c1aea620f475e66b36cff04397e0) | Recall the last three phrases within a turn using numbered buttons, keys or shoulders (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [7360dee](https://github.com/mcbradd/GTFM_Party/commit/7360deed2983ad00681af10ac04e9117dc94fe6a) | Wake sleeping creations with instruments, material-sensitive sound and opt-in notes (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [3c1944d](https://github.com/mcbradd/GTFM_Party/commit/3c1944d2d615775e9694da19fc9a2339bc473746) | Restore locked challenges and completed turns on handoff or score screen reload (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [812b228](https://github.com/mcbradd/GTFM_Party/commit/812b22851c88f59dd3b84ac38e8a9426c9bdca3a) | Use number-neutral hints for scissors, shears and plural targets (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
