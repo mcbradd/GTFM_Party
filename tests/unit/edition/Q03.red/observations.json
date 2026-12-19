@@ -1,0 +1,93 @@
+{
+  "revision": "synthetic-r1",
+  "custody": {
+    "signer": "synthetic-a",
+    "finder": "synthetic-b",
+    "closer": "synthetic-c",
+    "signed": true,
+    "fresh": true,
+    "access": ["opening", "goal", "controls", "deposit"],
+    "deposits": 1,
+    "sealedAt": 4,
+    "inspectedAt": 5
+  },
+  "opening": {
+    "history": [12, 5],
+    "draws": [],
+    "selected": 2,
+    "cell": "M1/A/Gear",
+    "retry": "M1/A/Gear/1",
+    "committed": "M1/A/Gear/1",
+    "restored": "M1/A/Gear/1",
+    "plans": ["counterweight", "current"],
+    "fallbacks": 10,
+    "constructions": 1000,
+    "broken": 0
+  },
+  "activity": {
+    "motionTick": 60,
+    "changes": [[120, "current", "wheel"], [240, "wheel", "gate"]],
+    "usefulTick": 600,
+    "renewedTick": 3600,
+    "aperture": 18,
+    "withoutSource": 0,
+    "changedLoad": 7,
+    "intakeDirection": 1,
+    "paintedDirection": 1,
+    "patch": [6, 8],
+    "feed": 8
+  },
+  "route": {
+    "fixedBeforeMake": ["entrance", "exit"],
+    "ticks": 1320,
+    "stamps": 0,
+    "clearanceMm": [100, 112, 109, 105],
+    "paths": ["road", "lift", "tow"]
+  },
+  "challenge": {
+    "substitutes": 10,
+    "nearMisses": 10,
+    "winsByWorldMask": {
+      "flight": 127,
+      "giant": 6,
+      "ice": 3,
+      "bridge": 240
+    },
+    "unrelatedTransfer": 11,
+    "matchedMissTransfer": 0
+  },
+  "job": {
+    "methods": ["lift", "tow", "release"],
+    "wrongTakes": [false, false, false],
+    "substitution": "float",
+    "target": 7,
+    "contact": 7,
+    "holdTicks": 120,
+    "orderedTicks": [120, 121, 122],
+    "retryCounters": [0, 0],
+    "prepared": "setup-a",
+    "retried": "setup-a",
+    "firstCredit": true,
+    "first": "lift",
+    "decisive": "tow",
+    "nouns": ["pail", "pail"],
+    "colors": ["red", "blue"],
+    "incidental": "release",
+    "alternate": true,
+    "picture": "tow",
+    "masteryCondition": false,
+    "mastery": false
+  },
+  "studio": {
+    "pins": 6,
+    "slots": 12,
+    "edits": 24,
+    "freshStamps": 3,
+    "step": [20, 21],
+    "composition": ["base", "print"],
+    "refusedSave": ["base", "print"],
+    "reset": ["base", "print"],
+    "optedIn": false,
+    "copied": ["base", "print"]
+  }
+}
