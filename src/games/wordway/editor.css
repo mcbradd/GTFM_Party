@@ -1,0 +1,135 @@
+#editor {
+  --editor-ink: #21142e;
+  --editor-paper: #fff4e4;
+  --editor-mint: #a9f0cc;
+  box-sizing: border-box;
+  overflow: auto;
+  padding: clamp(8px, 1.4vw, 18px);
+  border: 2px solid #685078;
+  border-radius: 14px;
+  background: #271936;
+  color: var(--editor-paper);
+  font-family: "Space Mono", monospace;
+  scrollbar-width: thin;
+}
+
+#editor[hidden] {
+  display: none;
+}
+
+#editor .ww-editor-header,
+#editor .ww-editor-pickers,
+#editor .ww-editor-form,
+#editor .ww-editor-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#editor .ww-editor-header {
+  justify-content: space-between;
+  gap: 4px;
+}
+
+#editor .ww-editor-heading {
+  margin: 0;
+  color: var(--editor-paper);
+  font:
+    400 clamp(18px, 3vw, 32px) / 1 Bangers,
+    sans-serif;
+  letter-spacing: 0.035em;
+}
+
+#editor .ww-editor-count {
+  flex: none;
+  border-radius: 20px;
+  padding: 3px 6px;
+  background: #4a355a;
+  color: var(--editor-mint);
+  font-size: 11px;
+}
+
+#editor .ww-editor-hint,
+#editor .ww-editor-preview {
+  min-height: 2.5em;
+  margin: 5px 0;
+  font-size: clamp(11px, 1.35vw, 14px);
+  line-height: 1.25;
+}
+
+#editor .ww-editor-preview {
+  color: var(--editor-mint);
+}
+
+#editor .ww-editor-preview[data-invalid="true"] {
+  color: #ffc4ac;
+}
+
+#editor .ww-editor-picker {
+  flex: 1;
+  min-width: 0;
+  color: #e5d5ef;
+  font-size: 11px;
+}
+
+#editor .ww-editor-form {
+  margin: 6px 0 0;
+}
+
+#editor select,
+#editor input,
+#editor button {
+  box-sizing: border-box;
+  min-height: 38px;
+  border: 1px solid #8a7699;
+  border-radius: 7px;
+  background: var(--editor-paper);
+  color: var(--editor-ink);
+  font-family: inherit;
+}
+
+#editor select {
+  display: block;
+  width: 100%;
+  padding-inline: 3px;
+  font-size: clamp(12px, 1.6vw, 16px);
+}
+
+#editor input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  padding-inline: 7px;
+  font-size: 16px;
+}
+
+#editor button {
+  margin: 0;
+  padding: 3px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#editor .ww-editor-actions button {
+  flex: 1;
+  min-height: 42px;
+}
+
+#editor .ww-editor-go {
+  background: var(--editor-mint);
+  font:
+    400 23px / 1 Bangers,
+    sans-serif;
+  letter-spacing: 0.04em;
+}
+
+#editor :is(select, input, button):disabled {
+  opacity: 0.58;
+  cursor: default;
+}
+
+#editor :is(select, input, button):focus-visible {
+  outline: 2px solid #ffc969;
+  outline-offset: 1px;
+}

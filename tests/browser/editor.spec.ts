@@ -24,20 +24,20 @@ test("builds a course with typed words and touch shortcuts", async ({ page }, in
   await words.fill("purple moon");
   await words.press("Enter");
   await expect(editor).toContainText("Use an object and an optional modifier");
-  await tap(5);
+  await tap(1);
   await expect(editor).toContainText("0 / 8");
   await words.fill(" Frozen  Rock ");
   await words.press("Enter");
   await expect(words).not.toBeFocused();
   await expect(editor).toContainText("Slides runners");
-  await tap(5);
+  await tap(1);
   await expect(editor).toContainText("1 / 8");
 
   await editor.getByRole("combobox", { name: "Modifier" }).selectOption("bouncy");
   await editor.getByRole("combobox", { name: "Object" }).selectOption("star");
   await expect(words).toHaveValue("bouncy star");
   await expect(editor).toContainText("Launches runners");
-  await tap(7);
+  await tap(2);
   await expect(editor).toContainText("2 / 8");
   await editor.getByRole("button", { name: "Undo", exact: true }).click();
   await expect(editor).toContainText("1 / 8");
