@@ -61,7 +61,7 @@ test("each object and modifier is distinct, and adjacent water replaces fire wit
   const symbols = new Set<string>();
   for (const noun of nouns)
     for (const adj of ["", ...adjectives]) {
-      const word = (adj + " " + noun).trim();
+      const word = `${adj} ${noun}`.trim();
       symbols.add(trace({ stamps: [{ word, cell: 1 }] })[1]);
     }
   assert.equal(symbols.size, nouns.length * (adjectives.length + 1));
