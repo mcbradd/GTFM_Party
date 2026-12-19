@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+121.1** · [e5f8423](https://github.com/mcbradd/GTFM_Party/commit/e5f8423fe944db5672e721770974d6a465deb895) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50526713133) · Built 2026-12-19T18:58:13.838Z
+Verified **v0.1.2+122.1** · [6ae7d26](https://github.com/mcbradd/GTFM_Party/commit/6ae7d2601f90d89a43790975981c5d62eb921098) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50526868842) · Built 2026-12-19T18:59:40.969Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [6ae7d26](https://github.com/mcbradd/GTFM_Party/commit/6ae7d2601f90d89a43790975981c5d62eb921098) | Change traction with spills, wash mud in rain and scrub surfaces clean (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [e5f8423](https://github.com/mcbradd/GTFM_Party/commit/e5f8423fe944db5672e721770974d6a465deb895) | Resolve paused circuits before lock-in and explain power during inspection (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [aec3b2e](https://github.com/mcbradd/GTFM_Party/commit/aec3b2edece583274a3b799665f9010e687aa40c) | Let makers attach the gold parcel to a moving creation and share the chase (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [1d0ff08](https://github.com/mcbradd/GTFM_Party/commit/1d0ff08289bbf924b36eb632d9da2107e1de359f) | Power wired machines through breakable circuits of inherited conductors (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
