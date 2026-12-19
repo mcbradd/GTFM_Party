@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+67.1** · [bd4f100](https://github.com/mcbradd/GTFM_Party/commit/bd4f100b80be15d766d7d225f7d50ff77b57c4b9) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50516146080) · Built 2026-12-19T17:16:41.798Z
+Verified **v0.1.2+68.1** · [42cc9b5](https://github.com/mcbradd/GTFM_Party/commit/42cc9b5becbdc90885bc3954c3c08f890cb542cf) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50518174547) · Built 2026-12-19T17:35:59.612Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [42cc9b5](https://github.com/mcbradd/GTFM_Party/commit/42cc9b5becbdc90885bc3954c3c08f890cb542cf) | Let players combine familiar nouns and physical traits to ride across River Run (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [bd4f100](https://github.com/mcbradd/GTFM_Party/commit/bd4f100b80be15d766d7d225f7d50ff77b57c4b9) | Edit a creation on the river without losing it on cancel (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [233c6ef](https://github.com/mcbradd/GTFM_Party/commit/233c6efe82d97b3dbd589ded4a90ab11b5b301aa) | Let the grounded courier step onto a low bridge without pushing it away (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [f457d69](https://github.com/mcbradd/GTFM_Party/commit/f457d69256839f7a601efa8b3ca8b727edd8173c) | Point Classic journeys at ?classic and check the current Pages release path | [@mcbradd](https://github.com/mcbradd) | +1 |
