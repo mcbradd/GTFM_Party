@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+251.1** · [15e6eb8](https://github.com/mcbradd/GTFM_Party/commit/15e6eb893444ed55f01dbac9e4414617d5a0b435) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50551084715) · Built 2026-12-19T23:00:59.826Z
+Verified **v0.1.2+252.1** · [908e3b6](https://github.com/mcbradd/GTFM_Party/commit/908e3b6d8865576be351c7083c1b98b5667353c2) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50551332781) · Built 2026-12-19T23:03:33.373Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [908e3b6](https://github.com/mcbradd/GTFM_Party/commit/908e3b6d8865576be351c7083c1b98b5667353c2) | Let runners carry light instruments and activate them independently in shared races (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [15e6eb8](https://github.com/mcbradd/GTFM_Party/commit/15e6eb893444ed55f01dbac9e4414617d5a0b435) | Keep the maker's noun when repairing incompatible race adjectives (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [2d3571f](https://github.com/mcbradd/GTFM_Party/commit/2d3571f8b3a8f82e9a78f153b34a2f811e151469) | Scale step distance with runner pace so Down clears muddy obstacles (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [936f03d](https://github.com/mcbradd/GTFM_Party/commit/936f03dfd52e63122ef629cfa9a5db24a9f13156) | Fit long planks on both banks in shared maker layouts (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
