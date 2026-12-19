@@ -280,15 +280,17 @@ export async function review(n: number, main: string, runs: Run[]) {
       "The merge conditions changed. Confirm the target, readiness and checks against current main.",
       run,
     );
-  const merged = await api(`${path}/merge`, "PUT", { sha, merge_method: "merge" }).catch(
-    async (e) => {
-      await reject(
-        "GitHub refused the merge. Check branch rules and update this branch from main.",
-        run,
-      );
-      throw e;
-    },
-  );
+  let merged: { merged: boolean; sha: string };
+  try {
+    merged = await api(`${path}/merge`, "PUT", { sha, merge_method: "merge" });
+  } catch (e) {
+    // A competing merge or a new push can invalidate the last clean snapshot.
+    if (!/HTTP (405|409)$/.test(String(e))) throw e;
+    return reject(
+      "GitHub refused the merge. Check branch rules and update this branch from main.",
+      run,
+    );
+  }
   if (!merged.merged)
     return reject("Update this branch and resolve the merge blockers reported by GitHub.", run);
   log(`Accepted #${n} at ${merged.sha}`);
