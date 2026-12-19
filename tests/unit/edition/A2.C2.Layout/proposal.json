@@ -1,0 +1,558 @@
+{
+  "packet": "C2.v1",
+  "owner": "Layout",
+  "input": {
+    "recipe": {
+      "version": 1,
+      "sense": 31,
+      "form": 57,
+      "dimensionsMm": [400, 700],
+      "hullMm": [[0, 0], [400, 0], [400, 700], [0, 700]],
+      "massGrams": 800,
+      "material": "wood",
+      "mask": 15,
+      "needs": ["water", "iron pin", "sound"],
+      "actuators": ["field", "lamp"],
+      "exclusions": ["open flame"],
+      "cost": {
+        "stamps": 1
+      },
+      "effects": [
+        {
+          "operation": 1,
+          "value": 1,
+          "part": 101,
+          "socket": 21,
+          "rig": "neck",
+          "visible": "Eyes closed",
+          "effect": "sleep until sound",
+          "cue": 11,
+          "action": "Wake"
+        },
+        {
+          "operation": 2,
+          "value": 1,
+          "part": 102,
+          "socket": 22,
+          "rig": "bill",
+          "visible": "Pin pulls toward bill",
+          "effect": "attract iron",
+          "cue": 12,
+          "action": "Pull"
+        },
+        {
+          "operation": 3,
+          "value": 1,
+          "part": 103,
+          "socket": 23,
+          "rig": "float",
+          "visible": "Collar at waterline",
+          "effect": "float",
+          "cue": 13,
+          "action": "Ride"
+        },
+        {
+          "operation": 4,
+          "value": 1,
+          "part": 104,
+          "socket": 24,
+          "rig": "lamp",
+          "visible": "Lit crest",
+          "effect": "light",
+          "cue": 14,
+          "action": "Illuminate"
+        }
+      ]
+    },
+    "consumers": ["rules", "Workshop", "Index", "presentation"],
+    "bell": {
+      "proof": {
+        "displayThirdMs": [0, 0, 100],
+        "onsetThirdMs": [150, 30, 250],
+        "activeVsGross": {
+          "pauseMs": 1000,
+          "activeMs": 300,
+          "grossMs": 1300,
+          "suspended": "keep facts only"
+        },
+        "uncertaintyMs": [1, 2, 1],
+        "driftMs": 1,
+        "gapComparisonsMs": [
+          {
+            "authority": 200,
+            "heard": 300,
+            "result": "reject"
+          },
+          {
+            "authority": 300,
+            "heard": 200,
+            "result": "reject"
+          },
+          {
+            "authority": 250,
+            "heard": 252,
+            "result": "remeasure"
+          }
+        ],
+        "overload": [
+          {
+            "required": 7,
+            "phase": 1,
+            "risk": 1,
+            "slots": 8,
+            "verdict": "reject masking"
+          },
+          {
+            "required": 9,
+            "phase": 1,
+            "risk": 1,
+            "slots": 8,
+            "verdict": "reject masking"
+          }
+        ]
+      },
+      "plate": "B5",
+      "contacts": [
+        {
+          "id": 41,
+          "emitter": 12,
+          "receiver": 22,
+          "pitch": "low",
+          "operator": 4,
+          "owner": 3,
+          "causes": [7, 8],
+          "incident": 5,
+          "signal": "goal",
+          "contributors": [41, 7, 8],
+          "onset": 120,
+          "end": 121
+        },
+        {
+          "id": 42,
+          "emitter": 13,
+          "receiver": 23,
+          "pitch": "middle",
+          "operator": 3,
+          "owner": 4,
+          "causes": [9],
+          "incident": 5,
+          "signal": "goal",
+          "contributors": [42, 9],
+          "onset": 120,
+          "end": 121
+        },
+        {
+          "id": 43,
+          "emitter": 14,
+          "receiver": 24,
+          "pitch": "high",
+          "operator": null,
+          "owner": 5,
+          "causes": [],
+          "incident": 5,
+          "signal": "goal",
+          "contributors": [43],
+          "onset": 120,
+          "end": 121
+        },
+        {
+          "id": 44,
+          "emitter": 15,
+          "receiver": 22,
+          "pitch": "low",
+          "operator": 2,
+          "owner": 2,
+          "causes": [10],
+          "incident": 5,
+          "signal": "goal",
+          "contributors": [44, 10],
+          "onset": 120,
+          "end": 121
+        },
+        {
+          "id": 45,
+          "emitter": 16,
+          "receiver": 23,
+          "pitch": "middle",
+          "operator": 5,
+          "owner": 6,
+          "causes": [11],
+          "incident": 5,
+          "signal": "goal",
+          "contributors": [45, 11],
+          "onset": 120,
+          "end": 121
+        },
+        {
+          "id": 46,
+          "emitter": 17,
+          "receiver": 24,
+          "pitch": "high",
+          "operator": 1,
+          "owner": 1,
+          "causes": [12],
+          "incident": 5,
+          "signal": "goal",
+          "contributors": [46, 12],
+          "onset": 120,
+          "end": 121
+        }
+      ],
+      "runs": [
+        {
+          "ticks": [120, 121, 122],
+          "contacts": [41, 42, 43],
+          "steps": 3,
+          "mastery": true
+        },
+        {
+          "ticks": [120, 120, 122],
+          "contacts": [41, 42, 43],
+          "steps": 0,
+          "mastery": false
+        },
+        {
+          "ticks": [120, 120, 122],
+          "contacts": [42, 41, 43],
+          "steps": 0,
+          "mastery": false
+        },
+        {
+          "ticks": [120, 120],
+          "contacts": [41, 44],
+          "steps": 1,
+          "mastery": false
+        },
+        {
+          "ticks": [120, 121, 122],
+          "contacts": [41, 43, 41],
+          "steps": 1,
+          "mastery": false
+        },
+        {
+          "ticks": [120, 121, 122],
+          "contacts": [41, 42, 43],
+          "wake": 122,
+          "steps": 3,
+          "mastery": false
+        },
+        {
+          "ticks": [120, 150, 194],
+          "contacts": [41, 42, 43],
+          "steps": 3,
+          "mastery": true
+        },
+        {
+          "ticks": [120, 164, 194],
+          "contacts": [41, 42, 43],
+          "steps": 3,
+          "mastery": true
+        },
+        {
+          "ticks": [120, 150, 195],
+          "contacts": [41, 42, 43],
+          "steps": 3,
+          "mastery": true
+        },
+        {
+          "ticks": [120, 165, 195],
+          "contacts": [41, 42, 43],
+          "steps": 3,
+          "mastery": true
+        },
+        {
+          "ticks": [120, 150, 196],
+          "contacts": [41, 42, 43],
+          "steps": 3,
+          "mastery": false
+        },
+        {
+          "ticks": [120, 166, 196],
+          "contacts": [41, 42, 43],
+          "steps": 3,
+          "mastery": false
+        }
+      ],
+      "simultaneous": {
+        "delivery": [46, 43, 41, 44, 45, 42, 41],
+        "visible": [41, 42, 43, 44, 45, 46],
+        "attacks": 6,
+        "bracket": ["low", "middle", "high"],
+        "steps": 0,
+        "need": "low",
+        "creditFor43": null
+      },
+      "muted": {
+        "attacks": 0,
+        "visible": [41, 42, 43, 44, 45, 46],
+        "bracket": true
+      },
+      "bounce": [
+        {
+          "gap": 5,
+          "pair": [12, 22],
+          "scores": [120, 125],
+          "material": [120]
+        },
+        {
+          "gap": 6,
+          "pair": [12, 22],
+          "scores": [120, 126],
+          "material": [120, 126]
+        },
+        {
+          "gap": 7,
+          "pair": [12, 22],
+          "scores": [120, 127],
+          "material": [120, 127]
+        }
+      ],
+      "missedBounce": {
+        "contactTicks": [120],
+        "expectedScores": [120],
+        "predictedTick": 125
+      },
+      "timing": {
+        "ticks": [120, 121, 122],
+        "delaysMs": [50, 10, 50],
+        "verdict": "reject reversed attack order",
+        "changedScore": false
+      }
+    }
+  },
+  "expected": {
+    "plates": [
+      {
+        "removed": 0,
+        "key": [[1, 1], [2, 1], [3, 1], [4, 1]],
+        "consumers": [
+          {
+            "surface": "rules",
+            "parts": [101, 102, 103, 104],
+            "cues": [11, 12, 13, 14],
+            "verbs": ["Wake", "Pull", "Ride", "Illuminate"],
+            "facts": ["Eyes closed", "Pin pulls toward bill", "Collar at waterline", "Lit crest"],
+            "effects": ["sleep until sound", "attract iron", "float", "light"]
+          },
+          {
+            "surface": "Workshop",
+            "parts": [101, 102, 103, 104],
+            "cues": [11, 12, 13, 14],
+            "verbs": ["Wake", "Pull", "Ride", "Illuminate"],
+            "facts": ["Eyes closed", "Pin pulls toward bill", "Collar at waterline", "Lit crest"],
+            "effects": ["sleep until sound", "attract iron", "float", "light"]
+          },
+          {
+            "surface": "Index",
+            "parts": [101, 102, 103, 104],
+            "cues": [11, 12, 13, 14],
+            "verbs": ["Wake", "Pull", "Ride", "Illuminate"],
+            "facts": ["Eyes closed", "Pin pulls toward bill", "Collar at waterline", "Lit crest"],
+            "effects": ["sleep until sound", "attract iron", "float", "light"]
+          },
+          {
+            "surface": "presentation",
+            "parts": [101, 102, 103, 104],
+            "cues": [11, 12, 13, 14],
+            "verbs": ["Wake", "Pull", "Ride", "Illuminate"],
+            "facts": ["Eyes closed", "Pin pulls toward bill", "Collar at waterline", "Lit crest"],
+            "effects": ["sleep until sound", "attract iron", "float", "light"]
+          }
+        ]
+      },
+      {
+        "removed": 1,
+        "key": [[2, 1], [3, 1], [4, 1]],
+        "consumers": [
+          {
+            "surface": "rules",
+            "parts": [102, 103, 104],
+            "cues": [12, 13, 14],
+            "verbs": ["Pull", "Ride", "Illuminate"],
+            "facts": ["Pin pulls toward bill", "Collar at waterline", "Lit crest"],
+            "effects": ["attract iron", "float", "light"]
+          },
+          {
+            "surface": "Workshop",
+            "parts": [102, 103, 104],
+            "cues": [12, 13, 14],
+            "verbs": ["Pull", "Ride", "Illuminate"],
+            "facts": ["Pin pulls toward bill", "Collar at waterline", "Lit crest"],
+            "effects": ["attract iron", "float", "light"]
+          },
+          {
+            "surface": "Index",
+            "parts": [102, 103, 104],
+            "cues": [12, 13, 14],
+            "verbs": ["Pull", "Ride", "Illuminate"],
+            "facts": ["Pin pulls toward bill", "Collar at waterline", "Lit crest"],
+            "effects": ["attract iron", "float", "light"]
+          },
+          {
+            "surface": "presentation",
+            "parts": [102, 103, 104],
+            "cues": [12, 13, 14],
+            "verbs": ["Pull", "Ride", "Illuminate"],
+            "facts": ["Pin pulls toward bill", "Collar at waterline", "Lit crest"],
+            "effects": ["attract iron", "float", "light"]
+          }
+        ]
+      },
+      {
+        "removed": 2,
+        "key": [[1, 1], [3, 1], [4, 1]],
+        "consumers": [
+          {
+            "surface": "rules",
+            "parts": [101, 103, 104],
+            "cues": [11, 13, 14],
+            "verbs": ["Wake", "Ride", "Illuminate"],
+            "facts": ["Eyes closed", "Collar at waterline", "Lit crest"],
+            "effects": ["sleep until sound", "float", "light"]
+          },
+          {
+            "surface": "Workshop",
+            "parts": [101, 103, 104],
+            "cues": [11, 13, 14],
+            "verbs": ["Wake", "Ride", "Illuminate"],
+            "facts": ["Eyes closed", "Collar at waterline", "Lit crest"],
+            "effects": ["sleep until sound", "float", "light"]
+          },
+          {
+            "surface": "Index",
+            "parts": [101, 103, 104],
+            "cues": [11, 13, 14],
+            "verbs": ["Wake", "Ride", "Illuminate"],
+            "facts": ["Eyes closed", "Collar at waterline", "Lit crest"],
+            "effects": ["sleep until sound", "float", "light"]
+          },
+          {
+            "surface": "presentation",
+            "parts": [101, 103, 104],
+            "cues": [11, 13, 14],
+            "verbs": ["Wake", "Ride", "Illuminate"],
+            "facts": ["Eyes closed", "Collar at waterline", "Lit crest"],
+            "effects": ["sleep until sound", "float", "light"]
+          }
+        ]
+      },
+      {
+        "removed": 3,
+        "key": [[1, 1], [2, 1], [4, 1]],
+        "consumers": [
+          {
+            "surface": "rules",
+            "parts": [101, 102, 104],
+            "cues": [11, 12, 14],
+            "verbs": ["Wake", "Pull", "Illuminate"],
+            "facts": ["Eyes closed", "Pin pulls toward bill", "Lit crest"],
+            "effects": ["sleep until sound", "attract iron", "light"]
+          },
+          {
+            "surface": "Workshop",
+            "parts": [101, 102, 104],
+            "cues": [11, 12, 14],
+            "verbs": ["Wake", "Pull", "Illuminate"],
+            "facts": ["Eyes closed", "Pin pulls toward bill", "Lit crest"],
+            "effects": ["sleep until sound", "attract iron", "light"]
+          },
+          {
+            "surface": "Index",
+            "parts": [101, 102, 104],
+            "cues": [11, 12, 14],
+            "verbs": ["Wake", "Pull", "Illuminate"],
+            "facts": ["Eyes closed", "Pin pulls toward bill", "Lit crest"],
+            "effects": ["sleep until sound", "attract iron", "light"]
+          },
+          {
+            "surface": "presentation",
+            "parts": [101, 102, 104],
+            "cues": [11, 12, 14],
+            "verbs": ["Wake", "Pull", "Illuminate"],
+            "facts": ["Eyes closed", "Pin pulls toward bill", "Lit crest"],
+            "effects": ["sleep until sound", "attract iron", "light"]
+          }
+        ]
+      },
+      {
+        "removed": 4,
+        "key": [[1, 1], [2, 1], [3, 1]],
+        "consumers": [
+          {
+            "surface": "rules",
+            "parts": [101, 102, 103],
+            "cues": [11, 12, 13],
+            "verbs": ["Wake", "Pull", "Ride"],
+            "facts": ["Eyes closed", "Pin pulls toward bill", "Collar at waterline"],
+            "effects": ["sleep until sound", "attract iron", "float"]
+          },
+          {
+            "surface": "Workshop",
+            "parts": [101, 102, 103],
+            "cues": [11, 12, 13],
+            "verbs": ["Wake", "Pull", "Ride"],
+            "facts": ["Eyes closed", "Pin pulls toward bill", "Collar at waterline"],
+            "effects": ["sleep until sound", "attract iron", "float"]
+          },
+          {
+            "surface": "Index",
+            "parts": [101, 102, 103],
+            "cues": [11, 12, 13],
+            "verbs": ["Wake", "Pull", "Ride"],
+            "facts": ["Eyes closed", "Pin pulls toward bill", "Collar at waterline"],
+            "effects": ["sleep until sound", "attract iron", "float"]
+          },
+          {
+            "surface": "presentation",
+            "parts": [101, 102, 103],
+            "cues": [11, 12, 13],
+            "verbs": ["Wake", "Pull", "Ride"],
+            "facts": ["Eyes closed", "Pin pulls toward bill", "Collar at waterline"],
+            "effects": ["sleep until sound", "attract iron", "float"]
+          }
+        ]
+      }
+    ],
+    "hiddenProse": {
+      "widthCss": 504,
+      "heightCss": 304,
+      "fieldCss": 148,
+      "quoteCss": 56,
+      "railsCss": [44, 56],
+      "retain": ["price", "role", "deadline", "contact", "repair"]
+    },
+    "publicCredit": {
+      "printed": 3,
+      "amended": 6,
+      "woke": 4,
+      "movedPin": "bill"
+    },
+    "blocked": "No iron pull without the magnet. Restore the magnetic bill."
+  },
+  "refusals": [
+    {
+      "case": "Index advertises Pull after removal 2",
+      "reason": "preview-only capability"
+    },
+    {
+      "case": "five operations",
+      "reason": "recipe capacity exceeded"
+    },
+    {
+      "case": "drop score at tick 125",
+      "reason": "only material chatter can debounce"
+    },
+    {
+      "case": "sixth source masked",
+      "reason": "required attack and contact lost"
+    },
+    {
+      "case": "infer seat 5 from owner of 43",
+      "reason": "unknown operator"
+    },
+    {
+      "case": "sort simultaneous pitches into steps",
+      "reason": "bracket required"
+    }
+  ]
+}

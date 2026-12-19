@@ -1,0 +1,767 @@
+{
+  "packet": "C4.v1",
+  "owner": "Director",
+  "input": {
+    "effects": [
+      {
+        "id": "F01",
+        "trigger": "Print accepted",
+        "moving": "Ink closes onto the true hull",
+        "still": "Owner seal. On rollback remove the impression with the body",
+        "author": "Spark",
+        "consumer": "Stage"
+      },
+      {
+        "id": "F02",
+        "trigger": "Amend accepted",
+        "moving": "Peel the changed strip only",
+        "still": "Tool number on effective trait. Retire on supersession",
+        "author": "Spark",
+        "consumer": "PressDesk"
+      },
+      {
+        "id": "F03",
+        "trigger": "Link accepted",
+        "moving": "Thread closes two eyes",
+        "still": "Load and ends. Reopen broken ends",
+        "author": "Spark",
+        "consumer": "Stage"
+      },
+      {
+        "id": "F04",
+        "trigger": "Lift accepted",
+        "moving": "Cut lifts inward from anchor",
+        "still": "Clear the shape and show receipt. No cut on refusal",
+        "author": "Spark",
+        "consumer": "PressDesk"
+      },
+      {
+        "id": "F05",
+        "trigger": "refused action",
+        "moving": "Dry notch beside blocked part",
+        "still": "Reason and legal alternative. Clear on corrected quote",
+        "author": "Spark",
+        "consumer": "Decisions"
+      },
+      {
+        "id": "F06",
+        "trigger": "wood impact",
+        "moving": "Shavings along grain",
+        "still": "Compressed face. Release with impulse recovery",
+        "author": "Spark",
+        "consumer": "Stage"
+      },
+      {
+        "id": "F07",
+        "trigger": "stone impact",
+        "moving": "Low outward grit",
+        "still": "Load shadow. Lift it on separation",
+        "author": "Spark",
+        "consumer": "Stage"
+      },
+      {
+        "id": "F08",
+        "trigger": "metal impact",
+        "moving": "Short tangential curl",
+        "still": "Struck edge. End contact at rebound",
+        "author": "Spark",
+        "consumer": "Stage"
+      },
+      {
+        "id": "F09",
+        "trigger": "cloth load",
+        "moving": "Pleats bunch under weight",
+        "still": "Taut ridge. Relax after loss of load",
+        "author": "Spark",
+        "consumer": "Animator"
+      },
+      {
+        "id": "F10",
+        "trigger": "living contact",
+        "moving": "Backward brace from contact",
+        "still": "Supporting limbs. Open on disengagement",
+        "author": "Spark",
+        "consumer": "Animator"
+      },
+      {
+        "id": "F11",
+        "trigger": "water entry",
+        "moving": "Opposed fan and displaced line",
+        "still": "Actual immersion. Leave the line on exit",
+        "author": "Spark",
+        "consumer": "Stage"
+      },
+      {
+        "id": "F12",
+        "trigger": "ice transfer",
+        "moving": "Facets spread along legal patch",
+        "still": "Support lip disappears exactly on thaw",
+        "author": "Spark",
+        "consumer": "Stage"
+      },
+      {
+        "id": "F13",
+        "trigger": "heat transfer",
+        "moving": "Vent toward receiver",
+        "still": "Warm cut or hot teeth. Cool with material",
+        "author": "Spark",
+        "consumer": "Stage"
+      },
+      {
+        "id": "F14",
+        "trigger": "charge",
+        "moving": "Arc follows active conductor",
+        "still": "Alternating notches. Break at open contact",
+        "author": "Spark",
+        "consumer": "Stage"
+      },
+      {
+        "id": "F15",
+        "trigger": "magnetic field",
+        "moving": "Filings curve toward source",
+        "still": "Pole and affected edge. Drop direction on field loss",
+        "author": "Spark",
+        "consumer": "Stage"
+      },
+      {
+        "id": "F16",
+        "trigger": "wet transfer",
+        "moving": "Beads leave the carrier",
+        "still": "Meniscus and stock. Remove on drying",
+        "author": "Spark",
+        "consumer": "Stage"
+      },
+      {
+        "id": "F17",
+        "trigger": "sound signal",
+        "moving": "Ordered rings at real strike",
+        "still": "Numbered pulse and received strength. End sustain on damping",
+        "author": "Spark",
+        "consumer": "Mission"
+      },
+      {
+        "id": "F18",
+        "trigger": "scent",
+        "moving": "Broken curl toward actual perceiver",
+        "still": "Selected source and nose pose. Lose trail on interruption",
+        "author": "Spark",
+        "consumer": "Animator"
+      },
+      {
+        "id": "F19",
+        "trigger": "light",
+        "moving": "Beam clips against actual blocker",
+        "still": "Lit boundary. Close on occlusion",
+        "author": "Spark",
+        "consumer": "Stage"
+      },
+      {
+        "id": "F20",
+        "trigger": "attention",
+        "moving": "Gaze leads reach",
+        "still": "Chosen target or empty hand after abort",
+        "author": "Spark",
+        "consumer": "Animator"
+      },
+      {
+        "id": "F21",
+        "trigger": "tension",
+        "moving": "Slack narrows toward loaded side",
+        "still": "Loaded span. Release to true surviving anchor",
+        "author": "Spark",
+        "consumer": "Stage"
+      },
+      {
+        "id": "F22",
+        "trigger": "slip",
+        "moving": "Streak opposes sliding foot",
+        "still": "Usable edge and traction cuts. Plant on arrest",
+        "author": "Spark",
+        "consumer": "Animator"
+      },
+      {
+        "id": "F23",
+        "trigger": "fracture",
+        "moving": "Seam propagates from fault",
+        "still": "Remaining material. Remove support only on break",
+        "author": "Spark",
+        "consumer": "Stage"
+      },
+      {
+        "id": "F24",
+        "trigger": "threatening force",
+        "moving": "Closing wedge at real boundary",
+        "still": "Joint response and time. Show cancellation at source",
+        "author": "Spark",
+        "consumer": "Layout"
+      },
+      {
+        "id": "F25",
+        "trigger": "stagger",
+        "moving": "Buckle along impulse",
+        "still": "Stagger interval. Release directly to actual control",
+        "author": "Spark",
+        "consumer": "Animator"
+      },
+      {
+        "id": "F26",
+        "trigger": "immunity",
+        "moving": "Protective band closes",
+        "still": "Timed shield cut. End at immunity expiry",
+        "author": "Spark",
+        "consumer": "Layout"
+      },
+      {
+        "id": "F27",
+        "trigger": "Clear",
+        "moving": "Unlace blocked segment",
+        "still": "Passable span and time. Preserve occupied support on reclosure",
+        "author": "Spark",
+        "consumer": "Stage"
+      },
+      {
+        "id": "F28",
+        "trigger": "Return",
+        "moving": "Meter around home notch",
+        "still": "Destination and cost. Cancel meter on interrupted hold",
+        "author": "Spark",
+        "consumer": "PressDesk"
+      },
+      {
+        "id": "F29",
+        "trigger": "hard fall",
+        "moving": "Fold to entrance",
+        "still": "Actual return and dropped gear. No finish indication",
+        "author": "Spark",
+        "consumer": "Stage"
+      },
+      {
+        "id": "F30",
+        "trigger": "confirmed crossing",
+        "moving": "Brass slot bites once",
+        "still": "Arrival seal. No repeat after reconnect",
+        "author": "Spark",
+        "consumer": "Correspondent"
+      },
+      {
+        "id": "F31",
+        "trigger": "point change",
+        "moving": "Five faces feed the signed total",
+        "still": "Counted portraits and arithmetic. Zero stays distinct from pending",
+        "author": "Spark",
+        "consumer": "Correspondent"
+      },
+      {
+        "id": "F32",
+        "trigger": "finished Edition",
+        "moving": "Shared page spreads behind company",
+        "still": "Actual winning group. Remove on new game",
+        "author": "Spark",
+        "consumer": "Correspondent"
+      },
+      {
+        "id": "B01",
+        "trigger": "tide transition",
+        "moving": "Water uncovers bank or floats crossing",
+        "still": "Service sign follows tide. A spent wake changes nothing",
+        "author": "Travel",
+        "consumer": "Conductor"
+      },
+      {
+        "id": "B02",
+        "trigger": "Switch result",
+        "moving": "Catch a tooth or wind a spring on eligible passage. Show the pin setting on a winning bid.",
+        "still": "Separate passers, winner and exit. No automatic Switch trigger on the Line.",
+        "author": "Travel",
+        "consumer": "Conductor"
+      },
+      {
+        "id": "B03",
+        "trigger": "paired traffic",
+        "moving": "Floor rises, strains or holds",
+        "still": "Two sets of punches, old and next high. No release on tie",
+        "author": "Travel",
+        "consumer": "Conductor"
+      },
+      {
+        "id": "B04",
+        "trigger": "sector power",
+        "moving": "Chase light along feeder",
+        "still": "Front and reserve separate. Exhaust old charge each Journey",
+        "author": "Travel",
+        "consumer": "Conductor"
+      },
+      {
+        "id": "B05",
+        "trigger": "travel charge",
+        "moving": "Punch Fare only at reveal",
+        "still": "Actual amount and waiver. No punch on reserve or refusal",
+        "author": "Travel",
+        "consumer": "Conductor"
+      },
+      {
+        "id": "B06",
+        "trigger": "flag claim",
+        "moving": "Raise pennant at interchange",
+        "still": "Winning number. Lower prior flag on replacement",
+        "author": "Travel",
+        "consumer": "Conductor"
+      },
+      {
+        "id": "B07",
+        "trigger": "Workshop decision",
+        "moving": "Show actual tool working or failing",
+        "still": "Next mechanism and visit. Lose to a valid prior claim or later replacement",
+        "author": "Travel",
+        "consumer": "Conductor"
+      },
+      {
+        "id": "B08",
+        "trigger": "supply delivery",
+        "moving": "Endpoint stamps and linked parcel holes fall into tally",
+        "still": "Winner and reason through Make. Clear only spent cargo",
+        "author": "Travel",
+        "consumer": "PressDesk"
+      }
+    ],
+    "run": {
+      "match": 1,
+      "epoch": 1,
+      "contest": 1,
+      "phase": "Run",
+      "phaseRevision": 2,
+      "composition": 3,
+      "tickHz": 60
+    },
+    "events": [
+      {
+        "id": 1,
+        "tick": 30,
+        "kind": "print",
+        "parents": []
+      },
+      {
+        "id": 2,
+        "tick": 40,
+        "kind": "amend",
+        "parents": [1]
+      },
+      {
+        "id": 3,
+        "tick": 48,
+        "kind": "wake",
+        "parents": [1]
+      },
+      {
+        "id": 4,
+        "tick": 60,
+        "kind": "pull",
+        "parents": [2, 3]
+      },
+      {
+        "id": 5,
+        "tick": 61,
+        "kind": "release",
+        "parents": [4]
+      }
+    ],
+    "roles": {
+      "owner": 3,
+      "magnetTool": 6,
+      "wakeActor": 4,
+      "emitter": "heron pole",
+      "target": "ferry pin"
+    },
+    "contact": {
+      "event": 4,
+      "part": 2,
+      "pointMm": [200, 120],
+      "normal": [1, 0],
+      "before": "seated",
+      "after": "moving"
+    },
+    "otherRoles": [
+      {
+        "owner": 4,
+        "operator": 3,
+        "transfers": [2, 3]
+      },
+      {
+        "owner": 3,
+        "operator": null,
+        "transfers": []
+      }
+    ],
+    "aim": {
+      "slot": 8,
+      "generation": 2,
+      "currentGeneration": 3,
+      "request": 11,
+      "deliveries": [11, 11]
+    },
+    "pulse": {
+      "profile": 1,
+      "effect": "F17",
+      "part": 1,
+      "energy": 10,
+      "damping": 2,
+      "received": 8,
+      "threshold": 7,
+      "accepted": true
+    },
+    "strikes": [
+      [
+        {
+          "id": 1,
+          "emitter": 1,
+          "receiver": 7,
+          "signal": 1,
+          "incident": 1,
+          "pitch": "low",
+          "contributors": [1],
+          "onset": 120,
+          "end": 124
+        },
+        {
+          "id": 2,
+          "emitter": 1,
+          "receiver": 7,
+          "signal": 2,
+          "incident": 1,
+          "pitch": "middle",
+          "contributors": [2],
+          "onset": 125,
+          "end": 129
+        }
+      ],
+      [
+        {
+          "id": 1,
+          "emitter": 1,
+          "receiver": 7,
+          "signal": 1,
+          "incident": 2,
+          "pitch": "low",
+          "contributors": [1],
+          "onset": 120,
+          "end": 124
+        },
+        {
+          "id": 2,
+          "emitter": 1,
+          "receiver": 7,
+          "signal": 2,
+          "incident": 2,
+          "pitch": "middle",
+          "contributors": [2],
+          "onset": 126,
+          "end": 130
+        }
+      ],
+      [
+        {
+          "id": 1,
+          "emitter": 1,
+          "receiver": 7,
+          "signal": 1,
+          "incident": 3,
+          "pitch": "low",
+          "contributors": [1],
+          "onset": 120,
+          "end": 124
+        },
+        {
+          "id": 2,
+          "emitter": 1,
+          "receiver": 7,
+          "signal": 2,
+          "incident": 3,
+          "pitch": "middle",
+          "contributors": [2],
+          "onset": 127,
+          "end": 131
+        }
+      ],
+      [
+        {
+          "id": 1,
+          "emitter": 1,
+          "receiver": 7,
+          "signal": 1,
+          "incident": 4,
+          "pitch": "low",
+          "contributors": [1],
+          "onset": 120,
+          "end": 124
+        },
+        {
+          "id": 2,
+          "emitter": 2,
+          "receiver": 7,
+          "signal": 2,
+          "incident": 4,
+          "pitch": "middle",
+          "contributors": [2],
+          "onset": 120,
+          "end": 124
+        },
+        {
+          "id": 3,
+          "emitter": 3,
+          "receiver": 7,
+          "signal": 3,
+          "incident": 4,
+          "pitch": "high",
+          "contributors": [3],
+          "onset": 120,
+          "end": 124
+        },
+        {
+          "id": 4,
+          "emitter": 4,
+          "receiver": 7,
+          "signal": 4,
+          "incident": 4,
+          "pitch": "low",
+          "contributors": [4],
+          "onset": 120,
+          "end": 124
+        },
+        {
+          "id": 5,
+          "emitter": 5,
+          "receiver": 7,
+          "signal": 5,
+          "incident": 4,
+          "pitch": "middle",
+          "contributors": [5],
+          "onset": 120,
+          "end": 124
+        },
+        {
+          "id": 6,
+          "emitter": 6,
+          "receiver": 7,
+          "signal": 6,
+          "incident": 4,
+          "pitch": "high",
+          "contributors": [6],
+          "onset": 120,
+          "end": 124
+        }
+      ],
+      [
+        {
+          "id": 1,
+          "emitter": 1,
+          "receiver": 7,
+          "signal": 1,
+          "incident": 5,
+          "pitch": "low",
+          "contributors": [1],
+          "onset": 120,
+          "end": 124
+        }
+      ]
+    ],
+    "bellTicks": [[120, 120, 122], [120, 121, 122], [120, 126, 133]],
+    "support": {
+      "slot": 3,
+      "generation": 6,
+      "sample": 90,
+      "speedMmPerSecond": 2000,
+      "reach": 81,
+      "acquire": 84,
+      "release": 89,
+      "paint": [82, 90]
+    },
+    "warning": {
+      "incident": 8,
+      "seat": 2,
+      "controller": "guest",
+      "supportGeneration": 6,
+      "inputRevision": 3,
+      "coverage": 2,
+      "from": "right",
+      "response": "Jump left",
+      "clearFrom": 100,
+      "close": 160,
+      "force": 172
+    },
+    "stop": {
+      "D": 160,
+      "K": 187,
+      "Hms": 0,
+      "Rms": 2000,
+      "firstFrozen": 160
+    },
+    "closures": [
+      {
+        "tick": 160,
+        "choice": "jump",
+        "carry": false,
+        "unavailable": false,
+        "proved": true
+      },
+      {
+        "tick": 161,
+        "choice": null,
+        "carry": false,
+        "unavailable": false,
+        "proved": false
+      },
+      {
+        "tick": 160,
+        "choice": null,
+        "carry": false,
+        "unavailable": true,
+        "proved": true
+      },
+      {
+        "tick": 160,
+        "choice": null,
+        "carry": true,
+        "unavailable": true,
+        "proved": true
+      }
+    ]
+  },
+  "expected": {
+    "releaseChain": [2, 3, 4, 5],
+    "withoutPullEdge": {
+      "chain": [],
+      "observed": [1, 2, 3, 4, 5],
+      "credit": null
+    },
+    "marks": {
+      "seal": 3,
+      "tool": 6,
+      "wake": 4,
+      "pull": "F15",
+      "lift": 3,
+      "prioritySeal": false
+    },
+    "otherMarks": [
+      {
+        "seal": 4,
+        "actor": 3,
+        "links": [2, 3]
+      },
+      {
+        "seal": 3,
+        "actor": null,
+        "links": []
+      }
+    ],
+    "dispositions": [
+      {
+        "request": 11,
+        "state": "refused",
+        "reason": "target changed",
+        "cost": 0,
+        "cues": [],
+        "scoreDelta": 0,
+        "recovery": "Aim again"
+      }
+    ],
+    "attacks": [[1, 2], [1, 2], [1, 2], [1, 2, 3, 4, 5, 6], [1]],
+    "mutedMarks": [[1, 2], [1, 2], [1, 2], [1, 2, 3, 4, 5, 6], [1]],
+    "incidentalDrops": ["same pair rattle"],
+    "bell": [
+      {
+        "bracket": [1, 2],
+        "steps": 0
+      },
+      {
+        "bracket": [],
+        "steps": 3
+      },
+      {
+        "bracket": [],
+        "steps": 3
+      }
+    ],
+    "poses": {
+      "deck": 90,
+      "boot": 90,
+      "grip": 90,
+      "tool": 90,
+      "load": 90,
+      "at82": "pending",
+      "at90": "detached",
+      "strip": [84, 89]
+    },
+    "restart": {
+      "atR": 160,
+      "next": 161,
+      "ordinaryOpen": 188,
+      "openAfterRms": 250
+    },
+    "canOffer": [false, false, true, false],
+    "safety": {
+      "blocked": "refuse purchase",
+      "overlap": "suppress later unsafe pulse",
+      "interruptedHold": "cancel meter",
+      "handback": "retire CPU prompt",
+      "occupiedD": "keep sampled jump",
+      "missingNext": "require separate proof at 161",
+      "early": "release and press on Now",
+      "vacant": "one fresh movement if no choice or carry and proved unavailable",
+      "unsealed": "interrupt without spend"
+    }
+  },
+  "refusals": [
+    {
+      "case": "reused slot",
+      "reason": "target changed"
+    },
+    {
+      "case": "missing pull edge",
+      "reason": "unproved credit"
+    },
+    {
+      "case": "duplicate receipt",
+      "reason": "no second effect"
+    },
+    {
+      "case": "owner shown as operator",
+      "reason": "wrong actor"
+    },
+    {
+      "case": "merged required pulses",
+      "reason": "lost strike"
+    },
+    {
+      "case": "missed bounce scored",
+      "reason": "no contact"
+    },
+    {
+      "case": "100 ms stale grip",
+      "reason": "200 mm support drift"
+    },
+    {
+      "case": "held after tick 89",
+      "reason": "missed release"
+    },
+    {
+      "case": "occupied D replayed",
+      "reason": "choice already sealed"
+    },
+    {
+      "case": "D certifies D+1",
+      "reason": "missing prefix"
+    },
+    {
+      "case": "early tap queued",
+      "reason": "no fresh edge"
+    },
+    {
+      "case": "unsealed K resumed",
+      "reason": "unknown commitment"
+    },
+    {
+      "case": "restart at 161",
+      "reason": "skipped frozen step"
+    }
+  ]
+}
