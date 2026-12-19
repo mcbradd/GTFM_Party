@@ -1,0 +1,94 @@
+{
+  "packet": "C1.v1",
+  "owner": "PressEditor",
+  "input": {
+    "versions": {
+      "app": "0.1.2",
+      "protocol": "edition.1",
+      "engine": "0.21.0",
+      "survey": "1",
+      "data": "1",
+      "source": "1",
+      "publicCatalog": "1",
+      "rights": "1",
+      "build": "fb25733c0af185d50f72a9a5cd113a18520fb4e2",
+      "builtAt": "2026-12-19T09:00:00Z",
+      "receipt": "1"
+    },
+    "reservation": {
+      "story": "press-m01",
+      "grant": 10001,
+      "confirmation": 10002,
+      "owner": 44,
+      "request": 9999,
+      "terms": "agree-v1",
+      "starts": "2026-12-19T10:00:00Z",
+      "expires": "2026-12-19T14:00:00Z",
+      "sample": "1376f9a98683a03a14f967d3a27bf343bb690149482944b7ab34ee7007825123"
+    },
+    "sources": [
+      { "sense": 1, "page": "magnet", "credit": "Studio", "retired": false },
+      { "sense": 2, "page": "bait", "credit": "Studio", "retired": false }
+    ],
+    "slug": "press-m01",
+    "kind": "swap",
+    "url": "/GTFM_Party/?press=press-m01",
+    "baseline": "M1|17|magnet|pin|depart",
+    "sample": "M1|17|bait|hand|depart",
+    "removal": "M1|17|empty|none|stall",
+    "replacement": "M1|17|bait|lever|depart",
+    "evidence": "1376f9a98683a03a14f967d3a27bf343bb690149482944b7ab34ee7007825123",
+    "seed": 17,
+    "streams": {
+      "atlas": 1319761897,
+      "terrain": 2089261760,
+      "relationships": 2775671166,
+      "behavior": 2076816478,
+      "bots": 2316706761,
+      "decoration": 4159307429
+    }
+  },
+  "expected": {
+    "eligible": true,
+    "preview": {
+      "atlas": 1319761897,
+      "terrain": 2089261760,
+      "relationships": 2775671166,
+      "behavior": 2076816478,
+      "bots": 2316706761,
+      "decoration": 3942103476
+    },
+    "changed": {
+      "eligible": false,
+      "reason": "fresh-proof-required",
+      "retain": {
+        "story": "press-m01",
+        "grant": 10001,
+        "confirmation": 10002,
+        "owner": 44,
+        "request": 9999,
+        "terms": "agree-v1",
+        "starts": "2026-12-19T10:00:00Z",
+        "expires": "2026-12-19T14:00:00Z",
+        "sample": "1376f9a98683a03a14f967d3a27bf343bb690149482944b7ab34ee7007825123"
+      },
+      "historicalProof": "1376f9a98683a03a14f967d3a27bf343bb690149482944b7ab34ee7007825123",
+      "availableUntil": "2026-12-19T14:00:00Z"
+    },
+    "rechecked": {
+      "eligible": true,
+      "evidence": "2b238d41cf7a549bf503c6a5e4f089c19ee7f6d74ba638ffbe01455012700e00"
+    }
+  },
+  "refusals": [
+    { "case": "each-version", "reason": "release-mismatch" },
+    { "case": "tombstone", "reason": "retired-sense" },
+    { "case": "reorder", "reason": "source-order" },
+    { "case": "corrupt", "reason": "page-mismatch" },
+    { "case": "omit", "reason": "missing-credit" },
+    { "case": "reroll", "reason": "stream-drift" },
+    { "case": "classic", "reason": "wrong-entry" },
+    { "case": "reacquire", "reason": "wrong-grant" },
+    { "case": "replace", "reason": "fresh-proof-required" }
+  ]
+}
