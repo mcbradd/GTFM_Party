@@ -205,7 +205,8 @@ type Packet = {
       revision: number;
       coverage: number;
       pulses: number[][];
-      visible: number[];
+      visible: [first: number, through: number];
+      lossAt?: number;
       controls: string[];
       last: number;
     };
@@ -615,6 +616,51 @@ function checkDeck(p: Packet) {
   );
 }
 
+// Validate the two ordinary decisions independently of the literal stop table.
+// A closure asserts the proof for these inputs. It cannot extend visibility.
+function checkSteering(p: Packet) {
+  const { warning, stop } = p.input;
+  const { closure } = p.expected;
+  const { order } = closure;
+  const last = stop.D + 1;
+  assert.equal(warning.last, last, "missing steering requirement");
+  assert.deepEqual(warning.controls, ["jump", "steer"]);
+  assert.equal(closure.warning, warning.revision);
+  assert.equal(closure.coverage, warning.coverage);
+  assert.equal(closure.display, warning.visible[0]);
+  assert(closure.display + 30 <= stop.D, "late warning");
+  assert(warning.visible[1] >= last, "warning ends before steering closure");
+  assert(warning.lossAt === undefined || warning.lossAt > last, "revoked by steering closure");
+  const closeD = order.indexOf("close D");
+  const steer = order.indexOf("steer");
+  const closed = order.indexOf("close D+1");
+  assert(order.indexOf("jump") >= 0 && closeD > order.indexOf("jump"), "missing jump closure");
+  assert(steer > closeD && closed > steer && closure.through === last, "missing steering closure");
+  assert.equal(closure.deadline, last + 1 + 12, "moved steering cutoff");
+  assert(closure.ingress < closure.deadline, "late steering closure");
+  const check = order.indexOf("check");
+  assert(check > closed && order.indexOf("force") > check, "force before revalidation");
+  assert.equal(closure.force, stop.F, "rescheduled force");
+}
+
+test("C4 Mechanic r1 packet proves steering before force", () => {
+  checkSteering(read());
+});
+
+test("C4 Mechanic r1 through 301 permits the choice, loss through closure blocks force", () => {
+  const p = read();
+  p.input.warning.visible = [240, 301];
+  checkSteering(p);
+  const committed = structuredClone(p.expected.closure);
+  for (const lost of [300, 301]) {
+    p.input.warning.lossAt = lost;
+    assert.throws(() => checkSteering(p), /revoked by steering closure/);
+    assert.deepEqual(p.expected.closure, committed);
+  }
+  p.input.warning.lossAt = 302;
+  checkSteering(p);
+});
+
 function checkStop(p: Packet) {
   const { warning, stop, gates } = p.input;
   const { D, F, L, K, H, R } = stop;
@@ -632,7 +678,7 @@ function checkStop(p: Packet) {
         [221, 1],
         [222, 2],
       ],
-      visible: [240, 300],
+      visible: [240, 301],
       controls: ["jump", "steer"],
       last: 301,
     },
@@ -1027,6 +1073,46 @@ const probes: [string, string, (p: Packet) => void, (p: Packet) => void][] = [
     checkRestore,
     (p) => {
       p.expected.restore.actor = 6;
+    },
+  ],
+  [
+    "short warning",
+    "warning ends before steering closure",
+    checkSteering,
+    (p) => {
+      p.input.warning.visible[1] = 300;
+    },
+  ],
+  [
+    "loss tied with steering",
+    "revoked by steering closure",
+    checkSteering,
+    (p) => {
+      p.input.warning.lossAt = 301;
+    },
+  ],
+  [
+    "steering gap",
+    "missing steering closure",
+    checkSteering,
+    (p) => {
+      p.expected.closure.order.splice(4, 1);
+    },
+  ],
+  [
+    "steering cutoff",
+    "late steering closure",
+    checkSteering,
+    (p) => {
+      p.expected.closure.ingress = p.expected.closure.deadline;
+    },
+  ],
+  [
+    "premature force",
+    "force before revalidation",
+    checkSteering,
+    (p) => {
+      p.expected.closure.order.splice(5, 2, "force", "check");
     },
   ],
 ];

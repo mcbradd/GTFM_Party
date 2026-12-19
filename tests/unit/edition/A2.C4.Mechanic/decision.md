@@ -40,6 +40,26 @@ supply physical evidence for them. The integrated browser, instrument and
 quiet/still/large/high-contrast/small-screen checks and public replay remain
 open. No renderer, simulation, packet registry, media or release claim here.
 
+## Revision 1 decision and Done
+
+Cross rejected 30e712a. Its successful guest jump at D = 300 still needed
+steering at D + 1 = 301, yet the visible warning ended at 300. Keep that
+input and the original branch. The ordinary take must cover both samples
+through 301 inclusive. Evaluate loss before closure on a tie, even with a
+recorded steering edge. Keep earlier commitments and cost. Pause before
+the first unresolved decision and suppress unproved force. Loss after a
+proved final choice leaves it intact. Only a complete and timely prefix
+followed by revalidation permits resolution at F = 312.
+
+Commit the corrected tests before changing the packet. Observe rejection
+of the original [240, 300] interval and retain a [240, 301] control. Plant
+loss before, at and after steering closure, a missing later closure, ingress
+at its cutoff and a force preceding revalidation. The warning's optional
+lossAt is the first revoked sample. The same tick as closure wins the tie.
+Preserve every original refusal and rerun the targeted and full suites before
+pushing the repair for fresh independent review. All original release and
+public checks remain open.
+
 ## Reading the packet
 
 Each group is a separate take. Use 60 Hz, active Run tick 0 through 2399,

@@ -843,7 +843,7 @@
       "revision": 4,
       "coverage": 5,
       "pulses": [[221, 1], [222, 2]],
-      "visible": [240, 300],
+      "visible": [240, 301],
       "controls": ["jump", "steer"],
       "last": 301
     },
@@ -1165,6 +1165,26 @@
     {
       "case": "actor replay",
       "reason": "replay ownership"
+    },
+    {
+      "case": "short warning",
+      "reason": "warning ends before steering closure"
+    },
+    {
+      "case": "loss tied with steering",
+      "reason": "revoked by steering closure"
+    },
+    {
+      "case": "steering gap",
+      "reason": "missing steering closure"
+    },
+    {
+      "case": "steering cutoff",
+      "reason": "late steering closure"
+    },
+    {
+      "case": "premature force",
+      "reason": "force before revalidation"
     }
   ]
 }
