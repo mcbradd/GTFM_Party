@@ -2,7 +2,11 @@
   "packet": "C6.v1",
   "owner": "Scribe",
   "input": {
-    "draft": { "committed": "青い凧", "replacement": [2, 3], "preedit": "鳥" },
+    "draft": {
+      "committed": "青い凧",
+      "replacement": [2, 3],
+      "preedit": "鳥"
+    },
     "editorRevision": 7,
     "instruments": {
       "keyboard": {
@@ -39,7 +43,12 @@
         "heldAtOpening": true
       }
     },
-    "ordinary": { "lastTick": 27, "endAt": 250, "focusLossAt": 250, "closure": "missing" },
+    "ordinary": {
+      "lastTick": 27,
+      "endAt": 250,
+      "focusLossAt": 250,
+      "closure": "missing"
+    },
     "emergency": {
       "vacancy": "positively-proved-empty",
       "presentedAt": 250,
@@ -49,19 +58,84 @@
       "requiredReleaseBefore": 2100,
       "requiredReleaseAt": 2116
     },
-    "pending": { "id": "scribe-press-14", "intendedTick": 14, "quantity": 1 },
+    "pending": {
+      "id": "scribe-press-14",
+      "intendedTick": 14,
+      "quantity": 1
+    },
     "switch": {
-      "initialOffer": { "price": 1, "target": "landing-4", "binding": "press-6" },
+      "initialOffer": {
+        "price": 1,
+        "target": "landing-4",
+        "binding": "press-6"
+      },
       "order": ["keyboard", "gamepad", "touch", "keyboard"],
+      "lockComparison": {
+        "from": "touch",
+        "to": "gamepad",
+        "priorQuoteVisible": true,
+        "authorityCutoffAt": 1000,
+        "traces": {
+          "direct": [
+            [900, "switch-on-lock"],
+            [910, "held-switch-repeat"],
+            [920, "switch-release"],
+            [930, "confirmation-before-paint"],
+            [935, "premature-confirmation-release"],
+            [940, "current-quote-painted"],
+            [950, "fresh-confirmation"],
+            [990, "authority-arrival"],
+            [995, "duplicate-confirmation-pending"]
+          ],
+          "navigation": [
+            [900, "navigate-to-lock"],
+            [910, "held-navigation-repeat"],
+            [920, "navigation-release"],
+            [940, "current-quote-painted"],
+            [950, "fresh-confirmation"],
+            [990, "authority-arrival"]
+          ],
+          "cutoffArrival": [
+            [900, "switch-on-lock"],
+            [920, "switch-release"],
+            [940, "current-quote-painted"],
+            [950, "fresh-confirmation"],
+            [1000, "authority-arrival"]
+          ],
+          "deadlineElapsed": [
+            [900, "switch-on-lock"],
+            [920, "switch-release"],
+            [940, "current-quote-painted"],
+            [1000, "deadline-elapsed"],
+            [1001, "fresh-confirmation"]
+          ]
+        }
+      },
       "changedOffers": {
-        "price": { "price": 2, "target": "landing-4", "binding": "press-6" },
-        "target": { "price": 1, "target": "landing-5", "binding": "press-6" },
-        "binding": { "price": 1, "target": "landing-4", "binding": "press-7" }
+        "price": {
+          "price": 2,
+          "target": "landing-4",
+          "binding": "press-6"
+        },
+        "target": {
+          "price": 1,
+          "target": "landing-5",
+          "binding": "press-6"
+        },
+        "binding": {
+          "price": 1,
+          "target": "landing-4",
+          "binding": "press-7"
+        }
       }
     }
   },
   "expected": {
-    "draft": { "committed": "青い凧", "replacement": [2, 3], "preedit": "鳥" },
+    "draft": {
+      "committed": "青い凧",
+      "replacement": [2, 3],
+      "preedit": "鳥"
+    },
     "draftPreview": "青い鳥",
     "autoApply": false,
     "autoFocusEditor": false,
@@ -74,7 +148,11 @@
         "lateEditorEffects": [],
         "heldEffects": [],
         "releaseEffects": [],
-        "movement": { "edge": "Space after release", "at": 900, "count": 1 }
+        "movement": {
+          "edge": "Space after release",
+          "at": 900,
+          "count": 1
+        }
       },
       "gamepad": {
         "focusAfterExit": "live-field",
@@ -82,7 +160,11 @@
         "lateEditorEffects": [],
         "heldEffects": [],
         "releaseEffects": [],
-        "movement": { "edge": "South from neutral", "at": 1350, "count": 1 }
+        "movement": {
+          "edge": "South from neutral",
+          "at": 1350,
+          "count": 1
+        }
       },
       "touch": {
         "focusAfterExit": "live-field",
@@ -90,7 +172,11 @@
         "lateEditorEffects": [],
         "heldEffects": [],
         "releaseEffects": [],
-        "movement": { "edge": "new pointer 3 on Jump", "at": 1500, "count": 1 }
+        "movement": {
+          "edge": "new pointer 3 on Jump",
+          "at": 1500,
+          "count": 1
+        }
       }
     },
     "warning": "revoked",
@@ -100,12 +186,30 @@
       "K+1-old-epoch": "refused"
     },
     "lifecycle": [
-      { "stage": "ready", "at": 240 },
-      { "stage": "painted-forecast", "at": 250 },
-      { "stage": "painted-opening", "at": 750 },
-      { "stage": "armed-edge", "at": 900 },
-      { "stage": "acknowledged", "at": 1000 },
-      { "stage": "executed", "at": 2000 }
+      {
+        "stage": "ready",
+        "at": 240
+      },
+      {
+        "stage": "painted-forecast",
+        "at": 250
+      },
+      {
+        "stage": "painted-opening",
+        "at": 750
+      },
+      {
+        "stage": "armed-edge",
+        "at": 900
+      },
+      {
+        "stage": "acknowledged",
+        "at": 1000
+      },
+      {
+        "stage": "executed",
+        "at": 2000
+      }
     ],
     "afterLateRequiredRelease": {
       "occupied": true,
@@ -113,12 +217,28 @@
       "replacementAllowed": false
     },
     "switch": {
-      "steps": [
-        "direct-switch-guarded",
-        "navigated",
-        "unchanged-quote-presented",
-        "fresh-confirmation-allowed"
-      ],
+      "commitment": {
+        "direct": {
+          "dispatchedOn": ["fresh-confirmation"],
+          "acceptedOn": ["authority-arrival"],
+          "route": "locked"
+        },
+        "navigation": {
+          "dispatchedOn": ["fresh-confirmation"],
+          "acceptedOn": ["authority-arrival"],
+          "route": "locked"
+        },
+        "cutoffArrival": {
+          "dispatchedOn": ["fresh-confirmation"],
+          "acceptedOn": [],
+          "route": "quoted-free-default"
+        },
+        "deadlineElapsed": {
+          "dispatchedOn": [],
+          "acceptedOn": [],
+          "route": "quoted-free-default"
+        }
+      },
       "changedOffers": {
         "price": "fresh-review-required",
         "target": "fresh-review-required",
@@ -126,29 +246,106 @@
       }
     },
     "receipts": [
-      { "id": "scribe-press-14", "state": "custody", "delta": 0 },
-      { "id": "scribe-press-14", "state": "custody", "delta": 0 },
-      { "id": "scribe-press-14", "state": "applied", "delta": -1 },
-      { "id": "scribe-press-14", "state": "applied", "delta": -1 }
+      {
+        "id": "scribe-press-14",
+        "state": "custody",
+        "delta": 0
+      },
+      {
+        "id": "scribe-press-14",
+        "state": "custody",
+        "delta": 0
+      },
+      {
+        "id": "scribe-press-14",
+        "state": "applied",
+        "delta": -1
+      },
+      {
+        "id": "scribe-press-14",
+        "state": "applied",
+        "delta": -1
+      }
     ],
     "resolvedAtTick": 14,
     "spendCount": 1
   },
   "refusals": [
-    { "case": "os-consumed-exit", "reason": "usable-focus-unproved" },
-    { "case": "late-editor-event", "reason": "editor-revision-fenced" },
-    { "case": "unproved-vacancy", "reason": "missing-closure-does-not-prove-empty" },
-    { "case": "occupied-choice", "reason": "accepted-choice-cannot-be-replaced" },
-    { "case": "focus-loss-at-closure", "reason": "obstruction-wins-tie" },
-    { "case": "ordinary-edge-at-cutoff", "reason": "end-of-K-is-exclusive" },
-    { "case": "held-key-repeat-at-open", "reason": "release-then-fresh-press" },
-    { "case": "held-pad-at-open", "reason": "return-to-neutral-then-press" },
-    { "case": "early-touch-release-at-open", "reason": "contact-began-before-open" },
-    { "case": "proof-at-authority-bound", "reason": "authority-deadline-is-strict" },
-    { "case": "direct-switch-commit", "reason": "fresh-navigation-required" },
-    { "case": "stale-price", "reason": "review-current-price" },
-    { "case": "stale-target", "reason": "review-current-target" },
-    { "case": "stale-binding", "reason": "review-current-binding" },
-    { "case": "duplicate-pending-request", "reason": "return-existing-disposition" }
+    {
+      "case": "os-consumed-exit",
+      "reason": "usable-focus-unproved"
+    },
+    {
+      "case": "late-editor-event",
+      "reason": "editor-revision-fenced"
+    },
+    {
+      "case": "unproved-vacancy",
+      "reason": "missing-closure-does-not-prove-empty"
+    },
+    {
+      "case": "occupied-choice",
+      "reason": "accepted-choice-cannot-be-replaced"
+    },
+    {
+      "case": "focus-loss-at-closure",
+      "reason": "obstruction-wins-tie"
+    },
+    {
+      "case": "ordinary-edge-at-cutoff",
+      "reason": "end-of-K-is-exclusive"
+    },
+    {
+      "case": "held-key-repeat-at-open",
+      "reason": "release-then-fresh-press"
+    },
+    {
+      "case": "held-pad-at-open",
+      "reason": "return-to-neutral-then-press"
+    },
+    {
+      "case": "early-touch-release-at-open",
+      "reason": "contact-began-before-open"
+    },
+    {
+      "case": "proof-at-authority-bound",
+      "reason": "authority-deadline-is-strict"
+    },
+    {
+      "case": "direct-switch-commit",
+      "reason": "present-current-quote-then-fresh-confirmation"
+    },
+    {
+      "case": "held-switch-repeat-or-release",
+      "reason": "switch-gesture-consumed"
+    },
+    {
+      "case": "lock-before-quote-paint",
+      "reason": "current-quote-unpresented"
+    },
+    {
+      "case": "lock-arrival-at-cutoff",
+      "reason": "authority-deadline-is-strict"
+    },
+    {
+      "case": "lock-pressed-after-deadline",
+      "reason": "quote-expired-free-default"
+    },
+    {
+      "case": "stale-price",
+      "reason": "review-current-price"
+    },
+    {
+      "case": "stale-target",
+      "reason": "review-current-target"
+    },
+    {
+      "case": "stale-binding",
+      "reason": "review-current-binding"
+    },
+    {
+      "case": "duplicate-pending-request",
+      "reason": "return-existing-disposition"
+    }
   ]
 }

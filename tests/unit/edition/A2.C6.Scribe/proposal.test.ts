@@ -32,6 +32,14 @@ type InstrumentOutcome = {
   movement: { edge: string; at: number; count: number };
 };
 
+type LockPath = "direct" | "navigation" | "cutoffArrival" | "deadlineElapsed";
+type LockEvent = [atMs: number, event: string];
+type LockOutcome = {
+  dispatchedOn: string[];
+  acceptedOn: string[];
+  route: "locked" | "quoted-free-default";
+};
+
 type Proposal = {
   packet: string;
   owner: string;
@@ -53,6 +61,13 @@ type Proposal = {
     switch: {
       initialOffer: Offer;
       order: string[];
+      lockComparison: {
+        from: string;
+        to: string;
+        priorQuoteVisible: boolean;
+        authorityCutoffAt: number;
+        traces: Record<LockPath, LockEvent[]>;
+      };
       changedOffers: Record<keyof Offer, Offer>;
     };
   };
@@ -68,7 +83,10 @@ type Proposal = {
     ordinaryAt: Record<string, string>;
     lifecycle: { stage: string; at: number }[];
     afterLateRequiredRelease: { occupied: boolean; proof: string; replacementAllowed: boolean };
-    switch: { steps: string[]; changedOffers: Record<keyof Offer, string> };
+    switch: {
+      commitment: Record<LockPath, LockOutcome>;
+      changedOffers: Record<keyof Offer, string>;
+    };
     receipts: Receipt[];
     resolvedAtTick: number;
     spendCount: number;
@@ -198,12 +216,6 @@ test("Scribe distinguishes the presented control, fresh arm, acknowledgment and 
 test("Scribe guards switched commitments and preserves one pending disposition", () => {
   const { input, expected } = readProposal();
   assert.equal(input.switch.order.join(" / "), "keyboard / gamepad / touch / keyboard");
-  assert.deepEqual(expected.switch.steps, [
-    "direct-switch-guarded",
-    "navigated",
-    "unchanged-quote-presented",
-    "fresh-confirmation-allowed",
-  ]);
   for (const field of ["price", "target", "binding"] as const) {
     const changed = input.switch.changedOffers[field];
     const original = input.switch.initialOffer;
@@ -222,6 +234,83 @@ test("Scribe guards switched commitments and preserves one pending disposition",
   assert.equal(expected.spendCount, 1);
 });
 
+test("Scribe consumes a direct switch gesture and its release while the quote is presented", () => {
+  const { refusals } = readProposal();
+  const refusal = refusals.find(({ case: name }) => name === "direct-switch-commit");
+  assert.equal(
+    refusal?.reason,
+    "present-current-quote-then-fresh-confirmation",
+    "a direct switch guards only the switching gesture and its release",
+  );
+});
+
+test("Scribe sends a fresh post-paint Lock once with or without navigation", () => {
+  const { input, expected } = readProposal();
+  const { from, to, priorQuoteVisible, authorityCutoffAt, traces } = input.switch.lockComparison;
+  assert.deepEqual([from, to, priorQuoteVisible], ["touch", "gamepad", true]);
+  const paintedAndFresh: LockEvent[] = [
+    [940, "current-quote-painted"],
+    [950, "fresh-confirmation"],
+  ];
+  assert.deepEqual(traces.direct, [
+    [900, "switch-on-lock"],
+    [910, "held-switch-repeat"],
+    [920, "switch-release"],
+    [930, "confirmation-before-paint"],
+    [935, "premature-confirmation-release"],
+    ...paintedAndFresh,
+    [990, "authority-arrival"],
+    [995, "duplicate-confirmation-pending"],
+  ]);
+  assert.deepEqual(traces.navigation, [
+    [900, "navigate-to-lock"],
+    [910, "held-navigation-repeat"],
+    [920, "navigation-release"],
+    ...paintedAndFresh,
+    [990, "authority-arrival"],
+  ]);
+  for (const path of ["direct", "navigation"] as const) {
+    const arrival = traces[path].find(([, event]) => event === "authority-arrival");
+    assert.ok(arrival && arrival[0] < authorityCutoffAt);
+    assert.deepEqual(expected.switch.commitment[path], {
+      dispatchedOn: ["fresh-confirmation"],
+      acceptedOn: ["authority-arrival"],
+      route: "locked",
+    });
+  }
+});
+
+test("Scribe preserves the quoted free default when a fresh Lock arrives at or after cutoff", () => {
+  const { input, expected } = readProposal();
+  const { authorityCutoffAt, traces } = input.switch.lockComparison;
+  assert.equal(authorityCutoffAt, 1000);
+  const presentedDirectGuard: LockEvent[] = [
+    [900, "switch-on-lock"],
+    [920, "switch-release"],
+    [940, "current-quote-painted"],
+  ];
+  assert.deepEqual(traces.cutoffArrival, [
+    ...presentedDirectGuard,
+    [950, "fresh-confirmation"],
+    [authorityCutoffAt, "authority-arrival"],
+  ]);
+  assert.deepEqual(traces.deadlineElapsed, [
+    ...presentedDirectGuard,
+    [authorityCutoffAt, "deadline-elapsed"],
+    [1001, "fresh-confirmation"],
+  ]);
+  assert.deepEqual(expected.switch.commitment.cutoffArrival, {
+    dispatchedOn: ["fresh-confirmation"],
+    acceptedOn: [],
+    route: "quoted-free-default",
+  });
+  assert.deepEqual(expected.switch.commitment.deadlineElapsed, {
+    dispatchedOn: [],
+    acceptedOn: [],
+    route: "quoted-free-default",
+  });
+});
+
 test("Scribe refuses unsafe input and stale commitments with distinct reasons", () => {
   const { refusals } = readProposal();
   assert.deepEqual(refusals, [
@@ -235,7 +324,11 @@ test("Scribe refuses unsafe input and stale commitments with distinct reasons", 
     { case: "held-pad-at-open", reason: "return-to-neutral-then-press" },
     { case: "early-touch-release-at-open", reason: "contact-began-before-open" },
     { case: "proof-at-authority-bound", reason: "authority-deadline-is-strict" },
-    { case: "direct-switch-commit", reason: "fresh-navigation-required" },
+    { case: "direct-switch-commit", reason: "present-current-quote-then-fresh-confirmation" },
+    { case: "held-switch-repeat-or-release", reason: "switch-gesture-consumed" },
+    { case: "lock-before-quote-paint", reason: "current-quote-unpresented" },
+    { case: "lock-arrival-at-cutoff", reason: "authority-deadline-is-strict" },
+    { case: "lock-pressed-after-deadline", reason: "quote-expired-free-default" },
     { case: "stale-price", reason: "review-current-price" },
     { case: "stale-target", reason: "review-current-target" },
     { case: "stale-binding", reason: "review-current-binding" },
