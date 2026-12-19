@@ -2,10 +2,12 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+208.1** · [bdf762a](https://github.com/mcbradd/GTFM_Party/commit/bdf762ae40129dcd16984249780d3c8d4020c028) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50542702405) · Built 2026-12-19T21:36:06.437Z
+Verified **v0.1.2+210.1** · [5ac2bbd](https://github.com/mcbradd/GTFM_Party/commit/5ac2bbddf3ac1fa947bb629ca362f33122145594) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50542959879) · Built 2026-12-19T21:39:03.241Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [83b94c3](https://github.com/mcbradd/GTFM_Party/commit/83b94c3ed9e313fdf8e12919e50b7bd4aea30df6) | Browse and remix earlier courses between six-player maker turns (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [cc4bf14](https://github.com/mcbradd/GTFM_Party/commit/cc4bf1408f0fde703a30072b127069bde9d9a77c) | Ride vehicles and wheeled objects on shared roads with contact traction (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [bdf762a](https://github.com/mcbradd/GTFM_Party/commit/bdf762ae40129dcd16984249780d3c8d4020c028) | Check every contributed pair in both orders and exercise first-time delivery authorization (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [cb9b36c](https://github.com/mcbradd/GTFM_Party/commit/cb9b36c01da485e1c2680fd76e464f352bcd702e) | Rotate five playable maker courses through vacant seats with shared route rules (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [aa6247b](https://github.com/mcbradd/GTFM_Party/commit/aa6247b1f7bde518fc0cd1512a4fb96f850dbe9b) | Add object-building from &#35;5 (comment 7875078504) | [@mcbradd](https://github.com/mcbradd) | +1 |
