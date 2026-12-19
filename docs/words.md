@@ -1,0 +1,52 @@
+# What happens after a player types a word?
+
+Research for the six-seat door race, December 2026. The question for this game is whether the other five players can predict the consequence of a word before they touch it. The following evidence concerns released games and developer accounts. The proposed experiments at the end are our own designs, not claims about anyone's source code or the scope of this release.
+
+## How the system evolved
+
+**Scribblenauts (DS).** Jeremiah Slaczka describes dropping a sentence-animation concept in favor of small puzzles where the player supplies the solution. He explains that Objectnaut could set defaults across mammals and then specify a fear of mice for one particular animal. Health, buoyancy, environmental response and preferences coexist in one authoring tool. This lets someone making a puzzle leave the means of solving it open. [Creative director interview, Nintendo World Report](https://www.nintendoworldreport.com/interview/19950/scribblenauts-interview-with-jeremiah-slaczka)
+
+**Super Scribblenauts.** Slaczka explains the addition of adjectives and direct movement controls. The examples cross familiar categories, including personality applied to machinery. A reporter's hands-on observation in the same article describes a visible cold effect disappearing near a hot character. This is evidence of a particular result, insufficient to infer a general temperature solver. A second hands-on trial with developer guidance shows a modified potion transferring a property to a target that already had another property. The design implication is that a modifier can change an interaction as well as the artwork. [Slaczka at the launch, Nintendojo](https://www.nintendojo.com/games/previews/super-scribblenauts-lifts-off-in-hollywood) and [direct play observations, Engadget](https://www.engadget.com/2010-06-17-preview-super-scribblenauts.html)
+
+**Remix.** The mobile publisher describes removing created objects with a shake. The important affordance for an editor is fast recovery. An on-screen undo action avoids asking a player holding a phone sideways to move the whole display. [Warner Bros., App Store](https://apps.apple.com/us/app/scribblenauts-remix/id444844790)
+
+**Unlimited.** Producer Brittany Aubert explains how the newer hardware enabled scalable vector object art and more simultaneous objects. Players could move by either stylus or buttons without a menu change and distribute creations through a dictionary. The PC release also documents a library for retrieving earlier creations. These features address three separate costs of expression, namely finding a control, recognizing a transformed object, and typing a good idea a second time. Preserve shortcuts even with a small vocabulary. [Aubert interview](https://www.nintendoworldreport.com/interview/31785/scribblenauts-unlimited-wii-u-interview-with-5th-cell) and [publisher's PC feature list](https://store.steampowered.com/app/218680/Scribblenauts_Unlimited/)
+
+**Unmasked.** The publisher describes assembling characters from parts, assigning properties, remixing shared creations, varying missions and searching an encyclopedia by name and description. A useful split emerges between visual composition, mechanical identity and discovery. A board space can vary the challenge while the same word keeps a stable meaning. [Warner Bros., PC edition](https://store.steampowered.com/app/249870/)
+
+**Showdown.** Party play already has a precedent in the series. Warner describes a vocabulary exceeding 35,000 objects, over 25 minigames, card strategy and a separate sandbox. A pitch based on vocabulary size or just bringing word creation to a party would be weak. Demonstrate the specific bet here. A builder adds a dangerous shortcut, hesitates, then has to try it alongside everyone else. [Warner Bros., PlayStation Store](https://store.playstation.com/en-us/product/UP1018-CUSA10424_00-SCRIBBLENAUTSSD0)
+
+## Entity production and interaction model
+
+The strongest technical source is [5TH Cell's original postmortem, Game Developer, November 2009, printed pp. 24–27](https://media.gdcvault.com/GD_Mag_Archives/GDM_November_2009.pdf#page=26). The studio describes these distinct tools and production decisions.
+
+| Documented mechanism | What it buys | Risk for our race |
+| --- | --- | --- |
+| Data inheritance across categories with local adjustments | One change can affect an entire class of things | A default change silently changes a previously legal course |
+| Roughly forty principal attributes including physical, material, thermal and electrical properties | Shared physical rules can apply to many objects | Two independent responses may compete for the same contact |
+| Lists governing targets, fears and tool use | Agents can respond to classes of nearby things | A bot acting on private information appears to cheat |
+| Event-triggered action sequences with inclusions and exclusions at multiple hierarchy levels | Designers can express a transformation or unusual exception | Two reactions may re-trigger each other indefinitely |
+| Attachment and equipment points added to imported models | World behavior connects to a visible location | A cosmetic offset can imply a false contact boundary |
+| Shared skeletal animation for common families, bespoke work for exceptions | Content count can exceed the number of motion sets | A shared pose may obscure an unusual silhouette |
+
+In a [separate creator interview](https://www.destructoid.com/interview-jeremiah-miah-slaczka-unscribbles-scribblenauts/), Slaczka describes commissioning art, adding animation as needed, converting the asset, assigning categories and refining the resulting behavior. He budgets meaningful time for polish after the first working version. The [developer conversation with The Escapist](https://www.escapistmagazine.com/the-secret-of-scribblenauts/) describes foundational rules such as gravity and heat. Taken together these accounts support a combination of authored content and general simulation. They do not establish an exact collision algorithm, universal adjective precedence, a natural-language model or a particular frame rate.
+
+### Why this matters for polish
+
+The [studio retrospective, sections on controls, localization and bugs](https://media.gdcvault.com/GD_Mag_Archives/GDM_November_2009.pdf#page=28) records several useful failure cases. A small stylus target could turn an intended object interaction into avatar movement. Handwriting lost out to a faster keyboard. Different meanings of the same word became indistinguishable in some translations. Actual level validation came late because object functionality arrived late. One pair of objects produced enough flowers to exhaust capacity. Another combination bypassed the intended objective.
+
+For this project, distinguish a delightful shortcut from a broken result by testing the victory condition. An unusual route that truly reaches the exit is fair. Moving the exit, awarding a finish for spawning, or receiving two scores from one arrival violates the rules. Evaluate that distinction with real courses as soon as the first modifier works.
+
+## Recommended experiments and acceptance probes
+
+These are candidate tests for the spec owner to select. They intentionally bound complexity for simultaneous play.
+
+1. **Resolve a phrase to stable IDs.** Normalize capitalization and spaces. Keep aliases separate from display labels. Offer a short example with its consequence before the keyboard opens. Reject unknown terms, conflicts and unsupported combinations visibly without spending a placement. Keep unfinished text local. Try mixed case, repeated spaces, emoji, an empty submission and Enter during input composition.
+2. **Bake one effective definition per placement.** Start with a family default, apply the noun override, then apply only compatible modifier fields. Derive the preview, collision footprint, bot cost and effect caption from that result. Changing one instance must leave the next unmodified noun unchanged. Enumerate the supported matrix and identify each modifier that has no observable consequence.
+3. **Prototype one surprising pair.** For example, a wet neighbor could quench a heat hazard. Read a snapshot of placed cells, collect qualifying pairs, then apply each affected target once. Reverse order of insertion and require the same result. Remove the wet neighbor during editing and rebuild from the draft. Check that the danger returns. Signal the change with a distinct silhouette and brief sound, with a persistent visual result for late observers.
+4. **Separate motion from contact effects.** Advance in fixed simulation steps or discrete moves. Resolve blocking geometry before applying entry effects. When an impulse crosses multiple cells, decide explicitly which intermediate contacts count. Test a wall immediately after an accelerator, an attempted push out of bounds, two opposing impulses, and a forced move toward a door. Bound the chain and never spawn more gameplay entities from a decorative effect. Compare the same input trace at 30, 60 and 120 Hz.
+5. **Keep six attempts comparable.** Freeze the approved course at the deadline. Prefer independent per-runner effects or a single authoritative resolution of shared mutations. Swap seat order and compare outcomes. Verify that late edits cannot change a running course and that the author faces the same hazard as guests. Use the same legal movement transitions in bot planning and live play.
+6. **Tune for two thumbs.** Keep placement and movement in separate phases. Restore the full course after keyboard dismissal, clear held movement on focus loss, and test rotation with a draft in progress. Give each mechanical family a silhouette and each modifier a secondary mark. Keep hitboxes stable through squash, flashes and reduced motion. Ask a first-time observer to identify the safe path with sound off.
+7. **Budget every new word.** Require an authored definition, supported phrases, a small-screen icon, effect description, positive and negative contact tests, a bot traversal case and a six-seat stress case. Track unsupported terms only through consented playtests. Do not turn the private text box into chat or analytics.
+
+A useful review fixture is a single course played twice with only one adjective changed. Capture the phrase, effective properties, visible cue, path taken and final author score. If the two attempts differ only in spelling, the modifier still needs design work.
