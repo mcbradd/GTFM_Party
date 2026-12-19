@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+261.1** · [4889959](https://github.com/mcbradd/GTFM_Party/commit/48899598704f72f2f97ebeb9e8be2d292d1ed58e) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50553227623) · Built 2026-12-19T23:22:25.251Z
+Verified **v0.1.2+263.1** · [1a61df3](https://github.com/mcbradd/GTFM_Party/commit/1a61df364a8642d4ca65466163930cd110325aa9) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50553527307) · Built 2026-12-19T23:26:23.428Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -39,11 +39,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [1a61df3](https://github.com/mcbradd/GTFM_Party/commit/1a61df364a8642d4ca65466163930cd110325aa9) | Let makers reverse buoyancy on shared platforms, cargo and boats (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [b8744d7](https://github.com/mcbradd/GTFM_Party/commit/b8744d71946d163314c43886a8f1370aae267a08) | Cancel online maker drafts and drags without starting the build clock (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [4889959](https://github.com/mcbradd/GTFM_Party/commit/48899598704f72f2f97ebeb9e8be2d292d1ed58e) | Guide waiting players back into the six-seat lobby after P1 updates (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [7a7e07f](https://github.com/mcbradd/GTFM_Party/commit/7a7e07f11e11fc756151efa13284bf08dd897040) | Schedule cargo race inputs on simulated ticks while targeting the displayed item (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [9b9acfe](https://github.com/mcbradd/GTFM_Party/commit/9b9acfe3a1fb2d237c64f2740515e2acb820cd32) | Show six-player rooms who needs to update after a release (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [108eb85](https://github.com/mcbradd/GTFM_Party/commit/108eb85407976c1c45373b98a2dac033f24e5c03) | Let runners carry floating cargo and share it as a platform on release (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [490f4eb](https://github.com/mcbradd/GTFM_Party/commit/490f4ebd3fa66674f620883ee76eb637e466e561) | Let each online racer select switches by name or cycle backwards (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
