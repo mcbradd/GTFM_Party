@@ -2,10 +2,12 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+150.1** · [f045d43](https://github.com/mcbradd/GTFM_Party/commit/f045d43c7ba77706fff8b1ee9b2a422eac2482f2) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50531687807) · Built 2026-12-19T19:46:51.866Z
+Verified **v0.1.2+152.1** · [52929df](https://github.com/mcbradd/GTFM_Party/commit/52929df0c51dbb80a2d2e722c980752b018fef28) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50532096656) · Built 2026-12-19T19:50:52.355Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [52929df](https://github.com/mcbradd/GTFM_Party/commit/52929df0c51dbb80a2d2e722c980752b018fef28) | Offer illustrated word meanings and keep chosen creations intact on handoff (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [4f02c78](https://github.com/mcbradd/GTFM_Party/commit/4f02c783e64d7beec9d1bbd4128a9ed2b4b5d70e) | Let makers end a minigame on a completed object task without a crossing (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [f045d43](https://github.com/mcbradd/GTFM_Party/commit/f045d43c7ba77706fff8b1ee9b2a422eac2482f2) | Describe a combined wake and tag challenge in one instruction (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [85b6961](https://github.com/mcbradd/GTFM_Party/commit/85b6961a7a875f5e3b6afede2846beb05a341689) | Let makers unlock finishes by waking, growing or cooking a creation (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [e15921d](https://github.com/mcbradd/GTFM_Party/commit/e15921da9cc79a9e34585a6265ab18fa1bd809d6) | Chain sunlight, powered fans and turbines without letting isolated loops start themselves (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
