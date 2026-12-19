@@ -1358,22 +1358,8 @@ export async function play() {
     const x = ((event.clientX - b.left) * 1000) / b.width;
     return { x, y: ((event.clientY - b.top) * 480) / b.height };
   };
-  function snap(x: number, y: number) {
-    const surface = piece();
-    if (
-      !route &&
-      !aiming &&
-      surface?.oneWay &&
-      surface.h <= 17 &&
-      Math.abs(x - 500) + surface.w / 2 >= gap / 2
-    ) {
-      const flush = bank - surface.h / 2 - 0.1;
-      if (Math.abs(y - flush) <= 7) y = flush;
-    }
-    return { x, y };
-  }
   function destination(at: Point) {
-    return snap(at.x + (drag?.offset.x ?? 0), at.y + (drag?.offset.y ?? 0));
+    return drag ? { x: at.x + drag.offset.x, y: at.y + drag.offset.y } : at;
   }
   canvas.onpointermove = (e) => {
     if (input.hidden || !e.isPrimary || (drag && drag.id !== e.pointerId)) return;
@@ -1478,7 +1464,12 @@ export async function play() {
         return;
       }
       status.textContent =
-        boundaryHint(at, surface) ?? "Leave the start, flag and other pieces clear.";
+        boundaryHint(at, surface) ??
+        (!surface.round &&
+        at.y + surface.h / 2 > bank &&
+        Math.abs(at.x - 500) + surface.w / 2 > gap / 2
+          ? "Move the piece higher so it clears the bank."
+          : "Leave the banks, start, flag and other pieces clear.");
       return;
     }
     if (selected) {
@@ -1706,7 +1697,7 @@ export async function play() {
     if (!cursor) cursor = { x: 500, y: 267 };
     cursor.x = Math.max(0, Math.min(1000, cursor.x + vx * dt * 440));
     cursor.y = Math.max(0, Math.min(480, cursor.y + vy * dt * 440));
-    pos = snap(cursor.x, cursor.y);
+    pos = { ...cursor };
     aim.hidden = false;
     aim.style.left = pos.x / 10 + "%";
     aim.style.top = pos.y / 4.8 + "%";

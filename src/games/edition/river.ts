@@ -581,8 +581,8 @@ export function river(
       sin = Math.abs(Math.sin(angle));
     const halfWidth = (cos * idea.w + sin * idea.h) / 2;
     const halfHeight = (sin * idea.w + cos * idea.h) / 2;
-    // Allow resting contact within the solver's subpixel tolerance when resizing.
-    const inset = selected ? 0.1 : 0;
+    // Use the same resting-contact tolerance for placement, edits and course replay.
+    const inset = staging || selected ? 0.1 : 0;
     const shape = geometry(idea, inset);
     if (
       staging &&
