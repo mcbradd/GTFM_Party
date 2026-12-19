@@ -76,10 +76,28 @@ try {
   for (let land = 0; land < 8; land++)
     for (let variant = 0; variant < 6; variant++) {
       const run = world(recipe(land, variant));
-      for (let i = 0; i < 20 * hz && run.finish.includes(null); i++)
-        run.advance(seats.map((i) => run.cpu(i)));
+      const frames = [];
+      for (let i = 0; i < 20 * hz && run.finish.includes(null); i++) {
+        const input = seats.map((i) => run.cpu(i));
+        frames.push(input);
+        run.advance(input);
+      }
       deliveries += run.finish.filter((t) => t !== null).length;
-      assert(!run.finish.includes(null), "Ordinary route blocked at " + land + "/" + variant);
+      if (run.finish.includes(null)) {
+        console.warn("CPU misses at", land, variant, run.finish);
+        // A missed race and a blocked path are different. Try each successful
+        // no-print input trace on all six seats at once, including the maker.
+        let reached = false;
+        for (const i of seats) {
+          if (run.finish[i] === null) continue;
+          const retry = world(recipe(land, variant));
+          for (const input of frames) retry.advance(seats.map(() => input[i]));
+          reached = !retry.finish.includes(null);
+          retry.dispose();
+          if (reached) break;
+        }
+        assert(reached, "Could not verify all six can reach the exit at " + land + "/" + variant);
+      }
       run.dispose();
     }
   console.log(deliveries + " no-print CPU deliveries across all 48 Fieldbook layouts");
@@ -101,6 +119,7 @@ try {
       assert.equal(match.state.maker, i % 6);
       assert.equal(match.state.history.length, i + 1);
       const { finishes } = match.state.history[i];
+      if (finishes.includes(null)) console.warn("Journey misses", route, i, finishes);
       outcomes.push(...finishes);
       raceScores(i % 6, finishes).forEach((n, k) => {
         scores[k] += n;
