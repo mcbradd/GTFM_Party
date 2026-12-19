@@ -2,10 +2,12 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+131.1** · [ac1fc26](https://github.com/mcbradd/GTFM_Party/commit/ac1fc26d7d1edd92e4cc74e78b7a65969fdb7dc8) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50528564909) · Built 2026-12-19T19:15:54.824Z
+Verified **v0.1.2+133.1** · [f5d421a](https://github.com/mcbradd/GTFM_Party/commit/f5d421ad4d72c9bee7215e3f69727e5623e451f8) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50528856038) · Built 2026-12-19T19:18:44.484Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [f5d421a](https://github.com/mcbradd/GTFM_Party/commit/f5d421ad4d72c9bee7215e3f69727e5623e451f8) | Brew coffee and wake sleeping creations with heat, battery power or contact (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [eb7d5a3](https://github.com/mcbradd/GTFM_Party/commit/eb7d5a3052a49c4036d7cb7b228a5ad3ac01191b) | Complete adjectives while players type, edit or prepare an opening creation (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [ac1fc26](https://github.com/mcbradd/GTFM_Party/commit/ac1fc26d7d1edd92e4cc74e78b7a65969fdb7dc8) | Aim telescopes, scanning objects and cyclopes to reveal hidden paths through glass (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [dd76ce9](https://github.com/mcbradd/GTFM_Party/commit/dd76ce926d059abd8e0a066cfdaa6acdff2a5f3d) | Practice a scored challenge with its original rules and both paths without changing the match (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [0f3f990](https://github.com/mcbradd/GTFM_Party/commit/0f3f990c9dcf83f447791a3e32edc534a44bca89) | Let players review and copy feedback for the selected round locally (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
