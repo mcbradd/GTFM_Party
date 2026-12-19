@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+105.1** · [668fccd](https://github.com/mcbradd/GTFM_Party/commit/668fccd1cae52ace70858b946cd333e86e0d04a3) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50524267459) · Built 2026-12-19T18:34:07.102Z
+Verified **v0.1.2+109.1** · [812b228](https://github.com/mcbradd/GTFM_Party/commit/812b22851c88f59dd3b84ac38e8a9426c9bdca3a) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50524822160) · Built 2026-12-19T18:39:47.540Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -38,11 +38,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [812b228](https://github.com/mcbradd/GTFM_Party/commit/812b22851c88f59dd3b84ac38e8a9426c9bdca3a) | Use number-neutral hints for scissors, shears and plural targets (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [39ff030](https://github.com/mcbradd/GTFM_Party/commit/39ff03066fdd58c0c7192061ee230fa035ce9f1e) | Make masks usable as fabric and creature deterrents and explain wheel traction at handoff (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [d6adc85](https://github.com/mcbradd/GTFM_Party/commit/d6adc855ed163486c5feee719e1f189d1771eaf9) | Drive wheeled creations across supporting roads and let riders cross on them (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [921f59c](https://github.com/mcbradd/GTFM_Party/commit/921f59c807cc258358a0230828b64044d6e16ce0) | Select just the rejected phrase span so players can correct it during a turn (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [668fccd](https://github.com/mcbradd/GTFM_Party/commit/668fccd1cae52ace70858b946cd333e86e0d04a3) | Preview what creatures pursue or flee when a player plans a drop and prioritize fires over patrols (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [6d58e8f](https://github.com/mcbradd/GTFM_Party/commit/6d58e8f9127f2cbf5edad1b076327a138bd356ab) | Let creatures and enchanted objects follow, flee, chase and resist scares (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [824c082](https://github.com/mcbradd/GTFM_Party/commit/824c082ad32808a1cba40bf851e0124275eac475) | Review both makers’ scores and remix either starting layout from the match result (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [342ad00](https://github.com/mcbradd/GTFM_Party/commit/342ad0018f82e2b20291e8c745b9a70876610376) | Keep inspected obstacles visible while aiming and show conveyor direction and grip (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [be54252](https://github.com/mcbradd/GTFM_Party/commit/be54252f574e40895e8101f715e344c8b7600c8f) | Carry riders and cargo on reversible belts and conveying surfaces (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Play the collection
 
