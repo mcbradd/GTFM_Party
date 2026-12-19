@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+267.1** · [9568caa](https://github.com/mcbradd/GTFM_Party/commit/9568caa30933fe881ea05bad183b115331570384) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50554434419) · Built 2026-12-19T23:35:01.116Z
+Verified **v0.1.2+268.1** · [b13d8a3](https://github.com/mcbradd/GTFM_Party/commit/b13d8a3c3fdc9cee87b4cf95d2b0ffb3707b7059) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50554637279) · Built 2026-12-19T23:37:06.454Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [b13d8a3](https://github.com/mcbradd/GTFM_Party/commit/b13d8a3c3fdc9cee87b4cf95d2b0ffb3707b7059) | Keep online maker suggestions reachable above the phone keyboard (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [9568caa](https://github.com/mcbradd/GTFM_Party/commit/9568caa30933fe881ea05bad183b115331570384) | Give shipping crates, cartons and steel containers their shared cargo behavior (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [abeff2d](https://github.com/mcbradd/GTFM_Party/commit/abeff2d3a868dd1d8b40549136821d88656d2787) | Match maker prompts to the online grab and switch controls (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [c170d12](https://github.com/mcbradd/GTFM_Party/commit/c170d12e9f18c7d43471365badbbaa42f731c839) | Inherit shared plank behavior for structural timber and wooden beams (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
