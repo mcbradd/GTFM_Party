@@ -204,7 +204,7 @@ function guide() {
   cleanup();
   page(`<main class="paper"><h1>Before the morning edition</h1>
     <p>Each courier makes one race per circuit. A gold badge shows you. The star marks the maker.</p>
-    <h2>Plot a route</h2><p>Pick a stop and lock it. A line shows its Fare. The maker picks the race. Scouts bring the local supply into their press. Their choices change the timing of the machinery and where the parcel appears. The last scout supplies the far bank. Matching orders split a load into small crates. Each turn adds one Fare.</p>
+    <h2>Plot a route</h2><p>Pick a stop and lock it. Each line shows its Fare. The maker picks the race. Scouts bring supplies for the high road, change machine timing and move the parcel. The last scout stocks the far bank. Shared orders make narrower decks. The Estuary carries you sideways, the Hanging Line lifts you up and the Night Exchange powers conveyor belts. Each turn adds one Fare.</p>
     <h2>Make trouble</h2><p>Type a noun with optional adjectives. Aim on the field, then Print. Try a noisy floating drum near the sleeping heron in Millwater. Test the route using the same controls as the race. Undo removes the latest print. Everyone starts together when the countdown ends.</p>
     <h2>Deliver</h2><p>Follow your objective, then reach the brass postbox. The street is slower. Jump for a shortcut. During a race you have three fresh stamps within arm’s reach. Tap an item and choose Edit to change a property. The closest courier wins a contested grab. Equal reach leaves it loose.</p>
     <p><b>Keyboard</b> · Arrows or A/D move, Up or Space jumps, Down drops, F grabs, E uses, Q/R cycle targets. Enter prints. Esc keeps the draft and returns control. Tap or drag to aim.</p>
