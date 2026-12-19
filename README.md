@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+243.1** · [15469f8](https://github.com/mcbradd/GTFM_Party/commit/15469f8ebb7c2edd7ec76f6e47d1abbe708f0555) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50549429240) · Built 2026-12-19T22:44:00.101Z
+Verified **v0.1.2+244.1** · [effea03](https://github.com/mcbradd/GTFM_Party/commit/effea039260ff09d0b3d122426c61e8739ae4d20) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50549663998) · Built 2026-12-19T22:46:09.417Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -39,11 +39,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [effea03](https://github.com/mcbradd/GTFM_Party/commit/effea039260ff09d0b3d122426c61e8739ae4d20) | Open the six-player online room from the public game and README (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [15469f8](https://github.com/mcbradd/GTFM_Party/commit/15469f8ebb7c2edd7ec76f6e47d1abbe708f0555) | Let shared magnets pull metal cargo created by noun or material edit (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [def793e](https://github.com/mcbradd/GTFM_Party/commit/def793eed8682ef40576ec7ef782f7420015806e) | Let the host enforce the 35-second maker deadline from the last shared course (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [5b48a1b](https://github.com/mcbradd/GTFM_Party/commit/5b48a1b50b4353577bec3c746a002e073cd20a2c) | Apply weight edits to shared obstacles and rides in six-player races (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [10c4f48](https://github.com/mcbradd/GTFM_Party/commit/10c4f48ccb483330a60163f110e041056d3c501e) | Release stale online controls and signal a stalled race host to the other five players (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [da9f2a0](https://github.com/mcbradd/GTFM_Party/commit/da9f2a07f3f1987c193b1f34e18651029a7c43db) | Keep online maker edits intact when correcting a misspelled word (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
