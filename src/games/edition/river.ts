@@ -1610,9 +1610,13 @@ export function river(
       : v.y >= -10;
     standing = support && landing ? support : undefined;
     if (direction) facing = Math.sign(direction);
+    const walkSpeed = 280;
+    const pace = (support?.coating === "muddy" ? 100 : walkSpeed) * (sprint ? 1.5 : 1);
+    // A step covers a short distance relative to the surface. Mud and
+    // sprint change how long that takes, even halfway through a step.
     if (stride > 0) {
       direction ||= facing;
-      stride--;
+      stride = Math.max(0, stride - pace / walkSpeed);
     }
     const padAngle = support?.launchSpeed ? support.body.rotation() : 0;
     const pad =
@@ -1644,7 +1648,7 @@ export function river(
         if (!direction) facing = Math.sign(p.x - at.x) || facing;
         const distance = extent + (at.x - p.x) * facing + 16;
         direction = facing;
-        stride = Math.min(23, Math.ceil(distance / (280 * world.timestep)));
+        stride = Math.min(23, Math.ceil(distance / (walkSpeed * world.timestep)));
       } else {
         standing = undefined;
         dropping = support.body.handle;
@@ -1740,8 +1744,7 @@ export function river(
           Math.cos(support.body.rotation())
         : 0;
     const boost = (launchDrift * Math.max(0, launchCooldown)) / 30;
-    const pace = support?.coating === "muddy" ? 100 : 280;
-    const target = direction * pace * (sprint ? 1.5 : 1) + ride + surface + boost;
+    const target = direction * pace + ride + surface + boost;
     const vx = support?.friction === 0 ? v.x + (target - v.x) * 0.012 : target;
     hero.setLinvel({ x: vx, y: vy }, true);
     // Snap down short stairs after the leading edge clears the previous tread.
