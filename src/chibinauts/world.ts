@@ -2,6 +2,7 @@ import R from "@dimforge/rapier2d-deterministic-compat";
 import { type Idea, type Point, type Prop, river } from "../games/edition/river.ts";
 import { type Composition, crew, type Placement } from "./edition.ts";
 import { footprint, proof, reach, repair, type Stamp } from "./printing.ts";
+import { terrain } from "./terrain.ts";
 
 export const hz = 120;
 export const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
@@ -53,9 +54,10 @@ type Label = {
   editor: number;
   phrase: string;
   letter?: Placement;
-  role: "press" | "deck" | "road" | "stock" | "switch" | "snack";
+  role: "press" | "deck" | "road" | "stock" | "switch" | "snack" | "span";
   pulse?: number;
   wasHit?: boolean;
+  fallSpeed?: number;
 };
 export type Story = { title: string; detail: string; phrase: string; star: number; other: number };
 export type ObjectView = {
@@ -153,6 +155,21 @@ export function world(course: Composition) {
   });
   const ferry = place(deck, 500, 250, "deck");
   ferry.body.setBodyType(R.RigidBodyType.KinematicPositionBased, true);
+  const spans = terrain(land, variant, seed).map((span) => {
+    const plank = proof("fixed plank");
+    Object.assign(plank, {
+      w: span.width,
+      h: 12,
+      oneWay: true,
+      name: span.material + " walkway",
+      conveyor: span.speed,
+      friction: span.material === "ice" ? 0 : 0.95,
+    });
+    const ledge = place(plank, span.x, span.y, "span");
+    if (span.travelX || span.travelY)
+      ledge.body.setBodyType(R.RigidBodyType.KinematicPositionBased, true);
+    return { ...span, ledge };
+  });
   const shift = ((seed % 5) - 2) * 12;
   const stock = (name: string, x: number, y: number, role: Label["role"] = "stock") =>
     place(proof(name), mirror(x), y, role);
@@ -439,7 +456,7 @@ export function world(course: Composition) {
         }
         if (!active) {
           workX = 345;
-          workY = 204;
+          workY = 256;
         }
         machine = active
           ? course.wooden
@@ -615,6 +632,14 @@ export function world(course: Composition) {
     }
     if (onTop === 0) facts.add("shortcut");
     ferry.body.setNextKinematicTranslation({ x: workX, y: workY });
+    for (const [index, span] of spans.entries()) {
+      if (!span.travelX && !span.travelY) continue;
+      const wave = Math.sin(angle + index * Math.PI);
+      span.ledge.body.setNextKinematicTranslation({
+        x: span.x + span.travelX * wave,
+        y: span.y - (span.travelY * (1 + wave)) / 2,
+      });
+    }
     if (onTop >= 0 && land === 3 && workY < 208 && !story) {
       story = {
         title: "Market customer rides the counter",
@@ -630,9 +655,15 @@ export function world(course: Composition) {
       const meta = labels.get(p)!;
       if (p.instrument !== "drum" && !p.word.endsWith("pan")) continue;
       const seat = scene.racers.findIndex((r) => r.standing === p && !r.finished);
+      // Measure the impact after the solver step. An elevated deck can catch
+      // the drum before it touches the street. Being carried is not a beat.
+      const speed = p.body.linvel().y;
       const hit =
         seat >= 0 ||
-        (!p.fixed && p.body.linvel().y > 120 && p.body.translation().y + p.h / 2 > 313);
+        (!p.fixed &&
+          (meta.fallSpeed ?? 0) - speed > 120 &&
+          !scene.racers.some((r) => r.cargo?.item === p));
+      meta.fallSpeed = speed;
       if (hit && !meta.wasHit) {
         if (!p.modifiers.includes("padded") && !p.modifiers.includes("silent")) {
           meta.pulse = tick + 35;

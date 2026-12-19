@@ -154,7 +154,22 @@ export function field(c: Canvas, state: Snapshot, seat: number, lens?: Lens) {
     c.save();
     c.translate(p.x, p.y);
     c.rotate(p.a);
-    if (p.role === "deck" || p.role === "road")
+    if (p.role === "span") {
+      drawPlatform(c, -p.w / 2, -p.h / 2, p.w, p.h, land, true);
+      if (p.word.startsWith("ice")) line(c, -p.w / 2, -4, p.w / 2, -4, "#80edf3", 5);
+      if (
+        p.word.startsWith("belt") ||
+        p.word.startsWith("vent") ||
+        (state.route === 2 && state.mode === "Journey")
+      ) {
+        const sign = flag.x > origin.x ? 1 : -1;
+        c.scale(sign, 1);
+        for (let x = -p.w / 2 + 7; x < p.w / 2 - 10; x += 18) {
+          line(c, x, -3, x + 5, 0, gold);
+          line(c, x + 5, 0, x, 3, gold);
+        }
+      }
+    } else if (p.role === "deck" || p.role === "road")
       drawPlatform(c, -p.w / 2, -p.h / 2, p.w, p.h, land, p.role === "deck");
     else {
       c.scale(p.facing < 0 ? -1 : 1, 1);
@@ -271,6 +286,17 @@ export function field(c: Canvas, state: Snapshot, seat: number, lens?: Lens) {
         crew[i] +
         (seat === i ? " · You" : state.seats.includes(i) ? "" : " · CPU");
       tab(c, i * 165 + 88, 428, name, 16, colors[i], "white");
+      const held = frame.objects.find((p) => p.holder === i);
+      if (held)
+        tab(
+          c,
+          i * 165 + 88,
+          399,
+          "Holding " + held.word.split(" ").at(-1)?.slice(0, 9),
+          14,
+          gold,
+          ink,
+        );
       tab(c, i * 165 + 88, 462, r.goal, 16, r.done ? gold : paper, ink);
     }
   } else tab(c, 500, 444, frame.runners[0].goal, 22, gold, ink);
