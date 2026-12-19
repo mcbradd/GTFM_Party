@@ -1928,7 +1928,13 @@ export function coursePiece(
     ) {
       return { ...piece, fixed: true, handling: "anchored" as const, pickupOnly: true };
     }
-    if (passive && (piece.noun === "ball" || base.courseCargo) && piece.handling === "carry") {
+    // Portable surfaces bounce on contact like balls. Only anchored pads
+    // expose a switch, so grabbing a crate does not also target a device.
+    if (
+      passive &&
+      portable &&
+      (piece.noun === "ball" || base.courseCargo || (base.courseSurface && piece.bouncy))
+    ) {
       return { ...piece, trigger: undefined };
     }
     // A portable instrument uses the same switch states as a fixed one.
