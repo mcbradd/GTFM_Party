@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+270.1** · [6c69a30](https://github.com/mcbradd/GTFM_Party/commit/6c69a30737980d5ed3089327653d636f88bcc5cc) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50555010969) · Built 2026-12-19T23:41:13.497Z
+Verified **v0.1.2+271.1** · [f55c23a](https://github.com/mcbradd/GTFM_Party/commit/f55c23afaa5ea4db383a83a6402fa51d5b6655e8) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50555201975) · Built 2026-12-19T23:43:15.493Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [f55c23a](https://github.com/mcbradd/GTFM_Party/commit/f55c23afaa5ea4db383a83a6402fa51d5b6655e8) | Treat wood as a material edit on selected cargo and a noun on its own (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [6c69a30](https://github.com/mcbradd/GTFM_Party/commit/6c69a30737980d5ed3089327653d636f88bcc5cc) | Explain missed collection goals consistently through six-player scoring and match export (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [3bc0ccd](https://github.com/mcbradd/GTFM_Party/commit/3bc0ccdec7ce58f75e606119766f6f14a0ec6f81) | Keep oversized metal cargo loose enough for shared magnets to pull (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [b13d8a3](https://github.com/mcbradd/GTFM_Party/commit/b13d8a3c3fdc9cee87b4cf95d2b0ffb3707b7059) | Keep online maker suggestions reachable above the phone keyboard (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
