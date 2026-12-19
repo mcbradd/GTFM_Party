@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+199.1** · [5f14317](https://github.com/mcbradd/GTFM_Party/commit/5f14317239b7e85fe9801a6ceb9a5f74518b1879) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50541359383) · Built 2026-12-19T21:22:42.266Z
+Verified **v0.1.2+200.1** · [f7de8c5](https://github.com/mcbradd/GTFM_Party/commit/f7de8c52bc2dc7bc7becd457e3c531107441f34a) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50541573429) · Built 2026-12-19T21:24:48.054Z
 
 [Reserve a story on #5](https://github.com/mcbradd/GTFM_Party/issues/5) with /join. This list includes temporary reservations. Wait for the bot to confirm your assignment. [Submission guide](https://github.com/mcbradd/GTFM_Party/blob/main/CONTRIBUTING.md)
 
