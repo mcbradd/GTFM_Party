@@ -72,6 +72,7 @@ const pieces = [
     "pizza",
     "cookie",
     "triggered bell",
+    "light triggered bell",
     "sleeping loyal dog",
     "drum",
     "loud piano",
@@ -1512,6 +1513,10 @@ export async function play() {
         "Run through the snack for a speed boost. Each player gets one per snack.";
     else if (idea.heavy && !idea.fixed && idea.handling === "push")
       status.textContent = "Too heavy to grab. Push together, or add fixed to anchor it.";
+    else if (idea.handling === "carry" && idea.trigger === "device")
+      status.textContent = touchScreen
+        ? "Grab to carry. Anyone in reach can tap Switch. Only those who tap get credit."
+        : "F to carry or drop. Anyone in reach can press E to switch the sound. Only those who press get credit.";
     else if (idea.handling === "carry")
       status.textContent = touchScreen
         ? "Tap Grab near this item. Closest wins a contested grab."

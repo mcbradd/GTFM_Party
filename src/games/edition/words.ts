@@ -1795,8 +1795,19 @@ export function coursePiece(
         (modifiers.includes("light") &&
           !piece.fixed &&
           (piece.handling === "push" || piece.launchSpeed)));
+    // An instrument placed without a weight is anchored by default. A
+    // subsequent light edit releases it, unless the edit also asks for fixed.
+    const lightenInstrument =
+      piece.instrument &&
+      selected?.word === piece.word &&
+      modifiers.includes("light") &&
+      !selected.modifiers.some((m) => traits.get(m) === "light") &&
+      !normalize(text)
+        .split(" ")
+        .some((m) => traits.get(m) === "stationary");
     if (
       (materialEdit ||
+        lightenInstrument ||
         airborne ||
         afloat ||
         rolling ||
@@ -1916,14 +1927,28 @@ export function coursePiece(
     if (passive && (piece.noun === "ball" || base.courseCargo) && piece.handling === "carry") {
       return { ...piece, trigger: undefined };
     }
-    // A light, hand-sized piece can move. Keep anchored devices on their existing circuit.
-    if (!piece.fixed && piece.modifiers.some((m) => traits.get(m) === "light")) {
-      return piece.handling === "carry" && !piece.trigger ? piece : undefined;
+    // A portable instrument uses the same switch states as a fixed one.
+    // Keep force-producing mechanisms on their anchored circuit.
+    const loose = !piece.fixed && modifiers.includes("light");
+    if (loose) {
+      if (piece.handling !== "carry") return;
+      if (!piece.trigger) return piece;
+      if (
+        !piece.instrument ||
+        !piece.soundRange ||
+        piece.trigger !== "device" ||
+        piece.magnetic ||
+        wind ||
+        piece.hasBelt ||
+        piece.bouncy ||
+        piece.launchSpeed
+      )
+        return;
     }
-    const fixed = piece.fixed ? piece : describe("fixed", piece);
-    if (fixed.trigger) {
+    const resolved = loose || piece.fixed ? piece : describe("fixed", piece);
+    if (resolved.trigger) {
       // Both switch states must fit the phrase budget before the race starts.
-      const off = fixed.switchedOff ? fixed : describe("triggered", fixed);
+      const off = resolved.switchedOff ? resolved : describe("triggered", resolved);
       const active = describe("activated", off);
       if (
         !active.noise &&
@@ -1935,10 +1960,10 @@ export function coursePiece(
         if (!active.conveyor) return;
         // A slick belt is usable terrain, but switching it would have no effect.
         if (!active.friction)
-          return fixed.switchedOff ? undefined : { ...fixed, trigger: undefined };
+          return resolved.switchedOff ? undefined : { ...resolved, trigger: undefined };
       }
     }
-    return fixed;
+    return resolved;
   } catch {
     // Incomplete input has no preview. The maker keeps the original draft.
     return;

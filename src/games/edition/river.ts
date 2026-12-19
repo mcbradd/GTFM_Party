@@ -555,6 +555,13 @@ export function river(
     );
     carrier.grip = { cargo: target.handle, joint: joint.handle, length };
   }
+  function detachMarkers(prop: Prop) {
+    if (prop === flagCarrier) flagCarrier = undefined;
+    if (prop === parcelCarrier) {
+      parcel = parcelSpot(prop);
+      parcelCarrier = undefined;
+    }
+  }
   function remove(prop: Prop) {
     loseCargo(prop);
     if (prop.body.handle === dropping) dropping = undefined;
@@ -562,12 +569,8 @@ export function river(
       if (!hero.isFixed()) lostObject = prop.name;
       protectedObject = undefined;
     }
-    if (prop === flagCarrier) flagCarrier = undefined;
+    detachMarkers(prop);
     if (pending(prop)) openFlag(prop, "removed", []);
-    if (prop === parcelCarrier) {
-      parcel = parcelSpot(prop);
-      parcelCarrier = undefined;
-    }
     release(prop);
     props.splice(props.indexOf(prop), 1);
     world.removeRigidBody(prop.body);
@@ -2130,7 +2133,28 @@ export function river(
         item.roadRide ||
         (item.handling === "push" && !item.waterRide && (item.courseSurface || item.courseCargo)) ||
         (!item.floating && free.includes(item));
-      if (!item.fixed && sinks && item.body.translation().y > water + 40) remove(item);
+      if (item.fixed || !sinks || item.body.translation().y <= water + 40) continue;
+      if (requireSwitch && devices.includes(item) && item.handling === "carry") {
+        // Losing a portable switch must not lock out unfinished runners.
+        // Keep the device letter and each player's credit. As with other
+        // sunken cargo, leave the race markers behind.
+        detachMarkers(item);
+        for (const inset of [235, 70, 155, 285]) {
+          const at = { x: start.x < 500 ? inset : 1000 - inset, y: bank - item.h / 2 - 1 };
+          if (!fits(item, at, item, 0)) continue;
+          item.body.setTranslation(at, true);
+          item.body.setRotation(0, true);
+          item.body.setLinvel({ x: 0, y: 0 }, true);
+          item.body.setAngvel(0, true);
+          world.propagateModifiedBodyPositionsToColliders();
+          notices.push(
+            "Switch " +
+              String.fromCharCode(65 + devices.indexOf(item)) +
+              " returned to the starting bank.",
+          );
+          break;
+        }
+      } else remove(item);
     }
     for (const r of racers) {
       r.nearby = findTargets(r, r.finished || r.cargo ? [] : free, r.cargoOptions, r.chosenCargo);
