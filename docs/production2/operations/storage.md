@@ -15,3 +15,33 @@ Record the check time, exact scope, observations, failures and their effect on t
 | S5 · D wave headroom | Price views, audio channels, setup and trace bytes for the forecast, the largest retained failed pass and the next working set as three independent terms. Compare their sum against current free space and hold unknown or overlarge waves. Reprice using measured channel bytes at G3.D and at each batch. | Six Q08 camera streams fit in one pass. A retained failure and replacement with the R4 stereo stress case overflow the volume. Keep both attempts and hold the wave. |
 
 The planned production transfer uses digest-matched immutable per-cut folders. Measure full and selective capture against the planted private-mix witness in [R4 Audio](../reviews/r4/audio.md#weakness--audio24-6--keeping-a-failed-mix-can-overflow-the-evidence-volume) before accepting a capacity reduction. Preserve required views, muted controls, unmatched evidence and failed attempts. Only identical blobs qualify for deduplication. A hold also applies when RAM or review capacity is insufficient. Retest any replaced target against S1–S5 before recording.
+
+## Initial L0 observations · 2026-12-19 10:49 UTC
+
+| Check | Result |
+| --- | --- |
+| S1 | D was fixed NTFS on SATA. Created `D:\GTFM_Party-Evidence` and its `issue-3` child. Both had ordinary directory metadata without reparse points and zero overlap with the registered worktrees. C was fixed NTFS on NVMe. |
+| S2 | Created an exclusive 21-byte ASCII marker under `issue-3`, flushed and closed the write, read back the exact payload and checked its size. Only the marker and project path metadata were read. The inert marker remains for the local record. |
+| S3 | `Get-SmbShare` and `Win32_Share` each returned one covering ancestor mapping at the D drive root, classified as administrative. Each returned zero direct, nested or ordinary share overlaps. Environment and current-user OneDrive account settings resolved to one configured root with zero overlap. That probe covers current-user OneDrive. The original evidence directory still inherits its access rules. Keep evidence out of it. |
+| S4 | C had 43,759,345,664 free bytes (40.75 GiB), including the space already used by 108 C worktrees. This checkout had 3,486,017 tracked bytes at HEAD. The build high-water mark remains unmeasured. |
+| S5 | D had 4,500,571,230,208 free bytes (4.501 TB or 4.093 TiB). The full R4 failed-plus-replacement case exceeds this capacity before any new working bytes. Hold that wave. |
+
+At 10:50 UTC the host showed 44.62 GiB free of 63.75 GiB visible RAM and 0% sampled CPU load. Both logical disk counters reported a queue length of zero and 0 bytes/s at the sample. These point readings leave the real workload peak and contention checks open.
+
+### Provisional C build-slot booking
+
+Book 0.1 GiB for checkout, 4 GiB for dependency install and cache, 2 GiB for expanded build, 2 GiB for browser profiles, 2 GiB for test outputs, 2 GiB for temp and 2 GiB for a retained failed retry. The 14.1 GiB per-slot estimate counts a whole checkout conservatively. Use 14.1 GiB as the provisional reserve since it exceeds the 12 GiB floor. One slot plus reserve totals 28.2 GiB, leaving 12.55 GiB for background growth. Two total 42.3 GiB with reserve and exceed this sample by 1.55 GiB. Three total 56.4 GiB. These are planning figures. Measure install, build, browser plus test peaks and retries, then resample C and book the greater of 12 GiB or one additional measured slot peak plus any background allowance before admitting a build batch. Plan serialized builds until the measured budget supports more slots.
+
+### Provisional D capture booking
+
+Use decimal GB here. At 3 Mbit/s, picture costs 1.35 GB per stream-hour. The R4 uncompressed 48 kHz, 16-bit stereo stress rate is 0.6912 GB per audio output-hour. One 230.4-hour Q08 pass of six picture views costs 1,866.24 GB. Six stereo outputs add 955.51 GB, for 2,821.75 GB per pass. A single stereo output adds 159.25 GB per pass. No audio choice or reduced view set is authorized by this estimate.
+
+| Reservation with six picture views | Picture only | Picture and six uncompressed stereo outputs |
+| --- | ---: | ---: |
+| Forecast Q08 pass, before setup and traces | 1,866.24 GB | 2,821.75 GB |
+| Largest retained failed pass in the same stress case | 1,866.24 GB | 2,821.75 GB |
+| Subtotal before the next working set | 3,732.48 GB | 5,643.51 GB |
+| Available for the independent next working set and other omitted bytes | 768.09 GB | Short by 1,142.94 GB |
+| Total if the next working set holds another full distinct pass | 5,598.72 GB | 8,465.26 GB |
+
+Before each wave, add distinct working bytes that coexist with the forecast and retained failure. Include temporary encoder output, transfer copies, setup and calibration, traces, manifests, other simultaneous evidence and any reserved background demand. Measure those peaks independently. A 40-hour 3 Mbit/s view alone is 54 GB. A Q13 10% branch case at one 256 KiB indexed record per 279,936 executions adds about 73.38 GB before repeats, or 733.84 GB at 100%. Headless record volume and recorded stream volume use separate quantities. Producer holds capture until the target qualifies and the full measured booking fits. Measure channel cost and check the private-mix witness at G3.D and X2. Rebook qualified local capacity or accept a smaller verified wave that preserves the required evidence.
