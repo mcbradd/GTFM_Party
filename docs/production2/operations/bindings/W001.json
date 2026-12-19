@@ -1,0 +1,262 @@
+{
+  "issue": 3,
+  "id": "W001",
+  "status": "STAGED",
+  "authorized": false,
+  "producer": "/root/production",
+  "preregistered": "fc2e662a91c0296a483603da11ea90b674bf6660",
+  "lock": "L0.002",
+  "sha256": "3ba877c984d3e584cfca0f5ab83d3c06dd5b2bf908812b3094097955522b89e2",
+  "proposal": "e64cfdb54e047681014e12415c941851940a96a0",
+  "integration": "27ae21493c6b3b2bfa0edac082c59d27157b17e4",
+  "lockTree": "e2e832e3de692d1303773917c9795ce805a3551e",
+  "baseMain": "2693c9ad95deb1c7ca7244060ebaee4561900e61",
+  "change": "main-036.md",
+  "guard": "HOLD until full audit, Cross, Executive and actual appointment event on current accepted parent. Reserved names do not grant authority. Re-fetch main and verify all six baseline blobs or the signed successor impact record. This registration supplements dispatch.json without editing it.",
+  "rowScope": "Only the specified steps, with exact case and path ownership in orders.ndjson and inherited stepFactor. The two A1 and Q01.red .1 authors commit independent tests and acceptance before .2. No other person may change either test. Reviewers read only and file segregated evidence. Producer owns appointment records. Keep any test credentials and profiles out of Git.",
+  "principals": {
+    "Producer": {
+      "expected": "/root/production",
+      "model": "gpt-6.3-astra",
+      "effort": "xhigh",
+      "checkout": "C:/Projects/wp-producer",
+      "branch": "wp/3-producer-001",
+      "context": "team"
+    },
+    "Integrator": {
+      "expected": "/root/integrator",
+      "model": "gpt-6.3-astra",
+      "effort": "high",
+      "checkout": "C:/Projects/wp-integrator",
+      "branch": "wp/3-integrator-001",
+      "context": "team"
+    },
+    "Packages": {
+      "expected": "/root/wp_packages",
+      "model": "gpt-6.2-sol",
+      "effort": "high",
+      "checkout": "C:/Projects/wp-packages",
+      "branch": "wp/3-packages-001",
+      "context": "team"
+    },
+    "Cross": {
+      "expected": "/root/cross",
+      "model": "gpt-6.3-astra",
+      "effort": "xhigh",
+      "checkout": "C:/Projects/wp-cross",
+      "branch": "wp/3-cross-001",
+      "context": "team"
+    },
+    "Builder": {
+      "expected": "/root/wp_builder",
+      "model": "gpt-6.2-sol",
+      "effort": "high",
+      "checkout": "C:/Projects/wp-builder",
+      "branch": "wp/3-builder-001",
+      "context": "team"
+    },
+    "Auditor": {
+      "expected": "/root/auditor",
+      "model": "gpt-6.3-astra",
+      "effort": "high",
+      "checkout": "C:/Projects/wp-auditor",
+      "branch": "wp/3-auditor-001",
+      "context": "team"
+    }
+  },
+  "stages": [
+    [
+      "01",
+      3,
+      "Producer",
+      "L0 registration",
+      [
+        "signed L0.002"
+      ],
+      "none",
+      "Verify occupancy, prerequisite record links, impact and staged scopes. EP verifies the Producer event itself. Register authors individually and release the Producer lane."
+    ],
+    [
+      "02",
+      1,
+      "Integrator",
+      "A1.0 Q01.red.0",
+      [
+        "01 active"
+      ],
+      "inspection",
+      "Verify clean accepted parent and toolchain, fresh main, claimed paths, original test statuses, diffs, runner roots, capacity and ports. Supply exact .0 receipts with Producer. No code."
+    ],
+    [
+      "03",
+      2,
+      "Packages",
+      "Q01.red.0 attestation",
+      [
+        "01 active",
+        "02 appointment check"
+      ],
+      "none",
+      "Receive only own readiness brief and supply runtime acceptance before work. Independent clean checkout from same signed base as A1."
+    ],
+    [
+      "04",
+      1,
+      "Integrator",
+      "A1.1",
+      [
+        "02 signed",
+        "01 released"
+      ],
+      "Node only",
+      "Own root tests/unit/edition-a1.test.ts and scoped A1 cases. Commit decision, negative control and Done. Observe relevant predecessor failure. No dependency or runner implementation."
+    ],
+    [
+      "05",
+      2,
+      "Packages",
+      "Q01.red.1",
+      [
+        "03 signed",
+        "01 released"
+      ],
+      "Node only",
+      "Independently commit own tests/unit/edition-q01.test.ts and Q01.red cases including nested discovery failures and positive control. No package, historical test or runner edits."
+    ],
+    [
+      "06",
+      3,
+      "Cross",
+      "A1.0 observation and A1.1 Q01.red.1 controls",
+      [
+        "01 released",
+        "02 signed"
+      ],
+      "inspection",
+      "Confirm current runner path and preserved CI checks independently. Inspect exact .1 commits and red evidence once available, reject skipped discovery, aliasing or invalid predecessor. No implementation."
+    ],
+    [
+      "07",
+      3,
+      "Builder",
+      "Q01.red.1 and A1.1 controls",
+      [
+        "06 released",
+        "04 red",
+        "05 red"
+      ],
+      "inspection",
+      "Inspect package and provenance controls separately. Authority is limited to independent acceptance evidence. No dependency edit."
+    ],
+    [
+      "08",
+      1,
+      "Integrator",
+      "A1.2",
+      [
+        "04 red",
+        "05 red",
+        "06 accepted",
+        "07 accepted"
+      ],
+      "exclusive build",
+      "Use pinned versions and allowlisted A1 paths only. Preserve #36 metadata, prior root files and npm test chain. Run targeted and full checks. Record own red commit as strict ancestor of a distinct production commit, retain failures and explicit blocked platform checks."
+    ],
+    [
+      "09",
+      2,
+      "Packages",
+      "Q01.red.2",
+      [
+        "05 red",
+        "06 accepted",
+        "07 accepted"
+      ],
+      "Node only then exclusive build",
+      "Author independent oracle after accepted red. Node-only work can overlap 08. Queue any install, build or full suite behind lease release. Record separate commit and evidence. Do not count final Q01 as complete."
+    ],
+    [
+      "10",
+      3,
+      "Cross",
+      "A1.3 Q01.red.3",
+      [
+        "08 submitted",
+        "09 submitted"
+      ],
+      "inspection then exclusive build",
+      "For each pair independently compare negative and positive plus fresh mutation at exact commits. Rerun original controls and record separate decisions, scoped findings and raw evidence."
+    ],
+    [
+      "11",
+      2,
+      "Builder",
+      "A1.3 Q01.red.3",
+      [
+        "09 released",
+        "08 submitted",
+        "09 submitted"
+      ],
+      "inspection then exclusive build",
+      "Separate artifact, package and custody check per exact revision. Capacity lease independent of Cross. No production or test edits."
+    ],
+    [
+      "12",
+      1,
+      "Integrator",
+      "A1.4 Q01.red.4",
+      [
+        "10 accepted",
+        "11 accepted"
+      ],
+      "exclusive build",
+      "Preserve both test ancestries. Re-run all required checks, original negatives and boundary case together. Keep every adverse record. .5 remains pending real publication."
+    ],
+    [
+      "13",
+      2,
+      "Auditor",
+      "A1 Q01.red coverage",
+      [
+        "12 integrated",
+        "11 released"
+      ],
+      "inspection",
+      "Verify manifests and previously accepted revisions, retain unresolved or missing public links explicitly. No early .5 close."
+    ],
+    [
+      "14",
+      3,
+      "Cross",
+      "A1.4 Q01.red.4 combined acceptance",
+      [
+        "10 released",
+        "12 integrated"
+      ],
+      "inspection",
+      "Approve or return combined receipts separately before any successor. No waiver on tool, scope or source drift."
+    ],
+    [
+      "15",
+      3,
+      "Producer",
+      "W001 closeout",
+      [
+        "14 released",
+        "13 released"
+      ],
+      "none",
+      "Reconcile all signed events and spend, publish public-safe receipt hashes, keep open any failures, missing authorizations or public proofs. Require separately staged next window."
+    ]
+  ],
+  "fields": [
+    "eventID",
+    "slot",
+    "agent",
+    "steps",
+    "after",
+    "machine",
+    "winCondition"
+  ],
+  "successor": "A2 packet proposals only after accepted A1.4. Reopen own .1 first on any repair. Q01 qualification remains at Z1. A successor event needs all its listed predecessors. Event 01 may release after the 02 and 03 admission confirmations. Shared gate clocks apply to actual intervals, not implicit timing from IDs."
+}
