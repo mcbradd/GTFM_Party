@@ -570,7 +570,7 @@ for (const group of [
   "magnetic magnetized magnetised",
   "light lightweight featherweight",
   "floating buoyant floaty inflatable",
-  "wooden",
+  "wooden wood",
   "glass glassy crystal porcelain ceramic",
   "fragile breakable brittle delicate flimsy cracked frail",
   "sturdy reinforced unbreakable tough durable shatterproof indestructible",
