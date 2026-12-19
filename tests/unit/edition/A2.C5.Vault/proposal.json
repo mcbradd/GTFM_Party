@@ -6,8 +6,8 @@
     "lock": {
       "seat": 2,
       "requestId": "orders-lock-2",
-      "route": ["supply-yard", "causeway", "field-gate"],
-      "fare": 3
+      "route": ["M.a", "M.s", "M.d"],
+      "fare": 1
     },
     "draft": {
       "seat": 5,
@@ -20,9 +20,17 @@
       "tick": 824
     },
     "journey": {
-      "startBalance": 9,
-      "destination": "field-gate",
-      "opening": "qualified-field-17"
+      "startBalance": 4,
+      "destination": "M.d",
+      "opening": "qualified-field-17",
+      "settlementId": "journey-match-42-contest-24",
+      "travel": {
+        "role": "scout",
+        "roadSteps": [1, 1],
+        "addedSteps": 1,
+        "expressTolls": 0
+      },
+      "depotIncome": 1
     },
     "replay": {
       "originalSeats": [2, 5],
@@ -63,10 +71,10 @@
       "lock": {
         "seat": 2,
         "requestId": "orders-lock-2",
-        "route": ["supply-yard", "causeway", "field-gate"],
-        "fare": 3
+        "route": ["M.a", "M.s", "M.d"],
+        "fare": 1
       },
-      "reservedFare": 3,
+      "reservedFare": 1,
       "privateDraft": null
     },
     "publicBeforeReveal": {
@@ -78,22 +86,26 @@
       "epoch": 5,
       "orders": {
         "tick": 0,
-        "balance": 9,
+        "balance": 4,
         "reservedFare": 0,
         "locks": []
       },
       "reveal": {
-        "route": ["supply-yard", "causeway", "field-gate"],
-        "debit": 3,
-        "balance": 6,
+        "settlementId": "journey-match-42-contest-24",
+        "route": ["M.a", "M.s", "M.d"],
+        "debit": 1,
+        "balance": 3,
         "duplicateDebit": 0
       },
       "settled": {
+        "settlementId": "journey-match-42-contest-24",
         "phase": "make",
-        "location": "field-gate",
+        "location": "M.d",
         "opening": "qualified-field-17",
-        "balance": 6,
-        "debit": 0
+        "balance": 4,
+        "debit": 0,
+        "depotIncome": 1,
+        "duplicateDepotIncome": 0
       }
     },
     "recap": {

@@ -6,42 +6,84 @@
       "seat": 5,
       "quote": {
         "revision": 18,
-        "fare": 3,
-        "route": ["north-yard", "workshop", "bridge"],
+        "fare": 1,
+        "route": ["S.b", "S.l", "S.w"],
         "offer": "weighted-offer"
       },
       "rejectedQuoteRevision": 17,
       "travelOnlyQuote": {
         "revision": 19,
-        "fare": 2,
-        "route": ["north-yard", "workshop", "bridge"],
+        "fare": 1,
+        "route": ["S.b", "S.l", "S.w"],
         "offer": null
       },
       "receipt": {
         "requestId": "orders-5-21",
         "intendedTick": 881,
-        "deadlineTick": 899,
-        "payloadDigest": "62817e710662731c79b5c4adc1a3d09522be6d4e45fdce12c8f9e601c160ed38",
-        "ingressTick": 882
+        "originalCutoffTick": 894,
+        "originalCutoffAuthoritySubtick": 894000,
+        "authorityIngressSubtick": 882500,
+        "bindingGeneration": 6,
+        "epoch": 4,
+        "payloadDigest": "041a0752da37a1567a6a6f19d7ddae117fc50a230d2ef952ef6e8770220b15a5"
       },
       "switch": {
         "from": "pad",
         "to": "touch",
         "tick": 883,
         "directCommitment": true
-      }
+      },
+      "travel": {
+        "role": "scout",
+        "roadSteps": [1, 1],
+        "addedSteps": 1,
+        "expressTolls": 0
+      },
+      "bindingGeneration": 6,
+      "window": {
+        "phase": "orders",
+        "startAuthorityTick": 0,
+        "phaseCloseTickExclusive": 900
+      },
+      "sample": {
+        "localSubtick": 880650,
+        "authorityOffsetSubticks": 600
+      },
+      "fenceProbeIngressSubticks": [893999, 894000, 894001]
     },
     "stamp": {
       "receipt": {
         "requestId": "stamp-5-22",
         "intendedTick": 1045,
-        "deadlineTick": 1045,
-        "payloadDigest": "e87902798b4d7c9ca05de649c4d7328f30588d9c333c84dc92fb68577d3d42b2",
-        "ingressTick": 1044
+        "originalCutoffTick": 1058,
+        "originalCutoffAuthoritySubtick": 5258000,
+        "authorityIngressSubtick": 5246600,
+        "bindingGeneration": 7,
+        "epoch": 4,
+        "payloadDigest": "9753489f61dfab5f4500f09ddfc643ddbfcb9378d6f0377a7c9ed7db92083a2e"
       },
-      "originalSampleMs": 21000,
-      "serviceWatchdogMs": 34000,
-      "creditedShiftMs": 2000
+      "originalSampleMs": 87420,
+      "serviceWatchdogMs": 100420,
+      "creditedShiftMs": 2000,
+      "bindingGeneration": 7,
+      "window": {
+        "phase": "run",
+        "startAuthorityTick": 4200,
+        "phaseCloseTickExclusive": 2400
+      },
+      "sample": {
+        "localSubtick": 5244000,
+        "authorityOffsetSubticks": 1200
+      },
+      "fenceProbeIngressSubticks": [5257999, 5258000, 5258001]
+    },
+    "clock": {
+      "originAuthorityTick": 0,
+      "phaseTickBase": 0,
+      "ticksPerSecond": 60,
+      "subticksPerTick": 1000,
+      "roomTransitTicks": 12,
+      "epoch": 4
     }
   },
   "expected": {
@@ -49,67 +91,115 @@
       "receipt": {
         "requestId": "orders-5-21",
         "intendedTick": 881,
-        "deadlineTick": 899,
-        "payloadDigest": "62817e710662731c79b5c4adc1a3d09522be6d4e45fdce12c8f9e601c160ed38",
-        "ingressTick": 882
+        "originalCutoffTick": 894,
+        "originalCutoffAuthoritySubtick": 894000,
+        "authorityIngressSubtick": 882500,
+        "bindingGeneration": 6,
+        "epoch": 4,
+        "payloadDigest": "041a0752da37a1567a6a6f19d7ddae117fc50a230d2ef952ef6e8770220b15a5"
       },
       "viewerSeat": 5,
-      "route": ["north-yard", "workshop", "bridge"],
-      "fare": 3,
+      "route": ["S.b", "S.l", "S.w"],
+      "fare": 1,
       "publicOrders": [],
       "reservedFare": 0,
       "debit": 0,
       "submissions": 1,
-      "remainingTicks": 16
+      "remainingTicks": 17
     },
     "staleOffer": {
       "status": "refused",
-      "route": ["north-yard", "workshop", "bridge"],
+      "route": ["S.b", "S.l", "S.w"],
       "debit": 0,
       "lock": null,
       "recovery": "review-current-quote"
     },
     "travelOnly": {
       "quoteRevision": 19,
-      "route": ["north-yard", "workshop", "bridge"],
-      "fare": 2,
+      "route": ["S.b", "S.l", "S.w"],
+      "fare": 1,
       "offer": null,
       "locked": false
     },
     "locked": {
       "requestId": "orders-5-21",
-      "reservedFare": 3,
+      "reservedFare": 1,
       "debit": 0
     },
     "paid": {
       "requestId": "orders-5-21",
-      "debit": 3,
+      "debit": 1,
       "contestedEffect": "lost",
       "dispositionCount": 1
     },
     "interruptedStamp": {
       "status": "service-interrupted",
       "requestId": "stamp-5-22",
-      "visibleByMs": 34000,
+      "visibleByMs": 100420,
+      "originalCutoffAuthoritySubtick": 5258000,
       "finalReceipt": null
     },
     "settledStamp": {
       "requestId": "stamp-5-22",
       "status": "applied",
       "resourceDelta": -1,
-      "authorityTick": 1045
+      "appliedPhaseTick": 1045,
+      "authorityRulingTick": 5378,
+      "epoch": 4
     },
     "recoveredStamp": {
+      "custody": {
+        "requestId": "stamp-5-22",
+        "intendedTick": 1045,
+        "originalCutoffTick": 1058,
+        "originalCutoffAuthoritySubtick": 5258000,
+        "authorityIngressSubtick": 5246600,
+        "bindingGeneration": 7,
+        "epoch": 4,
+        "payloadDigest": "9753489f61dfab5f4500f09ddfc643ddbfcb9378d6f0377a7c9ed7db92083a2e"
+      },
       "receipt": {
         "requestId": "stamp-5-22",
         "status": "applied",
         "resourceDelta": -1,
-        "authorityTick": 1045
+        "appliedPhaseTick": 1045,
+        "authorityRulingTick": 5378,
+        "epoch": 4
       },
       "additionalDelta": 0,
       "additionalSignals": 0,
       "dispositionCount": 1,
       "publicCustody": null
+    },
+    "admissionFences": {
+      "lock": [
+        {
+          "status": "admitted",
+          "appliedPhaseTick": 881
+        },
+        {
+          "status": "late",
+          "appliedPhaseTick": null
+        },
+        {
+          "status": "late",
+          "appliedPhaseTick": null
+        }
+      ],
+      "stamp": [
+        {
+          "status": "admitted",
+          "appliedPhaseTick": 1045
+        },
+        {
+          "status": "late",
+          "appliedPhaseTick": null
+        },
+        {
+          "status": "late",
+          "appliedPhaseTick": null
+        }
+      ]
     }
   },
   "refusals": [

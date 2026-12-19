@@ -9,3 +9,11 @@ Separately exercise a delayed Run stamp with timely private custody. At the 13-s
 ## Done
 
 Supply a proposed typed vector and refusal. Only Integrator merges accepted revisions into A2. The committed decision and tests must precede the proposal. Retain the clean control and relevant assertion red for a mutated proposal. Cross independently reviews and replays the exact pair.
+
+## B26.r1.1 fare and clock decision
+
+Cross rejected the initial 3-to-2 reprice and receipt timing. Use the paid scout route S.b–S.l–S.w in board.md:307. Its two roads require one extra point and zero express tolls. Withdrawing a Workshop offer leaves those costs and the route intact, and still requires a fresh Lock.
+
+Use the zero-based 60 Hz authority clock from technology.md:48 and 229–231, with recorded times in thousandths of a tick. A receipt retains the original exclusive ingress cutoff at the end of its intended tick plus 12 ticks. The Lock at 881 closes at 894, and the Run stamp at 1045 closes at 1058 in their respective phases. Orders and Run phase deadlines remain separate at 900 and 2400. The sampled edge maps from the local clock into the authority window and precedes trusted arrival. Both windows retain binding, epoch and original request identity. Equality at the original cutoff is late, including when the next tick remains open. A delayed Run ruling may retain a later wall-clock time while its commitment remains on the original intended tick.
+
+Done requires observed assertion failures for the original reprice and missing authority-clock fields, then distinct mutations for a changed fare, pre-sample stamp ingress and cutoff equality. Replayed custody retains its original cutoff and produces no extra debit or signal. Commit these checks and this decision before writing the revised proposal. Cross replays the exact pair independently.

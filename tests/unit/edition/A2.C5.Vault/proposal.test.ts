@@ -17,7 +17,14 @@ type Proposal = {
     lock: { seat: number; requestId: string; route: string[]; fare: number };
     draft: { seat: number; route: string[] };
     rejoin: { seat: number; priorBinding: number; nextBinding: number; tick: number };
-    journey: { startBalance: number; destination: string; opening: string };
+    journey: {
+      startBalance: number;
+      destination: string;
+      opening: string;
+      settlementId: string;
+      travel: { role: "scout"; roadSteps: number[]; addedSteps: number; expressTolls: number };
+      depotIncome: number;
+    };
     replay: {
       originalSeats: number[];
       confirmedSeats: number[];
@@ -48,8 +55,23 @@ type Proposal = {
       controlsAccepted: boolean;
       epoch: number;
       orders: { tick: number; balance: number; reservedFare: number; locks: unknown[] };
-      reveal: { route: string[]; debit: number; balance: number; duplicateDebit: number };
-      settled: { phase: string; location: string; opening: string; balance: number; debit: number };
+      reveal: {
+        settlementId: string;
+        route: string[];
+        debit: number;
+        balance: number;
+        duplicateDebit: number;
+      };
+      settled: {
+        settlementId: string;
+        phase: string;
+        location: string;
+        opening: string;
+        balance: number;
+        debit: number;
+        depotIncome: number;
+        duplicateDepotIncome: number;
+      };
     };
     recap: Record<"interrupted" | "corrupt-last-page" | "complete", string>;
   };
@@ -75,7 +97,7 @@ test("C5 preserves a partial Lock only in the authorized rejoin projection", () 
     epoch,
     tick: 824,
     lock,
-    reservedFare: 3,
+    reservedFare: lock.fare,
     privateDraft: null,
   });
   assert.equal(rejoin.tick, expected.rejoin.tick);
@@ -87,9 +109,40 @@ test("C5 preserves a partial Lock only in the authorized rejoin projection", () 
   );
 });
 
+test("C5 Journey uses the paid Estuary Depot route within the four-Fare cap", () => {
+  const { lock, journey } = input;
+  const { startBalance, destination, travel } = journey;
+  assert.ok(
+    Number.isInteger(startBalance) && startBalance >= 0 && startBalance <= 4,
+    "C5 starting Fares must be an integer in the inclusive 0–4 range",
+  );
+  assert.equal(startBalance, 4);
+  assert.deepEqual(lock.route, ["M.a", "M.s", "M.d"]);
+  assert.equal(destination, lock.route.at(-1));
+  assert.deepEqual(travel, { role: "scout", roadSteps: [1, 1], addedSteps: 1, expressTolls: 0 });
+  assert.equal(
+    lock.fare,
+    travel.addedSteps + travel.expressTolls,
+    "quote must charge for one added step",
+  );
+  assert.ok(lock.fare <= startBalance);
+  assert.equal(journey.depotIncome, 1);
+});
+
 test("C5 replay resumes the common checkpoint without a second Journey debit", () => {
   const { epoch, lock, journey, replay } = input;
-  const remainingFare = journey.startBalance - lock.fare;
+  const fareAfterDebit = journey.startBalance - lock.fare;
+  const fareAfterArrival = Math.min(4, fareAfterDebit + journey.depotIncome);
+  assert.equal(
+    expected.replay.reveal.balance,
+    3,
+    "Journey must debit the paid step before granting Depot income",
+  );
+  assert.equal(
+    expected.replay.settled.balance,
+    4,
+    "settled recovery must preserve the balance including the single Depot income",
+  );
   assert.deepEqual(replay.commonCheckpoints, ["orders-start", "reveal", "journey-settled"]);
   assert.deepEqual(replay.originalSeats, [2, 5]);
   assert.deepEqual(replay.confirmedSeats, replay.originalSeats);
@@ -100,13 +153,22 @@ test("C5 replay resumes the common checkpoint without a second Journey debit", (
     controlsAccepted: true,
     epoch: replay.newEpoch,
     orders: { tick: 0, balance: journey.startBalance, reservedFare: 0, locks: [] },
-    reveal: { route: lock.route, debit: 3, balance: remainingFare, duplicateDebit: 0 },
+    reveal: {
+      settlementId: journey.settlementId,
+      route: lock.route,
+      debit: lock.fare,
+      balance: fareAfterDebit,
+      duplicateDebit: 0,
+    },
     settled: {
+      settlementId: journey.settlementId,
       phase: "make",
       location: journey.destination,
       opening: journey.opening,
-      balance: remainingFare,
+      balance: fareAfterArrival,
       debit: 0,
+      depotIncome: journey.depotIncome,
+      duplicateDepotIncome: 0,
     },
   });
 });

@@ -9,3 +9,9 @@ Use a 24-page recap save with an existing completed pointer. Closing before the 
 ## Done
 
 Supply a proposed typed vector and refusal. Only Integrator merges accepted revisions into A2. The committed decision and tests must precede the proposal. Retain the clean control and relevant assertion red for a mutated proposal. Cross independently reviews and replays the exact pair.
+
+## B26.r1.1 fare settlement decision
+
+Cross rejected the initial 9-to-6 Fare trace. The product rule at product.md:92 bounds Fares to zero through four and spends travel costs before new income. The Estuary scout takes the public M.a–M.s–M.d route in board.md:107 and 303. It uses two one-point roads, one purchased point and zero express tolls. Start at four Fares, reserve one privately, settle the debit to three at reveal, then earn the Depot Fare back to four on arrival. The settled replay retains the same settlement and balance. Retries repeat neither the charge nor the income.
+
+Done requires an observed rejection of the original out-of-range example and separate single-change controls for over-cap balance and income before the debit. The legal route, privacy, replay, stale epoch and recap controls must remain executable. Commit this decision and revised tests before changing the proposal. Cross replays the exact pair independently.
