@@ -1,8 +1,8 @@
 # 255 community stories left
 
-[Play Wordway](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
+[Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.1** · [8b7dc4d](https://github.com/mcbradd/GTFM_Party/commit/8b7dc4d08efef26e0a773c842285ce7c90075af3) · [Arcade run](https://github.com/mcbradd/GTFM_Party/actions/runs/50465128808) · Built 2026-12-19T08:27:04.563Z
+Verified **v0.1.1** · [f021406](https://github.com/mcbradd/GTFM_Party/commit/f021406ab4be94d101c570793a91ca216ddefc06) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50465369974) · Built 2026-12-19T08:30:50.361Z
 
 [Reserve a story on #5](https://github.com/mcbradd/GTFM_Party/issues/5) with /join. This list includes temporary reservations. Wait for the bot to confirm your assignment. [Submission guide](https://github.com/mcbradd/GTFM_Party/blob/main/CONTRIBUTING.md)
 
