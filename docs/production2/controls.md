@@ -149,7 +149,7 @@ Write failing tests before implementation, commit separately and retain the inte
 | --- | --- |
 | Accepted intent to usable data | Under 16 ms for the exact resolved preview including its footprint. Under 50 ms for suggestions. Count any queue before acceptance separately in the full response measure. |
 | Earliest observed input sample to visible result | Under 100 ms for immediate local feedback and for the actual exact preview. Switch prompts, focus, reachable actions and hit regions change together on the next presented frame after deliberate intent. A spinner, stale target or unpainted update earns no credit. |
-| Lock or stamp | At 150 ms round trip and 2% loss require under 350 ms p95 both from request to authoritative wire receipt and from sampled request to displayed authoritative acknowledgement. Measure each separately. Retain acceptance, refusal, drop and expiry rates. A fast refusal proves no successful use. |
+| Lock or stamp | At 150 ms round trip and 2% loss require under 350 ms p95 from the sampled request both to authoritative wire receipt and to displayed authoritative acknowledgement. Measure each separately. Retain acceptance, refusal, drop and expiry rates. A fast refusal proves no successful use. |
 
 At G3 Recorder and Parity phase inputs across 30, 60 and 120 Hz presentation, inject a delayed frame, stale footprint and vanished focus. Distinguish hardware press from first pad poll and DOM event from first paint. A 30 Hz display alone can impose about 32 ms p95 waiting under uniformly phased input. Keep raw calibration, offset uncertainty, queue time, sample counts, p95 and maxima. Use synchronized physical video for physical pulse claims. Treat ambiguous pass margins as unmeasured.
 
