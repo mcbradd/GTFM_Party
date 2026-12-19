@@ -444,17 +444,31 @@ export async function play() {
     }
   }
   const snackRule = get<HTMLButtonElement>("#snackRule");
-  function hasDrinks() {
-    return scene.props.some((p) => p.pickupOnly && p.drinkable);
+  function collectionName(world: ReturnType<typeof river>) {
+    let total = 0,
+      drinks = 0;
+    for (const item of world.props) {
+      if (!world.isSnack(item)) continue;
+      total++;
+      if (item.drinkable) drinks++;
+    }
+    if (drinks && drinks < total) return "snacks/drinks";
+    return (drinks ? "drink" : "snack") + (total === 1 ? "" : "s");
+  }
+  function collectionProgress(count: number) {
+    return collectionName(scene) + " " + count + "/" + scene.snackGoal;
+  }
+  function collectionGoal(world: ReturnType<typeof river>) {
+    const total = world.snackCount();
+    return (
+      "Collect " +
+      (total === 1 ? "the " : world.snackGoal + " of " + total + " ") +
+      collectionName(world)
+    );
   }
   function snackBriefing() {
-    const n = scene.snackGoal;
     return (
-      (hasDrinks() ? "Collect snacks or drinks · " : "Collect ") +
-      n +
-      " of " +
-      scene.snackCount() +
-      (hasDrinks() ? "" : " snacks") +
+      collectionGoal(scene) +
       (scene.requireSwitch ? ", use a switch" : "") +
       (scene.parcel ? ", touch the parcel" : "") +
       " then reach the flag. Each runner collects separately."
@@ -468,9 +482,7 @@ export async function play() {
     remaining ||= 35;
     status.textContent = scene.snackGoal
       ? snackBriefing()
-      : hasDrinks()
-        ? "Snacks and drinks grant speed only."
-        : "Snacks grant speed only.";
+      : "Collection is optional again. Pickups still boost speed.";
   };
   const switchRule = get<HTMLButtonElement>("#switchRule");
   switchRule.onclick = () => {
@@ -509,20 +521,8 @@ export async function play() {
     const tasks: string[] = [];
     if (scene.snackGoal) {
       const count = racing ? scene.snackCount(runner) : 0;
-      const total = scene.snackCount();
-      const name = hasDrinks()
-        ? total === 1
-          ? "drink"
-          : "snacks/drinks"
-        : total === 1
-          ? "snack"
-          : "snacks";
       if (count < scene.snackGoal) {
-        const progress = racing
-          ? name + " " + count + "/" + scene.snackGoal
-          : total === 1
-            ? "Collect the " + name
-            : "Collect " + scene.snackGoal + " of " + total + " " + name;
+        const progress = racing ? collectionProgress(count) : collectionGoal(scene);
         tasks.push("◆ " + progress);
       }
     }
@@ -557,9 +557,7 @@ export async function play() {
     if (!snackRule.hidden) {
       const label = scene.snackGoal
         ? "Collect " + scene.snackGoal + " of " + scene.snackCount()
-        : hasDrinks()
-          ? "Require snacks / drinks"
-          : "Require snacks";
+        : "Require " + collectionName(scene);
       if (snackRule.textContent !== label) snackRule.textContent = label;
     }
     switchRule.hidden = phase !== "build" || !devices.length || seats[maker].control === "CPU";
@@ -671,10 +669,7 @@ export async function play() {
         phase !== "build" &&
         finish === null
           ? scene.snackGoal && scene.snackCount(scene.racers[i]) < scene.snackGoal
-            ? (hasDrinks() ? "Collect " : "Snacks ") +
-              scene.snackCount(scene.racers[i]) +
-              "/" +
-              scene.snackGoal
+            ? collectionProgress(scene.snackCount(scene.racers[i]))
             : scene.requireSwitch && !scene.racers[i].switched
               ? "Switch"
               : scene.parcel && !scene.racers[i].collected
@@ -796,12 +791,7 @@ export async function play() {
       rounds.length +
       (display.requireSwitch ? " + switch" : "") +
       (display.parcel ? " + parcel" : "") +
-      (display.snackGoal
-        ? (display.props.some((p) => p.pickupOnly && p.drinkable) ? " + collect " : " + snacks ") +
-          display.snackGoal +
-          "/" +
-          display.snackCount()
-        : "");
+      (display.snackGoal ? " · " + collectionGoal(display) : "");
     copy.hidden = false;
     const next = (maker + 1) % 6;
     remix.hidden = !!room || seats[next].control === "CPU";
@@ -1888,7 +1878,9 @@ export async function play() {
       const pending = [];
       if (scene.requireSwitch && !r.switched) pending.push("switch");
       if (scene.parcel && !r.collected) pending.push("parcel");
-      if (scene.snackCount(r) < scene.snackGoal) pending.push("snacks");
+      const collected = scene.snackCount(r);
+      if (collected < scene.snackGoal)
+        pending.push(room ? collectionProgress(collected) : "snacks");
       return pending.join(" + ") || "flag";
     });
     rounds.push({ url: opening, finishes: seats.map((s) => s.finish), missed });
