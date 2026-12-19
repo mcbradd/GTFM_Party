@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.1** · [0c6e546](https://github.com/mcbradd/GTFM_Party/commit/0c6e5460b36bf5f6015be2201d8f4fd05461a824) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50477549136) · Built 2026-12-19T10:42:31.011Z
+Verified **v0.1.1** · [6a997bd](https://github.com/mcbradd/GTFM_Party/commit/6a997bda2cd5a5245a8b69336398776dfc80919d) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50477854407) · Built 2026-12-19T10:46:39.578Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [95a9571](https://github.com/mcbradd/GTFM_Party/commit/95a957196edb36019632bac971d607189367c719) | Match Release by path and reconcile competing merge decisions | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [0114441](https://github.com/mcbradd/GTFM_Party/commit/0114441447576537d801f8694442f0ed4351914f) | Put four equal-size actions above the GTFM&#95;Party banner | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [e252ded](https://github.com/mcbradd/GTFM_Party/commit/e252ded1483c43d905fa075058118e3af1a21e7e) | Decide every PR and queue trusted main publication for every successful Release pass | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [1072ab7](https://github.com/mcbradd/GTFM_Party/commit/1072ab7a6e2ee0d1f4cf2377a718597f2c64f552) | Limit steward summaries to fixed text and project links | [@mcbradd](https://github.com/mcbradd) | +1 |
