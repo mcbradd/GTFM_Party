@@ -1,0 +1,23 @@
+# VFX review · Wordway
+
+## Product specification
+
+- **Strengths.** The board-first art direction, numbered faces, distinct gate colors, danger teeth and arrows provide a credible base for glanceable play. Entry, reset, launch and exit are effects opportunities with specific gameplay meanings. The curated vocabulary caps the size of the effects set. Visible equivalents for audio cues and the reduced-motion requirement belong in the spec.
+- **Weaknesses.** “Visible” has no acceptance threshold. A frozen rock, icy floor and chilled water can all collapse to the same blue surface, while an extinguished fire can look like a still-dangerous ember. “Local foremost” can hide the entire race at the shared entry. Six distinct themes create six different contrast environments. The brief never says what should stay readable under a finish burst or how events are conveyed with motion disabled.
+- **Opportunities.** Use stable silhouettes, icons and patterns for terrain, adjective and effective hazard state. Give entry and exit unique persistent symbols. Keep cosmetics behind the board, render cues outside gate and runner identifiers, and show stacked seat numbers with the local seat highlighted. Reserve motion for event confirmation and keep steady equivalents for launch direction, reset, arrival and extinguished state. Reuse a cue vocabulary across themes.
+- **Threats.** Simultaneous launches, resets and the maker's finish can produce a flash at exactly the moment route decisions matter. A small landscape phone compresses identifiers and controls into the same space. Death and arrival effects may mislead if their animations outlast the state or get replayed after a late snapshot. Accessibility settings can erase essential information if the underlying asset does not communicate it.
+
+**Blocker.** Specify a visual priority order and persistent cue for each distinct mechanic and effective state, including water extinguishing fire, stack identity and both gates. Put an eight-stamp, six-runner course at 640×360 in the evaluation and require first-time readers to identify the gates, local seat, active hazards, and adjective changes during simultaneous effects in both motion modes.
+
+**Vote.** Conditional approval for prototyping. Release approval withheld pending that legibility check.
+
+## Production plan
+
+- **Strengths.** Separate art and cast ownership, typed fixtures, a presentation gate, and attribution and screenshot requirements provide a workable place for review. Shared snapshots can drive the board directly. Touch and desktop checks cover two presentation contexts, and the staged gates let rule correctness precede polish.
+- **Weaknesses.** The plan has no owner for compositing or the read order where art and cast meet. “Reduced motion sample” can pass with one animation disabled while reset, extinguish or results still flashes. Static screenshots miss state changes, transient occlusion and dropped frames. The room contract tracks state but defines no effect event identity, expiry or interruption behavior. Sole-file ownership does not point to an approved location for source and runtime effect assets.
+- **Opportunities.** Give integration ownership of compositing and ask art and cast to agree one shared typed rendering contract before sprint 3. Use a deterministic stress fixture at 640×360 with all six racers stacking, gate-adjacent effects, a hazard reset, undo restoring a fire, and quick phase changes. Record a short capture or frame sequence in both motion modes and assert that discarded snapshots and phase transitions cannot replay old effects. Use a bounded reusable effect pool and measure frame pacing in the fixture with the environment recorded.
+- **Threats.** Independent implementations may produce incompatible layers or separate timers for the same event. Late joins, delayed guest updates and reset-to-menu transitions may duplicate or strand emitters. Full-screen particles and frequent geometry creation can make touch input feel late. Emulation catches layout but cannot establish physical device GPU performance. Asset licensing and release work can delay fixes if cue art enters only at final review.
+
+**Blocker.** Assign an integration owner and put a deterministic worst-case VFX fixture in Gate 2. Require persistent gates, hazard and seat cues in both motion modes, single-fire transients on repeated snapshots, teardown at phase change, and recorded frame pacing before accepting the art and cast rows.
+
+**Vote.** Reject the presentation milestone as currently gated. Approve implementation once the owner and deterministic acceptance fixture are added.
