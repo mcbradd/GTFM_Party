@@ -870,6 +870,14 @@ export async function play() {
   // eighth of a second, and stop after half a second without a fresh sample.
   const refreshTicks = 15;
   const staleTicks = 60;
+  // Keep the host's view of each seat for every tick still accepting input.
+  // A course has at most eight pieces. Two four-bit slots above the button
+  // byte identify the original device and item even if another piece sinks.
+  const targets = Array.from({ length: staleTicks }, () => new Uint16Array(6));
+  let openingPieces: Prop[] = [];
+  function pieceId(item?: Prop) {
+    return item ? openingPieces.indexOf(item) + 1 : 0;
+  }
   let lastHostStep = 0,
     waitingForHost = false,
     displayedTick = 0,
@@ -895,12 +903,15 @@ export async function play() {
     }
     // A delayed press and release can arrive in one batch. Keep a one-step
     // pulse for jump, drop or interaction and restore the latest held state.
-    const prior = changes.get(seat);
-    const pulse = phase === "race" && prior !== undefined ? prior & ~masks[seat] & ~mask & 0xfc : 0;
-    changes.set(seat, mask | pulse);
+    const prior = changes.get(seat) ?? 0;
+    const pulse = phase === "race" ? prior & ~masks[seat] & ~mask & 0xfc : 0;
+    const seen = targets[sample % staleTicks][seat];
+    const held = mask | (mask & 16 ? seen & 0xf00 : 0) | (mask & 32 ? seen & 0xf000 : 0);
+    const tapped = pulse | (pulse & 16 ? prior & 0xf00 : 0) | (pulse & 32 ? prior & 0xf000 : 0);
+    changes.set(seat, held | tapped);
     if (pulse || queued.get(at + 1)?.has(seat)) {
       const next = queued.get(at + 1) ?? new Map<number, number>();
-      next.set(seat, mask);
+      next.set(seat, held);
       queued.set(at + 1, next);
     }
   }
@@ -949,6 +960,8 @@ export async function play() {
     if (!room.seat) room.send(["start", turn(), hash]);
     buildDeadline = 0;
     masks.fill(0);
+    openingPieces = scene.props.slice();
+    targets[0].fill(0);
     queued.clear();
     lastSample.fill(-1);
     displayedTick = 0;
@@ -1059,7 +1072,15 @@ export async function play() {
       value >= 1 &&
       value <= 16 &&
       values.length === 6 &&
-      values.every(validMask)
+      values.every(
+        (n): n is number =>
+          typeof n === "number" &&
+          Number.isInteger(n) &&
+          n >= 0 &&
+          n <= 0xffff &&
+          ((n >> 8) & 15) <= openingPieces.length &&
+          n >> 12 <= openingPieces.length,
+      )
     ) {
       lastHostStep = performance.now();
       waitingForHost = false;
@@ -1942,6 +1963,8 @@ export async function play() {
         const move = {
           nextCargo: actionEdge(nextCargo, s.nextCargo),
           nextDevice: actionEdge(nextDevice, s.nextDevice),
+          requestedDevice: inputs && openingPieces[((inputs[s.i] >> 8) & 15) - 1],
+          requestedItem: inputs && openingPieces[(inputs[s.i] >> 12) - 1],
           take: actionEdge(take, s.take),
           use: actionEdge(use, s.use),
           direction,
@@ -1981,6 +2004,9 @@ export async function play() {
       status.textContent = notices.join(" / ") + (events.length ? " / " + status.textContent : "");
     ticks++;
     scene.racers.forEach((r, i) => {
+      if (room?.seat === 0)
+        targets[ticks % staleTicks][i] =
+          (pieceId(r.target) << 8) | (pieceId(r.cargo?.item ?? r.nearby) << 12);
       if (r.finished) seats[i].finish ??= ticks;
     });
   }

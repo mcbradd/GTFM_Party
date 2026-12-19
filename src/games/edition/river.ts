@@ -1949,18 +1949,34 @@ export function river(
       take: boolean;
       nextCargo: boolean;
       nextDevice: boolean;
+      requestedDevice?: Prop;
+      requestedItem?: Prop;
     }[],
   ) {
-    // Resolve selection before actions, using everyone’s last visible choices.
+    // A deliberate cycle takes priority. Otherwise keep the displayed
+    // target if still reachable, never substitute its nearest neighbour.
+    const missed: string[] = [];
     racers.forEach((r, i) => {
       if (r.finished) return;
-      if (inputs[i].nextCargo && r.cargoOptions.length > 1)
+      const input = inputs[i];
+      if (input.nextCargo && r.cargoOptions.length > 1)
         r.nearby = r.chosenCargo = cycle(r.cargoOptions, r.nearby);
-      if (inputs[i].nextDevice && r.deviceOptions.length > 1)
+      else if (input.take && !r.cargo && input.requestedItem) {
+        r.nearby = r.cargoOptions.includes(input.requestedItem) ? input.requestedItem : undefined;
+        if (!r.nearby) missed.push("P" + (i + 1) + " can no longer grab that item.");
+      }
+      if (input.nextDevice && r.deviceOptions.length > 1)
         r.target = r.chosenDevice = cycle(r.deviceOptions, r.target);
+      else if (input.use && input.requestedDevice) {
+        r.target = r.deviceOptions.includes(input.requestedDevice)
+          ? input.requestedDevice
+          : undefined;
+        if (!r.target) missed.push("P" + (i + 1) + " moved out of switch range.");
+      }
     });
     const events = switchDevices(inputs);
     const notices = resolveGrabs(inputs);
+    notices.push(...missed);
     wakeNearby(notices);
     racers.forEach((r, i) => {
       if (r.finished) return;
