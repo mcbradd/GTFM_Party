@@ -27,4 +27,4 @@ For a new minigame, use src/games/<slug>/ with its own scene, rules and imported
 
 Run npm test, review git diff and push your topic branch. Include test results, any new asset licenses and screenshots for UI changes. A change is delivered only after main deploys and the public verification passes for the expected revision.
 
-For a README community contribution, follow [CONTRIBUTING.md](CONTRIBUTING.md). The reservation on issue #5 is the issue claim. Each board owns one JSON file in boards/. The automated workflow integrates validated boards.
+For the README prompt, follow [Comment delivery](CONTRIBUTING.md#comment-delivery). The reservation on issue #5 is the issue claim. Each story owns one JSON file under boards/ or tactics/. The studio runs tests, commits and publishes on the contributor's behalf.

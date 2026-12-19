@@ -1,0 +1,65 @@
+name: Community studio
+run-name: Studio request ${{ github.event.comment.id }}
+on:
+  issue_comment:
+    types: [created]
+permissions:
+  contents: read
+  issues: read
+jobs:
+  assign:
+    if: github.repository == 'mcbradd/GTFM_Party' && github.event.issue.number == 5 && contains(fromJSON('["/join","/join tactic","/join board"]'), github.event.comment.body)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: node scripts/studio.ts assign
+        env:
+          GH_TOKEN: ${{ github.token }}
+  test:
+    if: github.repository == 'mcbradd/GTFM_Party' && github.event.issue.number == 5 && startsWith(github.event.comment.body, '/deliver ')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: node scripts/studio.ts check
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium --only-shell
+      - run: npm test
+  publish:
+    needs: test
+    if: always() && (needs.test.result == 'success' || needs.test.result == 'failure')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - if: needs.test.result == 'success'
+        run: node scripts/studio.ts publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - if: failure() || needs.test.result == 'failure'
+        run: node scripts/studio.ts failure
+        env:
+          GH_TOKEN: ${{ github.token }}

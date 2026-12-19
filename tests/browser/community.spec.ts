@@ -11,3 +11,12 @@ test("community links load an isolated first stop", async ({ page }) => {
   await page.goto("./?board=unknown");
   await expect(page.locator("#host")).toBeEnabled();
 });
+test("tactic links start a community CPU builder", async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto("./?tactic=ember-jump");
+  await expect(page.locator("#host")).toBeDisabled();
+  await page.getByRole("button", { name: "Watch bot" }).click();
+  await expect(page.locator("#status")).toContainText("ember-jump");
+  await expect(page.locator("body")).toHaveAttribute("data-phase", "ready", { timeout: 12000 });
+  await page.screenshot({ path: test.info().outputPath("tactic.png") });
+});

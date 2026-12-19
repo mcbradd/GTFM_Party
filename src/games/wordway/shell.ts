@@ -1,4 +1,5 @@
 import { drawCourse } from "./art.ts";
+import { useStrategy } from "./bots.ts";
 import { drawCast } from "./cast.ts";
 import { editor } from "./editor.ts";
 import { maps } from "./maps.ts";
@@ -325,6 +326,20 @@ export function boot() {
     };
     for (const mode of ["host", "join"]) (el(mode) as HTMLButtonElement).disabled = true;
     el("solo").textContent = "Play board";
+  }
+  const tactic = new URLSearchParams(location.search).get("tactic");
+  const strategies = import.meta.glob<string[]>("../../../tactics/*.json", {
+    eager: true,
+    import: "default",
+  });
+  const words = strategies[`../../../tactics/${tactic}.json`];
+  if (tactic && words && !rows) {
+    for (const mode of ["host", "join"]) (el(mode) as HTMLButtonElement).disabled = true;
+    for (const turn of [0, 1] as const) {
+      useStrategy(turn, words);
+      maps[turn] = { ...maps[turn], name: tactic };
+    }
+    el("watch").textContent = "Watch bot";
   }
   el("solo").onclick = () => start(1);
   el("watch").onclick = () => start(0);

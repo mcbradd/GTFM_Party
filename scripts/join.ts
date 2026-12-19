@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { randomInt } from "node:crypto";
 
-import { type Comment, reservations, stories } from "./stories.ts";
+import { type Comment, reservations, stories, tactics } from "./stories.ts";
 
 const repo = "repos/mcbradd/GTFM_Party";
 function api(path: string, ...args: string[]) {
@@ -49,6 +49,7 @@ if (import.meta.main) {
       break;
     }
     if (mine) {
+      if (tactics.has(mine[0])) throw Error("Finish your tactics assignment on #5 first");
       if (done.has(`${mine[0]}.json`)) {
         post(`/release ${mine[0]}`);
         continue;
@@ -56,7 +57,9 @@ if (import.meta.main) {
       show(mine[0], mine[1].id);
       break;
     }
-    const free = [...stories.keys()].filter((k) => !held.has(k) && !done.has(`${k}.json`));
+    const free = [...stories.keys()].filter(
+      (k) => !tactics.has(k) && !held.has(k) && !done.has(`${k}.json`),
+    );
     if (!free.length) throw Error("All stories reserved or delivered. Retry later.");
     const key = free[randomInt(free.length)];
     const comment = post(`/claim ${key}`);

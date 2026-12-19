@@ -12,6 +12,9 @@ const courses = [
   ["spike", "bouncy tree", "mud", "frozen crate"],
   ["ice", "fire", "water", "tree", "spring"],
 ];
+export function useStrategy(turn: 0 | 1, words: string[]) {
+  courses[turn] = words;
+}
 const directions: Dir[] = [-13, 1, 13, -1];
 const cadences = [2, 3, 4, 5, 6, 7];
 

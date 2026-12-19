@@ -23,7 +23,7 @@ test("first claim wins, only the owner releases, expired stories return", () => 
 });
 test("parallel claims across the catalog remain independent", () => {
   const entries = [...stories.keys()].map((key, i) => comment(i, String(i), `/claim ${key}`));
-  assert.equal(reservations(entries, start + 200000).size, 160);
+  assert.equal(reservations(entries, start + 200000).size, 260);
   assert.throws(() => layout("ember-arch", Array(7).fill(".............")));
   assert.throws(() => layout("ember-arch", ["<script>"]));
 });
