@@ -2021,6 +2021,32 @@ export function coursePiece(
   }
 }
 
+// A compound like "red panda" can also describe a painted panda. Offer
+// the split when it changes the object's size, movement or controls.
+function splitReading(draft: string, selected?: Existing) {
+  const words = draft.replace(/^(a|an|the) /, "").split(" ");
+  const start = afterModifiers(words, 0);
+  if (start >= words.length - 1 || !category(words[start]) || !lookup(words.slice(start).join(" ")))
+    return;
+  const next = afterModifiers(words, start + 1);
+  const noun = words.slice(next).join(" ");
+  if (!lookup(noun)) return;
+  const split = objectPhrase(words.slice(0, next), noun);
+  const alternate = coursePiece(split, selected);
+  if (!alternate) return;
+  const original = coursePiece(draft, selected);
+  if (
+    !original ||
+    original.w !== alternate.w ||
+    original.h !== alternate.h ||
+    original.handling !== alternate.handling ||
+    original.trigger !== alternate.trigger ||
+    original.waterRide !== alternate.waterRide ||
+    original.speed !== alternate.speed
+  )
+    return split;
+}
+
 // Search only race nouns before the four-result cutoff. Validate the full
 // phrase, including adjective edits, against the same resolver as placement.
 export function raceSuggestions(text: string, selected?: Existing) {
@@ -2043,7 +2069,15 @@ export function raceSuggestions(text: string, selected?: Existing) {
       add(name);
     return [...candidates];
   }
-  for (const sense of meanings(text, selected)) add(sense.idea.name);
+  const senses = meanings(text, selected);
+  for (const sense of senses) add(sense.idea.name);
+  if (!senses.length) {
+    const split = splitReading(draft.trimEnd(), selected);
+    if (split) {
+      add(draft.trimEnd());
+      add(split);
+    }
+  }
   const matches = phraseSuggestions(
     draft,
     !!selected,

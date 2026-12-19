@@ -13,6 +13,7 @@ export const readings = new Map<string, [string, string, string]>([
   ["trunk", ["chest", "tree trunk", "long log"]],
   ["hot dog", ["food", "flaming dog", "dog on fire"]],
   ["giant panda", ["species", "huge panda", "extra large"]],
+  ["wood block", ["percussion instrument", "wooden block", "building block"]],
   ["rubber duck", ["bath toy", "bouncy duck", "springy bird"]],
   ["flying fish", ["species", "airborne fish", "flies"]],
   ["fire truck", ["sprays water", "burning truck", "truck on fire"]],
