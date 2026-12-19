@@ -2,7 +2,7 @@
 
 Research for [issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · simulation, animation and networking · 18 December 2026
 
-> **Use with 2.1.** These research trials predate the [product rules](product.md) and [technical specification](technology.md). For implementation and acceptance follow [Technology](technology.md#rooms-time-and-recovery) on authority, capacity, timing and recovery, and [Verification](verification.md) on trials and thresholds. [P04](product.md#what-would-disprove-the-offer) sets the independent language sample. E1–E9 below are proposed experiments retained for comparison.
+> **Use with 2.1.** These research trials predate the [product rules](product.md) and [technical specification](technology.md). For implementation and acceptance follow [Technology](technology.md#rooms-time-and-recovery) on authority, capacity, timing and recovery, and [Verification](verification.md) on trials and thresholds. [P04](product.md#what-would-disprove-the-offer) sets the independent language sample. E1–E10 below inform the corresponding jobs in [Production](production.md). Apply the current specifications where the initial procedures differ.
 
 **Recommendation.** Give all six people the same moving landscape. Show one small chain of consequences before anyone types. Let the maker interrupt it. Let a solver repair it with an object nobody planned to see. Make the result visible to everyone and require each runner, including the maker, to cross the exit.
 

@@ -1,6 +1,6 @@
 # The Wild Press · 2.1 design hearing
 
-[Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · Planning draft. Read the two lead documents and their annexes at the same revision. The numbers describe the proposed release and the evidence it must earn. No approval, implementation or live result is claimed here.
+[Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · Planning draft. Use the [hearing manifest](manifest.md) to check the assigned revision. Read the two lead documents and their annexes at the same revision. The numbers describe the proposed release and the evidence it must earn. No approval, implementation or live result is claimed here.
 
 ## Reading order
 
