@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+73.1** · [f37f133](https://github.com/mcbradd/GTFM_Party/commit/f37f133b7947a91d257b7621985eaf7a2a69c07d) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50519381183) · Built 2026-12-19T17:47:44.751Z
+Verified **v0.1.2+74.1** · [a1a5bbc](https://github.com/mcbradd/GTFM_Party/commit/a1a5bbcaa1f07209f9ec8f7833dfd858f4a23ae7) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50519499660) · Built 2026-12-19T17:48:53.549Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -38,11 +38,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [a1a5bbc](https://github.com/mcbradd/GTFM_Party/commit/a1a5bbcaa1f07209f9ec8f7833dfd858f4a23ae7) | Apply adjectives directly to a selected creation during a timed turn (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [f37f133](https://github.com/mcbradd/GTFM_Party/commit/f37f133b7947a91d257b7621985eaf7a2a69c07d) | Open GTFM&#95;Party on a two-maker match and keep the concept unproven (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [f3c1e08](https://github.com/mcbradd/GTFM_Party/commit/f3c1e08465be2afc20458f5d5f129516f9acaec4) | Let birds lift, carry and release creations as their mass changes (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [235bb6b](https://github.com/mcbradd/GTFM_Party/commit/235bb6b1d091368bb6b5098136d803e7c607c283) | Give two local players the same crossing, score the maker and swap roles (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [8aa756f](https://github.com/mcbradd/GTFM_Party/commit/8aa756f5850271da38b81e04b829f88920704f2f) | Write, aim, edit and cross with a standard browser controller (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [be7c012](https://github.com/mcbradd/GTFM_Party/commit/be7c0127e7ab0b506c5011bd36dea238c8aaf370) | Use GTFM&#95;Party consistently in the playable build and README (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Play the collection
 
