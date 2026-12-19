@@ -2,6 +2,7 @@ import Peer, { type DataConnection } from "peerjs";
 
 declare const __BUILD__: { sha: string };
 const address = (code: string) => "gtfm-river-" + code;
+const mismatch = "Different game versions. Reload the game and ask P1 for a new code.";
 type Receive = (seat: number, packet: unknown[]) => void;
 
 // Like Classic, the host binds each connection to a seat. Only that connection
@@ -26,7 +27,7 @@ export function raceRoom(receive: Receive, begin: () => void) {
   const output = dialog.querySelector("output")!;
   const input = dialog.querySelector("input")!;
   const help = dialog.querySelector<HTMLElement>("#roomHelp")!;
-  const retry = dialog.querySelector<HTMLElement>("#retryRoom")!;
+  const retry = dialog.querySelector<HTMLAnchorElement>("#retryRoom")!;
   const leave = dialog.querySelector<HTMLAnchorElement>("#leaveRoom")!;
   dialog.showModal();
   const wires = new Map<number, DataConnection>();
@@ -49,6 +50,45 @@ export function raceRoom(receive: Receive, begin: () => void) {
   function send(packet: unknown[]) {
     if (closed) return;
     for (const wire of wires.values()) if (wire.open) wire.send(packet);
+  }
+  // A deployment can land while five players are joining. Check the public
+  // revision only after a mismatch. Never close a lobby on a guest's say-so.
+  async function versionHelp(host: boolean, hostSha: unknown) {
+    if (host) help.textContent = "A player has a different game version. Checking for updates…";
+    else fail(mismatch);
+    try {
+      const response = await fetch("build.json?check=" + Date.now(), {
+        cache: "no-store",
+        signal: AbortSignal.timeout(5000),
+      });
+      const { sha } = await response.json();
+      if (!response.ok || typeof sha !== "string" || !/^[a-f0-9]{40}$/.test(sha)) throw new Error();
+      if (host && (active || closed)) return;
+      if (sha === __BUILD__.sha) {
+        if (host)
+          help.textContent =
+            "A player needs to reload. Keep this room open and share the same code.";
+        else
+          output.textContent =
+            "Your game is current. Ask P1 to reload, host again and share the new code.";
+        return;
+      }
+      const link = host ? leave : retry;
+      link.href = "?online&rev=" + sha;
+      link.textContent = "Load latest game";
+      if (host)
+        help.textContent =
+          "Your game needs an update. Loading it closes this room. Host again and share the new code with everyone.";
+      else
+        output.textContent =
+          sha === hostSha
+            ? "Update your game, then join with the same code."
+            : "Update your game and ask P1 for a new code.";
+    } catch {
+      if (host && !active && !closed)
+        help.textContent =
+          "Different game versions. If players cannot join, everyone should reload and use a new code.";
+    }
   }
   function launch() {
     active = true;
@@ -92,11 +132,10 @@ export function raceRoom(receive: Receive, begin: () => void) {
           wires.set(0, wire);
           return;
         }
-        if (active || wires.size >= 5 || wire.metadata !== __BUILD__.sha) {
-          wire.send([
-            "reject",
-            wire.metadata !== __BUILD__.sha ? "Refresh to match the host version." : "Room full.",
-          ]);
+        const full = active || wires.size >= 5;
+        if (full || wire.metadata !== __BUILD__.sha) {
+          wire.send(full ? ["reject", "Room full."] : ["reject", mismatch, __BUILD__.sha]);
+          if (!full) void versionHelp(true, __BUILD__.sha);
           setTimeout(() => wire.close(), 500);
           return;
         }
@@ -111,8 +150,11 @@ export function raceRoom(receive: Receive, begin: () => void) {
         if (host) {
           if (active && wires.get(id) === wire) receive(id, raw);
         } else if (active) receive(0, raw);
-        else if (raw[0] === "reject") fail(String(raw[1]).slice(0, 80));
-        else if (raw[0] === "seat" && Number.isInteger(raw[1]) && raw[1] >= 1 && raw[1] <= 5) {
+        else if (raw[0] === "reject") {
+          if (raw[1] === mismatch || raw[1] === "Refresh to match the host version.")
+            void versionHelp(false, raw[2]);
+          else fail(String(raw[1]).slice(0, 80));
+        } else if (raw[0] === "seat" && Number.isInteger(raw[1]) && raw[1] >= 1 && raw[1] <= 5) {
           seat = raw[1];
           clearTimeout(deadline);
         } else if (seat > 0 && raw[0] === "count" && Number.isInteger(raw[1]))
