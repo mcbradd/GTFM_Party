@@ -101,7 +101,12 @@ test("both setup paths expire before 20 seconds and tear down", async (t) => {
 test("guest reports host loss once and drops malformed states", async () => {
   const peer = new Broker();
   const lost: string[] = [];
-  const pending = join("QWER", assert.fail, (s) => lost.push(s), peer.create);
+  const pending = join(
+    "QWER",
+    () => assert.fail(),
+    (s) => lost.push(s),
+    peer.create,
+  );
   peer.emit("open");
   peer.wire.emit("data", { seat: 2 });
   const guest = await pending;
