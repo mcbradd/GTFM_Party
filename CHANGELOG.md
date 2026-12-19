@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+226.1** · [c1e7cc7](https://github.com/mcbradd/GTFM_Party/commit/c1e7cc761f86b129b47b1d6813405e3e575f4b6d) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50545721733) · Built 2026-12-19T22:07:10.834Z
+Verified **v0.1.2+227.1** · [ade078f](https://github.com/mcbradd/GTFM_Party/commit/ade078fb1e70aadba09053c4df1330a7e8b12943) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50545924587) · Built 2026-12-19T22:08:43.713Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [ade078f](https://github.com/mcbradd/GTFM_Party/commit/ade078fb1e70aadba09053c4df1330a7e8b12943) | Put all four directions on the left and support running jumps with one thumb (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [2329576](https://github.com/mcbradd/GTFM_Party/commit/23295768b654b310bfc851b9879dee38261d2d63) | Magnify touch placement and show valid targets during maker turns (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [1091b0b](https://github.com/mcbradd/GTFM_Party/commit/1091b0b53fb6e99d6aa83fb04577cd98e5b53cd4) | Make drinks shared sprint pickups and lures for thirsty animals (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [57496d5](https://github.com/mcbradd/GTFM_Party/commit/57496d558db97aa20bae0190a7b0e3368dc76f68) | Set a per-runner snack target for six-player collection races (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
