@@ -1,0 +1,7 @@
+# Audio · Round 2
+
+**Product SWOT.** Strength — opt-in sound and static equivalents reinforce the course-first hierarchy. Weakness — “distinct cues” leaves the set of events and local versus room-wide playback unclear. Opportunity — make race start, local arrival/reset, and results the first cue set, with the same state legible while muted. Threat — a crowded start or successive guest arrivals can mask a timing cue. I support Art and VFX keeping persistent marks ahead of bursts, and challenge any interpretation that gives every visible racer event a matching sound. Local feedback and phase changes deserve priority.
+
+**Production SWOT.** Strength — the sound owner has explicit silent-default, mute, and cleanup checks. Weakness — repeated snapshot handling is listed at Gate 2 without a sound expectation or an event owner. Opportunity — freeze a cue contract with phase identity and local event identity so ordinary snapshot repeats never replay cues. Threat — browser suspension or scene teardown can leave obsolete cues queued on resume.
+
+Record the cue scope, deduplication, and discard-on-teardown in the contract before fan-out. Demonstrate silence before opt-in, one cue per event after opt-in, and no replay on repeated snapshots or teardown in Gate 2. Physical phone playback and overlap audibility are implementation evidence. Converge after that contract amendment. Another paper round adds little.

@@ -1,0 +1,7 @@
+# Audio · Round 3
+
+**Product SWOT.** Strength — phase edges and local successes now have priority, and silent play preserves the information needed to race. Weakness — the audible behavior in watch mode takes a contract read to infer. Opportunity — use the same ready, start, and results cues across solo, watch, and rooms so these phase changes sound familiar. Threat — two phase edges or local feedback close together can mask the start. I support the visual team's persistent gate and occupancy marks and challenge giving an occupied-gate arrival burst a room-wide sound. The crowd already has a static explanation.
+
+**Production SWOT.** Strength — the integrator owns cue decisions and Gate 2 binds repeated-state and lifecycle checks through the contract. Weakness — “increased stamp count” includes remote edits and can fire on the guest’s first snapshot. Opportunity — exercise initial synchronization, duplicate updates, and mute/teardown with the same instrumented audio fixture. Threat — suspended playback can leak a stale cue on resume if the cleanup check watches only cue calls.
+
+Seed cue comparisons from first snapshot without playback and restrict placement sounds to accepted local stamps. Add this clarification before contract freeze. Browser gesture unlock, stale playback cleanup, and physical playback audibility belong to implementation evidence. Another paper round would add little.
