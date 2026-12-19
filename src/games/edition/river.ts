@@ -1917,9 +1917,9 @@ export function river(
     }
     return notices;
   }
-  function cycle(options: Prop[], current?: Prop) {
+  function cycle(options: Prop[], current?: Prop, step = 1) {
     if (options.length < 2 || !current) return current;
-    return options[(options.indexOf(current) + 1) % options.length];
+    return options[(options.indexOf(current) + options.length + step) % options.length];
   }
   // Manual choices stick to the object. Otherwise use nearest, breaking ties
   // by placement order, and keep that order for cycling while runners move.
@@ -1949,6 +1949,7 @@ export function river(
       take: boolean;
       nextCargo: boolean;
       nextDevice: boolean;
+      reverseDevice?: boolean;
       requestedDevice?: Prop;
       requestedItem?: Prop;
     }[],
@@ -1966,7 +1967,7 @@ export function river(
         if (!r.nearby) missed.push("P" + (i + 1) + " can no longer grab that item.");
       }
       if (input.nextDevice && r.deviceOptions.length > 1)
-        r.target = r.chosenDevice = cycle(r.deviceOptions, r.target);
+        r.target = r.chosenDevice = cycle(r.deviceOptions, r.target, input.reverseDevice ? -1 : 1);
       else if (input.use && input.requestedDevice) {
         r.target = r.deviceOptions.includes(input.requestedDevice)
           ? input.requestedDevice

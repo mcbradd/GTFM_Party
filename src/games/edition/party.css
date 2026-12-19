@@ -440,6 +440,14 @@ nav[hidden] {
   display: none;
 }
 
+#raceGoal button {
+  margin-left: 0.6em;
+  padding: 0.1em 0.5em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}
 #raceGoal {
   margin: 0 0 0.3em;
   font-size: clamp(12px, 1.45vw, 18px);

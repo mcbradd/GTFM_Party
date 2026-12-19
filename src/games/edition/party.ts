@@ -134,6 +134,8 @@ const keys = [
 const onlineKeys = keys[0].map((code, i) =>
   i === 2 ? [code, keys[1][i], "Space"] : i < 4 ? [code, keys[1][i]] : [code],
 );
+// Bits 8–15 are reserved for host-assigned switch and cargo IDs.
+const previousDevice = 1 << 16;
 const pads = () =>
   Array.from(gamepads()).filter((p): p is Gamepad => !!p && p.mapping === "standard");
 
@@ -487,9 +489,17 @@ export async function play() {
     return "#" + rank + " " + (finish * scene.dt).toFixed(3) + "s";
   }
   const goalBar = get("#raceGoal");
+  const goalText = document.createElement("span");
+  const switchName = document.createElement("button");
+  switchName.hidden = true;
+  switchName.title = "Next switch (R) · Previous switch (Shift+R)";
+  switchName.onclick = (e) => {
+    if (room && phase === "race") taps.add(e.shiftKey ? "PreviousDevice" : "KeyR");
+  };
+  goalBar.append(goalText, switchName);
   // Read the same restored layout that determines finish eligibility. Never
   // trust a maker-supplied label or count another runner's progress as ours.
-  function onlineGoal(seat: number) {
+  function onlineGoal(seat: number, devices: ReturnType<typeof scene.raceDevices>) {
     const racing = phase === "race";
     const runner = scene.racers[seat];
     const tasks: string[] = [];
@@ -520,7 +530,14 @@ export async function play() {
         ? "P" + (seat + 1) + " · " + label
         : "You finished " + placing(seat)
       : "Each player · " + label;
-    if (goalBar.textContent !== text) goalBar.textContent = text;
+    if (goalText.textContent !== text) goalText.textContent = text;
+    const target =
+      racing && seats[seat].finish === null && runner.deviceOptions.length > 1 && runner.target;
+    switchName.hidden = !target;
+    if (target) {
+      const name = String.fromCharCode(65 + devices.indexOf(target)) + " · " + target.word + " ↻";
+      if (switchName.textContent !== name) switchName.textContent = name;
+    }
     if (racing) {
       const finished = seats.filter((s) => s.finish !== null).length;
       const heading = waitingForHost
@@ -550,7 +567,7 @@ export async function play() {
       if (switchRule.getAttribute("aria-pressed") !== String(scene.requireSwitch))
         switchRule.setAttribute("aria-pressed", String(scene.requireSwitch));
     }
-    if (room) onlineGoal(room.seat);
+    if (room) onlineGoal(room.seat, devices);
     else if (phase === "race") {
       const finished = seats.filter((s) => s.finish !== null).length;
       const objectives = [];
@@ -904,7 +921,7 @@ export async function play() {
     // A delayed press and release can arrive in one batch. Keep a one-step
     // pulse for jump, drop or interaction and restore the latest held state.
     const prior = changes.get(seat) ?? 0;
-    const pulse = phase === "race" ? prior & ~masks[seat] & ~mask & 0xfc : 0;
+    const pulse = phase === "race" ? prior & ~masks[seat] & ~mask & (0xfc | previousDevice) : 0;
     const seen = targets[sample % staleTicks][seat];
     const held = mask | (mask & 16 ? seen & 0xf00 : 0) | (mask & 32 ? seen & 0xf000 : 0);
     const tapped = pulse | (pulse & 16 ? prior & 0xf00 : 0) | (pulse & 32 ? prior & 0xf000 : 0);
@@ -925,7 +942,10 @@ export async function play() {
     pending = false;
   const turn = () => rematches * 6 + maker;
   const validMask = (n: unknown): n is number =>
-    typeof n === "number" && Number.isInteger(n) && n >= 0 && n <= 255;
+    typeof n === "number" &&
+    Number.isInteger(n) &&
+    n >= 0 &&
+    (n <= 255 || (n >= previousDevice && n <= previousDevice + 255));
 
   function loadLayout(hash: string, previewOnly = false) {
     const fresh = river();
@@ -1006,7 +1026,7 @@ export async function play() {
     if (!room) return;
     const mask = onlineKeys.reduce(
       (n, codes, i) => n | (codes.some((code) => held(code) || taps.has(code)) ? 1 << i : 0),
-      0,
+      taps.has("PreviousDevice") ? previousDevice : 0,
     );
     taps.clear();
     if (sent === mask && (!mask || displayedTick - sentAt < refreshTicks)) return;
@@ -1077,9 +1097,9 @@ export async function play() {
           typeof n === "number" &&
           Number.isInteger(n) &&
           n >= 0 &&
-          n <= 0xffff &&
+          n <= 0x1ffff &&
           ((n >> 8) & 15) <= openingPieces.length &&
-          n >> 12 <= openingPieces.length,
+          ((n >> 12) & 15) <= openingPieces.length,
       )
     ) {
       lastHostStep = performance.now();
@@ -1773,7 +1793,7 @@ export async function play() {
             deviceCount && "E switch",
             cargoCount && "F grab / drop",
             cargoCount > 1 && "Q next item",
-            deviceCount > 1 && "R next switch",
+            deviceCount > 1 && "R next switch · Shift+R previous",
           ]
             .filter(Boolean)
             .join(" | ");
@@ -1815,6 +1835,10 @@ export async function play() {
       (room ? onlineKeys : keys).some((codes) => codes.includes(e.code))
     ) {
       e.preventDefault();
+      if (room && phase === "race" && e.code === "KeyR") {
+        if (!e.repeat) taps.add(e.shiftKey ? "PreviousDevice" : "KeyR");
+        return;
+      }
       if (room && e.repeat && !pressed.has(e.code)) return;
       pressed.add(e.code);
       if (phase === "race" && !e.repeat) taps.add(e.code);
@@ -1899,7 +1923,7 @@ export async function play() {
           use = !!(mask & 16);
           take = !!(mask & 32);
           nextCargo = !!(mask & 64);
-          nextDevice = !!(mask & 128);
+          nextDevice = !!(mask & (128 | previousDevice));
         } else if (s.control === "CPU") {
           const r = scene.racers[s.i],
             p = r.body.translation();
@@ -1963,8 +1987,9 @@ export async function play() {
         const move = {
           nextCargo: actionEdge(nextCargo, s.nextCargo),
           nextDevice: actionEdge(nextDevice, s.nextDevice),
+          reverseDevice: !!(inputs && inputs[s.i] & previousDevice),
           requestedDevice: inputs && openingPieces[((inputs[s.i] >> 8) & 15) - 1],
-          requestedItem: inputs && openingPieces[(inputs[s.i] >> 12) - 1],
+          requestedItem: inputs && openingPieces[((inputs[s.i] >> 12) & 15) - 1],
           take: actionEdge(take, s.take),
           use: actionEdge(use, s.use),
           direction,
