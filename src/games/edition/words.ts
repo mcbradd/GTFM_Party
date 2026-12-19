@@ -812,13 +812,17 @@ function phraseSuggestions(
   draft: string,
   editing: boolean,
   names?: readonly string[],
-  allowed?: (name: string) => boolean,
+  resolve?: (name: string) => string[],
 ) {
   if (!draft || lookup(draft.trimEnd())) return [];
   const words = draft.split(" ");
   const options = new Set<string>();
   function offer(name: string) {
-    if (name.length <= 64 && options.size < 4 && (!allowed || allowed(name))) options.add(name);
+    if (name.length > 64 || options.size === 4) return;
+    for (const choice of resolve?.(name) ?? [name]) {
+      if (choice.length <= 64) options.add(choice);
+      if (options.size === 4) break;
+    }
   }
   for (let i = 0; i < words.length; i++) {
     const tail = words.slice(i).join(" ");
@@ -2069,21 +2073,18 @@ export function raceSuggestions(text: string, selected?: Existing) {
       add(name);
     return [...candidates];
   }
-  const senses = meanings(text, selected);
-  for (const sense of senses) add(sense.idea.name);
-  if (!senses.length) {
-    const split = splitReading(draft.trimEnd(), selected);
-    if (split) {
-      add(draft.trimEnd());
-      add(split);
-    }
+  // A correction can restore a compound whose only playable reading is the second one.
+  function alternatives(name: string) {
+    const senses = meanings(name, selected);
+    if (senses.length) return senses.map(({ idea }) => idea.name);
+    const split = splitReading(name, selected);
+    return split ? [name, split] : [];
   }
-  const matches = phraseSuggestions(
-    draft,
-    !!selected,
-    courseNames,
-    (name) => !!coursePiece(name, selected),
-  );
+  for (const name of alternatives(draft.trimEnd())) add(name);
+  const matches = phraseSuggestions(draft, !!selected, courseNames, (name) => {
+    const choices = alternatives(name);
+    return (choices.length ? choices : [name]).filter((choice) => coursePiece(choice, selected));
+  });
   for (const name of matches) if (candidates.size < 4) candidates.add(name);
   for (const name of modifierSuggestions(draft, !!selected)) {
     if (name.endsWith(" ")) {
