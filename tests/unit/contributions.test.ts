@@ -114,6 +114,7 @@ test("each pass updates a CR or merges the tested head and dispatches live publi
   const release = { ...run, display_title: "Release PR 7 base base" };
   let filename = "src/game.ts";
   let unresolved = true;
+  let refused = true;
   t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
     const path = new URL(url).pathname.replace("/repos/mcbradd/GTFM_Party/", "");
     const reply = (value: unknown) => Response.json(value);
@@ -158,6 +159,7 @@ test("each pass updates a CR or merges the tested head and dispatches live publi
         return new Response(null, { status: 403 });
       case "pulls/7/merge":
         assert.equal(data.sha, "abc");
+        if (refused) return new Response(null, { status: 405 });
         return reply({ merged: true, sha: "merged" });
       case "actions/workflows/pages.yml/dispatches":
         assert.equal(data.ref, "main");
@@ -195,6 +197,10 @@ test("each pass updates a CR or merges the tested head and dispatches live publi
   release.display_title = "Release PR 7 base base";
   await cr(/discussions/);
   unresolved = false;
+  await review(7, "base", []);
+  assert.match(comments[0].body, /GitHub refused/);
+  assert(!writes.includes("actions/workflows/pages.yml/dispatches"));
+  refused = false;
   await review(7, "base", []);
   assert.deepEqual(writes.slice(-3), [
     "pulls/7/merge",

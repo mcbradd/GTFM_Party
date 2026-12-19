@@ -1,7 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="236" height="62" viewBox="0 0 236 62" role="img" aria-labelledby="title">
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="66" viewBox="0 0 144 66" role="img" aria-labelledby="title">
   <title id="title">Set up local play</title>
-  <rect x="2" y="2" width="232" height="56" rx="14" fill="#9780d4" stroke="#281938" stroke-width="3"/>
-  <rect x="4" y="4" width="228" height="48" rx="11" fill="#c8b9fc"/>
-  <g transform="translate(16 16)" stroke="#281938" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="2" y="3" width="22" height="15" rx="2"/><path d="M1 22h24M9 8l3 3-3 3m6 0h3"/></g>
-  <text x="135" y="34" font-family="Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#281938">Set up local play</text>
+  <rect x="2" y="2" width="140" height="61" rx="14" fill="#9780d4" stroke="#281938" stroke-width="3"/>
+  <rect x="4" y="4" width="136" height="53" rx="11" fill="#c8b9fc"/>
+  <g transform="translate(11 17)" stroke="#281938" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="2" y="3" width="22" height="15" rx="2"/><path d="M1 22h24M9 8l3 3-3 3m6 0h3"/></g>
+  <text x="47" y="26" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#281938">
+    <tspan>Set up</tspan><tspan x="47" dy="18">local play</tspan>
+  </text>
 </svg>
