@@ -2,10 +2,15 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+177.1** · [2552631](https://github.com/mcbradd/GTFM_Party/commit/255263195f7dc3f35f79cb62181b725187cc1d3e) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50537371690) · Built 2026-12-19T20:42:51.049Z
+Verified **v0.1.2+180.1** · [8c6064e](https://github.com/mcbradd/GTFM_Party/commit/8c6064e064c3c29f55eecabb54b9b157d66890c8) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50537616093) · Built 2026-12-19T20:45:37.646Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [8c6064e](https://github.com/mcbradd/GTFM_Party/commit/8c6064e064c3c29f55eecabb54b9b157d66890c8) | Accept shared surface phrases in the six-player course editor (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [fc48587](https://github.com/mcbradd/GTFM_Party/commit/fc485878ed575ed421cb3bd472b504d7c95a2fb4) | Derive shared course surfaces and constrain their playable modifiers (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [9230517](https://github.com/mcbradd/GTFM_Party/commit/9230517f88171bd1ceed287d82e251da96d70ce9) | Explain maker completion bonus and penalty across six shared seats (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [cb69ef9](https://github.com/mcbradd/GTFM_Party/commit/cb69ef9c55dec7a284b5de34f2d0094a794c31fd) | Race six couriers on one word-built crossing with rotating makers and shared finish scoring (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [d6375f5](https://github.com/mcbradd/GTFM_Party/commit/d6375f51356cff5993044370e35705dc83b9dd80) | Reward exit order and hold makers accountable for finishing their course (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [2552631](https://github.com/mcbradd/GTFM_Party/commit/255263195f7dc3f35f79cb62181b725187cc1d3e) | Share pairwise finish scoring for simultaneous six-seat races (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [e2630aa](https://github.com/mcbradd/GTFM_Party/commit/e2630aae6511766adc1b3aa372a7a8fd62f25621) | Raise young animals and baby creations with food while preserving their traits (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [106d30f](https://github.com/mcbradd/GTFM_Party/commit/106d30fd0eef7b6e23c5807e207cc59dad27ce95) | Require six-player shared-screen minigames and share Classic maker scoring (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
