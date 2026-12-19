@@ -1,0 +1,332 @@
+{
+  "packet": "C4.v1",
+  "owner": "Animator",
+  "input": {
+    "deck": {
+      "ref": [3, 7, 4, 9],
+      "tick": 120,
+      "matrix": [0, -1, 1, 0, 4000, 2000]
+    },
+    "projection": {
+      "hz": 60,
+      "paintHz": 30,
+      "displayMs": 2000,
+      "pxPerM": 28,
+      "velocityMmPerS": 2000
+    },
+    "anchors": [
+      ["rider", 200, 0],
+      ["boot", 200, 0],
+      ["shadow", 200, 0],
+      ["remote", -300, 0],
+      ["wrist", 400, 300],
+      ["grip", 400, 300],
+      ["tool", 400, 300],
+      ["load", 400, 500],
+      ["target", 400, 300]
+    ],
+    "contact": {
+      "paints": [116, 118, 120, 122],
+      "socket": 2,
+      "events": [[117, 1, "acquire"], [117, 2, "release"], [119, 1, "acquire"], [121, 1, "detach"]],
+      "invalidate": ["transfer", "cancel", "thaw", "replacement", "rewind", "resync"]
+    },
+    "command": {
+      "match": 1,
+      "epoch": 4,
+      "contest": 3,
+      "phase": "Run",
+      "phaseRevision": 6,
+      "composition": 8,
+      "tick": 123,
+      "binding": 9,
+      "timing": 7,
+      "input": 11,
+      "sequence": 18,
+      "handle": {
+        "socket": 2,
+        "target": [3, 7, 4],
+        "verb": "take"
+      },
+      "live": [3, 7, 5],
+      "receipts": [51, 51]
+    },
+    "strikes": [
+      {
+        "id": 1,
+        "emitter": 1,
+        "receiver": 12,
+        "incident": 8,
+        "pitch": "low",
+        "signal": "score",
+        "onset": 120,
+        "end": 121,
+        "contributors": [1, 19],
+        "owner": 3,
+        "actor": 4
+      },
+      {
+        "id": 2,
+        "emitter": 2,
+        "receiver": 12,
+        "incident": 8,
+        "pitch": "low",
+        "signal": "score",
+        "onset": 120,
+        "end": 121,
+        "contributors": [2, 19],
+        "owner": 3,
+        "actor": 4
+      },
+      {
+        "id": 3,
+        "emitter": 3,
+        "receiver": 12,
+        "incident": 8,
+        "pitch": "low",
+        "signal": "score",
+        "onset": 120,
+        "end": 121,
+        "contributors": [3, 19],
+        "owner": 3,
+        "actor": 4
+      },
+      {
+        "id": 4,
+        "emitter": 4,
+        "receiver": 12,
+        "incident": 8,
+        "pitch": "low",
+        "signal": "score",
+        "onset": 120,
+        "end": 121,
+        "contributors": [4, 19],
+        "owner": 3,
+        "actor": 4
+      },
+      {
+        "id": 5,
+        "emitter": 5,
+        "receiver": 12,
+        "incident": 8,
+        "pitch": "low",
+        "signal": "score",
+        "onset": 120,
+        "end": 121,
+        "contributors": [5, 19],
+        "owner": 3,
+        "actor": 4
+      },
+      {
+        "id": 6,
+        "emitter": 6,
+        "receiver": 12,
+        "incident": 8,
+        "pitch": "low",
+        "signal": "score",
+        "onset": 120,
+        "end": 121,
+        "contributors": [6, 19],
+        "owner": 3,
+        "actor": 4
+      },
+      {
+        "id": 7,
+        "emitter": 1,
+        "receiver": 12,
+        "incident": 8,
+        "pitch": "low",
+        "signal": "rattle",
+        "onset": 121,
+        "end": 122,
+        "contributors": [1, 19],
+        "owner": 3,
+        "actor": 4
+      },
+      {
+        "id": 8,
+        "emitter": 1,
+        "receiver": 12,
+        "incident": 8,
+        "pitch": "low",
+        "signal": "rattle",
+        "onset": 122,
+        "end": 123,
+        "contributors": [1, 19],
+        "owner": 3,
+        "actor": 4
+      },
+      {
+        "id": 9,
+        "emitter": 1,
+        "receiver": 12,
+        "incident": 8,
+        "pitch": "low",
+        "signal": "score",
+        "onset": 125,
+        "end": 126,
+        "contributors": [1, 19],
+        "owner": 3,
+        "actor": 4
+      },
+      {
+        "id": 10,
+        "emitter": 1,
+        "receiver": 12,
+        "incident": 8,
+        "pitch": "low",
+        "signal": "score",
+        "onset": 126,
+        "end": 127,
+        "contributors": [1, 19],
+        "owner": 3,
+        "actor": 4
+      },
+      {
+        "id": 11,
+        "emitter": 1,
+        "receiver": 12,
+        "incident": 8,
+        "pitch": "low",
+        "signal": "score",
+        "onset": 127,
+        "end": 128,
+        "contributors": [1, 19],
+        "owner": 3,
+        "actor": 4
+      }
+    ],
+    "shells": [
+      {
+        "ticks": [120, 120, 122],
+        "pitches": ["low", "middle", "high"],
+        "bracket": true
+      },
+      {
+        "ticks": [120, 121, 122],
+        "pitches": ["low", "middle", "high"],
+        "bracket": false
+      },
+      {
+        "ticks": [120, 120],
+        "pitches": ["low", "low"],
+        "bracket": false
+      }
+    ],
+    "joint": {
+      "incident": 8,
+      "pulses": [21, 22],
+      "seat": 2,
+      "controller": 9,
+      "input": 11,
+      "warning": 5,
+      "coverage": 6,
+      "support": [3, 7, 4, 9],
+      "W": 60,
+      "D": 120,
+      "L": 24,
+      "F": 144,
+      "visible": [64, 121],
+      "controls": [[120, 18, "jump"], [121, 19, "reverse"]],
+      "closure": [[120, 18, 130], [121, 19, 131]],
+      "cutoff": [132, 133],
+      "forceCoverage": 6
+    }
+  },
+  "expected": {
+    "posed": [
+      ["rider", 120, 4, 9, 4000, 2200],
+      ["boot", 120, 4, 9, 4000, 2200],
+      ["shadow", 120, 4, 9, 4000, 2200],
+      ["remote", 120, 4, 9, 4000, 1700],
+      ["wrist", 120, 4, 9, 3700, 2400],
+      ["grip", 120, 4, 9, 3700, 2400],
+      ["tool", 120, 4, 9, 3700, 2400],
+      ["load", 120, 4, 9, 3500, 2400],
+      ["target", 120, 4, 9, 3700, 2400]
+    ],
+    "lifecycle": {
+      "phases": [
+        [116, "anticipate", false],
+        [118, "empty", false],
+        [120, "gripped", true],
+        [122, "empty", false]
+      ],
+      "strip": [[117, 1], [117, 2]],
+      "extraImpacts": 0,
+      "canceledReach": "retract-empty",
+      "retiredTargets": [118, 122],
+      "oldAnchorAfterInvalidation": false
+    },
+    "correction": {
+      "final": [51, 123, "refused", "target-changed"],
+      "delta": 0,
+      "grip": null,
+      "action": "aim-again",
+      "missingEdge": {
+        "connector": null,
+        "credit": null
+      },
+      "newCues": 0,
+      "points": 0
+    },
+    "sound": [1, 2, 3, 4, 5, 6, 7, 9, 10, 11],
+    "marks": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+    "orderedSteps": [0, 3, 1],
+    "decisions": {
+      "common": "cleared",
+      "exclusive": {
+        "admit": false,
+        "debit": 0
+      },
+      "laterConflict": {
+        "keepCreation": true,
+        "cancel": 22,
+        "impact": false,
+        "refund": 0
+      },
+      "missingReversal": {
+        "freezeBefore": 121,
+        "retain": 18,
+        "force": false,
+        "slot": "prove-vacancy"
+      },
+      "carryTicks": 15,
+      "handback": "sync-then-resume"
+    }
+  },
+  "refusals": [
+    {
+      "case": "wrist-tick-114",
+      "reason": "different-support-sample"
+    },
+    {
+      "case": "grip-after-release",
+      "reason": "retired-anchor"
+    },
+    {
+      "case": "slot-7-generation-5",
+      "reason": "target-changed"
+    },
+    {
+      "case": "missing-transfer",
+      "reason": "unproved-credit"
+    },
+    {
+      "case": "receipt-51-again",
+      "reason": "already-final"
+    },
+    {
+      "case": "second-score-muted",
+      "reason": "required-pulse"
+    },
+    {
+      "case": "two-exclusive-grips",
+      "reason": "no-joint-route"
+    },
+    {
+      "case": "closure-gap",
+      "reason": "unproved-force"
+    }
+  ]
+}

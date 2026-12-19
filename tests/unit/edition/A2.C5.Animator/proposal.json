@@ -1,0 +1,277 @@
+{
+  "packet": "C5.v1",
+  "owner": "Animator",
+  "input": {
+    "warning": {
+      "incident": 8,
+      "pulses": [21, 22],
+      "seat": 2,
+      "controller": 9,
+      "input": 11,
+      "warning": 5,
+      "coverage": 6,
+      "support": [3, 7, 4, 9],
+      "matrix": [0, -1, 1, 0, 4000, 2000],
+      "W": 60,
+      "L": 24,
+      "visibleThrough": [64, 120],
+      "closed": [120, 18, "jump", 130],
+      "loss": 121,
+      "vacancy": {
+        "localEmpty": true,
+        "authorityEmpty": true,
+        "carry": false,
+        "offer": 7,
+        "only": "reverse"
+      }
+    },
+    "stop": {
+      "D": 120,
+      "J": 121,
+      "F": 144,
+      "H": 133,
+      "K": 148,
+      "epoch": 7,
+      "sealMask": 63,
+      "U": 15,
+      "O": 45,
+      "S": 90,
+      "proofFence": 105,
+      "R": 120
+    },
+    "takes": [
+      [42, 48, "disabled"],
+      [44, 50, "disabled"],
+      [45, 51, "pending"],
+      [46, 52, "pending"],
+      [54, 60, "pending"],
+      [81, 87, "pending"],
+      [89, 95, "pending"],
+      [90, 104, "pending"],
+      [91, 104, "disabled"],
+      [90, 105, "late"],
+      [90, 106, "late"]
+    ],
+    "prefix": {
+      "early": 42,
+      "release": 46,
+      "fresh": 54,
+      "again": 81,
+      "heldFrom": 119,
+      "otherSeat": 4,
+      "lease": 15,
+      "sealAt": 104,
+      "priorTick": 120
+    },
+    "stamp": {
+      "D": 120,
+      "H": 132,
+      "K": 147,
+      "requests": [[2, 51], [1, 52]],
+      "tick": 134,
+      "sampleMs": 25,
+      "guestIngressMs": 100,
+      "noticeMs": 75,
+      "cutoffThirdMs": 700,
+      "sealCutoffMs": 1750,
+      "restartMs": 2000,
+      "retry": 51
+    },
+    "lock": {
+      "draftRoute": [4, 7],
+      "invalidOffer": 12,
+      "quote": 41,
+      "travelOnlyQuote": 42,
+      "price": 1
+    },
+    "replay": {
+      "original": [1, 2, 3],
+      "returning": [3, 2],
+      "confirmed": [2, 3],
+      "accepted": [2, 3],
+      "source": "b",
+      "links": [["a", "b"], ["b", "c"]],
+      "excluded": ["a", 2],
+      "common": ["b", -3],
+      "epoch": 7,
+      "lockMask": 5,
+      "pages": 24,
+      "corrupt": 24
+    },
+    "rates": {
+      "board": 4096,
+      "travel": 4096,
+      "field": [[72, 56], [64, 12], [24, 40], [6, 96], [64, 8], [72, 16], [1, 192]],
+      "page": [128, 384, 960, 192, 384],
+      "pages": 24,
+      "make": [2160, 48],
+      "run": [2400, 112],
+      "masks": [6222, 2],
+      "holds": [6, 128],
+      "metadata": 3172
+    },
+    "history": {
+      "creator": 3,
+      "amender": 6,
+      "trigger": 4,
+      "source": [3, 7, 4],
+      "replacement": [3, 7, 5],
+      "events": [[117, 1, "acquire"], [117, 2, "release"]],
+      "controller": "CPU",
+      "missing": "support"
+    }
+  },
+  "expected": {
+    "motion": {
+      "frozenThrough": 120,
+      "first": 121,
+      "at": 120,
+      "remaining": 23,
+      "lastInput": 2399
+    },
+    "outcomes": {
+      "accepted": [54],
+      "queued": [],
+      "expiredAt": 134,
+      "blockedAdmission": "no-joint-route",
+      "occupied": ["wrong-held", "release", "neutral", "valid-miss", "jump"],
+      "gapOnly": "interrupt",
+      "unsealed": "interrupt",
+      "overlapExtraTicks": 0,
+      "usable29": "CPU",
+      "repeatedLoss": "CPU",
+      "noProof": "cancel-harm",
+      "newImpact": false
+    },
+    "handback": {
+      "actor": "CPU",
+      "recap": "CPU",
+      "credit": null,
+      "resolved": 144,
+      "synced": 148,
+      "resume": 149,
+      "humanFrom": 150,
+      "controller": 10
+    },
+    "stamp": {
+      "custody": "private",
+      "queuedSpend": 0,
+      "first": 120,
+      "applyAfterRThirdMs": 700,
+      "freshOpenAfterRMs": 250,
+      "resolveKAfterRMs": 450,
+      "applied": [[51, -1], [52, -1]],
+      "movedInstead": [51, "target-changed", 0],
+      "interrupted": [51, "unresolved", 0],
+      "repeatDebits": 0
+    },
+    "lock": {
+      "refused": {
+        "editable": true,
+        "spent": 0,
+        "reserved": 0
+      },
+      "travelOnly": {
+        "route": [4, 7],
+        "offer": null,
+        "needsLock": true
+      },
+      "locked": {
+        "quote": 42,
+        "reserved": 1,
+        "paid": 0
+      },
+      "journey": {
+        "debited": 1,
+        "repeat": 0
+      },
+      "contestedLoss": {
+        "paid": 1,
+        "award": 0
+      }
+    },
+    "replay": {
+      "healthyRoom": "preserve-locks-and-clock",
+      "partial": ["Orders", 0, 0],
+      "revealed": ["Journey", 1],
+      "settled": ["Arrival", 0],
+      "interruptedRun": ["Count", 0],
+      "afterVerdict": "show-once",
+      "branch": "c",
+      "epoch": 8,
+      "seats": [2, 3],
+      "cpu": [1, 4, 5, 6],
+      "carriedScore": -3,
+      "staleBinding": "refused",
+      "missingParent": "stop",
+      "recap": "previous"
+    },
+    "limits": {
+      "field": 8192,
+      "page": 2048,
+      "interactive": 65536,
+      "reconstruction": 388864,
+      "spare": 4352,
+      "archive": 9437184,
+      "link": 2048
+    },
+    "history": {
+      "label": "reconstructed",
+      "ownership": 3,
+      "changesBy": 6,
+      "wakeBy": 4,
+      "physical": [3, 7, 4],
+      "ordinals": [[117, 1], [117, 2]],
+      "controller": "CPU",
+      "attached": false,
+      "connector": null,
+      "reissued": {
+        "audio": 0,
+        "score": 0,
+        "grant": 0
+      }
+    }
+  },
+  "refusals": [
+    {
+      "case": "tap-42",
+      "reason": "release-then-press"
+    },
+    {
+      "case": "replace-jump",
+      "reason": "occupied-D"
+    },
+    {
+      "case": "loss-with-carry",
+      "reason": "not-vacant"
+    },
+    {
+      "case": "seal-mask-31",
+      "reason": "unsealed-K"
+    },
+    {
+      "case": "first-step-122",
+      "reason": "skipped-reversal"
+    },
+    {
+      "case": "cpu-credit-to-guest",
+      "reason": "wrong-actor"
+    },
+    {
+      "case": "old-epoch",
+      "reason": "stale-binding"
+    },
+    {
+      "case": "corrupt-page-24",
+      "reason": "preserve-prior-recap"
+    },
+    {
+      "case": "excluded-plus-two",
+      "reason": "superseded-branch"
+    },
+    {
+      "case": "stale-connector",
+      "reason": "missing-transfer"
+    }
+  ]
+}
