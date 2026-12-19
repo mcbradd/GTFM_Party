@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+207.1** · [199aed4](https://github.com/mcbradd/GTFM_Party/commit/199aed4e71ad1e2c69daffa1c4613030773fa15f) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50542558471) · Built 2026-12-19T21:34:43.155Z
+Verified **v0.1.2+208.1** · [bdf762a](https://github.com/mcbradd/GTFM_Party/commit/bdf762ae40129dcd16984249780d3c8d4020c028) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50542702405) · Built 2026-12-19T21:36:06.437Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [bdf762a](https://github.com/mcbradd/GTFM_Party/commit/bdf762ae40129dcd16984249780d3c8d4020c028) | Check every contributed pair in both orders and exercise first-time delivery authorization (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [cb9b36c](https://github.com/mcbradd/GTFM_Party/commit/cb9b36c01da485e1c2680fd76e464f352bcd702e) | Rotate five playable maker courses through vacant seats with shared route rules (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [aa6247b](https://github.com/mcbradd/GTFM_Party/commit/aa6247b1f7bde518fc0cd1512a4fb96f850dbe9b) | Add object-building from &#35;5 (comment 7875078504) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [2b685ec](https://github.com/mcbradd/GTFM_Party/commit/2b685ece381301b13de0e3f63c333d21a5932eee) | Ride shared rafts, powered boats and swimming animals across the river (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
