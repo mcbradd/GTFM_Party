@@ -1,0 +1,246 @@
+{
+  "packet": "C5.v1",
+  "owner": "Conductor",
+  "input": {
+    "room": {
+      "match": 21,
+      "epoch": 3,
+      "contest": 1,
+      "phase": "Orders",
+      "phaseRevision": 7,
+      "timingEpoch": 2,
+      "binding": 6,
+      "seat": 4,
+      "hz": 60,
+      "transitTicks": 12
+    },
+    "route": {
+      "path": ["S.b", "S.l", "S.w"],
+      "fare": 1,
+      "step": 1,
+      "toll": 0,
+      "mark": "Sail",
+      "flag": false,
+      "receiver": 8
+    },
+    "commands": [
+      [40, 600, "Lock", "unsupported"],
+      [41, 720, "Lock", "stale"],
+      [null, 810, "Travel only", "withdraw"],
+      [42, 899, "Lock", "revised"],
+      [43, 899, "Lock", "valid competing branch"]
+    ],
+    "stop": {
+      "phase": "Run",
+      "incident": 9,
+      "D": 60,
+      "K": 87,
+      "request": 44,
+      "tick": 74,
+      "sampleMs": 25,
+      "ingressMs": 100,
+      "releaseMs": 2000,
+      "sealMs": 1600
+    },
+    "replay": {
+      "newMatch": 22,
+      "epoch": 4,
+      "originalHumans": [3, 4],
+      "host": 3,
+      "proofMs": [1000, 29999],
+      "confirmMs": [1000, 19999],
+      "record": ["Orders", "reveal", "settled"],
+      "peerDepths": [3, 2],
+      "proposal": 71
+    }
+  },
+  "expected": {
+    "orders": {
+      "refused": [40, 41],
+      "retained": ["route", "local draft"],
+      "sealed": false,
+      "reserve": 0,
+      "spent": 0,
+      "votes": 0,
+      "claims": 0,
+      "newQuote": ["S.w", "Sail", 1, 0, "no offer", "Lock"],
+      "submittedByWithdrawal": false,
+      "timeout": ["S.b", "S.l", 0, "Leaf", "claim flag"],
+      "drainBeforeDefault": true
+    },
+    "lock": {
+      "sample": 14990,
+      "custody": {
+        "seat": 4,
+        "id": 42,
+        "tick": 899,
+        "cutoffMs": 15200,
+        "ingressMs": 15065,
+        "payloadSHA256": "3b8e9e0cbca9fa442b590858aee591ed3ced4f11751abd47e7909a86a520f0c4",
+        "reserve": 0,
+        "delta": 0
+      },
+      "public": {
+        "sealed": [1, 4]
+      },
+      "final": [
+        {
+          "id": 42,
+          "status": "reserved",
+          "reserve": 1,
+          "delta": 0,
+          "tick": 899
+        }
+      ],
+      "retry": {
+        "id": 42,
+        "status": "reserved",
+        "reserve": 1,
+        "delta": 0,
+        "tick": 899
+      },
+      "grossMs": {
+        "custody": [150, 160],
+        "final": [285, 300]
+      },
+      "deductMs": 0,
+      "netMs": {
+        "custody": [150, 160],
+        "final": [285, 300]
+      }
+    },
+    "journey": {
+      "revealSeats": [1, 2, 3, 4, 5, 6],
+      "debits": [-1],
+      "balance": 0,
+      "mark": "Sail",
+      "revised": "no offer",
+      "competing": {
+        "id": 43,
+        "reserved": 1,
+        "debits": [-1],
+        "mark": "Sail",
+        "winner": 1,
+        "reason": "priority",
+        "effect": false
+      }
+    },
+    "run": {
+      "custody": [44, 4, 100, 0, 0],
+      "oldDueThirdMs": [700, 1350],
+      "shiftedDueThirdMs": 6700,
+      "grossMs": {
+        "custody": [150, 165],
+        "final": [2290, 2300]
+      },
+      "netMs": {
+        "custody": [150, 165],
+        "final": [290, 300]
+      },
+      "final": [
+        {
+          "id": 44,
+          "status": "applied",
+          "reserve": 0,
+          "delta": -1,
+          "tick": 74
+        }
+      ],
+      "changedTarget": [
+        {
+          "id": 44,
+          "status": "refused",
+          "reserve": 0,
+          "delta": 0,
+          "tick": 74
+        }
+      ],
+      "missingSeal": [2000, "interrupted", 44, "unresolved", 0],
+      "prefix": {
+        "occupiedD": "retain",
+        "gapD1": "prove separately",
+        "earlyTap": "reject",
+        "vacancy": "fresh movement",
+        "force": "blocked until proved",
+        "resumeAt": 60
+      }
+    },
+    "restore": {
+      "shortRejoin": [4, "Resume", 42, "reserved", 1, 0],
+      "partialReplay": ["Orders", 0, 0, 0],
+      "common": ["reveal", 71, [3, 4], [1, 2, 5, 6]],
+      "acceptedControls": [[3, 71], [4, 71]],
+      "replayed": ["Journey", "recorded routes", 1, 1],
+      "settledReplay": ["Arrival", "same opening", 0, 0],
+      "corruptPage": ["keep prior recap", "retry"],
+      "staleEpoch": "refuse"
+    },
+    "support": {
+      "generation": 5,
+      "offsetMs": 100,
+      "tick": 60,
+      "transformId": 271,
+      "attached": {
+        "rider": 271,
+        "tool": 271,
+        "grip": 271,
+        "load": 271
+      },
+      "anticipation": 48,
+      "acquisition": 52,
+      "lastFrame": 59,
+      "detachment": 61,
+      "recoveredFrame": 62,
+      "recoveredSupport": null,
+      "warning": {
+        "revision": 7,
+        "incident": 9,
+        "visibleFrom": 20,
+        "required": ["Jump", "steer"],
+        "closure": 60,
+        "force": 90,
+        "overlap": [90, 91]
+      },
+      "blocked": "no force",
+      "interruptedHold": "release before reuse",
+      "handback": "sync and Resume",
+      "maxHolds": 6,
+      "maxDisplacementMs": 12000,
+      "wrongRestart": "interrupt"
+    }
+  },
+  "refusals": [
+    {
+      "case": "ingress 15200 ms",
+      "reason": "late"
+    },
+    {
+      "case": "timing epoch 1",
+      "reason": "stale epoch"
+    },
+    {
+      "case": "missing K seal",
+      "reason": "interrupt before disputed spend"
+    },
+    {
+      "case": "duplicate final",
+      "reason": "repeat receipt only"
+    },
+    {
+      "case": "seat 4 proof at 30000 ms",
+      "reason": "registration closed"
+    },
+    {
+      "case": "seat 3 approval at 20000 ms",
+      "reason": "no replay"
+    },
+    {
+      "case": "corrupt last page",
+      "reason": "preserve prior save"
+    },
+    {
+      "case": "claim seat by room code",
+      "reason": "original proof required"
+    }
+  ]
+}
