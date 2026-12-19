@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+227.1** · [ade078f](https://github.com/mcbradd/GTFM_Party/commit/ade078fb1e70aadba09053c4df1330a7e8b12943) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50545924587) · Built 2026-12-19T22:08:43.713Z
+Verified **v0.1.2+228.1** · [15fa523](https://github.com/mcbradd/GTFM_Party/commit/15fa523361d31615898c4fd6c305e46519f31377) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50546300046) · Built 2026-12-19T22:12:21.749Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [15fa523](https://github.com/mcbradd/GTFM_Party/commit/15fa523361d31615898c4fd6c305e46519f31377) | Wake sleeping animals with shared musical switches and visible sound ranges (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [ade078f](https://github.com/mcbradd/GTFM_Party/commit/ade078fb1e70aadba09053c4df1330a7e8b12943) | Put all four directions on the left and support running jumps with one thumb (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [2329576](https://github.com/mcbradd/GTFM_Party/commit/23295768b654b310bfc851b9879dee38261d2d63) | Magnify touch placement and show valid targets during maker turns (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [1091b0b](https://github.com/mcbradd/GTFM_Party/commit/1091b0b53fb6e99d6aa83fb04577cd98e5b53cd4) | Make drinks shared sprint pickups and lures for thirsty animals (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
