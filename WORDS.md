@@ -2,47 +2,49 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+229.1** · [c6960b1](https://github.com/mcbradd/GTFM_Party/commit/c6960b1af44c3fa99d71f3b7ccc741ed71abcbd9) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50546453517) · Built 2026-12-19T22:14:10.683Z
+Verified **v0.1.2+231.1** · [9f051d4](https://github.com/mcbradd/GTFM_Party/commit/9f051d4aa7c252842cb20ac37873dd3a6e8f65db) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50546896090) · Built 2026-12-19T22:18:20.693Z
 
 Use `/join object` on [#5](https://github.com/mcbradd/GTFM_Party/issues/5). Assignments skip current reservations. This release snapshot includes reserved work.
 
 ## Ready for a contribution
 
-| Word | Newly ready nouns | All descendants | Distinct reporters | Image-label counts |
-| --- | ---: | ---: | ---: | ---: |
-| object-shoe | 5 | 5 | 0 | 8592 |
-| object-sign | 3 | 4 | 0 | 16938 |
-| object-hat | 3 | 4 | 0 | 13601 |
-| adjective-greased | 2 | 2 | 0 | 246 |
-| object-house | 0 | 0 | 0 | 3019 |
-| object-glove | 0 | 0 | 0 | 2810 |
-| object-jersey | 0 | 0 | 0 | 1117 |
-| object-store | 0 | 0 | 0 | 733 |
-| object-wristband | 0 | 0 | 0 | 683 |
-| object-mat | 0 | 0 | 0 | 614 |
-| object-tank-top | 0 | 0 | 0 | 584 |
-| object-headband | 0 | 0 | 0 | 565 |
-| object-sweatshirt | 0 | 0 | 0 | 446 |
-| object-blouse | 0 | 0 | 0 | 363 |
-| object-garage | 0 | 0 | 0 | 245 |
+[Implementation confidence](https://github.com/mcbradd/GTFM_Party/blob/main/docs/AI-CONTRIBUTOR.md#implementation-confidence) estimates how clearly the brief specifies a correct first submission. Higher confidence comes first. Within each tier, prefer words that unlock more work.
+
+| Word | Confidence | Reason | Newly ready nouns | All descendants | Distinct reporters | Image-label counts |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| adjective-greased | High | The recipe fixes both sliding and oil. Only the pattern is open. | 2 | 2 | 0 | 246 |
+| object-tank-top | High | Shirt supplies all reactions. Sleeve length distinguishes the silhouette. | 0 | 0 | 0 | 584 |
+| object-sweatshirt | High | Shirt supplies all reactions. Sleeve length distinguishes the silhouette. | 0 | 0 | 0 | 446 |
+| object-shoe | Medium | The lift and inherited rebound must work together on contact. | 5 | 5 | 0 | 8592 |
+| object-sign | Medium | The warning fixes braking. A second trigger and its interaction need design. | 3 | 4 | 0 | 16938 |
+| object-hat | Medium | Wind behavior is specified. The nearby runner response and its priority are open. | 3 | 4 | 0 | 13601 |
+| object-house | Medium | The building lift is inherited. Both poses must communicate its state on a different facade. | 0 | 0 | 0 | 3019 |
+| object-jersey | Medium | Shirt behavior is fixed. Distinguishing both poses from a shirt needs care. | 0 | 0 | 0 | 1117 |
+| object-store | Medium | The building lift is inherited. Both poses must communicate its state on a different facade. | 0 | 0 | 0 | 733 |
+| object-mat | Medium | The lift and inherited rebound must work together on contact. | 0 | 0 | 0 | 614 |
+| object-blouse | Medium | Shirt behavior is fixed. Distinguishing both poses from a shirt needs care. | 0 | 0 | 0 | 363 |
+| object-garage | Medium | The building lift is inherited. Both poses must communicate its state on a different facade. | 0 | 0 | 0 | 245 |
+| object-glove | Low | The brief requires a lift but leaves how the wearable signals that effect unclear. | 0 | 0 | 0 | 2810 |
+| object-wristband | Low | The brief requires a lift but leaves how the wearable signals that effect unclear. | 0 | 0 | 0 | 683 |
+| object-headband | Low | The brief requires a lift but leaves how the wearable signals that effect unclear. | 0 | 0 | 0 | 565 |
 
 ## Waiting on a word
 
-- object-street-sign needs object-sign
-- object-billboard needs object-sign
-- object-plaque needs object-sign
-- object-stop-sign needs object-street-sign
-- object-cap needs object-hat
-- object-beanie needs object-hat
-- object-visor needs object-hat
-- object-baseball-cap needs object-cap
-- object-boot needs object-shoe
-- object-sneaker needs object-shoe
-- object-sandal needs object-shoe
-- object-tennis-shoe needs object-shoe
-- object-cleat needs object-shoe
-- object-pedal needs adjective-greased
-- object-gearbox needs adjective-greased
+- object-street-sign (High confidence) needs object-sign
+- object-billboard (High confidence) needs object-sign
+- object-plaque (Low confidence) needs object-sign
+- object-stop-sign (High confidence) needs object-street-sign
+- object-cap (Medium confidence) needs object-hat
+- object-beanie (High confidence) needs object-hat
+- object-visor (Medium confidence) needs object-hat
+- object-baseball-cap (High confidence) needs object-cap
+- object-boot (High confidence) needs object-shoe
+- object-sneaker (Medium confidence) needs object-shoe
+- object-sandal (High confidence) needs object-shoe
+- object-tennis-shoe (Medium confidence) needs object-shoe
+- object-cleat (Medium confidence) needs object-shoe
+- object-pedal (Medium confidence) needs adjective-greased
+- object-gearbox (Medium confidence) needs adjective-greased
 
 ## Needs a functional brief or component tests
 

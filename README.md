@@ -2,14 +2,15 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+229.1** · [c6960b1](https://github.com/mcbradd/GTFM_Party/commit/c6960b1af44c3fa99d71f3b7ccc741ed71abcbd9) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50546453517) · Built 2026-12-19T22:14:10.683Z
+Verified **v0.1.2+231.1** · [9f051d4](https://github.com/mcbradd/GTFM_Party/commit/9f051d4aa7c252842cb20ac37873dd3a6e8f65db) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50546896090) · Built 2026-12-19T22:18:20.693Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
 ## Project progress
 
-14 of 15 project issues closed at verification, excluding the ongoing sign-up thread. Issue status tracks planning. The catalog below counts playable designs.
+14 of 16 project issues closed at verification, excluding the ongoing sign-up thread. Issue status tracks planning. The catalog below counts playable designs.
 
+- Open · [#40](https://github.com/mcbradd/GTFM_Party/issues/40) &#91;Post-Alpha&#93; Verify typed words with players and prioritize behavior gaps
 - Closed · [#35](https://github.com/mcbradd/GTFM_Party/issues/35) Show a distinct version and local timestamp for every build
 - Closed · [#32](https://github.com/mcbradd/GTFM_Party/issues/32) Explain what players build and how to make a first contribution
 - Closed · [#30](https://github.com/mcbradd/GTFM_Party/issues/30) Identify successful PR Release events by workflow path
@@ -38,11 +39,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [9f051d4](https://github.com/mcbradd/GTFM_Party/commit/9f051d4aa7c252842cb20ac37873dd3a6e8f65db) | Assign the clearest typed-word implementations first and show confidence in the queue (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [0510ee9](https://github.com/mcbradd/GTFM_Party/commit/0510ee9a71c28b4411908a82f8f8603a77934f9d) | Give each runner independent lift and release from shared balloons (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [c6960b1](https://github.com/mcbradd/GTFM_Party/commit/c6960b1af44c3fa99d71f3b7ccc741ed71abcbd9) | Restrict work to the six-player proof and exclude local multiplayer and two-player mode (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [15fa523](https://github.com/mcbradd/GTFM_Party/commit/15fa523361d31615898c4fd6c305e46519f31377) | Wake sleeping animals with shared musical switches and visible sound ranges (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [ade078f](https://github.com/mcbradd/GTFM_Party/commit/ade078fb1e70aadba09053c4df1330a7e8b12943) | Put all four directions on the left and support running jumps with one thumb (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [2329576](https://github.com/mcbradd/GTFM_Party/commit/23295768b654b310bfc851b9879dee38261d2d63) | Magnify touch placement and show valid targets during maker turns (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [1091b0b](https://github.com/mcbradd/GTFM_Party/commit/1091b0b53fb6e99d6aa83fb04577cd98e5b53cd4) | Make drinks shared sprint pickups and lures for thirsty animals (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
