@@ -3572,6 +3572,7 @@ export function painter(c: CanvasRenderingContext2D) {
         item.animal ||
         item.noun === "fish" ||
         item.noun === "bird" ||
+        item.art === "speedboat" ||
         item.art === "plane" ||
         item.art === "helicopter"
       )
@@ -3925,7 +3926,7 @@ export function painter(c: CanvasRenderingContext2D) {
         } else if (r.mode?.kind === "Drive") {
           const craft = r.mode.item;
           const size =
-            craft.art === "helicopter" || craft.art === "plane"
+            craft.art === "speedboat" || craft.art === "helicopter" || craft.art === "plane"
               ? Math.min(0.72, craft.w / 125, craft.h / 69)
               : Math.min(1, craft.w / 54, craft.h / 48 + 0.25);
           c.save();
