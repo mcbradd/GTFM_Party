@@ -90,6 +90,10 @@ Try `a hotel with a gate and a fast elevator`. Tap **Open**, then **Ride lift**.
 
 Type `a hotel with an elevator`, `a skyscraper with an express lift` or `an office building with a freight lift`. The lift runs from the ground to the roof and counts as part of the same build. Attach a parcel to the building and tap **Ride lift**. Reversing your platform leaves the other racers moving in their own directions.
 
+Try `a police station with a jail door`, `a hospital with an express elevator` or `a bank with a locked blue vault door`. Use a `blue key` to open the vault door. Turn on **Require switch** if every racer must operate it. A `train station` comes with stairs. Using a `railway station` afterward counts as the same item.
+
+For places that start as signs, add `building` or describe a route. For example, `school` places a short sign, `school building` has stairs and `a school with a ramp` has a slope to the roof.
+
 A `fire station` has a pole to the roof. A `fire tower` has a ladder. Try `a fire station with a locked blue fire exit` and a `blue key`. Unlock the entrance, tap **Climb** and move up or down. To change the route, try `a firehouse with spiral stairs` or `a fire station with an express elevator`. Use `a fire station on fire` if you want flames.
 
 Try `a castle with a spiral staircase`. Climb around the central post to the parcel on the roof. A `tower with a fire escape` gives everyone a straight climb. A `hotel with a service elevator` lets each player call a lift.

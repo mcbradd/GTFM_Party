@@ -302,7 +302,7 @@ export function painter(c: CanvasRenderingContext2D) {
     c.save();
     c.translate(p.x, p.y);
     c.rotate(angle);
-    if (o.miniature || !o.icon) c.translate(0, -o.h / 2 - 6);
+    if (o.miniature || !o.icon || o.art === "highrise") c.translate(0, -o.h / 2 - 6);
     box(-width / 2, -height / 2, width, height, ink, 5);
     c.textAlign = "center";
     c.textBaseline = "middle";

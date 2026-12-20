@@ -109,6 +109,12 @@ export function openRace(scene: Scene, hash: string) {
         savedName = "collectible " + name;
         idea = coursePiece(savedName);
       }
+      // Old fitted place signs have a smaller footprint than the full
+      // buildings created by new requests. Keep their original geometry.
+      if (idea?.word.endsWith(" building") && idea.name !== savedName) {
+        savedName = name + " sign";
+        idea = coursePiece(savedName);
+      }
       if (!idea || idea.name !== savedName || boundaryHint(at, idea)) return false;
       scene.drop(idea, at);
     }

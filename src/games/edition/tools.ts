@@ -409,7 +409,7 @@ export function workshop(inherit: Inherit) {
   );
   inherit(
     "safe",
-    "vault|bank vault|vault door|bank safe|floor safe|wall safe|gun safe|hotel safe|money safe|safe door",
+    "vault|bank vault|bank safe|floor safe|wall safe|gun safe|hotel safe|money safe",
     { hasLock: true, w: 90, h: 95 },
   );
   inherit(
@@ -425,6 +425,11 @@ export function workshop(inherit: Inherit) {
       w: 35,
       h: 142,
     },
+  );
+
+  inherit(
+    "security gate",
+    "vault door|bank vault door|safe door|strongroom door|hospital door|school door|office door|station door|train station gate|police station door|subway gate|ticket gate|airport gate|shop door|store door|warehouse door|factory door|loading bay door|shop gate|school gate",
   );
 
   // A built-in belt stays anchored. A conveying object can still drift or fly.

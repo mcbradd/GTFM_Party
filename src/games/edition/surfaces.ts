@@ -1,4 +1,132 @@
 import type { Inherit } from "./lexicon";
+import type { Traits } from "./words";
+
+// Keep a bare place sign at its original size. Give a request for an
+// entrance or a physical route a building with room for the passage.
+export function addDestinations(nouns: Map<string, Traits>) {
+  const sites = new Map<string, string>();
+  const aliases = new Map<string, string>();
+  const highRise = nouns.get("high rise")!;
+  function register(color: string, height: number, icon: string, groups: string[]) {
+    for (const group of groups) {
+      const names = group.split("|");
+      const canonical = names[0];
+      const building: Traits = {
+        ...highRise,
+        w: 144,
+        h: height,
+        color,
+        icon,
+        concept: "building",
+        defaultClimb: "stairs",
+      };
+      for (const name of names) {
+        const prior = nouns.get(name);
+        if (prior && prior.concept !== "place" && prior.concept !== "building")
+          throw Error("Existing object: " + name);
+        const full = prior ? name + " building" : name;
+        if (prior) {
+          sites.set(name, full);
+          // Older links may already have fitted routes on short signs.
+          nouns.set(name + " sign", prior);
+          aliases.set(name + " sign", canonical);
+        }
+        if (!nouns.has(full)) nouns.set(full, building);
+        aliases.set(full, canonical);
+        aliases.set(name, canonical);
+      }
+    }
+  }
+  register("#496e9e", 152, "★", [
+    "police station|police department|police headquarters|police precinct|police office|police hq|police post|cop shop",
+    "sheriff's office|sheriff office|sheriff's station|sheriff station",
+    "prison|penitentiary|correctional facility",
+    "jail|county jail",
+    "courthouse|court house",
+    "town hall|townhall",
+    "city hall|cityhall",
+    "embassy",
+    "consulate",
+    "post office|postoffice|postal office",
+  ]);
+  register("#458781", 136, "↔", [
+    "station",
+    "train station|railway station|railroad station|rail station|train depot|railway depot|railroad depot|train terminal",
+    "subway station|metro station|underground station|tube station",
+    "tram station|streetcar station",
+    "bus station|bus depot|bus terminal|coach station",
+    "airport|airport terminal|air terminal",
+    "ferry terminal|ferry station",
+    "gas station|petrol station|service station|filling station|fuel station",
+    "garage|parking garage|parking structure|car park",
+    "depot",
+  ]);
+  register("#69aaa7", 184, "+", [
+    "hospital|medical center|medical centre|general hospital|city hospital",
+    "clinic|medical clinic|health clinic",
+    "ambulance station|ambulance depot",
+    "pharmacy|drugstore|drug store",
+    "laboratory|lab|research lab",
+    "veterinary clinic|animal hospital|vet clinic",
+  ]);
+  register("#b5754c", 156, "⌂", [
+    "school|schoolhouse|school house",
+    "elementary school|primary school",
+    "middle school",
+    "high school|secondary school",
+    "preschool",
+    "kindergarten",
+    "daycare|day care",
+    "college",
+    "university|uni",
+    "library|public library",
+    "museum",
+    "gallery|art gallery",
+    "church",
+    "chapel",
+    "mosque",
+    "temple",
+    "palace",
+    "theater|theatre",
+    "cinema|movie theater|movie theatre",
+    "gym|gymnasium",
+    "stadium",
+    "arena",
+    "aquarium",
+  ]);
+  register("#b85951", 134, "▦", [
+    "store|shop",
+    "supermarket|grocery store|grocery shop",
+    "mall|shopping mall|shopping center|shopping centre",
+    "bank",
+    "restaurant|restraunt|resturant",
+    "cafe|coffee shop",
+    "bakery",
+    "deli|delicatessen",
+    "barbershop|barber shop",
+    "salon",
+    "laundromat",
+    "factory",
+    "warehouse",
+    "workshop",
+    "brewery",
+    "hangar",
+    "inn",
+    "motel",
+    "guesthouse|guest house",
+    "lodge",
+    "clubhouse|club house",
+    "resort",
+    "headquarters",
+    "office",
+    "apartment",
+    "condo",
+    "community center|community centre",
+    "convention center|convention centre",
+    "shopping plaza|strip mall",
+  ]);
+  return { sites, aliases };
+}
 
 export type Coating = "oily" | "gluey" | "muddy";
 

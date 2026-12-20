@@ -15,7 +15,7 @@ import { equipmentFor, trailingTraits } from "./phrasing.ts";
 import { offline } from "./power.ts";
 import type { Costume, Interest } from "./roles";
 import { invalidDraft, nounForms, searchKey } from "./spellings.ts";
-import type { Coating } from "./surfaces";
+import { addDestinations, type Coating } from "./surfaces";
 import { adjectiveSpec, briefs, definition, orderOf } from "./vocabulary.ts";
 
 type Kind = "plank" | "crate" | "spring" | "ball" | "boat" | "cloud" | "rocket" | "fish" | "bird";
@@ -94,7 +94,7 @@ export type Traits = {
   wheels?: boolean;
   iceGrip?: number;
   climbPath?: "vertical" | "steps" | "face";
-  defaultClimb?: "fire pole" | "fire ladder";
+  defaultClimb?: "fire pole" | "fire ladder" | "stairs";
   mountAction?: "Drive" | "Ride";
   saddleHeight?: number;
   tool?: "saw" | "axe" | "hammer" | "pick" | "drill" | "shears" | "blade" | "shovel";
@@ -643,6 +643,7 @@ refine(
 refine("button|push button|pushbutton", { courseControl: "button", w: 58, h: 34 });
 refine("gravy", { lure: "meat", flavor: "meat" });
 addEnglish(nouns);
+const destinations = addDestinations(nouns);
 // Register servings before plural, completion and container indexes are built.
 // Keep the drink's effects and use the existing vessel drawings and sizes.
 const servings = new Map<string, string>();
@@ -714,6 +715,7 @@ for (const [noun, ...variants] of [
 ]) {
   for (const variant of variants) useNames.set(compact(variant), noun);
 }
+for (const [name, key] of destinations.aliases) useNames.set(compact(name), key);
 // Every alias of the same rescue building has the same route and use credit.
 for (const canonical of ["fire station", "fire tower"]) {
   const building = nouns.get(canonical);
@@ -1411,7 +1413,10 @@ export function describe(text: string, selected?: Existing, course = false) {
     }
     words.shift();
   }
-  const requested = nounText(words.join(" "));
+  const head = nounText(words.join(" "));
+  const site = destinations.sites.get(forms.get(head) ?? head);
+  const requested =
+    site && ["gated", "locked", "laddered"].some((m) => modifiers.has(category(m)!)) ? site : head;
   const age = modifiers.get(category("young")!);
   const word =
     age && traits.get(age) === "grown" ? (lookup(requested)?.maturesTo ?? requested) : requested;
@@ -1760,7 +1765,8 @@ export function describe(text: string, selected?: Existing, course = false) {
     : has("stepped") || has("ramped") || has("lift-equipped") || has("unclimbable")
       ? undefined
       : base.defaultClimb;
-  const fittedClimb = fixture ? lookup(fixture) : undefined;
+  const builtInSteps = fixture === "stairs";
+  const fittedClimb = fixture && !builtInSteps ? lookup(fixture) : undefined;
   const liftName = modifiers.get(category("lift-equipped")!) ?? "";
   const fittedLift =
     course && has("lift-equipped")
@@ -1832,7 +1838,7 @@ export function describe(text: string, selected?: Existing, course = false) {
       ? ("escalator" as const)
       : applied.includes("spiral-stepped")
         ? ("spiral" as const)
-        : has("stepped")
+        : has("stepped") || builtInSteps
           ? ("stairs" as const)
           : has("ramped")
             ? ("ramp" as const)
@@ -1850,7 +1856,7 @@ export function describe(text: string, selected?: Existing, course = false) {
         : undefined,
     climbPath: has("unclimbable")
       ? undefined
-      : has("stepped") || has("ramped")
+      : builtInSteps || has("stepped") || has("ramped")
         ? ("steps" as const)
         : has("laddered") || fittedClimb || fittedLift
           ? ("vertical" as const)
