@@ -1986,6 +1986,49 @@ export function river(
     }
     return chosen && options.includes(chosen) ? chosen : nearest;
   }
+  function sharedMotion(values: Point[]) {
+    if (values.every((v) => v.x === values[0].x && v.y === values[0].y)) return;
+    return {
+      x: values.reduce((sum, v) => sum + v.x, 0) / values.length,
+      y: values.reduce((sum, v) => sum + v.y, 0) / values.length,
+    };
+  }
+  // The solver applies contacts sequentially. Overlapping runners pushing
+  // the same loose object can otherwise finish several ticks apart by seat.
+  function integrateRace() {
+    const active = racers.filter((r) => !r.finished);
+    const groups: { p: Point; v: Point; dropping?: number; bodies: R.RigidBody[] }[] = [];
+    for (const r of active) {
+      if (r.cargo) continue; // A grip adds an independent joint.
+      const p = r.body.translation(),
+        v = r.body.linvel();
+      const same = groups.find(
+        (g) =>
+          g.p.x === p.x &&
+          g.p.y === p.y &&
+          g.v.x === v.x &&
+          g.v.y === v.y &&
+          g.dropping === r.dropping,
+      );
+      if (same) same.bodies.push(r.body);
+      else groups.push({ p, v, dropping: r.dropping, bodies: [r.body] });
+    }
+    integrate(active.map((r) => r.body));
+    let moved = false;
+    for (const { bodies } of groups) {
+      if (bodies.length < 2) continue;
+      // Equal masses share the net impulse. Keep all six contacts on the
+      // object and sample pickups and finishes separately after correction.
+      const p = sharedMotion(bodies.map((b) => b.translation()));
+      const v = sharedMotion(bodies.map((b) => b.linvel()));
+      for (const body of bodies) {
+        if (p) body.setTranslation(p, true);
+        if (v) body.setLinvel(v, true);
+      }
+      if (p) moved = true;
+    }
+    if (moved) world.propagateModifiedBodyPositionsToColliders();
+  }
   function race(
     inputs: readonly {
       direction: number;
@@ -2120,7 +2163,7 @@ export function river(
       if (source.launchSpeed) launchCargo(source);
       if (source.conveyor && source.friction) convey(source);
     }
-    integrate(racers.filter((r) => !r.finished).map((r) => r.body));
+    integrateRace();
     // Sample once so a carrier dropping or finishing cannot change the goal mid-tick.
     const goal = pickup();
     const finish = finishPoint();
