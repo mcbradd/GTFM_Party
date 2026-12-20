@@ -899,7 +899,7 @@ for (const group of [
   "drivable driveable steerable",
   "unrideable unridable unmountable",
   "climbable scalable",
-  "laddered rope-laddered",
+  "laddered rope-laddered rope-equipped vine-covered pole-equipped net-equipped scaffolded",
   "stepped stair-stepped",
   "ramped",
   "lift-equipped express-lift-equipped freight-lift-equipped",
@@ -1226,6 +1226,14 @@ function nounStart(head: string[]) {
   const i = afterModifiers(head, 0);
   return lookup(head.slice(i).join(" ")) ? i : undefined;
 }
+
+const climbFixtures = new Map([
+  ["rope-equipped", "climbing rope"],
+  ["vine-covered", "ivy"],
+  ["net-equipped", "cargo net"],
+  ["pole-equipped", "fire pole"],
+  ["scaffolded", "scaffolding"],
+]);
 
 export function describe(text: string, selected?: Existing, course = false) {
   const invalid = invalidDraft(text);
@@ -1627,6 +1635,9 @@ export function describe(text: string, selected?: Existing, course = false) {
   // release can lift it. Axles, launch pads and switches keep their mounts.
   const releaseSurface =
     base.courseSurface && !base.launchSpeed && (has("loose") || has("sinking"));
+  // Use the standalone climb's width, material color and drawing on the host.
+  const fixture = climbFixtures.get(modifiers.get(category("laddered")!) ?? "");
+  const fittedClimb = fixture ? lookup(fixture) : undefined;
   const fittedLift =
     course && has("lift-equipped")
       ? lookup(
@@ -1687,11 +1698,17 @@ export function describe(text: string, selected?: Existing, course = false) {
       : has("ramped")
         ? ("ramp" as const)
         : undefined,
-    attachedLadder: has("laddered")
-      ? applied.includes("rope-laddered")
-        ? ("rope" as const)
-        : ("rigid" as const)
-      : undefined,
+    attachedClimb: fittedClimb
+      ? {
+          art: fittedClimb.art,
+          w: fittedClimb.w,
+          color: fittedClimb.color,
+        }
+      : has("laddered")
+        ? applied.includes("rope-laddered")
+          ? ("rope ladder" as const)
+          : ("ladder" as const)
+        : undefined,
     climbPath: has("unclimbable")
       ? undefined
       : has("stepped") || has("ramped")
@@ -2420,7 +2437,7 @@ export function coursePiece(
       return;
     // Preserve the separate actions of moving steps, lifts and switches.
     if (
-      (piece.attachedLadder || piece.attachedSteps) &&
+      (piece.attachedClimb || piece.attachedSteps) &&
       (base.climbPath === "steps" ||
         base.art === "spiral" ||
         piece.flying ||
@@ -2433,7 +2450,7 @@ export function coursePiece(
     )
       return;
     if (
-      (piece.attachedLadder ||
+      (piece.attachedClimb ||
         piece.attachedSteps ||
         modifiers.includes("climbable") ||
         modifiers.includes("unclimbable")) &&

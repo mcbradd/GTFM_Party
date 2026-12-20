@@ -620,11 +620,18 @@ export function painter(c: CanvasRenderingContext2D) {
       }
       c.restore();
     }
-    if (o.attachedLadder && o.art !== "ladder" && o.art !== "treehouse") {
+    if (typeof o.attachedClimb === "object") {
       c.save();
       c.translate(p.x, p.y);
       c.rotate(angle);
-      const rope = o.attachedLadder === "rope";
+      const { art, w, color } = o.attachedClimb;
+      drawClimb(art, Math.min(o.w, w), o.h, color ?? "#7aca38");
+      c.restore();
+    } else if (o.attachedClimb && o.art !== "ladder") {
+      c.save();
+      c.translate(p.x, p.y);
+      c.rotate(angle);
+      const rope = o.attachedClimb === "rope ladder";
       drawLadder(Math.min(rope ? 32 : 38, o.w), o.h, rope ? "#db9f5a" : "#ffbd40", rope);
       c.restore();
     }
@@ -949,31 +956,10 @@ export function painter(c: CanvasRenderingContext2D) {
       if (rope) for (let i = 0; i < n; i++) disk(x + inset, -h / 2 + ((i + 0.5) * h) / n, 2, cream);
     }
   }
-  function drawBody(
-    o: Idea,
-    p: Point,
-    angle: number,
-    time: number,
-    selected = false,
-    burning = o.flame,
-    riderFacing?: number,
-  ) {
-    c.save();
-    c.translate(p.x, p.y);
-    c.rotate(angle);
-    const { w, h } = o;
-    if (selected) {
-      box(-w / 2 - 5, -h / 2 - 5, w + 10, h + 10, ink, 8);
-      box(-w / 2 - 4, -h / 2 - 4, w + 8, h + 8, "#ffce50", 7);
-    }
-    if (burning) flames(w, h, time);
-    const color = finish(
-      o,
-      o.color ?? (o.bouncy ? "#fb6590" : o.heavy ? "#89929c" : o.floating ? "#59dce5" : "#e99b49"),
-    );
-    if (o.art === "rope" || o.art === "vine" || o.art === "pole") {
-      const vine = o.art === "vine";
-      const shaft = vine ? w * 0.28 : o.art === "rope" ? w * 0.7 : w;
+  function drawClimb(art: Idea["art"], w: number, h: number, color: string | CanvasPattern) {
+    if (art === "rope" || art === "vine" || art === "pole") {
+      const vine = art === "vine";
+      const shaft = vine ? w * 0.28 : art === "rope" ? w * 0.7 : w;
       box(-shaft / 2, -h / 2, shaft, h, ink, 4);
       box(-shaft / 2 + 2, -h / 2 + 2, shaft - 4, h - 4, color, 3);
       const n = Math.max(1, Math.floor(h / (vine ? 21 : 30)));
@@ -986,7 +972,7 @@ export function painter(c: CanvasRenderingContext2D) {
           path(ink, 0, 5, 6, -6, 23, -10, 19, 3, 10, 8);
           path(color, 4, 3, 9, -4, 20, -7, 16, 1, 10, 5);
           c.restore();
-        } else if (o.art === "rope") {
+        } else if (art === "rope") {
           disk(0, y, w / 2, ink);
           disk(0, y, w / 2 - 2, color);
           path(cream, -w / 4, y, w / 4, y - 3, w / 4, y, -w / 4, y + 3);
@@ -995,11 +981,10 @@ export function painter(c: CanvasRenderingContext2D) {
           box(-w / 2 + 2, y - 1, w - 4, 2, cream);
         }
       }
-      c.restore();
-      return;
+      return true;
     }
-    if (o.art === "net" || o.art === "scaffold") {
-      const frame = o.art === "scaffold";
+    if (art === "net" || art === "scaffold") {
+      const frame = art === "scaffold";
       const nx = frame ? 1 : Math.max(2, Math.round(w / 22));
       const ny = Math.max(2, Math.round(h / (frame ? 44 : 22)));
       c.translate(-w / 2, -h / 2);
@@ -1026,6 +1011,33 @@ export function painter(c: CanvasRenderingContext2D) {
         box(0, y, w, 7, ink, 3);
         box(2, y + 2, w - 4, 3, frame ? "#ffc665" : color);
       }
+      return true;
+    }
+    return false;
+  }
+  function drawBody(
+    o: Idea,
+    p: Point,
+    angle: number,
+    time: number,
+    selected = false,
+    burning = o.flame,
+    riderFacing?: number,
+  ) {
+    c.save();
+    c.translate(p.x, p.y);
+    c.rotate(angle);
+    const { w, h } = o;
+    if (selected) {
+      box(-w / 2 - 5, -h / 2 - 5, w + 10, h + 10, ink, 8);
+      box(-w / 2 - 4, -h / 2 - 4, w + 8, h + 8, "#ffce50", 7);
+    }
+    if (burning) flames(w, h, time);
+    const color = finish(
+      o,
+      o.color ?? (o.bouncy ? "#fb6590" : o.heavy ? "#89929c" : o.floating ? "#59dce5" : "#e99b49"),
+    );
+    if (drawClimb(o.art, w, h, color)) {
       c.restore();
       return;
     }
@@ -1051,7 +1063,7 @@ export function painter(c: CanvasRenderingContext2D) {
       box(-55, -91, 110, 8, "#de5942", 2);
       box(-62, -19, 124, 11, ink, 3);
       box(-59, -16, 118, 5, "#f5bc62", 2);
-      if (o.climbPath === "vertical" && !o.attachedLift) {
+      if (o.climbPath === "vertical" && !o.attachedLift && !o.attachedClimb) {
         for (const x of [-12, 8]) box(x, -94, 4, 188, ink);
         for (let y = -90; y < 92; y += 16) {
           box(-13, y, 26, 7, ink, 2);

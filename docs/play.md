@@ -76,6 +76,8 @@ Type `a hotel with an elevator`, `a skyscraper with an express lift` or `an offi
 
 Build `a castle with stairs`, `a house with steps` or `a building with a ramp`. The route and its support count as one build. Tap **Climb** and move right or up to ascend, left or down to return. Attach a parcel to put it at the upper landing. Each racer can reach it independently.
 
+Try `a castle with a climbing rope`, `a wall with a cargo net`, `a cliff with vines`, `a tower with scaffolding` or `a building with a fire pole`. Everyone can climb at once. Attach a parcel and each racer must reach the top to collect it.
+
 Type `a wall with a ladder`, `a building with a rope ladder` or `a tall crate with a ladder I can climb`. The ladder runs straight up the middle. The support and ladder count as one build. Attach a parcel to the top for a shared climb.
 
 Attach a parcel to a `treehouse` or a `chain-link fence`. Tap **Climb** and push up, then tap **Exit** at the top. Everyone can climb at once, and each racer must reach the parcel. Try `a tree fort I can climb up and down`, `a fence I can climb over` or `a rock I can scale`. An `unclimbable fence` blocks climbing. A gate opens instead.
