@@ -2890,22 +2890,28 @@ export function river(
     }
     if (moved) world.propagateModifiedBodyPositionsToColliders();
   }
-  function leaveMode(r: Racer) {
+  // Keep the same grip joint while cargo travels inside the chassis.
+  // Its collider stays inactive until both driver and load can step out.
+  function cargoBay(mode: Mode) {
+    const center = mode.item.body.translation();
+    return { x: center.x - mode.side * mode.item.w * 0.18, y: center.y };
+  }
+  function moveGrip(r: Racer, at: Point, load: Point) {
+    const cargo = r.cargo!;
+    const offset = { x: load.x - at.x, y: load.y - at.y };
+    if (Math.abs(offset.x - cargo.offset.x) + Math.abs(offset.y - cargo.offset.y) > 0.001) {
+      cargo.offset = offset;
+      world.getImpulseJoint(cargo.joint).setAnchor1(offset);
+    }
+    cargo.item.body.setTranslation(load, true);
+    cargo.item.body.setLinvel({ x: 0, y: 0 }, true);
+    cargo.item.body.setAngvel(0, true);
+  }
+  function leaveMode(r: Racer, manual = false) {
     if (!r.mode) return;
     const { kind, item, side, progress } = r.mode;
-    r.mode = undefined;
-    r.jumpBuffer = 0;
-    r.shape.setCollisionGroups(r.groups);
-    r.body.setLinvel({ x: 0, y: 0 }, true);
     if (kind !== "Climb") {
       const center = item.body.translation();
-      if (item.flying) {
-        // A translation lock prevents new acceleration but preserves
-        // velocity. Stop the last steering input before resuming hover.
-        item.body.setLinvel({ x: 0, y: 0 }, true);
-        item.body.setEnabledTranslations(true, false, true);
-        item.body.setGravityScale(1, true);
-      }
       // Prefer dry land alongside a docked hull. Otherwise try the
       // trailing door, far door and roof, checking clearance at each.
       const exits = [-side, side, 0].map((exit) => ({
@@ -2927,6 +2933,7 @@ export function river(
           x: dock + (dock === terrain.far || dock === creek?.right ? 17 : -17),
           y: bank - 25,
         });
+      let clear = false;
       for (const pos of exits) {
         if (pos.x < bounds.left + 14 || pos.x > bounds.right - 14 || pos.y < skyTop + 24) continue;
         if (
@@ -2940,25 +2947,58 @@ export function river(
             item.body,
           )
         ) {
+          if (r.cargo) {
+            const box = r.cargo.item;
+            const outward = Math.sign(pos.x - center.x) || -side;
+            const load = {
+              x: pos.x + outward * (19 + box.w / 2),
+              y: pos.y + Math.min(-4, 5 - box.h / 2),
+            };
+            if (!freightClear(r, r.mode, load)) continue;
+            moveGrip(r, pos, load);
+          }
           r.body.setTranslation(pos, true);
+          clear = true;
           break;
         }
       }
+      if (!clear && r.cargo) {
+        if (manual) return false;
+        releaseCargo(r);
+      }
+      if (item.flying) {
+        // A translation lock prevents new acceleration but preserves
+        // velocity. Stop the last steering input before resuming hover.
+        item.body.setLinvel({ x: 0, y: 0 }, true);
+        item.body.setEnabledTranslations(true, false, true);
+        item.body.setGravityScale(1, true);
+      }
     }
+    r.mode = undefined;
+    r.jumpBuffer = 0;
+    r.shape.setCollisionGroups(r.groups);
+    r.body.setLinvel({ x: 0, y: 0 }, true);
     // Mid-climb release lets gravity take over. The runner can step off
     // the top normally, or pass through the rungs until clear.
     if (kind !== "Climb" || progress < 1) r.dropping = item.body.handle;
+    return true;
   }
 
   // The grip travels outside the rail. Check its whole path, including
   // the horizontal step onto the platform, before moving either body.
-  function freightClear(r: Racer, mode: Mode) {
+  function freightClear(r: Racer, mode: Mode, destination?: Point) {
     if (!r.cargo || !mode.loadSide) return true;
     const { item, offset } = r.cargo;
     const at = modePosition(mode),
       from = item.body.translation();
-    const delta = { x: at.x + offset.x - from.x, y: at.y + offset.y - from.y };
-    if (at.y + offset.y - item.h / 2 < skyTop) return false;
+    const goal = destination ?? { x: at.x + offset.x, y: at.y + offset.y };
+    const delta = { x: goal.x - from.x, y: goal.y - from.y };
+    if (
+      goal.y - item.h / 2 < skyTop ||
+      goal.x - item.w / 2 < bounds.left ||
+      goal.x + item.w / 2 > bounds.right
+    )
+      return false;
     if (Math.abs(delta.x) + Math.abs(delta.y) < 0.001) return true;
     const privateItems = crossings[racers.indexOf(r)];
     const personal = privateItems.includes(item);
@@ -3002,8 +3042,10 @@ export function river(
       if (!inputs[i].use || r.finished) return;
       if (r.mode) {
         if (inputs[i].requestedDevice && inputs[i].requestedDevice !== r.mode.item) return;
-        notices.push("P" + (i + 1) + " left " + r.mode.item.name);
-        leaveMode(r);
+        const name = r.mode.item.name;
+        notices.push(
+          "P" + (i + 1) + (leaveMode(r, true) ? " left " + name : " needs room to unload."),
+        );
         return;
       }
       const item = r.target;
@@ -3042,7 +3084,12 @@ export function river(
         const boarding: Mode = { item, kind, progress, side };
         if (r.cargo) {
           boarding.loadSide = Math.sign(r.cargo.offset.x);
-          if (!freightClear(r, boarding)) {
+          const load = r.cargo.item;
+          if (kind !== "Climb" && (load.w > item.w * 0.64 || load.h > item.h)) {
+            notices.push("P" + (racers.indexOf(r) + 1) + " needs a smaller load.");
+            continue;
+          }
+          if (!freightClear(r, boarding, kind === "Climb" ? undefined : cargoBay(boarding))) {
             notices.push("P" + (racers.indexOf(r) + 1) + " needs room for cargo.");
             continue;
           }
@@ -3485,10 +3532,12 @@ export function river(
       const at = modePosition(r.mode);
       r.body.setTranslation(at, true);
       if (r.cargo && r.mode.loadSide) {
-        const { item, offset } = r.cargo;
-        item.body.setTranslation({ x: at.x + offset.x, y: at.y + offset.y }, true);
-        item.body.setLinvel({ x: 0, y: 0 }, true);
-        item.body.setAngvel(0, true);
+        const { offset } = r.cargo;
+        moveGrip(
+          r,
+          at,
+          r.mode.kind === "Climb" ? { x: at.x + offset.x, y: at.y + offset.y } : cargoBay(r.mode),
+        );
       }
       attached = true;
     }

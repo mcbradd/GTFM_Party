@@ -2002,7 +2002,10 @@ export async function play() {
       input.value = placementQueue[0];
       status.textContent = placementHint();
     } else if (idea.perRacer) {
-      status.textContent = "Each racer gets their own " + idea.word + " here. Tap " + modeFor(idea) + " nearby to board.";
+      const action = modeFor(idea);
+      status.textContent = "Each racer gets their own " + idea.word + " here. " +
+        (idea.freight ? "Grab cargo before boarding. Exit to unload." :
+          action ? "Tap " + action + " nearby to board." : "Tap Grab nearby to carry it.");
     } else if (idea.doorway && idea.climbPath && !scene.remotelyControlled(placed)) {
       const entry = idea.locked ? "Use " + lockHint(idea) : "Open the door";
       status.textContent =
@@ -2063,7 +2066,9 @@ export async function play() {
     else if (idea.liftRate && idea.trigger)
       status.textContent = "Ride lift to board. Start or Stop controls all platforms. Up or Down changes your direction.";
     else if (idea.freight)
-      status.textContent = "Grab a load, then ride with it beside the shaft. Exit before dropping it.";
+      status.textContent = idea.liftRate
+        ? "Grab a load, then ride with it beside the shaft. Exit before dropping it."
+        : "Grab cargo before boarding. Exit to unload, then tap Drop.";
     else if (idea.liftRate)
       status.textContent = "Ride lift to travel automatically. Up or Down changes your direction. Exit to step off.";
     else if (isEscalator(idea))

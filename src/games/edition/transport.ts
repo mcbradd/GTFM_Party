@@ -119,7 +119,7 @@ export function transport(inherit: Inherit) {
   );
   inherit(
     "truck",
-    "pickup|pickup truck|pick up truck|lorry|delivery truck|moving van|delivery van|moving truck|cargo truck|flatbed|flatbed truck|mail truck|postal truck|ice cream truck|food truck|tow truck|garbage truck|trash truck|dump truck|tanker truck|cement mixer|concrete mixer|tractor trailer|semi|semi truck|big rig|moving lorry|box truck",
+    "pickup|pickup truck|pick up truck|lorry|delivery truck|moving van|delivery van|moving truck|cargo truck|freight truck|cargo van|freight van|flatbed|flatbed truck|mail truck|postal truck|ice cream truck|food truck|tow truck|garbage truck|trash truck|dump truck|tanker truck|cement mixer|concrete mixer|tractor trailer|semi|semi truck|big rig|moving lorry|box truck",
     { w: 187, h: 81, heavy: true, speed: 96 },
   );
   inherit(

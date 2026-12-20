@@ -4060,8 +4060,11 @@ export function painter(c: CanvasRenderingContext2D) {
       )
         return scene.racers.find((r) => r.mode?.item === item)?.mode?.side;
     }
+    const driver = scene.racers[viewer];
+    const stowed =
+      driver.mode?.loadSide && driver.mode.kind !== "Climb" ? driver.cargo?.item : undefined;
     for (const crossing of scene.crossings[viewer]) {
-      if (scene.racers[viewer].usedPickups.has(crossing)) continue;
+      if (crossing === stowed || driver.usedPickups.has(crossing)) continue;
       c.save();
       if (scene.objectLayer(crossing) !== scene.racers[edition?.seat ?? 0].layer)
         c.globalAlpha *= 0.45;
@@ -4354,13 +4357,19 @@ export function painter(c: CanvasRenderingContext2D) {
         const p = r.body.translation();
         const item = r.cargo.item;
         const at = item.body.translation();
+        const aboard = r.mode?.loadSide && r.mode.kind !== "Climb";
+        if (aboard && i !== viewer && item.issuedFrom) return;
         c.save();
-        c.strokeStyle = seatColors[i];
-        c.lineWidth = 7;
-        c.beginPath();
-        c.moveTo(p.x, p.y);
-        c.lineTo(at.x, at.y);
-        c.stroke();
+        if (item === stowed) {
+          object(item, at, item.body.rotation(), time, false, item.burning, scene.rainDistance);
+        } else if (!aboard) {
+          c.strokeStyle = seatColors[i];
+          c.lineWidth = 7;
+          c.beginPath();
+          c.moveTo(p.x, p.y);
+          c.lineTo(at.x, at.y);
+          c.stroke();
+        }
         markers.push({ ...at, left: 13, right: 13, height: 13 });
         disk(at.x, at.y, 13, cream);
         disk(at.x, at.y, 11, seatColors[i]);

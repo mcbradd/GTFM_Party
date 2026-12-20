@@ -484,6 +484,11 @@ refine("dolphin", { art: "dolphin", color: "#55adce" });
 refine("shark", { art: "shark", color: "#728da2" });
 refine("whale", { art: "whale", color: "#43779e" });
 extendLibrary(nouns);
+// Only cargo variants inherit the lift's ability to keep a held load.
+refine(
+  "truck|pickup|pickup truck|pick up truck|lorry|delivery truck|moving van|delivery van|moving truck|cargo truck|freight truck|cargo van|freight van|flatbed|flatbed truck|mail truck|postal truck|tractor trailer|semi|semi truck|big rig|moving lorry|box truck|forklift|forklift truck|cargo bike|cargo bicycle|freight bicycle|delivery bike|delivery bicycle|cargo plane|freighter plane|transport plane|cargo helicopter|transport helicopter|cargo ship|cargo boat|container ship|freighter|barge|freight train",
+  { freight: true },
+);
 refine("wheel|tire|tyre", {
   courseSurface: true,
   courseCargo: true,
@@ -2562,7 +2567,7 @@ function issuedNoun(phrase: string) {
 function issueToRacers(base: CoursePiece) {
   // Shared pickups already give each racer an independent use.
   if (base.pickupOnly && !base.lootContainer) return base;
-  if (!transport(base)) return;
+  if (!transport(base) && !(base.handling === "carry" && !base.trigger && !base.fixed)) return;
   const name = base.name + " each";
   if (name.length <= 64) return { ...base, name, perRacer: base };
 }
