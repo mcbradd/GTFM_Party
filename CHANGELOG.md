@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+435.1** · [600c63f](https://github.com/mcbradd/GTFM_Party/commit/600c63fa397b1ae051e5a4ead3b5920a687953ed) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50638557629) · Built 2026-12-20T14:38:30.639Z
+Verified **v0.1.2+436.1** · [0890de6](https://github.com/mcbradd/GTFM_Party/commit/0890de638c72eb8b398b10ef93836a476f1c7ed4) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50639409239) · Built 2026-12-20T14:46:38.246Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [0890de6](https://github.com/mcbradd/GTFM_Party/commit/0890de638c72eb8b398b10ef93836a476f1c7ed4) | Resolve race keys by the locks players name (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [600c63f](https://github.com/mcbradd/GTFM_Party/commit/600c63fa397b1ae051e5a4ead3b5920a687953ed) | Keep every named key on a ring and guide racers through chained locks (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [ba02bc8](https://github.com/mcbradd/GTFM_Party/commit/ba02bc8e0410eb800de1c3893bd357319c9210a8) | Let makers hide coins and gems in individually unlocked treasure containers (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [084fe54](https://github.com/mcbradd/GTFM_Party/commit/084fe547adf373e1135d836d90baed59814016bf) | Inherit food effects and one race credit across servings and portion names (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
