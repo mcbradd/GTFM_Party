@@ -1386,8 +1386,19 @@ export async function play() {
       return names[seat] + (noun ? " has already created the " : " has already used ") + label + ".";
     }).join(" ");
   }
+  // Remote boarding and switch notices can arrive in the same frame.
+  // Give the player time to read every conflict or edit the draft.
+  let blockedUntil = 0;
+  function showConflict(message: string) {
+    blockedUntil = performance.now() + 5000;
+    status.textContent = message;
+  }
+  crossingInput.addEventListener("input", () => {
+    blockedUntil = 0;
+  });
   function requestCrossing(phrase: string) {
     if (!room || crossingForm.hidden) return;
+    blockedUntil = 0;
     const idea = crossingPiece(phrase);
     // A known adjective may also make this combination unsuitable for
     // racing. Report its owner before the general placement error.
@@ -1398,7 +1409,7 @@ export async function play() {
       // The word menu explains unknown words and offers corrections.
     }
     if (blocked) {
-      status.textContent = blocked;
+      showConflict(blocked);
       return;
     }
     if (!idea) {
@@ -1426,8 +1437,9 @@ export async function play() {
     if (!accepted) {
       // Ordered delivery has already replayed the winner of a simultaneous request.
       const idea = request && crossingPiece(request.phrase);
-      status.textContent = (idea && conflictMessage(idea, request.phrase)) ||
-        "No room for this item. Try moving or using a smaller one.";
+      const blocked = idea && conflictMessage(idea, request.phrase);
+      if (blocked) showConflict(blocked);
+      else status.textContent = "No room for this item. Try moving or using a smaller one.";
     }
     return true;
   }
@@ -2358,6 +2370,7 @@ export async function play() {
     crossingInput.value = "";
     crossingWords.clear();
     pendingBuilds.length = 0;
+    blockedUntil = 0;
     nextBuild.fill(0);
     crossingForm.hidden = !room || demo;
     if (!room) for (const seat of seats) scene.buildCrossing(seat.i, spans[seat.i]);
@@ -2786,8 +2799,9 @@ export async function play() {
     if (!inputs) taps.clear();
     if (scene.racers.some((r, i) => r.cargo && !priorCargo[i]) && remaining > 3)
       sound("drum", "fabric");
-    if (events.length) {
-      for (const { device } of events) playInstrument(device);
+    for (const { device } of events) playInstrument(device);
+    const announce = !blockedUntil || performance.now() >= blockedUntil;
+    if (announce && events.length) {
       const devices = scene.raceDevices();
       status.textContent =
         events
@@ -2804,7 +2818,7 @@ export async function play() {
           ? ""
           : "   ·   E / Enter / gamepad X");
     }
-    if (notices.length)
+    if (announce && notices.length)
       status.textContent = notices.join(" / ") + (events.length ? " / " + status.textContent : "");
     ticks++;
     scene.racers.forEach((r, i) => {
