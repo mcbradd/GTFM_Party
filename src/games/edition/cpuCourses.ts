@@ -23,7 +23,7 @@ const courses: { briefing: string; layout: [RaceLayout[1], RaceLayout[2]]; switc
     },
     {
       briefing: "Collect the parcel on the far bank before the flag.",
-      layout: [[785, 268], [["fixed tiny crate", 500, 279]]],
+      layout: [[728, 268], [["fixed tiny crate", 500, 279]]],
     },
   ];
 

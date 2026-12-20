@@ -330,7 +330,7 @@ try {
         "\n\n" +
         report +
         "\n\nP1, P3 and P5 activated the raised apple from the ground. P2, P4 and P6 still needed it, then jumped to collect it. All six created crossings, climbed two layers, dropped one, climbed again and finished." +
-        "\n\nP6 missed the unaided jump, climbed out of the water, kept switch credit, built a crossing and finished. All six courses, scores, maker handoffs and rematch agreed.\n",
+        "\n\nP6 missed the unaided jump, climbed out of the water, kept switch credit, built a crossing and finished. Finishers crossed the fallen tree, rock bluff and creek in all six orders. All six courses, scores, maker handoffs and rematch agreed.\n",
     );
 } finally {
   await browser.close();

@@ -26,6 +26,13 @@ export function boundaryHint(at: Point, piece: { w: number; h: number }) {
   if (at.y < piece.h / 2) return "Move the piece down until it fits inside the course.";
 }
 
+export function parcelClear(scene: Scene, at: Point) {
+  return !scene.terrain.path?.solids.some(
+    ({ x, y, width, bottom }) =>
+      at.x + 14 > x && at.x - 14 < x + width && at.y + 14 > y && at.y - 14 < bottom,
+  );
+}
+
 export function courseHash(layout: RaceLayout, switches = false, snacks = 0) {
   return prefix + encodeURIComponent(JSON.stringify([...layout, switches, snacks]));
 }
@@ -95,7 +102,8 @@ export function openRace(scene: Scene, hash: string) {
         at.x < scene.bounds.left + 20 ||
         at.x > scene.bounds.right - 20 ||
         at.y < 28 ||
-        at.y > 296
+        at.y > 296 ||
+        (!item && !parcelClear(scene, at))
       )
         return false;
       scene.setParcel(at, item);

@@ -10,7 +10,7 @@ import { cpuCourse } from "./cpuCourses";
 import { painter, seatColors } from "./draw";
 import { names, portrait as pressPass } from "./millwater";
 import { checkpoint, type RoundRecord, readMatch } from "./raceHistory";
-import { boundaryHint, openRace, raceLink, replayProfile } from "./raceLink";
+import { boundaryHint, openRace, parcelClear, raceLink, replayProfile } from "./raceLink";
 import { raceRoom } from "./raceRoom";
 import {
   bank,
@@ -1486,7 +1486,7 @@ export async function play() {
         ? "Tap to place. Tap the map to travel. Pinch to zoom."
         : "Click to place. Click the map to travel. Drag to pan or move a piece. Scroll to zoom.";
     if (room)
-      status.textContent = "Drag to explore the trail and place obstacles. First edit starts 35s.";
+      status.textContent = "Tap the map or drag to explore. Place obstacles. First edit starts 35s.";
     hud();
   }
   second.onclick = () => {
@@ -1669,7 +1669,8 @@ export async function play() {
       (at.x >= courseBounds.left + 20 &&
         at.x <= courseBounds.right - 20 &&
         at.y >= 28 &&
-        at.y <= 296)
+        at.y <= 296 &&
+        parcelClear(scene, at))
     );
   }
   function aimAllowed(at: Point) {
