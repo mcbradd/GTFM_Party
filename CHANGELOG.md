@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+383.1** · [403bfc3](https://github.com/mcbradd/GTFM_Party/commit/403bfc310a62eaa2ac0c1203cb55fdb0b18f1972) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50603031989) · Built 2026-12-20T08:40:18.240Z
+Verified **v0.1.2+384.1** · [6665062](https://github.com/mcbradd/GTFM_Party/commit/666506200325923b82f38eb22f1deefc2ab04b89) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50603728689) · Built 2026-12-20T08:47:39.838Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [6665062](https://github.com/mcbradd/GTFM_Party/commit/666506200325923b82f38eb22f1deefc2ab04b89) | Give all six racers independent climbs on fences and treehouse ladders (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [403bfc3](https://github.com/mcbradd/GTFM_Party/commit/403bfc310a62eaa2ac0c1203cb55fdb0b18f1972) | Resolve driving and diving phrases in shared courses and personal builds (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [45dbaf9](https://github.com/mcbradd/GTFM_Party/commit/45dbaf91fdd544794c494d3cf93a5b5f61c78da4) | Drive amphibious builds across both banks without dismounting (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [932170a](https://github.com/mcbradd/GTFM_Party/commit/932170af158ea0793f91e6a613eea259583aaf1d) | Let racers pilot submarines beneath floating obstacles and hold depth independently (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
