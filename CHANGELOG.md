@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+470.1** · [97658d8](https://github.com/mcbradd/GTFM_Party/commit/97658d80f8442442f9f24d16ff06d5522ab732b7) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50662839413) · Built 2026-12-20T18:25:08.642Z
+Verified **v0.1.2+471.1** · [868a37b](https://github.com/mcbradd/GTFM_Party/commit/868a37b344e25db2bcf8189552a5e3a55c9644ad) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50664105382) · Built 2026-12-20T18:36:30.691Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [868a37b](https://github.com/mcbradd/GTFM_Party/commit/868a37b344e25db2bcf8189552a5e3a55c9644ad) | Let racers jump past parked aircraft after dismounting at the mill (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [97658d8](https://github.com/mcbradd/GTFM_Party/commit/97658d80f8442442f9f24d16ff06d5522ab732b7) | Issue climbing routes to six racers and support driving up ramps (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [4c628c7](https://github.com/mcbradd/GTFM_Party/commit/4c628c7ad011c86f4a9f018b0fe84f605d320887) | Guide all six racers to distinct usable keys for required locks (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [45ef1bd](https://github.com/mcbradd/GTFM_Party/commit/45ef1bddaac73bfdbe1e717b4c5cc5198df5e703) | Keep colored safes separate in six-player treasure lists (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
