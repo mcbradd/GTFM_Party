@@ -3075,6 +3075,9 @@ export function river(
     // Opening a mixed lunch gives the longest boost, independent of word order.
     r.sprint = Math.max(r.sprint, Math.round((item.caffeinated ? 1.5 : 0.75) / world.timestep));
   }
+  function improvesGlide(r: Racer, item: Idea) {
+    return item.fallSpeed > 0 && (!r.glide || item.fallSpeed < r.glide.limit);
+  }
   function equip(r: Racer, item: Idea, personal: boolean) {
     if (item.thrust) {
       r.fuel.push(item.thrust);
@@ -3085,7 +3088,7 @@ export function river(
       if (terrain.path && personal) r.liftSpeed = item.balloonLift * 1.5;
       r.liftTicks = Math.round((terrain.path && personal ? 3.7 : 1.2) / world.timestep);
     }
-    if (item.fallSpeed && (!r.glide || item.fallSpeed < r.glide.limit))
+    if (improvesGlide(r, item))
       r.glide = { limit: item.fallSpeed, airborne: r.glide?.airborne ?? false, open: false };
   }
   function race(
@@ -3410,8 +3413,7 @@ export function river(
         }
         const snack = (item.edible || item.drinkable) && !r.snacks.has(item);
         // Each runner can reuse the station. Overlaps choose the slowest descent.
-        const canopy =
-          item.pickupOnly && item.fallSpeed && (!r.glide || item.fallSpeed < r.glide.limit);
+        const canopy = item.pickupOnly && improvesGlide(r, item);
         const fuel =
           item.pickupOnly && (item.thrust || item.balloonLift) && !r.usedPickups.has(item);
         const key = item.pickupOnly && item.keyType && !r.usedPickups.has(item);
@@ -3534,14 +3536,11 @@ export function river(
           (!p.locked || (!r.mode && p.doorway && p.passage && p.climbPath) || hasKey(r, p)) &&
           (!r.mode || p.pickupOnly || devices.includes(p)) &&
           (!p.pickupOnly ||
-            (!r.snacks.has(p) && !r.usedPickups.has(p) && !(p.fallSpeed && r.glide))),
+            (!r.snacks.has(p) && !r.usedPickups.has(p) && (!p.fallSpeed || improvesGlide(r, p)))),
       );
       for (const support of crossings[seat]) {
         if (support.pickupOnly) {
-          if (
-            !r.usedPickups.has(support) &&
-            (!support.fallSpeed || !r.glide || support.fallSpeed < r.glide.limit)
-          )
+          if (!r.usedPickups.has(support) && (!support.fallSpeed || improvesGlide(r, support)))
             available.push(support);
         } else if (support.trigger === "device" || (!r.mode && modeFor(support)))
           available.push(support);
