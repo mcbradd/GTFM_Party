@@ -1187,6 +1187,7 @@ export async function play() {
       return (
         (built.waterRide && !placed ? "At the quay · " : "") + mode + " to steer, Exit to get off"
       );
+    if (built.jumpSpeed && !built.fixed) return "Jumps on landing · Land on top to ride";
     return "Up jumps back, Down drops forward";
   }
   function requestCrossing(phrase: string, at?: Point) {

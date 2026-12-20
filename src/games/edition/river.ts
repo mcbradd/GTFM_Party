@@ -1882,13 +1882,19 @@ export function river(
     });
     if (grounded) jumper.body.setLinvel({ x: jumper.body.linvel().x, y: -speed }, true);
   }
-  function launchCargo(pad: Prop) {
+  function launchCargo(pad: Prop, personal?: readonly Prop[]) {
     const angle = pad.body.rotation();
     const dx = Math.sin(angle),
       dy = -Math.cos(angle);
     const surface = pad.body.collider(0);
-    for (const item of props) {
-      if (item === pad || item.fixed || item.flying || racers.some((r) => r.cargo?.item === item))
+    for (const item of personal ?? props) {
+      if (
+        item === pad ||
+        item.fixed ||
+        item.flying ||
+        (personal && (item.pickupOnly || objectLayer(pad) !== objectLayer(item))) ||
+        racers.some((r) => r.cargo?.item === item)
+      )
         continue;
       const hit = surface.contactCollider(item.body.collider(0), 0.8);
       if (!hit || hit.normal1.x * dx + hit.normal1.y * dy < 0.8) continue;
@@ -2712,14 +2718,19 @@ export function river(
     }
     for (const [seat, pieces] of crossings.entries()) {
       for (const mount of pieces) {
-        if (mount.fixed) continue;
+        if (mount.fixed || mount.pickupOnly) continue;
         if (racers[seat].mode?.item === mount) {
           controlMount(mount, seat);
           if (!mount.waterRide && !mount.flying) stepOntoRoad(mount, pieces);
-        } else if (mount.waterRide || floatsFreely(mount)) {
-          moveInWater(mount, mount.waterRide && !transport(mount));
+          continue;
         }
+        // Personal mounts wait for their driver. Loose builds act on their own.
+        const autonomous = !transport(mount);
+        if (autonomous && mount.jumpSpeed) jumpFromSupport(mount);
+        if (mount.waterRide || floatsFreely(mount))
+          moveInWater(mount, mount.waterRide && autonomous);
       }
+      for (const pad of pieces) if (pad.launchSpeed) launchCargo(pad, pieces);
     }
     for (const mount of props) {
       if (mount.fixed) continue;

@@ -64,7 +64,7 @@ If a word misses, select a suggested phrase or edit the highlighted word. Tap a 
 
 Build a `short floating plank` and then a `floating crate` during the countdown. Jump diagonally from the bank onto the crate, lift your thumb, then jump again toward the far side. Your pieces support each other. On its own, a `drifting crate` follows the current and a `swimming crate` turns back at the banks.
 
-Try a `trampoline` in the middle of the river. Run to the edge and jump onto it. Keep moving forward as it launches you to the far bank. Your own spring surfaces cannot satisfy the maker’s switch objective.
+Try a `trampoline` in the middle of the river. Run to the edge and jump onto it. Keep moving forward as it launches you to the far bank. Build a `loose crate` above it to launch the crate instead. For a platform that jumps on its own, try a `short hopping floating plank`. Jump onto it, then push diagonally up toward the far bank as it rises. Your own spring surfaces cannot satisfy the maker’s switch objective.
 
 Build a `jetpack` or `rocket boots` and tap **Equip**. Run toward the edge, jump and tap **Jump** again in midair for one boost. With `wings`, a `parachute` or even a `parachuting crate`, tap **Pack** and jump from the edge to glide until landing. Hold Down to dive. A `balloon` lifts you briefly. Steer toward the far bank as you tap **Lift**. You can also run into these items to use them. Each personal pickup is single-use and takes one build. Your own food gives you speed. Only the maker’s snacks count toward a collection goal.
 
