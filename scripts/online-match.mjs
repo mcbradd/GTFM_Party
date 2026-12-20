@@ -20,7 +20,7 @@ const browser = await chromium.launch({
 const errors = [];
 const totals = Array(6).fill(0);
 const courses = [
-  ["red apple", 455, 263],
+  ["red apple", 135, 230],
   ["fixed tiny triggered bell", 191, 246],
   ["light-blue juice box", 440, 263],
   ["fixed tiny triggered drum", 191, 246],
@@ -100,14 +100,44 @@ try {
       ),
     );
     await maker.click("#go");
-    await all(async (p) => {
+    await all(async (p, j) => {
       await p.waitForFunction(() => document.querySelector("time").innerText.includes("Ready"));
+      if (i === 0) {
+        await p.waitForFunction(() => document.querySelector("time").innerText.includes("GO"));
+        await p.waitForFunction(() => document.querySelector("#raceGoal").textContent.includes("0/1"));
+        if (j % 2 === 0) await p.keyboard.press("e", { delay: 80 });
+        return;
+      }
       if (device) {
         await p.waitForFunction(() => document.querySelector("time").innerText.includes("GO"));
         await p.keyboard.press("e", { delay: 80 });
       }
       await p.keyboard.down("d");
     });
+    if (i === 0) {
+      // Verify independent credit while half the field still has no input.
+      await all((p) =>
+        p.waitForFunction(
+          () => {
+            const cards = [...document.querySelectorAll("section article")];
+            return cards.length === 6 && cards.every((card, j) =>
+              card.innerText.includes(j % 2 === 0 ? "Flag" : "0/1"),
+            );
+          },
+          undefined,
+          { timeout: 4000 },
+        ),
+      );
+      await all((p, j) => (j % 2 ? p.keyboard.press("w", { delay: 80 }) : undefined));
+      await all((p) =>
+        p.waitForFunction(
+          () => document.querySelector("#raceGoal").textContent.includes("Reach the red flag"),
+          undefined,
+          { timeout: 4000 },
+        ),
+      );
+      await all((p) => p.keyboard.down("d"));
+    }
     // P6's raised bottle defeats a straight run. Rivals jump while the maker
     // uses the same grounded strategy that succeeded in earlier rounds.
     if (i === 5) {
@@ -180,6 +210,7 @@ try {
         sha +
         "\n\n" +
         report +
+        "\n\nP1, P3 and P5 activated the raised apple from the ground. P2, P4 and P6 still needed it, then jumped to collect it. All six finished." +
         "\n\nAll six courses, scores, maker handoffs and rematch agreed.\n",
     );
 } finally {
