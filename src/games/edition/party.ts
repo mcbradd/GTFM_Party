@@ -1925,7 +1925,9 @@ export async function play() {
         (idea.locked ? "Use " + lockHint(idea) : "Open it") +
         " to collect " +
         idea.rewards
-          .map((reward) => (reward.edible || reward.drinkable ? reward.word : reward.name))
+          // Food can be anchored on the course. Inside a chest, only the
+          // maker's description matters, including caffeine and color.
+          .map((reward) => reward.name.replace(/\bfixed /, ""))
           .join(" + ") +
         (idea.rewards.some((reward) => reward.edible || reward.drinkable)
           ? ". Each racer gets a speed boost."
