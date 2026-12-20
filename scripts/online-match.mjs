@@ -49,6 +49,20 @@ async function buildCrossing(p, phrase) {
   }
 }
 
+async function confirmLift(p) {
+  // Contact consumes the balloon automatically. A balloon beside a wall
+  // can instead be within reach, with E Lift on this player's card.
+  const rising = p.locator("#raceGoal").filter({ hasText: /\bLift [1-9]\d*s\b/ });
+  const prompt = p.locator("article.mine small").filter({ hasText: /\bE Lift\b/ });
+  const deadline = Date.now() + 3500;
+  await rising.or(prompt).first().waitFor({ timeout: 3500 });
+  if (!(await rising.isVisible()) && (await prompt.isVisible())) {
+    console.log("Activating nearby balloon", await p.innerText("#raceGoal"));
+    await p.keyboard.press("e", { delay: 80 });
+  }
+  await rising.waitFor({ timeout: Math.max(1, deadline - Date.now()) });
+}
+
 async function client() {
   const page = await browser.newPage({ viewport: { width: 1120, height: 680 } });
   page.setDefaultTimeout(30000);
@@ -243,16 +257,19 @@ try {
           if (
             height > 20 &&
             distance < (j % 2 ? 2050 : 2480) &&
-            !goal.includes("Lift ") &&
+            !/\bLift [1-9]\d*s\b/.test(goal) &&
             Date.now() - lastBuild > 800 &&
             launches < 6
           ) {
             if (launches === (j % 2 ? 0 : 1)) {
               if (key) await p.keyboard.up(key);
               await buildCrossing(p, "balloon");
-              await waitForLayer("Lift ");
+              await confirmLift(p);
               if (key) await p.keyboard.down(key);
-            } else await p.locator('[data-piece="hot air balloon"]').click({ timeout: 2500 });
+            } else {
+              await p.locator('[data-piece="hot air balloon"]').click({ timeout: 2500 });
+              await confirmLift(p);
+            }
             lastBuild = Date.now();
             launches++;
           }
