@@ -1770,8 +1770,11 @@ if (files.size) throw Error("Unreviewed vocabulary: " + [...files.keys()].join("
 export const courseNames = [...nouns].filter(([, base]) => raceNoun(base)).map(([name]) => name);
 export function coursePiece(
   text: string,
-  selected?: Existing,
+  target?: Existing & { name?: string },
 ): ReturnType<typeof describe> | undefined {
+  // Moving a piece resubmits its saved name. Parse it like a course link
+  // so a noun like "wood" cannot overwrite the material in "metal wood".
+  const selected = text === target?.name ? undefined : target;
   try {
     const piece = describe(text, selected);
     const base = lookup(piece.word);
