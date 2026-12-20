@@ -156,9 +156,21 @@ try {
     const maker = seats[i];
     assert.equal(await maker.locator("#route").count(), 0);
     const device = phrase.includes("triggered");
-    for (const key of [...phrase, "Enter"])
+    const field = maker.getByLabel("Course piece", { exact: true });
+    for (const [index, key] of [...phrase, "Enter"].entries()) {
+      if (index === 3) {
+        // A missed key must not dismiss the preview or overwrite the draft.
+        const board = await maker.locator(".item-keys").boundingBox();
+        await maker.mouse.click(board.x + 1, board.y + 20);
+        assert.ok(
+          await field.evaluate((input) => document.activeElement === input),
+          "Keyboard gap lost focus",
+        );
+        await field.blur();
+      }
       await maker.tap('[data-letter="' + (key === " " ? "Space" : key) + '"]');
-    assert.equal(await maker.getByLabel("Course piece", { exact: true }).inputValue(), phrase);
+      assert.equal(await field.inputValue(), phrase.slice(0, index + 1));
+    }
     const canvas = maker.locator("#worldView");
     const box = await maker.locator(".arena").boundingBox();
     await canvas.tap({
