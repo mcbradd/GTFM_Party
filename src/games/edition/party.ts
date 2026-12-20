@@ -307,7 +307,7 @@ export async function play() {
     }
     if (!from) {
       route.start = at;
-      status.textContent = "Choose the finish in open space or select a piece to carry the flag.";
+      status.textContent = "Choose a high or distant finish. Tap a piece to attach the flag.";
       return;
     }
     const prevStart = scene.startPoint,
@@ -318,8 +318,14 @@ export async function play() {
     remaining ||= 35;
     endRoute();
     status.textContent = carrier
-      ? "The flag follows " + carrier.name + ". Everyone can finish."
-      : (marker.x < from.x ? "Race left" : "Race right") + " to the flag. All six start together.";
+      ? carrier.fixed
+        ? "Reach the flag above " + carrier.name + ". Everyone can finish."
+        : "The flag follows " + carrier.name + ". Everyone can finish."
+      : (Math.abs(marker.x - from.x) < from.y - marker.y
+          ? "Race up"
+          : marker.x < from.x
+            ? "Race left"
+            : "Race right") + " to the flag. All six start together.";
   }
   const removePiece = get<HTMLButtonElement>("#removePiece");
   let selected: Prop | undefined;

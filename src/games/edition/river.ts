@@ -320,7 +320,10 @@ export function river(
   }
   let lostObject: string | undefined;
   function flagSpot(carrier: Prop) {
-    const spot = parcelSpot(carrier);
+    return flagAbove(carrier, carrier.body.translation(), carrier.body.rotation());
+  }
+  function flagAbove(idea: Idea, pos: Point, angle: number) {
+    const spot = markerAbove(idea, pos, angle);
     return { x: spot.x, y: Math.max(72, spot.y) };
   }
   function finishPoint() {
@@ -355,8 +358,9 @@ export function river(
   let parcel: Point | undefined;
   let parcelCarrier: Prop | undefined;
   function parcelSpot(carrier: Prop) {
-    const { x, y } = carrier.body.translation();
-    const angle = carrier.body.rotation();
+    return markerAbove(carrier, carrier.body.translation(), carrier.body.rotation());
+  }
+  function markerAbove(carrier: Idea, { x, y }: Point, angle: number) {
     const height = carrier.round
       ? carrier.h
       : Math.abs(Math.sin(angle)) * carrier.w + Math.abs(Math.cos(angle)) * carrier.h;
@@ -478,10 +482,19 @@ export function river(
     won = false;
   }
   home();
+  // A normal jump rises about 80 units and the flag accepts a 54-unit
+  // vertical margin. An uphill finish must still require a route to it.
+  // Moving carriers award contact anywhere on the body, even at the base.
+  function separated(from: Point, to: Point, fixed: boolean) {
+    return Math.abs(to.x - from.x) >= 250 || (staging && fixed && from.y - to.y >= 140);
+  }
   function routeError(at: Point, from?: Point, carrier?: Prop) {
     if (!from && at.x > 325 && at.x < 675)
       return "Start above either bank so a splash is recoverable.";
-    if (from && Math.abs(at.x - from.x) < 250) return "Move the flag farther away from the start.";
+    if (from && !separated(from, at, !carrier || carrier.fixed))
+      return staging && (!carrier || carrier.fixed)
+        ? "Move the flag higher or farther across the course."
+        : "Move the flag farther away from the start.";
     if (
       at.x < bounds.left + 16 ||
       at.x > bounds.right - 16 ||
@@ -617,8 +630,9 @@ export function river(
         (!flagCarrier && shape.intersectsShape(pos, angle, courier.shape, flag, 0)))
     )
       return false;
-    if (staging && selected && selected === flagCarrier && Math.abs(pos.x - start.x) < 250)
-      return false;
+    if (staging && selected && selected === flagCarrier) {
+      if (!separated(start, flagAbove(idea, pos, angle), idea.fixed)) return false;
+    }
     if (
       pos.x < bounds.left + halfWidth ||
       pos.x > bounds.right - halfWidth ||
