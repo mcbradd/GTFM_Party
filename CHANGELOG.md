@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+345.1** · [2efa145](https://github.com/mcbradd/GTFM_Party/commit/2efa145bedab2759e1680ca2006dcc4e5e1cbb55) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50581013602) · Built 2026-12-20T04:30:02.054Z
+Verified **v0.1.2+346.1** · [c8e068a](https://github.com/mcbradd/GTFM_Party/commit/c8e068aa0878956149dde1159870f7ad6988d188) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50581651401) · Built 2026-12-20T04:37:27.982Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [c8e068a](https://github.com/mcbradd/GTFM_Party/commit/c8e068aa0878956149dde1159870f7ad6988d188) | Ride tall animals from their saddles across all six personal courses (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [2efa145](https://github.com/mcbradd/GTFM_Party/commit/2efa145bedab2759e1680ca2006dcc4e5e1cbb55) | Ride surfboards across the six-player river and show when to dismount (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [8b74698](https://github.com/mcbradd/GTFM_Party/commit/8b746986c77be13692e09802a1762fc719629416) | Keep personal climbs anchored when a player names a material (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [ade4289](https://github.com/mcbradd/GTFM_Party/commit/ade42897660a95d44568498be6f4a215ad6cbd00) | Read materials, equipment and actions after the noun in six-player builds (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
