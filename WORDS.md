@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+303.1** · [c0ccb8b](https://github.com/mcbradd/GTFM_Party/commit/c0ccb8b6e625afe61cf4a79300a21ee7de240031) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50566786361) · Built 2026-12-20T01:47:36.716Z
+Verified **v0.1.2+304.1** · [b33773b](https://github.com/mcbradd/GTFM_Party/commit/b33773b77c70a02a016700ffe75abf9d8ad18d79) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50567035331) · Built 2026-12-20T01:50:32.250Z
 
 Use `/join object` on [#5](https://github.com/mcbradd/GTFM_Party/issues/5). Assignments skip current reservations. This release snapshot includes reserved work.
 
@@ -155,7 +155,6 @@ Use `/join object` on [#5](https://github.com/mcbradd/GTFM_Party/issues/5). Assi
 - object-menu (0 reports)
 - object-light-post (0 reports)
 - object-dome (0 reports)
-- object-staircase (0 reports)
 - object-buckle (0 reports)
 - object-burner (0 reports)
 - object-cooler (0 reports)
