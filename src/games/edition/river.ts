@@ -13,7 +13,7 @@ import {
 import { accepts } from "./food";
 import { react } from "./objects";
 import { distributePower } from "./power";
-import { glowReaches } from "./sensors";
+import { glowReaches, plateHeight } from "./sensors";
 import { bedDepth, generateTerrain, trailLength } from "./terrain";
 
 export const bank = 320,
@@ -665,6 +665,13 @@ export function river(
       Math.abs(item.body.rotation()) < 0.001
     );
   }
+  // Allow a road-level plate plus two units of placement rounding
+  // and half a unit of contact tolerance. Taller obstacles keep the usual lip.
+  function wheelStep(road: Idea) {
+    return road.courseControl === "plate" && road.h <= plateHeight
+      ? Math.max(18, road.h + 2.5)
+      : 18;
+  }
   // Use the highest point under the chassis. Testing against the landing
   // alone makes the wheels pass through the low end of the ramp.
   function roadHeight(road: Prop, at: Point, load: Prop) {
@@ -719,7 +726,7 @@ export function river(
               objectLayer(load) === layer &&
               ((piece.hasMagnet && load.metal) ||
                 load.body.translation().y + load.h / 2 <=
-                  roadHeight(piece, at, load) + (transport(load) ? 18 : 5)),
+                  roadHeight(piece, at, load) + (transport(load) ? wheelStep(piece) : 5)),
           );
         // A piloted craft follows the rider's one-way mask. Using the
         // scenery bit here pins every aircraft under the first shelf.
@@ -789,7 +796,7 @@ export function river(
                 !load.flying &&
                 objectLayer(load) === layer &&
                 load.body.translation().y + load.h / 2 <=
-                  roadHeight(item, at, load) + (load.roadRide ? 18 : 5),
+                  roadHeight(item, at, load) + (load.roadRide ? wheelStep(item) : 5),
             )
           )
             membership |= racers[seat].bit;
@@ -3170,8 +3177,7 @@ export function river(
     }
   }
 
-  // Small wheels meet the 16-unit bridge lip after starting on the
-  // quay. Use the same step height as a walking runner.
+  // Use the same wheel clearance as the contact mask above.
   function stepOntoRoad(mount: Prop, pieces: Prop[], shared = false) {
     const v = mount.body.linvel();
     // A rising wheel can clear the same lip as a rolling one. Letting it
@@ -3187,7 +3193,7 @@ export function river(
       const distance = (p.x - at.x) * Math.sign(v.x) - (road.w + mount.w) / 2;
       if (
         rise > 0.8 &&
-        rise <= 18 &&
+        rise <= wheelStep(road) &&
         distance >= -0.5 &&
         distance <= Math.abs(v.x) * physicsStep + 0.5
       ) {

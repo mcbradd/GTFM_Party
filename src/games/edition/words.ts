@@ -2674,8 +2674,9 @@ function issuedNoun(phrase: string) {
 }
 
 function issueToRacers(base: CoursePiece) {
-  // Shared pickups already give each racer an independent use.
-  if (base.pickupOnly && !base.lootContainer) return base;
+  // Pickups and pressure plates already track each racer separately.
+  // Keep one physical plate so its weight can control the shared course.
+  if ((base.pickupOnly && !base.lootContainer) || base.courseControl === "plate") return base;
   // A load on a floating support displaces only that racer's copy.
   // Keep powered obstacles and their switches on the shared course.
   const support =

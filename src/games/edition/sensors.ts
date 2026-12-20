@@ -1,6 +1,8 @@
 import type { Inherit } from "./lexicon";
 import type { Prop } from "./river";
 
+export const plateHeight = 22;
+
 export function sensors(inherit: Inherit) {
   inherit(
     "block",
@@ -10,7 +12,7 @@ export function sensors(inherit: Inherit) {
       pinned: true,
       metal: true,
       w: 124,
-      h: 22,
+      h: plateHeight,
       color: "#de6348",
     },
   );

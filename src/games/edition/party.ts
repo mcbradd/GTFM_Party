@@ -2246,7 +2246,7 @@ export async function play() {
         ? "Tap Grab near this item. Closest wins a contested grab."
         : "Grab or drop with " + grabControl + ". Closest wins a contested grab.";
     else if (idea.courseControl === "plate")
-      status.textContent = "Jump onto this plate. Choose Require switch to make it a checkpoint.";
+      status.textContent = "Jump onto the plate or drive over it at road level. Choose Require switch for a checkpoint.";
     else if (idea.courseControl)
       status.textContent = "Choose Require switch to make each racer operate a switch in reach.";
     else if (idea.soundRange && idea.switchedOff)
