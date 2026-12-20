@@ -2076,6 +2076,25 @@ export function painter(c: CanvasRenderingContext2D) {
       c.restore();
       return;
     }
+    if (o.art === "bucket") {
+      c.scale(w / 44, h / 42);
+      path(ink, -21, -16, 21, -16, 16, 21, -16, 21);
+      path(color, -17, -12, 17, -12, 13, 18, -13, 18);
+      box(-22, -21, 44, 9, ink, 4);
+      box(-19, -18, 38, 3, cream, 1);
+      if (o.material === "wood") {
+        for (const x of [-6, 5]) box(x, -12, 2, 30, ink);
+        box(-15, 10, 30, 3, ink);
+      } else box(-12, -10, 4, 22, cream, 2);
+      c.beginPath();
+      c.arc(0, -9, 16, 0, Math.PI);
+      c.strokeStyle = ink;
+      c.lineWidth = 3;
+      c.stroke();
+      box(-7, 4, 14, 6, ink, 3);
+      c.restore();
+      return;
+    }
     if (o.art === "magnet") {
       c.scale(w / 54, h / 46);
       box(-27, -23, 54, 46, ink, 6);

@@ -176,6 +176,7 @@ export type Traits = {
     | "vehicle"
     | "apple"
     | "pizza"
+    | "bucket"
     | "magnet"
     | "plane"
     | "stone"

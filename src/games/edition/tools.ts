@@ -162,8 +162,22 @@ export function workshop(inherit: Inherit) {
   inherit("gate", "locker door|hut|shed|cabin|doghouse|treehouse|barn", { w: 112, h: 135 });
   inherit(
     "box",
-    "pallet|shipping pallet|wood pallet|workbench|coffin|trunk|treasure chest|cask|bucket|basket|picnic basket",
+    "pallet|shipping pallet|wood pallet|workbench|coffin|trunk|treasure chest|cask|basket|picnic basket",
     { w: 91, h: 57 },
+  );
+  // Empty pails are light enough to carry. Use the shared metal and wood
+  // rules so a material edit changes what pulls or floats the same cargo.
+  inherit(
+    "steel block",
+    "bucket|pail|water bucket|water pail|milk bucket|milk pail|tin pail|tin bucket",
+    {
+      art: "bucket",
+      w: 44,
+      h: 42,
+      color: "#9aaec1",
+      heavy: false,
+      courseCargo: true,
+    },
   );
   inherit(
     "table",
