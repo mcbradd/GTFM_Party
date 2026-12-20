@@ -2054,6 +2054,8 @@ export async function play() {
       status.textContent = idea.art === "drawbridge"
         ? "Turn on a matching control to lower the bridge. Turn them all off to raise it."
         : "Turn on a matching control to close the gate. Turn them all off to reopen it.";
+    else if (idea.normallyOn && scene.remotelyControlled(placed))
+      status.textContent = "Turn on a matching control to stop it. Turn them all off to restart it.";
     else if (idea.linked)
       status.textContent = scene.remotelyControlled(placed)
         ? "Linked. Any matching switch or plate can run this machine."

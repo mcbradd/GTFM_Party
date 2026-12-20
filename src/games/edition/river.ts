@@ -2638,8 +2638,8 @@ export function river(
   }
   function poweredByControl(machine: Prop) {
     const active = props.some((control) => controls(control, machine) && !control.switchedOff);
-    // A normally open passage closes while any matching input is active.
-    return machine.doorway && machine.normallyOpen ? !active : active;
+    // Restore the default only when the last matching control is off.
+    return machine.normallyOn || (machine.doorway && machine.normallyOpen) ? !active : active;
   }
   function syncMachines(sound = true) {
     for (const machine of props) {
