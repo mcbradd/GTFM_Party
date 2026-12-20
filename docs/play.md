@@ -140,6 +140,8 @@ Build a `helicopter`, `flying car`, `magic carpet`, `dragon` or `rideable flying
 
 Build a `kayak`, `raft` or `jet ski`, run to the edge of the quay and tap **Drive**. Steer across the water. Tap **Exit** against the far bank to step ashore. To cross by road, build a `plank` and a `car`, `bicycle` or `horse`. Tap **Drive** or **Ride** beside it. Your own bridge supports your vehicle. The dotted bridges belong to other racers.
 
+Try a `rocket car`, `rocket bike`, `rocket boat` or `rocket-powered truck`. Tap **Drive** and steer to accelerate. A `rocket skateboard` keeps its **Ride** action and jump. Tap **Exit** to step off. A `jetpack` or a `rocket` gives you a midair jump.
+
 Build a `ramp` or `spiral staircase` and tap **Climb**. Drag up or right to climb and down or left to descend. Let go of the stick to pause. Tap **Exit** to step off. Try a `tall ladder` or `tall beanstalk`. To reach the arch above the starting quay, build a `giant tall long climbing rope`. Climb until your feet clear the lower ledge, then tap **Exit** to drop onto it.
 
 Try a `ladder`, `stairs`, `tree`, `boulder` or `climbable crate` on the far bank. Only you can climb your own builds. Tap **Climb** or press E, move up until your feet clear the next ledge, then tap **Exit** or press E again to land. During countdown, your climb starts beside the common starting point. Personal climbs need a fixed support.

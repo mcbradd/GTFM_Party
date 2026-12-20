@@ -390,6 +390,24 @@ export function painter(c: CanvasRenderingContext2D) {
       c.restore();
       return;
     }
+    if (o.rocketMotor) {
+      const vx = "body" in o ? (o as Prop).body.linvel().x : o.speed;
+      c.save();
+      c.translate(p.x, p.y);
+      c.rotate(angle);
+      c.scale((riderFacing ?? o.speed) < 0 ? -1 : 1, 1);
+      c.translate(-o.w / 2, 0);
+      const scale = Math.min(1, o.w / 70, o.h / 18);
+      c.scale(scale, scale);
+      if (Math.abs(vx) > 12) {
+        const length = Math.min(42, Math.abs(vx) / 9) + 4 * Math.sin(time / 42);
+        path("#ff682f", -6, -7, -17 - length, 0, -6, 7);
+        path("#ffe784", -6, -4, -14 - length / 2, 0, -6, 4);
+      }
+      box(-10, -8, 18, 16, ink, 3);
+      box(-7, -5, 11, 10, "#88a1ba", 2);
+      c.restore();
+    }
     if (o.smoky) {
       const { x, y, radius: r } = plume(o, p, angle);
       c.save();

@@ -296,17 +296,23 @@ export function transport(inherit: Inherit) {
     "jet boots|rocket boots|rocket skates|jump boots|jet shoes|jet skates|rocket shoes|rocket sneakers|boost boots|jetpack boots|thruster boots|jump shoes|jet sneakers|rocket powered boots|booster boots|anti gravity boots",
     { art: "jetBoots", thrust: 278, speed: 0, color: "#408dc9" },
   );
-  inherit(
-    "spacecraft",
-    "rocket car|jet car|land speed car|rocket bike|rocket board|rocket skateboard|rocket train|rocket truck|rocket wagon|rocket boat|rocket ship toy",
-    {
-      thrust: 350,
-      w: 129,
-      h: 46,
-      wheels: true,
-      color: "#56b1d9",
-    },
-  );
+  // Keep the chassis, boarding action and handling of the named vehicle.
+  const booster = { rocketMotor: true, waitForDriver: true, color: "#56b1d9" };
+  inherit("race car", "rocket car|jet car|land speed car", booster);
+  inherit("bike", "rocket bike", booster);
+  inherit("skateboard", "rocket board|rocket skateboard", booster);
+  inherit("train", "rocket train", booster);
+  inherit("truck", "rocket truck", booster);
+  inherit("wagon", "rocket wagon", booster);
+  inherit("speedboat", "rocket boat", booster);
+  inherit("sled", "rocket sled", booster);
+  inherit("spacecraft", "rocket ship toy", {
+    thrust: 350,
+    w: 129,
+    h: 46,
+    wheels: true,
+    color: "#56b1d9",
+  });
   inherit(
     "plane",
     "aircraft|aeroplane|airliner|jetliner|passenger plane|cargo plane|freighter plane|transport plane|biplane|seaplane|floatplane|float plane|bush plane|private jet|business jet|jumbo jet|jumbo plane|fighter plane|fighter jet|jet plane|stunt plane|crop duster|cropdusting plane|ultralight plane|model airplane|model plane|remote control plane|toy plane|air taxi|flying boat|flying car|flying machine|ornithopter",

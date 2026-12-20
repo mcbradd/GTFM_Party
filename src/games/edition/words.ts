@@ -38,6 +38,7 @@ export type Traits = {
   spin?: number;
   winged?: boolean;
   thrust?: number;
+  rocketMotor?: boolean;
   jumpSpeed?: number;
   riderJumpSpeed?: number;
   waitForDriver?: boolean;
@@ -309,7 +310,7 @@ family(
   "cloud",
   "magic carpet|flying carpet|hoverboard|ufo|flying saucer|airship|blimp|helicopter|plane|airplane|jet|drone",
 );
-family("rocket", "missile|rocket ship|spaceship|rocket sled|jetpack|jet pack");
+family("rocket", "missile|rocket ship|spaceship|jetpack|jet pack");
 family(
   "fish",
   "shark|whale|dolphin|salmon|tuna|goldfish|octopus|sea monster|crocodile|alligator|turtle|frog",
@@ -1465,6 +1466,13 @@ export function describe(text: string, selected?: Existing, course = false) {
     drive && !flying && !swimming && !has("floating") && !riverCraft(base) && !base.iceGrip;
   const amphibious = has("amphibious") && !base.animal && base.noun !== "fish";
   const wheels = has("wheeled") || ((!!base.wheels || chassis || amphibious) && !has("wheel-less"));
+  // Route thrust into steering on vehicles. Standalone rockets and packs
+  // still grant a midair jump, including the wheeled toy rocket.
+  const rocketMotor =
+    course &&
+    !base.thrust &&
+    (base.rocketMotor || has("rocket-powered")) &&
+    (wheels || !!base.iceGrip || base.mountAction === "Drive" || drive);
   const pace =
     (base.wheels && !wheels ? 0 : base.speed) ||
     (mood || wheels || swimming || (winged && flying) || has("self-propelled") ? 105 : 0);
@@ -1482,18 +1490,21 @@ export function describe(text: string, selected?: Existing, course = false) {
       : (has("counterclockwise") ? -1 : 1) *
         (base.spin ?? 2.4) *
         (has("fast") ? 1.8 : has("slow") ? 0.45 : 1);
+  const motorSpeed = has("slow") ? 125 : has("fast") ? 310 : Math.max(250, pace);
   const speed =
     (rotating && !pace) || stopped || (base.airflow && !mood)
       ? 0
-      : belt
-        ? base.speed
-        : has("fast")
-          ? 210
-          : has("slow")
-            ? 36
-            : mood === "angry"
-              ? pace * 1.5
-              : pace;
+      : rocketMotor
+        ? motorSpeed
+        : belt
+          ? base.speed
+          : has("fast")
+            ? 210
+            : has("slow")
+              ? 36
+              : mood === "angry"
+                ? pace * 1.5
+                : pace;
   const resonance = material === "fabric" ? 0.42 : material === "wood" ? 0.8 : 1;
   const range = has("noisy") ? Math.max(240, (base.noise ?? 0) * 1.45) : (base.noise ?? 0);
   const surfaceColor =
@@ -1565,7 +1576,7 @@ export function describe(text: string, selected?: Existing, course = false) {
   const outputs = {
     rain: !has("dry") && (has("rainy") || !!base.rain),
     thrust:
-      stopped || has("self-propelled")
+      stopped || rocketMotor || has("self-propelled")
         ? 0
         : (has("rocket-powered") ? 320 : (base.thrust ?? 0)) *
           (has("fast") ? 1.42 : has("slow") ? 0.52 : 1) *
@@ -1622,6 +1633,7 @@ export function describe(text: string, selected?: Existing, course = false) {
       (trigger === "source" && has("activated") && connected && !needsPower && !stopped));
   return {
     ...base,
+    rocketMotor,
     concept: subject(word, forms.get(word) ?? word, base.concept),
     mountAction:
       base.mountAction ??
@@ -2457,7 +2469,9 @@ export function coursePiece(
     const vehicle =
       onRoad || ((airborne || afloat) && (piece.wheels || piece.mountAction === "Drive"));
     const needsDriver =
-      vehicle && (base.waitForDriver || (afloat && piece.wheels)) && !piece.unrideable;
+      vehicle &&
+      (piece.rocketMotor || base.waitForDriver || (afloat && piece.wheels)) &&
+      !piece.unrideable;
     const waiting =
       (driving || needsDriver) &&
       !(vehicle && piece.propelled) &&
@@ -2539,6 +2553,7 @@ export function coursePiece(
       if (trait === "sinking" && (movableLoad || base.noun === "boat")) continue;
       if (trait === "diving" && sub) continue;
       if (trait === "self-propelled" && vehicle) continue;
+      if (trait === "rocket-powered" && piece.rocketMotor && vehicle) continue;
       if (trait === "wheeled" || trait === "wheel-less") continue;
       if (
         trait === "heavy" &&
