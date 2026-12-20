@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+351.1** · [e7590c1](https://github.com/mcbradd/GTFM_Party/commit/e7590c1a3e16a2984e8125d74f6af2aa5e22a96d) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50584799719) · Built 2026-12-20T05:14:06.078Z
+Verified **v0.1.2+352.1** · [7948ad1](https://github.com/mcbradd/GTFM_Party/commit/7948ad1def5cae96605a5ea6b5b9d693dc3aa547) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50584946991) · Built 2026-12-20T05:15:38.484Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -39,11 +39,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [7948ad1](https://github.com/mcbradd/GTFM_Party/commit/7948ad1def5cae96605a5ea6b5b9d693dc3aa547) | Recover submerged builders and let CPU rivals climb toward high maker objectives (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-20 | [86b72d8](https://github.com/mcbradd/GTFM_Party/commit/86b72d8ac81229b7dc8807e71a054b373fab34e8) | Format the shared procedural map and online race changes (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-20 | [2ba3c44](https://github.com/mcbradd/GTFM_Party/commit/2ba3c44619377dcf5e368bf4e62c4820185c9ac7) | Credit distinct used builds, keep shelf drops independent and verify both takeoff choices (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-20 | [a91fa8c](https://github.com/mcbradd/GTFM_Party/commit/a91fa8c78cf80a60f2371474da82973503c9e65b) | Generate shared two-dimensional Millwater fields with item habitats, free traversal and use credit (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [e7590c1](https://github.com/mcbradd/GTFM_Party/commit/e7590c1a3e16a2984e8125d74f6af2aa5e22a96d) | Keep shared climbing and carrying mutually exclusive across six racers (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [a2990b0](https://github.com/mcbradd/GTFM_Party/commit/a2990b0945b6b7db3d96acfe55b8230350a547f5) | Carry six climbers on moving stairs with independent motor controls (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [0d4a015](https://github.com/mcbradd/GTFM_Party/commit/0d4a01542a612daf62b796c69bdf29f4a4f674cb) | Climb winding stairs, sloped ramps and full-height routes in six-player races (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [a8ce287](https://github.com/mcbradd/GTFM_Party/commit/a8ce287dc83230c6c3ba93454190cc917bf5adfe) | Ride flying animals and credit tall mounts on summit touchdown (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [375c784](https://github.com/mcbradd/GTFM_Party/commit/375c784a5d7b501eaa03e430fab9373b9712e7ff) | Let racers steer dolphins, whales, sharks and rays from the quay (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
