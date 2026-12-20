@@ -396,7 +396,7 @@ export async function play() {
   });
   function placementHint() {
     return (
-      "Choose where to place the " + placementQueue[0] + "." +
+      "Choose where to place the " + placementQueue[0].replace(/ each$/, " for each racer") + "." +
       (placementQueue.length > 1 ? " " + placementQueue.length + " pieces left." : "")
     );
   }
@@ -687,7 +687,7 @@ export async function play() {
           ? String.fromCharCode(65 + devices.indexOf(target))
           : actionLabel(target, !!runner.mode)) +
         " · " +
-        target.word +
+        (target.issuedFrom ? target.name : target.word) +
         " ↻";
       if (switchName.textContent !== name) switchName.textContent = name;
     }

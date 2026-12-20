@@ -1410,6 +1410,29 @@ const climbFixtures = new Map([
   ["scaffolded", "scaffolding"],
 ]);
 
+// Explicit flight turns flat textiles into steerable carpets. A plain
+// textile keeps its normal role, including when used as a collectible.
+const flyingTextiles = new Set([
+  "carpet",
+  "rug",
+  "blanket",
+  "sheet",
+  "bedsheet",
+  "towel",
+  "tablecloth",
+  "tapestry",
+  "quilt",
+  "duvet",
+  "curtain",
+]);
+
+function flyingTextile(word: string, modifiers: Iterable<string>) {
+  if (!flyingTextiles.has(useName(word))) return false;
+  for (const m of modifiers)
+    if (traits.get(m) === "flying" || traits.get(m) === "winged") return true;
+  return false;
+}
+
 export function describe(text: string, selected?: Existing, course = false) {
   const invalid = invalidDraft(text);
   if (invalid) throw Error(invalid);
@@ -1495,7 +1518,10 @@ export function describe(text: string, selected?: Existing, course = false) {
   // Preserve the saved noun when a driver turns jump fuel into a vehicle.
   const boarding = traits.get(modifiers.get(category("drivable")!) ?? "");
   const pilot = course && (boarding === "drivable" || boarding === "rideable");
-  const base = lookup(pilot && useName(word) === "rocket" ? "rocket ship" : word);
+  const carpet = course && flyingTextile(word, modifiers.values());
+  const base = lookup(
+    carpet ? "flying carpet" : pilot && useName(word) === "rocket" ? "rocket ship" : word,
+  );
   if (!base) throw new UnknownWord(text, words);
   // Restoring an ice floe's original material removes the previous override.
   const materialKey = category("ice")!;
@@ -2163,7 +2189,7 @@ export function describe(text: string, selected?: Existing, course = false) {
     unlocks: !broken && !locked && !has("sleeping") && (!!base.keyType || has("unlocking")),
     sleeping: has("sleeping"),
     word,
-    useKey: useName(word),
+    useKey: carpet && useName(word) === "carpet" ? useName("flying carpet") : useName(word),
     objectSpec: base.objectSpec,
     reacting: false,
     w,
@@ -2522,10 +2548,30 @@ function circuitColor(piece: CoursePiece) {
   return (piece.doorway ? piece.lockTint : piece.motorTint)?.name ?? piece.sampleColor;
 }
 
+function issuedNoun(phrase: string) {
+  const request =
+    phrase.match(
+      /^(.+?) (?:each|apiece|for everyone|for all (?:six |6 )?(?:players|racers)|(?:per|for (?:each|every)) (?:racer|player|driver|person|runner))$/i,
+    ) ??
+    phrase.match(
+      /^(?:give (?:each|every) (?:player|racer)|(?:each|every) (?:player|racer) gets) (.+)$/i,
+    );
+  return request?.[1].replace(/^(?:one|1) /i, "");
+}
+
+function issueToRacers(base: CoursePiece) {
+  // Shared pickups already give each racer an independent use.
+  if (base.pickupOnly && !base.lootContainer) return base;
+  if (!transport(base)) return;
+  const name = base.name + " each";
+  if (name.length <= 64) return { ...base, name, perRacer: base };
+}
+
 const quantityPrefix = /^([1-8]|one|two|three|four|five|six|seven|eight) /;
 // Try the longest complete object first. The "and" in a hotel with a
 // gate and stairs belongs to the hotel, even in a longer list.
-function buildParts(text: string, circuit: boolean) {
+function buildParts(text: string, mode: "circuit" | "issued" | "list") {
+  const circuit = mode === "circuit";
   const parts = text.split(" and ");
   const result: { name: string; piece: CoursePiece }[] = [];
   while (parts.length) {
@@ -2551,7 +2597,12 @@ function buildParts(text: string, circuit: boolean) {
         const singular = forms.get(name);
         if (singular && lookup(name) === lookup(singular)) name = singular;
       }
-      let piece = singlePiece(name);
+      const individual = circuit ? undefined : issuedNoun(name);
+      let piece = singlePiece(individual ?? name);
+      if (piece && (mode === "issued" || individual)) {
+        piece = issueToRacers(piece);
+        if (piece) name = piece.name;
+      }
       if (circuit && !piece?.courseControl && !piece?.linked) {
         name = "linked " + name;
         piece = singlePiece(name);
@@ -2588,7 +2639,7 @@ function singularTail(text: string, word: string) {
 function circuitSide(text: string) {
   const parts: { name: string; piece: CoursePiece }[] = [];
   for (const entry of sharedNouns(text).split(/,\s*(?:and\s+)?/)) {
-    const group = buildParts(searchKey(entry).trim(), true);
+    const group = buildParts(searchKey(entry).trim(), "circuit");
     if (!group || parts.length + group.length > 8) return;
     parts.push(...group);
   }
@@ -2668,7 +2719,7 @@ function circuitBuild(text: string, split = true): CoursePiece | null | undefine
 
 // In "red and blue safes" each color describes a separate placement.
 // Preserve separators so a later comma can still end a container's contents.
-function sharedNouns(text: string, single?: CoursePiece) {
+function sharedNouns(text: string, single?: CoursePiece, alternatives = false) {
   const parts = text.split(/(\s+and\s+|\s*,\s*(?:and\s+)?)/i);
   if (parts.length < 3) return text;
   const entries = parts.map((part, i) => {
@@ -2699,7 +2750,7 @@ function sharedNouns(text: string, single?: CoursePiece) {
     for (let j = i - 2; j >= 0; j -= 2) {
       const head = entries[j];
       if (!head || head.suffix || head.group !== end.group) break;
-      if (!item.plural && !(head.qualified && end.qualified)) break;
+      if (!alternatives && !item.plural && !(head.qualified && end.qualified)) break;
       parts[j] += " " + suffix;
       // A noun such as "safe" could otherwise modify the next item.
       parts[j + 1] = ", ";
@@ -2759,25 +2810,27 @@ export function coursePiece(
 ): CoursePiece | undefined {
   if (!personal && !invalidDraft(text)) {
     const phrase = text.trim().replace(/\s+/g, " ");
-    const request =
-      phrase.match(
-        /^(.+?) (?:each|apiece|for everyone|for all (?:six |6 )?(?:players|racers)|(?:per|for (?:each|every)) (?:racer|player|driver|person|runner))$/i,
-      ) ??
-      phrase.match(
-        /^(?:give (?:each|every) (?:player|racer)|(?:each|every) (?:player|racer) gets) (.+)$/i,
-      );
-    if (request || target?.perRacer) {
-      const noun = (request?.[1] ?? phrase).replace(/^(?:one|1) /i, "");
-      const base = singlePiece(noun, text === target?.name ? undefined : target);
-      // Shared pickups already give each racer an independent use.
-      if (request && base?.pickupOnly && !base.lootContainer) return base;
-      if (base && transport(base)) {
-        // A full replacement such as "car" restores a shared vehicle.
-        // Adjective-only edits keep the maker's distribution choice.
-        if (!request && singlePiece(noun)?.word === base.word) return base;
-        const name = base.name + " each";
-        if (name.length <= 64) return { ...base, name, perRacer: base };
-        return;
+    const noun = issuedNoun(phrase);
+    if (noun && !target) {
+      // Offer all the listed alternatives at their own positions. Riders
+      // can change their choice by exiting and boarding the other mount.
+      const list = noun.replace(/ or /gi, " and ");
+      const base = singlePiece(list);
+      const expanded = sharedNouns(list, base, list !== noun);
+      if (base && expanded === list) {
+        const item = issueToRacers(base);
+        if (item) return item;
+      } else {
+        const group = placementList(expanded, true);
+        if (group) return group;
+      }
+    } else if (target && (noun || target.perRacer)) {
+      const base = singlePiece(noun ?? phrase, text === target.name ? undefined : target);
+      // A full replacement restores a shared vehicle. Adjective-only
+      // edits keep the maker's distribution choice.
+      if (base && (noun || singlePiece(phrase)?.word !== base.word)) {
+        const item = issueToRacers(base);
+        if (item) return item;
       }
     }
   }
@@ -2796,11 +2849,15 @@ export function coursePiece(
   // priority. Only makers can place a list across multiple course slots.
   const phrase = searchKey(text);
   if (!text.includes(",") && !phrase.includes(" and ") && !quantityPrefix.test(phrase)) return;
+  return placementList(text);
+}
+
+function placementList(text: string, distribute = false): CoursePiece | undefined {
   // A comma can separate a chest's contents from the next placement.
   // Keep that boundary even when the next item could fit inside it.
   const parts = [];
   for (const entry of text.split(/,\s*(?:and\s+)?/i)) {
-    const group = buildParts(searchKey(entry).trimEnd(), false);
+    const group = buildParts(searchKey(entry).trimEnd(), distribute ? "issued" : "list");
     if (!group || parts.length + group.length > 8) return;
     parts.push(...group);
   }
@@ -2818,7 +2875,7 @@ function singlePiece(
   const selected = text === target?.name ? undefined : target;
   try {
     const piece = describe(text, selected, true);
-    const base = lookup(piece.word);
+    const base = lookup(flyingTextile(piece.word, piece.modifiers) ? "flying carpet" : piece.word);
     if (!base) return;
     const modifiers = piece.modifiers.map((m) => traits.get(m));
     if (modifiers.includes("collectible") || (!raceNoun(base) && cardSubject(piece.word, base))) {
