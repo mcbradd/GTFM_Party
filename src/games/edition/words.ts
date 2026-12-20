@@ -1284,7 +1284,8 @@ export function describe(text: string, selected?: Existing, course = false) {
   const word =
     age && traits.get(age) === "grown" ? (lookup(requested)?.maturesTo ?? requested) : requested;
   // Preserve the saved noun when a driver turns jump fuel into a vehicle.
-  const pilot = course && traits.get(modifiers.get(category("drivable")!) ?? "") === "drivable";
+  const boarding = traits.get(modifiers.get(category("drivable")!) ?? "");
+  const pilot = course && (boarding === "drivable" || boarding === "rideable");
   const base = lookup(pilot && useName(word) === "rocket" ? "rocket ship" : word);
   if (!base) throw new UnknownWord(text, words);
   // Restoring an ice floe's original material removes the previous override.
@@ -1729,7 +1730,7 @@ export function describe(text: string, selected?: Existing, course = false) {
     caffeinated: !has("sleeping") && !has("decaf") && (has("caffeinated") || !!base.caffeinated),
     balloon: base.balloon,
     balloonLift:
-      base.balloon && flying && !(drive && base.balloon === "basket")
+      base.balloon && flying && !((drive || has("rideable")) && base.balloon === "basket")
         ? (base.balloon === "basket" ? 176 : 132) * Math.sqrt(size) * (has("light") ? 1.25 : 1)
         : 0,
     canopy: base.canopy,
@@ -2459,6 +2460,7 @@ export function coursePiece(
         return;
     }
     const driving = modifiers.includes("drivable");
+    const riding = modifiers.includes("rideable");
     if (
       driving &&
       ((animal && !airborne) ||
@@ -2476,15 +2478,15 @@ export function coursePiece(
       (piece.rocketMotor || base.waitForDriver || (afloat && piece.wheels)) &&
       !piece.unrideable;
     const waiting =
-      (driving || needsDriver) &&
-      !(vehicle && piece.propelled) &&
+      (driving || riding || needsDriver) &&
+      !piece.propelled &&
       !modifiers.includes("swimming") &&
       !modifiers.some((m) => m && beltTraits.has(m));
     piece.driverSpeed = vehicle && waiting ? piece.speed : undefined;
-    if (onRoad && waiting) piece.jumpSpeed = 0;
+    if (waiting && (onRoad || riding)) piece.jumpSpeed = 0;
     if (waiting) piece.speed = 0;
     // A saddle grants steering. The noun or another modifier supplies locomotion.
-    if (driving || modifiers.includes("rideable") || modifiers.includes("unrideable")) {
+    if (driving || riding || modifiers.includes("unrideable")) {
       if (
         !mobile ||
         !(animal || airborne || afloat || onRoad || jumper) ||

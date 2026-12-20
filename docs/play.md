@@ -96,6 +96,8 @@ Lay a `long ice bridge` across the river as the maker, or build one yourself dur
 
 Build a `plank` and a `skateboard`. Tap **Ride** and steer across the bridge. Drag diagonally up and forward to jump, or tap **Jump** as you roll. Tap **Exit** to step off. Try `roller skates`, a faster `electric longboard`, a `jumping penny board` for extra height or a `grounded skateboard` to stay on the road.
 
+Try `a car I can drive and jump`, `a horse I can mount and jump` or `a skateboard I can ride on and jump`. Tap **Drive** or **Ride** and drag diagonally up to leap forward. For a water crossing, try `a kayak I can paddle` or `a boat I can sail`. Add `with a rocket engine` for more speed.
+
 Place a **parked horse** before a low obstacle. Tap **Ride**, then drag up and forward in one motion to jump. Return the stick to horizontal before the next jump. You can also tap **Jump** or press Up. A **parked pogo stick** or **parked jumping car** works too. A **hopping crate** jumps on its own. Add **rideable** to take control of its jumps.
 
 While climbing, riding or driving, **Exit** stays available. The **Grab** button changes to the nearby action, such as **Play** beside a bell or **Eat** beside an apple. Press **F** on a keyboard. Use **Next action** or **R** to choose between targets. Only players who use a switch get credit, even when everyone can hear it.

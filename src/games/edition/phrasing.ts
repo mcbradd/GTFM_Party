@@ -13,6 +13,9 @@ const equipment = {
   springs: "spring-loaded",
   "a magnet": "magnetic",
   "a motor": "motorized",
+  "a rocket engine": "rocket-powered",
+  "a jet engine": "jet-powered",
+  "rocket boosters": "rocket-powered",
 };
 const materials =
   "wood metal steel iron glass ice stone granite concrete marble fabric cloth wool canvas cotton crystal porcelain ceramic rubber".split(
@@ -81,23 +84,49 @@ const clauses: Record<string, Record<string, string>> = {
   which: verbs,
   player: {
     ride: "rideable",
+    "ride on": "rideable",
+    "ride in": "rideable",
+    "ride around": "rideable",
+    "get on": "rideable",
+    "get in": "rideable",
+    "get into": "rideable",
+    "jump in": "rideable",
+    "hop in": "rideable",
+    "hop on": "rideable",
+    "sit in": "rideable",
+    board: "rideable",
+    mount: "rideable",
+    pedal: "rideable",
+    paddle: "floating rideable",
+    row: "floating rideable",
+    sail: "floating rideable",
+    "jump with": "rideable jumping",
+    "jump while riding": "rideable jumping",
+    "jump while driving": "drivable jumping",
     climb: "climbable",
     scale: "climbable",
     "climb up": "climbable",
     "climb down": "climbable",
     "climb up and down": "climbable",
     "climb over": "climbable",
+    "climb on": "climbable",
+    "climb onto": "climbable",
     "go up": "climbable",
     "go down": "climbable",
     "go up and down": "climbable",
     collect: "collectible",
     drive: "drivable",
+    "drive around": "drivable",
     steer: "drivable",
     pilot: "drivable",
     fly: "flying drivable",
     ...routes,
   },
 };
+
+// After boarding, "and jump" adds a rider action. Keep the first
+// clause's steering trait so a drivable crate keeps its wheels.
+const riderActions = { ...clauses.player, jump: "jumping", hop: "jumping", "jump with": "jumping" };
 
 export function trailingTraits(phrase: string, nounStart: (head: string[]) => number | undefined) {
   // A connector may itself belong to a compound noun. Keep the longest head.
@@ -120,6 +149,11 @@ export function trailingTraits(phrase: string, nounStart: (head: string[]) => nu
         connector = marker[1];
       if (connector !== "and")
         options = clauses[connector.endsWith("i can") ? "player" : connector.split(" ")[0]];
+      if (
+        options === clauses.player &&
+        (traits.includes("rideable") || traits.includes("drivable"))
+      )
+        options = riderActions;
       const offset = marker.index! + marker[0].length;
       // Consume the longest known clause ending at a connector boundary.
       // A later "and jump" or "with wheels" is still parsed separately.
