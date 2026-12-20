@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+483.1** · [4a7d9dc](https://github.com/mcbradd/GTFM_Party/commit/4a7d9dcaff3a75bc62624aba8a1a7c74ccd4cd43) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50673847149) · Built 2026-12-20T20:08:44.654Z
+Verified **v0.1.2+484.1** · [adf663c](https://github.com/mcbradd/GTFM_Party/commit/adf663c2fbda91d7e367d4c721d71626d78763b4) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50674337168) · Built 2026-12-20T20:13:40.245Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [adf663c](https://github.com/mcbradd/GTFM_Party/commit/adf663c2fbda91d7e367d4c721d71626d78763b4) | Issue carryable solids at natural weight to every racer in either list order (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [4a7d9dc](https://github.com/mcbradd/GTFM_Party/commit/4a7d9dcaff3a75bc62624aba8a1a7c74ccd4cd43) | Keep automatic ladder portability out of six-player word claims (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [1f35848](https://github.com/mcbradd/GTFM_Party/commit/1f35848a602ed00e60dc40c14e0303aa34659109) | Give motorized cargo and furniture driver controls in six-player races (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [6063d6c](https://github.com/mcbradd/GTFM_Party/commit/6063d6c153c34bcb88e39fa283d1f3df459fbe7d) | Distinguish climbing equipment when six racers claim route words (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
