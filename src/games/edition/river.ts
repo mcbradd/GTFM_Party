@@ -429,7 +429,7 @@ export function river(
             y: Math.max(skyTop + idea.h / 2, feet - idea.h / 2),
           };
         }
-      } else if (ride && idea.waterRide) {
+      } else if (ride && idea.waterRide && !idea.roadRide) {
         const shore = channel(pos.x).left;
         const edge = idea.diving && shore === stepOut.x ? shore + stepOut.width : shore;
         spot = { x: edge + idea.w / 2 + 1, y: bank - idea.h / 2 };
@@ -2804,6 +2804,15 @@ export function river(
         x: center.x + exit * (item.w / 2 + 17),
         y: center.y + (exit ? item.h / 2 - 25 : -item.h / 2 - 25),
       }));
+      // A long chassis can span the edge even after its wheels land.
+      // Check the dry door and roof before stepping back into the river.
+      if (item.waterRide && item.roadRide && center.y + item.h / 2 <= bank + 1) {
+        const overWater = ({ x }: Point) => {
+          const { left, right } = channel(x);
+          return Number(x > left && x < right);
+        };
+        exits.sort((a, b) => overWater(a) - overWater(b));
+      }
       const dock = dockedBank(item);
       if (dock !== undefined)
         exits.unshift({
@@ -2995,16 +3004,23 @@ export function river(
     const v = item.body.linvel();
     const pace = Math.abs(item.driverSpeed ?? item.speed) * 1.6;
     const speed = item.round && item.roadRide && pace ? pace : Math.max(230, pace);
-    const grip = item.roadRide ? traction(item, seat, !horizontal) : 0.18;
+    const at = item.body.translation();
+    const keel = at.y + item.h / 2;
+    const { left, right } = channel(at.x);
+    const wallGap = (horizontal > 0 ? right - at.x : at.x - left) - item.w / 2;
+    const climbing = item.waterRide && item.roadRide && horizontal && wallGap >= -1 && wallGap <= 2;
+    // Keep propulsion through the last few units above the lip until
+    // the front wheels have touched down and traction takes over.
+    const afloat = item.waterRide && (keel > bank + 1 || (climbing && keel > bank - 8));
+    const grip = item.roadRide && !afloat ? traction(item, seat, !horizontal) : 0.18;
     if (item.round && item.roadRide && grip) {
       const spin = item.body.angvel();
       item.body.setAngvel(spin + ((horizontal * speed) / (item.w / 2) - spin) * grip, true);
     }
-    if (item.waterRide && item.body.translation().y + item.h / 2 > water)
-      floatBody(item, item.body.translation().y);
+    if (item.waterRide && keel > water) floatBody(item, at.y);
     let vy = item.body.linvel().y;
-    const y = item.body.translation().y;
-    if (item.waterRide && item.diving && y + item.h / 2 > water) {
+    const y = at.y;
+    if (item.waterRide && item.diving && keel > water) {
       // Neutral ballast holds the current depth. The surface and bed
       // limit travel, and solid obstacles still resolve against the hull.
       const bottom = riverbed - item.h / 2 - 1;
@@ -3013,6 +3029,15 @@ export function river(
       mode.holdY = vertical ? undefined : (mode.holdY ?? y);
       const target = Math.max(surface, Math.min(bottom, mode.holdY ?? y + vertical * 7));
       vy = (target - y) * 14 - gravity * world.timestep;
+    }
+    // The quay is a vertical wall. Powered wheels can climb its face
+    // while pushing into it. Keep the hull solid throughout the ascent.
+    if (afloat && item.roadRide && (!item.diving || y <= water)) {
+      const step =
+        left === stepOut.x && horizontal < 0 && wallGap > 2 && wallGap <= stepOut.width + 2;
+      const rise = keel - (step ? stepOut.y : bank);
+      // Clear the rounded collider corner before applying road friction.
+      if ((climbing || step) && rise > -2) vy = -Math.min(225, 100 + rise * 12);
     }
     item.body.setLinvel(
       {
@@ -3216,7 +3241,7 @@ export function river(
         if (mount.fixed || mount.pickupOnly || racers[seat].cargo?.item === mount) continue;
         if (racers[seat].mode?.item === mount) {
           controlMount(mount, seat);
-          if (!mount.waterRide && !mount.flying) {
+          if ((!mount.waterRide || mount.roadRide) && !mount.flying) {
             stepOntoRoad(mount, pieces);
             if (mount.roadRide) stepOntoRoad(mount, props, true);
           }
@@ -3244,7 +3269,10 @@ export function river(
         continue;
       }
       if (mount.jumpSpeed && !racers.some((r) => r.cargo?.item === mount)) jumpFromSupport(mount);
-      if (mount.roadRide) {
+      if (
+        mount.roadRide &&
+        (!mount.waterRide || mount.body.translation().y + mount.h / 2 <= bank + 1)
+      ) {
         const grip = traction(mount);
         if (grip && mount.speed && !mount.sleeping) {
           turnAtEdge(mount);
@@ -3422,7 +3450,7 @@ export function river(
       // parcel and finish along underwater. Retire it after all six contacts.
       const sinks =
         item.animal ||
-        item.roadRide ||
+        (item.roadRide && !item.waterRide) ||
         (item.handling === "push" &&
           !item.waterRide &&
           !floatsFreely(item) &&

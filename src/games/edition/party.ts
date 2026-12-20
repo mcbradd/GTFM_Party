@@ -604,8 +604,13 @@ export async function play() {
       if (runner.layer === summit.layer && tasks.length) hint = "";
       else
         hint = craft.body.translation().y + craft.h / 2 > summit.y + 1 ? "↑ Fly higher" : "↓ Land";
-    } else if (craft?.waterRide) {
-      if (scene.dockedBank(craft) !== undefined) hint = "Exit onto the bank";
+    } else if (
+      craft?.waterRide &&
+      (!craft.roadRide || craft.body.translation().y + craft.h / 2 > bank + 1)
+    ) {
+      if (craft.roadRide && (!craft.diving || craft.body.translation().y <= water))
+        hint = "Steer into the bank to climb out";
+      else if (!craft.roadRide && scene.dockedBank(craft) !== undefined) hint = "Exit onto the bank";
       else if (craft.diving) {
         const depth = Math.max(0, Math.round(craft.body.translation().y - water));
         hint = (depth ? "Depth " + depth : "Surfaced") + " · ↓ Dive · ↑ Surface";
@@ -1296,6 +1301,8 @@ export async function play() {
       );
     if (mode && built.roadRide && (built.round || mode === "Ride"))
       return mode + " to roll" + (built.riderJumpSpeed ? " · Up jumps" : "") + " · Exit to get off";
+    if (mode && built.waterRide && built.roadRide)
+      return "Drive on land and water · Keep steering to climb ashore";
     if (mode && built.waterRide && built.diving) return "Drive · Down dives · Up surfaces";
     if (mode && built.flying) return mode + " · Fly above the flag, then steer down to land";
     if (mode)
@@ -1920,6 +1927,8 @@ export async function play() {
       status.textContent =
         (idea.courseControl === "plate" ? "Land on the plate" : "Use this switch") +
         " to run matching linked machines for everyone.";
+    else if (idea.waterRide && idea.roadRide && modeFor(idea))
+      status.textContent = "Drive on land and water. Steer into the bank at the surface to climb ashore.";
     else if (idea.waterRide && idea.diving && modeFor(idea))
       status.textContent = "Place over water. Drive to dive with Down and surface with Up. Exit at the bank.";
     else if (idea.freight)

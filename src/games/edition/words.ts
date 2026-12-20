@@ -762,7 +762,8 @@ for (const group of [
   "fragile breakable brittle delicate flimsy cracked frail",
   "sturdy reinforced unbreakable tough durable shatterproof indestructible",
   "sinking sunken",
-  "swimming aquatic amphibious paddling",
+  "swimming aquatic paddling",
+  "amphibious",
   "diving submerged underwater submersible subaquatic",
   "bouncy springy elastic rubber rubbery bouncing cushioned padded squishy",
   "firm rigid unyielding nonbouncy non-bouncy",
@@ -1098,7 +1099,7 @@ for (const group of [
   "windy calm",
   "rainy dry wet",
   "smoky smokeless",
-  "floating sinking swimming diving",
+  "floating sinking swimming diving amphibious",
   "slippery sticky",
   "oily gluey muddy clean",
   "waterproof absorbent",
@@ -1172,6 +1173,8 @@ const movementTraits = new Set([
   "floating",
   "sinking",
   "swimming",
+  "amphibious",
+  "diving",
   "wheeled",
   "drivable",
   "parachuting",
@@ -1346,7 +1349,8 @@ export function describe(text: string, selected?: Existing, course = false) {
   const heavy =
     !has("light") &&
     (has("heavy") || has("metal") || has("stone") || (base.heavy && !lighterMaterial));
-  const swimming = has("swimming") || has("diving") || (!!base.swimming && !has("sinking"));
+  const swimming =
+    has("amphibious") || has("swimming") || has("diving") || (!!base.swimming && !has("sinking"));
   const diving =
     has("diving") || (!!base.diving && !has("swimming") && !has("floating") && !has("sinking"));
   const winged = has("winged") || (!!base.winged && !has("wingless"));
@@ -1439,7 +1443,8 @@ export function describe(text: string, selected?: Existing, course = false) {
   const drive = has("drivable");
   const chassis =
     drive && !flying && !swimming && !has("floating") && !riverCraft(base) && !base.iceGrip;
-  const wheels = has("wheeled") || ((!!base.wheels || chassis) && !has("wheel-less"));
+  const amphibious = has("amphibious") && !base.animal && base.noun !== "fish";
+  const wheels = has("wheeled") || ((!!base.wheels || chassis || amphibious) && !has("wheel-less"));
   const pace =
     (base.wheels && !wheels ? 0 : base.speed) ||
     (mood || wheels || swimming || (winged && flying) || has("self-propelled") ? 105 : 0);
@@ -2333,9 +2338,13 @@ export function coursePiece(
       riverCraft(base) ||
       modifiers.includes("floating") ||
       modifiers.includes("swimming") ||
+      modifiers.includes("amphibious") ||
+      (piece.wheels && (piece.diving || base.swimming)) ||
       buoyantLoad;
     const sub =
-      piece.diving && watercraft && (base.aquatic === "sub" || piece.mountAction === "Drive");
+      piece.diving &&
+      watercraft &&
+      (piece.wheels || base.aquatic === "sub" || piece.mountAction === "Drive");
     const afloat = !sinking && !piece.flying && mobile && (!piece.diving || sub) && watercraft;
     const onRoad =
       mobile &&
@@ -2367,8 +2376,10 @@ export function coursePiece(
       return;
     // Keep shared vehicles within reach at GO unless the maker asks
     // for motion. Preserve the driver's speed and jump when parked.
-    const vehicle = onRoad || ((airborne || afloat) && piece.mountAction === "Drive");
-    const needsDriver = vehicle && base.waitForDriver && !piece.unrideable;
+    const vehicle =
+      onRoad || ((airborne || afloat) && (piece.wheels || piece.mountAction === "Drive"));
+    const needsDriver =
+      vehicle && (base.waitForDriver || (afloat && piece.wheels)) && !piece.unrideable;
     const waiting =
       (driving || needsDriver) &&
       !(vehicle && piece.propelled) &&
@@ -2437,7 +2448,7 @@ export function coursePiece(
     for (const mod of piece.modifiers) {
       const trait = traits.get(mod) ?? "";
       if (trait === "flying" || trait === "winged") continue;
-      if (trait === "floating" || trait === "swimming") continue;
+      if (trait === "floating" || trait === "swimming" || trait === "amphibious") continue;
       if (
         trait === "loose" &&
         (piece.instrument ||
@@ -2560,6 +2571,7 @@ export function coursePiece(
         // travel while keeping size modifiers relative to the original hull.
         aquatic: sub ? "sub" : piece.aquatic,
         h: sub ? (piece.h / base.h) * 30 : piece.h,
+        roadRide: !!piece.wheels,
         waterRide: true,
         floating: true,
         swimming: powered,

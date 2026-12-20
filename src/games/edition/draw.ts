@@ -2714,7 +2714,7 @@ export function painter(c: CanvasRenderingContext2D) {
       return;
     }
     if (o.art === "car") {
-      c.scale((o.speed < 0 ? -w : w) / 150, h / 60);
+      c.scale(((riderFacing ?? o.speed) < 0 ? -w : w) / 150, h / 60);
       path(ink, -68, -6, -44, -30, 22, -30, 45, -9, 75, -5, 75, 19, -75, 19, -75, -5);
       path(color, -66, -3, -43, -27, 20, -27, 43, -6, 72, -2, 72, 16, -72, 16, -72, -2);
       path("#c1f2ff", -56, -6, -40, -24, -14, -24, -14, -6);
@@ -2726,7 +2726,7 @@ export function painter(c: CanvasRenderingContext2D) {
       return;
     }
     if (o.art === "vehicle") {
-      c.scale(w / 190, h / 70);
+      c.scale(((riderFacing ?? o.speed) < 0 ? -w : w) / 190, h / 70);
       box(-95, -35, 190, 58, ink, 12);
       box(-92, -32, 184, 52, color, 9);
       for (let i = -80; i < 76; i += 44) box(i, -26, 36, 21, "#c1f2ff", 4);
@@ -3572,6 +3572,7 @@ export function painter(c: CanvasRenderingContext2D) {
         item.animal ||
         item.noun === "fish" ||
         item.noun === "bird" ||
+        item.roadRide ||
         item.aquatic === "sub" ||
         item.art === "speedboat" ||
         item.art === "plane" ||
