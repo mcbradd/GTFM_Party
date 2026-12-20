@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+332.1** · [f237c8d](https://github.com/mcbradd/GTFM_Party/commit/f237c8d22e4822f8c6061d74d81f56e75557be5b) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50576239297) · Built 2026-12-20T03:34:13.560Z
+Verified **v0.1.2+333.1** · [a1a4b94](https://github.com/mcbradd/GTFM_Party/commit/a1a4b9451bbb905ec56341205a5831ae919958d8) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50576416171) · Built 2026-12-20T03:36:12.889Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [a1a4b94](https://github.com/mcbradd/GTFM_Party/commit/a1a4b9451bbb905ec56341205a5831ae919958d8) | Dock item selections above the keys and size the level to the bar (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [f237c8d](https://github.com/mcbradd/GTFM_Party/commit/f237c8d22e4822f8c6061d74d81f56e75557be5b) | Match the portrait D-pad hit area and keep word suggestions above play (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [27b58f1](https://github.com/mcbradd/GTFM_Party/commit/27b58f1e586dbf2a57a25693661fe78a5a259f3d) | Link the new portrait phone test from the live versions list | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [a4a876e](https://github.com/mcbradd/GTFM_Party/commit/a4a876e6837d4710881b495993e532e2973db850) | Offer a portrait mobile controls test at ?portrait for all six seats (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
