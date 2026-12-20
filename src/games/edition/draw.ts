@@ -2457,6 +2457,19 @@ export function painter(c: CanvasRenderingContext2D) {
         c.lineWidth = 0.095;
         c.strokeStyle = ink;
         switch (o.ballStyle) {
+          case "shell":
+          case "tire": {
+            const shell = o.ballStyle === "shell";
+            for (let i = 0; i < 12; i++) {
+              box(-0.045, -1, 0.09, shell ? 0.16 : 0.22, ink);
+              c.rotate(Math.PI / 6);
+            }
+            disk(0, 0, shell ? 0.82 : 0.56, ink);
+            disk(0, 0, shell ? 0.75 : 0.46, shell ? "#cff7ef" : "#a2b7c8");
+            if (!shell) disk(0, 0, 0.2, ink);
+            disk(-0.54, -0.55, 0.095, cream);
+            break;
+          }
           case "football":
             for (let i = 0; i < 5; i++) {
               path(ink, 0, 0, 0.39, 0, 0.12, 0.37);
@@ -3268,7 +3281,22 @@ export function painter(c: CanvasRenderingContext2D) {
         if (r.standing || (Math.abs(p.y + 24 - bank) < 1 && Math.abs(p.x - 500) > gap / 2)) {
           box(p.x - 13, p.y + 23, 26, 3, "#162d3899", 2);
         }
-        if (r.mode?.kind === "Drive") {
+        if (r.mode?.item.ballStyle === "shell" && r.mode.item.round) {
+          const scale = Math.min(1, r.mode.item.w / 86);
+          c.save();
+          c.translate(p.x, p.y);
+          c.scale(scale, scale);
+          expedition(
+            c,
+            i,
+            { x: 0, y: 0 },
+            r.facing,
+            Math.sin(time / 60) * (moving ? 4 : 0),
+            wet,
+            false,
+          );
+          c.restore();
+        } else if (r.mode?.kind === "Drive") {
           const size = Math.min(1, r.mode.item.w / 54, r.mode.item.h / 48 + 0.25);
           c.save();
           c.translate(p.x, p.y);

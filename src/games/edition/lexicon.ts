@@ -291,6 +291,35 @@ export function extendLibrary(nouns: Map<string, Traits>) {
     h: 20,
     color: "#fffdee",
   });
+  inherit(
+    "ball",
+    "hamster ball|hamster sphere|human hamster ball|zorb|zorb ball|zorbing ball|orb ball|body zorb|bubble ball|inflatable human ball",
+    {
+      w: 86,
+      h: 86,
+      bouncy: false,
+      mountAction: "Ride",
+      ballStyle: "shell",
+      color: "#79d6d2",
+    },
+  );
+  inherit(
+    "ball",
+    "spare tire|spare tyre|rubber tire|rubber tyre|car tire|car tyre|tractor tire|tractor tyre|rubber wheel|car wheel|wagon tire|wagon tyre",
+    {
+      w: 66,
+      h: 66,
+      bouncy: false,
+      ballStyle: "tire",
+      color: "#41485a",
+    },
+  );
+  inherit("cannonball", "wrecking ball|demolition ball|iron ball weight|steel wrecking ball", {
+    w: 78,
+    h: 78,
+    courseCargo: true,
+    color: "#62768a",
+  });
   inherit("basketball", "basket ball|streetball|street ball|netball|net ball");
   inherit(
     "soccer ball",

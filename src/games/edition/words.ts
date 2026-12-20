@@ -88,7 +88,7 @@ export type Traits = {
   drinkable?: boolean;
   courseSurface?: boolean;
   courseCargo?: boolean;
-  ballStyle?: "hoops" | "football" | "tennis" | "panels" | "bowling" | "pool";
+  ballStyle?: "hoops" | "football" | "tennis" | "panels" | "bowling" | "pool" | "tire" | "shell";
   repairs?: boolean;
   repairTool?: "kit" | "driver" | "wrench";
   hasLock?: boolean;
@@ -395,6 +395,12 @@ refine("raft", { art: "raft", color: "#ba8245" });
 refine("speedboat|motorboat", { art: "speedboat", color: "#e95243" });
 refine("dolphin", { art: "dolphin", color: "#55adce" });
 extendLibrary(nouns);
+refine("wheel|tire|tyre", {
+  courseSurface: true,
+  courseCargo: true,
+  ballStyle: "tire",
+  color: "#41485a",
+});
 refine(
   "water bottle|bottled water|sports drink|mineral water|sparkling water|seltzer|flavored water|flavoured water|coconut water|tonic water|soda water|club soda",
   { vessel: "bottle", w: 31, h: 52, color: "#53c8ec" },
@@ -1448,7 +1454,8 @@ export function describe(text: string, selected?: Existing) {
     ...base,
     mountAction: base.mountAction ?? (has("rideable") && !wheels ? ("Ride" as const) : undefined),
     unrideable: has("unrideable"),
-    riderJumpSpeed: jumpSpeed || (base.animal === "horse" ? 455 * leap : 0),
+    riderJumpSpeed:
+      jumpSpeed || (base.animal === "horse" || base.ballStyle === "shell" ? 455 * leap : 0),
     climbPath: has("unclimbable")
       ? undefined
       : (base.climbPath ??
@@ -1954,7 +1961,11 @@ export function coursePiece(
       modifiers.includes("swimming") ||
       buoyantLoad;
     const afloat = !sinking && !piece.flying && mobile && !piece.diving && watercraft;
-    const rolling = mobile && piece.wheels && !airborne && !afloat;
+    const rolling =
+      mobile &&
+      !airborne &&
+      !afloat &&
+      (piece.wheels || (piece.round && piece.noun === "ball" && piece.mountAction === "Ride"));
     const jumper = mobile && (modifiers.includes("jumping") || !!base.jumpSpeed);
     if (modifiers.includes("jumping") || modifiers.includes("grounded")) {
       if (

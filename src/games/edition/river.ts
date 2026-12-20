@@ -153,8 +153,8 @@ function configure(body: R.RigidBody, idea: Idea) {
         idea.kitchen === "chef" ||
         idea.flying ||
         idea.waterRide ||
-        idea.roadRide ||
-        (idea.mountAction === "Ride" && !!idea.riderJumpSpeed) ||
+        (!idea.round &&
+          (idea.roadRide || (idea.mountAction === "Ride" && !!idea.riderJumpSpeed))) ||
         !!idea.animal ||
         !!idea.mood ||
         idea.respondsToFire),
@@ -201,7 +201,6 @@ export function crossingPiece(text: string) {
     (piece.flying && !piece.pickupOnly && !transport(piece)) ||
     (piece.animal && modeFor(piece) !== "Ride") ||
     piece.passage ||
-    (piece.round && !piece.pickupOnly) ||
     (piece.trigger &&
       !(
         piece.fixed &&
@@ -213,7 +212,7 @@ export function crossingPiece(text: string) {
     piece.outputs.spin ||
     (piece.climbPath && !piece.fixed) ||
     piece.w > gap * 2 ||
-    piece.h > (piece.climbPath || piece.art === "gust" ? 240 : 120)
+    piece.h > (piece.climbPath || piece.art === "gust" || piece.ballStyle === "shell" ? 240 : 120)
   )
     return;
   // Personal devices remain switchable but never enter the shared device list.
@@ -2599,8 +2598,13 @@ export function river(
   }
   function steer(item: Prop, horizontal: number, vertical: number) {
     const v = item.body.linvel();
-    const speed = Math.max(230, Math.abs(item.speed) * 1.6);
+    const pace = Math.abs(item.speed) * 1.6;
+    const speed = item.round && item.roadRide && pace ? pace : Math.max(230, pace);
     const grip = item.roadRide ? traction(item) : 0.18;
+    if (item.round && item.roadRide && grip) {
+      const spin = item.body.angvel();
+      item.body.setAngvel(spin + ((horizontal * speed) / (item.w / 2) - spin) * grip, true);
+    }
     if (item.waterRide && item.body.translation().y + item.h / 2 > water)
       floatBody(item, item.body.translation().y);
     const vy = item.body.linvel().y;
