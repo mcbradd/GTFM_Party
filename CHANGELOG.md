@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+425.1** · [a56845d](https://github.com/mcbradd/GTFM_Party/commit/a56845d365ef0a0317167470ac8e4e45bcd08b72) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50629793011) · Built 2026-12-20T13:14:10.955Z
+Verified **v0.1.2+426.1** · [4102e2c](https://github.com/mcbradd/GTFM_Party/commit/4102e2c02c22f564c59c74046f28ae51eee72d14) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50630769885) · Built 2026-12-20T13:23:44.149Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [4102e2c](https://github.com/mcbradd/GTFM_Party/commit/4102e2c02c22f564c59c74046f28ae51eee72d14) | Give fire stations and lookout towers reusable routes and working exits (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [a56845d](https://github.com/mcbradd/GTFM_Party/commit/a56845d365ef0a0317167470ac8e4e45bcd08b72) | Let each racer light or extinguish a reusable fire checkpoint (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [b6ce90d](https://github.com/mcbradd/GTFM_Party/commit/b6ce90dbac9fda2f7c4181184d9953238be829de) | Enable contextual spray for shared and personal firefighting tools (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [c70c6ef](https://github.com/mcbradd/GTFM_Party/commit/c70c6ef00367ebe06c5ea441d7b09c5f85c88114) | Expand shared race vocabulary through the 99&#37; frequency cutoff and test all 8,165 entries (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
