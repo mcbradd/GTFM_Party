@@ -78,8 +78,9 @@ export function inventory(g) {
   }
   for (const word of new Set([...g.nouns.keys(), ...names])) {
     const piece = g.coursePiece(word);
-    if (!piece && !names.has(word) && !g.crossingPiece(word)) {
-      excluded.push(word);
+    if (!piece && !names.has(word)) {
+      // A private build can also have an independent library sense. Test both.
+      if (!g.crossingPiece(word)) excluded.push(word);
       add("noun", word, word, raw(g, word), { library: true });
       continue;
     }

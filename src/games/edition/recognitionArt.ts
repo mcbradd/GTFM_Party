@@ -1,6 +1,10 @@
 // Authored for GTFM_Party. Each silhouette uses a 100 × 64 design box.
 // Keys are noun senses. Aliases deliberately share their defining features.
 const designs = {
+  garlic: "clove of garlic|garlic clove",
+  pretzel: "pretzel",
+  freight: "freight train",
+  capsule: "space capsule",
   rex: "t.rex|t rex|tyrannosaurus rex|t. rex dinosaur|t.rex dinosaur|t rex dinosaur",
   ambulance: "air ambulance|medical helicopter",
   lunar: "lunar module|lunar lander",
@@ -230,6 +234,59 @@ export function recognitionArt(
     eye(end - 13, 29);
   } else
     switch (k) {
+      case "garlic":
+        path(color(cream), 7, 38, 34, 23, 78, 2, 68, 20, 95, 42, 84, 56, 39, 62, 15, 55);
+        stroke(brown, 3, 28, 50, 39, 33, 67, 17);
+        break;
+      case "pretzel":
+        for (const [f, d] of [
+          [ink, 15],
+          [color(brown), 9],
+        ] as const)
+          stroke(
+            f,
+            d,
+            20,
+            41,
+            56,
+            18,
+            72,
+            9,
+            88,
+            16,
+            92,
+            32,
+            77,
+            51,
+            50,
+            56,
+            23,
+            51,
+            8,
+            32,
+            12,
+            16,
+            28,
+            9,
+            44,
+            18,
+            80,
+            41,
+          );
+        for (const x of [29, 50, 71]) oval(x, 52, 2, 2, cream, 0);
+        break;
+      case "freight":
+        box(2, 12, 44, 32, color(red));
+        box(52, 6, 46, 38, gold);
+        for (const x of [11, 22, 33, 62, 73, 84]) stroke(ink, 3, x, 17, x, 36);
+        stroke(ink, 5, 4, 46, 96, 46);
+        for (const x of [12, 36, 64, 88]) wheel(x, 54, 8);
+        break;
+      case "capsule":
+        path(color(cream), 6, 51, 33, 6, 67, 6, 94, 51);
+        box(7, 49, 86, 10, red);
+        oval(50, 28, 13, 13, blue);
+        break;
       case "ambulance":
         stroke(ink, 5, 25, 6, 91, 6, 57, 6, 57, 23);
         stroke(ink, 6, 7, 15, 13, 34, 45, 34);
