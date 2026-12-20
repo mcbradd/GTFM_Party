@@ -32,6 +32,13 @@ function ridge(near: boolean) {
       c.fillRect(x, j, 1, 1);
     }
   }
+  // Fade the last row to a single atmospheric shadow so deeper
+  // views of the valley do not stretch the facets into stripes.
+  for (let y = 102; y < 120; y++) {
+    c.globalAlpha = (y - 101) / 18;
+    c.fillStyle = rock[0];
+    c.fillRect(0, y, 640, 1);
+  }
   return canvas;
 }
 
@@ -151,10 +158,49 @@ function scenery() {
         w.fillRect(x + 36, y + 36, 1, 1);
       }
     }
-  return { pine, house, cloud, wheel, moons, ridges: [ridge(false), ridge(true)] };
+  const fir = tile(
+    [
+      ".......s.......",
+      "......ls.......",
+      "......ggs......",
+      ".....lgts......",
+      "....lggtts.....",
+      "......gts......",
+      ".....lgtts.....",
+      "....gggttss....",
+      "...lgggtttss...",
+      "..ggttttstsss..",
+      "....lgggtts....",
+      "...lgggtttss...",
+      "..ggggttttsss..",
+      ".gtggttttstsss.",
+      "....lgtttts....",
+      "...lgggtttss...",
+      "..lggggttttss..",
+      ".ggggttttttsss.",
+      "ggtttststssssts",
+      "......bws......",
+      "......bws......",
+      "......bws......",
+    ],
+    { s: "#22394b", t: "#28525a", g: "#3b7562", l: "#8aab62", b: "#965942", w: "#633844" },
+  );
+  return { fir, pine, house, cloud, wheel, moons, ridges: [ridge(false), ridge(true)] };
 }
 
 let cache: ReturnType<typeof scenery> | undefined;
+// Screen-space parallax belongs to the distant village. These trees
+// grow directly from turf and share the cap's exact transform.
+export function grove(c: Pen, x: number, y: number, width: number, seed: number) {
+  cache ??= scenery();
+ const {fir}=cache;
+  const edge = seed % 2 === 0 ? x + 26 : x + width - 26;
+  for (let i = 0; i < 3; i++) {
+    const h = 48 + ((seed + i * 83) % 77);
+    const pos = edge + (i * 27 - 6) * (seed % 2 === 0 ? 1 : -1);
+    c.drawImage(fir, Math.round(pos - h * 0.32), y - h + 2, Math.round(h * 0.64), h);
+  }
+}
 export function sky(
   c: Pen,
   round: number,
@@ -167,11 +213,12 @@ export function sky(
   const { a, e, f } = c.getTransform();
   const left = Math.floor(-e / a),
     right = Math.ceil((c.canvas.width - e) / a);
-  const shiftY = Math.min(0, Math.round(((c.canvas.height / 2 - f) / a - 240) * 0.91));
+  const shiftY = Math.min(0, Math.round(((c.canvas.height / 2 - f) / a - 240) * 0.73));
   c.save();
   c.translate(0, shiftY);
   const top = Math.floor(-f / a) - shiftY;
-  const { pine, house, cloud, wheel, moons, ridges } = (cache ??= scenery());
+  cache ??= scenery();
+ const { pine, house, cloud, wheel, moons, ridges } = cache;
   c.imageSmoothingEnabled = false;
   const bands = [
     ["#202e56", "#344675", "#535f8e", "#817da4", "#b28ca6", "#f6bda2"],
@@ -186,10 +233,10 @@ export function sky(
     c.fillRect(x, y, w, h);
   };
   rect(left, top, right - left, Math.max(0, bank - top - shiftY), bands[0]);
-  rect(left, bank, right - left, -shiftY, "#394861");
+
   for (let j = 1; j < bands.length; j++) {
-    const y = 14 + j * 44;
-    rect(left, y, right - left, bank - y, bands[j]);
+    const y = 14 + j * 44 + Math.round(shiftY * 0.3);
+    rect(left, y, right - left, bank - y - shiftY, bands[j]);
     for (let k = 0; k < 3; k++) {
       rect(left, y - 12 + k * 4, right - left, 4, bands[j] + ["40", "80", "bf"][k]);
     }
@@ -199,9 +246,11 @@ export function sky(
     for (let j = Math.floor((left - shift) / width) - 2; j * width + shift < right + width; j++)
       draw(j * width + shift, j);
   };
-  repeat(1120, 3, (x) => {
-    for (let i = 0; i < 31; i++) {
-      const sx = x + ((i * 137) % 1120),
+  c.save();
+  c.translate(0, Math.round(shiftY * 0.3));
+  repeat(4120, 3, (x) => {
+    for (let i = 0; i < 130; i++) {
+      const sx = x + ((i * 137) % 4120),
         sy = 6 + ((i * i * 51) % 150);
       rect(sx, sy, 2, 2, "#fff1cd");
       if (i % 8 === 1) {
@@ -211,10 +260,35 @@ export function sky(
     }
     c.drawImage(moons[round < 3 ? 0 : 1], x + 650, 70, 58, 58);
   });
-  repeat(254, 3, (x, j) => c.drawImage(cloud, x, 44 + Math.round(44 * Math.sin(j * 72)), 180, 32));
-  ridges.forEach((ridge, i) =>
-    repeat(1280, 3 - i, (x) => c.drawImage(ridge, x, bank - 240, 1280, 240)),
-  );
+  repeat(487, 3, (x, j) => c.drawImage(cloud, x, 44 + Math.round(44 * Math.sin(j * 72)), 180, 32));
+  c.restore();
+  c.translate(0, -shiftY);
+  for (let i = 0; i < 6; i++) {
+    repeat(925, 3, (x, j) =>
+      c.drawImage(
+        cloud,
+        x + ((i * 313) % 820),
+        -2300 + i * 373 + Math.round(79 * Math.sin(j * 45 + i)),
+        340,
+        58,
+      ),
+    );
+  }
+  // Keep the peaks near the horizon at play scale. Continue the same
+  // ridgeline down to the valley when the whole course is in view.
+  for (const [i,ridge] of ridges.entries()){
+    repeat(1920, 3 - i, (x) => {
+      const y = bank - 300 + Math.round(shiftY * (i === 0 ? 1.25 : 1.15));
+      c.drawImage(ridge, x, y, 1920, 300);
+      if (y + 300 < bank) c.drawImage(ridge, 0, 119, 640, 1, x, y + 300, 1920, bank - y - 300);
+    });
+  }
+  // Distant wooded foothills give the lower gorge a second horizon.
+  if (shiftY < -180) {
+    c.globalAlpha = Math.min(1, (-shiftY - 180) / 380);
+    repeat(1440, 2, (x) => c.drawImage(ridges[1], x, bank - 480, 1440, 480));
+    c.globalAlpha = 1;
+  }
   repeat(52, 2, (x, j) => {
     const h = 74 + Math.round(27 * Math.sin(j * 24));
     c.drawImage(pine, x, bank - h, 66, h);

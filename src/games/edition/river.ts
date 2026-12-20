@@ -14,11 +14,11 @@ import { accepts } from "./food";
 import { react } from "./objects";
 import { distributePower } from "./power";
 import { glowReaches } from "./sensors";
-import { generateTerrain, trailLength } from "./terrain";
+import { bedDepth, generateTerrain, trailLength } from "./terrain";
 
 export const bank = 320,
   water = 376,
-  riverbed = water + 40,
+  riverbed = bank + bedDepth,
   stepOut = { x: 340, y: 370, width: 64 },
   gap = 320;
 export type Point = { x: number; y: number };

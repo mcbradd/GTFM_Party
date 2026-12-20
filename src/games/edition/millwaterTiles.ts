@@ -1,7 +1,8 @@
 import { palette, tile } from "./pixelArt";
 let cache: ReturnType<typeof makeTiles> | undefined;
 export function millwaterTiles() {
-  return (cache ??= makeTiles());
+  cache ??= makeTiles();
+ return cache;
 }
 
 // Delay canvas allocation until the first frame. Course checks also import
@@ -251,11 +252,14 @@ function makeTiles() {
 
   // The recessed piers follow the scenery, while caps and treads stay
   // exactly on the landing coordinates used by the simulation.
-  function supports(c: Pen, { x, y, width }: Ledge, floor: number, drift: number) {
+  function supports(c: Pen, { x, y, width }: Ledge, floor: Ledge, drift: number) {
     const inset = Math.min(32, width / 5);
     const shift = Math.max(-inset + 9, Math.min(inset - 9, drift));
     for (const center of [x + inset, x + width - inset]) {
-      c.drawImage(pier, Math.round(center + shift) - 9, y + 5, 18, floor - y - 5);
+      const x0 = Math.max(x, floor.x),
+        x1 = Math.min(x + width, floor.x + floor.width);
+      const at = Math.max(x0, Math.min(x1 - 18, Math.round(center + shift) - 9));
+      c.drawImage(pier, at, y + 5, 18, floor.y - y - 5);
     }
   }
 
@@ -371,5 +375,52 @@ function makeTiles() {
       c.fillRect(x + i, y + 4, 20, 3);
     }
   }
-  return { road, obstacle, quay, sluice, wheelDeck, flume, supports };
+  // A stepped, copper-roofed pump station sits on the mill plinth.
+  // Its riser meets the inlet at the far end of the flume.
+  function pumpHouse(c: Pen, channel: Ledge, base: number) {
+    const x = channel.x + channel.width - 84;
+    const y = channel.y - 54;
+    if (
+      y * c.getTransform().a + c.getTransform().f > c.canvas.height ||
+      base * c.getTransform().a + c.getTransform().f < 0
+    )
+      return;
+    const block = (dx: number, dy: number, w: number, h: number, color: string) => {
+      c.fillStyle = color;
+      c.fillRect(x + dx, y + dy, w, h);
+    };
+    block(0, 15, 102, base - y - 15, "#27364b");
+    for (let i = 20; i < base - y - 9; i += 10) {
+      for (let j = 0; j < 4; j++) {
+        const start = 4 + j * 24;
+        block(start, i, 22, 8, (i + j) % 3 === 0 ? "#6d5362" : "#594761");
+        block(start, i, 20, 2, "#85646a");
+      }
+    }
+    for (let i = 0; i < 3; i++) {
+      const a = 12 + 28 * i;
+      block(a, 25, 20, 22, "#303248");
+      block(a + 3, 21, 14, 26, "#303248");
+      block(a + 4, 26, 12, 16, "#ed9561");
+      block(a + 4, 26, 12, 7, "#ffe699");
+      block(a + 9, 24, 3, 20, "#653c47");
+      block(a + 2, 32, 16, 3, "#653c47");
+      block(a - 2, 44, 24, 4, "#ac7960");
+    }
+    for (let i = 0; i < 8; i++) {
+      block(42 - i * 7, i * 4 - 12, 18 + 14 * i, 5, "#173949");
+      block(44 - i * 7, i * 4 - 12, 14 + 14 * i, 3, i % 2 ? "#346472" : "#467578");
+      block(44 - i * 7, i * 4 - 12, 7, 3, "#7cb79f");
+    }
+    block(-10, 20, 122, 6, "#253346");
+    block(-10, 20, 122, 2, "#d19a69");
+    block(84, 54, 14, base - y - 54, "#322b42");
+    block(86, 56, 9, base - y - 56, "#a3563e");
+    block(87, 56, 3, base - y - 56, "#f4af62");
+    for (let i = 54; i <= base - y - 9; i += 30) {
+      block(81, i, 20, 8, "#392f45");
+      block(82, i + 1, 18, 3, "#db9153");
+    }
+  }
+  return { pumpHouse, road, obstacle, quay, sluice, wheelDeck, flume, supports };
 }

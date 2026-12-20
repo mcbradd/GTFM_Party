@@ -2655,7 +2655,10 @@ export async function play() {
               (goal.y < p.y - (target ? 30 : 48) &&
                 Math.abs(goal.x - p.x) < 98 &&
                 Math.abs(r.body.linvel().y) < 10) ||
-              (Math.abs(r.body.linvel().x) < 10 && forward > 270));
+              // A grounded obstacle can stop us before the first bank.
+              // Wait for departure so a fresh start is not mistaken for a wall.
+              (direction !== 0 && Math.abs(r.body.linvel().x) < 10 &&
+                (forward > 270 || Math.abs(p.x-scene.startPoint.x)>16)));
           if (
             r.fuel.length &&
             !r.grace &&

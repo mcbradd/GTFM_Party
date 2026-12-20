@@ -98,6 +98,9 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
     ctx.fillRect(mx(near), my(320), sx * (far - near), 5);
     if (path)
       ctx.fillRect(mx(path.creek.left), my(320), sx * (path.creek.right - path.creek.left), 5);
+    ctx.fillStyle = "#557078";
+    for (const p of shelves)
+      for (const b of p.bearings) ctx.fillRect(mx(b.x) - 1, my(p.y), 2, my(b.floor) - my(p.y) + 1);
     for (const p of shelves) {
       ctx.fillStyle = p.kind === "left" ? "#ecb368" : "#9abcb4";
       ctx.fillRect(mx(p.x), my(p.y), p.width * sx, 2);

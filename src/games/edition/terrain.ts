@@ -48,6 +48,7 @@ export const millwaterTerrain: Biome = {
   ],
 };
 
+export const bedDepth = 96;
 export const raceSeconds = 45;
 export const reachWidth = 700;
 export const trailLength = 3 * reachWidth;
@@ -57,7 +58,7 @@ export const trailLength = 3 * reachWidth;
 function trail(far: number, bank: number, index: number) {
   const upstream = index % 2 === 0;
   const left = far + (upstream ? 330 : 1280) + (index % 3) * 38;
-  const creek = { left, right: left + 790, floor: bank + 96 };
+  const creek = { left, right: left + 790, floor: bank + bedDepth };
   const land = upstream ? creek.right : far;
   const bluff = land + (upstream ? 240 : 1010);
   const log = upstream ? left - 144 : creek.right + 176;
@@ -87,7 +88,15 @@ export function generateTerrain(
     far = 500 + gap / 2;
   const path = extended ? trail(far, bank, index) : undefined;
   const mill = far + (path ? trailLength : 0);
-  const shelves = path ? field(round, bank, mill) : [];
+  const shelves = path
+    ? field(round, bank, mill, (x, half) =>
+        x + half > near && x - half < far
+          ? bank + bedDepth
+          : x + half > path.creek.left && x - half < path.creek.right
+            ? path.creek.floor
+            : bank,
+      )
+    : [];
   const base = path ? bank - rise : bank;
   const ledges = biome.profiles[index].map(([offset, height, width], i) => ({
     x: mill + offset,

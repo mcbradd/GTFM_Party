@@ -1,17 +1,25 @@
+import { bank } from "./river";
+import { coursePiece } from "./words";
 import { courseHash, type RaceLayout } from "./raceLink";
+
+function onBank(name: string, x: number): RaceLayout[2][number] {
+  const piece = coursePiece(name);
+  if (!piece) throw Error("Unknown bank prop " + name);
+  return [name, x, bank - piece.h / 2];
+}
 
 // Use the same public phrases, placement limits and objectives as a human maker.
 // A numeric marker points to a piece in placement order.
 const courses: { briefing: string; layout: [RaceLayout[1], RaceLayout[2]]; switches?: boolean }[] =
   [
     {
-      briefing: "Jump for pizza over the river for a sprint.",
-      layout: [null, [["pizza", 555, 193]]],
+      briefing: "Grab pizza on the far bank for a sprint.",
+      layout: [null, [onBank("pizza", 725)]],
     },
     {
       briefing: "Ring the bell with E, Enter or gamepad X before the flag.",
       switches: true,
-      layout: [null, [["fixed tiny triggered bell", 191, 246]]],
+      layout: [null, [onBank("fixed tiny triggered bell", 228)]],
     },
     {
       briefing: "Dodge the dragon over the river.",
@@ -19,11 +27,11 @@ const courses: { briefing: string; layout: [RaceLayout[1], RaceLayout[2]]; switc
     },
     {
       briefing: "Jump for the parcel above the crate, then reach the flag.",
-      layout: [0, [["fixed tiny crate", 505, 279]]],
+      layout: [0, [onBank("fixed tiny crate", 250)]],
     },
     {
       briefing: "Collect the parcel on the far bank before the flag.",
-      layout: [[728, 268], [["fixed tiny crate", 500, 279]]],
+      layout: [[728, 268], [onBank("fixed tiny crate", 242)]],
     },
   ];
 
