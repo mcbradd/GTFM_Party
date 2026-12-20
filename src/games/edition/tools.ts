@@ -195,6 +195,16 @@ export function workshop(inherit: Inherit) {
     "pallet|shipping pallet|wood pallet|workbench|coffin|trunk|treasure chest|cask|basket|picnic basket",
     { w: 91, h: 57 },
   );
+  inherit("box", "lunchbox|lunch box|lunch bag|bento box|snack box", {
+    lootContainer: "chest",
+    pack: "lunch",
+    color: "#4bc3b8",
+  });
+  inherit("basket", "picnic hamper|food hamper", {
+    lootContainer: "chest",
+    pack: "basket",
+    color: "#d39a53",
+  });
   // Empty pails are light enough to carry. Use the shared metal and wood
   // rules so a material edit changes what pulls or floats the same cargo.
   inherit(

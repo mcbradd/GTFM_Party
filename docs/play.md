@@ -52,6 +52,8 @@ Make a scavenger hunt with `a soccer ball I can collect`, `collectible sunflower
 
 Place a `gold coin` and a `ruby` and choose **Require treasures** twice to require both. Run through each one or tap **Collect** in reach. Each pickup fades for you and stays available to your rivals. A course of only coins or gems shows **Require coins** or **Require gems**. Use `loose coin` for cargo. Personal creations never count toward the maker’s collection goal.
 
+Open `a lunchbox with a sandwich and coffee`, `a picnic basket with an apple and a soda` or `a crate of energy drinks` for a speed boost. Each racer can open the container once. It counts as one treasure. Caffeinated drinks give a longer boost. A lunchbox or picnic basket comes with a sandwich unless you specify its contents.
+
 Place `a chest containing a jetpack and wings`. Tap **Open**, jump, then jump again in midair for a boost. The wings open as you descend. Each racer gets the contents once. Try `rocket boots in a box`, `a safe with a red lock and a jetpack and a blue key` or `a crate containing a parachute`. With `a crate with a parachute`, the crate itself floats down.
 
 Make a key hunt with `a safe with a red lock and a blue key` and a `blue locked gate`. Give racers a `red key` to start. Choose **Require treasure** and **Require switch** to require both actions. Each racer opens the safe separately and keeps both keys. For two rewards in one treasure, try `a chest containing a blue key and a yellow keycard`. A `master key in a box` opens any color after you collect it.

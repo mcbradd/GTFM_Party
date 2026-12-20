@@ -3071,6 +3071,10 @@ export function river(
       true,
     );
   }
+  function sprintForSnack(r: Racer, item: Idea) {
+    // Opening a mixed lunch gives the longest boost, independent of word order.
+    r.sprint = Math.max(r.sprint, Math.round((item.caffeinated ? 1.5 : 0.75) / world.timestep));
+  }
   function equip(r: Racer, item: Idea, personal: boolean) {
     if (item.thrust) {
       r.fuel.push(item.thrust);
@@ -3396,7 +3400,10 @@ export function river(
             r.snacks.add(item);
             if (item.rewards) {
               r.usedPickups.add(item);
-              for (const reward of item.rewards) equip(r, reward, false);
+              for (const reward of item.rewards) {
+                equip(r, reward, false);
+                if (reward.edible || reward.drinkable) sprintForSnack(r, reward);
+              }
             }
           }
           continue;
@@ -3418,11 +3425,7 @@ export function river(
         if (fuel || canopy) equip(r, item, personal);
         if (snack) {
           r.snacks.add(item);
-          // Overlapping pickups grant the longer duration in either placement order.
-          r.sprint = Math.max(
-            r.sprint,
-            Math.round((item.caffeinated ? 1.5 : 0.75) / world.timestep),
-          );
+          sprintForSnack(r, item);
         }
       }
       // Only a used personal object counts, once. Shared props and

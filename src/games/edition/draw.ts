@@ -1447,6 +1447,10 @@ export function painter(c: CanvasRenderingContext2D) {
       c.scale(w / 74, h / 54);
       const safe = o.lootContainer === "safe";
       const trim = safe ? "#c7d2dd" : "#ffc24f";
+      if (o.pack === "lunch" || o.pack === "basket") {
+        box(-18, -35, 36, 14, ink, 6);
+        box(-13, -30, 26, 8, cream, 3);
+      }
       box(-37, -27, 74, 54, ink, safe ? 4 : 10);
       box(-34, -24, 68, 48, color, 6);
       if (safe) {
@@ -1457,6 +1461,17 @@ export function painter(c: CanvasRenderingContext2D) {
           disk(0, 0, 9, color);
           box(-2, -12, 4, 10, cream);
         } else box(-36, -21, 10, 44, trim, 3);
+      } else if (o.pack === "basket" || o.pack === "lunch") {
+        if (o.pack === "basket") {
+          box(-34, -23, 68, 46, color, 5);
+          for (let y = -15; y < 23; y += 9)
+            for (let x = -31 + (y % 2 ? 0 : 6); x < 26; x += 13) box(x, y, 10, 5, "#ffc479", 1);
+        }
+        box(-37, -20, 74, 11, ink, 3);
+        box(-34, -18, 68, 6, cream, 2);
+        for (let x = -32; x < 30; x += 12) box(x, -18, 6, 6, "#f35545");
+        if (o.open) box(-32, -22, 64, 38, ink, 5);
+        else box(-7, -14, 14, 12, trim, 2);
       } else {
         for (const x of [-26, 18]) box(x, -24, 8, 48, trim, 2);
         box(-36, -7, 72, 5, ink);

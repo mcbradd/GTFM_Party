@@ -116,6 +116,7 @@ export type Traits = {
   entrance?: "optional" | "gate";
   lootKind?: "coin" | "gem" | "card";
   lootContainer?: "chest" | "safe";
+  pack?: "lunch" | "basket" | "box";
   keyType?: "regular" | "master" | "card";
   airflow?: number;
   outlet?: "up" | "down" | "left" | "right";
@@ -614,6 +615,8 @@ refine(
 );
 refine("silver coin|nickel coin|dime|quarter", { color: "#bfdaee" });
 refine("pearl", { color: "#fee6ff" });
+refine("box|crate", { pack: "box" });
+refine("basket|picnic basket", { pack: "basket", lootContainer: "chest", color: "#d39a53" });
 refine("penny", { color: "#e58c51" });
 refine(
   "gem|gemstone|diamond|ruby|emerald|sapphire|amethyst|topaz|garnet|jade|peridot|opal|pearl|precious stone|treasure gem|jewel|aquamarine",
@@ -740,7 +743,7 @@ const colors = new Map(
     "dark-green": "#126743",
   }),
 );
-const fixtures = equipmentFor(nouns, forms, colors.keys());
+const fixtures = equipmentFor(nouns, forms, colors.keys(), courseFood);
 const traits = new Map<string, string>();
 for (const group of [
   "striped stripy stripey banded tiger-striped",
@@ -1918,6 +1921,7 @@ export function describe(text: string, selected?: Existing, course = false) {
     open: has("open"),
     lootKind: undefined as Traits["lootKind"],
     lootContainer: course ? base.lootContainer : undefined,
+    pack: base.pack,
     keyType: base.keyType,
     unlocks: !broken && !locked && !has("sleeping") && (!!base.keyType || has("unlocking")),
     sleeping: has("sleeping"),
@@ -2359,7 +2363,7 @@ export function coursePiece(
       };
     }
     const rewards = piece.modifiers.filter((m) => fixtures.rewards.has(m));
-    if (base.lootContainer || (rewards.length && ["box", "crate"].includes(piece.word))) {
+    if (base.lootContainer || (rewards.length && base.pack)) {
       if (
         piece.modifiers.some(
           (m) =>
@@ -2372,13 +2376,21 @@ export function coursePiece(
         )
       )
         return;
-      // Only standalone pickups registered by the vocabulary can be rewards.
+      // Food may be solid on the course. Inside a container only its
+      // eating effect applies. Other rewards must be standalone pickups.
       const items: CoursePiece[] = [];
-      for (const modifier of rewards) {
-        const item = coursePiece(fixtures.rewards.get(modifier)!);
+      const names = rewards.map((modifier) => fixtures.rewards.get(modifier)!);
+      if (!names.length && base.pack) names.push("sandwich");
+      for (const name of names) {
+        const item = coursePiece(name);
         if (
-          !item?.pickupOnly ||
-          !(item.keyType || item.thrust || item.fallSpeed || item.balloonLift)
+          !item ||
+          (!item.edible &&
+            !item.drinkable &&
+            !(
+              item.pickupOnly &&
+              (item.keyType || item.thrust || item.fallSpeed || item.balloonLift)
+            ))
         )
           return;
         items.push(item);

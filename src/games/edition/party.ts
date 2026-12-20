@@ -1924,8 +1924,12 @@ export async function play() {
       status.textContent =
         (idea.locked ? "Use " + lockHint(idea) : "Open it") +
         " to collect " +
-        idea.rewards.map((reward) => reward.name).join(" + ") +
-        ". Each racer gets their own.";
+        idea.rewards
+          .map((reward) => (reward.edible || reward.drinkable ? reward.word : reward.name))
+          .join(" + ") +
+        (idea.rewards.some((reward) => reward.edible || reward.drinkable)
+          ? ". Each racer gets a speed boost."
+          : ". Each racer gets their own.");
     else if (idea.lootContainer)
       status.textContent = idea.locked
         ? "Each racer needs " + lockHint(idea) + " to collect this treasure."

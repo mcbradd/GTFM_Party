@@ -33,6 +33,7 @@ export function equipmentFor(
   nouns: ReadonlyMap<string, Traits>,
   forms: ReadonlyMap<string, string>,
   colors: Iterable<string>,
+  courseFood: (base: Traits) => boolean,
 ) {
   const options: Record<string, string> = { ...equipment };
   const routes: Partial<Record<NonNullable<Traits["art"]>, string>> = {
@@ -97,11 +98,13 @@ export function equipmentFor(
     }
   }
   Object.assign(options, contents);
-  const gear = new Map<string, string>();
+  const pickups = new Map<string, string>();
   for (const [name, base] of nouns) {
     if (
       base.concept ||
       !(
+        courseFood(base) ||
+        (base.drinkable && !base.needsPower) ||
         base.thrust ||
         base.canopy ||
         base.winged ||
@@ -112,24 +115,21 @@ export function equipmentFor(
     )
       continue;
     const modifier = name.replaceAll(" ", "-") + "-inside";
-    gear.set(name.replaceAll("-", " "), modifier);
+    pickups.set(name.replaceAll("-", " "), modifier);
     rewards.set(modifier, name);
     const label = /(?:wings|shoes|boots|skates|sneakers|sandals|jets)$/.test(name)
       ? name
       : (/^[aeiou]/.test(name) ? "an " : "a ") + name;
     contents[label] = modifier;
+    if (courseFood(base) || base.drinkable) contents[name] = modifier;
     options[label] ??= modifier;
   }
   function rewardInside(text: string) {
-    return (
-      keyInside(text) ??
-      gear.get(
-        text
-          .replace(/^(?:a|an|the) /, "")
-          .replace(/ inside$/, "")
-          .replaceAll("-", " "),
-      )
-    );
+    const name = text
+      .replace(/^(?:a|an|the) /, "")
+      .replace(/ inside$/, "")
+      .replaceAll("-", " ");
+    return keyInside(text) ?? pickups.get(name) ?? pickups.get(forms.get(name) ?? "");
   }
   for (const hue of palette) {
     const article = /^[aeiou]/.test(hue) ? "an " : "a ";
@@ -148,6 +148,7 @@ export function equipmentFor(
     rewards,
     rewardInside,
     isChest: (word: string) => !!nouns.get(word)?.lootContainer,
+    holdsItems: (word: string) => !!(nouns.get(word)?.lootContainer || nouns.get(word)?.pack),
   };
 }
 const materials =
@@ -276,7 +277,7 @@ export function trailingTraits(
   // A connector may itself belong to a compound noun. Keep the longest head.
   const markers = [
     ...phrase.matchAll(
-      / (?:and )?((?:that |which )?i can|made (?:out of|from|of)|with|containing|holding|without|that|which|on|and)(?= |$)/g,
+      / (?:and )?((?:that |which )?i can|made (?:out of|from|of)|with|containing|holding|of|without|that|which|on|and)(?= |$)/g,
     ),
   ];
   if (!markers.length || nounStart(phrase.split(" ")) !== undefined) return;
@@ -285,6 +286,7 @@ export function trailingTraits(
     const head = phrase.slice(0, markers[i].index).split(" ");
     const start = nounStart(head);
     if (start === undefined) continue;
+    if (markers[i][1] === "of" && !fixtures.holdsItems(head.slice(start).join(" "))) continue;
     const traits: string[] = [];
     let options: Record<string, string> = {};
     let previous: { value: string; options: Record<string, string> } | undefined;
@@ -295,7 +297,7 @@ export function trailingTraits(
         options =
           connector === "with"
             ? fixtures.options
-            : connector === "holding" || connector === "containing"
+            : connector === "holding" || connector === "containing" || connector === "of"
               ? fixtures.contents
               : clauses[connector.endsWith("i can") ? "player" : connector.split(" ")[0]];
       if (
