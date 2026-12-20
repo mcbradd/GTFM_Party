@@ -93,9 +93,17 @@ export function surfaces(inherit: Inherit) {
   );
   inherit(
     "ice bridge",
-    "ice floe|ice raft|ice slab|ice patch|patch of ice|black ice|ice step|frozen puddle|frozen platform",
+    "ice slab|ice patch|patch of ice|black ice|ice step|frozen puddle|frozen platform",
     { w: 98, h: 19 },
   );
+  // A floe is loose ice. Retain the slab's slick surface and dimensions
+  // while letting the same current and weight rules act on it as other cargo.
+  inherit("ice slab", "ice floe|floe|ice raft|ice pan", {
+    pinned: false,
+    courseCargo: true,
+    floating: true,
+  });
+  inherit("ice floe", "drift ice|pack ice", { w: 196 });
   inherit(
     "boardwalk",
     "spring deck|spring platform|bounce platform|bounce deck|rebound platform|trampoline platform|trampoline bed|jump platform|springboard platform|jumping platform|rebound mat|vaulting board|vault board|vaulting springboard",

@@ -1797,29 +1797,29 @@ export function coursePiece(
     // Keep naturally heavy scenery (rocks, pillars) anchored by default.
     const denseLoad =
       movableLoad && !piece.launchSpeed && (piece.metal || modifiers.includes("stone"));
-    // Inherited wood floats like explicitly wooden cargo once released.
+    // Released ice and wood share the same displacement and passenger rules.
     // Plain terrain still starts anchored, including the opening plank.
     const sinking = modifiers.includes("sinking");
     const released = modifiers.includes("loose");
     const looseLoad =
       normallyLoose || released || modifiers.includes("light") || modifiers.includes("heavy");
-    const woodenLoad =
+    const buoyantLoad =
       movableLoad &&
-      piece.material === "wood" &&
       !sinking &&
-      (piece.floating || looseLoad) &&
+      ((piece.material === "wood" && (piece.floating || looseLoad)) ||
+        (piece.material === "ice" && looseLoad)) &&
       !piece.launchSpeed &&
       !piece.wheels &&
       !piece.thrust &&
       !piece.fallSpeed;
     const portable =
       piece.handling === "carry" &&
-      (base.courseCargo || piece.noun === "ball" || woodenLoad || modifiers.includes("light"));
+      (base.courseCargo || piece.noun === "ball" || buoyantLoad || modifiers.includes("light"));
     const watercraft =
       riverCraft(base) ||
       modifiers.includes("floating") ||
       modifiers.includes("swimming") ||
-      woodenLoad;
+      buoyantLoad;
     const afloat = !sinking && !piece.flying && mobile && !piece.diving && watercraft;
     const rolling = mobile && piece.wheels && !airborne && !afloat;
     // A material edit releases ordinary terrain. Preserve explicit anchors in
@@ -1827,7 +1827,7 @@ export function coursePiece(
     const materialWord = (word: string) => category(word) === category("metal");
     const materialEdit =
       !normallyLoose &&
-      (denseLoad || woodenLoad) &&
+      (denseLoad || buoyantLoad) &&
       anchor >= 0 &&
       selected?.word === piece.word &&
       !selected.modifiers.some(materialWord) &&
