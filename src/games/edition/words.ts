@@ -2590,13 +2590,51 @@ function circuitBuild(text: string): CoursePiece | undefined {
   return { ...group[0].piece, nextBuilds: group.slice(1).map(({ name }) => name) };
 }
 
+// In "red and blue safes" each color describes a separate placement.
+// Preserve separators so a later comma can still end a container's contents.
+function sharedNouns(text: string) {
+  const parts = text.split(/(\s+and\s+|\s*,\s*(?:and\s+)?)/i);
+  if (parts.length < 3) return text;
+  const entries = parts.map((part, i) => {
+    if (i % 2) return;
+    const name = searchKey(part).trim();
+    const bare = name.replace(/^(?:an?|the) /, "").replace(quantityPrefix, "");
+    const [first, ...rest] = bare.split(" ");
+    return { group: category(first), qualified: name !== bare, suffix: rest.join(" "), bare, name };
+  });
+  for (let i = 2; i < parts.length; i += 2) {
+    const end = entries[i];
+    if (!end?.group || !end.suffix || entries[i - 2]?.group !== end.group) continue;
+    const item = singlePiece(end.bare);
+    if (!item || item.keyType) continue;
+    const singular = forms.get(item.word);
+    const suffix =
+      singular && end.suffix.endsWith(item.word) && lookup(item.word) === lookup(singular)
+        ? end.suffix.slice(0, -item.word.length) + singular
+        : end.suffix;
+    for (let j = i - 2; j >= 0; j -= 2) {
+      const head = entries[j];
+      if (!head || head.suffix || head.group !== end.group) break;
+      if (!item.plural && !(head.qualified && end.qualified)) break;
+      parts[j] += " " + suffix;
+      // A noun such as "safe" could otherwise modify the next item.
+      parts[j + 1] = ", ";
+      parts[i] = end.name.slice(0, -end.suffix.length) + suffix;
+    }
+  }
+  return parts.join("");
+}
+
 export function coursePiece(
   text: string,
   target?: Existing & { name?: string },
   personal = false,
 ): CoursePiece | undefined {
   const piece = singlePiece(text, target, personal);
-  if (piece || personal || target || invalidDraft(text)) return piece;
+  if (personal || target || invalidDraft(text) || piece?.keyRing) return piece;
+  const expanded = sharedNouns(text);
+  if (piece && expanded === text) return piece;
+  text = expanded;
   const circuit = circuitBuild(text);
   if (circuit) return circuit;
   // Single builds, including filled containers and key rings, take
