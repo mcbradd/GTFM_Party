@@ -1197,6 +1197,19 @@ export function river(
     )
       prop.speed *= -1;
   }
+  // Outgrowing the grab limit doesn't remove buoyancy. Keep loose loads
+  // free to roll on land and leave powered hulls to their own movement rule.
+  function floatsFreely(item: Prop) {
+    return (
+      item.floating &&
+      (item.handling === "carry" ||
+        (item.handling === "push" &&
+          !item.flying &&
+          !item.waterRide &&
+          !item.roadRide &&
+          (item.courseCargo || item.courseSurface)))
+    );
+  }
   function floatBody(prop: Prop, y: number) {
     const body = prop.body;
     // A floating body displaces water. Extra mass lowers the waterline.
@@ -2049,7 +2062,7 @@ export function river(
         }
         continue;
       }
-      if (mount.floating && mount.handling === "carry") {
+      if (floatsFreely(mount)) {
         const y = mount.body.translation().y;
         if (y + mount.h / 2 > water && !racers.some((r) => r.cargo?.item === mount))
           floatBody(mount, y);
@@ -2161,6 +2174,7 @@ export function river(
         item.roadRide ||
         (item.handling === "push" &&
           !item.waterRide &&
+          !floatsFreely(item) &&
           (item.courseSurface || item.courseCargo || item.noun === "boat")) ||
         (!item.floating && free.includes(item));
       if (item.fixed || !sinks || item.body.translation().y <= water + 40) continue;
