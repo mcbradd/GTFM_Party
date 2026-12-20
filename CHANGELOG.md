@@ -2,10 +2,12 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+458.1** · [55484d8](https://github.com/mcbradd/GTFM_Party/commit/55484d82eb5b17f25a38b73c8ba41c4451e4d240) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50655665529) · Built 2026-12-20T17:18:16.128Z
+Verified **v0.1.2+460.1** · [4db2362](https://github.com/mcbradd/GTFM_Party/commit/4db236253b61111e9c4eff56f8748cdca6852720) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50656568734) · Built 2026-12-20T17:26:29.260Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [14c3566](https://github.com/mcbradd/GTFM_Party/commit/14c3566f4a9041bf13625d8091bd5a514bb528c3) | Raise and lower shared drawbridges from the banks or linked controls (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-20 | [a9f1ecf](https://github.com/mcbradd/GTFM_Party/commit/a9f1ecfa59db42ed6f9764d3129a7a796dbb426e) | Audit six-racer item appearance, interactions and missing behaviors offline (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [55484d8](https://github.com/mcbradd/GTFM_Party/commit/55484d82eb5b17f25a38b73c8ba41c4451e4d240) | Let makers issue separate floating and fixed crossings to all six racers (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [7e72481](https://github.com/mcbradd/GTFM_Party/commit/7e724816e124f629799004de7cb8b2100e932b24) | Let six racers carry, set down and climb upright ladders (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [9a1fea9](https://github.com/mcbradd/GTFM_Party/commit/9a1fea9362ef6ee3155745f71f6063b02eef392b) | Keep each racer's carried supports out of climb targets until dropped (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
