@@ -215,11 +215,63 @@ export function transport(inherit: Inherit) {
     { art: "skates", w: 48, h: 20, speed: 140 },
   );
   inherit("plank", "caster|casters", { wheels: true, w: 84, h: 22, speed: 140 });
+  inherit("plank", "skateboard deck", { w: 142, h: 17, speed: 72, color: "#b86342" });
+  // Blades and runners steer on ice. The motor adds propulsion to a snowmobile.
   inherit(
     "plank",
-    "sled|sledge|sleigh|toboggan|snowboard|ski|skis|bobsled|luge|snowmobile|dog sled|ice skate|ice skates|skateboard deck",
-    { w: 142, h: 17, speed: 72, color: "#b86342" },
+    "sled|sledge|sleigh|toboggan|bobsled|bobsleigh|luge|dog sled|snow sled|ice sled",
+    {
+      art: "sled",
+      mountAction: "Ride",
+      w: 118,
+      h: 28,
+      gripFactor: 0.18,
+      iceGrip: 0.1,
+      color: "#bd4e32",
+    },
   );
+  inherit("sled", "snowboard|snow board|splitboard|split board", {
+    art: "snowboard",
+    w: 98,
+    h: 14,
+    riderJumpSpeed: 390,
+    iceGrip: 0.16,
+    color: "#48bbab",
+  });
+  inherit(
+    "snowboard",
+    "ski|skis|snow skis|downhill skis|cross country skis|alpine skis|jump skis",
+    {
+      art: "ski",
+      w: 124,
+      h: 14,
+      color: "#f2ae32",
+    },
+  );
+  inherit(
+    "snowboard",
+    "ice skate|ice skates|figure skate|figure skates|hockey skates|speed skates|ice skating boots",
+    {
+      art: "iceSkates",
+      w: 44,
+      h: 22,
+      iceGrip: 0.24,
+      color: "#62a4ed",
+      metal: true,
+    },
+  );
+  inherit("sled", "snowmobile|snow mobile|snow machine|motor sled|motorized sled|snow scooter", {
+    art: "snowmobile",
+    mountAction: "Drive",
+    w: 124,
+    h: 54,
+    metal: true,
+    material: "metal",
+    speed: 175,
+    iceGrip: 0.22,
+    gripFactor: 0.6,
+    color: "#e04c3b",
+  });
 
   inherit(
     "rocket",

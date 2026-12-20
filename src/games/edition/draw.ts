@@ -2704,6 +2704,70 @@ export function painter(c: CanvasRenderingContext2D) {
       c.restore();
       return;
     }
+    if (o.art === "snowmobile") {
+      c.scale(w / 124, h / 54);
+      box(-59, 4, 72, 23, ink, 10);
+      for (const x of [-46, -23, 0]) {
+        disk(x, 15, 8, "#66748a");
+        disk(x, 15, 4, ink);
+      }
+      path(ink, 24, 6, 32, 6, 41, 22, 52, 22, 62, 15, 58, 24, 49, 27, 18, 27, 15, 22, 33, 22);
+      path(ink, -61, -10, 4, -10, 13, -27, 26, -27, 32, -15, 53, -9, 60, 8, 5, 15, -57, 6);
+      path(color, -56, -6, 11, -6, 23, -15, 50, -6, 55, 5, 5, 11, -54, 3);
+      path("#a1ebef", 9, -10, 16, -24, 24, -24, 27, -16);
+      box(45, -4, 9, 6, cream, 2);
+      box(-54, -14, 36, 10, ink, 3);
+      c.restore();
+      return;
+    }
+    if (o.art === "sled") {
+      c.scale(w / 118, h / 28);
+      path(
+        ink,
+        -56,
+        9,
+        42,
+        9,
+        53,
+        4,
+        53,
+        -3,
+        48,
+        -6,
+        50,
+        -10,
+        58,
+        -6,
+        59,
+        5,
+        52,
+        12,
+        42,
+        14,
+        -56,
+        14,
+      );
+      box(-49, 10, 92, 2, "#abc6d2");
+      for (const x of [-40, 29]) box(x, -6, 8, 16, ink, 2);
+      box(-59, -14, 106, 12, ink, 3);
+      box(-56, -12, 100, 7, color, 2);
+      box(-53, -11, 92, 2, "#ffda92");
+      c.restore();
+      return;
+    }
+    if (o.art === "ski" || o.art === "snowboard") {
+      c.scale(w / 100, h / 14);
+      if (o.art === "ski") {
+        path(ink, -50, -1, 31, -1, 42, -6, 39, 1, 32, 4, -50, 4);
+        box(-17, -7, 29, 9, ink, 2);
+      }
+      path(ink, -50, -6, -40, -3, 37, -3, 50, -7, 47, 2, 36, 7, -40, 7, -49, 2);
+      path(color, -47, -2, -39, 0, 38, 0, 47, -4, 44, 1, 35, 4, -40, 4);
+      for (const x of [-14, 9]) box(x, -7, 7, 8, ink, 1);
+      box(24, 0, 6, 4, cream);
+      c.restore();
+      return;
+    }
     if (o.art === "skateboard") {
       c.scale(w / 120, h / 20);
       path(ink, -60, -12, -43, -10, 43, -10, 60, -12, 57, -3, 44, 1, -44, 1, -57, -3);
@@ -2715,9 +2779,14 @@ export function painter(c: CanvasRenderingContext2D) {
       c.restore();
       return;
     }
-    if (o.art === "skates") {
+    if (o.art === "skates" || o.art === "iceSkates") {
       c.scale(w / 48, h / 20);
       for (const x of [-12, 12]) {
+        if (o.art === "iceSkates") {
+          box(x - 6, 1, 12, 7, ink);
+          box(x - 11, 5, 22, 5, ink, 2);
+          box(x - 9, 6, 18, 2, "#cceaf1");
+        }
         box(x - 11, -10, 22, 12, ink, 4);
         box(x - 9, -8, 18, 7, color, 3);
         box(x - 4, -8, 3, 6, cream);

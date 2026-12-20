@@ -190,6 +190,9 @@ function configure(body: R.RigidBody, idea: Idea) {
   else if (!collider.collisionGroups()) collider.setCollisionGroups(0xffffffff);
   collider.setDensity(idea.density);
   collider.setFriction(idea.friction);
+  collider.setFrictionCombineRule(
+    idea.iceGrip ? R.CoefficientCombineRule.Min : R.CoefficientCombineRule.Average,
+  );
   // Jumpers supply their own launch impulse and need reliable footing.
   collider.setRestitution(idea.bouncy && !idea.riderJumpSpeed ? 0.85 : 0.03);
   body.wakeUp();
@@ -613,6 +616,9 @@ export function river(
     if (!landing && y + 24 < bank - 1) return;
     landOn(r, floor?.layer ?? 0);
   }
+  function sharedDeck(item: Prop, layer: number) {
+    return layer === 0 && item.fixed && item.oneWay && Math.abs(item.body.rotation()) < 0.001;
+  }
   function platforms() {
     for (const [i, pieces] of crossings.entries()) {
       for (const piece of pieces) {
@@ -687,13 +693,32 @@ export function river(
         }
       }
       const owner = racers.find((r) => r.cargo?.item === item);
+      // Like field shelves, fixed quay decks support personal loads. Give
+      // each seat a contact from above without coupling rivals' bodies.
+      let membership = layerBit(layer);
+      if (sharedDeck(item, layer)) {
+        for (const [seat, loads] of crossings.entries()) {
+          if (
+            loads.some(
+              (load) =>
+                !load.fixed &&
+                !load.pickupOnly &&
+                !load.flying &&
+                objectLayer(load) === layer &&
+                load.body.translation().y + load.h / 2 <=
+                  at.y - item.h / 2 + (load.roadRide ? 18 : 5),
+            )
+          )
+            membership |= racers[seat].bit;
+        }
+      }
       const groups = owner
         ? (owner.bit << 22) | layerBit(owner.layer)
         : item.body.handle === hand?.handle
           ? playerGroups
           : !racers.length && mask === 0xffff
             ? 0xffffffff
-            : (layerBit(layer) << 16) | (mask & 0x1ffe) | 1 | layerBit(layer);
+            : (membership << 16) | (mask & 0x1ffe) | 1 | layerBit(layer);
       if (shape.collisionGroups() !== groups) shape.setCollisionGroups(groups);
     }
   }
@@ -2037,17 +2062,28 @@ export function river(
     }
   }
 
-  function traction(prop: Prop) {
+  function traction(prop: Prop, seat?: number, coasting = false) {
     if (!prop.friction) return 0;
     // Use actual support contacts, including the lip where a bridge meets a bank.
     const chassis = prop.body.collider(0);
-    let supported = false;
+    let grip = 0;
     world.contactPairsWith(chassis, (road) => {
-      if (supported || !road.friction()) return;
       const hit = chassis.contactCollider(road, 0.6);
-      if (hit && hit.normal1.y > 0.65) supported = true;
+      if (!hit || hit.normal1.y <= 0.65) return;
+      if (road.friction()) {
+        grip = Math.max(grip, Math.min(0.85, prop.friction * 0.55));
+      } else if (prop.iceGrip) {
+        // Blades grip uncoated ice. Only the rider's own builds and
+        // the maker's shared surfaces can supply this contact.
+        const body = road.parent();
+        const surface =
+          props.find((p) => p.body === body) ??
+          (seat === undefined ? undefined : crossings[seat].find((p) => p.body === body));
+        if (surface?.cold && !surface.coating)
+          grip = Math.max(grip, coasting ? 0.012 : prop.iceGrip);
+      }
     });
-    return supported ? Math.min(0.85, prop.friction * 0.55) : 0;
+    return grip;
   }
   function jumpFromSupport(jumper: Prop, speed = jumper.jumpSpeed) {
     if (jumper.fixed || jumper.flying || jumper.body.linvel().y < -8) return;
@@ -2736,20 +2772,22 @@ export function river(
 
   // Small wheels meet the 16-unit bridge lip after starting on the
   // quay. Use the same step height as a walking runner.
-  function stepOntoRoad(mount: Prop, pieces: Prop[]) {
+  function stepOntoRoad(mount: Prop, pieces: Prop[], shared = false) {
     const v = mount.body.linvel();
     // A rising wheel can clear the same lip as a rolling one. Letting it
     // strike the side instead cancels both the jump and the forward motion.
     if (!v.x || v.y > 10) return;
     const at = mount.body.translation();
     for (const road of pieces) {
-      if (road.pickupOnly || !road.fixed || objectLayer(road) !== objectLayer(mount)) continue;
+      if (road.pickupOnly || !road.fixed) continue;
+      const layer = objectLayer(road);
+      if ((shared && !sharedDeck(road, layer)) || layer !== objectLayer(mount)) continue;
       const p = road.body.translation();
       const rise = at.y + mount.h / 2 - (p.y - road.h / 2);
       const distance = (p.x - at.x) * Math.sign(v.x) - (road.w + mount.w) / 2;
       if (
         rise > 0.8 &&
-        rise <= 17 &&
+        rise <= 18 &&
         distance >= -0.5 &&
         distance <= Math.abs(v.x) * physicsStep + 0.5
       ) {
@@ -2770,11 +2808,11 @@ export function river(
   // Preserve the normal flight ceiling for small craft, but always let the
   // feet of a tall mount clear the highest deck before the pilot descends.
   const approachY = terrain.ledges[terrain.ledges.length - 1].y - 12;
-  function steer(item: Prop, horizontal: number, vertical: number) {
+  function steer(item: Prop, horizontal: number, vertical: number, seat: number) {
     const v = item.body.linvel();
     const pace = Math.abs(item.speed) * 1.6;
     const speed = item.round && item.roadRide && pace ? pace : Math.max(230, pace);
-    const grip = item.roadRide ? traction(item) : 0.18;
+    const grip = item.roadRide ? traction(item, seat, !horizontal) : 0.18;
     if (item.round && item.roadRide && grip) {
       const spin = item.body.angvel();
       item.body.setAngvel(spin + ((horizontal * speed) / (item.w / 2) - spin) * grip, true);
@@ -2955,7 +2993,7 @@ export function river(
     platforms();
     function controlMount(mount: Prop, seat: number) {
       const m = inputs[seat];
-      steer(mount, m.direction, m.vertical ?? (m.down ? 1 : m.jump ? -1 : 0));
+      steer(mount, m.direction, m.vertical ?? (m.down ? 1 : m.jump ? -1 : 0), seat);
       const rider = racers[seat];
       if (rider.jumpBuffer && mount.riderJumpSpeed) {
         if (jumpFromSupport(mount, mount.riderJumpSpeed)) rider.jumpBuffer = 0;
@@ -2967,7 +3005,10 @@ export function river(
         if (mount.fixed || mount.pickupOnly || racers[seat].cargo?.item === mount) continue;
         if (racers[seat].mode?.item === mount) {
           controlMount(mount, seat);
-          if (!mount.waterRide && !mount.flying) stepOntoRoad(mount, pieces);
+          if (!mount.waterRide && !mount.flying) {
+            stepOntoRoad(mount, pieces);
+            if (mount.roadRide) stepOntoRoad(mount, props, true);
+          }
           continue;
         }
         // Personal mounts wait for their driver. Loose builds act on their own.
@@ -2988,6 +3029,7 @@ export function river(
       const driver = racers.findIndex((r) => r.mode?.item === mount && r.mode.kind !== "Climb");
       if (driver >= 0) {
         controlMount(mount, driver);
+        if (mount.roadRide) stepOntoRoad(mount, props, true);
         continue;
       }
       if (mount.jumpSpeed && !racers.some((r) => r.cargo?.item === mount)) jumpFromSupport(mount);

@@ -86,7 +86,7 @@ const alternatives = new Map<string, string[]>([
   ["dwarf", ["dwarves"]],
 ]);
 const pairs =
-  /^(?:scissors|shears|pliers|binoculars|spectacles|eyeglasses|glasses|sunglasses|goggles|clippers|skates|boots|shoes|tongs|tweezers|bellows|chopsticks|drumsticks|cymbals|maracas|wings)$/;
+  /^(?:scissors|shears|pliers|binoculars|spectacles|eyeglasses|glasses|sunglasses|goggles|clippers|skates|skis|boots|shoes|tongs|tweezers|bellows|chopsticks|drumsticks|cymbals|maracas|wings)$/;
 function plurals(tail: string) {
   const regular =
     irregular.get(tail) ??

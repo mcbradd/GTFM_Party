@@ -77,6 +77,7 @@ export type Traits = {
   cuts?: Material[];
   conveyor?: number;
   wheels?: boolean;
+  iceGrip?: number;
   climbPath?: "vertical" | "steps" | "face";
   mountAction?: "Drive" | "Ride";
   saddleHeight?: number;
@@ -155,6 +156,11 @@ export type Traits = {
     | "camel"
     | "dromedary"
     | "guanaco"
+    | "sled"
+    | "ski"
+    | "snowboard"
+    | "iceSkates"
+    | "snowmobile"
     | "skateboard"
     | "skates"
     | "surfboard"
@@ -584,6 +590,10 @@ for (const word of nouns.keys()) {
 }
 function useName(word: string) {
   const singular = forms.get(word) ?? forms.get(word.replaceAll("-", " ")) ?? word;
+  // Some pairs also have an explicit singular entry in the menu.
+  const one = singular.slice(0, -1);
+  if (singular.endsWith("s") && nouns.has(one) && nouns.get(one) === nouns.get(singular))
+    return useNames.get(compact(one)) ?? one;
   return useNames.get(compact(singular)) ?? singular;
 }
 
@@ -1877,7 +1887,7 @@ function raceNoun(base: Traits) {
     courseAnimal(base) ||
     courseFlier(base) ||
     riverCraft(base) ||
-    (!!base.wheels && !base.thrust && !base.respondsToFire)
+    (!!(base.wheels || base.iceGrip) && !base.thrust && !base.respondsToFire)
   );
 }
 const animalTraits = new Set([
@@ -2061,11 +2071,13 @@ export function coursePiece(
       modifiers.includes("swimming") ||
       buoyantLoad;
     const afloat = !sinking && !piece.flying && mobile && !piece.diving && watercraft;
-    const rolling =
+    const onRoad =
       mobile &&
       !airborne &&
       !afloat &&
-      (piece.wheels || (piece.round && piece.noun === "ball" && piece.mountAction === "Ride"));
+      (piece.wheels ||
+        piece.iceGrip ||
+        (piece.round && piece.noun === "ball" && piece.mountAction === "Ride"));
     const jumper = mobile && (modifiers.includes("jumping") || !!base.jumpSpeed);
     if (modifiers.includes("jumping") || modifiers.includes("grounded")) {
       if (
@@ -2074,7 +2086,7 @@ export function coursePiece(
         mechanism ||
         piece.thrust ||
         piece.fallSpeed ||
-        !(animal || movableLoad || rolling || afloat || piece.noun === "ball")
+        !(animal || movableLoad || onRoad || afloat || piece.noun === "ball")
       )
         return;
     }
@@ -2082,7 +2094,7 @@ export function coursePiece(
     if (modifiers.includes("rideable") || modifiers.includes("unrideable")) {
       if (
         !mobile ||
-        !(animal || airborne || afloat || rolling || jumper) ||
+        !(animal || airborne || afloat || onRoad || jumper) ||
         mechanism ||
         piece.thrust ||
         piece.fallSpeed ||
@@ -2128,7 +2140,7 @@ export function coursePiece(
         jumper ||
         airborne ||
         afloat ||
-        rolling ||
+        onRoad ||
         (mobile && (sinking || weighted || piece.fallSpeed || piece.thrust))) &&
       anchor >= 0
     ) {
@@ -2156,6 +2168,7 @@ export function coursePiece(
           flight ||
           watercraft ||
           piece.wheels ||
+          piece.iceGrip ||
           animal ||
           piece.thrust ||
           piece.fallSpeed)
@@ -2163,7 +2176,7 @@ export function coursePiece(
         continue;
       if (piece.thrust && ["rocket-powered", "fast", "slow"].includes(trait)) continue;
       if (piece.fallSpeed && trait === "parachuting") continue;
-      if ((airborne || afloat || rolling || jumper) && beltTraits.has(trait)) continue;
+      if ((airborne || afloat || onRoad || jumper) && beltTraits.has(trait)) continue;
       if ((animal || base.art === "ghost") && animalTraits.has(trait)) continue;
       if (piece.art === "escalator" && (trait === "up" || trait === "down")) continue;
       if ((wind && windTraits.has(trait)) || (piece.hasBelt && beltTraits.has(trait))) continue;
@@ -2172,7 +2185,7 @@ export function coursePiece(
     // Animals and balls can bounce without being switchable devices.
     // An explicit mechanism anchors the piece instead.
     const passive =
-      (!piece.fixed || airborne || afloat || rolling) &&
+      (!piece.fixed || airborne || afloat || onRoad) &&
       !mechanism &&
       (!piece.launchSpeed || weighted);
     // Thrust becomes personal jump fuel. Don't register a shared device.
@@ -2205,10 +2218,10 @@ export function coursePiece(
     }
     // Canopies are shared pickup zones. A fixed canopy is a solid platform.
     if (piece.fallSpeed && !piece.fixed) {
-      if (!passive || piece.bouncy || piece.trigger || rolling || afloat) return;
+      if (!passive || piece.bouncy || piece.trigger || onRoad || afloat) return;
       return { ...piece, fixed: true, handling: "anchored" as const, pickupOnly: true };
     }
-    if (rolling) {
+    if (onRoad) {
       if (!passive || piece.pinned || piece.outputs.thrust) return;
       return {
         ...piece,
