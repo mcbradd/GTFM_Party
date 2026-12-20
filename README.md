@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+348.1** · [a8ce287](https://github.com/mcbradd/GTFM_Party/commit/a8ce287dc83230c6c3ba93454190cc917bf5adfe) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50582858720) · Built 2026-12-20T04:51:28.950Z
+Verified **v0.1.2+349.1** · [0d4a015](https://github.com/mcbradd/GTFM_Party/commit/0d4a01542a612daf62b796c69bdf29f4a4f674cb) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50583411964) · Built 2026-12-20T04:58:16.720Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -39,11 +39,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [0d4a015](https://github.com/mcbradd/GTFM_Party/commit/0d4a01542a612daf62b796c69bdf29f4a4f674cb) | Climb winding stairs, sloped ramps and full-height routes in six-player races (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [a8ce287](https://github.com/mcbradd/GTFM_Party/commit/a8ce287dc83230c6c3ba93454190cc917bf5adfe) | Ride flying animals and credit tall mounts on summit touchdown (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [375c784](https://github.com/mcbradd/GTFM_Party/commit/375c784a5d7b501eaa03e430fab9373b9712e7ff) | Let racers steer dolphins, whales, sharks and rays from the quay (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [c8e068a](https://github.com/mcbradd/GTFM_Party/commit/c8e068aa0878956149dde1159870f7ad6988d188) | Ride tall animals from their saddles across all six personal courses (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [2efa145](https://github.com/mcbradd/GTFM_Party/commit/2efa145bedab2759e1680ca2006dcc4e5e1cbb55) | Ride surfboards across the six-player river and show when to dismount (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [8b74698](https://github.com/mcbradd/GTFM_Party/commit/8b746986c77be13692e09802a1762fc719629416) | Keep personal climbs anchored when a player names a material (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
