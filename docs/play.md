@@ -132,6 +132,8 @@ Try `a short floating plank for each racer`. Place it above the middle of the ch
 
 Try `a metal ladder` on the bank. Racers can push it along the ground and climb it together. It stays upright and sinks in water. For separate fixed routes, try `stone stairs for each racer` or `a metal climbing wall for everyone`.
 
+Type `a crate for each racer` to give everyone a separate crate to carry at its normal weight. Small solid objects such as boxes, barrels and chairs work too. A plain `crate` placed without that request stays fixed on the shared course.
+
 Try `a ladder and a light crate for each racer`. Place the ladder to the left of the start and the crate to the right. Everyone can carry either object. The ladder is portable by default, so the word `light` is still available for the crate.
 
 Type `a ladder for each racer` to give everyone a separate portable ladder. **Grab** it, walk to a ledge, stop and **Drop** it. Tap **Climb** and drag up. **Exit** halfway up lets you fall. Leave enough headroom to lift it. Try `a rescue ladder for each racer` for extra reach. A plain `ladder` stays fixed. Use `a ladder I can carry` for one shared ladder or type `portable ladder` during the race for your own.

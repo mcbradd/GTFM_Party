@@ -3926,6 +3926,18 @@ function resolvePiece(
       )
         return;
     }
+    // An issued hand-sized solid is personal cargo. Keep shared terrain
+    // anchored and preserve the usual climb and platform placements.
+    if (
+      issued &&
+      base.courseSurface &&
+      piece.handling === "carry" &&
+      !piece.oneWay &&
+      !piece.climbPath &&
+      !piece.trigger &&
+      !piece.launchSpeed
+    )
+      return piece;
     const resolved = loose || piece.fixed ? piece : describe("fixed", piece);
     if (resolved.trigger) {
       // Both switch states must fit the phrase budget before the race starts.
