@@ -15,6 +15,7 @@
   bottom: calc(var(--dock) + var(--bar, 0px));
 }
 .portrait-test .item-keys {
+  pointer-events: auto;
   display: none;
   position: absolute;
   inset: auto 0 0;

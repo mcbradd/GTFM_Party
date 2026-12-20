@@ -299,6 +299,8 @@ export async function play() {
   let selected: Prop | undefined;
   const words = courseWordMenu(input, get("#pieces"), status, () => selected);
   let previousDraft = "";
+  // Replace a preset or placed piece once. Refocusing a partial word must keep the caret.
+  let replaceOnFocus = true;
   let drag: { id: number; start: Point; offset: Point } | undefined;
   function selectPiece(item: Prop) {
     selected = item;
@@ -306,6 +308,7 @@ export async function play() {
     draftTarget = undefined;
     previousDraft = input.value;
     input.value = item.name;
+    replaceOnFocus = true;
     pos = item.body.translation();
     undo.textContent = "Cancel";
     status.textContent =
@@ -1399,6 +1402,7 @@ export async function play() {
   }
 
   function build(reuse?: string) {
+    replaceOnFocus = true;
     dispatch.hidden = true;
     copyMatch.hidden = matchText.hidden = true;
     review.hidden = remix.hidden = true;
@@ -1575,7 +1579,8 @@ export async function play() {
   input.onfocus = () => {
     if (aiming) parcelMode(false);
     if (writing) closeEditor();
-    input.select();
+    if (!portraitTest || replaceOnFocus) input.select();
+    replaceOnFocus = false;
     words.show();
   };
   input.onkeydown = (e) => {
@@ -1774,6 +1779,7 @@ export async function play() {
       return;
     }
     scene.drop(idea, pos);
+    replaceOnFocus = true;
     const placed = scene.props.at(-1)!;
     edits.push(() => scene.remove(placed));
     scene.refreshRaceWind();
