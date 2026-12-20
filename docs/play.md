@@ -60,6 +60,8 @@ Try `a chest with a fast jetpack and a light parachute`. Each opener gets a stro
 
 Place `a chest containing a jetpack and wings`. Tap **Open**, jump, then jump again in midair for a boost. The wings open as you descend. Each racer gets the contents once. Try `rocket boots in a box`, `a safe with a red lock and a jetpack and a blue key` or `a crate containing a parachute`. With `a crate with a parachute`, the crate itself floats down.
 
+Name the lock when building a key. Try `a key for the red safe`, `a keycard that opens the blue door` or `keys for red and blue gates`. The lock’s color takes priority over the object's color. A `key that opens any safe` gives you a master key.
+
 Try `a ring of red and blue keys` beside a `red locked chest` and a `blue locked chest`. Choose **Require treasures** twice. Each racer can tap **Take keys** once and unlock both chests. A `yellow keychain with a red key and a blue keycard` opens red and blue locks. Painting the ring yellow does not add a yellow key.
 
 For a chain of locks, place a `red locked chest`, `a blue safe containing a red key` and `a blue key`. The race hint follows the keys each player has. If the only keys are locked inside each other’s safes, build a matching key to get started.

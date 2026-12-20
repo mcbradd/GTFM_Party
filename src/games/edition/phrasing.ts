@@ -137,8 +137,62 @@ export function equipmentFor(
       else return;
     }
   }
+  // Resolve the named lock once. Saved builds and inventory still use
+  // ordinary keys, so a matching lock works even if placed later.
+  function keyPurpose(text: string) {
+    if (!/key|card/.test(text)) return;
+    const plain = text.replace(/^(?:an?|the|my) /, "");
+    const match = plain.match(
+      /^(.+?) (?:for|to(?: (?:open|unlock))?|(?:that|which) (?:opens|unlocks|fits|can (?:open|unlock))) (.+)$/,
+    );
+    const suffix = match ? null : plain.match(/^(.+) (keys?|key ?cards?)$/);
+    if (!match && !suffix) return;
+    if (suffix) {
+      const first = plain.split(" ")[0];
+      if (lookup(palette.has(first) ? plain.slice(first.length + 1) : plain)?.keyType) return;
+    }
+    const head = match ? match[1] : suffix![2];
+    const first = head.split(" ")[0];
+    const paint = palette.has(first) ? first : "";
+    const type = lookup(paint ? head.slice(paint.length + 1) : head)?.keyType;
+    if (!type) return;
+    const target = match ? match[2] : suffix![1];
+    const parts = target.split(" and ");
+    const keys: string[] = [];
+    for (const [i, part] of parts.entries()) {
+      const universal = /^(?:all |every |any |anything$|everything$)/.test(part);
+      const [body, fitting, extra] = part
+        .replace(/^(?:all |every |any )?(?:an? |the |my )?/, "")
+        .split(/ with (?:an? |the )?/);
+      if (extra !== undefined) return;
+      const words = body.replace(/\blocked\b ?/, "").split(" ");
+      let hue = palette.has(words[0]) ? words.shift()! : "";
+      const name = words.join(" ");
+      const base = lookup(name);
+      if (
+        !base?.hasLock &&
+        !base?.entrance &&
+        !base?.doorway &&
+        !base?.lootContainer &&
+        !/^(?:locks?|padlocks?|anything|everything)$/.test(name) &&
+        !(hue && !name && i < parts.length - 1)
+      )
+        return;
+      if (fitting !== undefined) {
+        const color = fitting.split(" ")[0];
+        const item = palette.has(color) ? fitting.slice(color.length + 1) : fitting;
+        if (!/^(?:pad)?lock$/.test(item) && !lookup(item)?.doorway) return;
+        if (palette.has(color)) hue = color;
+      }
+      if (paint && hue && paint.replace("grey", "gray") !== hue.replace("grey", "gray")) return;
+      if (type === "master" || (universal && !hue && !paint)) keys.push("master key");
+      else keys.push([paint || hue, type === "card" ? "keycard" : "key"].filter(Boolean).join(" "));
+    }
+    return keys.join(" and ");
+  }
   function keyInside(text: string) {
-    const name = text.replace(/^(?:a|an|the) /, "").replace(/ inside$/, "");
+    const plain = text.replace(/^(?:a|an|the) /, "").replace(/ inside$/, "");
+    const name = keyPurpose(plain) ?? plain;
     const first = name.split(" ")[0];
     const hue = palette.has(first) ? first : "";
     const type = lookup(hue ? name.slice(hue.length + 1) : name)?.keyType;
@@ -150,7 +204,9 @@ export function equipmentFor(
   // Expand a shared plural ending before the ordinary color parser
   // reduces "red and blue" to the final paint on a single object.
   function keyList(text: string, contents = false) {
-    if (!/(?:keys?|cards?)$/.test(text)) return;
+    text = keyPurpose(text) ?? text;
+    if (!/(?:keys?|cards?)$/.test(text) && !(text.includes(" and ") && /key|card/.test(text)))
+      return;
     const list = text.replace(/^(?:a |the )?(?:ring|set|bunch) of /, "");
     if (list === "keys") return;
     const shared =
@@ -291,6 +347,7 @@ export function equipmentFor(
     rewardName,
     rewardInside,
     keyList,
+    keyPurpose,
     servingPhrase,
     fittingInside,
     isKeyRing: (word: string) => !!lookup(word)?.keyRing,
@@ -418,8 +475,10 @@ export function trailingTraits(
   nounStart: (head: string[]) => number | undefined,
   fixtures: ReturnType<typeof equipmentFor>,
 ) {
-  const keys = fixtures.keyList(phrase);
+  const purpose = fixtures.keyPurpose(phrase);
+  const keys = fixtures.keyList(purpose ?? phrase);
   if (keys) return { words: [...keys, "key", "ring"] };
+  if (purpose) return { words: purpose.split(" ") };
   // A key in a chest and a chest containing a key share a saved phrase.
   const inside = phrase.match(/^(.+?) (?:in|inside) (?:an? |the )?(.+)$/);
   if (inside && (fixtures.rewardInside(inside[1]) || fixtures.keyList(inside[1], true)))
