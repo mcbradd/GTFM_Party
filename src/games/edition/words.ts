@@ -1328,6 +1328,62 @@ for (const group of [
 ]) {
   for (const key of group.split(" ")) categories.set(key, group);
 }
+// Placement may add defaults (e.g. "fixed" on a plank). Use the actual
+// request for personal builds. Saved courses contain only resolved names.
+export function creationWords(piece: CoursePiece, phrase?: string) {
+  let requested = piece.perRacer ?? piece;
+  let implicit: string[] = [];
+  if (phrase) {
+    try {
+      requested = describe(phrase, undefined, true);
+    } catch {
+      // Shorthand such as a raised drawbridge needs the resolved course piece.
+    }
+  } else if (requested.modifiers.length) {
+    implicit = coursePiece(requested.word)?.modifiers ?? [];
+  }
+  const modifiers = requested.modifiers.filter((word) => !implicit.includes(word));
+  let noun = requested.useKey;
+  // Dedicated artwork can hide a modifier in a compound noun. Preserve
+  // named species like blue jay, and recover ordinary variants like red apple.
+  const compound = noun.match(/^(flying|winged) (.+)$/);
+  if (compound) {
+    modifiers.push(compound[1]);
+    noun = useName(compound[2]);
+  }
+  if (noun.endsWith(" car") || noun === "auto" || noun === "automobile") noun = "car";
+  if (requested.balloon) noun = "balloon";
+  const spelling = forms.get(requested.word) ?? requested.word;
+  if (spelling.endsWith(" " + noun)) {
+    const prefix = spelling.slice(0, -(noun.length + 1));
+    if (category(prefix)) modifiers.push(prefix);
+  }
+  const words = new Map([["noun:" + noun, noun]]);
+  for (const word of modifiers) {
+    const pigment = layers.get(word) ?? fixturesByColor.get(word)?.name;
+    if (pigment) words.set("adj:" + (colors.get(pigment) ?? pigment), pigment);
+    const key = colors.get(word) ?? traits.get(word) ?? word;
+    words.set("adj:" + key, word);
+  }
+  return words;
+}
+
+export function levelWords() {
+  const claims = new Map<string, { seat: number; word: string }>();
+  function conflicts(words: Map<string, string>) {
+    return Array.from(words.keys()).flatMap((key) => {
+      const owner = claims.get(key);
+      return owner ? [{ ...owner, noun: key.startsWith("noun:") }] : [];
+    });
+  }
+  function claim(seat: number, words: Map<string, string>) {
+    if (conflicts(words).length) return false;
+    for (const [key, word] of words) claims.set(key, { seat, word });
+    return true;
+  }
+  return { claim, conflicts };
+}
+
 function category(word: string) {
   // Distinct rewards coexist when a container has several contents.
   if (fixtures.rewardName(word)) return word;

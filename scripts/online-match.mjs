@@ -66,18 +66,19 @@ async function buildCrossing(p, phrase, selection) {
   }
 }
 
-async function confirmLift(p) {
-  // Contact consumes the balloon automatically. A balloon beside a wall
-  // can instead be within reach, with E Lift on this player's card.
-  const rising = p.locator("#raceGoal").filter({ hasText: /\bLift [1-9]\d*s\b/ });
-  const prompt = p.locator("article.mine small").filter({ hasText: /\bLift\b/ });
-  const deadline = Date.now() + 3500;
-  await rising.or(prompt).first().waitFor({ timeout: 3500 });
-  if (!(await rising.isVisible()) && (await prompt.isVisible())) {
-    console.log("Activating nearby balloon", await p.innerText("#raceGoal"));
-    await p.keyboard.press("e", { delay: 80 });
-  }
-  await rising.waitFor({ timeout: Math.max(1, deadline - Date.now()) });
+const spans = ["plank", "bridge", "walkway", "beam", "platform", "footbridge"];
+const gear = ["jetpack", "parachute", "rocket pack", "wings", "jet belt", "kite"];
+const aircraft = ["plane", "helicopter", "blimp", "drone", "magic carpet", "jet"];
+
+async function blocked(p, phrase, messages) {
+  const input = p.getByLabel("Your crossing");
+  await input.fill(phrase);
+  await input.press("Enter");
+  const status = p.locator("[role=status]");
+  for (const message of messages) await status.filter({ hasText: message }).waitFor({ timeout: 3000 });
+  assert.equal(await input.inputValue(), phrase);
+  await input.fill("");
+  await input.blur();
 }
 
 async function client(_, index) {
@@ -160,7 +161,7 @@ try {
     await all(async (p, j) => {
       await p.waitForFunction(() => document.querySelector("time").innerText.includes("Ready"));
       if (i === 0 && j < 2) await buildCrossing(p, j ? "bridge" : "plank", j ? "highlight" : "tap");
-      else if (i !== 1 || j !== 5) await buildCrossing(p, j % 2 ? "bridge" : "plank");
+      else if (i !== 1 || j !== 5) await buildCrossing(p, i === 0 && j === 2 ? "blue walkway" : spans[j]);
       if (i === 0) {
         await p.waitForFunction(() => document.querySelector("time").innerText.includes("GO"));
         await p.waitForFunction(() =>
@@ -224,6 +225,11 @@ try {
           if (j % 2) await p.keyboard.up("w");
         }
       });
+      // Confirm all owners on a different device. The rejected jetpack
+      // remains available, and Blue is free again in a subsequent round.
+      await blocked(seats[1], "blue plank", ["Pip has already created the Plank", "Pearl has already used Blue"]);
+      await blocked(seats[0], "blue jetpack", ["Pearl has already used Blue"]);
+      await blocked(seats[3], "red cars", ["Pip has already used Red"]);
       await all((p) => p.keyboard.down("d"));
     }
     // P6's raised bottle defeats a straight run. Rivals jump while the maker
@@ -235,7 +241,17 @@ try {
     }
     // Follow the same direction and distance cue that a player sees.
     await all(async (p, j) => {
-      if (i === 5 && i === j) return;
+      if (i === 5 && i === j) {
+        await p.keyboard.up("d");
+        await buildCrossing(p, "blue flying car");
+        await blocked(p, "large cars", ["Mallow has already created the Car"]);
+        await blocked(p, "blue flying truck", ["Mallow has already used Blue", "Mallow has already used Flying"]);
+        await blocked(p, "blue-painted truck", ["Mallow has already used Blue"]);
+        await blocked(p, "flying crate", ["Mallow has already used Flying"]);
+        await blocked(p, "red plank", ["Pip has already created the Plank"]);
+        console.log("Verified noun and adjective conflicts");
+        return;
+      }
       const hud = p.locator("#raceGoal");
       const waitForLayer = async (name) => {
         await p.waitForFunction(
@@ -258,42 +274,45 @@ try {
           await p.keyboard.press("w", { delay: 90 });
           await p.waitForTimeout(780);
           await p.keyboard.up("a");
-          await buildCrossing(p, "plank");
+          await buildCrossing(p, spans[j]);
           await waitForLayer("Reach the red flag");
           assert.doesNotMatch(await hud.innerText(), /Jump left/);
           await p.keyboard.down("d");
           console.log("P6 recovered from water, kept switch credit and built a crossing");
         }
-        let key = "d";
-        const until = Date.now() + 36500;
-        let launches = 0;
-        let lastBuild = 0;
+        // Stagger takeoffs around the far bank. Fly above the field,
+        // then dismount to approach the three decks on foot.
+        await p.waitForFunction(
+          (range) => Number(document.querySelector("#raceGoal").innerText.match(/→ (\d+)/)?.[1]) < range,
+          j % 2 ? 2330 : 2520,
+        );
+        await p.keyboard.up("d");
+        await p.waitForTimeout(350);
+        await buildCrossing(p, gear[j]);
+        await waitForLayer("2/3");
+        await buildCrossing(p, aircraft[j]);
+        const card = p.locator("article.mine small");
+        await card.filter({ hasText: "Drive" }).waitFor({ timeout: 3500 });
+        await p.keyboard.press("e", { delay: 80 });
+        await card.filter({ hasText: "Exit" }).waitFor({ timeout: 3500 });
+        await p.keyboard.down("w");
+        await p.keyboard.down("d");
+        await p.waitForFunction(() => {
+          const goal = document.querySelector("#raceGoal").innerText;
+          return goal.includes("Fly higher") || goal.includes("Land") ||
+            goal.includes("←") || Number(goal.match(/→ (\d+)/)?.[1]) < 65;
+        });
+        await p.keyboard.up("d");
+        await p.waitForFunction(() => !/↑ (\d+|Fly higher)/.test(document.querySelector("#raceGoal").innerText));
+        await p.keyboard.up("w");
+        await p.keyboard.press("e", { delay: 80 });
+        await p.waitForTimeout(700);
+        let key = "";
+        const until = Date.now() + 8000;
         let lastJump = 0;
         while (Date.now() < until) {
           const goal = await hud.innerText();
           const distance = Number(goal.match(/[→←] (\d+)/)?.[1]);
-          const height = Number(goal.match(/↑ (\d+)/)?.[1] ?? 0);
-          // Use visible range and actual lift state. Half the seats take
-          // off early, the others stay on the ground until the next bank.
-          if (
-            height > 20 &&
-            distance < (j % 2 ? 2050 : 2480) &&
-            !/\bLift [1-9]\d*s\b/.test(goal) &&
-            Date.now() - lastBuild > 800 &&
-            launches < 6
-          ) {
-            if (launches === (j % 2 ? 0 : 1)) {
-              if (key) await p.keyboard.up(key);
-              await buildCrossing(p, "balloon");
-              await confirmLift(p);
-              if (key) await p.keyboard.down(key);
-            } else {
-              await p.locator('[data-piece="hot air balloon"]').click({ timeout: 2500 });
-              await confirmLift(p);
-            }
-            lastBuild = Date.now();
-            launches++;
-          }
           if (goal.includes("↑ Leap") && Date.now() - lastJump > 300) {
             lastJump = Date.now();
             await p.keyboard.press("w", { delay: 80 });
@@ -318,7 +337,7 @@ try {
         assert.match(await hud.innerText(), /↑ Jump/);
         assert.doesNotMatch(await hud.innerText(), /Use different items/);
         if (j < 2)
-          console.log("P" + (j + 1), "reached the upper mill with", launches, "lift requests");
+          console.log("P" + (j + 1), "reached the upper mill with", aircraft[j]);
         for (const layer of ["Sluice", "Wheel deck"]) {
           await p.keyboard.press("w", { delay: 90 });
           await waitForLayer(layer);
@@ -411,7 +430,7 @@ try {
         "\n\n" +
         report +
         "\n\nP1, P3 and P5 activated the raised apple from the ground. P2, P4 and P6 still needed it, then jumped to collect it. All six created crossings, climbed two layers, dropped one, climbed again and finished." +
-        "\n\nP6 missed the unaided jump, climbed out of the water, kept switch credit, built a crossing and finished. Finishers used at least three different creations on each generated field. All six courses, scores, maker handoffs and rematch agreed.\n",
+        "\n\nVerified named noun and adjective conflicts, rejected build recovery and reuse in later rounds. P6 missed the unaided jump, climbed out of the water, kept switch credit, built a crossing and finished. Finishers used at least three different creations on each generated field. All six courses, scores, maker handoffs and rematch agreed.\n",
     );
 } finally {
   await browser.close();

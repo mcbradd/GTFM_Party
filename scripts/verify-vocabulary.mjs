@@ -42,6 +42,25 @@ export async function verifyVocabulary(server) {
   const { coursePiece, communityAdjectives, communityObjects } = await load("words");
   const { river } = await load("river");
   const { courseHash, openRace } = await load("raceLink");
+  // Both simultaneous submissions and later attempts use the host's
+  // ordered build path. A failed phrase must not consume any free words.
+  for (const first of [0, 5]) {
+    const scene = river();
+    try {
+      scene.lineUp();
+      const other = 5 - first;
+      assert(scene.buildCrossing(first, "Blue Flying Car"));
+      for (const phrase of ["large cars", "blue truck", "hovering truck", "blue flying truck"])
+        assert(!scene.buildCrossing(other, phrase), phrase);
+      assert(!scene.buildCrossing(first, "car"));
+      assert.equal(scene.buildsBySeat[other].length, 0);
+      assert(scene.buildCrossing(other, "large red truck"));
+      assert(!scene.buildCrossing(2, "giant crate"));
+      assert(scene.buildCrossing(2, "green crate"));
+    } finally {
+      scene.dispose();
+    }
+  }
   const idle = Array.from({ length: 6 }, () => ({
     direction: 0,
     jump: false,
@@ -91,7 +110,8 @@ export async function verifyVocabulary(server) {
         phrase + " course round trip",
       );
       assert.equal(scene.props[0].name, piece.name);
-      for (let seat = 0; seat < 6; seat++) assert(scene.buildCrossing(seat, "plank"));
+      const spans = ["plank", "bridge", "walkway", "beam", "platform", "footbridge"];
+      for (const [seat, span] of spans.entries()) assert(scene.buildCrossing(seat, span));
       scene.startRace();
       for (const runner of scene.racers)
         runner.body.setTranslation({ x: 500, y: 190 - piece.h / 2 - 24 }, true);

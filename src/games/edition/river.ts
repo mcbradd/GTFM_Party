@@ -25,6 +25,8 @@ export type Point = { x: number; y: number };
 export type Idea = CoursePiece;
 
 import {
+  creationWords,
+  levelWords,
   clearState,
   type CoursePiece,
   coursePiece,
@@ -537,6 +539,8 @@ export function river(
     crossings[seat].push(piece);
     if (!source) buildsBySeat[seat].push(piece);
   }
+  // A river instance lasts one level. Claims survive consumption and destruction.
+  const words = levelWords();
   function buildCrossing(seat: number, phrase: string) {
     const racer = racers[seat];
     if (!racer || racer.finished || buildsBySeat[seat].length >= builds) return false;
@@ -544,7 +548,7 @@ export function river(
     if (!idea) return false;
     const pos = staging ? start : racer.body.translation();
     const spot = nearestCrossing(idea, crossingTarget(idea, racer, pos), pos, crossings[seat]);
-    if (!spot) return false;
+    if (!spot || !words.claim(seat, creationWords(idea, phrase))) return false;
     addPersonal(seat, idea, spot);
     // A wall built during play can shorten an existing private air stream.
     if (idea.fixed)
@@ -686,7 +690,10 @@ export function river(
               ((piece.hasMagnet && load.metal) ||
                 load.body.translation().y + load.h / 2 <= top + (transport(load) ? 18 : 5)),
           );
-        const membership = (active ? layerBit(layer) : 0) | (solid ? r.bit : 0);
+        // A piloted craft follows the rider's one-way mask. Using the
+        // scenery bit here pins every aircraft under the first shelf.
+        const flying = terrain.path && r.mode?.item === piece && piece.flying;
+        const membership = flying ? r.bit : (active ? layerBit(layer) : 0) | (solid ? r.bit : 0);
         const shape = piece.body.collider(0);
         shape.setCollisionGroups((membership << 16) | r.bit);
         // Owner bits span all decks. Resolve forces only on this layer.
@@ -4089,6 +4096,7 @@ export function river(
     crossings,
     buildsBySeat,
     buildCrossing,
+    words,
     startRace() {
       // One saved placement, one independently driven body on each seat's layer.
       for (const source of [...props]) {

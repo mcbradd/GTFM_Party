@@ -27,7 +27,7 @@ import {
   river,
   water,
 } from "./river";
-import { communityAdjectives, communityObjects, courseNames, coursePiece } from "./words";
+import { communityAdjectives, communityObjects, courseNames, coursePiece, creationWords, levelWords } from "./words";
 import "@fontsource/bangers/latin-400.css";
 import "./party.css";
 import { itemKeyboard } from "./itemKeyboard";
@@ -144,6 +144,12 @@ const pieces = [
     ...courseNames,
   ]),
 ];
+const spans = ["plank", "bridge", "walkway", "beam", "platform", "footbridge", "tree trunk", "boardwalk",
+  "timber", "lumber", "floorboard", "plywood", "hardwood", "particle board", "balsa wood", "driftwood"];
+const gear = ["jetpack", "parachute", "rocket boots", "wings", "jet belt", "kite", "glider", "jump jets",
+  "paraglider", "parasol", "umbrella", "wingsuit", "jet shoes", "rocket skates", "boost pack", "jump boots"];
+const aircraft = ["plane", "helicopter", "blimp", "drone", "magic carpet", "jet", "airship", "ufo",
+  "rocket ship", "hoverboard", "spaceship", "airliner", "biplane", "quadcopter", "seaplane", "rotorcraft"];
 const keys = [
   ["KeyA", "KeyD", "KeyW", "KeyS", "KeyE", "KeyF", "KeyQ", "KeyR"],
   ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Enter", "ShiftRight", "Comma", "Period"],
@@ -1197,7 +1203,8 @@ export async function play() {
   function loadLayout(hash: string, previewOnly = false) {
     const fresh = courseRiver();
     fresh.lineUp();
-    if (!openRace(fresh, hash)) {
+    if (!openRace(fresh, hash) ||
+      !fresh.props.every((prop) => fresh.words.claim(maker, creationWords(prop)))) {
       fresh.dispose();
       return false;
     }
@@ -1292,10 +1299,7 @@ export async function play() {
     status,
     () => undefined,
     crossingPiece,
-    (key) =>
-      !!room &&
-      scene.racers[room.seat].assists.size < required &&
-      scene.buildsBySeat[room.seat].some((item) => item.useKey === key),
+    conflictMessage,
   );
   crossingInput.onkeydown = (event) => {
     if (event.isComposing) return;
@@ -1376,9 +1380,28 @@ export async function play() {
       return built.metal ? "Rolls on contact · Magnets pull it" : "Push it to roll";
     return "Up jumps back, Down drops forward";
   }
+  function conflictMessage(idea: Idea, phrase?: string, claims = scene.words) {
+    return claims.conflicts(creationWords(idea, phrase)).map(({ seat, word, noun }) => {
+      const label = word[0].toUpperCase() + word.slice(1);
+      return names[seat] + (noun ? " has already created the " : " has already used ") + label + ".";
+    }).join(" ");
+  }
   function requestCrossing(phrase: string) {
     if (!room || crossingForm.hidden) return;
-    if (!crossingPiece(phrase)) {
+    const idea = crossingPiece(phrase);
+    // A known adjective may also make this combination unsuitable for
+    // racing. Report its owner before the general placement error.
+    let blocked = "";
+    try {
+      blocked = conflictMessage(idea ?? describe(phrase, undefined, true), phrase);
+    } catch {
+      // The word menu explains unknown words and offers corrections.
+    }
+    if (blocked) {
+      status.textContent = blocked;
+      return;
+    }
+    if (!idea) {
       crossingWords.explain(true);
       return;
     }
@@ -1400,7 +1423,12 @@ export async function play() {
       if (request.draft !== draftId) return false;
       crossingInput.value = accepted ? "" : request.phrase;
     }
-    if (!accepted) status.textContent = "No room for this item. Try moving or using a smaller one.";
+    if (!accepted) {
+      // Ordered delivery has already replayed the winner of a simultaneous request.
+      const idea = request && crossingPiece(request.phrase);
+      status.textContent = (idea && conflictMessage(idea, request.phrase)) ||
+        "No room for this item. Try moving or using a smaller one.";
+    }
     return true;
   }
 
@@ -1643,7 +1671,7 @@ export async function play() {
         scene = courseRiver(replay);
         scene.lineUp();
       }
-      if (openRace(scene, source)) {
+      if (room ? loadLayout(source) : openRace(scene, source)) {
         view.fit(scene);
         for (const p of scene.props) edits.push(() => scene.remove(p));
         if (scene.snackGoal) edits.push(() => (scene.snackGoal = 0));
@@ -1926,6 +1954,16 @@ export async function play() {
           ? "Move the piece higher so it clears the bank."
           : "Leave the banks, start, flag and other pieces clear.");
       return;
+    }
+    if (room) {
+      const claims = levelWords();
+      for (const other of scene.props)
+        if (other !== selected) claims.claim(maker, creationWords(other));
+      const blocked = conflictMessage(idea, undefined, claims);
+      if (blocked) {
+        status.textContent = blocked;
+        return;
+      }
     }
     if (selected) {
       const item = selected;
@@ -2318,8 +2356,9 @@ export async function play() {
     crossingInput.value = "";
     crossingWords.clear();
     pendingBuilds.length = 0;
+    nextBuild.fill(0);
     crossingForm.hidden = !room || demo;
-    if (!room) for (const seat of seats) scene.buildCrossing(seat.i, "plank");
+    if (!room) for (const seat of seats) scene.buildCrossing(seat.i, spans[seat.i]);
     input.blur();
     const onScreen = (portraitTest || touchScreen) && seats[room?.seat ?? 0].control === "WASD";
     const cargoCount = scene.props.filter((p) => p.handling === "carry").length;
@@ -2363,9 +2402,10 @@ export async function play() {
     if (room && demo) status.textContent = "Demo · Six CPU racers";
     else if (onScreen)
       status.textContent =
-        "Build a plank · Drag anywhere on the left to move · Tap Jump on the right";
+        "Use each noun and adjective once per round · Drag left to move · Tap Jump on the right";
     else if (room || scene.props.some(modeFor))
       status.textContent = [
+        "Each noun and adjective is available once per round",
         "WASD or arrows · Up jumps · Down drops through",
         "E activate / exit",
         scene.props.some(modeFor) && (deviceCount || scene.props.some((p) => p.pickupOnly))
@@ -2548,53 +2588,49 @@ export async function play() {
     const target = scene.nextCollectible(p, r) ?? (r.collected ? undefined : scene.parcel);
     return { device, target, goal: device ?? target ?? scene.flag };
   }
+  const nextBuild = Array(6).fill(0);
   function buildForCPUs() {
     for (const s of seats) {
       if (s.control !== "CPU") continue;
       const runner = scene.racers[s.i];
-      const p = runner.body.translation();
-      if (scene.buildsBySeat[s.i].length) {
-        if (runner.finished || runner.liftTicks || scene.buildsBySeat[s.i].length >= builds) continue;
-        const { goal } = cpuTarget(s.i);
-        if (
-          "buildKey" in goal &&
-          goal.buildKey &&
-          !scene.buildsBySeat[s.i].some((item) => item.keyType)
-        ) {
-          receive(s.i, ["buildCrossing", turn(), "master key"]);
-          continue;
+      const own = scene.buildsBySeat[s.i];
+      if (runner.finished || runner.mode || runner.liftTicks || own.length >= builds) continue;
+      const offset = (s.i - maker + 6) % 6;
+      // Rotate the primary choices each round. Keep reserves for contested builds.
+      const preference = (offset + maker * 2) % 8;
+      if (ticks < 42 + offset * 12 || ticks < nextBuild[s.i]) continue;
+      nextBuild[s.i] = ticks + 10;
+      function choose(options: string[]) {
+        for (let i = 0; i < options.length; i++) {
+          const phrase = options[(i + preference) % options.length];
+          const idea = crossingPiece(phrase);
+          if (!idea || scene.words.conflicts(creationWords(idea, phrase)).length) continue;
+          const count = own.length;
+          receive(s.i, ["buildCrossing", turn(), phrase]);
+          if (own.length > count) return;
         }
-        const summit = goal === scene.flag;
-        // An early climb can bypass the bridge. Repeated balloons only
-        // count once, so equip a boost for the next gap or the final jump.
-        if (
-          summit &&
-          runner.assists.size < required &&
-          runner.assists.has("hot air balloon") &&
-          runner.assists.has("balloon") &&
-          !scene.buildsBySeat[s.i].some((item) => item.thrust)
-        ) {
-          receive(s.i, ["buildCrossing", turn(), "jetpack"]);
-          continue;
-        }
-        const dx = Math.abs(goal.x - p.x);
-        const climb = summit ? p.y > scene.terrain.base - 28 : p.y - goal.y > 96;
-        if (
-          climb &&
-          (summit ? p.x > 690 + 30 * s.i || p.y < -100 : dx < 650) &&
-          runner.body.linvel().y >= -60
-        )
-          receive(s.i, [
-            "buildCrossing",
-            turn(),
-            runner.assists.has("hot air balloon") && !runner.assists.has("balloon")
-              ? "balloon"
-              : "hot air balloon",
-          ]);
+      }
+      if (!own.length) {
+        choose(spans);
         continue;
       }
-      const delay = 42 + ((s.i - maker + 6) % 6) * 12;
-      if (ticks >= delay) receive(s.i, ["buildCrossing", turn(), s.i % 2 ? "bridge" : "plank"]);
+      const { goal } = cpuTarget(s.i);
+      const p = runner.body.translation();
+      if ("buildKey" in goal && goal.buildKey && !own.some((item) => item.keyType)) {
+        choose(["master key", "skeleton key", "universal key", "passkey", "magic key", "key"]);
+        continue;
+      }
+      if (goal !== scene.flag) {
+        if (p.y - goal.y > 96 && Math.abs(goal.x - p.x) < 650 && runner.body.linvel().y >= -60)
+          choose(["hot air balloon"]);
+        continue;
+      }
+      if (p.x < 660 + offset * 12) continue;
+      if (!own.some((item) => item.thrust || item.fallSpeed)) {
+        choose(gear);
+      } else if (!own.some((item) => item.mountAction)) {
+        choose(aircraft);
+      }
     }
   }
   function tick(inputs?: number[]) {
@@ -2672,6 +2708,18 @@ export async function play() {
             (Math.abs(p.x - 500) < 160 || goal.y < p.y - 48)
           )
             up = true;
+          if (r.mode?.item.flying) {
+            const dx = scene.flag.x - p.x;
+            // Some pilots climb first. Others cross the basin before gaining altitude.
+            const route = (s.i + scene.terrain.seed) % 3;
+            direction = dx > 12 && p.y < 210 - route * 420 ? 1 : 0;
+            up = dx > 12 || p.y > scene.terrain.base - 250;
+            down = false;
+            take = false;
+            use = !up;
+          } else if (r.target?.flying && r.target.mountAction && scene.buildsBySeat[s.i].includes(r.target) && goal === scene.flag && p.y > scene.terrain.base + 20) {
+            use = true;
+          }
         } else if (s.pad >= 0) {
           const pad = devices[s.pad];
           if (pad?.mapping === "standard") {

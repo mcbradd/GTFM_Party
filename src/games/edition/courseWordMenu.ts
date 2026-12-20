@@ -8,7 +8,7 @@ export function courseWordMenu(
   status: HTMLElement,
   target: () => Prop | undefined,
   crossing?: (name: string) => ReturnType<typeof coursePiece>,
-  repeat?: (key: string) => boolean,
+  conflict?: (idea: NonNullable<ReturnType<typeof coursePiece>>, phrase: string) => string,
 ) {
   let active = -1;
   const options: HTMLButtonElement[] = [];
@@ -35,8 +35,8 @@ export function courseWordMenu(
     const idea = crossing ? crossing(input.value) : coursePiece(input.value, target());
     if (!idea)
       return crossing ? "Press Build to check this phrase." : "Press Enter to check this phrase.";
-    if (repeat?.(idea.useKey))
-      return "Same item · You can build it again, but it only counts once.";
+    const blocked = conflict?.(idea, input.value);
+    if (blocked) return blocked;
     return crossing ? `Ready to build ${input.value}.` : `Ready to place ${input.value}.`;
   }
   function choose() {
