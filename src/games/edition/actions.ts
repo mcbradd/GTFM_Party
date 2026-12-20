@@ -63,6 +63,7 @@ export function actionLabel(item: Idea, secondary = false) {
     return item.fallSpeed ? "Pack" : "Use";
   }
   if (item.art === "hearth") return item.switchedOff ? "Light" : "Put out";
+  if (item.art === "drawbridge") return item.switchedOff ? "Raise" : "Lower";
   if (item.doorway && item.locked) return item.switchedOff ? "Unlock" : "Lock";
   if (item.doorway) return item.switchedOff ? "Open" : "Close";
   if (item.courseControl === "button") return "Press";

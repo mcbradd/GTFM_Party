@@ -357,6 +357,7 @@ export function painter(c: CanvasRenderingContext2D) {
       paintObject(model, { x: 0, y: 0 }, 0, time);
     }
   }
+  const bridgeAngles = new WeakMap<Idea, { angle: number; time: number }>();
   function paintObject(
     o: Idea,
     p: Point,
@@ -509,7 +510,43 @@ export function painter(c: CanvasRenderingContext2D) {
       box(-6, -8, 5, 16, "#9bbdcc", 2);
       c.restore();
     }
-    if (o.doorway) {
+    if (o.art === "drawbridge" && o.doorway) {
+      const previous = bridgeAngles.get(o);
+      const target = o.passage ? 1.31 : 0;
+      const step = previous ? Math.max(0, time - previous.time) * 0.006 : 0;
+      const tilt = previous
+        ? previous.angle + Math.max(-step, Math.min(step, target - previous.angle))
+        : target;
+      bridgeAngles.set(o, { angle: tilt, time });
+      const span = o.w / 2,
+        h = o.h,
+        beam = finish(o, o.color ?? (o.metal ? "#90aaba" : "#cf8646"));
+      c.save();
+      c.translate(p.x, p.y);
+      c.rotate(angle);
+      for (const side of [-1, 1]) {
+        c.save();
+        c.scale(side, 1);
+        c.translate(-span, 0);
+        // The moving deck and its edge stripe rotate about each pier.
+        box(-11, -12, 22, 26, ink, 4);
+        box(-7, -9, 14, 20, selected ? "#ffce50" : "#788999", 2);
+        c.rotate(-tilt);
+        box(0, -h / 2, span, h, ink, 2);
+        box(2, 2 - h / 2, span - 4, h - 4, beam);
+        for (let x = 15; x < span - 10; x += 18) {
+          box(x, 2 - h / 2, 2, h - 4, ink);
+          box(x + 3, 2 - h / 2, 10, 2, cream);
+        }
+        box(0, -h / 2, span, 2, cream);
+        box(span - 9, -h / 2, 6, h, "#ffcb45");
+        disk(0, 0, 9, ink);
+        disk(0, 0, 6, o.passage ? red : "#65ee9e");
+        disk(0, 0, 2, ink);
+        c.restore();
+      }
+      c.restore();
+    } else if (o.doorway) {
       c.save();
       c.translate(p.x, p.y);
       c.rotate(angle);
@@ -765,7 +802,7 @@ export function painter(c: CanvasRenderingContext2D) {
         y + 2,
       );
     }
-    if (o.locked || (o.open && !o.rewards)) {
+    if (o.locked || (o.open && !o.rewards && o.art !== "drawbridge")) {
       const x = p.x,
         height = o.gateHeight || o.h,
         y = p.y + (o.h - height) / 2 + (o.passage ? -height / 2 + 4 : 2);
@@ -4125,7 +4162,7 @@ export function painter(c: CanvasRenderingContext2D) {
         // Match the orientation test in river.platforms even after a half turn.
         const angle = prop.body.rotation();
         const cosine = Math.cos(angle);
-        if (prop.oneWay && Math.abs(cosine) > 0.7) {
+        if (prop.oneWay && prop.art !== "drawbridge" && Math.abs(cosine) > 0.7) {
           c.translate(x, y);
           c.rotate(angle + (cosine < 0 ? Math.PI : 0));
           const h = prop.h / 2;
@@ -4225,12 +4262,16 @@ export function painter(c: CanvasRenderingContext2D) {
         const top = Math.min(451, y + device.h / 2 + 6);
         const state = device.doorway
           ? on
-            ? "OPEN"
+            ? device.art === "drawbridge"
+              ? "RAISED"
+              : "OPEN"
             : device.passage && !scene.staging
               ? "WAIT"
               : device.locked && !linked
                 ? "LOCKED"
-                : "CLOSED"
+                : device.art === "drawbridge"
+                  ? "DOWN"
+                  : "CLOSED"
           : on
             ? "ON"
             : "OFF";

@@ -3135,7 +3135,7 @@ export function river(
     if (!v.x || v.y > 10) return;
     const at = mount.body.translation();
     for (const road of pieces) {
-      if (road.pickupOnly || !road.fixed) continue;
+      if (road.pickupOnly || road.passage || !road.fixed) continue;
       const layer = objectLayer(road);
       if ((shared && !sharedDeck(road, layer)) || layer !== objectLayer(mount)) continue;
       const p = road.body.translation();
