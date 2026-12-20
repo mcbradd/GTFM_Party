@@ -66,8 +66,13 @@ export function openRace(scene: Scene, hash: string) {
     if (typeof switches !== "boolean") return false;
     const [origin, goal, parcel, rows] = layout;
     if (!Array.isArray(rows) || rows.length > 8) return false;
+    // Validate marker bounds and separation before adding pieces. Once the
+    // route is set, staging fits checks each contact with the same resting
+    // tolerance as the maker's preview, including edits beside the flag.
+    if (!scene.staging) scene.lineUp();
     const start = point(origin);
-    if (scene.routeError(start)) return false;
+    const fixedFlag = Number.isInteger(goal) ? undefined : point(goal);
+    if (scene.routeError(start) || (fixedFlag && scene.routeError(fixedFlag, start))) return false;
     for (const row of rows) {
       if (!Array.isArray(row) || row.length !== 3) return false;
       const [name, ...coords] = row;
@@ -77,12 +82,12 @@ export function openRace(scene: Scene, hash: string) {
       if (!idea || idea.name !== name || boundaryHint(at, idea)) return false;
       scene.drop(idea, at);
     }
-    const carrier = Number.isInteger(goal) ? scene.props[goal] : undefined;
-    const flag = carrier ? scene.flagSpot(carrier) : point(goal);
-    // An attached flag can move behind another piece after a legal edit.
-    // Its distance from spawn is checked by fits on the carrier below.
-    if (scene.routeError(start) || (!carrier && scene.routeError(flag, start))) return false;
-    scene.setRoute(start, flag, carrier);
+    if (fixedFlag) scene.setRoute(start, fixedFlag);
+    else {
+      const carrier = scene.props[goal];
+      if (!carrier) return false;
+      scene.setRoute(start, scene.flagSpot(carrier), carrier);
+    }
     // Validate as edits so the starter plank can rest flush against both banks.
     if (scene.props.some((p) => !scene.fits(p, p.body.translation(), p))) return false;
     if (parcel !== null) {
