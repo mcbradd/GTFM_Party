@@ -1363,7 +1363,11 @@ export function creationWords(piece: CoursePiece, phrase?: string) {
     const pigment = layers.get(word) ?? fixturesByColor.get(word)?.name;
     if (pigment) words.set("adj:" + (colors.get(pigment) ?? pigment), pigment);
     const key = colors.get(word) ?? traits.get(word) ?? word;
-    words.set("adj:" + key, word);
+    // Routes share a modifier slot so edits replace one another, but
+    // only two names for the same equipment should compete in a race.
+    const route = routeClaim(key, word);
+    if (route) words.set("adj:route:" + route, route);
+    else words.set("adj:" + key, word);
   }
   return words;
 }
@@ -1514,6 +1518,23 @@ const climbFixtures = new Map([
   ["pole-equipped", "fire pole"],
   ["scaffolded", "scaffolding"],
 ]);
+
+function liftFixture(word: string) {
+  if (word === "express-lift-equipped" || word.endsWith("-express-lift")) return "express lift";
+  if (word === "freight-lift-equipped" || word.endsWith("-freight-lift")) return "freight lift";
+  return "lift";
+}
+
+function routeClaim(trait: string, word: string) {
+  if (trait === "lift-equipped") return liftFixture(word);
+  if (trait === "laddered")
+    return climbFixtures.get(word) ?? (word === "rope-laddered" ? "rope ladder" : "ladder");
+  if (trait === "stepped") {
+    if (word === "escalator-equipped" || fixturesByColor.has(word)) return "escalator";
+    return word === "spiral-stepped" ? "spiral stairs" : "stairs";
+  }
+  if (trait === "ramped") return "ramp";
+}
 
 // Explicit flight turns flat textiles into steerable carpets. A plain
 // textile keeps its normal role, including when used as a collectible.
@@ -2018,16 +2039,7 @@ export function describe(text: string, selected?: Existing, course = false) {
   const builtInSteps = fixture === "stairs";
   const fittedClimb = fixture && !builtInSteps ? lookup(fixture) : undefined;
   const liftName = modifiers.get(category("lift-equipped")!) ?? "";
-  const fittedLift =
-    course && has("lift-equipped")
-      ? lookup(
-          liftName === "express-lift-equipped" || liftName.endsWith("-express-lift")
-            ? "express lift"
-            : liftName === "freight-lift-equipped" || liftName.endsWith("-freight-lift")
-              ? "freight lift"
-              : "lift",
-        )
-      : undefined;
+  const fittedLift = course && has("lift-equipped") ? lookup(liftFixture(liftName)) : undefined;
   const pinned = !!fittedLift || (!!base.pinned && !releaseSurface);
   const fixed = doorway || pinned || has("stationary") || base.art === "gust" || !!base.conveyor;
   // Narrow ladders travel upright. The grip still sweeps the whole
