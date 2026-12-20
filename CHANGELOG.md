@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+301.1** · [ac06d11](https://github.com/mcbradd/GTFM_Party/commit/ac06d11b5c8a84597c1c765208c3a5dcedb0d8a4) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50565407527) · Built 2026-12-20T01:32:31.570Z
+Verified **v0.1.2+302.1** · [724cf1e](https://github.com/mcbradd/GTFM_Party/commit/724cf1e89241177daecc51951f8d3a9b5cbfd74c) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50565756659) · Built 2026-12-20T01:36:20.213Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [724cf1e](https://github.com/mcbradd/GTFM_Party/commit/724cf1e89241177daecc51951f8d3a9b5cbfd74c) | Offer both object and modifier readings when correcting a maker's word (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [ac06d11](https://github.com/mcbradd/GTFM_Party/commit/ac06d11b5c8a84597c1c765208c3a5dcedb0d8a4) | Resolve explicit noun phrases when makers replace shared objectives (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [351b77e](https://github.com/mcbradd/GTFM_Party/commit/351b77e7bb7bb88eba2e61f40e674e52916aa33c) | Keep the six-seat maker indicator on the full gold border (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [7ad1e8d](https://github.com/mcbradd/GTFM_Party/commit/7ad1e8d7fbe14754b0badf490fffeb52d1652c01) | Preserve object properties when makers move pieces with dual-use names (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
