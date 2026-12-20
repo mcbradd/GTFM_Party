@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+414.1** · [cd142c3](https://github.com/mcbradd/GTFM_Party/commit/cd142c3e72331680b344d277edf565d9ad77c0bf) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50622051852) · Built 2026-12-20T11:58:20.764Z
+Verified **v0.1.2+415.1** · [9b29824](https://github.com/mcbradd/GTFM_Party/commit/9b29824e5f6d408269488312468a6efaa0dfb199) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50622788209) · Built 2026-12-20T12:05:45.088Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [9b29824](https://github.com/mcbradd/GTFM_Party/commit/9b29824e5f6d408269488312468a6efaa0dfb199) | Let makers switch shared elevators while each racer steers a platform (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [cd142c3](https://github.com/mcbradd/GTFM_Party/commit/cd142c3e72331680b344d277edf565d9ad77c0bf) | Match switches to the color of a building's linked escalator (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [b116066](https://github.com/mcbradd/GTFM_Party/commit/b1160664b20d896956695d3e5b69b20db6f8d2a7) | Ride and switch shared escalators fitted to buildings and gated routes (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [4499a47](https://github.com/mcbradd/GTFM_Party/commit/4499a47c080f8f9be8e8e89d9fb3d9754bb07181) | Carry lift speeds into shared buildings and gated routes (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
