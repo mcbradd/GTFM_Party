@@ -126,7 +126,109 @@ export function addDestinations(nouns: Map<string, Traits>) {
     "convention center|convention centre",
     "shopping plaza|strip mall",
   ]);
-  return { signs, aliases };
+  const landSigns = new Set<string>();
+  const rock = nouns.get("mountain")!;
+  function terrain(
+    kind: NonNullable<Traits["landform"]>,
+    names: string,
+    color: string,
+    w: number,
+    h: number,
+  ) {
+    const words = names.split("|");
+    for (const word of words) {
+      const prior = nouns.get(word);
+      if (prior?.concept) {
+        landSigns.add(word);
+        nouns.set(word + " sign", prior);
+        aliases.set(word + " sign", words[0]);
+      } else if (prior && prior.art !== "holds" && prior.surface !== "sand")
+        throw Error("Existing object: " + word);
+      nouns.set(word, {
+        ...rock,
+        ...(kind === "dune" ? { gripFactor: nouns.get("sand")!.gripFactor } : {}),
+        landform: kind,
+        color,
+        w,
+        h,
+        concept: prior?.concept,
+        ...(kind === "ice" ? { cold: true, material: "ice" as const } : {}),
+      });
+      aliases.set(word, words[0]);
+    }
+  }
+  terrain(
+    "rock",
+    "mountain|mountaintop|mountain top|mountain peak|mountain summit|mountainside|mountain side|mountain face|peak|summit|mount|mountain range|alpine peak",
+    "#89989e",
+    132,
+    143,
+  );
+  terrain(
+    "rock",
+    "cliff|bluff|precipice|escarpment|sea cliff|coastal cliff|cliff top|clifftop|cliff edge|canyon wall|gorge wall|rock bluff",
+    "#a48770",
+    132,
+    143,
+  );
+  terrain(
+    "rock",
+    "crag|pinnacle|rock spire|stone spire|rock pinnacle|rock formation|rock column|stone pillar",
+    "#89989e",
+    132,
+    143,
+  );
+  terrain(
+    "rock",
+    "mesa|table mountain|tableland|flat-topped mountain|plateau",
+    "#c47949",
+    132,
+    143,
+  );
+  terrain("rock", "butte|sandstone butte|sandstone tower|desert spire", "#cc6943", 92, 184);
+  terrain(
+    "hill",
+    "hill|hilltop|hill top|hillside|hill side|knoll|hillock|grassy hill|grassy knoll|foothill|mound",
+    "#987452",
+    132,
+    143,
+  );
+  terrain(
+    "hill",
+    "ridge|ridgeline|mountain ridge|rocky ridge|ridge line|hillslope",
+    "#89735b",
+    160,
+    105,
+  );
+  terrain(
+    "dune",
+    "dune|sand dune|sand hill|sandhill|desert dune|sand mound|sand pile|pile of sand|sand bank|sandbank",
+    "#d59a54",
+    154,
+    94,
+  );
+  terrain(
+    "ice",
+    "glacier|glacial wall|ice wall|ice cliff|ice mountain|ice peak|ice ridge|icefall|ice formation",
+    "#67bade",
+    130,
+    178,
+  );
+  terrain(
+    "ice",
+    "snowbank|snow bank|snowdrift|snow drift|snow mound|snow hill|snow mountain|pile of snow",
+    "#a1ddec",
+    136,
+    96,
+  );
+  terrain(
+    "volcano",
+    "volcano|volcanic mountain|volcanic peak|volcanic cone|lava mountain|stratovolcano|shield volcano|cinder cone|volcanic island",
+    "#785553",
+    138,
+    172,
+  );
+  return { signs, landSigns, aliases };
 }
 
 export type Coating = "oily" | "gluey" | "muddy";

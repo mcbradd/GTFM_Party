@@ -4,15 +4,14 @@ import { millwaterTerrain } from "./terrain";
 import { coursePiece, legacyPlaceName } from "./words";
 
 type Scene = ReturnType<typeof river>;
-const prefix = "#race=5.";
-const legacyPrefix = "#race=4.";
+const prefix = "#race=6.";
 
 function layoutFrom(hash: string) {
   if (hash.length > 8192) return;
-  const version = hash.startsWith(prefix) ? prefix : legacyPrefix;
-  if (!hash.startsWith(version)) return;
-  const data = JSON.parse(decodeURIComponent(hash.slice(version.length)));
-  if (Array.isArray(data) && data.length === 5) return data;
+  const header = /^#race=([456])\./.exec(hash);
+  if (!header) return;
+  const data = JSON.parse(decodeURIComponent(hash.slice(header[0].length)));
+  if (Array.isArray(data) && data.length === 5) return { version: Number(header[1]), data };
 }
 
 type XY = [number, number];
@@ -76,7 +75,7 @@ function point(value: unknown): Point {
 // In an online match all peers have already chosen it from the maker turn.
 export function replayProfile(hash: string) {
   try {
-    const index = layoutFrom(hash)?.[0];
+    const index = layoutFrom(hash)?.data[0];
     if (Number.isInteger(index) && index >= 0 && index < 65536 * millwaterTerrain.profiles.length)
       return index;
   } catch {
@@ -89,7 +88,7 @@ export function openRace(scene: Scene, hash: string) {
   try {
     const layout = layoutFrom(hash);
     if (!layout) return false;
-    const [profile, parcel, rows, switches, count] = layout;
+    const [profile, parcel, rows, switches, count] = layout.data;
     if (
       profile !== scene.terrain.seed ||
       typeof switches !== "boolean" ||
@@ -105,7 +104,7 @@ export function openRace(scene: Scene, hash: string) {
       const [name, ...coords] = row;
       const at = point(coords);
       if (typeof name !== "string" || name.length > 256) return false;
-      let savedName = hash.startsWith(legacyPrefix) ? legacyPlaceName(name) : name;
+      let savedName = layout.version < 6 ? legacyPlaceName(name, layout.version) : name;
       let idea = coursePiece(savedName);
       // Earlier fire and torch cards lack a collectible prefix. New
       // physical versions always save their fixed anchor.

@@ -1263,6 +1263,68 @@ export function painter(c: CanvasRenderingContext2D) {
       c.restore();
       return;
     }
+    if (o.landform) {
+      const left = -w / 2,
+        top = -h / 2;
+      const ice = o.cold;
+      const lava = o.landform === "volcano" && burning;
+      box(left, top, w, h, ink, 7);
+      box(left + 3, top + 3, w - 6, h - 6, color, 4);
+      const bands = Math.max(2, Math.round(h / 24));
+      for (let i = 0; i < bands; i++) {
+        const y = top + 3 + (i * (h - 6)) / bands;
+        const depth = (h - 6) / bands;
+        const x = Math.sin(i * 4.6) * w * 0.3;
+        path(
+          i % 2 ? "#15274538" : "#ffdb902a",
+          left + 3,
+          y,
+          x,
+          y + depth * 0.46,
+          -left - 3,
+          y,
+          -left - 3,
+          y + depth,
+          left + 3,
+          y + depth,
+        );
+        path("#16243355", x, y + depth * 0.46, x + 5, y + depth * 0.4, x + 3, y + depth);
+      }
+      const cap = ice
+        ? "#ddfaff"
+        : lava
+          ? "#ff9024"
+          : o.landform === "hill"
+            ? "#84bd48"
+            : o.landform === "dune"
+              ? "#ffda81"
+              : "#ffffff55";
+      box(left + 3, top + 3, w - 6, 6, cap, 2);
+      const count = Math.max(3, Math.round(w / 17));
+      for (let i = 0; i < count; i++) {
+        const x = left + 3 + (i * (w - 6)) / count;
+        const width = (w - 6) / count;
+        const drop = lava
+          ? 15 + 8 * Math.sin(time / 180 + i)
+          : ice
+            ? 10 + ((i * 17) % 15)
+            : 4 + ((i * 7) % 6);
+        path(cap, x, top + 8, x + width * 0.6, top + 8 + drop, x + width, top + 8);
+      }
+      if (o.climbPath === "face") {
+        for (let i = 0; i < bands; i++) {
+          const t = (i + 0.5) / bands;
+          for (const side of [-1, 1]) {
+            const x = side * faceOffset(w, t),
+              y = -top - h * t;
+            box(x - 7, y - 3, 14, 8, ink, 3);
+            box(x - 5, y - 2, 10, 4, ice ? "#72d8ff" : "#ffc451", 2);
+          }
+        }
+      }
+      c.restore();
+      return;
+    }
     if (o.art === "holds") {
       box(-w / 2, -h / 2, w, h, ink, 9);
       box(3 - w / 2, 3 - h / 2, w - 6, h - 6, color, 6);

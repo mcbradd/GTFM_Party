@@ -96,6 +96,8 @@ Type `school`, `hospital` or `bank` to build a staircase to the roof. Tap **Clim
 
 A `fire station` has a pole to the roof. A `fire tower` has a ladder. Try `a fire station with a locked blue fire exit` and a `blue key`. Unlock the entrance, tap **Climb** and move up or down. To change the route, try `a firehouse with spiral stairs` or `a fire station with an express elevator`. Use `a fire station on fire` if you want flames.
 
+Climb a `glacier`, `sand dune` or `mountain with a rope`. A `snowy mountain` has a slippery summit. Try `an active volcano`. Climb to the rim and tap **Exit** to launch. A `dormant volcano` stays cool. Place a `fire hose` nearby. Tap **Next action** if needed, then **Spray** to cool a shared volcano for everyone.
+
 Try `a castle with a spiral staircase`. Climb around the central post to the parcel on the roof. A `tower with a fire escape` gives everyone a straight climb. A `hotel with a service elevator` lets each player call a lift.
 
 Build `a castle with stairs`, `a house with steps` or `a building with a ramp`. The route and its support count as one build. Tap **Climb** and move right or up to ascend, left or down to return. Attach a parcel to put it at the upper landing. Each racer can reach it independently.

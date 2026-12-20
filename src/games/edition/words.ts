@@ -94,6 +94,7 @@ export type Traits = {
   wheels?: boolean;
   iceGrip?: number;
   climbPath?: "vertical" | "steps" | "face";
+  landform?: "rock" | "hill" | "dune" | "ice" | "volcano";
   defaultClimb?: "fire pole" | "fire ladder" | "stairs";
   mountAction?: "Drive" | "Ride";
   saddleHeight?: number;
@@ -889,7 +890,7 @@ for (const group of [
   "up upward upwards vertical rising skyward",
   "down downward downwards descending",
   "windy blowing gusty breezy windblown",
-  "calm still windless inactive",
+  "calm still windless inactive dormant",
   "stationary fixed rooted anchored immovable frozen static",
   "loose movable moveable unanchored unpinned unfixed",
   "firefighting fire-fighting extinguishing",
@@ -912,8 +913,8 @@ for (const group of [
   "absorbent porous",
   "cleaning scrubbing cleansing soapy erasing washing polishing",
   "warm warming heated incubating brooding toasty cosy cozy",
-  "icy cold freezing frosty",
-  "burning flaming fiery hot blazing fire",
+  "icy cold freezing frosty snowy snow-covered snowcapped snow-capped",
+  "burning flaming fiery hot blazing fire erupting",
   "fireproof nonflammable",
   "flammable combustible",
   "sticky grippy",
@@ -1435,6 +1436,18 @@ export function describe(text: string, selected?: Existing, course = false) {
   const hue = modifiers.get("color");
   const color = colors.get(hue ?? "");
   const applied = Array.from(modifiers.values());
+  // "Active" normally starts a conveyor. On a volcano it means erupting.
+  if (course && base.landform === "volcano") {
+    let state = false;
+    for (let i = applied.length - 1; i >= 0; i--) {
+      const m = applied[i];
+      if (!["active", "inactive", "dormant", "extinct"].includes(m) && traits.get(m) !== "burning")
+        continue;
+      if (state) applied.splice(i, 1);
+      else if (m === "active") applied[i] = "erupting";
+      state = true;
+    }
+  }
   // A bare edit like "hot" on a dog must still name a burning animal
   // when the resulting phrase is parsed without the selection on reload.
   const last = applied.at(-1);
@@ -2371,11 +2384,14 @@ export function personalPiece(text: string) {
   return coursePiece(objectPhrase([...piece.modifiers, "fixed"], piece.word), undefined, true);
 }
 
-// Version 4 saved short place signs under the bare destination name.
-// Resolve the entire noun first so a train station stays a train station.
-export function legacyPlaceName(name: string) {
-  const piece = describe(name, undefined, true);
-  const sign = destinations.signs.get(forms.get(piece.word) ?? piece.word);
+// Old links used the bare location name for a short sign. Resolve the
+// full noun before migration so "train station" keeps its own geometry.
+export function legacyPlaceName(name: string, version: number) {
+  const piece = describe(name);
+  const word = forms.get(piece.word) ?? piece.word;
+  const sign = destinations.landSigns.has(word)
+    ? word + " sign"
+    : version < 5 && destinations.signs.get(word);
   return sign && piece.name === name ? objectPhrase(piece.modifiers, sign) : name;
 }
 

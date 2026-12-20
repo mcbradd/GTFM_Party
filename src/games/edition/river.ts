@@ -2339,7 +2339,8 @@ export function river(
       support &&
       (support.launchSpeed
         ? Math.cos(padAngle) > 0.45
-        : support.bouncy && (!support.needsPower || support.energized));
+        : (support.landform === "volcano" && support.burning) ||
+          (support.bouncy && (!support.needsPower || support.energized)));
     grace = hit && landing ? 10 : Math.max(0, grace - 1);
     launchCooldown--;
     let vy = v.y;

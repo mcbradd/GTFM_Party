@@ -1306,6 +1306,8 @@ export async function play() {
     if (built.art === "hearth") return "Light or put out your fire";
     if (manualSprayer(built)) return "Spray when your own burning build is in reach";
     const mode = modeFor(built);
+    if (mode === "Climb" && built.landform === "volcano" && built.flame)
+      return "Climb to the rim, then Exit to launch";
     if (mode === "Climb") return "Activate to climb, Exit to let go";
     if (mode === "Drive" && built.respondsToFire && built.spray)
       return "Drive near your own burning builds to put them out";
@@ -1978,6 +1980,8 @@ export async function play() {
     else if (isEscalator(idea))
       status.textContent =
         "Climb to board. Use Start or Stop while riding to switch the motor. Exit to step off.";
+    else if (idea.landform === "volcano" && idea.flame && modeFor(idea) === "Climb")
+      status.textContent = "Climb to the rim, then Exit to launch. Spray the volcano to cool it.";
     else if (modeFor(idea) === "Climb" && scene.raceDevices().includes(placed))
       status.textContent = touchScreen
         ? "Tap Climb, then use the switch beside Exit. Each racer must operate it for switch credit."
