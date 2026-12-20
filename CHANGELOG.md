@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+389.1** · [02458b5](https://github.com/mcbradd/GTFM_Party/commit/02458b5c227bfecd3dbac7e0999570884b32cd6e) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50605398814) · Built 2026-12-20T09:05:44.410Z
+Verified **v0.1.2+390.1** · [0281dd9](https://github.com/mcbradd/GTFM_Party/commit/0281dd99e75acdd947d6bb68d48ceb862ef33e46) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50605656705) · Built 2026-12-20T09:08:23.119Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [0281dd9](https://github.com/mcbradd/GTFM_Party/commit/0281dd99e75acdd947d6bb68d48ceb862ef33e46) | Keep printed pickups and controls functional and verify independent collection for every word (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [02458b5](https://github.com/mcbradd/GTFM_Party/commit/02458b5c227bfecd3dbac7e0999570884b32cd6e) | Classify race subjects independently of colliders and keep plank selectable after plan (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [61543c0](https://github.com/mcbradd/GTFM_Party/commit/61543c06b48ef3297cc3e6411f21308049a9fead) | Seat bike and tractor drivers at the saddle and cab as they turn (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [aa20005](https://github.com/mcbradd/GTFM_Party/commit/aa20005c36d188e3547979e9f6bb81107bbd0f19) | Bring frequent English nouns and adjectives into six-racer maker courses (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
