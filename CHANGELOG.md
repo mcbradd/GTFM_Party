@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+410.1** · [1281922](https://github.com/mcbradd/GTFM_Party/commit/12819220fb3d785d2c07f45845355da5308fe43c) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50619270308) · Built 2026-12-20T11:29:24.247Z
+Verified **v0.1.2+411.1** · [e52a51f](https://github.com/mcbradd/GTFM_Party/commit/e52a51f1cc7cc4328703deb8f543de5fde5b1b06) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50619884259) · Built 2026-12-20T11:35:43.736Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [e52a51f](https://github.com/mcbradd/GTFM_Party/commit/e52a51f1cc7cc4328703deb8f543de5fde5b1b06) | Keep speed adjectives effective while racers drive and fly (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [1281922](https://github.com/mcbradd/GTFM_Party/commit/12819220fb3d785d2c07f45845355da5308fe43c) | Recognize climbable species with or without tree and share their race credit (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [0ad67a1](https://github.com/mcbradd/GTFM_Party/commit/0ad67a10c218b2d032edaef4702ea2961957ce6b) | Keep the climb action on resized boulders, rocks and stones (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [7078644](https://github.com/mcbradd/GTFM_Party/commit/707864462c431331538f79c18302fac83f2c398f) | Show the maker which food modifiers were saved in shared treasure (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
