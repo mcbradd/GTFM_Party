@@ -122,6 +122,7 @@ export function openRace(scene: Scene, hash: string) {
     if (scene.props.some((p) => !scene.fits(p, p.body.translation(), p))) return false;
     if (parcel !== null) {
       const item = Number.isInteger(parcel) ? scene.props[parcel] : undefined;
+      if (item?.perRacer) return false;
       const at = item ? scene.parcelSpot(item) : point(parcel);
       if (
         at.x < scene.bounds.left + 20 ||

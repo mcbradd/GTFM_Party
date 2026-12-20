@@ -8,6 +8,7 @@ import {
   modePosition,
   stairLift,
   stairOffset,
+  transport,
 } from "./actions";
 import { accepts } from "./food";
 import { react } from "./objects";
@@ -151,6 +152,7 @@ export function outlet(idea: Idea) {
   };
 }
 export type Prop = Idea & {
+  issuedFrom?: Prop;
   sprayedFrom?: Point;
   sprayTime?: number;
   hydrated?: boolean;
@@ -232,11 +234,6 @@ const walkSpeed = 280;
 const physicsStep = 1 / 120;
 const jumpReach = walkSpeed * ((2 * jumpSpeed) / gravity + 10 * physicsStep) + 2 * 14;
 if (gap <= jumpReach) throw new Error("River must exceed unaided jump range");
-
-function transport(piece: Idea) {
-  const mode = modeFor(piece);
-  return mode === "Drive" || mode === "Ride";
-}
 
 export function crossingPiece(text: string) {
   const piece = personalPiece(text);
@@ -403,6 +400,9 @@ export function river(
   // A personal support occupies the same world coordinates on all peers.
   // A support admits only its owner and that seat’s personal transport.
   const crossings = Array.from({ length: 6 }, () => [] as Prop[]);
+  // Issued vehicles share personal physics but never spend a build slot
+  // or satisfy the requirement to use a player's own creations.
+  const buildsBySeat = Array.from({ length: 6 }, () => [] as Prop[]);
   // All peers start from the same item-specific target. Use the common start
   // during countdown rather than the individual positions in the lineup.
   function crossingTarget(idea: Idea, racer: Racer, pos: Point): Point {
@@ -528,19 +528,23 @@ export function river(
     return best;
   }
 
+  function addPersonal(seat: number, idea: Idea, spot: Point, source?: Prop) {
+    const body = createPropBody(idea, spot, source?.body.rotation() ?? 0);
+    const piece = { ...idea, body, heat: 0, burning: idea.flame, fuel: 4, issuedFrom: source };
+    if (!idea.pickupOnly)
+      body.collider(0).setCollisionGroups((layerBit(objectLayer(piece)) << 16) | racers[seat].bit);
+    crossings[seat].push(piece);
+    if (!source) buildsBySeat[seat].push(piece);
+  }
   function buildCrossing(seat: number, phrase: string) {
     const racer = racers[seat];
-    if (!racer || racer.finished || crossings[seat].length >= builds) return false;
+    if (!racer || racer.finished || buildsBySeat[seat].length >= builds) return false;
     const idea = crossingPiece(phrase);
     if (!idea) return false;
     const pos = staging ? start : racer.body.translation();
     const spot = nearestCrossing(idea, crossingTarget(idea, racer, pos), pos, crossings[seat]);
     if (!spot) return false;
-    const body = createPropBody(idea, spot, 0);
-    const piece = { ...idea, body, heat: 0, burning: idea.flame, fuel: 4 };
-    if (!idea.pickupOnly)
-      body.collider(0).setCollisionGroups((layerBit(objectLayer(piece)) << 16) | racer.bit);
-    crossings[seat].push(piece);
+    addPersonal(seat, idea, spot);
     // A wall built during play can shorten an existing private air stream.
     if (idea.fixed)
       for (const source of crossings[seat]) if (source.hasWind) source.streams = undefined;
@@ -1251,11 +1255,12 @@ export function river(
     // Changing a course noun keeps the same body and parcel reference, but a
     // trait unique to the previous noun (e.g. a ball's artwork) must not survive.
     if (racers.length && moveTo && prop.word !== idea.word) {
-      for (const key of Object.keys(describe(prop.name))) {
+      for (const key of Object.keys(prop.perRacer ?? describe(prop.name))) {
         if (!(key in idea)) Reflect.deleteProperty(prop, key);
       }
     }
     Object.assign(prop, idea);
+    prop.perRacer = idea.perRacer;
     prop.streams = undefined;
     prop.sprayTime = 0;
     for (const carrier of props) {
@@ -2115,7 +2120,7 @@ export function river(
       const y = dy * strength * 3100 * world.timestep;
       const limit = (v: number, delta: number) =>
         delta > 0 ? Math.min(delta, Math.max(0, 490 - v)) : Math.max(delta, Math.min(0, -490 - v));
-      if (seat !== undefined && (limit(v.x, x) || limit(v.y, y)))
+      if (seat !== undefined && !source.issuedFrom && (limit(v.x, x) || limit(v.y, y)))
         racers[seat].assists.add(source.useKey);
       target.setLinvel({ x: v.x + limit(v.x, x), y: v.y + limit(v.y, y) }, true);
     }
@@ -2143,7 +2148,7 @@ export function river(
       source,
       personal,
     )) {
-      if (seat !== undefined) racers[seat].assists.add(source.useKey);
+      if (seat !== undefined && !source.issuedFrom) racers[seat].assists.add(source.useKey);
       const force = ((1 - distance / 300) * 3800 * world.timestep) / distance;
       const v = target.body.linvel();
       target.body.setLinvel({ x: v.x + dx * force, y: v.y + dy * force }, true);
@@ -3554,7 +3559,7 @@ export function river(
       }
       // Only a used personal object counts, once. Shared props and
       // another player's creations never satisfy this requirement.
-      for (const item of own) {
+      for (const item of buildsBySeat[seat]) {
         if (
           item === r.standing ||
           item === r.mode?.item ||
@@ -3574,7 +3579,7 @@ export function river(
         r.collected = true;
       }
       if (r.layer !== terrain.ledges.length) continue;
-      if (terrain.path ? r.assists.size < required : !own.length) continue;
+      if (terrain.path ? r.assists.size < required : !buildsBySeat[seat].length) continue;
       if (requireSwitch && !r.switched) continue;
       if (snackGoal && snackCount(r) < snackGoal) continue;
       const tagged =
@@ -4024,8 +4029,16 @@ export function river(
     terrain,
     objectLayer,
     crossings,
+    buildsBySeat,
     buildCrossing,
     startRace() {
+      // One saved placement, one independently driven body on each seat's layer.
+      for (const source of [...props]) {
+        if (!source.perRacer) continue;
+        const spot = source.body.translation();
+        for (const seat of racers.keys()) addPersonal(seat, source.perRacer, spot, source);
+        remove(source);
+      }
       world.createCollider(
         R.ColliderDesc.cuboid(gap / 2, 24).setTranslation(midstream, riverbed + 24),
       );

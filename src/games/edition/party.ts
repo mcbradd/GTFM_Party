@@ -573,12 +573,12 @@ export async function play() {
     const racing = phase === "race";
     const runner = scene.racers[seat];
     const tasks: string[] = [];
-    if ((racing || phase === "ready") && !scene.crossings[seat].length)
+    if ((racing || phase === "ready") && !scene.buildsBySeat[seat].length)
       tasks.push("Build your crossing");
     function keyTask(lock: Prop) {
       const source = scene.keySource(runner.body.translation(), lock, runner);
       if (!source)
-        return (scene.crossings[seat].length < builds ? "Build " : "Need ") + lockHint(lock);
+        return (scene.buildsBySeat[seat].length < builds ? "Build " : "Need ") + lockHint(lock);
       if (source.keyType) return source.rewards ? "Take key ring" : "Take " + source.name;
       const color = source.lockTint?.name ?? source.sampleColor;
       return (source.locked ? "Unlock " : "Open ") + (color ? color + " " : "") + source.word;
@@ -824,8 +824,8 @@ export async function play() {
         finish !== null
           ? placing(i)
           : binding === "CPU" && (phase === "race" || phase === "ready")
-            ? scene.crossings[i].length
-              ? "Built " + scene.crossings[i][0].word
+            ? scene.buildsBySeat[i].length
+              ? "Built " + scene.buildsBySeat[i][0].word
               : "Building…"
             : binding === "Online"
               ? remote || (phase === "race" ? "Racing" : "Online")
@@ -1105,15 +1105,18 @@ export async function play() {
   // The same personal index always resolves within the acting seat.
   function pieceId(seat: number, item?: Prop) {
     if (!item) return 0;
-    const shared = openingPieces.indexOf(item);
+    const shared = openingPieces.indexOf(item.issuedFrom ?? item);
     if (shared >= 0) return shared + 1;
-    const own = scene.crossings[seat].indexOf(item);
+    const own = scene.buildsBySeat[seat].indexOf(item);
     return own < 0 ? 0 : openingPieces.length + own + 1;
   }
   function actionPiece(seat: number, id: number) {
-    return id <= openingPieces.length
-      ? openingPieces[id - 1]
-      : scene.crossings[seat][id - openingPieces.length - 1];
+    // A starting vehicle keeps its maker slot on the wire. Resolve
+    // that slot to the acting racer's copy, even after more builds.
+    if (id > openingPieces.length)
+      return scene.buildsBySeat[seat][id - openingPieces.length - 1];
+    const item = openingPieces[id - 1];
+    return item?.perRacer ? scene.crossings[seat].find((p) => p.issuedFrom === item) : item;
   }
   let lastHostStep = 0,
     waitingForHost = false,
@@ -1291,7 +1294,7 @@ export async function play() {
     (key) =>
       !!room &&
       scene.racers[room.seat].assists.size < required &&
-      scene.crossings[room.seat].some((item) => item.useKey === key),
+      scene.buildsBySeat[room.seat].some((item) => item.useKey === key),
   );
   crossingInput.onkeydown = (event) => {
     if (event.isComposing) return;
@@ -1449,7 +1452,7 @@ export async function play() {
       }
       if (host) room.send(["buildCrossing", turn(), value, seat]);
       if (seat === room.seat && !demo) {
-        const pieces = scene.crossings[seat];
+        const pieces = scene.buildsBySeat[seat];
         crossingForm.hidden = pieces.length >= builds;
         if (!buildReply(true)) return;
         const built = pieces[pieces.length - 1];
@@ -1543,8 +1546,8 @@ export async function play() {
           Number.isInteger(n) &&
           n >= 0 &&
           n <= 0x3ffffff &&
-          ((n >> 8) & 15) <= openingPieces.length + scene.crossings[seat].length &&
-          ((n >> 12) & 15) <= openingPieces.length + scene.crossings[seat].length,
+          ((n >> 8) & 15) <= openingPieces.length + scene.buildsBySeat[seat].length &&
+          ((n >> 12) & 15) <= openingPieces.length + scene.buildsBySeat[seat].length,
       )
     ) {
       lastHostStep = performance.now();
@@ -1890,6 +1893,10 @@ export async function play() {
     pos = at;
     if (aiming) {
       const carrier = scene.carrierAt(pos);
+      if (carrier?.perRacer) {
+        status.textContent = "Attach the shared parcel to a shared object or place it beside the vehicles.";
+        return;
+      }
       if (!parcelAllowed(pos)) {
         status.textContent = "Keep the parcel above ground and inside the course.";
         return;
@@ -1921,6 +1928,10 @@ export async function play() {
     }
     if (selected) {
       const item = selected;
+      if (idea.perRacer && scene.parcelCarrier === item) {
+        status.textContent = "Remove the shared parcel before giving each racer a vehicle.";
+        return;
+      }
       const original = coursePiece(item.name) ?? describe(item.name);
       const from = item.body.translation();
       if (!scene.edit(item, idea, pos)) {
@@ -1990,6 +2001,8 @@ export async function play() {
     if (placementQueue.length) {
       input.value = placementQueue[0];
       status.textContent = placementHint();
+    } else if (idea.perRacer) {
+      status.textContent = "Each racer gets their own " + idea.word + " here. Tap " + modeFor(idea) + " nearby to board.";
     } else if (idea.doorway && idea.climbPath && !scene.remotelyControlled(placed)) {
       const entry = idea.locked ? "Use " + lockHint(idea) : "Open the door";
       status.textContent =
@@ -2524,13 +2537,13 @@ export async function play() {
       if (s.control !== "CPU") continue;
       const runner = scene.racers[s.i];
       const p = runner.body.translation();
-      if (scene.crossings[s.i].length) {
-        if (runner.finished || runner.liftTicks || scene.crossings[s.i].length >= builds) continue;
+      if (scene.buildsBySeat[s.i].length) {
+        if (runner.finished || runner.liftTicks || scene.buildsBySeat[s.i].length >= builds) continue;
         const { goal } = cpuTarget(s.i);
         if (
           "buildKey" in goal &&
           goal.buildKey &&
-          !scene.crossings[s.i].some((item) => item.keyType)
+          !scene.buildsBySeat[s.i].some((item) => item.keyType)
         ) {
           receive(s.i, ["buildCrossing", turn(), "master key"]);
           continue;
@@ -2543,7 +2556,7 @@ export async function play() {
           runner.assists.size < required &&
           runner.assists.has("hot air balloon") &&
           runner.assists.has("balloon") &&
-          !scene.crossings[s.i].some((item) => item.thrust)
+          !scene.buildsBySeat[s.i].some((item) => item.thrust)
         ) {
           receive(s.i, ["buildCrossing", turn(), "jetpack"]);
           continue;
@@ -2592,7 +2605,7 @@ export async function play() {
         } else if (s.control === "CPU") {
           const r = scene.racers[s.i],
             p = r.body.translation();
-          const started = scene.crossings[s.i].length > 0;
+          const started = scene.buildsBySeat[s.i].length > 0;
           const { target, device, goal } = cpuTarget(s.i);
           const needsSwitch = scene.requireSwitch && !r.switched;
           if (goal !== scene.flag) {

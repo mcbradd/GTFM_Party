@@ -21,6 +21,11 @@ export function modeFor(item: Idea) {
   if (item.climbPath) return "Climb";
 }
 
+export function transport(piece: Idea) {
+  const mode = modeFor(piece);
+  return mode === "Drive" || mode === "Ride";
+}
+
 export type Mode = {
   kind: "Drive" | "Climb" | "Ride";
   item: Prop;

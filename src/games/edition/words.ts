@@ -7,6 +7,7 @@ import {
   markings,
 } from "./english.ts";
 import { type Diet, diets, type Flavor, flavors, mealNames } from "./food.ts";
+import { transport } from "./actions.ts";
 import { addPortions } from "./kitchen.ts";
 import { extendLibrary } from "./lexicon.ts";
 import { readings } from "./meanings.ts";
@@ -2506,6 +2507,8 @@ export function legacyPlaceName(name: string, version: number) {
 export type CoursePiece = ReturnType<typeof describe> & {
   // Maker suggestions only. Each placed object has its own saved name.
   nextBuilds?: string[];
+  // One maker placement supplies a separate mount to each racer at GO.
+  perRacer?: CoursePiece;
   miniature?: ReturnType<typeof describe>;
   rewards?: ReturnType<typeof describe>[];
 };
@@ -2751,9 +2754,33 @@ function matchingKeys(text: string): CoursePiece | undefined {
 
 export function coursePiece(
   text: string,
-  target?: Existing & { name?: string },
+  target?: Existing & { name?: string; perRacer?: CoursePiece },
   personal = false,
 ): CoursePiece | undefined {
+  if (!personal && !invalidDraft(text)) {
+    const phrase = text.trim().replace(/\s+/g, " ");
+    const request =
+      phrase.match(
+        /^(.+?) (?:each|apiece|for everyone|for all (?:six |6 )?(?:players|racers)|(?:per|for (?:each|every)) (?:racer|player|driver|person|runner))$/i,
+      ) ??
+      phrase.match(
+        /^(?:give (?:each|every) (?:player|racer)|(?:each|every) (?:player|racer) gets) (.+)$/i,
+      );
+    if (request || target?.perRacer) {
+      const noun = (request?.[1] ?? phrase).replace(/^(?:one|1) /i, "");
+      const base = singlePiece(noun, text === target?.name ? undefined : target);
+      // Shared pickups already give each racer an independent use.
+      if (request && base?.pickupOnly && !base.lootContainer) return base;
+      if (base && transport(base)) {
+        // A full replacement such as "car" restores a shared vehicle.
+        // Adjective-only edits keep the maker's distribution choice.
+        if (!request && singlePiece(noun)?.word === base.word) return base;
+        const name = base.name + " each";
+        if (name.length <= 64) return { ...base, name, perRacer: base };
+        return;
+      }
+    }
+  }
   const piece = singlePiece(text, target, personal);
   if (personal || target || invalidDraft(text) || piece?.keyRing) return piece;
   if (!piece) {
