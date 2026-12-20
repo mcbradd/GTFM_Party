@@ -712,6 +712,39 @@ for (const [noun, ...variants] of [
   ["wagon", "red wagon"],
   ["wing", "pair of wings"],
   ["parachute", "parachutes"],
+  [
+    "water",
+    "water bottle",
+    "water flask",
+    "water canteen",
+    "water jug",
+    "sports bottle",
+    "sports water bottle",
+    "drinking bottle",
+  ],
+  [
+    "coffee",
+    "coffee mug",
+    "coffee cup",
+    "cup of joe",
+    "pot of coffee",
+    "coffee drink",
+    "cold brew",
+    "cold brew coffee",
+    "decaf",
+    "filter coffee",
+    "drip coffee",
+  ],
+  ["tea", "pot of tea"],
+  ["espresso", "espresso cup", "espresso shot", "shot of espresso"],
+  ["latte", "cafe latte", "caffe latte", "café latte", "caffè latte"],
+  ["americano", "café americano", "caffè americano"],
+  ["mocha", "café mocha"],
+  ["peach tea", "peach iced tea"],
+  ["milk", "milk drink"],
+  ["cocoa", "hot chocolate"],
+  ["juice", "juice box", "juice pouch", "juice carton"],
+  ["soda", "soda can", "soda pop", "pop"],
   ["gray whale", "grey whale"],
   // These have dedicated artwork, but adding wings to an animal never
   // grants another use of the same noun in a three-item race.
@@ -728,6 +761,21 @@ for (const [name, key] of destinations.aliases) useNames.set(compact(name), key)
 for (const canonical of ["fire station", "fire tower"]) {
   const building = nouns.get(canonical);
   for (const [word, base] of nouns) if (base === building) useNames.set(compact(word), canonical);
+}
+// Full menu entries such as "sweet iced tea" can also be made with
+// modifiers. Resolve only to existing drinks, keeping fruit flavors distinct.
+for (const [name, base] of nouns) {
+  if (!base.drinkable || servings.has(name)) continue;
+  let drink = name;
+  while (drink.includes(" ")) {
+    const next = drink.replace(
+      /^(?:hot|warm|steamed|cold|chilled|ice|iced|fresh|brewed|strong|sweet|double|instant|decaf|decaffeinated|black|white|green|pink|bottled|drinking|still|spring|tap|filtered|purified|distilled) /,
+      "",
+    );
+    if (next === drink || !nouns.get(next)?.drinkable) break;
+    drink = next;
+  }
+  if (drink !== name) useNames.set(compact(name), useNames.get(compact(drink)) ?? drink);
 }
 // Swapping a cup for a bottle does not create a second drink.
 for (const [name, drink] of servings)
@@ -919,8 +967,8 @@ for (const group of [
   "waterproof stainproof water-resistant water-repellent",
   "absorbent porous",
   "cleaning scrubbing cleansing soapy erasing washing polishing",
-  "warm warming heated incubating brooding toasty cosy cozy",
-  "icy cold freezing frosty snowy snow-covered snowcapped snow-capped",
+  "warm warming heated incubating brooding toasty cosy cozy steaming",
+  "icy cold chilled iced freezing frosty snowy snow-covered snowcapped snow-capped",
   "burning flaming fiery hot blazing fire erupting",
   "fireproof nonflammable",
   "flammable combustible",
@@ -1545,9 +1593,23 @@ export function describe(text: string, selected?: Existing, course = false) {
   const descent = !flying && !has("sleeping") && (base.canopy || has("parachuting"));
   // Ice supplies its own chill. A separately applied icy coating survives a material swap.
   const naturallyCold = material === "ice" || (base.cold && base.material !== "ice");
-  const cold = has("icy") || (naturallyCold && !has("burning") && !has("warm"));
+  // "Hot" describes a serving. Explicit fire and incubation still work.
+  const serving = !!base.drinkable && !base.needsPower;
+  const heat = effective.get(category("hot")!);
+  const heatedDrink = serving && (heat === "hot" || heat === "warm" || heat === "steaming");
+  const menuName = serving && !heat ? (forms.get(word.replaceAll("-", " ")) ?? word) : "";
+  const cold =
+    has("icy") ||
+    (naturallyCold && !has("burning") && !has("warm")) ||
+    /\b(iced|chilled|cold|ice) /.test(menuName);
   const wet = has("wet");
-  const flame = !wet && !cold && !has("fireproof") && (has("burning") || base.flame);
+  const flame =
+    !wet && !cold && !has("fireproof") && !heatedDrink && (has("burning") || base.flame);
+  let drinkTemperature: "hot" | "cold" | undefined;
+  if (serving && !flame) {
+    if (cold) drinkTemperature = "cold";
+    else if (heatedDrink || /\b(hot|warm|steamed) /.test(menuName)) drinkTemperature = "hot";
+  }
   const gateTint = fixturesByColor.get(modifiers.get(category("gated")!) ?? "");
   const lockTint = fixturesByColor.get(modifiers.get(category("locked")!) ?? "") ?? gateTint;
   const locked = has("locked");
@@ -1764,7 +1826,9 @@ export function describe(text: string, selected?: Existing, course = false) {
     airflow,
     conveyor,
     broodRange:
-      cold || has("sleeping") || locked ? 0 : (base.broodRange ?? (has("warm") ? 135 : 0)) * size,
+      cold || has("sleeping") || locked
+        ? 0
+        : (base.broodRange ?? (has("warm") && !heatedDrink ? 135 : 0)) * size,
     cookRange: cold || has("sleeping") ? 0 : (base.cookRange ?? 0) * size,
     noise: has("silent") || has("sleeping") ? 0 : Math.min(480, range * size * resonance),
     spray:
@@ -1944,6 +2008,7 @@ export function describe(text: string, selected?: Existing, course = false) {
     soundRange: broken ? 0 : outputs.noise,
     kitchen: base.kitchen,
     vessel: base.vessel,
+    drinkTemperature,
     caffeinated: !has("sleeping") && !has("decaf") && (has("caffeinated") || !!base.caffeinated),
     balloon: base.balloon,
     balloonLift:

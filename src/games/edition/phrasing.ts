@@ -194,12 +194,15 @@ export function equipmentFor(
   }
   // Keep compound words intact and bind each adjective to its own pickup.
   // Decode from the saved name alone so every peer can rebuild it independently.
+  const temperatures = new Set(["hot", "warm", "steaming", "cold", "iced", "chilled"]);
+  const prefix = (word: string) => rewardAdjective(word) || temperatures.has(word);
   function rewardName(modifier: string) {
     if (!modifier.endsWith("-inside")) return;
     if (!modifier.includes("+")) return rewards.get(modifier);
     const parts = modifier.split("+");
     const name = rewards.get(parts.pop()!);
-    if (name && parts.every(rewardAdjective)) return [...parts, name].join(" ");
+    if (name && parts.every(lookup(name)?.drinkable ? prefix : rewardAdjective))
+      return [...parts, name].join(" ");
   }
   // Keep authored names such as "green tea" intact. An extra adjective
   // inside a serving belongs to that pickup, even in a mixed lunchbox.
@@ -207,7 +210,7 @@ export function equipmentFor(
     const match = text.match(/^(.*?\b)((?:cups?|mugs?|glass(?:es)?|bottles?) of )(.+)$/);
     if (!match || lookup(match[2] + match[3])) return text;
     const words = match[3].split(" ");
-    for (let i = 1; i < words.length && rewardAdjective(words[i - 1]); i++) {
+    for (let i = 1; i < words.length && prefix(words[i - 1]); i++) {
       const serving = match[2] + words.slice(i).join(" ");
       if (lookup(serving)?.drinkable) return match[1] + words.slice(0, i).join(" ") + " " + serving;
     }
@@ -218,9 +221,12 @@ export function equipmentFor(
     const exact = bareReward(text);
     if (exact) return exact;
     const words = text.replace(/^(?:a|an|the) /, "").split(" ");
-    for (let i = 1; i < words.length && rewardAdjective(words[i - 1]); i++) {
+    for (let i = 1; i < words.length && prefix(words[i - 1]); i++) {
       const item = bareReward(words.slice(i).join(" "));
-      if (item) return [...words.slice(0, i), item].join("+");
+      if (item) {
+        const modifier = [...words.slice(0, i), item].join("+");
+        if (rewardName(modifier)) return modifier;
+      }
     }
   }
   for (const hue of palette) {

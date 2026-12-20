@@ -2284,6 +2284,17 @@ export function painter(c: CanvasRenderingContext2D) {
         box(-26, -18, 37, 8, "#593621", 4);
         box(-25, -7, 4, 20, cream, 2);
       }
+      if (o.drinkTemperature === "hot" && !pot) {
+        for (let i = 0; i < 3; i++) {
+          const phase = (time / 1050 + i / 3) % 1;
+          disk(-14 + i * 10 + Math.sin(phase * 6) * 3, -28 - phase * 16, 3 + phase, "#ffffffe0");
+        }
+      } else if (o.drinkTemperature === "cold") {
+        for (const x of [-14, 5]) {
+          box(x, -9, 10, 10, "#a2eaff", 2);
+          box(x + 1, -8, 6, 3, cream, 1);
+        }
+      }
       if (o.caffeinated) path("#ffeb76", 2, -4, -9, 7, -3, 7, -6, 17, 7, 3, 0, 3);
       c.restore();
       return;
