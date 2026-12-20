@@ -1331,7 +1331,7 @@ export function describe(text: string, selected?: Existing, course = false) {
   const invalid = invalidDraft(text);
   if (invalid) throw Error(invalid);
   const name = normalize(text).trimEnd();
-  const phrase = name.replace(/^(a|an|the) /, "");
+  const phrase = fixtures.servingPhrase(name.replace(/^(a|an|the) /, ""));
   const tail = trailingTraits(phrase, nounStart, fixtures);
   if (tail?.error) throw new UnknownWord(text, tail.error.split(" "));
   const words = tail?.words ?? phrase.split(" ");

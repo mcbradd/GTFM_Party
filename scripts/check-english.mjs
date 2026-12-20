@@ -86,7 +86,17 @@ try {
     assert(serving.drinkable);
     assert.equal(serving.concept, "drink");
     assert.equal(serving.useKey, resolve(drink).useKey);
+    const packed = resolve("a lunchbox with a glass of " + drink);
+    assert.equal(resolve(packed.name).rewards[0].useKey, serving.useKey);
   }
+  const lunch = resolve("a lunchbox with a mug of decaf iced coffee and a muffin");
+  assert.deepEqual(
+    resolve(lunch.name).rewards.map((item) => [item.word, item.caffeinated]),
+    [
+      ["mug of iced coffee", false],
+      ["muffin", false],
+    ],
+  );
   assert(resolve("gravy").edible);
   assert.equal(resolve("mature puppy").word, "dog");
   assert.equal(resolve("rapid dog").speed, resolve("fast dog").speed);

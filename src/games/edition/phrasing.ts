@@ -142,7 +142,9 @@ export function equipmentFor(
   const pickups = new Map<string, string>();
   for (const [name, base] of nouns) {
     if (
-      base.concept ||
+      // Classified food and drink still have real pickup effects. Exclude
+      // abstract subjects that merely borrow a pickup's underlying shape.
+      (base.concept && base.concept !== "food" && base.concept !== "drink") ||
       !(
         courseFood(base) ||
         (base.drinkable && !base.needsPower) ||
@@ -181,7 +183,20 @@ export function equipmentFor(
     const name = rewards.get(parts.pop()!);
     if (name && parts.every(rewardAdjective)) return [...parts, name].join(" ");
   }
+  // Keep authored names such as "green tea" intact. An extra adjective
+  // inside a serving belongs to that pickup, even in a mixed lunchbox.
+  function servingPhrase(text: string) {
+    const match = text.match(/^(.*?\b)((?:cups?|mugs?|glass(?:es)?|bottles?) of )(.+)$/);
+    if (!match || lookup(match[2] + match[3])) return text;
+    const words = match[3].split(" ");
+    for (let i = 1; i < words.length && rewardAdjective(words[i - 1]); i++) {
+      const serving = match[2] + words.slice(i).join(" ");
+      if (lookup(serving)?.drinkable) return match[1] + words.slice(0, i).join(" ") + " " + serving;
+    }
+    return text;
+  }
   function rewardInside(text: string) {
+    text = servingPhrase(text);
     const exact = bareReward(text);
     if (exact) return exact;
     const words = text.replace(/^(?:a|an|the) /, "").split(" ");
@@ -206,6 +221,7 @@ export function equipmentFor(
     contents,
     rewardName,
     rewardInside,
+    servingPhrase,
     motorInside,
     isChest: (word: string) => !!lookup(word)?.lootContainer,
     holdsItems: (word: string) => !!(lookup(word)?.lootContainer || lookup(word)?.pack),
