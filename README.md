@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+481.1** · [6063d6c](https://github.com/mcbradd/GTFM_Party/commit/6063d6c153c34bcb88e39fa283d1f3df459fbe7d) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50671792821) · Built 2026-12-20T19:49:27.832Z
+Verified **v0.1.2+482.1** · [1f35848](https://github.com/mcbradd/GTFM_Party/commit/1f35848a602ed00e60dc40c14e0303aa34659109) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50672879900) · Built 2026-12-20T19:59:55.344Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -40,11 +40,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [1f35848](https://github.com/mcbradd/GTFM_Party/commit/1f35848a602ed00e60dc40c14e0303aa34659109) | Give motorized cargo and furniture driver controls in six-player races (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [6063d6c](https://github.com/mcbradd/GTFM_Party/commit/6063d6c153c34bcb88e39fa283d1f3df459fbe7d) | Distinguish climbing equipment when six racers claim route words (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [0aecaee](https://github.com/mcbradd/GTFM_Party/commit/0aecaeec9e40db2704ae8a0686181b0f1b668e13) | Keep personal climbs within reach at walls and check the shared start during Ready (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [dd3915a](https://github.com/mcbradd/GTFM_Party/commit/dd3915a6b4d5d863faf835b1f7ef343d333efdcd) | Keep vehicles and saddled mounts within boarding reach at blocked crossings (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [72f05d8](https://github.com/mcbradd/GTFM_Party/commit/72f05d8804369439ffb0af98b0af735a8a510b32) | Place personal aircraft on the reachable side of a blocked takeoff (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [92535e7](https://github.com/mcbradd/GTFM_Party/commit/92535e70b1b9d65f9e0d20de2e1b77e4cbeb78f5) | Let all six racers collect a shared checkpoint on their own fixed routes (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
