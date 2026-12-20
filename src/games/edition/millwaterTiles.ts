@@ -237,7 +237,10 @@ function makeTiles() {
     height = 2 * stamp.height,
   ) {
     const count = Math.max(1, Math.round(width / size));
-    for (let i = 0; i < count; i++) {
+    const { a, e } = c.getTransform();
+    const first = Math.max(0, Math.floor(((-e / a - x) * count) / width));
+    const limit = Math.min(count, Math.ceil((((c.canvas.width - e) / a - x) * count) / width));
+    for (let i = first; i < limit; i++) {
       const start = Math.round((width * i) / count);
       const end = Math.round((width * (i + 1)) / count);
       c.drawImage(stamp, x + start, y, end - start, height);
@@ -274,7 +277,10 @@ function makeTiles() {
   function sluice(c: Pen, { x, y, width }: Ledge, bank: number, frame: number) {
     const count = Math.round(width / 56);
     const height = bank - y;
-    for (let i = 0; i < count; i++) {
+    const { a, e } = c.getTransform();
+    const first = Math.max(0, Math.floor(((-e / a - x) * count) / width));
+    const limit = Math.min(count, Math.ceil((((c.canvas.width - e) / a - x) * count) / width));
+    for (let i = first; i < limit; i++) {
       const start = x + Math.round((i * width) / count);
       const w = x + Math.round(((i + 1) * width) / count) - start;
       c.fillStyle = palette.X;
@@ -330,5 +336,73 @@ function makeTiles() {
     }
   }
 
-  return { quay, sluice, wheelDeck, flume, supports };
+  const bark = tile([
+    "################",
+    "yyyyWWWWyyyWWWWW",
+    "WWWWwwWWWWWWwwWW",
+    "wwwbwwwwwwwwwwww",
+    "wwwwWWWWwwwbbbww",
+    "WWwwwbbwwWWwwwww",
+    "wwbbbwwwwwWWWWww",
+    "wwwwwwwwwwwwwwwb",
+    "bbbwwwbbbbbbwwwb",
+    "wwwwwwwwwwwwwwww",
+    "bbbbbbbbbbbbbbbb",
+    "################",
+  ]);
+  const rings = tile([
+    "...######...",
+    "..#wyyyyw#..",
+    ".#yYYyyyYy#.",
+    "#wyYwwwwYyw#",
+    "#yywyyYywyw#",
+    "#Yywywwywyy#",
+    "#Yywywyywyy#",
+    "#yywyyywwyw#",
+    "#wyywwwyyyw#",
+    ".#wyyyyyyw#.",
+    "..#wwwwww#..",
+    "...######...",
+  ]);
+  const crag = tile([
+    "################",
+    "llGGGlllllGGGGGl",
+    "GGggGgGGGggggGgG",
+    "ggmgggMMgggmgXgg",
+    "msmmMMMMMmmsXSSs",
+    "ssmmmmmmmmmsXSSS",
+    "sSSssmmsssXSSSSs",
+    "sSSSSSSSXXssmmms",
+    "XXXXXXSSXssmmsss",
+    "mmsSSXXXXSSsssmm",
+    "ssSXXmmmssSSSSss",
+    "sSSXsssssssSXXSS",
+    "SSXXSSSSSXXXXXXX",
+    "XXXXXXXXXXXXXXXX",
+  ]);
+  const shoal = tile([
+    ".##############.",
+    "#LLMMMMMLLLMMMM#",
+    "#MmmmMMmmmmmmss#",
+    "#msSSssssssssSX#",
+    "#sSXXXSSSSSSXXS#",
+    "#SaAffffAAaaaXS#",
+    "#aaAAAaaaadSSXX#",
+    "#dddaaaaddddddd#",
+    "#ddSSSSddddSSSd#",
+    "#SSssSSSSSSSSXX#",
+    "################",
+  ]);
+  function obstacle(c: Pen, block: Ledge & { bottom: number; kind: string }) {
+    const { x, y, width, bottom, kind } = block;
+    const h = bottom - y;
+    if (kind === "log") {
+      row(c, bark, x, y, width, 60, h);
+      c.drawImage(rings, x, y, h, h);
+    } else if (kind === "rock") {
+      row(c, crag, x, y, width, 66, h);
+      for (let i = 10; i < width - 32; i += 103) c.drawImage(root, x + i, y + 8, 32, 20);
+    } else c.drawImage(shoal, x, y, width, h);
+  }
+  return { obstacle, quay, sluice, wheelDeck, flume, supports };
 }

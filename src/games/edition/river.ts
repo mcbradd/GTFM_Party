@@ -4,7 +4,7 @@ import { accepts } from "./food";
 import { react } from "./objects";
 import { distributePower } from "./power";
 import { glowReaches } from "./sensors";
-import { generateTerrain } from "./terrain";
+import { generateTerrain, trailLength } from "./terrain";
 
 export const bank = 320,
   water = 376,
@@ -224,7 +224,7 @@ export function crossingPiece(text: string) {
   return piece.trigger ? { ...piece, trigger: undefined } : piece;
 }
 
-export const courseBounds = { left: -500, right: 1500 };
+export const courseBounds = { left: -500, right: 1500 + trailLength };
 
 export function river(
   onLift?: (carrier: Prop, cargo: Prop) => void,
@@ -233,15 +233,33 @@ export function river(
   bounds = { left: 0, right: 1000 },
   round = 0,
 ) {
-  const terrain = generateTerrain(round, bank, gap);
+  const terrain = generateTerrain(round, bank, gap, undefined, bounds.right >= courseBounds.right);
   let world = new R.World({ x: 0, y: gravity });
   world.lengthUnit = 40;
   world.timestep = physicsStep;
   const props: Prop[] = [];
-  for (const [a, b] of [
+  const creek = terrain.path?.creek;
+  const banks = [
     [bounds.left, terrain.near],
-    [terrain.far, bounds.right],
-  ])
+    [terrain.far, creek?.left ?? bounds.right],
+  ];
+  if (creek && terrain.path) {
+    banks.push([creek.right, bounds.right]);
+    world.createCollider(
+      R.ColliderDesc.cuboid((creek.right - creek.left) / 2, 120).setTranslation(
+        (creek.left + creek.right) / 2,
+        creek.floor + 120,
+      ),
+    );
+    for (const { x, y, width, bottom } of terrain.path.solids)
+      world.createCollider(
+        R.ColliderDesc.cuboid(width / 2, (bottom - y) / 2).setTranslation(
+          x + width / 2,
+          (y + bottom) / 2,
+        ),
+      );
+  }
+  for (const [a, b] of banks)
     world.createCollider(
       R.ColliderDesc.cuboid((b - a) / 2, 120).setTranslation((a + b) / 2, bank + 120),
     );
@@ -339,15 +357,28 @@ export function river(
           y: Math.max(idea.h / 2, feet - idea.h / 2),
         };
       } else {
-        let y = idea.fixed ? bank - 16 + idea.h / 2 : bank - 90;
+        const onTrail = creek && pos.x > terrain.far + 128;
+        const atCreek = onTrail && pos.x > creek.left - 180 && pos.x < creek.right + 100;
+        const x = atCreek
+          ? (creek.left + creek.right) / 2
+          : onTrail
+            ? pos.x + racer.facing * (idea.w / 2 + 24)
+            : midstream;
+        const surface = Math.min(
+          bank,
+          ...(terrain.path?.solids ?? [])
+            .filter((s) => x + idea.w / 2 > s.x && x - idea.w / 2 < s.x + s.width)
+            .map((s) => s.y),
+        );
+        let y = onTrail ? surface - idea.h / 2 : idea.fixed ? bank - 16 + idea.h / 2 : bank - 90;
         // Before GO several loads can spawn without a physics step between them.
         if (!idea.fixed)
           for (const base of crossings[seat]) {
             const p = base.body.translation();
-            if (!base.pickupOnly && Math.abs(midstream - p.x) < (base.w + idea.w) / 2)
+            if (!base.pickupOnly && Math.abs(x - p.x) < (base.w + idea.w) / 2)
               y = Math.min(y, p.y - (base.h + idea.h) / 2 - 2);
           }
-        spot = { x: midstream, y };
+        spot = { x, y };
       }
     }
     if (
@@ -358,7 +389,23 @@ export function river(
       spot.y < idea.h / 2 ||
       spot.y + idea.h / 2 > riverbed ||
       ((spot.x - idea.w / 2 < terrain.near || spot.x + idea.w / 2 > terrain.far) &&
-        spot.y + idea.h / 2 > bank)
+        spot.y + idea.h / 2 > bank &&
+        !(
+          creek &&
+          spot.x - idea.w / 2 >= creek.left &&
+          spot.x + idea.w / 2 <= creek.right &&
+          spot.y + idea.h / 2 <= creek.floor
+        ))
+    )
+      return false;
+    if (
+      terrain.path?.solids.some(
+        (s) =>
+          spot.x + idea.w / 2 > s.x &&
+          spot.x - idea.w / 2 < s.x + s.width &&
+          spot.y + idea.h / 2 > s.y &&
+          spot.y - idea.h / 2 < s.bottom,
+      )
     )
       return false;
     const body = createPropBody(idea, spot, 0);

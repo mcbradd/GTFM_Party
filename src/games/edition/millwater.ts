@@ -203,6 +203,25 @@ export function millwater(
   for (let j = Math.floor(left / 68); j < right / 68; j++) {
     const x = j * 68,
       y = 246 + 22 * Math.sin(j * 46);
+    if (terrain.path && x > 720 && x < terrain.mill - 300) {
+      const height = 65 + Math.round(40 * Math.cos(j * 11));
+      rect(x + 26, bank - height, 10, height, 0, slate);
+      for (let n = 0; n < 4; n++) {
+        const r = 22 + n * 8,
+          tip = bank - height - 70 + n * 27;
+        shape(
+          n % 2 ? "#31495c" : "#395469",
+          0,
+          x + 31 - r,
+          tip + 66,
+          x + 31,
+          tip,
+          x + 31 + r,
+          tip + 66,
+        );
+      }
+      continue;
+    }
     rect(x, y, 68, bank - y, 0, wall);
     shape(slate, 0, x - 6, y, x + 35, y - 32, x + 74, y);
     for (let a = 0; a < 3; a++) disc(x + 14 + a * 18, y + 13, 4, (j + a) % 3 ? "#ffda91" : slate);
@@ -245,10 +264,23 @@ export function millwater(
       2,
       j % 3 ? "#517fa5" : "#95ccd5",
     );
-  const { quay, sluice, wheelDeck, flume, supports } = millwaterTiles();
+  const { obstacle, quay, sluice, wheelDeck, flume, supports } = millwaterTiles();
   c.imageSmoothingEnabled = false;
   quay(c, left, bank, terrain.near - left, bottom, true);
-  quay(c, terrain.far, bank, right - terrain.far, bottom, false);
+  const path = terrain.path;
+  quay(c, terrain.far, bank, (path?.creek.left ?? right) - terrain.far, bottom, false);
+  if (path) {
+    const { left: l, right: r, floor } = path.creek;
+    quay(c, r, bank, right - r, bottom, false);
+    quay(c, l, floor, r - l, bottom, true);
+    rect(l, bank + 19, r - l, floor - bank - 19, 0, "#206e93");
+    rect(l, bank + 19, r - l, 5, 0, "#32aec5");
+    for (let i = 0; i < 32; i++) {
+      const at = l + ((i * 31 + t * 0.06) % (r - l - 26));
+      rect(at, bank + 19 + (i % 5) * 6, 8 + (i % 4) * 5, 3, 0, i % 5 ? "#32aec5" : "#bcfff4");
+    }
+    for (const block of path.solids) obstacle(c, block);
+  }
   rect(terrain.near, riverbed, gap, 12, 0, ink);
   rect(terrain.near, riverbed, gap, 3, 0, "#80bacc");
   rect(stepOut.x, stepOut.y, stepOut.width, 13, 2, ink);
@@ -266,8 +298,9 @@ export function millwater(
   const [gates, deck, channel] = terrain.ledges;
   const frame = Math.floor(t / 80);
   const axle = channel.x + 44;
-  supports(c, channel, deck.y, travel * planes[channel.layer].parallax);
-  supports(c, deck, gates.y, travel * planes[deck.layer].parallax);
+  const drift = reduced ? 0 : travel - (terrain.mill - terrain.far);
+  supports(c, channel, deck.y, drift * planes[channel.layer].parallax);
+  supports(c, deck, gates.y, drift * planes[deck.layer].parallax);
   flume(c, channel, deck.y, frame);
   wheelDeck(c, deck, axle, t);
   sluice(c, gates, bank, frame);

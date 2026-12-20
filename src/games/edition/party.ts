@@ -1,3 +1,4 @@
+import { raceSeconds } from "./terrain";
 import R from "@dimforge/rapier2d-deterministic-compat";
 import { instruments } from "../../audio/instruments";
 import { raceScores } from "../../core/raceScores";
@@ -537,13 +538,21 @@ export async function play() {
     const dx = scene.flag.x - runner.body.translation().x;
     const craft = runner.mode?.item;
     const summit = scene.terrain.ledges.at(-1)!;
-    const location = scene.terrain.biome.layers[runner.layer].name;
+    const position = runner.body.translation();
+    const path = scene.terrain.path;
+    const section = path?.sections.find((s) => Math.abs(position.x - s.x) < 350);
+    const location = section
+      ? { log: "Fallen tree", bluff: "Rock bluff", creek: "Creek" }[section.kind]
+      : scene.terrain.biome.layers[runner.layer].name;
     let hint = (dx > 0 ? "→ " : "← ") + Math.round(Math.abs(dx));
     if (craft?.flying && Math.abs(dx) <= 26) {
       if (runner.layer === summit.layer && tasks.length) hint = "";
       else
         hint = craft.body.translation().y + craft.h / 2 > summit.y + 1 ? "↑ Fly higher" : "↓ Land";
-    } else if (runner.body.translation().y > bank + 30) hint = "Jump left to the quay";
+    } else if (position.x < scene.terrain.far && position.y > bank + 30)
+      hint = "Jump left to the quay";
+    else if (!craft && runner.grace && scene.terrain.jumpAhead(position.x, position.y + 24, 1))
+      hint += " · ↑ Leap";
     else if (Math.abs(dx) <= 26) hint = "↑ Jump";
     if (racing && runner.finished) crossingForm.hidden = true;
     const text =
@@ -739,7 +748,7 @@ export async function play() {
               ? Math.ceil(remaining) + "s"
               : phase === "build"
                 ? seats[maker].control === "CPU"
-                  ? "20s race"
+                  ? raceSeconds + "s race"
                   : "35s"
                 : "";
     if (clock.textContent !== label) {
@@ -1340,8 +1349,8 @@ export async function play() {
     ) {
       lastHostStep = performance.now();
       waitingForHost = false;
-      for (let i = 0; i < value && ticks * scene.dt < 20; i++) tick(values);
-      remaining = 20 - ticks * scene.dt;
+      for (let i = 0; i < value && ticks * scene.dt < raceSeconds; i++) tick(values);
+      remaining = raceSeconds - ticks * scene.dt;
     } else if (
       !host &&
       kind === "finish" &&
@@ -1358,7 +1367,7 @@ export async function play() {
     lastHostStep = performance.now();
     waitingForHost = false;
     phase = "race";
-    remaining = 20;
+    remaining = raceSeconds;
     title.textContent = "Reach the red flag!";
     scene.startRace();
     for (const prop of scene.props) playInstrument(prop);
@@ -1474,11 +1483,10 @@ export async function play() {
       status.textContent = "Could not open this course. Starting with an open river.";
     else
       status.textContent = touchScreen
-        ? "Tap to place. Drag empty space to pan. Pinch to zoom."
-        : "Click to place. Drag empty space to pan or a piece to move it. Scroll to zoom.";
+        ? "Tap to place. Tap the map to travel. Pinch to zoom."
+        : "Click to place. Click the map to travel. Drag to pan or move a piece. Scroll to zoom.";
     if (room)
-      status.textContent =
-        "Place obstacles between the banks. Each racer builds a crossing. First edit starts 35s.";
+      status.textContent = "Drag to explore the trail and place obstacles. First edit starts 35s.";
     hud();
   }
   second.onclick = () => {
@@ -1586,7 +1594,15 @@ export async function play() {
     aim.hidden = true;
     pos = destination(locate(e));
   };
+  const hudEdge = () =>
+    (goalBar.hidden
+      ? dispatch.hidden
+        ? get("section")
+        : dispatch
+      : goalBar
+    ).getBoundingClientRect().bottom;
   canvas.onpointerdown = (e) => {
+    if (!input.hidden && e.isPrimary && e.button === 0 && view.navigate(e, hudEdge())) return;
     if (view.down(e, !!input.hidden || !scene.carrierAt(locate(e)))) return;
     if (input.hidden || !e.isPrimary || e.button !== 0 || drag) return;
     placementPointer = e.pointerId;
@@ -2198,7 +2214,7 @@ export async function play() {
           const needsSwitch = scene.requireSwitch && !r.switched;
           const device = needsSwitch ? scene.nearestDevice(p) : undefined;
           const goal = device ?? target ?? scene.flag;
-          const forward = goal.x < p.x ? 1000 - p.x : p.x;
+          const forward = goal.x < p.x ? scene.bounds.right - p.x : p.x;
           if (started)
             direction =
               Math.abs(goal.x - p.x) < 8 && !device && !target ? 0 : Math.sign(goal.x - p.x);
@@ -2209,9 +2225,10 @@ export async function play() {
           up =
             started &&
             r.grace > 0 &&
-            ((goal.y < p.y - (target ? 30 : 48) &&
-              Math.abs(goal.x - p.x) < 98 &&
-              Math.abs(r.body.linvel().y) < 10) ||
+            (scene.terrain.jumpAhead(p.x, p.y + 24, direction) ||
+              (goal.y < p.y - (target ? 30 : 48) &&
+                Math.abs(goal.x - p.x) < 98 &&
+                Math.abs(r.body.linvel().y) < 10) ||
               (Math.abs(r.body.linvel().x) < 10 && forward > 270));
           if (
             r.fuel.length &&
@@ -2369,7 +2386,7 @@ export async function play() {
       }
     } else if (phase === "race" && !room?.seat) {
       lag += dt;
-      while (lag >= scene.dt && ticks * scene.dt < 20) {
+      while (lag >= scene.dt && ticks * scene.dt < raceSeconds) {
         if (room) buildForCPUs();
         const before = ticks;
         const changes = queued.get(ticks);
@@ -2389,10 +2406,10 @@ export async function play() {
         do {
           tick(room ? masks : undefined);
           lag -= scene.dt;
-        } while (lag >= scene.dt && ticks * scene.dt < 20 && !queued.has(ticks));
+        } while (lag >= scene.dt && ticks * scene.dt < raceSeconds && !queued.has(ticks));
         room?.send(["step", turn(), ticks - before, ...masks]);
       }
-      remaining = 20 - ticks * scene.dt;
+      remaining = raceSeconds - ticks * scene.dt;
       if (remaining <= 0 || scene.racers.every((r) => r.finished)) {
         room?.send(["finish", turn(), seats.map((s) => s.finish)]);
         finish();
@@ -2403,9 +2420,7 @@ export async function play() {
     const density = frameWorld();
     if (phase === "ready" || phase === "race")
       view.follow(scene.racers[demo ? maker : (room?.seat ?? 0)].body.translation());
-    const hudBottom = (
-      goalBar.hidden ? (dispatch.hidden ? get("section") : dispatch) : goalBar
-    ).getBoundingClientRect().bottom;
+    const hudBottom = hudEdge();
     const mapScale = Math.min(1.25, canvas.clientWidth / 800) * density;
     context.save();
     view.apply(context);

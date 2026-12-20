@@ -47,17 +47,63 @@ export const millwaterTerrain: Biome = {
   ],
 };
 
+export const raceSeconds = 30;
+export const reachWidth = 700;
+export const trailLength = 3 * reachWidth;
+
+// The six maker turns use all permutations. Every stop gets a clear run-up
+// on either side, including the return trip for a missed pickup.
+const routes = [
+  ["log", "creek", "bluff"],
+  ["creek", "bluff", "log"],
+  ["bluff", "log", "creek"],
+  ["log", "bluff", "creek"],
+  ["bluff", "creek", "log"],
+  ["creek", "log", "bluff"],
+] as const;
+
+function trail(far: number, bank: number, index: number) {
+  const sections = routes[index % routes.length].map((kind, i) => ({
+    kind,
+    x: far + reachWidth * (i + 0.5) + (((index * 29 + i * 19) % 81) - 40),
+  }));
+  const center = (kind: (typeof sections)[number]["kind"]) =>
+    sections.find((s) => s.kind === kind)!.x;
+  const creek = { left: center("creek") - 224, right: center("creek") + 224, floor: bank + 54 };
+  const bluff = center("bluff");
+  const logWidth = 108 + (index % 3) * 24;
+  const rise = 51 + (index % 3) * 5;
+  // Each solid is both a drawing footprint and a Rapier collider. The
+  // outer shelves let couriers approach the high crag from either side.
+  const solids = [
+    { kind: "log", x: center("log") - logWidth / 2, width: logWidth, y: bank - 46, bottom: bank },
+    { kind: "rock", x: bluff - 215, width: 430, y: bank - rise, bottom: bank },
+    { kind: "rock", x: bluff - 75, width: 150, y: bank - rise - 56, bottom: bank - rise },
+    ...[-1, 1].map((side) => ({
+      kind: "stone",
+      x: center("creek") + side * 87 - 40,
+      width: 80,
+      y: bank - (side === 1 ? 9 : 0),
+      bottom: creek.floor,
+    })),
+  ] as const;
+  return { sections, solids, creek };
+}
+
 export function generateTerrain(
   round: number,
   bank: number,
   gap: number,
   biome = millwaterTerrain,
+  extended = true,
 ) {
   const index = round % biome.profiles.length;
   const near = 500 - gap / 2,
     far = 500 + gap / 2;
+  const path = extended ? trail(far, bank, index) : undefined;
+  const mill = far + (path ? trailLength : 0);
   const ledges = biome.profiles[index].map(([offset, height, width], i) => ({
-    x: far + offset,
+    x: mill + offset,
     y: bank - height,
     width,
     layer: i + 1,
@@ -73,7 +119,34 @@ export function generateTerrain(
     }
     return 0;
   }
+  // Use the same approach distance for the visible cue and CPU input.
+  function jumpAhead(x: number, feet: number, direction: number) {
+    if (!path || !direction) return false;
+    const ahead = (edge: number, distance: number) => {
+      const d = (edge - x) * direction;
+      return d >= 0 && d <= distance;
+    };
+    for (const rock of path.solids) {
+      if (feet > rock.y + 17 && ahead(rock.x + (direction < 0 ? rock.width : 0), 82)) return true;
+    }
+    const { left, right } = path.creek;
+    if (feet > bank + 20) return ahead(direction > 0 ? right : left, 80);
+    // Take off just before each edge to reach the next stone.
+    return (
+      feet >= bank - 12 &&
+      [
+        left,
+        right,
+        ...path.solids
+          .filter((s) => s.kind === "stone")
+          .map((s) => s.x + (direction > 0 ? s.width : 0)),
+      ].some((edge) => ahead(edge, 49) && edge !== (direction > 0 ? right : left))
+    );
+  }
   return {
+    path,
+    mill,
+    jumpAhead,
     index,
     biome,
     near,

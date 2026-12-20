@@ -1,3 +1,4 @@
+import { raceSeconds } from "./terrain";
 // Only completed rounds belong to this browser history entry. Never put
 // player assignments or results in a shared course URL.
 export type RoundRecord = {
@@ -21,7 +22,9 @@ function validRound(round: RoundRecord) {
     round.url.length < 9000 &&
     round.url.startsWith(location.origin + location.pathname + "#race=") &&
     six(round.finishes) &&
-    round.finishes.every((t) => t === null || (Number.isInteger(t) && t > 0 && t <= 2400)) &&
+    round.finishes.every(
+      (t) => t === null || (Number.isInteger(t) && t > 0 && t <= raceSeconds * 120),
+    ) &&
     six(round.missed) &&
     round.missed.every((m) =>
       [

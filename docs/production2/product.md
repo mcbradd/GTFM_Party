@@ -48,7 +48,7 @@ Consider a living interaction only if it resolves a demonstrated blocker. For ex
 
 ## Party round and scoring
 
-Each player gets a 35-second turn as maker. Lock the layout and start one 20-second minigame for all six. A finisher earns one point for every later or unfinished opponent. Equal finish ticks give no points against each other. Missing earns zero for rivals. The maker gets one extra point for finishing or loses five for missing, including a total wipeout. Add every seat's points once and rotate the maker. After six rounds the highest total wins, with ties shared. See [scoring and timed play](scoring.md).
+Each player gets a 35-second turn as maker. Lock the layout and start one 30-second minigame for all six. A finisher earns one point for every later or unfinished opponent. Equal finish ticks give no points against each other. Missing earns zero for rivals. The maker gets one extra point for finishing or loses five for missing, including a total wipeout. Add every seat's points once and rotate the maker. After six rounds the highest total wins, with ties shared. See [scoring and timed play](scoring.md).
 
 ## Current prototype and next work
 

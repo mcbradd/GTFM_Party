@@ -57,8 +57,27 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
     const scale = clamp((1.5 * canvas.clientHeight) / canvas.clientWidth, 1.35, 2.6);
     zoom = clamp(zoom * (scale / raceScale), minimum, 3);
     raceScale = scale;
-    x = clamp(x, player.x - 85 / zoom, player.x + 85 / zoom);
+    x = clamp(x, player.x + 80 / zoom, player.x + 165 / zoom);
     y = clamp(y, player.y - 42 / zoom, player.y + 42 / zoom);
+  }
+  function navigate(e: PointerEvent, hudBottom: number) {
+    const scale = Math.min(1.25, canvas.clientWidth / 800);
+    const fraction =
+      0.5 +
+      (e.clientX - canvas.getBoundingClientRect().left - canvas.clientWidth / 2) / (300 * scale);
+    const py = (e.clientY - hudBottom) / scale;
+    if (
+      zoom === minimum ||
+      fraction < 0 ||
+      fraction > 1 ||
+      py < strip.top ||
+      py > strip.top + strip.height
+    )
+      return false;
+    x = courseBounds.left + fraction * (courseBounds.right - courseBounds.left);
+    constrain();
+    cancel();
+    return true;
   }
   // Show the visible stretch of the course and the direction of distant objectives.
   function overview(ctx: CanvasRenderingContext2D, scene: ReturnType<typeof river>) {
@@ -77,6 +96,19 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
     ctx.fillRect(350, 16, 300, 4);
     ctx.fillStyle = "#fff8df";
     ctx.fillRect(a, 15, b - a, 6);
+    const { near, far, path } = scene.terrain;
+    ctx.fillStyle = "#4bcceb";
+    ctx.fillRect(map(near), 17, map(far) - map(near), 7);
+    if (path) {
+      ctx.fillRect(map(path.creek.left), 17, map(path.creek.right) - map(path.creek.left), 7);
+      for (const block of path.solids) {
+        ctx.fillStyle =
+          block.kind === "log" ? "#dc8543" : block.kind === "stone" ? "#fff3ce" : "#8aab75";
+        const top =
+          block.kind === "log" ? 12 : block.kind === "stone" ? 15 : block.bottom < 320 ? 9 : 13;
+        ctx.fillRect(map(block.x), top, map(block.x + block.width) - map(block.x), 20 - top);
+      }
+    }
     ctx.fillStyle = "#8affcc";
     ctx.fillRect(map(scene.startPoint.x) - 3, 11, 6, 14);
     if (scene.parcel && !scene.collected) {
@@ -217,6 +249,7 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
       return zoom === minimum ? 0 : strip.top + strip.height;
     },
     overview,
+    navigate,
     down,
     drag,
     up,

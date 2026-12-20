@@ -216,10 +216,18 @@ try {
           console.log("P6 recovered from water, kept switch credit and built a crossing");
         }
         let key = "d";
-        const until = Date.now() + 10000;
+        const until = Date.now() + 23000;
+        const sections = new Set();
+        let lastJump = 0;
         while (Date.now() < until) {
           const goal = await hud.innerText();
           const distance = Number(goal.match(/[→←] (\d+)/)?.[1]);
+          const section = goal.match(/Fallen tree|Rock bluff|Creek/)?.[0];
+          if (section) sections.add(section);
+          if (goal.includes("↑ Leap") && Date.now() - lastJump > 300) {
+            lastJump = Date.now();
+            await p.keyboard.press("w", { delay: 80 });
+          }
           // Brake early while moving. If we stop short of the jump cue,
           // take another step toward the flag instead of waiting in place.
           if (goal.includes("↑ Jump") || (key && distance <= 42)) {
@@ -238,6 +246,8 @@ try {
           await p.waitForTimeout(25);
         }
         assert.match(await hud.innerText(), /↑ Jump/);
+        assert.equal(sections.size, 3);
+        if (j === 0) console.log("Route", ...sections);
         for (const layer of ["Sluice", "Wheel deck"]) {
           await p.keyboard.press("w", { delay: 90 });
           await waitForLayer(layer);
