@@ -2575,35 +2575,91 @@ function buildParts(text: string, circuit: boolean) {
   return result;
 }
 
-function circuitBuild(text: string): CoursePiece | undefined {
-  const phrase = searchKey(text);
+function singularTail(text: string, word: string) {
+  const singular = forms.get(word);
+  return singular && text.endsWith(word) && lookup(word) === lookup(singular)
+    ? text.slice(0, -word.length) + singular
+    : text;
+}
+
+function circuitSide(text: string) {
+  const parts: { name: string; piece: CoursePiece }[] = [];
+  for (const entry of sharedNouns(text).split(/,\s*(?:and\s+)?/)) {
+    const group = buildParts(searchKey(entry).trim(), true);
+    if (!group || parts.length + group.length > 8) return;
+    parts.push(...group);
+  }
+  if (parts.every(({ piece }) => !!piece.courseControl === !!parts[0].piece.courseControl))
+    return parts;
+}
+
+// An invalid color pairing must not fall through to ordinary placements.
+// Otherwise only the last color may survive as a single disconnected device.
+function circuitBuild(text: string, split = true): CoursePiece | null | undefined {
+  const phrase = text.toLowerCase().trim().replace(/\s+/g, " ");
   const pair = phrase.match(
-    /^(.+?) (?:(?:that|which) )?(?:(?:(?:is|are) )?(?:controlled|powered|operated|activated|opened|triggered) by|(?:opens?|starts?|runs?|turns? on) with|(?:linked|connected|wired) to|for|(?:to |that |which )(?:open|unlock|start|power|control|activate|turn on)|opens|unlocks|starts|powers|controls|activates|turns on) (.+)$/,
+    /^(.+?) (?:(?:that|which) )?(?:(?:(?:is|are) )?(?:controlled|powered|operated|activated|opened|triggered) by|(?:opens?|starts?|runs?|turns? on) with|(?:linked|connected|wired) to|for|with(?= (?:a matching|matching|their own|its own) )|(?:to |that |which )(?:open|unlock|start|power|control|activate|turn on)|opens|unlocks|starts|powers|controls|activates|turns on) (.+)$/,
   );
   if (!pair) return;
-  const left = buildParts(pair[1], true);
+  const left = circuitSide(pair[1]);
   if (!left) return;
-  const right = buildParts(pair[2], true);
-  if (!right || !!left[0].piece.courseControl === !!right[0].piece.courseControl) return;
-  const group = [...left, ...right];
-  if (group.length > 8) return;
-  const hue = group.map(({ piece }) => circuitColor(piece)).find(Boolean);
-  if (hue) {
-    for (const part of group) {
-      if (!circuitColor(part.piece)) {
-        part.name = hue + " " + part.name;
-        const painted = singlePiece(part.name);
-        if (
-          !painted ||
-          !!painted.courseControl !== !!part.piece.courseControl ||
-          (!painted.courseControl && !painted.linked)
-        )
-          return;
-        part.piece = painted;
-      }
-      if (circuitColor(part.piece)?.replace("grey", "gray") !== hue.replace("grey", "gray")) return;
+  const right = circuitSide(
+    pair[2].replace(/^(?:a matching|matching|their own|its own) /, "").replace(/ each$/, ""),
+  );
+  if (!right && split) {
+    // Two complete clauses may alternate controls and machines.
+    // Keep the order of "red lever for a gate and blue button for a fan".
+    for (const separator of phrase.matchAll(/, ?(?:and )?| and /g)) {
+      const a = circuitBuild(phrase.slice(0, separator.index), false);
+      if (!a) continue;
+      const b = circuitBuild(phrase.slice(separator.index! + separator[0].length), false);
+      if (!b) continue;
+      const nextBuilds = [...a.nextBuilds!, b.name, ...b.nextBuilds!];
+      return nextBuilds.length < 8 ? { ...a, nextBuilds } : null;
     }
   }
+  if (!right || !!left[0].piece.courseControl === !!right[0].piece.courseControl) return;
+  const hue = (part: { piece: CoursePiece }) => circuitColor(part.piece)?.replace("grey", "gray");
+  const colors = [...new Set([...left, ...right].map(hue).filter(Boolean))];
+  // A plural partner stands for one device per named circuit. One
+  // switch can still operate several machines of a single color.
+  for (const side of [left, right]) {
+    const first = side[0];
+    if (
+      colors.length > 1 &&
+      side.length === 1 &&
+      !hue(first) &&
+      (first.piece.plural || phrase.endsWith(" each"))
+    ) {
+      first.name = singularTail(first.name, first.piece.word);
+      while (side.length < colors.length) side.push({ ...first });
+    }
+  }
+  const group = [...left, ...right];
+  if (group.length > 8) return null;
+  for (const side of [left, right]) {
+    const missing = colors.filter((color) => !side.some((part) => hue(part) === color));
+    for (const part of side) {
+      if (hue(part)) continue;
+      const color = colors.length === 1 ? colors[0] : missing.shift();
+      if (!color) continue;
+      part.name = color + " " + part.name;
+      const painted = singlePiece(part.name);
+      if (
+        !painted ||
+        !!painted.courseControl !== !!part.piece.courseControl ||
+        (!painted.courseControl && !painted.linked)
+      )
+        return null;
+      part.piece = painted;
+    }
+  }
+  // Do not leave a color without a controller or a machine.
+  if (
+    left.some((a) => !right.some((b) => hue(a) === hue(b))) ||
+    right.some((b) => !left.some((a) => hue(a) === hue(b)))
+  )
+    return null;
   return { ...group[0].piece, nextBuilds: group.slice(1).map(({ name }) => name) };
 }
 
@@ -2636,11 +2692,7 @@ function sharedNouns(text: string, single?: CoursePiece) {
       }
       continue;
     }
-    const singular = forms.get(item.word);
-    const suffix =
-      singular && end.suffix.endsWith(item.word) && lookup(item.word) === lookup(singular)
-        ? end.suffix.slice(0, -item.word.length) + singular
-        : end.suffix;
+    const suffix = singularTail(end.suffix, item.word);
     for (let j = i - 2; j >= 0; j -= 2) {
       const head = entries[j];
       if (!head || head.suffix || head.group !== end.group) break;
@@ -2707,12 +2759,12 @@ export function coursePiece(
   if (!piece) {
     const paired = matchingKeys(text.trim());
     if (paired) return paired;
+    const circuit = circuitBuild(text);
+    if (circuit !== undefined) return circuit ?? undefined;
   }
   const expanded = sharedNouns(text, piece);
   if (piece && expanded === text) return piece;
   text = expanded;
-  const circuit = circuitBuild(text);
-  if (circuit) return circuit;
   // Single builds, including filled containers and key rings, take
   // priority. Only makers can place a list across multiple course slots.
   const phrase = searchKey(text);
