@@ -629,6 +629,19 @@ export function painter(c: CanvasRenderingContext2D) {
       }
       c.restore();
     }
+    // Plain surfaces and boulders have no built-in route markings.
+    // Place each grip under the same path used by the two climbing sides.
+    if (
+      o.climbPath === "face" &&
+      (!o.art || o.art === "stone") &&
+      o.modifiers.includes("climbable")
+    ) {
+      c.save();
+      c.translate(p.x, p.y);
+      c.rotate(angle);
+      drawFaceHolds(o.w, o.h);
+      c.restore();
+    }
     if (typeof o.attachedClimb === "object") {
       c.save();
       c.translate(p.x, p.y);
@@ -951,6 +964,18 @@ export function painter(c: CanvasRenderingContext2D) {
       path(ink, -13, -6, 0, 7, 13, -6, 13, 1, 0, 14, -13, 1);
       path(cream, -10, -3, 0, 6, 10, -3, 10, 1, 0, 10, -10, 1);
       c.restore();
+    }
+  }
+  function drawFaceHolds(w: number, h: number) {
+    const rows = Math.max(2, Math.round(h / 24));
+    for (let i = 0; i < rows; i++) {
+      const t = (i + 0.5) / rows;
+      const offset = faceOffset(w, t);
+      const y = h * (0.5 - t);
+      for (const x of offset < 7 ? [0] : [-offset, offset]) {
+        box(x - 7, y - 4, 14, 9, ink, 4);
+        box(x - 5, y - 2, 10, 5, i % 2 ? "#ffc451" : "#8de4dd", 3);
+      }
     }
   }
   function drawLadder(w: number, h: number, color: string | CanvasPattern, rope = false) {
@@ -1366,13 +1391,7 @@ export function painter(c: CanvasRenderingContext2D) {
     if (o.art === "holds") {
       box(-w / 2, -h / 2, w, h, ink, 9);
       box(3 - w / 2, 3 - h / 2, w - 6, h - 6, color, 6);
-      const rows = o.attachedSteps || o.attachedLift ? 0 : Math.max(1, Math.floor(h / 22));
-      for (let i = 0; i < rows; i++) {
-        const x = w * (i % 2 ? 0.2 : -0.2);
-        const y = h * ((i + 0.5) / rows - 0.5);
-        box(x - 10, y - 5, 20, 11, ink, 5);
-        box(x - 8, y - 3, 16, 6, i % 2 ? "#ffc451" : "#8de4dd", 3);
-      }
+      if (o.climbPath === "face") drawFaceHolds(w, h);
       c.restore();
       return;
     }

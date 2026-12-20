@@ -18,7 +18,20 @@ const equipment = {
   "an open door": "gated open",
   "a rope ladder": "rope-laddered",
   "rope ladder": "rope-laddered",
-  "a ladder on it": "laddered",
+  rungs: "laddered",
+  "ladder rungs": "laddered",
+  "set of rungs": "laddered",
+  handholds: "climbable",
+  "hand holds": "climbable",
+  footholds: "climbable",
+  "foot holds": "climbable",
+  "climbing holds": "climbable",
+  "rock climbing holds": "climbable",
+  "climbing grips": "climbable",
+  "set of climbing holds": "climbable",
+  "handholds and footholds": "climbable",
+  "footholds and handholds": "climbable",
+  "hand and foot holds": "climbable",
   "a parachute": "parachuting",
   springs: "spring-loaded",
   "a magnet": "magnetic",
@@ -120,7 +133,21 @@ export function equipmentFor(
       else return;
     }
   }
+  // Only climbing hardware can move between "a ladder attached to a
+  // tower" and "a tower with a ladder attached". Keep other clauses intact.
+  function climbFitting(value: string) {
+    const name = value.replace(/^(?:an?|the) /, "");
+    const route = options[name];
+    if (route === "laddered" || route === "climbable" || lookup(name)?.climbPath) return route;
+    if (/^(?:iron|steel|metal|wooden) (?:ladder )?rungs$/.test(name)) return "laddered";
+  }
   function fittingInside(value: string) {
+    const name = value.replace(
+      /(?: attached| mounted)? (?:on|to) (?:it|the side|its side|the front|its front)$| (?:attached|mounted)$/,
+      "",
+    );
+    const route = climbFitting(name);
+    if (route) return route.split(" ");
     return entranceInside(value) ?? motorInside(value);
   }
   // Parse modifiers separately so lifts and moving stairs can share the
@@ -357,6 +384,7 @@ export function equipmentFor(
     keyPurpose,
     servingPhrase,
     fittingInside,
+    climbFitting,
     isKeyRing: (word: string) => !!lookup(word)?.keyRing,
     isChest: (word: string) => !!lookup(word)?.lootContainer,
     holdsItems: (word: string) => !!(lookup(word)?.lootContainer || lookup(word)?.pack),
@@ -482,6 +510,10 @@ export function trailingTraits(
   nounStart: (head: string[]) => number | undefined,
   fixtures: ReturnType<typeof equipmentFor>,
 ) {
+  const attached = phrase.match(
+    /^(.+?) (?:(?:attached to|mounted on) (?:the (?:side|front) of )?|on the side of )(?:an? |the )?(.+)$/,
+  );
+  if (attached && fixtures.climbFitting(attached[1])) phrase = attached[2] + " with " + attached[1];
   const purpose = fixtures.keyPurpose(phrase);
   const keys = fixtures.keyList(purpose ?? phrase);
   if (keys) return { words: [...keys, "key", "ring"] };

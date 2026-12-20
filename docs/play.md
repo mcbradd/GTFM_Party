@@ -212,6 +212,8 @@ Build a `ramp` or `spiral staircase` and tap **Climb**. Drag up or right to clim
 
 Try a `tall cedar tree` beside the starting bank. Climb to the top, tap **Exit**, then jump diagonally toward the nearest ledge. For personal builds, `cedar` and `cedar tree` count once together. A `spruce tree` earns a separate credit when you use it.
 
+Build `a wall with handholds` or `a rock with handholds and footholds`. Tap **Climb** and drag up to follow the grips. For a straight climb try `a tower with rungs` or `a rope ladder attached to a building`. Tap **Exit** halfway up to let go and fall.
+
 Try a `ladder`, `stairs`, `tree`, `boulder` or `climbable crate` on the far bank. Only you can climb your own builds. Tap **Climb** or press E, move up until your feet clear the next ledge, then tap **Exit** or press E again to land. During countdown, your climb starts beside the common starting point. Personal climbs need a fixed support.
 
 Run across, then jump through the **Sluice**, **Wheel deck** and **Flume** in order. Landing moves you one layer back. Down drops you toward the layer in front. Objects on other layers appear faded. If you miss the crossing, wade left and jump from the marked step to the quay. The clock keeps running and you keep your pickups.
