@@ -230,11 +230,11 @@ export function crossingPiece(text: string) {
     piece.outputs.spin ||
     (piece.climbPath && !piece.fixed) ||
     piece.w > gap * 2 ||
-    // A fixed climb may span the entire height from the bank to the ceiling.
+    // Anchored climbs can span the field. Placement checks the actual sky limit.
     // Mobile builds still need clearance above their spawn point.
     piece.h >
       (piece.climbPath
-        ? bank
+        ? bank - ceiling
         : piece.animal ||
             (piece.noun === "bird" && modeFor(piece) === "Ride") ||
             piece.art === "gust" ||
