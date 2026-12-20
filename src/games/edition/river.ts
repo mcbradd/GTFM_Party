@@ -2388,7 +2388,10 @@ export function river(
         other.dropping = item.body.handle;
     }
   }
-  function resolveGrabs(inputs: readonly { take: boolean }[]) {
+  function resolveGrabs(
+    inputs: readonly { take: boolean }[],
+    activated: readonly (Prop | undefined)[],
+  ) {
     const requests = new Map<Prop, { seat: number; distance: number }[]>();
     const notices: string[] = [];
     racers.forEach((r, i) => {
@@ -2403,6 +2406,11 @@ export function river(
       }
     });
     for (const [item, list] of requests) {
+      // Shared climbing wins a simultaneous grab, regardless of seat order.
+      if (activated.includes(item) && modeFor(item) === "Climb") {
+        notices.push("Wait until everyone steps off " + item.name + " to grab it.");
+        continue;
+      }
       list.sort((a, b) => a.distance - b.distance);
       const { seat, distance } = list[0];
       if (!Number.isFinite(distance)) continue;
@@ -2745,6 +2753,7 @@ export function river(
         const pickup = input.use && !input.requestedDevice && !r.target && !!(r.nearby || r.cargo);
         return { take: input.take || pickup };
       }),
+      activated,
     );
     switches.forEach((item, i) => {
       if (item?.trigger === "device" && crossings[i].includes(item) && toggleDevice(item))
@@ -3043,16 +3052,22 @@ export function river(
         remove(item);
       }
     }
+    // Occupied supports can still sink. Exclude them only from grab targets,
+    // preserving cargo numbers and keeping portable switches usable in hand.
+    const availableCargo = free.filter((p) => !racers.some((r) => r.mode?.item === p));
     const actions = props.filter(
       (item) =>
         devices.includes(item) ||
         item.pickupOnly ||
-        (modeFor(item) && !racers.some((r) => r.mode?.item === item && r.mode.kind !== "Climb")),
+        (modeFor(item) &&
+          !racers.some(
+            (r) => r.cargo?.item === item || (r.mode?.item === item && r.mode.kind !== "Climb"),
+          )),
     );
     for (const [seat, r] of racers.entries()) {
       r.nearby = findTargets(
         r,
-        r.finished || r.cargo || r.mode ? [] : carryables(seat, free),
+        r.finished || r.cargo || r.mode ? [] : carryables(seat, availableCargo),
         r.cargoOptions,
         r.chosenCargo,
       );

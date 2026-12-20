@@ -114,6 +114,8 @@ Choose **Require switch** (maker gamepad RT) with a switchable device on the cou
 
 Try a shared switch. Type `triggered conveying plank` and place it across the water level with the banks. Start the race and use **E**, **Enter** or **gamepad X** when your seat shows **Start A**. Every runner on the belt gets the boost. Switch it off before a rival catches up. Simultaneous presses change the device once.
 
+Place a `tiny light ladder` to let racers carry it to a new spot. **Drop** it before anyone can climb. **Grab** becomes available again when the last climber steps off. If someone tries to grab it on the same tick another player starts climbing, the climber gets to use it.
+
 For a portable switch, place a `light triggered bell` on the bridge. **Grab** (F) carries or drops the bell. **Switch** (E) rings or silences it. Other players within reach can switch it even while you carry it. If the maker requires a switch, each player must press it themselves. A sunken required switch returns to an open spot on the starting bank.
 
 ## Two-player challenge
