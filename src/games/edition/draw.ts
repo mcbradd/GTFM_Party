@@ -4160,6 +4160,16 @@ export function painter(c: CanvasRenderingContext2D) {
       )
         return scene.racers.find((r) => r.mode?.item === item)?.mode?.side;
     }
+    for(const [i,r] of scene.racers.entries()){
+      if(!r.tether)continue;
+      const pos=r.body.translation();
+      c.save();
+      c.beginPath();c.moveTo(pos.x,pos.y);c.lineTo(r.tether.x,r.tether.y+22);
+      c.strokeStyle=ink;c.lineWidth=6;c.stroke();
+      c.strokeStyle=seatColors[i];c.lineWidth=3;c.stroke();
+      disk(r.tether.x,r.tether.y+22,6,ink);disk(r.tether.x,r.tether.y+22,3,cream);
+      c.restore();
+    }
     const driver = scene.racers[viewer];
     const stowed =
       driver?.mode?.loadSide && driver.mode.kind !== "Climb" ? driver.cargo?.item : undefined;
@@ -4352,6 +4362,16 @@ export function painter(c: CanvasRenderingContext2D) {
       }
     }
     for (const prop of [...scene.props, ...scene.crossings[viewer]]) {
+      if(prop.blast){
+         const pos=prop.body.translation();
+         c.save();c.translate(pos.x,pos.y);
+         for(let i=0;i<10;i++){
+           c.rotate(Math.PI/5);
+           const d=12+(40-prop.blast)*1.6;
+           disk(d,0,prop.blast*.42,i%2?"#fc622d":"#ffe16b");
+         }
+         c.restore();
+      }
       if (!prop.sprayTime || !prop.sprayedFrom) continue;
       const from = prop.sprayedFrom,
         to = prop.body.translation();

@@ -68,7 +68,7 @@ async function buildCrossing(p, phrase, selection) {
 
 const spans = ["plank", "bridge", "walkway", "beam", "platform", "footbridge"];
 const gear = ["jetpack", "parachute", "rocket pack", "wings", "jet belt", "kite"];
-const aircraft = ["plane", "helicopter", "blimp", "drone", "magic carpet", "jet"];
+const kits=["grappling hook","climbing harness","ascender","climbing claws","ice axe","rope gun"];
 
 async function blocked(p, phrase, messages) {
   const input = p.getByLabel("Your crossing");
@@ -312,64 +312,42 @@ try {
           await p.keyboard.down("d");
           console.log("P6 recovered from water, kept switch credit and built a crossing");
         }
-        // Stagger takeoffs around the far bank. Fly above the field,
-        // then dismount to approach the three decks on foot.
-        await p.waitForFunction(
-          (range) => Number(document.querySelector("#raceGoal").innerText.match(/→ (\d+)/)?.[1]) < range,
-          j % 2 ? 2330 : 2520,
-        );
+        // Get clear of the first channel, then follow the same obstacle
+        // and foothold prompts as a player. No air corridor over the map.
+        await p.waitForFunction(() =>
+            Number(document.querySelector("#raceGoal").innerText.match(/→ (\d+)/)?.[1]) < 2240);
         await p.keyboard.up("d");
-        await p.waitForTimeout(350);
+        await p.waitForTimeout(200);
         await buildCrossing(p, gear[j]);
         await waitForLayer("2/3");
-        await buildCrossing(p, aircraft[j]);
-        const card = p.locator("article.mine small");
-        await card.filter({ hasText: "Drive" }).waitFor({ timeout: 3500 });
-        await p.keyboard.press("e", { delay: 80 });
-        await card.filter({ hasText: "Exit" }).waitFor({ timeout: 3500 });
-        await p.keyboard.down("w");
-        await p.keyboard.down("d");
-        await p.waitForFunction(() => {
-          const goal = document.querySelector("#raceGoal").innerText;
-          return goal.includes("Fly higher") || goal.includes("Land") ||
-            goal.includes("←") || Number(goal.match(/→ (\d+)/)?.[1]) < 65;
-        });
-        await p.keyboard.up("d");
-        await p.waitForFunction(() => !/↑ (\d+|Fly higher)/.test(document.querySelector("#raceGoal").innerText));
-        await p.keyboard.up("w");
-        await p.keyboard.press("e", { delay: 80 });
-        await p.waitForTimeout(700);
+        await buildCrossing(p, kits[j]);
         let key = "";
-        const until = Date.now() + 8000;
-        let lastJump = 0;
-        while (Date.now() < until) {
-          const goal = await hud.innerText();
-          const distance = Number(goal.match(/[→←] (\d+)/)?.[1]);
-          if (goal.includes("↑ Leap") && Date.now() - lastJump > 300) {
-            lastJump = Date.now();
-            await p.keyboard.press("w", { delay: 80 });
+        const until = Date.now()+50000;
+        let lastJump=0, climbs=0;
+        while(Date.now()<until){
+          const goal=await hud.innerText();
+          const distance=Number(goal.match(/[→←] (\d+)/)?.[1]);
+          const climbing=goal.includes("Climbing");
+          const next=climbing || goal.includes("↑ Jump") || distance<=24 ? "" : goal.includes("←")?"a":"d";
+          if(next!==key){
+            if(key)await p.keyboard.up(key);
+            if(next)await p.keyboard.down(next);
+            key=next;
           }
-          // Brake early while moving. If we stop short of the jump cue,
-          // take another step toward the flag instead of waiting in place.
-          if (goal.includes("↑ Jump") || (key && distance <= 42)) {
-            if (key) await p.keyboard.up(key);
-            await p.waitForTimeout(260);
-            if ((await hud.innerText()).includes("↑ Jump")) break;
-            key = "";
-          } else {
-            const next = distance <= 24 ? "" : goal.includes("←") ? "a" : "d";
-            if (next !== key) {
-              if (key) await p.keyboard.up(key);
-              if (next) await p.keyboard.down(next);
-              key = next;
-            }
+          if(goal.includes("↑ Jump"))break;
+          const climb=!key && goal.includes("↑ Hook");
+          if(!climbing && (climb || goal.includes("↑ Bank") || goal.includes("↑ Leap")) && Date.now()-lastJump>400){
+            if(climb)climbs++;
+            await p.keyboard.press("w",{delay:80});
+            lastJump=Date.now();
           }
-          await p.waitForTimeout(25);
+          await p.waitForTimeout(30);
         }
+        assert.ok(climbs>=6,"Missing terrain climbs: "+climbs+" "+await hud.innerText());
         assert.match(await hud.innerText(), /↑ Jump/);
         assert.doesNotMatch(await hud.innerText(), /Use different items/);
         if (j < 2)
-          console.log("P" + (j + 1), "reached the upper mill with", aircraft[j]);
+          console.log("P" + (j + 1), "reached the upper mill with", kits[j]);
         for (const layer of ["Sluice", "Wheel deck"]) {
           await p.keyboard.press("w", { delay: 90 });
           await waitForLayer(layer);
