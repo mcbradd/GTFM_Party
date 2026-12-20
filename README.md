@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+400.1** · [ee2452f](https://github.com/mcbradd/GTFM_Party/commit/ee2452fa4d1c0369edb82b7350848cc3d0b2e46b) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50612757698) · Built 2026-12-20T10:21:38.231Z
+Verified **v0.1.2+401.1** · [c7223ad](https://github.com/mcbradd/GTFM_Party/commit/c7223ad034c7991cb2c1fa03a9228d8879e80e78) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50613546594) · Built 2026-12-20T10:30:19.637Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -39,11 +39,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [c7223ad](https://github.com/mcbradd/GTFM_Party/commit/c7223ad034c7991cb2c1fa03a9228d8879e80e78) | Let each racer collect working keys from word-built treasure containers (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [ee2452f](https://github.com/mcbradd/GTFM_Party/commit/ee2452fa4d1c0369edb82b7350848cc3d0b2e46b) | Match keys and remote controls to a lock independently of gate and building paint (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [7428d1e](https://github.com/mcbradd/GTFM_Party/commit/7428d1e8258d357c061fbf1191bb6d00293be209) | Let six racers open gated climbs and lifts with independent gate and rooftop credit (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [e3ca5ce](https://github.com/mcbradd/GTFM_Party/commit/e3ca5ce6c4245ca94cf16b45f824acecae45db52) | Inherit climb names in maker phrases and follow spiral stairs to shared rooftop parcels (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [39e26b0](https://github.com/mcbradd/GTFM_Party/commit/39e26b03c369f5f15176b428db058bbfabb0a58b) | Fit ropes, vines, nets, poles and scaffolding to shared climbing challenges (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [d4197b8](https://github.com/mcbradd/GTFM_Party/commit/d4197b8fd78510fab7f76f5b86d41a9de53e3028) | Give locked buildings working ground floor gates and solid rooftops for six racers (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
