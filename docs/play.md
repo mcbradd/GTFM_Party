@@ -178,6 +178,8 @@ Place a `fire extinguisher` below a `burning crate`. Stand near the extinguisher
 
 Place a `fire truck` near a `burning crate`. Tap **Drive** and steer within range. The hose sprays automatically when the path is clear. A `rescue boat` or `fire helicopter` works on water or in the air. A shared vehicle puts out fires on the course. A personal vehicle only puts out fires on your own builds. Tap **Exit** to stop driving.
 
+Facing a wall? Build `stairs`, a `ramp` or an `escalator` in **Your crossing**. If the wall blocks access, the game tries the other side of your racer. Tap **Climb**, move up, then tap **Exit** at the landing and drag diagonally up and forward to jump onto the wall. During **Ready**, placement uses the common starting point.
+
 At the fallen log, try building `a couch with a steering wheel` or `a tiger with a saddle`. If the log blocks boarding, look behind you. The game tries the other side when you can reach it. Tap **Drive** or **Ride** to take control. Watercraft without wheels still launch at the shore.
 
 Give a `couch` a steering wheel by typing `a couch with a steering wheel`. Tap **Drive** and drag the stick, then tap **Exit**. Try `a crate with an engine and a steering wheel` for extra speed. It waits for you to board. Handlebars, a helm and a steering yoke also give you control. A `boat with a helm` waits at the water’s edge.

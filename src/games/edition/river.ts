@@ -560,14 +560,20 @@ export function river(
     const pos = staging ? start : racer.body.translation();
     const target = crossingTarget(idea, racer, pos);
     let spot = nearestCrossing(idea, target, pos, crossings[seat]);
-    if (spot && !staging && transport(idea) && !shoreLaunch(idea)) {
-      // A log can push the ride above its far corner and block
-      // boarding. Prefer the other side only when it is within reach.
+    if (spot && (idea.climbPath || (transport(idea) && !shoreLaunch(idea)))) {
+      // The closest free spot can put a ride or staircase beyond a wall.
+      // Try the opposite side without bypassing the normal reach check.
       const hull = geometry(idea);
       const reachableFromHere = (at: Point) => {
         if (terrain.layerBelow(at.x, at.y + idea.h / 2, idea.w) !== racer.layer) return false;
-        const contact = racer.shape.contactShape(hull, at, 0, actionReach);
-        return contact && !reachBlocker(racer.shape, pos, contact.point2);
+        // Test from the common start during countdown, independent of
+        // the racer's temporary position in the lineup.
+        const contact = racer.shape.shape.contactShape(pos, 0, hull, at, 0, actionReach);
+        if (!contact) return false;
+        // Climbs can overlap the builder. Match reachDistance for a
+        // racer already inside the new route.
+        if (contact.distance <= 0 && hull.containsPoint(at, 0, pos)) return true;
+        return !reachBlocker(racer.shape, pos, contact.point2);
       };
       if (!reachableFromHere(spot)) {
         const behind = { x: 2 * pos.x - target.x, y: target.y };
