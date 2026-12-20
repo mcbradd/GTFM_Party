@@ -597,6 +597,9 @@ refine("ivy", { courseSurface: true, climbPath: "vertical", art: "vine", w: 40, 
 refine("wall|tower", { entrance: "optional" });
 refine("tower", { courseSurface: true, climbPath: "face", art: "holds", h: 190 });
 refine("cliff|mountain|crag|mesa|hill", { courseSurface: true, climbPath: "face", art: "holds" });
+// Resizing a rock changes the length of the climb. Other objects that
+// share its artwork, such as glass, still use the size-based fallback.
+refine("boulder|rock|stone", { climbPath: "face" });
 refine("wood", { courseSurface: true, floating: true });
 // Opt in after inheritance so moving descendants of e.g. plank stay out.
 refine(
