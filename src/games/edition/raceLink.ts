@@ -1,10 +1,20 @@
 import { ceiling } from "./collapse";
 import { courseBounds, type Point, type Prop, type river } from "./river";
 import { millwaterTerrain } from "./terrain";
-import { coursePiece } from "./words";
+import { coursePiece, legacyPlaceName } from "./words";
 
 type Scene = ReturnType<typeof river>;
-const prefix = "#race=4.";
+const prefix = "#race=5.";
+const legacyPrefix = "#race=4.";
+
+function layoutFrom(hash: string) {
+  if (hash.length > 8192) return;
+  const version = hash.startsWith(prefix) ? prefix : legacyPrefix;
+  if (!hash.startsWith(version)) return;
+  const data = JSON.parse(decodeURIComponent(hash.slice(version.length)));
+  if (Array.isArray(data) && data.length === 5) return data;
+}
+
 type XY = [number, number];
 export type RaceLayout = [
   profile: number,
@@ -65,9 +75,8 @@ function point(value: unknown): Point {
 // Only a standalone replay reads its generated profile from the link.
 // In an online match all peers have already chosen it from the maker turn.
 export function replayProfile(hash: string) {
-  if (!hash.startsWith(prefix) || hash.length > 8192) return;
   try {
-    const [index] = JSON.parse(decodeURIComponent(hash.slice(prefix.length)));
+    const index = layoutFrom(hash)?.[0];
     if (Number.isInteger(index) && index >= 0 && index < 65536 * millwaterTerrain.profiles.length)
       return index;
   } catch {
@@ -77,10 +86,9 @@ export function replayProfile(hash: string) {
 
 // Only call on a fresh world. Discard the whole world on any rejected row.
 export function openRace(scene: Scene, hash: string) {
-  if (!hash.startsWith(prefix) || hash.length > 8192) return false;
   try {
-    const layout = JSON.parse(decodeURIComponent(hash.slice(prefix.length)));
-    if (!Array.isArray(layout) || layout.length !== 5) return false;
+    const layout = layoutFrom(hash);
+    if (!layout) return false;
     const [profile, parcel, rows, switches, count] = layout;
     if (
       profile !== scene.terrain.seed ||
@@ -97,7 +105,7 @@ export function openRace(scene: Scene, hash: string) {
       const [name, ...coords] = row;
       const at = point(coords);
       if (typeof name !== "string" || name.length > 256) return false;
-      let savedName = name;
+      let savedName = hash.startsWith(legacyPrefix) ? legacyPlaceName(name) : name;
       let idea = coursePiece(savedName);
       // Earlier fire and torch cards lack a collectible prefix. New
       // physical versions always save their fixed anchor.
@@ -107,12 +115,6 @@ export function openRace(scene: Scene, hash: string) {
         (idea.word === "fire" || idea.word === "torch")
       ) {
         savedName = "collectible " + name;
-        idea = coursePiece(savedName);
-      }
-      // Old fitted place signs have a smaller footprint than the full
-      // buildings created by new requests. Keep their original geometry.
-      if (idea?.word.endsWith(" building") && idea.name !== savedName) {
-        savedName = name + " sign";
         idea = coursePiece(savedName);
       }
       if (!idea || idea.name !== savedName || boundaryHint(at, idea)) return false;

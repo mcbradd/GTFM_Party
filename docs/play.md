@@ -92,7 +92,7 @@ Type `a hotel with an elevator`, `a skyscraper with an express lift` or `an offi
 
 Try `a police station with a jail door`, `a hospital with an express elevator` or `a bank with a locked blue vault door`. Use a `blue key` to open the vault door. Turn on **Require switch** if every racer must operate it. A `train station` comes with stairs. Using a `railway station` afterward counts as the same item.
 
-For places that start as signs, add `building` or describe a route. For example, `school` places a short sign, `school building` has stairs and `a school with a ramp` has a slope to the roof.
+Type `school`, `hospital` or `bank` to build a staircase to the roof. Tap **Climb** and move up, then tap **Exit** at the top. Try `a school with a ramp` to change the route. For a short platform, type `school sign`. Older shared courses keep the original signs. A `school` and a `school building` count as the same item.
 
 A `fire station` has a pole to the roof. A `fire tower` has a ladder. Try `a fire station with a locked blue fire exit` and a `blue key`. Unlock the entrance, tap **Climb** and move up or down. To change the route, try `a firehouse with spiral stairs` or `a fire station with an express elevator`. Use `a fire station on fire` if you want flames.
 

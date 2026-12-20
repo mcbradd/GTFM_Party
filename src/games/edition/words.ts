@@ -1413,10 +1413,7 @@ export function describe(text: string, selected?: Existing, course = false) {
     }
     words.shift();
   }
-  const head = nounText(words.join(" "));
-  const site = destinations.sites.get(forms.get(head) ?? head);
-  const requested =
-    site && ["gated", "locked", "laddered"].some((m) => modifiers.has(category(m)!)) ? site : head;
+  const requested = nounText(words.join(" "));
   const age = modifiers.get(category("young")!);
   const word =
     age && traits.get(age) === "grown" ? (lookup(requested)?.maturesTo ?? requested) : requested;
@@ -2372,6 +2369,14 @@ export function personalPiece(text: string) {
       return piece;
   }
   return coursePiece(objectPhrase([...piece.modifiers, "fixed"], piece.word), undefined, true);
+}
+
+// Version 4 saved short place signs under the bare destination name.
+// Resolve the entire noun first so a train station stays a train station.
+export function legacyPlaceName(name: string) {
+  const piece = describe(name, undefined, true);
+  const sign = destinations.signs.get(forms.get(piece.word) ?? piece.word);
+  return sign && piece.name === name ? objectPhrase(piece.modifiers, sign) : name;
 }
 
 export type CoursePiece = ReturnType<typeof describe> & {

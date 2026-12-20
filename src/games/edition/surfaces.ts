@@ -1,10 +1,10 @@
 import type { Inherit } from "./lexicon";
 import type { Traits } from "./words";
 
-// Keep a bare place sign at its original size. Give a request for an
-// entrance or a physical route a building with room for the passage.
+// Bare destinations and their building aliases share one route. Preserve
+// the original short pieces under explicit sign names for earlier courses.
 export function addDestinations(nouns: Map<string, Traits>) {
-  const sites = new Map<string, string>();
+  const signs = new Map<string, string>();
   const aliases = new Map<string, string>();
   const highRise = nouns.get("high rise")!;
   function register(color: string, height: number, icon: string, groups: string[]) {
@@ -25,13 +25,14 @@ export function addDestinations(nouns: Map<string, Traits>) {
         if (prior && prior.concept !== "place" && prior.concept !== "building")
           throw Error("Existing object: " + name);
         const full = prior ? name + " building" : name;
-        if (prior) {
-          sites.set(name, full);
-          // Older links may already have fitted routes on short signs.
-          nouns.set(name + " sign", prior);
-          aliases.set(name + " sign", canonical);
-        }
         if (!nouns.has(full)) nouns.set(full, building);
+        if (prior) {
+          const sign = name + " sign";
+          signs.set(name, sign);
+          nouns.set(sign, prior);
+          aliases.set(sign, canonical);
+          nouns.set(name, { ...nouns.get(full)!, concept: prior.concept });
+        }
         aliases.set(full, canonical);
         aliases.set(name, canonical);
       }
@@ -125,7 +126,7 @@ export function addDestinations(nouns: Map<string, Traits>) {
     "convention center|convention centre",
     "shopping plaza|strip mall",
   ]);
-  return { sites, aliases };
+  return { signs, aliases };
 }
 
 export type Coating = "oily" | "gluey" | "muddy";
