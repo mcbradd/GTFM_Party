@@ -617,6 +617,9 @@ export function river(
     r.groups = (r.bit << 16) | layerBit(layer);
     if (!r.mode) r.shape.setCollisionGroups(r.groups);
   }
+  function overSurface(x: number, p: { x: number; width: number }) {
+    return x >= p.x - 2 && x <= p.x + p.width + 2;
+  }
   function land(r: Racer) {
     if (r.finished) return;
     if (r.mode) {
@@ -641,8 +644,7 @@ export function river(
     // that first crossing before the one-way filter tests the next tick.
     // The per-seat collision mask excludes a deliberate drop through.
     const crosses = (p: { x: number; y: number; width: number }, surface: R.Collider) =>
-      x >= p.x - 2 &&
-      x <= p.x + p.width + 2 &&
+      overSurface(x, p) &&
       y + 24 >= p.y - 0.1 &&
       y + 24 <= p.y + 1 + velocity.y * physicsStep &&
       (surface.collisionGroups() & r.bit) !== 0;
@@ -680,7 +682,19 @@ export function river(
         const layer = objectLayer(piece);
         landingLayers.set(piece, layer);
         const at = piece.body.translation();
-        const below = r.body.translation().y + 24 > at.y - piece.h / 2 + 17;
+        // An aircraft hovers where its pilot exits. Treat its roof like a
+        // shelf so the pilot can jump through the hull and land on top.
+        const aircraft = piece.flying && transport(piece);
+        const { x, y } = r.body.translation();
+        const below = y + 24 > at.y - piece.h / 2 + (aircraft ? 1 : 17);
+        // A roof projecting above the next deck must not intercept
+        // a jump onto that layer. Use the same landing window as land().
+        const next = terrain.ledges[r.layer];
+        const crossingLayer =
+          aircraft &&
+          next &&
+          overSurface(x, next) &&
+          (decks[r.layer].collisionGroups() & r.bit) !== 0;
         // Fixed platforms allow passage from below. Falling solids always
         // need their gravity contacts. No other seat or cargo shares the bit.
         // A held load keeps its private support contacts but stays out of the
@@ -692,7 +706,8 @@ export function river(
           r.dropping = undefined;
         const active =
           r.cargo?.item !== piece &&
-          (piece.fixed ? !below && r.dropping !== piece.body.handle : !steppingOff);
+          (!aircraft || (!crossingLayer && r.body.linvel().y >= -1)) &&
+          (piece.fixed || aircraft ? !below && r.dropping !== piece.body.handle : !steppingOff);
         // The owner bit pairs private loads with each other. Fixed supports
         // stay one-way for falling cargo and allow the wheel step for vehicles.
         const solid =
