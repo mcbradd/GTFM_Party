@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+366.1** · [aa9555c](https://github.com/mcbradd/GTFM_Party/commit/aa9555cd0dd799ac954110c40a62ee64dd462f10) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50592694417) · Built 2026-12-20T06:44:52.400Z
+Verified **v0.1.2+367.1** · [07c5c9c](https://github.com/mcbradd/GTFM_Party/commit/07c5c9ce39433f820b3041730f0f2c7155c6f330) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50593440856) · Built 2026-12-20T06:53:27.324Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -39,11 +39,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [07c5c9c](https://github.com/mcbradd/GTFM_Party/commit/07c5c9ce39433f820b3041730f0f2c7155c6f330) | Give each racer reusable keys and match them to shared gate locks (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [aa9555c](https://github.com/mcbradd/GTFM_Party/commit/aa9555cd0dd799ac954110c40a62ee64dd462f10) | Open shared gates by hand or matching control and wait for racers to clear (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [a1d2cc8](https://github.com/mcbradd/GTFM_Party/commit/a1d2cc8e8ea41db9bcb1164500f7b706651f0857) | Link shared machines to matching switches and pressure plates in six-player courses (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [6554533](https://github.com/mcbradd/GTFM_Party/commit/65545336cbe0c22c998716b363ce1cac83d141c3) | Credit each racer landing or driving onto a shared pressure plate (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [2618d50](https://github.com/mcbradd/GTFM_Party/commit/2618d50f1adf4415814ae8a4cd99940f9cae1559) | Let makers require a switch, lever or push button with per-racer credit (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [a229357](https://github.com/mcbradd/GTFM_Party/commit/a229357245fbb896eb388be6094e7fd61f11793a) | Count repeated color and spelling variants once and flag repeats before building (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
