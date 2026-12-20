@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+445.1** · [87c85c2](https://github.com/mcbradd/GTFM_Party/commit/87c85c2492f0f56afacc028d69f2327a1f58b402) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50646868829) · Built 2026-12-20T15:56:08.896Z
+Verified **v0.1.2+446.1** · [d8235c4](https://github.com/mcbradd/GTFM_Party/commit/d8235c47742824501ca1458108f64db20019ebd8) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50647288351) · Built 2026-12-20T16:00:19.286Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -40,11 +40,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [d8235c4](https://github.com/mcbradd/GTFM_Party/commit/d8235c47742824501ca1458108f64db20019ebd8) | Let drivers steer off the starting pack in shared races (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [87c85c2](https://github.com/mcbradd/GTFM_Party/commit/87c85c2492f0f56afacc028d69f2327a1f58b402) | Keep each named color in shared maker lists (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [533ea83](https://github.com/mcbradd/GTFM_Party/commit/533ea8391adb6eb0ef30ad0d3b51a9ce532ae5ad) | Place counted objects and mixed lists in shared maker courses (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [4e9a098](https://github.com/mcbradd/GTFM_Party/commit/4e9a09811ec87f3012d2aa68941166308861a442) | Place multiple shared controls and machines from one race description (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [756be47](https://github.com/mcbradd/GTFM_Party/commit/756be4743457ba5159f0bdb4cb2ee63014ffa350) | Build a shared switch and its machine from one maker phrase (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [0e8a2ff](https://github.com/mcbradd/GTFM_Party/commit/0e8a2ffc976be0f36dc0c237432d649fd9d9f7bd) | Build shared race routes behind named doors and gates (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
