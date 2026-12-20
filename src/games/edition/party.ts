@@ -848,7 +848,7 @@ export async function play() {
         binding === "Online" && phase === "race"
           ? [
               cargo ? "Holding " + itemLabel : nearby ? "Near " + itemLabel : "",
-              mode?.slideSpeed ? "Sliding" : mode?.item.liftRate ? "Lift" : mode?.kind ?? (device && "Target " + device),
+              mode?.item.climbPath === "cable" ? "Zip" : mode?.slideSpeed ? "Sliding" : mode?.item.liftRate ? "Lift" : mode?.kind ?? (device && "Target " + device),
               riding && "Riding",
             ]
               .filter(Boolean)
@@ -1357,6 +1357,7 @@ export async function play() {
       if (built.switchedOff) return "Move close and tap Start for wind";
       if (built.airflow) return "Blows " + built.outlet + " · Carries you and your loose builds";
     }
+    if (built.climbPath === "cable" && !built.broken) return "Zip · Left to reverse · Down to brake · Exit to drop";
     if (built.slideRate && built.climbPath) return "Slide · Hold Up to climb · Release to slide down · Exit to step off";
     if (built.liftRate && built.trigger)
       return (built.freight ? "Grab cargo first · " : "") + "Ride lift · " +
@@ -1997,7 +1998,8 @@ export async function play() {
       }
       status.textContent =
         boundaryHint(at, surface) ??
-        (!surface.round &&
+        (surface.climbPath === "cable" ? "Leave room under the wire for riders. Try moving it higher." :
+        !surface.round &&
         at.y + surface.h / 2 > bank &&
         Math.abs(at.x - 500) + surface.w / 2 > gap / 2
           ? "Move the piece higher so it clears the bank."
@@ -2101,7 +2103,8 @@ export async function play() {
     } else if (idea.perRacer) {
       const action = modeFor(idea);
       let hint = idea.fixed ? "Jump onto it to cross." : "Jump aboard. Each copy moves independently.";
-      if (idea.slideRate && action === "Climb") hint = "Tap Slide. Hold Up to climb and release to slide down.";
+      if (idea.climbPath === "cable" && action) hint = "Tap Zip. Steer left or right, hold Down to brake and tap Exit to drop.";
+      else if (idea.slideRate && action === "Climb") hint = "Tap Slide. Hold Up to climb and release to slide down.";
       else if (idea.liftRate || isEscalator(idea)) {
         hint = (idea.freight ? "Grab cargo first. " : "") +
           (idea.liftRate ? "Tap Ride lift. " : "Tap Climb. ") +
@@ -2177,6 +2180,8 @@ export async function play() {
       status.textContent = "Drive on land and water. Steer into the bank at the surface to climb ashore.";
     else if (idea.waterRide && idea.diving && modeFor(idea))
       status.textContent = "Place over water. Drive to dive with Down and surface with Up. Exit at the bank.";
+    else if (idea.climbPath === "cable" && !idea.broken)
+      status.textContent = "Tap Zip to glide right. Hold Left to reverse, Down to brake or tap Exit to drop.";
     else if (idea.slideRate && modeFor(idea) === "Climb")
       status.textContent = "Tap Slide. Hold Up to climb and release to slide down. Tap Exit to step off.";
     else if (idea.liftRate && idea.trigger)

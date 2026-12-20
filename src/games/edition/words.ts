@@ -49,6 +49,7 @@ export type Traits = {
   pinned?: boolean;
   liftRate?: number;
   slideRate?: number;
+  cableRate?: number;
   freight?: boolean;
   returns?: boolean;
   role?: Costume;
@@ -97,7 +98,7 @@ export type Traits = {
   conveyor?: number;
   wheels?: boolean;
   iceGrip?: number;
-  climbPath?: "vertical" | "steps" | "face";
+  climbPath?: "vertical" | "steps" | "face" | "cable";
   landform?: "rock" | "hill" | "dune" | "ice" | "volcano";
   defaultClimb?: "fire pole" | "fire ladder" | "stairs";
   mountAction?: "Drive" | "Ride";
@@ -1666,6 +1667,9 @@ export function describe(text: string, selected?: Existing, course = false) {
     carpet ? "flying carpet" : pilot && useName(word) === "rocket" ? "rocket ship" : word,
   );
   if (!base) throw new UnknownWord(text, words);
+  // Riding is intrinsic to a cable. Asking for a ride does not add
+  // a saddle or turn the anchored wire into a loose vehicle.
+  if (base.cableRate && boarding === "rideable") modifiers.delete(category("rideable")!);
   // Restoring an ice floe's original material removes the previous override.
   const materialKey = category("ice")!;
   if (base.material === "ice" && modifiers.get(materialKey) === "ice")
@@ -2378,7 +2382,8 @@ export function describe(text: string, selected?: Existing, course = false) {
 
     // Speed applies to the rider, even when placement anchors the ramp.
     slideRate: base.slideRate && base.slideRate * (has("slow") ? 0.5 : has("fast") ? 1.5 : 1),
-    speed: base.slideRate ? 0 : speed * (has("left") ? -1 : 1),
+    cableRate: base.cableRate && base.cableRate * (has("slow") ? 0.5 : has("fast") ? 1.5 : 1),
+    speed: base.slideRate || base.cableRate ? 0 : speed * (has("left") ? -1 : 1),
     speedAdjusted: has("slow") || has("fast"),
     fixed,
     // Printed designs add a raised tread. Explicit surface coatings take priority.
@@ -3366,7 +3371,16 @@ function resolvePiece(
         /^(?:raised|lowered)$/i.test(text))
         ? text.replace(/\braised\b/gi, "open").replace(/\blowered\b/gi, "closed")
         : text;
-    let piece = describe(request, selected, true);
+    // The long cable reaches the far bank from the normal start.
+    const span =
+      /\b(?:zip|aerial)/i.test(request) &&
+      request.match(/^(.+?) (?:across|over) (?:the )?(?:river|water|gap|channel|creek)$/i);
+    let piece = describe(span ? span[1] : request, selected, true);
+    if (span) {
+      if (!piece.cableRate) piece = describe(request, selected, true);
+      else if (!piece.modifiers.some((m) => category(m) === category("long")))
+        piece = describe("long", piece, true);
+    }
     // Keep ordinary parcel cards intact. A personal delivery or a loose
     // package needs a body and a stable cargo name for course replay.
     if (
@@ -3724,6 +3738,16 @@ function resolvePiece(
       ((!base.courseSurface && !base.climbPath) || piece.wheels || piece.thrust || piece.fallSpeed)
     )
       return;
+    if (
+      base.cableRate &&
+      (!piece.fixed ||
+        piece.round ||
+        piece.w < 64 ||
+        piece.attachedSteps ||
+        piece.attachedClimb ||
+        piece.attachedLift)
+    )
+      return;
     const animal = courseAnimal(base) || base.noun === "fish";
     if (base.drinkable && !piece.drinkable && !modifiers.includes("edible")) piece.edible = false;
     if (
@@ -3927,7 +3951,7 @@ function resolvePiece(
           piece.fallSpeed)
       )
         continue;
-      if (piece.slideRate && (trait === "fast" || trait === "slow")) continue;
+      if ((piece.slideRate || piece.cableRate) && (trait === "fast" || trait === "slow")) continue;
       if (piece.thrust && ["rocket-powered", "fast", "slow"].includes(trait)) continue;
       if (piece.fallSpeed && trait === "parachuting") continue;
       if ((airborne || afloat || onRoad || jumper) && beltTraits.has(trait)) continue;

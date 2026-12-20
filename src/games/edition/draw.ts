@@ -1,4 +1,11 @@
-import { faceOffset, isEscalator, spiralOffset, stairLift, stepOffset } from "./actions";
+import {
+  cablePoint,
+  faceOffset,
+  isEscalator,
+  spiralOffset,
+  stairLift,
+  stepOffset,
+} from "./actions";
 import { markings } from "./english";
 import { courier as expedition, millwater, pressColors } from "./millwater";
 import { objectiveTiles, palette, pixelLayer } from "./pixelArt";
@@ -1500,6 +1507,38 @@ export function painter(c: CanvasRenderingContext2D) {
         c.rotate(speed > 0 ? -0.65 : Math.PI - 0.65);
         path("#82f7be", -7, -3, 0, -3, 0, -8, 9, 0, 0, 8, 0, 3, -7, 3);
       } else box(-6, -6, 12, 12, "#ffc354", 2);
+      c.restore();
+      return;
+    }
+    if (o.cableRate) {
+      const span = w - 40;
+      c.lineCap = "round";
+      c.beginPath();
+      c.moveTo(-span / 2, 0);
+      c.quadraticCurveTo(0, 12, span / 2, 0);
+      c.strokeStyle = ink;
+      c.lineWidth = 6;
+      c.stroke();
+      c.strokeStyle = color;
+      c.lineWidth = 2;
+      c.stroke();
+      for (const side of [-1, 1]) {
+        const x = side * (w / 2 - 10);
+        box(x - 10, -8, 20, 16, ink, 4);
+        box(x - 8, -6, 16, 12, color, 3);
+        disk(x, 0, 4, ink);
+        disk(x, 0, 2, cream);
+      }
+      if (o.climbPath === "cable" && !o.broken) {
+        const at = cablePoint(o, 0);
+        box(at.x - 2, 0, 4, 15, ink);
+        box(at.x - 11, 13, 22, 7, ink, 3);
+        box(at.x - 9, 15, 18, 3, color, 1);
+        for (let i = 0; i < 2; i++) {
+          const x = at.x + 14 + i * 9;
+          path(ink, x, 9, x + 7, 14, x, 19, x, 16, x + 3, 14, x, 12);
+        }
+      }
       c.restore();
       return;
     }
@@ -4497,6 +4536,13 @@ export function painter(c: CanvasRenderingContext2D) {
           expedition(c, i, { x: 0, y: 0 }, r.facing, 0, wet, true);
           c.restore();
         } else {
+          if (r.mode?.item.climbPath === "cable") {
+            box(p.x - 2, p.y - 32, 4, 24, ink);
+            disk(p.x, p.y - 32, 7, ink);
+            disk(p.x, p.y - 32, 5, seatColors[i]);
+            disk(p.x, p.y - 32, 2, cream);
+            box(p.x - 15, p.y - 14, 30, 5, ink, 2);
+          }
           if (r.mode?.item.liftRate) {
             const width = (r.mode.item.attachedLift?.w ?? r.mode.item.w) - 10;
             const center = r.mode.item.body.translation().x;
@@ -4510,7 +4556,9 @@ export function painter(c: CanvasRenderingContext2D) {
               : moving
                 ? Math.sin(time / 60) * 4
                 : 0;
-          if (r.mode?.slideSpeed) {
+          if (r.mode?.item.climbPath === "cable") {
+            expedition(c, i, p, r.facing, 0, wet, true);
+          } else if (r.mode?.slideSpeed) {
             c.save();
             c.translate(p.x, p.y + 24);
             c.rotate(0.28);

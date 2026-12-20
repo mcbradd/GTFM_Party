@@ -5,7 +5,7 @@ export function isEscalator(item: Idea) {
 }
 
 export function modeFor(item: Idea) {
-  if (item.pickupOnly) return;
+  if (item.pickupOnly || (item.climbPath === "cable" && item.broken)) return;
   // Board first, then operate a shared effect with the secondary action.
   // A closed entrance still needs to be opened before anyone can climb.
   if (item.doorway || item.trigger === "device")
@@ -50,6 +50,7 @@ export function manualSprayer(item: Idea) {
 // Board first. Once aboard, the secondary control operates the motor.
 export function actionLabel(item: Idea, secondary = false) {
   const mode = !secondary && modeFor(item);
+  if (mode === "Climb" && item.climbPath === "cable") return "Zip";
   if (mode === "Climb" && item.slideRate) return "Slide";
   if (mode && item.liftRate) return "Ride lift";
   if (mode) return mode;
@@ -105,6 +106,15 @@ export function stairOffset(item: Idea, progress: number) {
     : stepOffset(item.w, progress);
 }
 
+// Leave room for the end stops. Riders, handles and the finish parcel
+// follow the same shallow sag under the cable.
+export function cablePoint(item: Idea, progress: number) {
+  return {
+    x: (item.w - 40) * (progress - 0.5),
+    y: 32 + 24 * progress * (1 - progress),
+  };
+}
+
 // Keep the seat and climbing path relative to the moving body's center.
 export function modePosition({ kind, item, progress, side, loadSide }: Mode): Point {
   const at = item.body.translation();
@@ -133,6 +143,10 @@ export function modePosition({ kind, item, progress, side, loadSide }: Mode): Po
       x: at.x + side * item.w * offset,
       y: at.y - (item.wheels ? item.h * 0.16 : item.h / 2 + 10),
     };
+  }
+  if (item.climbPath === "cable") {
+    const offset = cablePoint(item, progress);
+    return { x: at.x + offset.x, y: at.y + offset.y };
   }
   // Keep a freight rider beside the rail with the load clear of the shaft.
   const x = loadSide

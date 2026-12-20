@@ -140,6 +140,8 @@ For an airborne route, try `a rug I can fly for each player` or `a bike and a fl
 
 Try `a tiny car and a ramp for each racer`. Place the car just left of the start and the ramp on the quay to the right, with its low end at ground level. Tap **Drive** and steer right up the slope. On foot, tap **Climb** beside the ramp. If both actions are in reach, use **Next action** to choose.
 
+Try `a zip line across the river` or `a long zip wire for each racer`. Place the left end just above the start, leaving room to hang underneath. Choose **Add parcel** and tap the wire to put the checkpoint at the right end. Tap **Zip** to travel right. Hold Right to speed up, Down to brake or Left to return. Tap **Exit** to drop, even over water. Each racer has a separate handle. Try `fast zipline` or `slow aerial runway` in **Your crossing**.
+
 For a downhill challenge, place a `playground slide`, `water slide` or `ice slide` and tap **Add parcel**, then tap the slide. Tap **Slide**, hold Up to climb to the parcel and release to slide back down. Hold Down to accelerate or tap **Exit** to step off. Try `a slow slide for each racer` or build a `fast slide` in **Your crossing**. Each racer controls their own descent.
 
 For a climbing challenge, try `a climbing rope and stairs for each racer`, `a tree for each player` or `a boulder for everyone`. Each racer can climb, pause and step off independently. These routes stay fixed. Choose **Add parcel** and tap the route to put one checkpoint at the top. Each racer must reach it. Try `stone stairs for each racer` or `a fixed ladder each`. For separate portable ladders, place the parcel on a shared ledge instead. Tap **Exit** partway up to let go.

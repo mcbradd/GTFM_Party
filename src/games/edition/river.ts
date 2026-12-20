@@ -1,6 +1,7 @@
 import { builds, ceiling, required } from "./collapse";
 import R from "@dimforge/rapier2d-deterministic-compat";
 import {
+  cablePoint,
   isEscalator,
   manualSprayer,
   type Mode,
@@ -444,6 +445,8 @@ export function river(
       }
       return { x: pos.x + racer.facing * (idea.w / 2 + 22), y: feet - idea.h / 2 - 18 };
     }
+    if (idea.climbPath === "cable")
+      return { x: pos.x + racer.facing * (idea.w / 2 - 20), y: feet - 70 };
     if (idea.climbPath) {
       const offset = idea.climbPath === "steps" ? -stairOffset(idea, 0) : 32 * racer.facing;
       return { x: pos.x + offset, y: feet - idea.h / 2 };
@@ -478,7 +481,8 @@ export function river(
       return;
     // Expand obstacles by the footprint so we can test just the centre.
     // A belt's casing can be recessed to keep its tread at walking height.
-    const bankLimit = idea.fixed && idea.hasBelt ? Math.max(bank - h, bank - 16 + h) : bank - h;
+    const below = idea.climbPath === "cable" ? cablePoint(idea, 0.5).y + 24 : h;
+    const bankLimit = idea.fixed && idea.hasBelt ? Math.max(bank - h, bank - 16 + h) : bank - below;
     const blocked = banks.map(([a, b]) => ({
       left: a - w,
       right: b + w,
@@ -486,12 +490,17 @@ export function river(
       bottom: Infinity,
     }));
     for (const s of terrain.path?.solids ?? [])
-      blocked.push({ left: s.x - w, right: s.x + s.width + w, top: s.y - h, bottom: s.bottom + h });
+      blocked.push({
+        left: s.x - w,
+        right: s.x + s.width + w,
+        top: s.y - below,
+        bottom: s.bottom + h,
+      });
     if (creek && creek.floor < riverbed)
       blocked.push({
         left: creek.left - w,
         right: creek.right + w,
-        top: creek.floor - h,
+        top: creek.floor - below,
         bottom: Infinity,
       });
     // Rivals and their builds never reserve space. Gear may touch its owner.
@@ -511,7 +520,12 @@ export function river(
           s = Math.abs(Math.sin(angle));
         const dx = w + (item.w * c + item.h * s) / 2;
         const dy = h + (item.w * s + item.h * c) / 2;
-        blocked.push({ left: p.x - dx, right: p.x + dx, top: p.y - dy, bottom: p.y + dy });
+        blocked.push({
+          left: p.x - dx,
+          right: p.x + dx,
+          top: p.y - dy - (below - h),
+          bottom: p.y + dy,
+        });
       }
     }
 
@@ -913,6 +927,10 @@ export function river(
   let parcelCarrier: Prop | undefined;
   function parcelSpot(carrier: Prop) {
     const center = carrier.body.translation();
+    if (carrier.climbPath === "cable") {
+      const end = cablePoint(carrier, 1);
+      return { x: center.x + end.x, y: center.y + end.y };
+    }
     // Follow the climber to the upper landing on both freestanding
     // slopes and stairs attached to buildings.
     const x = center.x + (carrier.climbPath === "steps" ? stairOffset(carrier, 1) : 0);
@@ -1236,6 +1254,9 @@ export function river(
     // Use the same resting-contact tolerance for placement, edits and course replay.
     const inset = staging || selected ? 0.1 : 0;
     const shape = geometry(idea, inset);
+    // A line can clear the bank while its riders would be underground.
+    const depth = idea.climbPath === "cable" ? cablePoint(idea, 0.5).y + 24 : 0;
+    const clearance = depth && new R.Cuboid(halfWidth - inset, depth / 2 - inset);
     if (
       staging &&
       (shape.intersectsShape(pos, angle, courier.shape, start, 0) ||
@@ -1270,7 +1291,12 @@ export function river(
         collider.handle !== ignored &&
         collider.handle !== meal &&
         !(throughShelves && shelves.includes(collider)) &&
-        collider.intersectsShape(shape, pos, angle)
+        (collider.intersectsShape(shape, pos, angle) ||
+          (clearance &&
+            !collider.parent() &&
+            !shelves.includes(collider) &&
+            !decks.includes(collider) &&
+            collider.intersectsShape(clearance, { x: pos.x, y: pos.y + depth / 2 }, 0)))
       )
         open = false;
     });
@@ -2890,6 +2916,22 @@ export function river(
     if (options.length < 2 || !current) return current;
     return options[(options.indexOf(current) + options.length + step) % options.length];
   }
+  function cableProgress(item: Prop, x: number) {
+    return Math.min(1, Math.max(0, 0.5 + (x - item.body.translation().x) / (item.w - 40)));
+  }
+  function cableClear(r: Racer, item: Prop, progress: number) {
+    const offset = cablePoint(item, progress);
+    const at = item.body.translation();
+    return !world.intersectionWithShape(
+      { x: at.x + offset.x, y: at.y + offset.y },
+      0,
+      r.shape.shape,
+      undefined,
+      r.groups,
+      r.shape,
+      item.body,
+    );
+  }
   // Manual choices stick to the object. Otherwise use nearest, breaking ties
   // by placement order, and keep that order for cycling while runners move.
   function findTargets(r: Racer, candidates: Prop[], options: Prop[], chosen?: Prop) {
@@ -2907,6 +2949,11 @@ export function river(
         d = bumper.contactCollider(item.body.collider(0), 2)?.distance ?? Infinity;
       }
       if (!Number.isFinite(d)) continue;
+      if (
+        item.climbPath === "cable" &&
+        !cableClear(r, item, cableProgress(item, r.body.translation().x))
+      )
+        continue;
       options.push(item);
       if (d < distance) {
         distance = d;
@@ -3182,7 +3229,12 @@ export function river(
           center = item.body.translation();
         const side =
           kind !== "Climb" ? Math.sign(item.speed) || r.facing : Math.sign(pos.x - center.x) || -1;
-        const progress = Math.min(1, Math.max(0, (center.y + item.h / 2 - pos.y - 24) / item.h));
+        // Board the cable directly overhead, including after a midair release.
+        const along =
+          item.climbPath === "cable"
+            ? cableProgress(item, pos.x)
+            : (center.y + item.h / 2 - pos.y - 24) / item.h;
+        const progress = Math.min(1, Math.max(0, along));
         const boarding: Mode = { item, kind, progress, side };
         if (r.cargo) {
           boarding.loadSide = Math.sign(r.cargo.offset.x);
@@ -3212,7 +3264,7 @@ export function river(
             (racers.indexOf(r) + 1) +
             (kind === "Drive"
               ? " driving "
-              : kind === "Ride" || item.liftRate
+              : kind === "Ride" || item.liftRate || item.climbPath === "cable"
                 ? " riding "
                 : " climbing ") +
             item.name,
@@ -3447,7 +3499,23 @@ export function river(
       if (m.dropPressed) r.jumpBuffer = 0;
       if (r.mode) {
         const { kind, item } = r.mode;
-        if (kind === "Climb") {
+        if (kind === "Climb" && item.climbPath === "cable" && item.cableRate) {
+          // The trolley belongs to the rider. Braking or reversing on a
+          // shared wire never moves anyone else's handle.
+          const speed =
+            m.down || (m.vertical ?? 0) > 0
+              ? 0
+              : m.direction < 0
+                ? -item.cableRate * 0.65
+                : item.cableRate * (1 + m.direction * 0.35);
+          if (speed) r.facing = Math.sign(speed);
+          const progress = Math.max(
+            0,
+            Math.min(1, r.mode.progress + (speed * world.timestep) / (item.w - 40)),
+          );
+          if (progress !== r.mode.progress && cableClear(r, item, progress))
+            r.mode.progress = progress;
+        } else if (kind === "Climb") {
           const vertical = m.vertical ?? (m.down ? 1 : m.jump ? -1 : 0);
           const walk = -vertical || (item.climbPath === "steps" ? m.direction : 0);
           // The direction belongs to this rider. Another runner can board

@@ -437,6 +437,21 @@ export function surfaces(inherit: Inherit) {
   );
   inherit(
     "boardwalk",
+    "zip line|zipline|zip wire|zipwire|zip-line|zip-wire|aerial runway|aerial rope slide|canopy zip line|canopy zipline|playground zip line|playground zipline|flying fox zip line",
+    {
+      climbPath: "cable",
+      cableRate: 320,
+      pinned: true,
+      w: 400,
+      h: 12,
+      color: "#ffbc40",
+      material: "metal",
+      metal: true,
+      flammable: false,
+    },
+  );
+  inherit(
+    "boardwalk",
     "balance beam|gymnastics beam|gymnastic beam|tightrope|tight rope|slackline|slack line|rope bridge|rope walkway|high wire|highwire",
     { w: 224, h: 10, color: "#e2b469" },
   );
