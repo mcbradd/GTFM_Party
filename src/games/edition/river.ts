@@ -169,18 +169,27 @@ function configure(body: R.RigidBody, idea: Idea) {
   body.wakeUp();
 }
 
+// The shared course extends half a viewport beyond each original bank.
+export const courseBounds = { left: -500, right: 1500 };
+
 export function river(
   onLift?: (carrier: Prop, cargo: Prop) => void,
   onWake?: (source: Prop, target: Prop) => void,
   onWhistle?: (source: Idea) => void,
+  bounds = { left: 0, right: 1000 },
 ) {
   let world = new R.World({ x: 0, y: 1300 });
   world.lengthUnit = 40;
   world.timestep = 1 / 120;
   const props: Prop[] = [];
-  for (const x of [170, 830])
-    world.createCollider(R.ColliderDesc.cuboid(170, 120).setTranslation(x, bank + 120));
-  for (const x of [-10, 1010])
+  for (const [a, b] of [
+    [bounds.left, 500 - gap / 2],
+    [500 + gap / 2, bounds.right],
+  ])
+    world.createCollider(
+      R.ColliderDesc.cuboid((b - a) / 2, 120).setTranslation((a + b) / 2, bank + 120),
+    );
+  for (const x of [bounds.left - 10, bounds.right + 10])
     world.createCollider(R.ColliderDesc.cuboid(10, 600).setTranslation(x, 0));
   function courierShape() {
     // Steering handles traction. Averaging in bank friction pins falling runners against walls.
@@ -347,7 +356,7 @@ export function river(
       ? carrier.h
       : Math.abs(Math.sin(angle)) * carrier.w + Math.abs(Math.cos(angle)) * carrier.h;
     return {
-      x: Math.max(20, Math.min(980, x)),
+      x: Math.max(bounds.left + 20, Math.min(bounds.right - 20, x)),
       y: Math.max(28, Math.min(296, y - height / 2 - 26)),
     };
   }
@@ -467,7 +476,12 @@ export function river(
     if (!from && at.x > 325 && at.x < 675)
       return "Start above either bank so a splash is recoverable.";
     if (from && Math.abs(at.x - from.x) < 250) return "Move the flag farther away from the start.";
-    if (at.x < 16 || at.x > 984 || at.y < (from ? 72 : 28) || at.y > bank - 24)
+    if (
+      at.x < bounds.left + 16 ||
+      at.x > bounds.right - 16 ||
+      at.y < (from ? 72 : 28) ||
+      at.y > bank - 24
+    )
       return "Keep the marker in view and above the ground.";
     if (
       props.some(
@@ -593,8 +607,8 @@ export function river(
     if (staging && selected && selected === flagCarrier && Math.abs(pos.x - start.x) < 250)
       return false;
     if (
-      pos.x < halfWidth ||
-      pos.x > 1000 - halfWidth ||
+      pos.x < bounds.left + halfWidth ||
+      pos.x > bounds.right - halfWidth ||
       pos.y < halfHeight ||
       pos.y + halfHeight > 470
     )
@@ -608,6 +622,8 @@ export function river(
       if (
         open &&
         collider.isEnabled() &&
+        // The display lineup disappears at launch. Only the shared spawn blocks building.
+        !(staging && racers.some((r) => r.shape.handle === collider.handle)) &&
         collider.handle !== ignored &&
         collider.handle !== meal &&
         collider.intersectsShape(shape, pos, angle)
@@ -1228,7 +1244,10 @@ export function river(
   }
   function turnAtEdge(prop: Prop) {
     const x = prop.body.translation().x;
-    if ((prop.speed < 0 && x < prop.w / 2 + 6) || (prop.speed > 0 && x > 994 - prop.w / 2))
+    if (
+      (prop.speed < 0 && x < bounds.left + prop.w / 2 + 6) ||
+      (prop.speed > 0 && x > bounds.right - 6 - prop.w / 2)
+    )
       prop.speed *= -1;
   }
 
@@ -1799,7 +1818,11 @@ export function river(
       r.facing = direction;
       // Show the grid during building. At the gun every seat shares the same origin.
       const inset = 20 + 26 * i;
-      r.body.setTranslation({ x: start.x < 500 ? inset : 1000 - inset, y: bank - 26 }, true);
+      const x =
+        start.x < 500
+          ? Math.max(bounds.left, Math.min(0, start.x - 135)) + inset
+          : Math.min(bounds.right, Math.max(1000, start.x + 116)) - inset;
+      r.body.setTranslation({ x, y: bank - 26 }, true);
     });
     world.propagateModifiedBodyPositionsToColliders();
   }
@@ -2500,6 +2523,7 @@ export function river(
     get stepping() {
       return stride > 0;
     },
+    bounds,
     racers,
     lineUp,
     raceDevices,

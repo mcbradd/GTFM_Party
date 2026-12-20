@@ -70,12 +70,12 @@ export function painter(c: CanvasRenderingContext2D) {
     patterns.set(key, result);
     return result;
   }
-  function landscape(time: number) {
+  function landscape(time: number, { left, right }: ReturnType<typeof river>["bounds"]) {
     const sky = c.createLinearGradient(0, 0, 0, 400);
     sky.addColorStop(0, "#83d4de");
     sky.addColorStop(1, "#ffedb5");
     c.fillStyle = sky;
-    c.fillRect(0, 0, 1000, 480);
+    c.fillRect(left, -240, right - left, 960);
     disk(715, 104, 61, "#ffe188");
     for (const [x, y] of [
       [105, 104],
@@ -112,13 +112,14 @@ export function painter(c: CanvasRenderingContext2D) {
         y + 39,
       );
     }
-    for (let i = 0; i < 24; i++) disk(i * 45, 368 + 36 * Math.sin(i), 88, "#508d83");
-    for (let i = 0; i < 36; i++) {
+    for (let i = Math.floor(left / 45); i < right / 45 + 1; i++)
+      disk(i * 45, 368 + 36 * Math.sin(i), 88, "#508d83");
+    for (let i = Math.floor(left / 29); i < right / 29 + 1; i++) {
       const x = i * 29,
         y = 215 + Math.sin(i * 23) * 27 + 100 * Math.sin(x / 320);
       path("#2f6a63", x - 43, 400, x, y, x + 43, 400);
     }
-    box(0, water, 1000, 120, "#25a6b6");
+    box(left, water, right - left, 720 - water, "#25a6b6");
     for (let i = 0; i < 28; i++)
       box(
         305 + ((i * 71 + time * 0.036) % 392),
@@ -128,15 +129,15 @@ export function painter(c: CanvasRenderingContext2D) {
         "#8ee1d8",
         3,
       );
-    for (const x of [0, 500 + gap / 2]) {
-      const w = 500 - gap / 2;
-      box(x, bank, w, 180, "#874e40");
+    for (const x of [left, 500 + gap / 2]) {
+      const w = x === left ? 500 - gap / 2 - left : right - x;
+      box(x, bank, w, 720 - bank, "#874e40");
       box(x, bank + 14, w, 20, "#543b3d");
-      for (let i = 0; i < 20; i++)
+      for (let i = 0; i < w / 16 - 1; i++)
         box(x + 5 + i * 16, bank + 36 + ((i * 31) % 113), 13, 7, "#ac6850", 4);
       box(x, bank, w, 15, "#83bb46");
       box(x, bank, w, 6, "#d9e961");
-      for (let i = 0; i < 10; i++) {
+      for (let i = 0; i < w / 34; i++) {
         const a = x + 9 + i * 34;
         path("#83bb46", a, bank, a - 3, bank - 13, a + 5, bank - 5, a + 10, bank - 16, a + 8, bank);
         if (i % 3 === 0) disk(a + 9, bank - 14, 4, "#ffcf52");
@@ -2514,7 +2515,7 @@ export function painter(c: CanvasRenderingContext2D) {
     inspected?: Prop,
     angle = 0,
   ) => {
-    landscape(time);
+    landscape(time, scene.bounds);
     const left = route?.zone && pos ? scene.zoneStart(pos.x) : scene.zoneLeft;
     if (left !== undefined) {
       c.save();
@@ -2804,7 +2805,7 @@ export function painter(c: CanvasRenderingContext2D) {
     if (scene.requiredCargo) {
       const item = scene.requiredCargo;
       const at = item.body.translation();
-      const x = Math.max(35, Math.min(965, at.x));
+      const x = Math.max(scene.bounds.left + 35, Math.min(scene.bounds.right - 35, at.x));
       const y = Math.max(24, at.y - item.h / 2 - (scene.pending(item) ? 40 : 14));
       c.save();
       const held = scene.held() === item;
@@ -2820,7 +2821,7 @@ export function painter(c: CanvasRenderingContext2D) {
       const at = item.body.translation();
       c.save();
       c.translate(
-        Math.max(16, Math.min(984, at.x + item.w / 2)),
+        Math.max(scene.bounds.left + 16, Math.min(scene.bounds.right - 16, at.x + item.w / 2)),
         Math.max(17, Math.min(461, at.y)),
       );
       path(ink, -14, -13, 14, -13, 14, 2, 10, 10, 0, 17, -10, 10, -14, 2);
@@ -2960,7 +2961,7 @@ export function painter(c: CanvasRenderingContext2D) {
     if (scene.staging) {
       const { x, y } = scene.startPoint;
       const left = scene.openingGoal().x < x;
-      const labelX = Math.max(56, Math.min(944, x));
+      const labelX = Math.max(scene.bounds.left + 56, Math.min(scene.bounds.right - 56, x));
       const labelY = y < 100 ? y + 56 : y - 91;
       c.save();
       c.strokeStyle = ink;

@@ -8,6 +8,16 @@
 
 Choose **Demo** to watch six CPU players or **Solo** to race five. Hosts can start with CPU players in empty slots. The sixth arrival starts the first build automatically. The first shared edit starts a 35-second build clock on P1. When time runs out, the race uses the last valid course P1 received. Undo keeps the clock running. All six see the same requirements above the course as the maker edits. During the race, that line shows what you still need to do. Press **Start race** or let the clock expire. Everyone races at once for up to 20 seconds. Move with WASD, arrow keys or touch arrows. On phones, tap **Jump** with your right thumb. Up, W or Space jumps or steps up. Down or S steps down or drops through the platform. Use E to activate, F to grab or drop, and Q to cycle cargo. When several switches are in reach, click the switch name or press R for the next switch. Shift+R selects the previous one. P1 advances the results after each race. After six rounds everyone has built once.
 
+### Moving around the course
+
+The banks extend half a screen farther on each side. Choose **Set route** to put the shared start and flag on those banks. The strip at the top shows your view in white, the start in green, a parcel in gold and the flag in red.
+
+- **Touch** - Pinch to zoom or drag empty space to pan. Tap to place. Hold still for a third of a second, then slide to aim precisely. Drag an existing piece to move it.
+- **Mouse and keyboard** - Scroll to zoom at the pointer. Drag empty space or use the middle mouse button to pan. Outside the word box, use I/J/K/L to pan, + and - to zoom, and 0 to reset.
+- **Gamepad** - Pan with the right stick. Zoom with D-pad up/down while building or Y/B during the race. The left stick still aims in the controller editor.
+
+At the countdown the view fits the course. During the race it keeps all unfinished runners together, limiting pan and zoom as they spread out. Moving the view on your device leaves everyone else's controls and the clock alone.
+
 After round six, **Copy match** saves the build ID, race times, missed goals and points to your clipboard. It leaves out room codes, names and course links. Before starting a rematch, paste the results into your notes. You can add your observations to the [public playtest form](https://github.com/mcbradd/GTFM_Party/issues/new?template=play-feedback.md). Nothing is posted automatically.
 
 [Start a race](https://mcbradd.github.io/GTFM_Party/?party) on one screen. This mode is a prototype.

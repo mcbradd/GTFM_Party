@@ -1,4 +1,4 @@
-import type { Point, Prop, river } from "./river";
+import { courseBounds, type Point, type Prop, type river } from "./river";
 import { coursePiece } from "./words";
 
 type Scene = ReturnType<typeof river>;
@@ -18,13 +18,14 @@ const pair = ({ x, y }: Point): XY => [x, y];
 // peers must accept the same dimensions, including a centered long plank.
 const margin = 170;
 export function boundaryHint(at: Point, piece: { w: number; h: number }) {
-  if (piece.w > 1000 - 2 * margin) return "Too wide for the course. Try short or tiny.";
-  if (at.x - piece.w / 2 < margin)
+  if (piece.w > courseBounds.right - courseBounds.left - 2 * margin)
+    return "Too wide for the course. Try short or tiny.";
+  if (at.x - piece.w / 2 < courseBounds.left + margin)
     return "Move right until the whole piece is inside the build area.";
-  if (at.x + piece.w / 2 > 1000 - margin)
+  if (at.x + piece.w / 2 > courseBounds.right - margin)
     return "Move left until the whole piece is inside the build area.";
   if (at.y + piece.h / 2 > 365) return "Move the piece higher, above the bottom of the build area.";
-  if (at.y < piece.h / 2) return "Move the piece down until it fits on screen.";
+  if (at.y < piece.h / 2) return "Move the piece down until it fits inside the course.";
 }
 
 export function courseHash(layout: RaceLayout, switches = false) {
@@ -87,7 +88,13 @@ export function openRace(scene: Scene, hash: string) {
     if (parcel !== null) {
       const item = Number.isInteger(parcel) ? scene.props[parcel] : undefined;
       const at = item ? scene.parcelSpot(item) : point(parcel);
-      if (at.x < 20 || at.x > 980 || at.y < 28 || at.y > 296) return false;
+      if (
+        at.x < scene.bounds.left + 20 ||
+        at.x > scene.bounds.right - 20 ||
+        at.y < 28 ||
+        at.y > 296
+      )
+        return false;
       scene.setParcel(at, item);
     }
     if (snacks) {

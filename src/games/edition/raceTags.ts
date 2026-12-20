@@ -26,7 +26,7 @@ export function raceTags(scene: Scene, markers: RaceMarker[]) {
   if (scene.staging) {
     const start = scene.startPoint;
     markers.push({
-      x: Math.max(56, Math.min(944, start.x)),
+      x: Math.max(scene.bounds.left + 56, Math.min(scene.bounds.right - 56, start.x)),
       y: start.y < 100 ? start.y + 56 : start.y - 91,
       left: 50,
       right: 50,
@@ -44,7 +44,10 @@ export function raceTags(scene: Scene, markers: RaceMarker[]) {
       const y = baseY + dy;
       if (y < 18 || y > 462) continue;
       for (const dx of Math.abs(dy) === 81 ? staggered : offsets) {
-        const x = Math.max(left + 2, Math.min(998 - right, p.x + dx));
+        const x = Math.max(
+          scene.bounds.left + left + 2,
+          Math.min(scene.bounds.right - 2 - right, p.x + dx),
+        );
         const side = Math.abs(x - p.x);
         const distance = side + Math.abs(dy) + (dy > 0 ? 100 : 0) + (side > 55 ? 40 : 0);
         if (distance >= best) continue;
@@ -63,7 +66,7 @@ export function raceTags(scene: Scene, markers: RaceMarker[]) {
     }
     // A runner outside the view can still be identified at the edge.
     const tag = chosen ?? {
-      x: Math.max(left, Math.min(1000 - right, p.x)),
+      x: Math.max(scene.bounds.left + left, Math.min(scene.bounds.right - right, p.x)),
       y: p.y < 0 ? 18 : 462,
       left,
       right,
