@@ -805,9 +805,14 @@ export function river(
     return reachDistance(item, courier, hero) < Infinity;
   }
   function reachDistance(item: Prop, shape: R.Collider, body: R.RigidBody, support?: R.RigidBody) {
-    const contact = shape.contactCollider(item.body.collider(0), 44);
+    const target = item.body.collider(0);
+    const contact = shape.contactCollider(target, 44);
     if (!contact) return Infinity;
     const from = body.translation();
+    // A dismounted racer can be inside the trunk. The penetration witness
+    // may lie below the floor, but there is no intervening space to test.
+    if (racers.length && contact.distance <= 0 && target.containsPoint(from))
+      return contact.distance;
     const ray = new R.Ray(from, { x: contact.point2.x - from.x, y: contact.point2.y - from.y });
     const hit = world.castRay(
       ray,
