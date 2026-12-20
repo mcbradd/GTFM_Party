@@ -1,16 +1,16 @@
 import type { Idea, Prop, Point } from "./river";
 
 export function modeFor(item: Idea) {
-  if (
-    !item.fixed &&
-    (item.roadRide ||
-      (item.waterRide && item.noun === "boat" && !item.animal) ||
-      (item.flying && (item.art === "plane" || item.art === "carpet")))
-  )
-    return "Drive";
-  // A maker can explicitly turn a surface into a required switch.
-  if (item.trigger === "device") return;
-  if (item.animal === "horse" && !item.fixed && !item.sleeping) return "Ride";
+  // An explicit switch must remain usable for each player's objective.
+  if (item.trigger === "device" || item.pickupOnly) return;
+  if (!item.fixed && !item.sleeping) {
+    if (item.mountAction === "Ride") return "Ride";
+    if (
+      item.roadRide ||
+      ((item.flying || item.waterRide) && (item.wheels || item.mountAction === "Drive"))
+    )
+      return "Drive";
+  }
   if (
     item.art === "ladder" ||
     item.art === "stairs" ||
@@ -55,7 +55,7 @@ export function modePosition({ kind, item, progress, side }: Mode): Point {
     const offset = item.art === "vehicle" ? 0.31 : item.art === "car" ? 0.08 : 0;
     return {
       x: at.x + side * item.w * offset,
-      y: at.y - (item.roadRide ? item.h * 0.16 : item.h / 2 + 10),
+      y: at.y - (item.wheels ? item.h * 0.16 : item.h / 2 + 10),
     };
   }
   const x =

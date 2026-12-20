@@ -75,6 +75,7 @@ export type Traits = {
   cuts?: Material[];
   conveyor?: number;
   wheels?: boolean;
+  mountAction?: "Drive" | "Ride";
   tool?: "saw" | "axe" | "hammer" | "pick" | "drill" | "shears" | "blade" | "shovel";
   pattern?: "striped" | "spotted" | "checked" | "rainbow";
   glow?: number;
@@ -178,6 +179,8 @@ export type Traits = {
     | "pizza"
     | "bucket"
     | "magnet"
+    | "airship"
+    | "saucer"
     | "plane"
     | "stone"
     | "stairs"
@@ -291,6 +294,18 @@ refine("apple", { color: "#e94d32" });
 refine("pumpkin|orange|basketball|goldfish", { color: "#fa923b" });
 refine("ice cube|bubble|snowball", { color: "#a9ebff" });
 refine("magic carpet|flying carpet|hoverboard", { art: "carpet", h: 14, w: 142, color: "#b45388" });
+// Actions belong to the noun family. Locomotion can change independently.
+refine(
+  "boat|raft|ship|canoe|kayak|yacht|ferry|rowboat|sailboat|speedboat|motorboat|pirate ship|dinghy",
+  { mountAction: "Drive" },
+);
+refine(
+  "magic carpet|flying carpet|hoverboard|ufo|flying saucer|airship|blimp|plane|airplane|jet|drone|helicopter",
+  { mountAction: "Drive" },
+);
+refine("airship|blimp", { art: "airship", color: "#fac755" });
+refine("ufo|flying saucer", { art: "saucer", color: "#ad95eb" });
+refine("pegasus", { mountAction: "Ride", color: "#ffedfa" });
 refine("skateboard", { wheels: true, speed: 120 });
 refine("car|truck|bus|train", { wheels: true, art: "vehicle", speed: 110, color: "#f8ae40" });
 refine("plane|airplane|jet|drone|helicopter", { art: "plane", color: "#a9ebff" });
@@ -1678,8 +1693,7 @@ function courseFlier(base: Traits) {
     !base.mist &&
     (base.noun === "bird" ||
       base.winged ||
-      base.art === "plane" ||
-      base.art === "carpet" ||
+      base.mountAction === "Drive" ||
       base.art === "ghost" ||
       (base.noun === "cloud" && !base.art))
   );

@@ -483,6 +483,7 @@ export function extendLibrary(nouns: Map<string, Traits>) {
   });
   inherit("block", "horse|stallion|mare|mustang|gelding|steed|racehorse|thoroughbred|zebra", {
     animal: "horse",
+    mountAction: "Ride",
     seeks: "produce",
     w: 139,
     h: 88,
@@ -939,7 +940,14 @@ export function extendLibrary(nouns: Map<string, Traits>) {
     "éclair|chocolate éclair|chocolate eclair|crème brûlée|creme brulee|soufflé|souffle",
   );
   inherit("t rex", "t. rex|t.rex|t. rex dinosaur|tyrannosaurus-rex");
-  inherit("ufo", "u.f.o.|u.f.o|unidentified flying craft");
+  inherit(
+    "ufo",
+    "u.f.o.|u.f.o|unidentified flying craft|unidentified flying object|alien ship|alien spacecraft",
+  );
+  inherit(
+    "airship",
+    "air ship|dirigible|zeppelin|rigid airship|passenger airship|helium airship|advertising blimp",
+  );
   inherit("atv", "a.t.v.|a.t.v");
   inherit("bmx", "b.m.x.|b.m.x|b.m.x. bike");
   inherit(

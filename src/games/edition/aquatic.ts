@@ -3,9 +3,15 @@ import type { Inherit } from "./lexicon";
 export function aquatic(inherit: Inherit) {
   inherit(
     "raft",
-    "log raft|wood raft|wooden raft|timber raft|bamboo raft|river raft|raft boat|life raft|liferaft|rescue raft|inflatable raft|rubber raft|rubber boat|paddle raft|pontoon|pontoon raft|floating dock|floating platform|floating island",
+    "log raft|wood raft|wooden raft|timber raft|bamboo raft|river raft|raft boat|life raft|liferaft|rescue raft|inflatable raft|rubber raft|rubber boat|paddle raft|pontoon|pontoon raft",
     { w: 192, h: 33, color: "#ba8245" },
   );
+  inherit("raft", "floating dock|floating platform|floating island", {
+    w: 192,
+    h: 33,
+    color: "#ba8245",
+    mountAction: undefined,
+  });
   inherit(
     "canoe",
     "dugout canoe|dugout|outrigger|outrigger canoe|birchbark canoe|birch bark canoe|war canoe|river canoe|kayak boat|sea kayak|whitewater kayak|tandem kayak|rowing boat|row boat|skiff|punt|dory|gondola|coracle|paddle boat|paddleboat|pedal boat|pedalo|swan boat|sampan|longboat|long boat|dragon boat",
@@ -23,8 +29,13 @@ export function aquatic(inherit: Inherit) {
   );
   inherit(
     "pool float",
-    "inner tube|rubber ring|swim ring|swimming ring|pool ring|life ring|lifebuoy|life buoy|life saver|pool noodle|floatie|floaty|pool mattress|pool lounger|kickboard|kick board|paddle board|paddleboard|stand up paddleboard|boogie board|bodyboard|body board|wakeboard|wake board|skimboard|water ski|water skis|lilypad|water lily pad",
+    "inner tube|rubber ring|swim ring|swimming ring|pool ring|life ring|lifebuoy|life buoy|life saver|pool noodle|floatie|floaty|pool mattress|pool lounger|lilypad|water lily pad",
     { w: 106, h: 24, color: "#27bac3" },
+  );
+  inherit(
+    "pool float",
+    "kickboard|kick board|paddle board|paddleboard|stand up paddleboard|boogie board|bodyboard|body board|wakeboard|wake board|skimboard|water ski|water skis",
+    { w: 106, h: 24, color: "#27bac3", mountAction: "Ride" },
   );
   inherit(
     "stick",

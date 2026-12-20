@@ -1818,8 +1818,9 @@ export function painter(c: CanvasRenderingContext2D) {
       c.restore();
       return;
     }
-    if (o.animal) {
-      const kind = o.animal;
+    const wingedHorse = o.noun === "bird" && o.mountAction === "Ride";
+    if (o.animal || wingedHorse) {
+      const kind = o.animal ?? "horse";
       c.scale((o.speed < 0 ? -w : w) / 100, h / 68);
       if (kind === "chameleon") {
         const step = Math.sin(time / 103) * 3;
@@ -1899,6 +1900,30 @@ export function painter(c: CanvasRenderingContext2D) {
       for (const x of [-35, -21, 10, 24]) box(x, 12, 11, 22, ink, 4);
       box(-42, -15, 78, 40, ink, 16);
       box(-38, -11, 70, 32, color, 13);
+      if (kind === "horse" && o.flying) {
+        path(ink, 0, 7, -20, 7, -39, -5, -30, -6, -45, -17, -34, -17, -48, -33, -13, -25, 0, -10);
+        path(
+          cream,
+          -4,
+          3,
+          -19,
+          3,
+          -28,
+          -3,
+          -17,
+          -3,
+          -34,
+          -14,
+          -21,
+          -12,
+          -39,
+          -27,
+          -15,
+          -21,
+          -4,
+          -8,
+        );
+      }
       if (kind === "cow") disk(-16, 1, 10, ink);
       if (kind === "ape") for (const x of [-44, 27]) box(x, -9, 16, 42, ink, 7);
       if (kind === "elephant") {
@@ -2209,6 +2234,30 @@ export function painter(c: CanvasRenderingContext2D) {
         for (let x = -49; x < 50; x += 13) box(x, -31, 9, 5, cream);
         box(-76, 3, 152, 8, cream);
       }
+      c.restore();
+      return;
+    }
+    if (o.art === "airship") {
+      c.scale(w / 122, h / 32);
+      path(ink, -61, -16, -48, -16, -30, 0, -47, 10, -61, 10, -55, -3);
+      path(red, -56, -13, -49, -13, -38, 0, -49, 7, -56, 7, -51, -3);
+      box(-13, 4, 40, 12, ink, 5);
+      for (const x of [-9, 2, 13]) box(x, 9, 8, 4, "#84ecff", 1);
+      box(-50, -16, 111, 25, ink, 13);
+      box(-47, -13, 105, 19, color, 10);
+      box(-39, -10, 73, 4, cream, 2);
+      box(-46, 0, 102, 3, red, 2);
+      c.restore();
+      return;
+    }
+    if (o.art === "saucer") {
+      c.scale(w / 122, h / 32);
+      box(-27, -16, 54, 27, ink, 14);
+      box(-23, -13, 46, 21, "#72d5df", 11);
+      box(-15, -10, 14, 4, cream, 2);
+      path(ink, -61, 4, -31, -4, 31, -4, 61, 4, 58, 10, 25, 16, -25, 16, -58, 10);
+      path(color, -54, 6, -30, -1, 30, -1, 54, 6, 23, 12, -23, 12);
+      for (const x of [-36, -18, 0, 18, 36]) disk(x, 6, 3, "#fff584");
       c.restore();
       return;
     }
