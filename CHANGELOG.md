@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+406.1** · [b88de18](https://github.com/mcbradd/GTFM_Party/commit/b88de1886dd549cc0e7ccd0fad25f7748703302a) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50617107172) · Built 2026-12-20T11:06:54.448Z
+Verified **v0.1.2+407.1** · [0c2577c](https://github.com/mcbradd/GTFM_Party/commit/0c2577cae72b1e3e0bab55f52ffc25c48fbc6a8a) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50617698917) · Built 2026-12-20T11:12:51.431Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [0c2577c](https://github.com/mcbradd/GTFM_Party/commit/0c2577cae72b1e3e0bab55f52ffc25c48fbc6a8a) | Keep each pickup's movement and sprint modifiers inside shared treasure (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [b88de18](https://github.com/mcbradd/GTFM_Party/commit/b88de1886dd549cc0e7ccd0fad25f7748703302a) | Resolve plural keys and containers in shared treasure challenges (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [37cb635](https://github.com/mcbradd/GTFM_Party/commit/37cb635a0e44c1cdd4adf3b0509cafd122d8a704) | Match remote controls to locks by the same paint as keys across gray and grey (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [e5dcee7](https://github.com/mcbradd/GTFM_Party/commit/e5dcee729dd860d370544326ece056bbb8312e61) | Offer each racer Pack when a nearby shared canopy improves their glide (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
