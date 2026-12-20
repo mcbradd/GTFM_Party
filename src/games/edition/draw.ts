@@ -560,7 +560,7 @@ export function painter(c: CanvasRenderingContext2D) {
     if (o.locked || o.open) {
       const x = p.x,
         y = p.y + (o.passage ? -o.h / 2 + 4 : 2);
-      const shackle = o.locked ? x : x + 12;
+      const shackle = o.locked && !o.passage ? x : x + 12;
       box(shackle - 9, y - 17, 18, 20, ink, 8);
       box(shackle - 5, y - 13, 10, 15, cream, 5);
       box(x - 13, y - 6, 26, 21, ink, 5);
@@ -3464,7 +3464,16 @@ export function painter(c: CanvasRenderingContext2D) {
         c.save();
         const on = linked && scene.staging ? scene.poweredByControl(device) : !device.switchedOff;
         const top = Math.min(451, y + device.h / 2 + 6);
-        const label = (linked ? "← " : "") + letters + (on ? " ON" : " OFF");
+        const state = device.doorway
+          ? on
+            ? "OPEN"
+            : device.passage && !scene.staging
+              ? "WAIT"
+              : "CLOSED"
+          : on
+            ? "ON"
+            : "OFF";
+        const label = (linked ? "← " : "") + letters + " " + state;
         c.font = "bold 15px system-ui";
         const half = Math.max(31, Math.ceil(c.measureText(label).width / 2) + 7);
         markers.push({ x, y: top + 12, left: half, right: half, height: 12 });

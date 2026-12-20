@@ -33,6 +33,7 @@ export function actionLabel(item: Idea, secondary = false) {
     if (item.balloonLift) return "Lift";
     return item.fallSpeed ? "Pack" : "Use";
   }
+  if (item.doorway) return item.switchedOff ? "Open" : "Close";
   if (item.courseControl === "button") return "Press";
   if (item.courseControl === "lever") return "Flip";
   if (item.instrument) return item.switchedOff ? "Play" : "Stop";

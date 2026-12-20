@@ -479,7 +479,9 @@ export async function play() {
     );
   }
   function switchTask(devices = scene.raceDevices()) {
-    if (!devices.some((item) => item.courseControl === "plate")) return "Use a switch";
+    if (devices.length && devices.every((item) => item.doorway)) return "Open or close a gate";
+    if (!devices.some((item) => item.courseControl === "plate"))
+      return devices.some((item) => item.doorway) ? "Use a gate or switch" : "Use a switch";
     return devices.every((item) => item.courseControl === "plate")
       ? "Land on a pressure plate"
       : "Land on a plate or use a switch";
@@ -511,7 +513,7 @@ export async function play() {
     remaining ||= 35;
     status.textContent = scene.requireSwitch
       ? "Each runner must " +
-        (scene.raceDevices().some((item) => item.courseControl === "plate")
+        (scene.raceDevices().some((item) => item.courseControl === "plate" || item.doorway)
           ? switchTask().toLowerCase()
           : (room && touchScreen ? "tap " : "press ") + switchControl + " near a device") +
         " before finishing."
@@ -1828,7 +1830,11 @@ export async function play() {
     edits.push(() => scene.remove(placed));
     scene.refreshRaceWind();
     remaining ||= 35;
-    if (idea.linked)
+    if (idea.doorway && idea.locked && !scene.remotelyControlled(placed))
+      status.textContent = "Locked. Add a matching lever, button or pressure plate to open it.";
+    else if (idea.doorway && !scene.remotelyControlled(placed))
+      status.textContent = "Open or close nearby. A gate waits for everyone to clear the opening.";
+    else if (idea.linked)
       status.textContent = scene.remotelyControlled(placed)
         ? "Linked. Any matching switch or plate can run this machine."
         : "Add a " +
@@ -2444,9 +2450,9 @@ export async function play() {
             ({ device, users }) =>
               "P" +
               users.join(" + P") +
-              " switched " +
+              (device.doorway ? " used gate " : " switched ") +
               String.fromCharCode(65 + devices.indexOf(device)) +
-              (device.switchedOff ? " off" : " on"),
+              (device.doorway ? "" : device.switchedOff ? " off" : " on"),
           )
           .join(" / ") +
         (room || (touchScreen && seats[0].control === "WASD")

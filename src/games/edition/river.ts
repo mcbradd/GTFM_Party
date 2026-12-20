@@ -658,6 +658,7 @@ export function river(
     const players = racers.length ? racers : [{ body: hero, shape: courier, bit: 2, dropping }];
     for (const item of props) {
       if (item.pickupOnly) continue;
+      if (item.doorway && racers.length) moveGate(item);
       const shape = item.body.collider(0);
       const angle = item.body.rotation(),
         c = Math.cos(angle),
@@ -697,6 +698,10 @@ export function river(
       // Like field shelves, fixed quay decks support personal loads. Give
       // each seat a contact from above without coupling rivals' bodies.
       let membership = layerBit(layer);
+      if (item.doorway && racers.length) {
+        membership |= 0x7e;
+        shape.setSolverGroups((layerBit(layer) << 16) | layerBit(layer));
+      }
       if (sharedDeck(item, layer)) {
         for (const [seat, loads] of crossings.entries()) {
           if (
@@ -901,7 +906,36 @@ export function river(
     world.propagateModifiedBodyPositionsToColliders();
     return { handle: body.handle, joint: joint.handle };
   }
+  // The requested state and actual opening can differ while a racer,
+  // vehicle or loose object is in the frame. Retry after it clears.
+  function moveGate(gate: Prop) {
+    if (gate.passage !== gate.switchedOff) return;
+    const collider = gate.body.collider(0);
+    if (gate.switchedOff) {
+      const layer = objectLayer(gate);
+      // The solver permits a small overlap while resting against the side.
+      const inside = (shape: R.Collider) =>
+        (shape.contactCollider(collider, 0)?.distance ?? 0) < -0.5;
+      const blocked = (p: Prop) =>
+        !p.fixed && !p.pickupOnly && objectLayer(p) === layer && inside(p.body.collider(0));
+      if (
+        racers.some((r) => !r.finished && r.layer === layer && inside(r.shape)) ||
+        props.some(blocked) ||
+        crossings.some((pieces) => pieces.some(blocked))
+      )
+        return;
+    }
+    gate.open = gate.passage = !gate.switchedOff;
+    collider.setEnabled(!gate.passage);
+    for (const pieces of [props, ...crossings])
+      for (const source of pieces) if (source.hasWind) source.streams = undefined;
+  }
   function toggleDevice(item: Prop) {
+    if (item.doorway && racers.length) {
+      item.switchedOff = !item.switchedOff;
+      moveGate(item);
+      return true;
+    }
     return edit(item, describe(item.switchedOff ? "activated" : "triggered", item));
   }
   function activate(item: Prop) {
@@ -1091,7 +1125,8 @@ export function river(
     world.forEachCollider((collider) => {
       if (
         open &&
-        collider.isEnabled() &&
+        (collider.isEnabled() ||
+          (staging && props.some((item) => item.passage && item.body === collider.parent()))) &&
         (!terrainOnly || (collider.collisionGroups() & terrainGroups) === terrainGroups) &&
         // The display lineup disappears at launch. Only the shared spawn blocks building.
         !(staging && racers.some((r) => r.shape.handle === collider.handle)) &&
@@ -2475,8 +2510,10 @@ export function river(
       (p) =>
         !!p.courseControl ||
         (p.trigger === "device" &&
+          !p.locked &&
           !remotelyControlled(p) &&
-          (p.switchedOff ||
+          (p.doorway ||
+            p.switchedOff ||
             p.noise ||
             p.bouncy ||
             p.launchSpeed ||
@@ -2623,7 +2660,12 @@ export function river(
       if (!props.includes(item) && !crossings[racers.indexOf(r)].includes(item)) continue;
       if (objectLayer(item) !== r.layer) continue;
       // A climber overlaps the ladder. Keep every other obstacle in the ray.
-      const d = reachDistance(item, r.shape, r.body, r.mode?.item.body);
+      let d = reachDistance(item, r.shape, r.body, r.mode?.item.body);
+      // A long vehicle can touch the gate before its driver is in arm's reach.
+      if (!Number.isFinite(d) && item.doorway && r.mode && r.mode.kind !== "Climb") {
+        const bumper = r.mode.item.body.collider(0);
+        d = bumper.contactCollider(item.body.collider(0), 2)?.distance ?? Infinity;
+      }
       if (!Number.isFinite(d)) continue;
       options.push(item);
       if (d < distance) {

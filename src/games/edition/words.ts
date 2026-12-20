@@ -839,7 +839,7 @@ for (const group of [
   "broken damaged busted malfunctioning faulty defective inoperative kaput jammed out-of-order nonfunctional non-functional disabled",
   "repaired mended restored functional working operational",
   "repairing fixing mending restorative",
-  "locked padlocked bolted latched secured",
+  "locked padlocked bolted latched secured closed",
   "open unlocked unlatched unbolted",
   "unlocking key-shaped",
   "sleeping sleepy asleep resting",
@@ -1164,7 +1164,7 @@ function nounStart(head: string[]) {
   return lookup(head.slice(i).join(" ")) ? i : undefined;
 }
 
-export function describe(text: string, selected?: Existing) {
+export function describe(text: string, selected?: Existing, course = false) {
   const invalid = invalidDraft(text);
   if (invalid) throw Error(invalid);
   const name = normalize(text).trimEnd();
@@ -1231,7 +1231,8 @@ export function describe(text: string, selected?: Existing) {
   if (base.material === "ice" && modifiers.get(materialKey) === "ice")
     modifiers.delete(materialKey);
   // Make the built-in lock explicit so opening it always fits in the phrase budget.
-  if (base.hasLock && !modifiers.has(category("locked")!)) add("locked");
+  if (base.hasLock && !(course && base.doorway) && !modifiers.has(category("locked")!))
+    add("locked");
   const hue = modifiers.get("color");
   const color = colors.get(hue ?? "");
   const applied = Array.from(modifiers.values());
@@ -1910,6 +1911,7 @@ function raceNoun(base: Traits) {
   return (
     base.courseSurface ||
     base.courseControl ||
+    base.doorway ||
     base.art === "tree" ||
     base.art === "pine" ||
     base.art === "fruit" ||
@@ -2033,10 +2035,42 @@ export function coursePiece(
   // so a noun like "wood" cannot overwrite the material in "metal wood".
   const selected = text === target?.name ? undefined : target;
   try {
-    const piece = describe(text, selected);
+    const piece = describe(text, selected, true);
     const base = lookup(piece.word);
     if (!base || !raceNoun(base)) return;
     const modifiers = piece.modifiers.map((m) => traits.get(m));
+    if (base.doorway) {
+      if (
+        piece.modifiers.some((m) => {
+          const trait = traits.get(m) ?? "";
+          return (
+            !colors.has(m) &&
+            !controlTraits.has(trait) &&
+            !["locked", "open", "linked"].includes(trait)
+          );
+        })
+      )
+        return;
+      // The original door and garden gate are loose panels. Stand them
+      // upright in a fixed frame, preserving size and shape modifiers.
+      const locked = piece.locked && !piece.modifiers.includes("closed");
+      const passage = !locked && (piece.open || modifiers.includes("activated"));
+      return {
+        ...piece,
+        w: base.hasLock ? piece.w : (piece.w / base.w) * 34,
+        h: base.hasLock ? piece.h : (piece.h / base.h) * 132,
+        fixed: true,
+        handling: "anchored",
+        doorway: true,
+        oneWay: false,
+        trigger: "device",
+        switchedOff: !passage,
+        passage,
+        open: passage,
+        locked,
+        linked: locked || piece.linked,
+      };
+    }
     // Validate the ordinary switchable version first, including its anchor
     // and both power states. Links only belong to the maker's machines.
     if (modifiers.includes("linked")) {
