@@ -4062,7 +4062,7 @@ export function painter(c: CanvasRenderingContext2D) {
     }
     const driver = scene.racers[viewer];
     const stowed =
-      driver.mode?.loadSide && driver.mode.kind !== "Climb" ? driver.cargo?.item : undefined;
+      driver?.mode?.loadSide && driver.mode.kind !== "Climb" ? driver.cargo?.item : undefined;
     for (const crossing of scene.crossings[viewer]) {
       if (crossing === stowed || driver.usedPickups.has(crossing)) continue;
       c.save();
