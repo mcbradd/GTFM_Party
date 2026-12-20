@@ -19,6 +19,7 @@ import {
   crossingPiece,
   describe,
   gap,
+  type Idea,
   type Point,
   type Prop,
   river,
@@ -209,7 +210,7 @@ export async function play() {
   const get = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
   if (portraitTest) get("main").classList.add("portrait-test");
   const sound = instruments(get<HTMLButtonElement>("#sound"));
-  function playInstrument(item: Prop) {
+  function playInstrument(item: Idea) {
     if (item.noise) sound(item.instrument ?? "speaker", item.material);
   }
   const canvas = get<HTMLCanvasElement>("canvas"),
@@ -288,7 +289,7 @@ export async function play() {
   let rematches = 0,
     roomSeed = 0;
   const courseRiver = (profile = ((roomSeed + rematches) % 65536) * 6 + maker) =>
-    river(undefined, undefined, undefined, courseBounds, profile);
+    river(undefined, undefined, playInstrument, courseBounds, profile);
   let scene = courseRiver(),
     dual = false,
     padFirst = false,
@@ -1827,7 +1828,17 @@ export async function play() {
     edits.push(() => scene.remove(placed));
     scene.refreshRaceWind();
     remaining ||= 35;
-    if (idea.art === "escalator")
+    if (idea.linked)
+      status.textContent = scene.remotelyControlled(placed)
+        ? "Linked. Any matching switch or plate can run this machine."
+        : "Add a " +
+          (idea.sampleColor ? idea.sampleColor + " " : "") +
+          "lever or pressure plate to control it from afar. Until then, use it up close.";
+    else if (idea.courseControl && scene.props.some((machine) => scene.controls(placed, machine)))
+      status.textContent =
+        (idea.courseControl === "plate" ? "Land on the plate" : "Use this switch") +
+        " to run matching linked machines for everyone.";
+    else if (idea.art === "escalator")
       status.textContent =
         "Climb to board. Use Start or Stop while riding to switch the motor. Exit to step off.";
     else if (idea.riderJumpSpeed && (modeFor(idea) === "Ride" || modeFor(idea) === "Drive"))

@@ -761,6 +761,7 @@ for (const group of [
   "wheeled rolling wheely wheeling four-wheeled motor-driven",
   "wheel-less wheelless",
   "conveying conveyor-powered",
+  "linked remote-controlled switch-controlled",
   "triggered manual switched-off",
   "activated switched-on",
   "stopped halted motionless parked braked",
@@ -1568,6 +1569,7 @@ export function describe(text: string, selected?: Existing) {
           ? ("face" as const)
           : undefined)),
     handling,
+    linked: has("linked"),
     trigger: broken ? undefined : trigger,
     switchedOff,
     broken,
@@ -2035,6 +2037,17 @@ export function coursePiece(
     const base = lookup(piece.word);
     if (!base || !raceNoun(base)) return;
     const modifiers = piece.modifiers.map((m) => traits.get(m));
+    // Validate the ordinary switchable version first, including its anchor
+    // and both power states. Links only belong to the maker's machines.
+    if (modifiers.includes("linked")) {
+      const local = piece.modifiers.filter((m) => traits.get(m) !== "linked");
+      if (!piece.switchedOff) local.push("triggered");
+      const device = coursePiece(objectPhrase(local, piece.word));
+      if (!device?.fixed || device.courseControl || device.trigger !== "device") return;
+      const linked = describe("linked", device);
+      describe("activated", linked);
+      return linked;
+    }
     // Shared controls are checkpoints. A press changes the signal
     // for everyone, while each racer still needs their own activation.
     if (base.courseControl) {

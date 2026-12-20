@@ -3393,7 +3393,7 @@ export function painter(c: CanvasRenderingContext2D) {
         c.arc(x, y, prop.w / 2 + 4, -Math.PI / 2, Math.PI * ((prop.heat / 0.75) * 2 - 0.5));
         c.stroke();
       }
-      if (prop.switchedOff) {
+      if (prop.switchedOff && !(scene.staging && scene.poweredByControl(prop))) {
         const at = prop.body.translation();
         const x = at.x + prop.w / 2 - 4,
           y = at.y - prop.h / 2 + 4;
@@ -3449,20 +3449,32 @@ export function painter(c: CanvasRenderingContext2D) {
           if (!used.has(item)) disk(x + 8 * i - 20 + offset, top, 3.3, seatColors[i]);
         });
       }
-      scene.raceDevices().forEach((device, i) => {
+      const devices = scene.raceDevices();
+      for (const device of scene.props) {
+        const linked = scene.remotelyControlled(device);
+        if (!linked && !devices.includes(device)) continue;
+        const letters = devices
+          .map((input, i) =>
+            (linked ? scene.controls(input, device) : input === device)
+              ? String.fromCharCode(65 + i)
+              : "",
+          )
+          .join("");
         const { x, y } = device.body.translation();
         c.save();
-        const on = !device.switchedOff;
+        const on = linked && scene.staging ? scene.poweredByControl(device) : !device.switchedOff;
         const top = Math.min(451, y + device.h / 2 + 6);
-        markers.push({ x, y: top + 12, left: 31, right: 31, height: 12 });
-        box(x - 31, top, 62, 23, ink, 7);
+        const label = (linked ? "← " : "") + letters + (on ? " ON" : " OFF");
         c.font = "bold 15px system-ui";
+        const half = Math.max(31, Math.ceil(c.measureText(label).width / 2) + 7);
+        markers.push({ x, y: top + 12, left: half, right: half, height: 12 });
+        box(x - half, top, half * 2, 23, ink, 7);
         c.textAlign = "center";
         c.fillStyle = on ? "#8affcc" : "#ffcf58";
         c.textBaseline = "middle";
-        c.fillText(String.fromCharCode(65 + i) + (on ? " ON" : " OFF"), x, top + 12);
+        c.fillText(label, x, top + 12);
         c.restore();
-      });
+      }
     }
     for (const prop of scene.props) {
       if (!prop.sprayTime || !prop.sprayedFrom) continue;

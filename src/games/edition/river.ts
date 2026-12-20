@@ -219,6 +219,7 @@ export function crossingPiece(text: string) {
   const piece = personalPiece(text);
   if (
     !piece ||
+    piece.linked ||
     (piece.flying && !piece.pickupOnly && !transport(piece)) ||
     (piece.animal && modeFor(piece) !== "Ride") ||
     piece.passage ||
@@ -2450,11 +2451,31 @@ export function river(
       finishPoint()
     );
   }
+  // An explicit paint color selects a circuit. Unpainted controls share
+  // the default circuit regardless of the artwork's built-in color.
+  function controls(control: Prop, machine: Prop) {
+    return machine.linked && !!control.courseControl && control.sampleColor === machine.sampleColor;
+  }
+  function remotelyControlled(machine: Prop) {
+    return machine.linked && props.some((control) => controls(control, machine));
+  }
+  function poweredByControl(machine: Prop) {
+    return props.some((control) => controls(control, machine) && !control.switchedOff);
+  }
+  function syncMachines(sound = true) {
+    for (const machine of props) {
+      if (!remotelyControlled(machine)) continue;
+      const shouldStop = !poweredByControl(machine);
+      if (machine.switchedOff === shouldStop || !toggleDevice(machine)) continue;
+      if (sound && machine.noise) onWhistle?.(machine);
+    }
+  }
   function raceDevices() {
     return props.filter(
       (p) =>
         !!p.courseControl ||
         (p.trigger === "device" &&
+          !remotelyControlled(p) &&
           (p.switchedOff ||
             p.noise ||
             p.bouncy ||
@@ -2486,6 +2507,7 @@ export function river(
   // Resolve actual top contacts after the physics step, including the
   // landing tick. A new arrival earns credit even on an occupied plate.
   function weighPlates() {
+    let changed = false;
     for (const plate of props) {
       if (plate.courseControl !== "plate") continue;
       const surface = plate.body.collider(0);
@@ -2508,10 +2530,12 @@ export function river(
         }
         loads++;
       });
+      if (plate.switchedOff !== !loads) changed = true;
       plate.readingCount = loads;
       plate.switchedOff = !loads;
       plate.powerSource = loads > 0;
     }
+    if (changed) syncMachines();
   }
   type Racer = ReturnType<typeof runner>;
   // A free hull needs enough displacement for the whole group. A runner
@@ -2913,6 +2937,8 @@ export function river(
       item?.art === "escalator" && item.climbPath && !racers[i].mode ? undefined : item,
     );
     const events = switchDevices(switches);
+    // Combine simultaneous presses before applying forces to any player.
+    if (events.length) syncMachines();
     const notices = resolveGrabs(
       inputs.map((input, i) => {
         const r = racers[i];
@@ -3588,6 +3614,9 @@ export function river(
     racers,
     lineUp,
     raceDevices,
+    remotelyControlled,
+    poweredByControl,
+    controls,
     dockedBank,
     carryables,
     nearestDevice,
@@ -3643,6 +3672,7 @@ export function river(
         );
       for (const item of props) supportPassengers(item);
       staging = false;
+      syncMachines(false);
       if (flagCarrier) flag = flagSpot(flagCarrier);
       for (const r of racers) {
         r.facing = Math.sign(openingGoal().x - start.x) || 1;
