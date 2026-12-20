@@ -13,7 +13,7 @@
 
 The [Online match workflow](../../.github/workflows/online-match.yml) follows successful main releases. It runs independently of publishing and checks the public build against the release SHA. The [runner](../../scripts/online-match.mjs) uses six isolated Chromium sessions, real lobby connections and ordinary game controls. It reads course links and score exports through each page’s clipboard boundary. It never substitutes CPU seats or injects simulation state.
 
-Each seat authors a course and races. The runner checks shared layouts, handoffs, device use, pickups, a maker miss, per-round points, cumulative totals and a new match. The Actions summary records the build and results. Reproduce with `npm run match:online` after installing dependencies and Playwright Chromium. Set `RELEASE_SHA` to pin the expected revision.
+Each seat authors a course and races. The runner checks generated courses, personal builds, upward landings, a downward layer change, water recovery, handoffs, device use, pickups, a maker miss, per-round points, cumulative totals and a new match. The Actions summary records the build and results. Reproduce with `npm run match:online` after installing dependencies and Playwright Chromium. Set `RELEASE_SHA` to pin the expected revision.
 
 Investigate failed runs using the reported round and assertion. Separate connection failures from gameplay failures. Fix forward and repeat the affected interaction unattended. Never require a person to test, review or unblock a release. Keep claims about physical devices and subjective experience separate from browser evidence.
 

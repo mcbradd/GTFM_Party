@@ -1,10 +1,10 @@
-import { generateTerrain } from "./terrain";
-import { modeFor, modePosition, type Mode } from "./actions";
-import { react } from "./objects";
-import { accepts } from "./food";
-import { glowReaches } from "./sensors";
-import { distributePower } from "./power";
 import R from "@dimforge/rapier2d-deterministic-compat";
+import { type Mode, modeFor, modePosition } from "./actions";
+import { accepts } from "./food";
+import { react } from "./objects";
+import { distributePower } from "./power";
+import { glowReaches } from "./sensors";
+import { generateTerrain } from "./terrain";
 
 export const bank = 320,
   water = 376,
@@ -13,7 +13,9 @@ export const bank = 320,
   gap = 320;
 export type Point = { x: number; y: number };
 export type Idea = ReturnType<typeof describe>;
-import { coursePiece, feedPhrase, describe, recoat, clearState, repaint, scrub } from "./words";
+
+import { clearState, coursePiece, describe, feedPhrase, recoat, repaint, scrub } from "./words";
+
 export { describe };
 export function keyFits(lock: Idea, key: Idea) {
   return (
@@ -182,14 +184,25 @@ const jumpSpeed = 455;
 const gravity = 1300;
 const walkSpeed = 280;
 const physicsStep = 1 / 120;
-const jumpReach = walkSpeed * (2 * jumpSpeed / gravity + 10 * physicsStep) + 2 * 14;
+const jumpReach = walkSpeed * ((2 * jumpSpeed) / gravity + 10 * physicsStep) + 2 * 14;
 if (gap <= jumpReach) throw new Error("River must exceed unaided jump range");
 
 export function crossingPiece(text: string) {
   const piece = coursePiece(text);
-  if (!piece || piece.flying || piece.animal || piece.passage || piece.round || piece.pickupOnly ||
-      piece.trigger || piece.outputs.spin || piece.climbPath ||
-      piece.w > gap * 2 || piece.h > 120) return;
+  if (
+    !piece ||
+    piece.flying ||
+    piece.animal ||
+    piece.passage ||
+    piece.round ||
+    piece.pickupOnly ||
+    piece.trigger ||
+    piece.outputs.spin ||
+    piece.climbPath ||
+    piece.w > gap * 2 ||
+    piece.h > 120
+  )
+    return;
   return piece;
 }
 
@@ -285,26 +298,44 @@ export function river(
     const idea = crossingPiece(phrase);
     if (!idea) return false;
     const spot = at ?? { x: midstream, y: idea.fixed ? bank - 16 + idea.h / 2 : bank - 90 };
-    if (!Number.isFinite(spot.x) || !Number.isFinite(spot.y) ||
-        spot.x < bounds.left + idea.w/2 || spot.x > bounds.right - idea.w/2 ||
-        spot.y < idea.h/2 || spot.y + idea.h/2 > riverbed ||
-        ((spot.x - idea.w/2 < terrain.near || spot.x + idea.w/2 > terrain.far) &&
-        spot.y + idea.h/2 > bank)) return false;
+    if (
+      !Number.isFinite(spot.x) ||
+      !Number.isFinite(spot.y) ||
+      spot.x < bounds.left + idea.w / 2 ||
+      spot.x > bounds.right - idea.w / 2 ||
+      spot.y < idea.h / 2 ||
+      spot.y + idea.h / 2 > riverbed ||
+      ((spot.x - idea.w / 2 < terrain.near || spot.x + idea.w / 2 > terrain.far) &&
+        spot.y + idea.h / 2 > bank)
+    )
+      return false;
     const body = createPropBody(idea, spot, 0);
     const piece = { ...idea, body, heat: 0, burning: false, fuel: 4 };
-    depthOf.set(piece, objectLayer(piece));
     body.collider(0).setCollisionGroups((layerBit(objectLayer(piece)) << 16) | racer.bit);
     crossings[seat].push(piece);
     return true;
   }
   // Bits 13–15 identify rear terrain. Only the eligible seats see the
   // upper face during descent. This never moves a courier on button press.
-  const layerBit = (depth: number) => depth ? 1 << (12 + depth) : 1;
+  const layerBit = (depth: number) => (depth ? 1 << (12 + depth) : 1);
   const decks: R.Collider[] = [];
-  const depthOf = new Map<Prop, number>();
+  const landingLayers = new WeakMap<Prop, number>();
   function objectLayer(item: Prop) {
     const p = item.body.translation();
-    return depthOf.get(item) ?? terrain.layerBelow(p.x, p.y + item.h / 2, item.w);
+    const owner = racers.find((r) => r.cargo?.item === item);
+    if (owner) return owner.layer;
+    const angle = item.body.rotation();
+    const c = Math.abs(Math.cos(angle)),
+      s = Math.abs(Math.sin(angle));
+    const w = item.round ? item.w : item.w * c + item.h * s;
+    const h = item.round ? item.w : item.h * c + item.w * s;
+    // The solver can spend one frame partially inside a ledge. Project
+    // from the start of that descent so contact can settle before re-layering.
+    const travel = Math.max(0, item.body.linvel().y) * physicsStep;
+    const prior = terrain.ledges[(landingLayers.get(item) ?? 0) - 1];
+    const bottom = p.y + h / 2;
+    const settling = prior && bottom <= prior.y + 8 && bottom >= prior.y;
+    return terrain.layerBelow(p.x, settling ? prior.y : bottom - travel, w);
   }
   function updateDecks() {
     terrain.ledges.forEach((p, i) => {
@@ -313,29 +344,37 @@ export function river(
         if (r.finished || r.mode) continue;
         const feet = r.body.translation().y + 24;
         if (feet > p.y + 1 || r.body.linvel().y < -1) continue;
-        if ((p.layer === r.layer && !r.descending) ||
-            (p.layer === r.layer + 1 && r.ascending) || p.layer === r.layer - 1)
+        if (
+          (p.layer === r.layer && !r.descending) ||
+          (p.layer === r.layer + 1 && r.ascending) ||
+          p.layer === r.layer - 1
+        )
           filter |= r.bit;
       }
-      decks[i].setCollisionGroups(0xff0000 | filter);
+      decks[i].setCollisionGroups(((0x7f | layerBit(p.layer)) << 16) | filter);
     });
   }
   function land(r: Racer) {
     if (r.mode || r.finished || r.body.linvel().y < -1) return;
-    const {x, y} = r.body.translation();
-    const floor = terrain.ledges.find((p,i) =>
-      (decks[i].collisionGroups() & r.bit) && x >= p.x - 2 && x <= p.x + p.width + 2 &&
-      y + 24 >= p.y - 0.1 && y + 24 <= p.y + 1 + r.body.linvel().y * physicsStep);
+    const { x, y } = r.body.translation();
+    const floor = terrain.ledges.find(
+      (p, i) =>
+        decks[i].collisionGroups() & r.bit &&
+        x >= p.x - 2 &&
+        x <= p.x + p.width + 2 &&
+        y + 24 >= p.y - 0.1 &&
+        y + 24 <= p.y + 1 + r.body.linvel().y * physicsStep,
+    );
     // A descending foot can travel several pixels in one step. Resolve
     // that first crossing before the one-way filter tests the next tick.
     if (floor && r.body.linvel().y > 1) {
-      r.body.setTranslation({x, y: floor.y - 24}, true);
-      r.body.setLinvel({x: r.body.linvel().x, y: 0}, true);
+      r.body.setTranslation({ x, y: floor.y - 24 }, true);
+      r.body.setLinvel({ x: r.body.linvel().x, y: 0 }, true);
     }
     if (!floor && y + 24 < bank - 1) return;
     r.layer = floor?.layer ?? 0;
     r.ascending = r.descending = false;
-    r.groups = (r.bit << 16) | 1 | layerBit(r.layer);
+    r.groups = (r.bit << 16) | layerBit(r.layer);
     r.shape.setCollisionGroups(r.groups);
   }
   function platforms() {
@@ -343,11 +382,12 @@ export function river(
       for (const piece of pieces) {
         const r = racers[i];
         const layer = objectLayer(piece);
+        landingLayers.set(piece, layer);
         const below = r.body.translation().y + 24 > piece.body.translation().y - piece.h / 2 + 17;
-        const active = !below && r.layer === layer && r.dropping !== piece.body.handle;
-        // Keep gravity and contacts with the bank while passing up through
-        // a personal platform. Rear decks also admit the owning seat bit.
-        piece.body.collider(0).setCollisionGroups((layerBit(layer) << 16) | (active ? r.bit : 0x80));
+        // Fixed platforms allow passage from below. Falling solids always
+        // need their gravity contacts. No other seat or cargo shares the bit.
+        const active = !piece.fixed || (!below && r.dropping !== piece.body.handle);
+        piece.body.collider(0).setCollisionGroups(active ? (layerBit(layer) << 16) | r.bit : 0);
         if (below && r.dropping === piece.body.handle) r.dropping = undefined;
       }
     }
@@ -360,6 +400,7 @@ export function river(
         s = Math.sin(angle);
       const at = item.body.translation();
       const layer = racers.length ? objectLayer(item) : 0;
+      if (racers.length) landingLayers.set(item, layer);
       let mask = 0xffff;
       for (const player of players) {
         const p = player.body.translation();
@@ -390,7 +431,7 @@ export function river(
       }
       const owner = racers.find((r) => r.cargo?.item === item);
       const groups = owner
-        ? (owner.bit << 22) | 1
+        ? (owner.bit << 22) | layerBit(owner.layer)
         : item.body.handle === hand?.handle
           ? playerGroups
           : !racers.length && mask === 0xffff
@@ -505,7 +546,7 @@ export function river(
       1,
       true,
       undefined,
-      racers.length ? terrainGroups : undefined,
+      racers.length ? shape.collisionGroups() : undefined,
       shape,
       support,
       (collider) => collider.parent()?.handle !== hand?.handle || !hand,
@@ -1275,7 +1316,9 @@ export function river(
       }
     }
     if (!racers.length) consider(hero);
-    else for (const r of racers) if (!r.finished) consider(r.body);
+    else
+      for (const r of racers)
+        if (!r.finished && r.layer === terrain.layerBelow(here.x, here.y)) consider(r.body);
     return { distance, offset };
   }
   // A planned drop competes with the real targets without adding a body to the frozen scene.
@@ -1539,7 +1582,19 @@ export function river(
     let hit: { collider: R.Collider; timeOfImpact: number } | undefined;
     world.forEachCollider((collider) => {
       if (!collider.isEnabled() || collider.parent()?.handle === source.body.handle) return;
-      if (racers.length && (collider.parent()?.isDynamic() || !collider.collisionGroups())) return;
+      if (racers.length) {
+        const parent = collider.parent();
+        if (parent) {
+          const blocker = props.find((p) => p.body.handle === parent.handle);
+          if (
+            !blocker?.fixed ||
+            !collider.collisionGroups() ||
+            objectLayer(blocker) !== objectLayer(source)
+          )
+            return;
+        } else if (decks.includes(collider) && decks.indexOf(collider) + 1 !== objectLayer(source))
+          return;
+      }
       const timeOfImpact = collider.castRay(ray, hit?.timeOfImpact ?? reach, true);
       if (timeOfImpact >= 0) hit = { collider, timeOfImpact };
     });
@@ -1565,7 +1620,12 @@ export function river(
         // runners independently so overlapping players receive equal wind.
         streams[i] ??= windHit(source, ray, reach, true)?.timeOfImpact ?? reach;
         for (const item of props) {
-          if (item.fixed || racers.some((r) => r.cargo?.item === item)) continue;
+          if (
+            item.fixed ||
+            objectLayer(source) !== objectLayer(item) ||
+            racers.some((r) => r.cargo?.item === item)
+          )
+            continue;
           const distance = item.body.collider(0).castRay(ray, streams[i], true);
           if (distance >= 0)
             targets.set(item.body, Math.min(targets.get(item.body) ?? reach, distance));
@@ -1609,6 +1669,7 @@ export function river(
   function* magneticTargets(origin: Point, source?: Prop) {
     for (const target of props) {
       if (target === source || target.fixed || !target.metal) continue;
+      if (source && racers.length && objectLayer(target) !== objectLayer(source)) continue;
       if (racers.some((r) => r.cargo?.item === target)) continue;
       const point = target.body.translation();
       const dx = origin.x - point.x,
@@ -1754,7 +1815,7 @@ export function river(
     sprint = false,
   ): Motion & { grounded: boolean } {
     // Sample all terrain, including the lip of a platform still being passed.
-    const queryGroups = racers.length ? terrainGroups | playerGroups : undefined;
+    const queryGroups = racers.length ? playerGroups : undefined;
     const p = hero.translation(),
       v = hero.linvel();
     const hit = world.castRay(
@@ -1767,8 +1828,12 @@ export function river(
       hero,
     );
     const underfoot = hit?.collider.parent()?.handle;
-    const support = hit && (props.find(o => o.body.handle === underfoot)
-      ?? crossings[racers.findIndex(r => r.body === hero)]?.find(o => o.body.handle === underfoot));
+    const support =
+      hit &&
+      (props.find((o) => o.body.handle === underfoot) ??
+        crossings[racers.findIndex((r) => r.body === hero)]?.find(
+          (o) => o.body.handle === underfoot,
+        ));
     // A bobbing hull may be rising faster than the foot contact tolerance.
     // Only count upward motion relative to it as a jump.
     // Solver impulses differ slightly across overlapping seats. Ignore
@@ -1972,7 +2037,6 @@ export function river(
     }
     stageRace();
   }
-  let personalCrossing = false;
   let requireSwitch = false;
   let snackGoal = 0;
   const isSnack = (item: Prop) => item.fixed && item.pickupOnly && (item.edible || item.drinkable);
@@ -2111,7 +2175,7 @@ export function river(
     let nearest: Prop | undefined;
     let distance = Infinity;
     for (const item of candidates) {
-      if (!props.includes(item)) continue;
+      if (!props.includes(item) || objectLayer(item) !== r.layer) continue;
       // A climber overlaps the ladder. Keep every other obstacle in the ray.
       const d = reachDistance(item, r.shape, r.body, r.mode?.item.body);
       if (!Number.isFinite(d)) continue;
@@ -2154,12 +2218,23 @@ export function river(
   // the same loose object can otherwise finish several ticks apart by seat.
   function integrateRace() {
     const active = racers.filter((r) => !r.finished);
-    const groups: { crossing?: string; p: Point; v: Point; dropping?: number; bodies: R.RigidBody[] }[] = [];
+    const groups: {
+      crossing?: string;
+      p: Point;
+      v: Point;
+      dropping?: number;
+      bodies: R.RigidBody[];
+    }[] = [];
     for (const r of active) {
       if (r.cargo || r.mode) continue; // A grip adds an independent joint.
       const p = r.body.translation(),
         v = r.body.linvel();
-      const crossing = [r.layer, r.ascending, r.descending, ...crossings[racers.indexOf(r)].map(p => p.body.handle)].join("/");
+      const crossing = [
+        r.layer,
+        r.ascending,
+        r.descending,
+        ...crossings[racers.indexOf(r)].map((p) => p.body.handle),
+      ].join("/");
       const same = groups.find(
         (g) =>
           g.crossing === crossing &&
@@ -2372,7 +2447,7 @@ export function river(
         r.descending = true;
         r.ascending = false;
         r.grace = 0;
-        r.body.setLinvel({x: r.body.linvel().x, y: 160}, true);
+        r.body.setLinvel({ x: r.body.linvel().x, y: 160 }, true);
       }
       if (r.mode) {
         const { kind, item } = r.mode;
@@ -2550,12 +2625,16 @@ export function river(
         }
       }
       if (goal && !r.collected) {
-        if (r.layer !== (parcelCarrier ? objectLayer(parcelCarrier) : terrain.layerBelow(goal.x,goal.y))) continue;
+        if (
+          r.layer !==
+          (parcelCarrier ? objectLayer(parcelCarrier) : terrain.layerBelow(goal.x, goal.y))
+        )
+          continue;
         if (!touchesParcel({ x, y }, goal)) continue;
         r.collected = true;
       }
       if (r.layer !== terrain.ledges.length) continue;
-      if (personalCrossing && !crossings[racers.indexOf(r)].length) continue;
+      if (!crossings[racers.indexOf(r)].length) continue;
       if (requireSwitch && !r.switched) continue;
       if (snackGoal && snackCount(r) < snackGoal) continue;
       const tagged =
@@ -2618,7 +2697,7 @@ export function river(
     for (const r of racers) {
       r.nearby = findTargets(
         r,
-        r.finished || r.cargo || r.mode ? [] : free.filter(p => objectLayer(p) === r.layer),
+        r.finished || r.cargo || r.mode ? [] : free,
         r.cargoOptions,
         r.chosenCargo,
       );
@@ -2627,7 +2706,7 @@ export function river(
           (!r.mode || p.pickupOnly || devices.includes(p)) &&
           (!p.pickupOnly || (!r.snacks.has(p) && !r.refueled.has(p) && !(p.fallSpeed && r.glide))),
       );
-      r.target = findTargets(r, r.finished ? [] : available.filter(p => objectLayer(p) === r.layer), r.deviceOptions, r.chosenDevice);
+      r.target = findTargets(r, r.finished ? [] : available, r.deviceOptions, r.chosenDevice);
       if (r.nearby !== r.chosenCargo) r.chosenCargo = undefined;
       if (r.target !== r.chosenDevice) r.chosenDevice = undefined;
     }
@@ -2961,16 +3040,24 @@ export function river(
     objectLayer,
     crossings,
     buildCrossing,
-    startRace(requireCreation = false) {
-      personalCrossing = requireCreation;
-      world.createCollider(R.ColliderDesc.cuboid(gap / 2, 24)
-        .setTranslation(midstream, riverbed + 24));
-      world.createCollider(R.ColliderDesc.cuboid(stepOut.width / 2, 6)
-        .setTranslation(stepOut.x + stepOut.width / 2, stepOut.y + 6));
+    startRace() {
+      world.createCollider(
+        R.ColliderDesc.cuboid(gap / 2, 24).setTranslation(midstream, riverbed + 24),
+      );
+      world.createCollider(
+        R.ColliderDesc.cuboid(stepOut.width / 2, 6).setTranslation(
+          stepOut.x + stepOut.width / 2,
+          stepOut.y + 6,
+        ),
+      );
       for (const p of terrain.ledges)
-        decks.push(world.createCollider(R.ColliderDesc.cuboid(p.width / 2, 5)
-          .setTranslation(p.x + p.width / 2, p.y + 5).setCollisionGroups(0)));
-      for (const item of props) depthOf.set(item, objectLayer(item));
+        decks.push(
+          world.createCollider(
+            R.ColliderDesc.cuboid(p.width / 2, 5)
+              .setTranslation(p.x + p.width / 2, p.y + 5)
+              .setCollisionGroups(0),
+          ),
+        );
       for (const item of props) supportPassengers(item);
       staging = false;
       if (flagCarrier) flag = flagSpot(flagCarrier);

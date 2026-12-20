@@ -14,20 +14,53 @@ export const millwaterTerrain: Biome = {
     { name: "Flume", color: "#bdd6ff", parallax: 0.25 },
   ],
   profiles: [
-    [[20, 58, 355], [88, 120, 260], [144, 180, 184]],
-    [[60, 65, 350], [120, 120, 275], [202, 182, 170]],
-    [[12, 52, 328], [48, 120, 240], [115, 178, 150]],
-    [[65, 56, 370], [154, 110, 250], [220, 177, 165]],
-    [[42, 64, 328], [112, 128, 254], [162, 189, 196]],
-    [[24, 54, 348], [70, 115, 254], [108, 169, 188]],
+    [
+      [20, 58, 355],
+      [88, 120, 260],
+      [144, 180, 184],
+    ],
+    [
+      [60, 65, 350],
+      [120, 120, 275],
+      [202, 182, 170],
+    ],
+    [
+      [12, 52, 328],
+      [48, 120, 240],
+      [115, 178, 150],
+    ],
+    [
+      [65, 56, 370],
+      [154, 110, 250],
+      [220, 177, 165],
+    ],
+    [
+      [42, 64, 328],
+      [112, 128, 254],
+      [162, 189, 196],
+    ],
+    [
+      [24, 54, 348],
+      [70, 115, 254],
+      [108, 169, 188],
+    ],
   ],
 };
 
-export function generateTerrain(round: number, bank: number, gap: number, biome = millwaterTerrain) {
+export function generateTerrain(
+  round: number,
+  bank: number,
+  gap: number,
+  biome = millwaterTerrain,
+) {
   const index = round % biome.profiles.length;
-  const near = 500 - gap / 2, far = 500 + gap / 2;
+  const near = 500 - gap / 2,
+    far = 500 + gap / 2;
   const ledges = biome.profiles[index].map(([offset, height, width], i) => ({
-    x: far + offset, y: bank - height, width, layer: i + 1,
+    x: far + offset,
+    y: bank - height,
+    width,
+    layer: i + 1,
   }));
   const summit = ledges[ledges.length - 1];
   // Project the footprint downwards. A fixed object uses the very same
@@ -41,7 +74,12 @@ export function generateTerrain(round: number, bank: number, gap: number, biome 
     return 0;
   }
   return {
-    index, biome, near, far, ledges, layerBelow,
+    index,
+    biome,
+    near,
+    far,
+    ledges,
+    layerBelow,
     start: { x: near - 205, y: bank - 26 },
     flag: { x: summit.x + summit.width / 2, y: summit.y - 54 },
   };

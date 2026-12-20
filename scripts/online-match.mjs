@@ -28,6 +28,14 @@ const courses = [
   ["water bottle", 455, 193],
 ];
 
+async function buildCrossing(p, phrase) {
+  await p.getByLabel("Your crossing").fill(phrase);
+  await p.getByLabel("Your crossing").press("Enter");
+  await p.waitForFunction(() =>
+    document.querySelector("[role=status]").textContent.includes("builds left"),
+  );
+}
+
 async function client() {
   const page = await browser.newPage({ viewport: { width: 1120, height: 680 } });
   page.setDefaultTimeout(30000);
@@ -103,12 +111,12 @@ try {
     await maker.click("#go");
     await all(async (p, j) => {
       await p.waitForFunction(() => document.querySelector("time").innerText.includes("Ready"));
-      await p.getByLabel("Your crossing").fill(j % 2 ? "bridge" : "plank");
-      await p.getByLabel("Your crossing").press("Enter");
-      await p.waitForFunction(() => document.querySelector("[role=status]").textContent.includes("builds left"));
+      if (i !== 1 || j !== 5) await buildCrossing(p, j % 2 ? "bridge" : "plank");
       if (i === 0) {
         await p.waitForFunction(() => document.querySelector("time").innerText.includes("GO"));
-        await p.waitForFunction(() => document.querySelector("#raceGoal").textContent.includes("0/1"));
+        await p.waitForFunction(() =>
+          document.querySelector("#raceGoal").textContent.includes("0/1"),
+        );
         if (j % 2 === 0) await p.keyboard.press("e", { delay: 80 });
         return;
       }
@@ -124,8 +132,9 @@ try {
         p.waitForFunction(
           () => {
             const cards = [...document.querySelectorAll("section article")];
-            return cards.length === 6 && cards.every((card, j) =>
-              card.innerText.includes(j % 2 === 0 ? "Flag" : "0/1"),
+            return (
+              cards.length === 6 &&
+              cards.every((card, j) => card.innerText.includes(j % 2 === 0 ? "Flag" : "0/1"))
             );
           },
           undefined,
@@ -141,7 +150,11 @@ try {
             { timeout: 4000 },
           );
         } catch (error) {
-          console.error("P" + (j + 1), await p.innerText("#raceGoal"), await p.innerText("section"));
+          console.error(
+            "P" + (j + 1),
+            await p.innerText("#raceGoal"),
+            await p.innerText("section"),
+          );
           throw error;
         } finally {
           if (j % 2) await p.keyboard.up("w");
@@ -161,9 +174,32 @@ try {
       if (i === 5 && i === j) return;
       const hud = p.locator("#raceGoal");
       const waitForLayer = async (name) => {
-        await p.waitForFunction((label) => document.querySelector("#raceGoal").textContent.includes(label), name, {timeout: 3500});
+        await p.waitForFunction(
+          (label) => document.querySelector("#raceGoal").textContent.includes(label),
+          name,
+          { timeout: 3500 },
+        );
       };
       try {
+        if (i === 1 && j === 5) {
+          // The other five bridges cannot carry P6. Jump at the near lip,
+          // wade back to the step and build without a reset or lost credit.
+          await p.waitForTimeout(575);
+          await p.keyboard.press("w", { delay: 90 });
+          await waitForLayer("Jump left to the quay");
+          assert.match(await hud.innerText(), /Build your crossing/);
+          await p.keyboard.up("d");
+          await p.keyboard.down("a");
+          await p.waitForTimeout(1000);
+          await p.keyboard.press("w", { delay: 90 });
+          await p.waitForTimeout(780);
+          await p.keyboard.up("a");
+          await buildCrossing(p, "plank");
+          await waitForLayer("Reach the red flag");
+          assert.doesNotMatch(await hud.innerText(), /Jump left/);
+          await p.keyboard.down("d");
+          console.log("P6 recovered from water, kept switch credit and built a crossing");
+        }
         let key = "d";
         const until = Date.now() + 10000;
         while (Date.now() < until) {
@@ -186,18 +222,18 @@ try {
         }
         assert.match(await hud.innerText(), /↑ Jump/);
         for (const layer of ["Sluice", "Wheel deck"]) {
-          await p.keyboard.press("w", {delay: 90});
+          await p.keyboard.press("w", { delay: 90 });
           await waitForLayer(layer);
         }
         if (!i) {
-          await p.keyboard.press("s", {delay: 90});
+          await p.keyboard.press("s", { delay: 90 });
           await waitForLayer("Sluice");
-          await p.keyboard.press("w", {delay: 90});
+          await p.keyboard.press("w", { delay: 90 });
           await waitForLayer("Wheel deck");
         }
-        await p.keyboard.press("w", {delay: 90});
+        await p.keyboard.press("w", { delay: 90 });
       } catch (error) {
-        console.error("P" + (j+1), await hud.innerText(), await p.innerText("section"));
+        console.error("P" + (j + 1), await hud.innerText(), await p.innerText("section"));
         throw error;
       }
     });
@@ -267,7 +303,7 @@ try {
         "\n\n" +
         report +
         "\n\nP1, P3 and P5 activated the raised apple from the ground. P2, P4 and P6 still needed it, then jumped to collect it. All six created crossings, climbed two layers, dropped one, climbed again and finished." +
-        "\n\nAll six courses, scores, maker handoffs and rematch agreed.\n",
+        "\n\nP6 missed the unaided jump, climbed out of the water, kept switch credit, built a crossing and finished. All six courses, scores, maker handoffs and rematch agreed.\n",
     );
 } finally {
   await browser.close();

@@ -2693,7 +2693,15 @@ export function painter(c: CanvasRenderingContext2D) {
   ) => {
     if (edition) {
       if (edition.reduced) time = 0;
-      millwater(c, edition.maker, scene.bounds.left, scene.bounds.right, time, scene.terrain, edition.reduced);
+      millwater(
+        c,
+        edition.maker,
+        scene.bounds.left,
+        scene.bounds.right,
+        time,
+        scene.terrain,
+        edition.reduced,
+      );
     } else landscape(time, scene.bounds);
     const left = route?.zone && pos ? scene.zoneStart(pos.x) : scene.zoneLeft;
     if (left !== undefined) {
@@ -2833,13 +2841,26 @@ export function painter(c: CanvasRenderingContext2D) {
     }
     for (const crossing of scene.crossings[edition?.seat ?? 0]) {
       c.save();
-      if (scene.objectLayer(crossing) !== scene.racers[edition?.seat ?? 0].layer) c.globalAlpha *= 0.45;
-      object(crossing, crossing.body.translation(), crossing.body.rotation(), time, false, false, scene.rainDistance);
+      if (scene.objectLayer(crossing) !== scene.racers[edition?.seat ?? 0].layer)
+        c.globalAlpha *= 0.45;
+      object(
+        crossing,
+        crossing.body.translation(),
+        crossing.body.rotation(),
+        time,
+        false,
+        false,
+        scene.rainDistance,
+      );
       c.restore();
     }
     for (const prop of scene.props) {
       c.save();
-      if (edition && !scene.staging && scene.objectLayer(prop) !== scene.racers[edition.seat ?? 0].layer)
+      if (
+        edition &&
+        !scene.staging &&
+        scene.objectLayer(prop) !== scene.racers[edition.seat ?? 0].layer
+      )
         c.globalAlpha *= 0.45;
       const highlighted = prop === selected || prop === inspected || prop === scene.held();
       if (prop.opacity < 1 && !highlighted && !scanned.has(prop)) {

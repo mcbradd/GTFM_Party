@@ -1,4 +1,5 @@
 import { courseBounds, type Point, type Prop, type river } from "./river";
+import { millwaterTerrain } from "./terrain";
 import { coursePiece } from "./words";
 
 type Scene = ReturnType<typeof river>;
@@ -47,6 +48,19 @@ function point(value: unknown): Point {
   return { x: value[0], y: value[1] };
 }
 
+// Only a standalone replay reads its generated profile from the link.
+// In an online match all peers have already chosen it from the maker turn.
+export function replayProfile(hash: string) {
+  if (!hash.startsWith(prefix) || hash.length > 8192) return;
+  try {
+    const [index] = JSON.parse(decodeURIComponent(hash.slice(prefix.length)));
+    if (Number.isInteger(index) && index >= 0 && index < millwaterTerrain.profiles.length)
+      return index;
+  } catch {
+    return;
+  }
+}
+
 // Only call on a fresh world. Discard the whole world on any rejected row.
 export function openRace(scene: Scene, hash: string) {
   if (!hash.startsWith(prefix) || hash.length > 8192) return false;
@@ -54,8 +68,15 @@ export function openRace(scene: Scene, hash: string) {
     const layout = JSON.parse(decodeURIComponent(hash.slice(prefix.length)));
     if (!Array.isArray(layout) || layout.length !== 5) return false;
     const [profile, parcel, rows, switches, count] = layout;
-    if (profile !== scene.terrain.index || typeof switches !== "boolean" ||
-        !Number.isInteger(count) || count < 0 || !Array.isArray(rows) || rows.length > 8) return false;
+    if (
+      profile !== scene.terrain.index ||
+      typeof switches !== "boolean" ||
+      !Number.isInteger(count) ||
+      count < 0 ||
+      !Array.isArray(rows) ||
+      rows.length > 8
+    )
+      return false;
     if (!scene.staging) scene.lineUp();
     for (const row of rows) {
       if (!Array.isArray(row) || row.length !== 3) return false;

@@ -9,9 +9,18 @@ import { cpuCourse } from "./cpuCourses";
 import { painter, seatColors } from "./draw";
 import { names, portrait as pressPass } from "./millwater";
 import { checkpoint, type RoundRecord, readMatch } from "./raceHistory";
-import { boundaryHint, openRace, raceLink } from "./raceLink";
+import { boundaryHint, openRace, raceLink, replayProfile } from "./raceLink";
 import { raceRoom } from "./raceRoom";
-import { bank, courseBounds, crossingPiece, describe, gap, type Point, type Prop, river } from "./river";
+import {
+  bank,
+  courseBounds,
+  crossingPiece,
+  describe,
+  gap,
+  type Point,
+  type Prop,
+  river,
+} from "./river";
 import { communityAdjectives, communityObjects, courseNames, coursePiece } from "./words";
 import "@fontsource/bangers/latin-400.css";
 import "./party.css";
@@ -186,8 +195,8 @@ export async function play() {
  <nav><div class="word-entry"><input maxlength="64" role="combobox" autocomplete="off" aria-controls="pieces" aria-autocomplete="list" aria-expanded="false" aria-label="Course piece" value="tiny crate"><div id="pieces" role="listbox" aria-label="Race words" hidden></div></div>
  <button id="parcel">Add parcel</button><button id="snackRule" hidden>Require snacks</button><button id="switchRule" hidden>Require switch</button><button id="removePiece" hidden>Remove</button><button id="undo">Undo</button><div id="review" hidden><button id="prior" aria-label="Previous course">&#9664;</button> <span id="courseName" aria-live="polite"></span> <button id="later" aria-label="Next course">&#9654;</button></div><button id="remix" hidden>Remix</button><button id="copyCourse">Copy course</button><input id="manualCourse" aria-label="Course link" readonly hidden><button id="go">Start race</button></nav>
  <form id="crossing" hidden>
-   <label>Build or tap terrain <input aria-label="Your crossing" maxlength="64" autocomplete="off" placeholder="plank, loose crate…"></label>
-   <button>Build</button><button type="button" data-piece="plank">Plank</button><button type="button" data-piece="ice bridge">Ice bridge</button>
+   <label>Type, then tap terrain <input aria-label="Your crossing" maxlength="64" autocomplete="off" placeholder="plank, loose crate…"></label>
+   <button>Build</button><button type="button" data-piece="plank">Plank</button><button type="button" data-piece="long ice bridge">Long ice bridge</button>
  </form>
  <p role="status"></p>
  </main>`;
@@ -269,7 +278,8 @@ export async function play() {
     };
   });
   let maker = 0;
-  const courseRiver = (profile = maker) => river(undefined, undefined, undefined, courseBounds, profile);
+  const courseRiver = (profile = maker) =>
+    river(undefined, undefined, undefined, courseBounds, profile);
   let scene = courseRiver(),
     dual = false,
     padFirst = false,
@@ -509,7 +519,8 @@ export async function play() {
     const racing = phase === "race";
     const runner = scene.racers[seat];
     const tasks: string[] = [];
-    if ((racing || phase === "ready") && !scene.crossings[seat].length) tasks.push("Build your crossing");
+    if ((racing || phase === "ready") && !scene.crossings[seat].length)
+      tasks.push("Build your crossing");
     if (scene.snackGoal) {
       const count = racing ? scene.snackCount(runner) : 0;
       if (count < scene.snackGoal) {
@@ -522,8 +533,12 @@ export async function play() {
     const label = tasks.length ? tasks.join(" + ") + " → Flag" : "Reach the red flag";
     const location = scene.terrain.biome.layers[runner.layer].name;
     const dx = scene.flag.x - runner.body.translation().x;
-    const hint = runner.body.translation().y > bank + 30 ? "Jump left to the quay" :
-      Math.abs(dx) <= 26 ? "↑ Jump" : (dx > 0 ? "→ " : "← ") + Math.round(Math.abs(dx));
+    const hint =
+      runner.body.translation().y > bank + 30
+        ? "Jump left to the quay"
+        : Math.abs(dx) <= 26
+          ? "↑ Jump"
+          : (dx > 0 ? "→ " : "← ") + Math.round(Math.abs(dx));
     if (racing && runner.finished) crossingForm.hidden = true;
     const text =
       racing && !demo
@@ -810,7 +825,7 @@ export async function play() {
     review.hidden = false;
     prior.hidden = later.hidden = rounds.length === 1;
     display?.dispose();
-    display = courseRiver(viewed);
+    display = courseRiver(replayProfile(new URL(rounds[viewed].url).hash) ?? viewed);
     display.lineUp();
     if (!openRace(display, new URL(rounds[viewed].url).hash)) {
       display.dispose();
@@ -1155,9 +1170,16 @@ export async function play() {
     if (kind === "buildCrossing" && (phase === "ready" || phase === "race")) {
       const seat = host ? from : values[2];
       const [x, y] = values;
-      const at = typeof x === "number" && typeof y === "number" ? {x,y} : undefined;
-      if (typeof seat !== "number" || !Number.isInteger(seat) || seat < 0 || seat >= 6 ||
-          typeof value !== "string" || value.length > 64 || !scene.buildCrossing(seat, value, at)) {
+      const at = typeof x === "number" && typeof y === "number" ? { x, y } : undefined;
+      if (
+        typeof seat !== "number" ||
+        !Number.isInteger(seat) ||
+        seat < 0 ||
+        seat >= 6 ||
+        typeof value !== "string" ||
+        value.length > 64 ||
+        !scene.buildCrossing(seat, value, at)
+      ) {
         if (seat === room.seat) status.textContent = "Place the whole object above the ground.";
         else if (host) room.send(["rejectCrossing", turn(), seat]);
         return;
@@ -1168,8 +1190,13 @@ export async function play() {
         crossingForm.hidden = pieces.length >= 3;
         crossingInput.value = "";
         const layer = scene.objectLayer(pieces[pieces.length - 1]);
-        status.textContent = value + " · " + scene.terrain.biome.layers[layer].name +
-          " · " + (3 - pieces.length) + " builds left · Up jumps back, Down drops forward";
+        status.textContent =
+          value +
+          " · " +
+          scene.terrain.biome.layers[layer].name +
+          " · " +
+          (3 - pieces.length) +
+          " builds left · Up jumps back, Down drops forward";
       }
       return;
     }
@@ -1276,7 +1303,7 @@ export async function play() {
     phase = "race";
     remaining = 20;
     title.textContent = "Reach the red flag!";
-    scene.startRace(!!room);
+    scene.startRace();
     for (const prop of scene.props) playInstrument(prop);
   }
 
@@ -1337,6 +1364,12 @@ export async function play() {
         ? location.hash
         : "";
     if (source) {
+      const replay = !room ? replayProfile(source) : undefined;
+      if (replay !== undefined && replay !== scene.terrain.index) {
+        scene.dispose();
+        scene = courseRiver(replay);
+        scene.lineUp();
+      }
       if (openRace(scene, source)) {
         view.fit(scene);
         for (const p of scene.props) edits.push(() => scene.remove(p));
@@ -1387,7 +1420,8 @@ export async function play() {
         ? "Tap to place. Drag empty space to pan. Pinch to zoom."
         : "Click to place. Drag empty space to pan or a piece to move it. Scroll to zoom.";
     if (room)
-      status.textContent = "Place obstacles between the banks. Each racer builds a crossing. First edit starts 35s.";
+      status.textContent =
+        "Place obstacles between the banks. Each racer builds a crossing. First edit starts 35s.";
     hud();
   }
   second.onclick = () => {
@@ -1728,7 +1762,11 @@ export async function play() {
       status.textContent = "The belt has no grip. Try a clean sticky conveyor for traction.";
     else
       status.textContent =
-        "Placed " + idea.name + ". Reach the flag in 20 seconds. Up jumps, Down drops through.";
+        "Placed " +
+        idea.name +
+        " on the " +
+        scene.terrain.biome.layers[scene.objectLayer(placed)].name +
+        " layer. Up jumps back, Down drops forward.";
   }
   function makerControls(dt: number) {
     const owner = seats[phase === "result" ? (maker + 1) % 6 : maker];
@@ -1876,12 +1914,7 @@ export async function play() {
     const first = scene.openingGoal();
     title.textContent = first.x < scene.startPoint.x ? "← Start left!" : "Start right! →";
     parcelMode(false);
-      parcel.hidden =
-      input.hidden =
-      undo.hidden =
-      go.hidden =
-      roster.hidden =
-        true;
+    parcel.hidden = input.hidden = undo.hidden = go.hidden = roster.hidden = true;
     status.textContent = scene.requireSwitch
       ? "Each runner must start or stop a device with E / Enter / gamepad X" +
         (scene.parcel ? " and collect the parcel" : "") +
@@ -2095,7 +2128,9 @@ export async function play() {
           const device = needsSwitch ? scene.nearestDevice(p) : undefined;
           const goal = device ?? target ?? scene.flag;
           const forward = goal.x < p.x ? 1000 - p.x : p.x;
-          if (started) direction = Math.abs(goal.x - p.x) < 8 && !device && !target ? 0 : Math.sign(goal.x - p.x);
+          if (started)
+            direction =
+              Math.abs(goal.x - p.x) < 8 && !device && !target ? 0 : Math.sign(goal.x - p.x);
           take = !!r.nearby && Math.abs(r.body.linvel().x) < 10 && forward > 270;
           use = needsSwitch
             ? r.target?.trigger === "device" && started
@@ -2312,7 +2347,12 @@ export async function play() {
       aiming ? { parcel: true } : undefined,
       undefined,
       0,
-      { seat: demo ? maker : room?.seat, maker: display ? viewed : maker, reduced: reduced.matches, tagTop },
+      {
+        seat: demo ? maker : room?.seat,
+        maker: display ? viewed : maker,
+        reduced: reduced.matches,
+        tagTop,
+      },
     );
     context.restore();
     context.save();

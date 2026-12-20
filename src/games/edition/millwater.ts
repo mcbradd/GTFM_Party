@@ -1,5 +1,5 @@
-import type { generateTerrain } from "./terrain";
 import { bank, gap, type Point, riverbed, stepOut, water } from "./river";
+import type { generateTerrain } from "./terrain";
 
 export const names = ["Pip", "Tack", "Pearl", "Quill", "Snip", "Mallow"];
 export const pressColors = ["#ad3326", "#214fa7", "#006661", "#802d77", "#37611c", "#9f4112"];
@@ -150,7 +150,15 @@ export function portrait(i: number) {
   return canvas.toDataURL();
 }
 
-export function millwater(c: Pen, round: number, left: number, right: number, t: number, terrain: ReturnType<typeof generateTerrain>, reduced: boolean) {
+export function millwater(
+  c: Pen,
+  round: number,
+  left: number,
+  right: number,
+  t: number,
+  terrain: ReturnType<typeof generateTerrain>,
+  reduced: boolean,
+) {
   c.save();
   // Continue the backdrop through the edges of tall and ultrawide viewports.
   const { a, e, f } = c.getTransform();
@@ -259,10 +267,19 @@ export function millwater(c: Pen, round: number, left: number, right: number, t:
   rect(terrain.near, riverbed, gap, 3, 0, "#80bacc");
   rect(stepOut.x, stepOut.y, stepOut.width, 13, 2, ink);
   rect(stepOut.x, stepOut.y, stepOut.width, 4, 1, paper);
-  shape(brass, 0, stepOut.x + 9, stepOut.y - 12, stepOut.x + 25, stepOut.y - 21, stepOut.x + 25, stepOut.y - 3);
+  shape(
+    brass,
+    0,
+    stepOut.x + 9,
+    stepOut.y - 12,
+    stepOut.x + 25,
+    stepOut.y - 21,
+    stepOut.x + 25,
+    stepOut.y - 3,
+  );
   // Recessed machinery travels with its plane. The load-bearing rim and
   // its landing marks stay registered to the physics edge on every device.
-  for (const {x, y, width: w, layer} of terrain.ledges.toReversed()) {
+  for (const { x, y, width: w, layer } of terrain.ledges.toReversed()) {
     const plane = planes[layer];
     c.save();
     c.translate(x + w / 2 + travel * plane.parallax, y);
@@ -281,8 +298,7 @@ export function millwater(c: Pen, round: number, left: number, right: number, t:
         rect(dx + 1, 9, 2, 120, 0, "#afbed7");
       }
     } else {
-      for (let j = -4; j <= 4; j++)
-        rect(j * 28, 10, 15, bank - y - 10, 1, "#36435a");
+      for (let j = -4; j <= 4; j++) rect(j * 28, 10, 15, bank - y - 10, 1, "#36435a");
     }
     c.restore();
     rect(x, y, w, 14, 3, ink);

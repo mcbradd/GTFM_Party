@@ -10,13 +10,13 @@ Choose **Demo** to watch six CPU players or **Solo** to race five. Hosts can sta
 
 ### Moving around the course
 
-The banks extend half a screen farther on each side. Choose **Set route** to put the shared start and flag on those banks. The strip at the top shows your view in white, the start in green, a parcel in gold and the flag in red.
+The banks extend half a screen farther on each side. Millwater generates a common start on the quay and a flag on the high flume. The maker places obstacles and optional objectives. The banks are too far apart for a running jump. The strip at the top shows your view in white, the start in green, a parcel in gold and the flag in red.
 
 - **Touch** - Pinch to zoom or drag empty space to pan. Tap to place. Hold still for a third of a second, then slide to aim precisely. Drag an existing piece to move it.
 - **Mouse and keyboard** - Scroll to zoom at the pointer. Drag empty space or use the middle mouse button to pan. Outside the word box, use I/J/K/L to pan, + and - to zoom, and 0 to reset.
 - **Gamepad** - Pan with the right stick. Zoom with D-pad up/down while building or Y/B during the race. The left stick still aims in the controller editor.
 
-At the countdown the view fits the course. During the race it keeps all unfinished runners together, limiting pan and zoom as they spread out. Moving the view on your device leaves everyone else's controls and the clock alone.
+At the countdown the view fits the course. During the race the camera follows your courier. Moving the view on your device leaves everyone else's controls and the clock alone.
 
 After round six, **Copy match** saves the build ID, race times, missed goals and points to your clipboard. It leaves out room codes, names and course links. Before starting a rematch, paste the results into your notes. You can add your observations to the [public playtest form](https://github.com/mcbradd/GTFM_Party/issues/new?template=play-feedback.md). Nothing is posted automatically.
 
@@ -32,7 +32,7 @@ If the page reloads, choose **Resume after round** in the same tab to recover co
 
 After a race, browse the original courses with the arrows or LB/RB. Each card keeps the current match total on top. The star marks the maker of the displayed course. The second line shows that race’s place, finish time and points, or the missed objective and points. **Copy course** copies the displayed layout. The next human maker can choose **Remix** or press gamepad Y to edit that layout with the current match scores intact. Choose the normal build button or press Start for a fresh course. Remixing after round six opens a new match with scores reset.
 
-CPU makers take turns with five courses. Race left across mud, switch a conveyor, chase a flying flag, jump for a parcel or bring one back across the bridge. Rematching rotates which course each CPU makes. Use **Copy course** to open any of them in the editor as P1.
+CPU makers take turns with five courses. Jump for pizza, ring a bell, dodge a dragon or collect parcels. Rematching rotates which course each CPU makes. Use **Copy course** to open any of them in the editor as P1.
 
 Type a few letters to see matching race pieces. For example, type `shy do` and choose `shy dog` with a click or the arrow keys and **Enter**. If a word fails, press **Enter** to highlight it and type a replacement. You can keep the rest of the phrase.
 
@@ -48,15 +48,19 @@ Try a **long rope**, **magic beanstalk**, **cargo net**, **scaffolding** or **cl
 
 On touchscreens, hold on the course to magnify your aim. A check means the placement fits. Slide outside the course and release to cancel.
 
-Drag a piece to reposition it, or select it and click a destination. To change the starter bridge, select it, type `slippery` and press **Enter**. Use **Cancel** to keep the original or **Undo** to reverse the last edit. An attached parcel follows the edited piece.
+Drag a piece to reposition it, or select it and click a destination. To change a plank, select it, type `slippery` and press **Enter**. Use **Cancel** to keep the original or **Undo** to reverse the last edit. An attached parcel follows the edited piece.
 
-Select a piece and choose **Remove**, press **Delete** outside the word field or use **LT** on the maker's controller. The flag and parcel stay where their carrier was. Removing the last switchable device clears the switch requirement. **Undo** puts the piece and its rules back.
+Select a piece and choose **Remove**, press **Delete** outside the word field or use **LT** on the maker's controller. A parcel stays where its carrier was. Removing the last switchable device clears the switch requirement. **Undo** puts the piece and its rules back.
 
-Choose **Set route**. Click above either bank to set the start for all six players, then click open space for the finish or a piece to carry the flag. For a vertical race, put a **magic beanstalk** beside the start, choose **Set route**, tap the starting bank and then the beanstalk. The flag sits at the top. Nearby finishes need a rise of at least 140 course units and a stationary flag. For a moving finish, try starting on the right and racing left toward a soccer ball. A splash returns you to the shared start. If the flag carrier falls out of play, the flag returns to its position at the start of the race.
+### Make your own crossing
+
+During countdown or racing, type a support such as `long plank` and tap where you want it. **Build** places it in the middle of the river. You can also choose **Plank** for a quick crossing. Each racer, including the maker, has three builds. Only you can stand on your creations. A loose crate falls onto the first surface below it. A fixed crate stays at the chosen height on that surface’s layer.
+
+Run across, then jump through the **Sluice**, **Wheel deck** and **Flume** in order. Landing moves you one layer back. Down drops you toward the layer in front. Objects on other layers appear faded. If you miss the crossing, wade left and jump from the marked step to the quay. The clock keeps running and you keep your pickups.
 
 ### Building with a controller
 
-On your gamepad turn, press **Start** to build. Aim with either stick, cycle pieces with **LB/RB**, select or place with **A**, cancel or undo with **B**, and use **X** to place or remove a parcel. Press **Back/Select** to set a route and **A** to place each marker. Press **Y** for the word wheel. Aim at a group and press the face button matching the letter's position. Use **LT/RT** to highlight a match. **Start** accepts it and closes the wheel. Press **Start** on the course to race.
+On your gamepad turn, press **Start** to build. Aim with either stick, cycle pieces with **LB/RB**, select or place with **A**, cancel or undo with **B**, and use **X** to place or remove a parcel. Press **Y** for the word wheel. Aim at a group and press the face button matching the letter's position. Use **LT/RT** to highlight a match. **Start** accepts it and closes the wheel. Press **Start** on the course to race.
 
 ### Parcels, crates and switches
 
@@ -70,7 +74,7 @@ Place food such as an apple, pizza and a carrot. Choose **Require snacks** or cl
 
 Choose **Require switch** (maker gamepad RT) with a switchable device on the course. Each runner must start or stop any device before reaching the flag. Simultaneous presses count for everyone who pressed. A splash keeps credit. If there is a parcel, collect it in either order with the switch. Each seat shows its next goal.
 
-Try a shared switch. Undo the starter bridge, type `triggered conveying plank` and place it across the water level with the banks. Start the race and use **E**, **Enter** or **gamepad X** when your seat shows **Start A**. Every runner on the belt gets the boost. Switch it off before a rival catches up. Simultaneous presses change the device once.
+Try a shared switch. Type `triggered conveying plank` and place it across the water level with the banks. Start the race and use **E**, **Enter** or **gamepad X** when your seat shows **Start A**. Every runner on the belt gets the boost. Switch it off before a rival catches up. Simultaneous presses change the device once.
 
 For a portable switch, place a `light triggered bell` on the bridge. **Grab** (F) carries or drops the bell. **Switch** (E) rings or silences it. Other players within reach can switch it even while you carry it. If the maker requires a switch, each player must press it themselves. A sunken required switch returns to an open spot on the starting bank.
 

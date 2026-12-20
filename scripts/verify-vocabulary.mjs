@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { briefs, orderOf } from "../src/games/edition/vocabulary.ts";
 import { raceScores } from "../src/core/raceScores.ts";
+import { briefs, orderOf } from "../src/games/edition/vocabulary.ts";
 
 const response =
   (trigger, effect) =>
@@ -91,6 +91,7 @@ export async function verifyVocabulary(server) {
         phrase + " course round trip",
       );
       assert.equal(scene.props[0].name, piece.name);
+      for (let seat = 0; seat < 6; seat++) assert(scene.buildCrossing(seat, "plank"));
       scene.startRace();
       for (const runner of scene.racers)
         runner.body.setTranslation({ x: 500, y: 190 - piece.h / 2 - 24 }, true);
