@@ -27,12 +27,14 @@ export function actionLabel(item: Idea, secondary = false) {
   const mode = !secondary && modeFor(item);
   if (mode) return mode;
   if (item.pickupOnly) {
+    if (item.keyType) return "Take key";
     if (item.drinkable) return "Drink";
     if (item.edible) return "Eat";
     if (item.thrust) return "Equip";
     if (item.balloonLift) return "Lift";
     return item.fallSpeed ? "Pack" : "Use";
   }
+  if (item.doorway && item.locked) return item.switchedOff ? "Unlock" : "Lock";
   if (item.doorway) return item.switchedOff ? "Open" : "Close";
   if (item.courseControl === "button") return "Press";
   if (item.courseControl === "lever") return "Flip";

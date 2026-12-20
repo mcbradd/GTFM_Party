@@ -20,6 +20,7 @@ import {
   describe,
   gap,
   type Idea,
+  lockHint,
   type Point,
   type Prop,
   river,
@@ -479,6 +480,8 @@ export async function play() {
     );
   }
   function switchTask(devices = scene.raceDevices()) {
+    if (devices.length && devices.every((item) => item.locked))
+      return devices.length === 1 ? "Use " + lockHint(devices[0]) : "Use a key at a gate";
     if (devices.length && devices.every((item) => item.doorway)) return "Open or close a gate";
     if (!devices.some((item) => item.courseControl === "plate"))
       return devices.some((item) => item.doorway) ? "Use a gate or switch" : "Use a switch";
@@ -550,7 +553,10 @@ export async function play() {
         tasks.push("◆ " + progress);
       }
     }
-    if (scene.requireSwitch && !(racing && runner.switched)) tasks.push(switchTask(devices));
+    if (scene.requireSwitch && !(racing && runner.switched)) {
+      const ready = devices.length === 1 && devices[0].locked && scene.hasGateKey(runner, devices[0]);
+      tasks.push(ready ? "Use key at gate" : switchTask(devices));
+    }
     if (scene.parcel && !(racing && runner.collected)) tasks.push("Touch the parcel");
     const label = tasks.length ? tasks.join(" + ") + " → Flag" : "Reach the red flag";
     const dx = scene.flag.x - runner.body.translation().x;
@@ -581,6 +587,13 @@ export async function play() {
     else if (!craft && runner.grace && scene.terrain.jumpAhead(position.x, position.y + 24, 1))
       hint += " · ↑ Leap";
     else if (Math.abs(dx) <= 26 && height <= 3 && runner.grace) hint = "↑ Jump";
+    const keys = Array.from(runner.usedPickups).filter((item) => item.keyType);
+    if (keys.length) {
+      const last = keys[keys.length - 1];
+      const name = last.keyType === "master" ? "master" : last.sampleColor;
+      hint += " · " + (name ? name + " key" : "Key");
+      if (keys.length > 1) hint += " +" + (keys.length - 1);
+    }
     if (runner.liftTicks) hint += " · Lift " + Math.ceil(runner.liftTicks / 120) + "s";
     if (runner.assists.size < required)
       hint += " · Use different items " + runner.assists.size + "/" + required;
@@ -1228,6 +1241,7 @@ export async function play() {
     }
     if (built.fixed && (built.bouncy || built.launchSpeed)) return "Land on top to bounce";
     if (built.pickupOnly) {
+      if (built.keyType) return "Take the key, then use it beside a matching gate";
       if (built.thrust) return actionLabel(built) + ", then jump again in midair";
       if (built.balloonLift) return "Down releases lift · Try a jetpack or spring next";
       if (built.fallSpeed) return actionLabel(built) + ", then jump to glide. Down dives";
@@ -1831,7 +1845,9 @@ export async function play() {
     scene.refreshRaceWind();
     remaining ||= 35;
     if (idea.doorway && idea.locked && !scene.remotelyControlled(placed))
-      status.textContent = "Locked. Add a matching lever, button or pressure plate to open it.";
+      status.textContent = "Use " + lockHint(idea) + " at the gate, or add a matching control.";
+    else if (idea.keyType)
+      status.textContent = "Each racer can take a key here. Use it beside a matching locked gate.";
     else if (idea.doorway && !scene.remotelyControlled(placed))
       status.textContent = "Open or close nearby. A gate waits for everyone to clear the opening.";
     else if (idea.linked)
@@ -2284,7 +2300,7 @@ export async function play() {
   function cpuTarget(seat: number) {
     const r = scene.racers[seat],
       p = r.body.translation();
-    const device = scene.requireSwitch && !r.switched ? scene.nearestDevice(p) : undefined;
+    const device = scene.requireSwitch && !r.switched ? scene.nearestDevice(p, r) : undefined;
     const target = scene.nextSnack(p, r) ?? (r.collected ? undefined : scene.parcel);
     return { device, target, goal: device ?? target ?? scene.flag };
   }
@@ -2295,7 +2311,11 @@ export async function play() {
       const p = runner.body.translation();
       if (scene.crossings[s.i].length) {
         if (runner.finished || runner.liftTicks || scene.crossings[s.i].length >= builds) continue;
-        const { goal } = cpuTarget(s.i);
+        const { goal, device } = cpuTarget(s.i);
+        if (device?.buildKey && !scene.crossings[s.i].some((item) => item.keyType)) {
+          receive(s.i, ["buildCrossing", turn(), "master key", null, null]);
+          continue;
+        }
         const summit = goal === scene.flag;
         const dx = Math.abs(goal.x - p.x);
         const climb = summit ? p.y > scene.terrain.base - 28 : p.y - goal.y > 96;
@@ -2353,7 +2373,8 @@ export async function play() {
               Math.abs(goal.x - p.x) < 8 && !device && !target ? 0 : Math.sign(goal.x - p.x);
           take = !!r.nearby && Math.abs(r.body.linvel().x) < 10 && forward > 270;
           use = needsSwitch
-            ? (r.target?.trigger === "device" || r.target?.trigger === "switch") && started
+            ? started &&
+              (!!r.target?.keyType || r.target?.trigger === "device" || r.target?.trigger === "switch")
             : !!r.target?.switchedOff && Math.abs(r.body.linvel().x) < 10;
           if (r.mode?.item.art === "escalator") {
             take = needsSwitch && r.target === r.mode.item;

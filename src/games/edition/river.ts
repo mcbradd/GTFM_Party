@@ -2461,9 +2461,25 @@ export function river(
       props.filter((item) => isSnack(item) && !r?.snacks.has(item)),
     )?.body.translation();
   }
-  function nearestDevice(at: Point) {
+  function hasGateKey(r: Racer, gate: Prop) {
+    for (const key of r.usedPickups) if (keyFits(gate, key)) return true;
+    return false;
+  }
+  function nearestDevice(at: Point, r?: Racer) {
     const item = nearestItem(at, raceDevices());
-    if (item) return { ...item.body.translation(), plate: item.courseControl === "plate" };
+    if (!item) return;
+    const needsKey = item.locked && (!r || !hasGateKey(r, item));
+    const key =
+      needsKey &&
+      nearestItem(
+        at,
+        props.filter((p) => keyFits(item, p)),
+      );
+    return {
+      ...(key || item).body.translation(),
+      plate: item.courseControl === "plate",
+      buildKey: needsKey && !key,
+    };
   }
   function nearestItem(at: Point, items: Prop[]) {
     let nearest: Prop | undefined;
@@ -2510,7 +2526,6 @@ export function river(
       (p) =>
         !!p.courseControl ||
         (p.trigger === "device" &&
-          !p.locked &&
           !remotelyControlled(p) &&
           (p.doorway ||
             p.switchedOff ||
@@ -2528,7 +2543,7 @@ export function river(
     const devices = raceDevices();
     const requests = new Map<Prop, number[]>();
     activated.forEach((item, i) => {
-      if (!item || !devices.includes(item)) return;
+      if (!item || !devices.includes(item) || (item.locked && !hasGateKey(racers[i], item))) return;
       const users = requests.get(item) ?? [];
       users.push(i + 1);
       requests.set(item, users);
@@ -3209,13 +3224,14 @@ export function river(
           item.pickupOnly && item.fallSpeed && (!r.glide || item.fallSpeed < r.glide.limit);
         const fuel =
           item.pickupOnly && (item.thrust || item.balloonLift) && !r.usedPickups.has(item);
+        const key = item.pickupOnly && item.keyType && !r.usedPickups.has(item);
         const activate = activated[seat] === item && item.pickupOnly;
         if (
-          (!snack && !canopy && !fuel) ||
+          (!snack && !canopy && !fuel && !key) ||
           (!activate && !r.shape.contactCollider(item.body.collider(0), 1))
         )
           continue;
-        if (personal || fuel) r.usedPickups.add(item);
+        if (personal || fuel || key) r.usedPickups.add(item);
         if (fuel) {
           if (!item.thrust) {
             r.liftSpeed = Math.max(r.liftTicks ? r.liftSpeed : 0, item.balloonLift);
@@ -3340,6 +3356,7 @@ export function river(
       );
       const available = actions.filter(
         (p) =>
+          (!p.locked || hasGateKey(r, p)) &&
           (!r.mode || p.pickupOnly || devices.includes(p)) &&
           (!p.pickupOnly ||
             (!r.snacks.has(p) && !r.usedPickups.has(p) && !(p.fallSpeed && r.glide))),
@@ -3662,6 +3679,7 @@ export function river(
     dockedBank,
     carryables,
     nearestDevice,
+    hasGateKey,
     nextSnack,
     isSnack,
     snackCount,

@@ -1912,6 +1912,7 @@ function raceNoun(base: Traits) {
     base.courseSurface ||
     base.courseControl ||
     base.doorway ||
+    base.keyType ||
     base.art === "tree" ||
     base.art === "pine" ||
     base.art === "fruit" ||
@@ -2039,6 +2040,18 @@ export function coursePiece(
     const base = lookup(piece.word);
     if (!base || !raceNoun(base)) return;
     const modifiers = piece.modifiers.map((m) => traits.get(m));
+    if (base.keyType) {
+      if (
+        !piece.unlocks ||
+        piece.modifiers.some(
+          (m) =>
+            !colors.has(m) &&
+            !["tiny", "giant", "metal", "wooden", "stationary"].includes(traits.get(m) ?? ""),
+        )
+      )
+        return;
+      return { ...piece, fixed: true, handling: "anchored", pickupOnly: true };
+    }
     if (base.doorway) {
       if (
         piece.modifiers.some((m) => {
