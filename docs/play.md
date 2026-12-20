@@ -54,6 +54,8 @@ Place a `gold coin` and a `ruby` and choose **Require treasures** twice to requi
 
 Open `a lunchbox with a sandwich and coffee`, `a picnic basket with an apple and a soda` or `a crate of energy drinks` for a speed boost. Each racer can open the container once. It counts as one treasure. Caffeinated drinks give a longer boost. A lunchbox or picnic basket comes with a sandwich unless you specify its contents.
 
+Try `a chest with a fast jetpack and a light parachute`. Each opener gets a stronger boost and a slower descent. For a shorter hop and a quicker landing, use `a chest with a slow jetpack and a heavy parachute`. A `box of caffeinated apples` gives a longer sprint than a `box of apples`.
+
 Place `a chest containing a jetpack and wings`. Tap **Open**, jump, then jump again in midair for a boost. The wings open as you descend. Each racer gets the contents once. Try `rocket boots in a box`, `a safe with a red lock and a jetpack and a blue key` or `a crate containing a parachute`. With `a crate with a parachute`, the crate itself floats down.
 
 Make a key hunt with `a safe with a red lock and a blue key` and a `blue locked gate`. Give racers a `red key` to start. Choose **Require treasure** and **Require switch** to require both actions. Each racer opens the safe separately and keeps both keys. Plurals work here too. `A safe with a red lock and blue keys` gives each opener one reusable blue key. For two rewards in one treasure, try `a chest containing a blue key and a yellow keycard`. A `master key in a box` opens any color after you collect it.

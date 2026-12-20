@@ -35,6 +35,7 @@ export function equipmentFor(
   lookup: (name: string) => Traits | undefined,
   colors: Iterable<string>,
   courseFood: (base: Traits) => boolean,
+  rewardAdjective: (word: string) => boolean,
 ) {
   const options: Record<string, string> = { ...equipment };
   const routes: Partial<Record<NonNullable<Traits["art"]>, string>> = {
@@ -125,12 +126,30 @@ export function equipmentFor(
     if (courseFood(base) || base.drinkable) contents[name] = modifier;
     options[label] ??= modifier;
   }
-  function rewardInside(text: string) {
+  function bareReward(text: string) {
     const name = text
       .replace(/^(?:a|an|the) /, "")
       .replace(/ inside$/, "")
       .replaceAll("-", " ");
     return keyInside(text) ?? pickups.get(name) ?? pickups.get(forms.get(name) ?? "");
+  }
+  // Keep compound words intact and bind each adjective to its own pickup.
+  // Decode from the saved name alone so every peer can rebuild it independently.
+  function rewardName(modifier: string) {
+    if (!modifier.endsWith("-inside")) return;
+    if (!modifier.includes("+")) return rewards.get(modifier);
+    const parts = modifier.split("+");
+    const name = rewards.get(parts.pop()!);
+    if (name && parts.every(rewardAdjective)) return [...parts, name].join(" ");
+  }
+  function rewardInside(text: string) {
+    const exact = bareReward(text);
+    if (exact) return exact;
+    const words = text.replace(/^(?:a|an|the) /, "").split(" ");
+    for (let i = 1; i < words.length && rewardAdjective(words[i - 1]); i++) {
+      const item = bareReward(words.slice(i).join(" "));
+      if (item) return [...words.slice(0, i), item].join("+");
+    }
   }
   for (const hue of palette) {
     const article = /^[aeiou]/.test(hue) ? "an " : "a ";
@@ -146,7 +165,7 @@ export function equipmentFor(
   return {
     options,
     contents,
-    rewards,
+    rewardName,
     rewardInside,
     isChest: (word: string) => !!lookup(word)?.lootContainer,
     holdsItems: (word: string) => !!(lookup(word)?.lootContainer || lookup(word)?.pack),
@@ -327,8 +346,8 @@ export function trailingTraits(
         const attachment =
           options === fixtures.options &&
           Object.hasOwn(options, value) &&
-          !fixtures.rewards.has(options[value]) &&
-          !traits.some((trait) => fixtures.rewards.has(trait)) &&
+          !fixtures.rewardName(options[value]) &&
+          !traits.some(fixtures.rewardName) &&
           !fixtures.isChest(head.slice(start).join(" "));
         const reward = !attachment && fixtures.rewardInside(value);
         if (reward) {

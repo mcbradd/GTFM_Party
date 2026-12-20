@@ -743,7 +743,6 @@ const colors = new Map(
     "dark-green": "#126743",
   }),
 );
-const fixtures = equipmentFor(nouns, forms, lookup, colors.keys(), courseFood);
 const traits = new Map<string, string>();
 for (const group of [
   "striped stripy stripey banded tiger-striped",
@@ -959,8 +958,25 @@ for (const pigment of [...colors.keys(), "rainbow"]) {
   traits.set(layer, "painted");
   layers.set(layer, pigment);
 }
-// A container can grant several distinct items on one open.
-for (const modifier of fixtures.rewards.keys()) traits.set(modifier, modifier);
+const rewardTraits = new Set([
+  "fast",
+  "slow",
+  "rocket-powered",
+  "heavy",
+  "light",
+  "giant",
+  "tiny",
+  "caffeinated",
+  "decaf",
+]);
+const fixtures = equipmentFor(
+  nouns,
+  forms,
+  lookup,
+  colors.keys(),
+  courseFood,
+  (word) => colors.has(word) || rewardTraits.has(traits.get(word) ?? ""),
+);
 // Keep the paint of an attached door and its lock independent on replay.
 const fixturesByColor = new Map<string, { name: string; color: string }>();
 for (const [name, color] of colors) {
@@ -1153,6 +1169,8 @@ for (const group of [
   for (const key of group.split(" ")) categories.set(key, group);
 }
 function category(word: string) {
+  // Distinct rewards coexist when a container has several contents.
+  if (fixtures.rewardName(word)) return word;
   const print = markings.get(word);
   if (print) return "emblem-" + print.group;
   if (colors.has(word) || traits.get(word) === "unpainted") return "color";
@@ -2362,14 +2380,14 @@ export function coursePiece(
         pickupOnly: true,
       };
     }
-    const rewards = piece.modifiers.filter((m) => fixtures.rewards.has(m));
+    const rewards = piece.modifiers.filter(fixtures.rewardName);
     if (base.lootContainer || (rewards.length && base.pack)) {
       if (
         piece.modifiers.some(
           (m) =>
             !finishModifier(m) &&
             m !== "openable" &&
-            !fixtures.rewards.has(m) &&
+            !rewards.includes(m) &&
             !["locked", "open", "tiny", "giant", "stationary", "metal", "wooden"].includes(
               traits.get(m) ?? "",
             ),
@@ -2379,7 +2397,7 @@ export function coursePiece(
       // Food may be solid on the course. Inside a container only its
       // eating effect applies. Other rewards must be standalone pickups.
       const items: CoursePiece[] = [];
-      const names = rewards.map((modifier) => fixtures.rewards.get(modifier)!);
+      const names = rewards.map((modifier) => fixtures.rewardName(modifier)!);
       if (!names.length && base.pack) names.push("sandwich");
       for (const name of names) {
         const item = coursePiece(name);
