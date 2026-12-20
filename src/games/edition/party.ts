@@ -196,7 +196,8 @@ export async function play() {
  <nav><div class="word-entry"><input maxlength="64" role="combobox" autocomplete="off" aria-controls="pieces" aria-autocomplete="list" aria-expanded="false" aria-label="Course piece" value="tiny crate"><div id="pieces" role="listbox" aria-label="Race words" hidden></div></div>
  <button id="parcel">Add parcel</button><button id="snackRule" hidden>Require snacks</button><button id="switchRule" hidden>Require switch</button><button id="removePiece" hidden>Remove</button><button id="undo">Undo</button><div id="review" hidden><button id="prior" aria-label="Previous course">&#9664;</button> <span id="courseName" aria-live="polite"></span> <button id="later" aria-label="Next course">&#9654;</button></div><button id="remix" hidden>Remix</button><button id="copyCourse">Copy course</button><input id="manualCourse" aria-label="Course link" readonly hidden><button id="go">Start race</button></nav>
  <form id="crossing" hidden>
-   <label>Type, then tap terrain <input aria-label="Your crossing" maxlength="64" autocomplete="off" placeholder="plank, loose crate…"></label>
+   <label>Type, then tap terrain <input aria-label="Your crossing" role="combobox" aria-autocomplete="list" aria-controls="crossingWords" aria-expanded="false" maxlength="64" autocomplete="off" placeholder="plank, loose crate…"></label>
+   <div id="crossingWords" role="listbox" aria-label="Crossing words" hidden></div>
    <button>Build</button><button type="button" data-piece="plank">Plank</button><button type="button" data-piece="long ice bridge">Long ice bridge</button>
  </form>
  <p role="status"></p>
@@ -1137,8 +1138,24 @@ export async function play() {
   }
   const crossingForm = get<HTMLFormElement>("#crossing");
   const crossingInput = get<HTMLInputElement>("#crossing input");
-  crossingInput.onfocus = () => releaseInputs();
-  crossingInput.oninput = () => crossingInput.setCustomValidity("");
+  crossingInput.onfocus = () => {
+    releaseInputs();
+    crossingWords.show();
+  };
+  const crossingWords = courseWordMenu(
+    crossingInput,
+    get("#crossingWords"),
+    status,
+    () => undefined,
+    crossingPiece,
+  );
+  crossingInput.onkeydown = (event) => {
+    if (event.isComposing) return;
+    if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+      if (!crossingWords.open) crossingWords.show();
+      if (crossingWords.cycle(event.key === "ArrowUp" ? -1 : 1)) event.preventDefault();
+    } else if (event.key === "Enter") crossingWords.choose();
+  };
   crossingForm.onsubmit = (event) => {
     event.preventDefault();
     requestCrossing(crossingInput.value.trim());
@@ -1147,6 +1164,7 @@ export async function play() {
     button.onclick = () => requestCrossing(button.dataset.piece!);
 
   function buildHint(built: Prop, placed: boolean) {
+    if (built.fixed && (built.bouncy || built.launchSpeed)) return "Land on top to bounce";
     if (built.pickupOnly) {
       if (built.thrust) return actionLabel(built) + ", then jump again in midair";
       if (built.balloonLift) return "Lift to rise, Down to release";
@@ -1165,8 +1183,7 @@ export async function play() {
   function requestCrossing(phrase: string, at?: Point) {
     if (!room || crossingForm.hidden) return;
     if (!crossingPiece(phrase)) {
-      crossingInput.setCustomValidity("Try a plank, kayak, ladder or helicopter.");
-      crossingInput.reportValidity();
+      crossingWords.explain(true);
       return;
     }
     crossingInput.blur();
@@ -1940,7 +1957,7 @@ export async function play() {
     view.startRace();
     phase = "ready";
     crossingInput.value = "";
-    crossingInput.setCustomValidity("");
+    crossingWords.clear();
     crossingForm.hidden = !room || demo;
     if (!room) for (const seat of seats) scene.buildCrossing(seat.i, "plank");
     input.blur();

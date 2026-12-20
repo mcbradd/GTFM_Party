@@ -95,7 +95,7 @@ canvas {
 main > :not(.field) {
   pointer-events: none;
 }
-main :is(button, a, input, textarea, #pieces) {
+main :is(button, a, input, textarea, #pieces, #crossingWords) {
   pointer-events: auto;
 }
 .hud-space {
@@ -236,9 +236,10 @@ nav {
 .word-entry {
   position: relative;
 }
-#pieces:not([hidden]) {
+:is(#pieces, #crossingWords):not([hidden]) {
   position: absolute;
   z-index: 3;
+  max-height: min(var(--menu-height, 100dvh), var(--available, 100dvh));
   bottom: calc(100% + 6px);
   left: 0;
   display: grid;
@@ -252,7 +253,7 @@ nav {
   max-width: min(75vw, 390px);
   padding: 5px;
 }
-#pieces button {
+:is(#pieces, #crossingWords) button {
   display: flex;
   align-items: center;
   gap: 0.6em;
@@ -265,16 +266,16 @@ nav {
   color: #fff7da;
   font-size: 0.94em;
 }
-#pieces button:hover,
-#pieces button[aria-selected="true"] {
+:is(#pieces, #crossingWords) button:hover,
+:is(#pieces, #crossingWords) button[aria-selected="true"] {
   color: #102636;
   background: #ffd66a;
 }
-.word-entry input[aria-invalid="true"] {
+:is(.word-entry, #crossing) input[aria-invalid="true"] {
   outline: 3px solid #ff907d;
 }
 
-#pieces canvas {
+:is(#pieces, #crossingWords) canvas {
   width: 34px;
   height: 34px;
   border-radius: 7px;
@@ -712,6 +713,7 @@ nav[hidden] {
 }
 
 #crossing:not([hidden]) {
+  position: relative;
   display: flex;
   align-self: center;
   align-items: center;
@@ -754,5 +756,26 @@ main:has(#crossing:not([hidden])) .touch-move {
 @media (max-width: 780px) {
   .field.touching ~ #crossing:not([hidden]) {
     grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+#crossingWords:not([hidden]) {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#crossingWords button {
+  min-width: 0;
+  font-size: 12px;
+}
+#crossingWords canvas {
+  width: 26px;
+  height: 26px;
+}
+@media (max-width: 780px) {
+  #crossingWords:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+    --menu-height: 36dvh;
   }
 }

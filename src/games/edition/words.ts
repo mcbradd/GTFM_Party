@@ -990,7 +990,12 @@ function category(word: string) {
   return key && (categories.get(key) ?? key);
 }
 // Match the parser's compound modifiers while preserving the maker's original spacing.
-export function rejectedModifier(text: string, word: string, selected?: Existing) {
+export function rejectedModifier(
+  text: string,
+  word: string,
+  selected?: Existing,
+  crossing?: (name: string) => ReturnType<typeof coursePiece>,
+) {
   const parts = [...text.matchAll(/[^,，\s]+/g)];
   for (let i = 0; i < parts.length; i++) {
     const start = parts[i].index;
@@ -1002,7 +1007,11 @@ export function rejectedModifier(text: string, word: string, selected?: Existing
       end = next.index + next[0].length;
     }
     const rest = text.slice(0, start) + text.slice(end);
-    const repaired = normalize(rest) ? coursePiece(rest, selected) : selected;
+    const repaired = normalize(rest)
+      ? crossing
+        ? crossing(rest)
+        : coursePiece(rest, selected)
+      : selected;
     if (repaired?.word === word) return { start, end };
   }
 }
@@ -2245,23 +2254,24 @@ function splitReading(draft: string, selected?: Existing) {
 
 // Search only race nouns before the four-result cutoff. Validate the full
 // phrase, including adjective edits, against the same resolver as placement.
-export function raceSuggestions(text: string, selected?: Existing) {
+export function raceSuggestions(
+  text: string,
+  selected?: Existing,
+  crossing?: (name: string) => ReturnType<typeof coursePiece>,
+) {
   const draft = normalize(text);
+  const accepts = crossing ?? ((name: string) => coursePiece(name, selected));
   const candidates = new Set<string>();
   const add = (name: string) => {
-    if (
-      name &&
-      name.length <= 64 &&
-      candidates.size < 4 &&
-      !candidates.has(name) &&
-      coursePiece(name, selected)
-    )
+    if (name && name.length <= 64 && candidates.size < 4 && !candidates.has(name) && accepts(name))
       candidates.add(name);
   };
   if (!draft) {
-    for (const name of selected
-      ? ["red", "tiny", "slippery", "bouncy"]
-      : ["spring deck", "light tiny crate", "playful dog", "soccer ball"])
+    for (const name of crossing
+      ? ["ladder", "kayak", "jetpack", "trampoline"]
+      : selected
+        ? ["red", "tiny", "slippery", "bouncy"]
+        : ["spring deck", "light tiny crate", "playful dog", "soccer ball"])
       add(name);
     return [...candidates];
   }
@@ -2279,10 +2289,16 @@ export function raceSuggestions(text: string, selected?: Existing) {
     const split = splitReading(name, selected);
     return split ? [name, split] : [];
   }
+  // Keep a known animal or floating object in the phrase when a
+  // saddle is all it needs to become a personal crossing.
+  if (crossing && coursePiece(text) && !crossing(text)) {
+    add("rideable " + draft.trimEnd());
+    if (candidates.size) return [...candidates];
+  }
   for (const name of alternatives(draft.trimEnd())) add(name);
   const matches = phraseSuggestions(draft, !!selected, courseNames, (name) => {
     const choices = alternatives(name);
-    return (choices.length ? choices : [name]).filter((choice) => coursePiece(choice, selected));
+    return (choices.length ? choices : [name]).filter(accepts);
   });
   for (const name of matches) if (candidates.size < 4) candidates.add(name);
   for (const name of modifierSuggestions(draft, !!selected)) {
@@ -2290,7 +2306,7 @@ export function raceSuggestions(text: string, selected?: Existing) {
       for (const noun of ["plank", "crate", "dog", "spring deck"]) add(name + noun);
     } else add(name);
   }
-  if (!candidates.size && !coursePiece(text, selected)) {
+  if (!candidates.size && !accepts(text)) {
     try {
       const idea = describe(text, selected);
       // Offer the noun without the incompatible modifier, never apply it automatically.

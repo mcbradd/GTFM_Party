@@ -202,14 +202,26 @@ export function crossingPiece(text: string) {
     (piece.animal && modeFor(piece) !== "Ride") ||
     piece.passage ||
     (piece.round && !piece.pickupOnly) ||
-    piece.trigger ||
+    (piece.trigger &&
+      !(
+        piece.fixed &&
+        piece.trigger === "device" &&
+        (piece.bouncy || piece.launchSpeed) &&
+        !piece.needsPower &&
+        !piece.magnetic &&
+        !piece.airflow &&
+        !piece.hasBelt &&
+        !piece.instrument
+      )) ||
     piece.outputs.spin ||
     (piece.climbPath && !piece.fixed) ||
     piece.w > gap * 2 ||
     piece.h > (piece.climbPath ? 240 : 120)
   )
     return;
-  return piece;
+  // A personal pad launches its owner on contact. It cannot be used
+  // as one of the maker's shared switches.
+  return piece.trigger ? { ...piece, trigger: undefined } : piece;
 }
 
 export const courseBounds = { left: -500, right: 1500 };

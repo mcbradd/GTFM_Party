@@ -7,6 +7,7 @@ export function courseWordMenu(
   list: HTMLElement,
   status: HTMLElement,
   target: () => Prop | undefined,
+  crossing?: (name: string) => ReturnType<typeof coursePiece>,
 ) {
   let active = -1;
   const options: HTMLButtonElement[] = [];
@@ -17,7 +18,7 @@ export function courseWordMenu(
     const height = viewport?.height ?? window.innerHeight;
     const field = input.getBoundingClientRect();
     if (field.bottom > top + height) input.scrollIntoView({ block: "end", inline: "nearest" });
-    list.style.maxHeight = Math.max(48, height - field.height - 12) + "px";
+    list.style.setProperty("--available", Math.max(48, height - field.height - 12) + "px");
   }
   window.visualViewport?.addEventListener("resize", fitSuggestions);
   function clear() {
@@ -44,6 +45,7 @@ export function courseWordMenu(
     active = (index + options.length) % options.length;
     options.forEach((button, i) => button.setAttribute("aria-selected", String(i === active)));
     input.setAttribute("aria-activedescendant", options[active].id);
+    options[active].scrollIntoView({ block: "nearest", inline: "nearest" });
   }
   function cycle(step: number) {
     if (!options.length) return false;
@@ -52,16 +54,17 @@ export function courseWordMenu(
   }
   function show() {
     clear();
-    for (const name of raceSuggestions(input.value, target())) {
+    if (crossing?.(input.value)) return;
+    for (const name of raceSuggestions(input.value, target(), crossing)) {
       const index = options.length;
       const option = document.createElement("button");
-      option.id = "suggestion-" + index;
+      option.id = (crossing ? "crossing-" : "") + "suggestion-" + index;
       option.type = "button";
       option.tabIndex = -1;
       option.setAttribute("role", "option");
       option.setAttribute("aria-selected", "false");
       option.textContent = option.value = name;
-      const idea = coursePiece(name, target());
+      const idea = crossing ? crossing(name) : coursePiece(name, target());
       if (idea) {
         const icon = document.createElement("canvas");
         icon.width = icon.height = 72;
@@ -90,6 +93,21 @@ export function courseWordMenu(
     input.setAttribute("aria-invalid", "true");
     try {
       const idea = describe(input.value, target());
+      if (crossing && coursePiece(input.value)) {
+        const range = rejectedModifier(input.value, idea.word, undefined, crossing);
+        if (range) {
+          input.setSelectionRange(range.start, range.end);
+          status.textContent =
+            "Replace “" + input.value.slice(range.start, range.end) + "” or choose a match.";
+          return;
+        }
+        status.textContent =
+          "“" +
+          input.value.trim() +
+          "” needs a different form for your crossing. " +
+          (options.length ? "Pick a match or edit it." : "Try a plank, kayak or ladder.");
+        return;
+      }
       // Preserve the rest of a known phrase if one race-incompatible word can be isolated.
       if (coursePiece(idea.word)) {
         const range = rejectedModifier(input.value, idea.word, target());
@@ -105,7 +123,7 @@ export function courseWordMenu(
       }
       status.textContent = coursePiece(idea.word)
         ? "These words don’t work together in the race. Try another modifier."
-        : "“" + idea.word + "” isn’t available in this race. Try a boardwalk, apple or dog.";
+        : "“" + idea.word + "” isn’t available in this race. Try a boardwalk, apple or kayak.";
     } catch (error) {
       if (error instanceof UnknownWord) {
         input.setSelectionRange(error.start, error.end);
@@ -121,7 +139,7 @@ export function courseWordMenu(
     show();
     status.textContent = options.length
       ? "Choose a match or keep typing."
-      : coursePiece(input.value, target())
+      : (crossing ? crossing(input.value) : coursePiece(input.value, target()))
         ? "Ready to place " + input.value + "."
         : "Press Enter to check this phrase.";
   });

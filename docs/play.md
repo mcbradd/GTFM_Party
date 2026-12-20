@@ -58,6 +58,10 @@ Select a piece and choose **Remove**, press **Delete** outside the word field or
 
 During countdown or racing, type a support such as `long plank` and tap where you want it. **Build** places a platform in the middle of the river or a climbable support beside you. You can also choose **Plank** for a quick crossing. Each racer, including the maker, has three builds. Only you can stand on your creations. Rivals’ supports have dotted outlines and numbered owner markers. CPU players build after GO and their cards show what they made. A loose crate falls onto the first surface below it. A fixed crate stays at the chosen height on that surface’s layer.
 
+If a word misses, select a suggested phrase or edit the highlighted word. Tap a suggestion to keep editing, then tap **Build** or choose a spot. On a keyboard, use the arrow keys and Enter to build the selected match. Only a placed object spends a build.
+
+Try a `trampoline` in the middle of the river. Run to the edge and jump onto it. Keep moving forward as it launches you to the far bank. Your own spring surfaces cannot satisfy the maker’s switch objective.
+
 Build a `jetpack` or `rocket boots` and tap **Equip**. Run toward the edge, jump and tap **Jump** again in midair for one boost. With `wings`, a `parachute` or even a `parachuting crate`, tap **Pack** and jump from the edge to glide until landing. Hold Down to dive. A `balloon` lifts you briefly. Steer toward the far bank as you tap **Lift**. You can also run into these items to use them. Each personal pickup is single-use and takes one build. Your own food gives you speed. Only the maker’s snacks count toward a collection goal.
 
 Build a `helicopter`, `flying car`, `magic carpet`, `dragon` or `rideable flying crate`. Tap **Drive** or **Ride**, then drag up and forward. Once you are above the flag, steer down to land on the top deck. You can finish aboard your creation. Complete the maker’s objectives too, including any switches or pickups.
