@@ -883,6 +883,7 @@ for (const group of [
   "drivable driveable steerable",
   "unrideable unridable unmountable",
   "climbable scalable",
+  "laddered rope-laddered",
   "collectible collectable",
   "unclimbable unscalable",
   "tall high",
@@ -1109,7 +1110,7 @@ for (const group of [
   "round square",
   "long short",
   "rideable drivable unrideable",
-  "climbable unclimbable",
+  "climbable laddered unclimbable",
   "flat tall",
 ]) {
   for (const key of group.split(" ")) categories.set(key, group);
@@ -1227,6 +1228,8 @@ export function describe(text: string, selected?: Existing, course = false) {
     // Map.set alone leaves a repeated motion word before a later "fixed".
     // Preserve the order of the last pin and movement commands.
     const trait = traits.get(word);
+    // "With a ladder I can climb" confirms the existing equipment.
+    if (key && trait === "climbable" && traits.get(modifiers.get(key) ?? "") === "laddered") return;
     if (key && trait && (trait === "stationary" || movementTraits.has(trait)))
       modifiers.delete(key);
     if (key) modifiers.set(key, word);
@@ -1617,12 +1620,19 @@ export function describe(text: string, selected?: Existing, course = false) {
       jumpSpeed ||
       (base.riderJumpSpeed ?? (base.animal === "horse" || base.ballStyle === "shell" ? 455 : 0)) *
         leap,
+    attachedLadder: has("laddered")
+      ? applied.includes("rope-laddered")
+        ? ("rope" as const)
+        : ("rigid" as const)
+      : undefined,
     climbPath: has("unclimbable")
       ? undefined
-      : (base.climbPath ??
-        (has("climbable") || (base.art === "stone" && w >= 46 && h >= 40)
-          ? ("face" as const)
-          : undefined)),
+      : has("laddered")
+        ? ("vertical" as const)
+        : (base.climbPath ??
+          (has("climbable") || (base.art === "stone" && w >= 46 && h >= 40)
+            ? ("face" as const)
+            : undefined)),
     handling,
     linked: has("linked"),
     trigger: broken ? undefined : trigger,
@@ -1903,6 +1913,7 @@ const courseTraits = new Set([
   "drivable",
   "unrideable",
   "climbable",
+  "laddered",
   "unclimbable",
   "long",
   "short",
@@ -2273,8 +2284,25 @@ export function coursePiece(
       const on = describe("activated", off);
       return modifiers.includes("activated") ? on : off;
     }
+    // A fitted ladder shares a solid support and its single build slot.
+    // Preserve the separate actions of moving steps, lifts and switches.
     if (
-      (modifiers.includes("climbable") || modifiers.includes("unclimbable")) &&
+      modifiers.includes("laddered") &&
+      (base.climbPath === "steps" ||
+        base.art === "spiral" ||
+        piece.flying ||
+        piece.swimming ||
+        piece.hasBelt ||
+        piece.hasWind ||
+        piece.hasMagnet ||
+        piece.launchSpeed ||
+        piece.h < 24)
+    )
+      return;
+    if (
+      (modifiers.includes("laddered") ||
+        modifiers.includes("climbable") ||
+        modifiers.includes("unclimbable")) &&
       ((!base.courseSurface && !base.climbPath) ||
         piece.trigger === "device" ||
         piece.wheels ||

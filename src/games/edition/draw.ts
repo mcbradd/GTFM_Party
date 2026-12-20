@@ -512,6 +512,14 @@ export function painter(c: CanvasRenderingContext2D) {
       drawBody(o, { x: 0, y: 0 }, 0, time, false, false, riderFacing);
       c.restore();
     } else drawBody(o, p, angle, time, selected, burning, riderFacing);
+    if (o.attachedLadder && o.art !== "ladder" && o.art !== "treehouse") {
+      c.save();
+      c.translate(p.x, p.y);
+      c.rotate(angle);
+      const rope = o.attachedLadder === "rope";
+      drawLadder(Math.min(rope ? 32 : 38, o.w), o.h, rope ? "#db9f5a" : "#ffbd40", rope);
+      c.restore();
+    }
     if (o.modifiers.includes("saddled")) {
       c.save();
       c.translate(p.x, p.y);
@@ -794,6 +802,20 @@ export function painter(c: CanvasRenderingContext2D) {
     path(cream, -1, -18, 9, -3, 4, -1, 6, 9, 0, -2, 5, -4);
     c.restore();
   }
+  function drawLadder(w: number, h: number, color: string | CanvasPattern, rope = false) {
+    const inset = Math.min(rope ? 3 : 6, w / 6);
+    const n = Math.max(3, Math.floor(h / 18));
+    for (let i = 0; i < n; i++) {
+      const y = -h / 2 + ((i + 0.5) * h) / n;
+      box(-w / 2 + inset, y - 4, w - 2 * inset, 8, ink, 3);
+      box(-w / 2 + inset, y - 2, w - 2 * inset, 4, cream, 2);
+    }
+    for (const x of [-w / 2, w / 2 - 2 * inset]) {
+      box(x, -h / 2, 2 * inset, h, ink, 4);
+      box(x + 2, -h / 2 + 2, 2 * inset - 4, h - 4, color, 3);
+      if (rope) for (let i = 0; i < n; i++) disk(x + inset, -h / 2 + ((i + 0.5) * h) / n, 2, cream);
+    }
+  }
   function drawBody(
     o: Idea,
     p: Point,
@@ -1055,17 +1077,7 @@ export function painter(c: CanvasRenderingContext2D) {
       return;
     }
     if (o.art === "ladder") {
-      const inset = Math.min(6, w / 6);
-      const n = Math.max(3, Math.floor(h / 18));
-      for (let i = 0; i < n; i++) {
-        const y = -h / 2 + ((i + 0.5) * h) / n;
-        box(-w / 2 + inset, y - 4, w - 2 * inset, 8, ink, 3);
-        box(-w / 2 + inset, y - 2, w - 2 * inset, 4, cream, 2);
-      }
-      for (const x of [-w / 2, w / 2 - 2 * inset]) {
-        box(x, -h / 2, 2 * inset, h, ink, 4);
-        box(x + 2, -h / 2 + 2, 2 * inset - 4, h - 4, color, 3);
-      }
+      drawLadder(w, h, color);
       c.restore();
       return;
     }
