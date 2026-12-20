@@ -9,9 +9,11 @@
 
 ## How to play
 
+Choose **Demo** for a CPU match, **Solo** to play alone or **Host a match** for 1–6 players. Start early to fill open slots with CPU racers.
+
 1. Open [GTFM_Party](https://mcbradd.github.io/GTFM_Party/) on six devices. One player chooses **Host a match**. The other five enter the six-letter room code and choose **Join**.
-2. Each player builds once. Type a phrase like `tiny crate` and place it on the course. Your first edit starts a 35-second clock. Choose **Race!** to start early.
-3. All six race for 20 seconds. Use WASD, arrow keys or touch arrows. Up or Space jumps. Down drops through platforms. Beat rivals for points. Finish your own course for a bonus point or lose five if you miss.
+2. Each player builds once. Type a phrase like `tiny crate` and place it on the course. Your first edit starts a 35-second clock. Choose **Start race** to start early.
+3. All six race for 20 seconds. Use WASD, arrow keys or touch arrows. On phones, tap **Jump** with your right thumb. Up or Space jumps. Down drops through platforms. Beat rivals for points. Finish your own course for a bonus point or lose five if you miss.
 
 [Full instructions](docs/play.md) · [Challenge a friend on one keyboard](https://mcbradd.github.io/GTFM_Party/?handoff) · [Practice solo](https://mcbradd.github.io/GTFM_Party/?solo) · [Play Classic on separate devices](https://mcbradd.github.io/GTFM_Party/?classic)
 

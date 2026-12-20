@@ -6,24 +6,25 @@ const mismatch = "Different game versions. Reload the game and ask P1 for a new 
 type Receive = (seat: number, packet: unknown[]) => void;
 
 // Like Classic, the host binds each connection to a seat. Only that connection
-// can provide the seat's controls. A match never substitutes a bot for a peer.
-export function raceRoom(receive: Receive, begin: () => void) {
+// can provide the seat's controls. Freeze the roster at launch so every peer simulates the same CPU seats.
+export function raceRoom(receive: Receive, begin: (humans: number[]) => void) {
   const dialog = document.createElement("dialog");
   dialog.id = "raceRoom";
   dialog.setAttribute("aria-labelledby", "roomTitle");
   dialog.innerHTML = `<h2 id="roomTitle">GTFM_Party</h2>
-    <p>Six online players · Six rounds</p>
+    <p>0–6 players · Six rounds</p>
     <p>Take turns building with words. All six race your course.<br>
     Finish your own challenge or lose 5 points.</p>
-    <form><button type="button">Host a match</button> or
+    <form><button type="button">Host a match</button><button type="button" id="soloRace">Solo</button><button type="button" id="demo">Demo</button>
     <input aria-label="Room code" maxlength="6" placeholder="CODE" required pattern="[A-Za-z]{6}" autocapitalize="characters" spellcheck="false" autocomplete="off">
     <button>Join</button></form>
-    <output aria-live="polite"></output>
-    <p id="roomHelp">One player hosts. The other five enter the six-letter code here.</p>
+    <output aria-live="polite"></output><button id="startRoom" hidden>Start match</button>
+    <p id="roomHelp">CPU racers fill empty slots. Demo plays all six.</p>
     <a id="retryRoom" href="?online" hidden>Try again</a> <a id="leaveRoom" href="?party">Other modes</a>`;
   document.body.append(dialog);
   dialog.oncancel = (e) => e.preventDefault();
   const form = dialog.querySelector("form")!;
+  const start = dialog.querySelector<HTMLButtonElement>("#startRoom")!;
   const output = dialog.querySelector("output")!;
   const input = dialog.querySelector("input")!;
   const help = dialog.querySelector<HTMLElement>("#roomHelp")!;
@@ -39,6 +40,7 @@ export function raceRoom(receive: Receive, begin: () => void) {
   function fail(reason: string) {
     if (closed) return;
     closed = true;
+    start.hidden = true;
     clearTimeout(deadline);
     peer?.destroy();
     output.textContent = reason;
@@ -96,18 +98,31 @@ export function raceRoom(receive: Receive, begin: () => void) {
           "Different game versions. If players cannot join, everyone should reload and use a new code.";
     }
   }
-  function launch() {
+  function launch(humans: number[]) {
+    if (closed || active) return;
     active = true;
     dialog.close();
-    begin();
+    begin(humans);
   }
+  function local(humans: number[]) {
+    seat = 0;
+    launch(humans);
+  }
+  dialog.querySelector<HTMLButtonElement>("#demo")!.onclick = () => local([]);
+  dialog.querySelector<HTMLButtonElement>("#soloRace")!.onclick = () => local([0]);
+  start.onclick = () => {
+    if (seat !== 0 || closed || active) return;
+    const humans = [0, ...wires.keys()];
+    send(["begin", humans]);
+    launch(humans);
+  };
   function connect(code: string, host: boolean) {
     form.hidden = true;
     leave.textContent = "Leave room";
     leave.href = "?online";
     help.textContent = host
-      ? "Give the code to five players. Keep this tab active. You build first when all six join."
-      : "Keep this tab active. P1 builds first when all six join.";
+      ? "Share the code. Start anytime with CPU racers or wait for six."
+      : "Keep this tab active. P1 starts the match.";
     output.textContent = "Connecting…";
     deadline = setTimeout(() => fail("Room unavailable. Check the code or network."), 20000);
     const p = host ? new Peer(address(code)) : new Peer();
@@ -116,10 +131,9 @@ export function raceRoom(receive: Receive, begin: () => void) {
       const n = wires.size + 1;
       output.textContent = "Share code " + code + " · P1 · " + n + "/6";
       send(["count", n]);
-      if (n === 6) {
-        send(["begin"]);
-        launch();
-      }
+      start.hidden = false;
+      start.textContent = n === 6 ? "Start match" : "Start with " + (6 - n) + " CPU";
+      if (n === 6) start.click();
     }
     function attach(wire: DataConnection) {
       let id = -1;
@@ -169,7 +183,14 @@ export function raceRoom(receive: Receive, begin: () => void) {
           clearTimeout(deadline);
         } else if (seat > 0 && raw[0] === "count" && Number.isInteger(raw[1]))
           output.textContent = "Room " + code + " · P" + (seat + 1) + " · " + raw[1] + "/6";
-        else if (seat > 0 && raw[0] === "begin") launch();
+        else if (
+          seat > 0 &&
+          raw[0] === "begin" &&
+          Array.isArray(raw[1]) &&
+          raw[1].includes(0) &&
+          raw[1].includes(seat)
+        )
+          launch(raw[1]);
       });
     }
     p.on("open", () => {

@@ -23,3 +23,39 @@
 #rotateDevice span {
   max-width: 25ch;
 }
+
+#rotateDevice,
+.play-surface,
+.play-surface * {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-drag: none;
+}
+.play-surface :is(input, textarea, select, [contenteditable]) {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+  font-size: max(16px, 1em);
+}
+html:has(.play-surface, #rotateDevice[open]),
+body:has(.play-surface, #rotateDevice[open]) {
+  overflow: clip;
+  overscroll-behavior: none;
+}
+.play-surface,
+#rotateDevice {
+  touch-action: none;
+}
+#rotateDevice button {
+  font: inherit;
+  padding: 0.6em 1em;
+  border: none;
+  background: #ffd66a;
+  color: #102636;
+  border-radius: 10px;
+}
+:fullscreen [data-fullscreen] {
+  display: none;
+}

@@ -1,19 +1,19 @@
-import { raceRoom } from "./raceRoom";
-import { checkpoint, readMatch, type RoundRecord } from "./raceHistory";
-import { instruments } from "../../audio/instruments";
-import { cpuCourse } from "./cpuCourses";
 import R from "@dimforge/rapier2d-deterministic-compat";
-import { boundaryHint, raceLink, openRace } from "./raceLink";
-import { courseWordMenu } from "./courseWordMenu";
-import { controller, gamepads } from "./controller";
-import { communityAdjectives, communityObjects, courseNames, coursePiece } from "./words";
+import { instruments } from "../../audio/instruments";
 import { raceScores } from "../../core/raceScores";
+import { controller, gamepads } from "./controller";
+import { courseWordMenu } from "./courseWordMenu";
+import { cpuCourse } from "./cpuCourses";
 import { painter, seatColors } from "./draw";
-import { river, describe, bank, gap, type Prop, type Point } from "./river";
+import { checkpoint, type RoundRecord, readMatch } from "./raceHistory";
+import { boundaryHint, openRace, raceLink } from "./raceLink";
+import { raceRoom } from "./raceRoom";
+import { bank, describe, gap, type Point, type Prop, river } from "./river";
+import { communityAdjectives, communityObjects, courseNames, coursePiece } from "./words";
 import "@fontsource/bangers/latin-400.css";
 import "./party.css";
-import { placementLens } from "./placementLens";
 import { landscapePrompt, touchScreen } from "./landscape";
+import { placementLens } from "./placementLens";
 import { touchControls } from "./touch";
 
 declare const __BUILD__: { sha: string };
@@ -169,15 +169,15 @@ function animalHint(idea: ReturnType<typeof describe>) {
 }
 export async function play() {
   await R.init();
-  document.body.innerHTML = `<main>
- <header><h1>GTFM_Party</h1><strong></strong><time></time><div class="modes"><button id="sound" aria-pressed="false">Sound off</button><a href="?online">Six online</a><a href="?handoff">2-player handoff</a><a href="?solo">Solo</a><a href="?classic">Classic</a></div></header>
+  document.body.innerHTML = `<main class="play-surface">
+ <header><h1>GTFM_Party</h1><strong></strong><time></time><div class="modes"><button data-fullscreen>Fullscreen</button><button id="sound" aria-pressed="false">Sound off</button><a href="?online">Online</a><a href="?handoff">2-player handoff</a><a href="?solo">Solo</a><a href="?classic">Classic</a></div></header>
  <section></section>
  <div id="raceGoal" hidden></div>
  <div class="field"><div class="stage"><div class="arena"><canvas width="1000" height="480" aria-label="Six couriers race across the river to the red flag"></canvas><div id="aim" hidden></div></div></div></div>
  <aside id="roster"><button id="resumeMatch" hidden></button><span id="count"></span><button id="first" hidden>P1 gamepad</button><button id="second">Add arrows</button></aside>
  <span id="padHelp" hidden></span>
  <nav><div class="word-entry"><input maxlength="64" role="combobox" autocomplete="off" aria-controls="pieces" aria-autocomplete="list" aria-expanded="false" aria-label="Course piece" value="tiny crate"><div id="pieces" role="listbox" aria-label="Race words" hidden></div></div>
- <button id="route">Set route</button><button id="parcel">Add parcel</button><button id="snackRule" hidden>Require snacks</button><button id="switchRule" hidden>Require switch</button><button id="removePiece" hidden>Remove</button><button id="undo">Undo</button><div id="review" hidden><button id="prior" aria-label="Previous course">&#9664;</button> <span id="courseName" aria-live="polite"></span> <button id="later" aria-label="Next course">&#9654;</button></div><button id="remix" hidden>Remix</button><button id="copyCourse">Copy course</button><input id="manualCourse" aria-label="Course link" readonly hidden><button id="go">Race!</button></nav>
+ <button id="route">Set route</button><button id="parcel">Add parcel</button><button id="snackRule" hidden>Require snacks</button><button id="switchRule" hidden>Require switch</button><button id="removePiece" hidden>Remove</button><button id="undo">Undo</button><div id="review" hidden><button id="prior" aria-label="Previous course">&#9664;</button> <span id="courseName" aria-live="polite"></span> <button id="later" aria-label="Next course">&#9654;</button></div><button id="remix" hidden>Remix</button><button id="copyCourse">Copy course</button><input id="manualCourse" aria-label="Course link" readonly hidden><button id="go">Start race</button></nav>
  <p role="status"></p>
  </main>`;
   document.body.hidden = false;
@@ -371,12 +371,6 @@ export async function play() {
     pos = undefined;
     lens();
   }
-  const portrait = landscapePrompt(() => {
-    cancelAim();
-    touch.clear();
-    pressed.clear();
-    taps.clear();
-  });
   const held = (code: string) => pressed.has(code) || touch.held(code);
   // Pointer previews redraw each frame. Parse only when the maker edits.
   const requested = new URLSearchParams(location.search).get("object")?.replaceAll("-", " ");
@@ -539,15 +533,16 @@ export async function play() {
     if (scene.requireSwitch && !(racing && runner.switched)) tasks.push("Use a switch");
     if (scene.parcel && !(racing && runner.collected)) tasks.push("Touch the parcel");
     const label = tasks.length ? tasks.join(" + ") + " → Flag" : "Reach the red flag";
-    const text = racing
-      ? seats[seat].finish === null
-        ? "P" + (seat + 1) + " · " + label
-        : "You finished " + placing(seat)
-      : "Each player · " + label;
+    const text =
+      racing && !demo
+        ? seats[seat].finish === null
+          ? "P" + (seat + 1) + " · " + label
+          : "You finished " + placing(seat)
+        : "Each player · " + label;
     if (goalText.textContent !== text) goalText.textContent = text;
     const target =
       racing && seats[seat].finish === null && runner.deviceOptions.length > 1 && runner.target;
-    switchName.hidden = !target;
+    switchName.hidden = demo || !target;
     if (target) {
       const name = String.fromCharCode(65 + devices.indexOf(target)) + " · " + target.word + " ↻";
       if (switchName.textContent !== name) switchName.textContent = name;
@@ -842,7 +837,7 @@ export async function play() {
     const match = rematches;
     // Only include public scoring data. A course may contain private choices.
     const lines = [
-      "GTFM_Party " + __BUILD__.sha.slice(0, 7) + " · Six online · Results and points earned",
+      "GTFM_Party " + __BUILD__.sha.slice(0, 7) + " · Online · Results and points earned",
       "",
       "| Maker | P1 | P2 | P3 | P4 | P5 | P6 |",
       "| --- | --- | --- | --- | --- | --- | --- |",
@@ -870,18 +865,31 @@ export async function play() {
       matchText.select();
     }
   };
+  let demo = false;
   const room = online
-    ? raceRoom(receive, () => {
-        get("h1").textContent = "GTFM_Party · P" + (room!.seat + 1);
+    ? raceRoom(receive, (humans) => {
+        demo = humans.length === 0;
+        if (demo) get(".modes").insertAdjacentHTML("beforeend", '<a href="?online">Exit demo</a>');
+        get("h1").textContent = demo ? "GTFM_Party · Demo" : "GTFM_Party · P" + (room!.seat + 1);
         seats.forEach((s) => {
-          s.control = s.i === room!.seat ? "WASD" : "Online";
-          if (s.i === room!.seat) s.card.style.outline = "3px solid white";
+          s.control = !humans.includes(s.i) ? "CPU" : s.i === room!.seat ? "WASD" : "Online";
+          if (!demo && s.i === room!.seat) s.card.style.outline = "3px solid white";
         });
         build();
         last = performance.now();
         requestAnimationFrame(frame);
       })
     : undefined;
+  const portrait = landscapePrompt(
+    () => {
+      cancelAim();
+      touch.clear();
+      pressed.clear();
+      taps.clear();
+    },
+    ".play-surface, #raceRoom",
+    "#raceRoom button, #go, canvas",
+  );
   // Each online player uses their own keyboard or touch controls.
   const switchControl = room ? (touchScreen ? "Switch" : "E") : "E, Enter or gamepad X";
   const grabControl = room ? "F" : "F, right Shift or gamepad LT";
@@ -1057,7 +1065,7 @@ export async function play() {
     room.send(["start", turn(), hash]);
   }
   function updateControls() {
-    if (!room) return;
+    if (!room || demo) return;
     const mask = onlineKeys.reduce(
       (n, codes, i) => n | (codes.some((code) => held(code) || taps.has(code)) ? 1 << i : 0),
       taps.has("PreviousDevice") ? previousDevice : 0,
@@ -1202,7 +1210,7 @@ export async function play() {
     pos = undefined;
     if (!maker && !room) assign();
     title.textContent = `Round ${maker + 1}/6 · P${maker + 1} builds`;
-    go.textContent = "Race!";
+    go.textContent = "Start race";
     roster.hidden = !!room || maker !== 0;
     pending = false;
     lastPreview = acceptedPreview = "";
@@ -1213,12 +1221,15 @@ export async function play() {
     if (room) {
       lastSecond = 0;
       goalBar.hidden = false;
-      if (room.seat !== maker) {
+      if (seats[maker].control === "CPU" || room.seat !== maker) {
         get("nav").hidden = true;
         input.hidden = true;
-        status.textContent = touchScreen
-          ? "Use the arrows to move. Up jumps and Down drops through."
-          : "WASD or arrows to move. Up or Space jumps. Down drops through. E activates. F grabs or drops.";
+        if (!room.seat && seats[maker].control === "CPU")
+          startSharedCourse(cpuCourse(maker, rematches).hash);
+        else
+          status.textContent = touchScreen
+            ? "Move with the arrows. Jump or drop through platforms."
+            : "WASD or arrows to move. Up or Space jumps. Down drops through. E activates. F grabs or drops.";
         return;
       }
     }
@@ -1291,7 +1302,7 @@ export async function play() {
         : "Click to place. Drag to move or select a piece to edit. Maker must finish or lose 5. Join pads now.";
     if (room)
       status.textContent =
-        "Your first edit starts 35s. Choose Race! to start early. Finish or lose 5 points.";
+        "Your first edit starts 35s. Choose Start race to start early. Finish or lose 5 points.";
     scene.drop(describe("fixed plank"), { x: 500, y: 312 });
     const bridge = scene.props[0];
     edits.push(() => scene.remove(bridge));
@@ -1799,7 +1810,7 @@ export async function play() {
         : scene.raceDevices().length
           ? "Up jumps, Down drops through. Switch nearby devices for everyone with E / Enter / gamepad X."
           : scene.props.some((p) => p.pickupOnly && p.thrust)
-            ? "Collect a jet, then tap Up again in midair. W, Up or gamepad A."
+            ? "Collect a jet, then tap Jump again in midair. W, Up or gamepad A."
             : scene.props.some((p) => p.pickupOnly && p.balloonLift)
               ? "Touch a balloon to rise. Steer across, then press Down to drop early."
               : scene.props.some((p) => p.pickupOnly && p.fallSpeed)
@@ -1821,32 +1832,34 @@ export async function play() {
           : cargoCount
             ? "Tap Grab near an item. Tap Drop to let go."
             : scene.props.some((p) => p.pickupOnly && p.thrust)
-              ? "Collect a jet and tap Up again in midair."
+              ? "Collect a jet and tap Jump again in midair."
               : scene.props.some((p) => p.pickupOnly && p.balloonLift)
                 ? "Touch to rise. Down lets go."
                 : scene.props.some((p) => p.pickupOnly && p.fallSpeed)
                   ? "Hold Down to dive. Release to glide."
                   : scene.props.some((p) => p.drinkable)
-                    ? "Touch drinks to sprint. Hold an arrow to run and tap Up to leap."
-                    : "Hold an arrow to run. Tap Up to leap or Down to drop through.";
+                    ? "Touch drinks to sprint. Hold an arrow to run and tap Jump to leap."
+                    : "Hold an arrow to run. Tap Jump to leap or Down to drop through.";
     if (room) {
-      status.textContent = onScreen
-        ? [
-            "Up jumps, Down drops through.",
-            deviceCount && "Tap Switch near a device.",
-            cargoCount && "Tap Grab to carry.",
-          ]
-            .filter(Boolean)
-            .join(" ")
-        : [
-            "WASD or arrows · Up or Space jumps · Down drops through",
-            deviceCount && "E switch",
-            cargoCount && "F grab / drop",
-            cargoCount > 1 && "Q next item",
-            deviceCount > 1 && "R next switch · Shift+R previous",
-          ]
-            .filter(Boolean)
-            .join(" | ");
+      status.textContent = demo
+        ? "Demo · Six CPU racers"
+        : onScreen
+          ? [
+              "Move · Jump · ↓ Drop through",
+              deviceCount && "Tap Switch near a device.",
+              cargoCount && "Tap Grab to carry.",
+            ]
+              .filter(Boolean)
+              .join(" ")
+          : [
+              "WASD or arrows · Up or Space jumps · Down drops through",
+              deviceCount && "E switch",
+              cargoCount && "F grab / drop",
+              cargoCount > 1 && "Q next item",
+              deviceCount > 1 && "R next switch · Shift+R previous",
+            ]
+              .filter(Boolean)
+              .join(" | ");
     } else if (scene.snackGoal) status.textContent = snackBriefing();
   }
   function advance(reuse?: string) {
@@ -1964,7 +1977,13 @@ export async function play() {
     copyMatch.hidden = !room || rounds.length !== 6;
     if (room?.seat) status.textContent += " P1 advances the match.";
     showCourse(maker);
-    go.textContent = maker === 5 ? "Rematch" : "P" + (maker + 2) + " builds";
+    go.textContent = maker === 5 ? "Rematch" : "Next round";
+    if (demo && maker < 5) {
+      const round = turn();
+      setTimeout(() => {
+        if (phase === "result" && round === turn()) go.click();
+      }, 4000);
+    }
   }
   function tick(inputs?: number[]) {
     const devices = gamepads();
@@ -1977,7 +1996,7 @@ export async function play() {
           use = false,
           up = false,
           down = false;
-        if (inputs) {
+        if (inputs && s.control !== "CPU") {
           const mask = inputs[s.i];
           direction = Number(!!(mask & 2)) - (mask & 1);
           up = !!(mask & 4);

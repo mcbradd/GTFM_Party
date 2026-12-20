@@ -51,6 +51,6 @@ const courses: { briefing: string; layout: RaceLayout; switches?: boolean }[] = 
 ];
 
 export function cpuCourse(maker: number, rematches: number) {
-  const course = courses[(maker - 1 + rematches) % courses.length];
+  const course = courses[(maker - 1 + rematches + courses.length) % courses.length];
   return { hash: courseHash(course.layout, course.switches), briefing: course.briefing };
 }

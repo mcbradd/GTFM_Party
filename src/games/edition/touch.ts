@@ -17,7 +17,7 @@ export function touchControls(
     field.append(panel);
     return panel;
   });
-  const buttons = ["←", "→", "↑", "↓", "Switch", "Grab", "Next item", "Next switch"].map(
+  const buttons = ["←", "→", "Jump", "↓", "Switch", "Grab", "Next item", "Next switch"].map(
     (label, i) => {
       const b = document.createElement("button");
       b.type = "button";
@@ -25,27 +25,24 @@ export function touchControls(
       b.dataset.key = codes[i];
       b.setAttribute(
         "aria-label",
-        ["Move left", "Move right", "Up - jump or step up", "Down - drop through or step down"][
-          i
-        ] ?? label,
+        ["Move left", "Move right", "Jump", "Down - drop through or step down"][i] ?? label,
       );
-      panels[i < 4 ? 0 : 1].append(b);
+      panels[i < 2 || i === 3 ? 0 : 1].append(b);
       b.oncontextmenu = (e) => e.preventDefault();
       b.onpointerdown = (e) => {
         e.preventDefault();
         b.setPointerCapture(e.pointerId);
         press(e, [codes[i]]);
       };
-      if (i < 4)
+      if (i < 2)
         b.onpointermove = (e) => {
           if (!held.has(e.pointerId)) return;
-          // Diagonal slides hold a horizontal direction and Up/Down together.
+          // Sliding the left thumb changes direction independently of Jump.
           const left = buttons[0].getBoundingClientRect();
           const right = buttons[1].getBoundingClientRect();
           const next: string[] = [];
           if (e.clientX <= left.right) next.push(codes[0]);
           if (e.clientX >= right.left) next.push(codes[1]);
-          if (e.clientY < left.top) next.push(codes[2]);
           if (e.clientY > left.bottom) next.push(codes[3]);
           press(e, next);
         };
