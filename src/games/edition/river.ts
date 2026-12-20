@@ -156,6 +156,8 @@ export function outlet(idea: Idea) {
 }
 export type Prop = Idea & {
   issuedFrom?: Prop;
+  // Race builds retain their creator even when they use shared physics.
+  creator?: number;
   sprayedFrom?: Point;
   sprayTime?: number;
   hydrated?: boolean;
@@ -410,8 +412,10 @@ export function river(
   // A personal support occupies the same world coordinates on all peers.
   // A support admits only its owner and that seat’s personal transport.
   const crossings = Array.from({ length: 6 }, () => [] as Prop[]);
-  // Issued vehicles share personal physics but never spend a build slot
-  // or satisfy the requirement to use a player's own creations.
+  // Append-only network IDs survive removals from the live props array.
+  const sharedBuilds: Prop[] = [];
+  // Issued vehicles never spend a build slot or satisfy the requirement
+  // to use a player's own creations.
   const buildsBySeat = Array.from({ length: 6 }, () => [] as Prop[]);
   // Watercraft launch at the shore. Other mounts and vehicles start
   // beside the racer, where they can be boarded immediately.
@@ -556,17 +560,34 @@ export function river(
     return best;
   }
 
-  function addPersonal(seat: number, idea: Idea, spot: Point, source?: Prop) {
+  function addRaceItem(seat: number, idea: Idea, spot: Point, shared: boolean, source?: Prop) {
     const body = createPropBody(idea, spot, source?.body.rotation() ?? 0);
-    const piece = { ...idea, body, heat: 0, burning: idea.flame, fuel: 4, issuedFrom: source };
-    if (!idea.pickupOnly)
-      body.collider(0).setCollisionGroups((layerBit(objectLayer(piece)) << 16) | racers[seat].bit);
-    crossings[seat].push(piece);
+    const piece: Prop = {
+      ...idea,
+      body,
+      heat: 0,
+      burning: idea.flame,
+      fuel: 4,
+      issuedFrom: source,
+      creator: source ? undefined : seat,
+    };
+    if (shared) {
+      // Use one body for everyone, including contested grabs and vehicles.
+      props.push(piece);
+      sharedBuilds.push(piece);
+      if (!staging) supportPassengers(piece);
+    } else {
+      if (!idea.pickupOnly)
+        body
+          .collider(0)
+          .setCollisionGroups((layerBit(objectLayer(piece)) << 16) | racers[seat].bit);
+      crossings[seat].push(piece);
+    }
     if (!source) buildsBySeat[seat].push(piece);
   }
   // A river instance lasts one level. Claims survive consumption and destruction.
   const words = levelWords();
-  function buildCrossing(seat: number, phrase: string) {
+  function buildCrossing(seat: number, phrase: string, shared = false) {
     const racer = racers[seat];
     if (!racer || racer.finished || buildsBySeat[seat].length >= builds) return false;
     const idea = crossingPiece(phrase);
@@ -596,10 +617,11 @@ export function river(
       }
     }
     if (!spot || !words.claim(seat, creationWords(idea, phrase))) return false;
-    addPersonal(seat, idea, spot);
-    // A wall built during play can shorten an existing private air stream.
+    addRaceItem(seat, idea, spot, shared);
+    // A newly built wall can shorten an existing stream.
     if (idea.fixed)
-      for (const source of crossings[seat]) if (source.hasWind) source.streams = undefined;
+      for (const source of shared ? props : crossings[seat])
+        if (source.hasWind) source.streams = undefined;
     return true;
   }
   // Bits 13–15 identify rear terrain. Only the eligible seats see the
@@ -2234,8 +2256,8 @@ export function river(
       const y = dy * strength * 3100 * world.timestep;
       const limit = (v: number, delta: number) =>
         delta > 0 ? Math.min(delta, Math.max(0, 490 - v)) : Math.max(delta, Math.min(0, -490 - v));
-      if (seat !== undefined && !source.issuedFrom && (limit(v.x, x) || limit(v.y, y)))
-        racers[seat].assists.add(source.useKey);
+      if (source.creator !== undefined && (limit(v.x, x) || limit(v.y, y)))
+        racers[source.creator].assists.add(source.useKey);
       target.setLinvel({ x: v.x + limit(v.x, x), y: v.y + limit(v.y, y) }, true);
     }
   }
@@ -2262,7 +2284,7 @@ export function river(
       source,
       personal,
     )) {
-      if (seat !== undefined && !source.issuedFrom) racers[seat].assists.add(source.useKey);
+      if (source.creator !== undefined) racers[source.creator].assists.add(source.useKey);
       const force = ((1 - distance / 300) * 3800 * world.timestep) / distance;
       const v = target.body.linvel();
       target.body.setLinvel({ x: v.x + dx * force, y: v.y + dy * force }, true);
@@ -2651,6 +2673,7 @@ export function river(
   let requireSwitch = false;
   let snackGoal = 0;
   const isCollectible = (item: Prop) =>
+    item.creator === undefined &&
     item.fixed &&
     item.pickupOnly &&
     (item.edible || item.drinkable || !!item.lootContainer || !!item.lootKind);
@@ -2763,7 +2786,7 @@ export function river(
   // After GO, resolve each maker-issued switch on the current seat's
   // layer. Personal builds never satisfy the maker's switch goal.
   function raceDevices(seat = 0) {
-    const devices = sharedDevices();
+    const devices = sharedDevices().filter((item) => item.creator === undefined);
     for (const item of crossings[seat] ?? [])
       if (item.issuedFrom && item.trigger === "device") devices.push(item);
     return devices;
@@ -2802,7 +2825,7 @@ export function river(
     const events = [];
     for (const [device, users] of requests) {
       if (!toggleDevice(device)) continue;
-      for (const seat of users) racers[seat - 1].switched = true;
+      if (device.creator === undefined) for (const seat of users) racers[seat - 1].switched = true;
       events.push({ device, users });
     }
     return events;
@@ -3786,8 +3809,9 @@ export function river(
           (!activate && !r.shape.contactCollider(item.body.collider(0), 1))
         )
           continue;
-        if (personal || fuel || key) r.usedPickups.add(item);
-        if (fuel || canopy) equip(r, item, personal);
+        const built = item.creator !== undefined;
+        if (personal || built || fuel || key) r.usedPickups.add(item);
+        if (fuel || canopy) equip(r, item, personal || built);
         if (snack) {
           r.snacks.add(item);
           sprintForSnack(r, item);
@@ -4268,6 +4292,7 @@ export function river(
     objectLayer,
     crossings,
     buildsBySeat,
+    sharedBuilds,
     buildCrossing,
     words,
     startRace() {
@@ -4281,7 +4306,7 @@ export function river(
           parcel = { ...parcelSpot(source), layer: objectLayer(source) };
           parcelCarrier = undefined;
         }
-        for (const seat of racers.keys()) addPersonal(seat, source.perRacer, spot, source);
+        for (const seat of racers.keys()) addRaceItem(seat, source.perRacer, spot, false, source);
         remove(source);
       }
       world.createCollider(

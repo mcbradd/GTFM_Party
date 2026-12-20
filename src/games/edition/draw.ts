@@ -4102,7 +4102,9 @@ export function painter(c: CanvasRenderingContext2D) {
     scene.crossings.forEach((pieces, seat) => {
       if (seat === viewer) return;
       for (const item of pieces) {
-        if (scene.racers[seat].usedPickups.has(item)) continue;
+        // Only maker-issued copies need rival silhouettes. Private builds
+        // are visible to their creator alone.
+        if (!item.issuedFrom || scene.racers[seat].usedPickups.has(item)) continue;
         const p = item.body.translation();
         const key = [p.x, p.y, item.w, item.h, item.round ? "circle" : item.body.rotation()].join(
           "/",
@@ -4179,6 +4181,7 @@ export function painter(c: CanvasRenderingContext2D) {
       c.restore();
     }
     for (const prop of scene.props) {
+      if (prop.creator !== undefined && driver?.usedPickups.has(prop)) continue;
       c.save();
       if (
         edition &&
@@ -4460,7 +4463,8 @@ export function painter(c: CanvasRenderingContext2D) {
         const item = r.cargo.item;
         const at = item.body.translation();
         const aboard = r.mode?.loadSide && r.mode.kind !== "Climb";
-        if (aboard && i !== viewer && item.issuedFrom) return;
+        if (i !== viewer && ((aboard && item.issuedFrom) || scene.crossings[i].includes(item)))
+          return;
         c.save();
         if (item === stowed) {
           object(item, at, item.body.rotation(), time, false, item.burning, scene.rainDistance);

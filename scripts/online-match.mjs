@@ -114,10 +114,16 @@ function agree(values, message) {
   return values[0];
 }
 
-try {
-  console.log("Six automated online clients on", sha);
+async function connectRoom(creatorOnly) {
   const pages = await Promise.all(courses.map(client));
   const host = pages[0];
+  const sharing = host.getByLabel("Items built by racers");
+  assert.equal(await sharing.inputValue(), "all");
+  if (creatorOnly) {
+    await host.click("#devPanel summary");
+    await sharing.selectOption({ label: "Creator only" });
+    await host.click("#devPanel summary");
+  }
   await host.getByRole("button", { name: "Host a match" }).click();
   await host.waitForFunction(() =>
     document.querySelector("#raceRoom output").textContent.includes("Share code"),
@@ -137,6 +143,28 @@ try {
     seats[id - 1] = p;
   }
   const all = (fn) => Promise.all(seats.map(fn));
+  return { host, seats, code, all };
+}
+
+try {
+  console.log("Six automated online clients on", sha);
+  const shared = await connectRoom(false);
+  await shared.host.click("#go");
+  await shared.all((p) => p.waitForFunction(() => document.querySelector("time").innerText.includes("GO")));
+  await buildCrossing(shared.seats[4], "long zip line");
+  await shared.all(async (p) => {
+    await p.locator("article.mine small").filter({ hasText: "Zip" }).waitFor({ timeout: 5000 });
+    await p.keyboard.press("e", { delay: 90 });
+    await p.waitForFunction(() => {
+      const distance = document.querySelector("#raceGoal").innerText.match(/→ (\d+)/);
+      return distance && Number(distance[1]) < 2400;
+    }, undefined, { timeout: 6000 });
+  });
+  console.log("All players rode P5's zip line in the default room");
+  await shared.all((p) => p.close());
+  // The recovery course below deliberately requires a player to fall
+  // through other players' crossings. Select that rule explicitly.
+  const { host, seats, code, all } = await connectRoom(true);
   const records = [];
   for (const [i, [phrase, x, y]] of courses.entries()) {
     console.log("Maker", i + 1, phrase);
@@ -429,7 +457,7 @@ try {
         sha +
         "\n\n" +
         report +
-        "\n\nP1, P3 and P5 activated the raised apple from the ground. P2, P4 and P6 still needed it, then jumped to collect it. All six created crossings, climbed two layers, dropped one, climbed again and finished." +
+        "\n\nAll six rode P5’s zip line with All players selected by default. With Creator only selected, P1, P3 and P5 activated the raised apple from the ground. P2, P4 and P6 still needed it, then jumped to collect it. All six created crossings, climbed two layers, dropped one, climbed again and finished." +
         "\n\nVerified named noun and adjective conflicts, rejected build recovery and reuse in later rounds. P6 missed the unaided jump, climbed out of the water, kept switch credit, built a crossing and finished. Finishers used at least three different creations on each generated field. All six courses, scores, maker handoffs and rematch agreed.\n",
     );
 } finally {

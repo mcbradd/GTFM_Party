@@ -1,4 +1,4 @@
-import { devPanel, validTimers, type Timers } from "./devPanel";
+import { devPanel, validSettings, type MatchSettings } from "./devPanel";
 import { portraitTest } from "./landscape";
 import Peer, { type DataConnection } from "peerjs";
 import { names, portrait } from "./millwater";
@@ -10,7 +10,7 @@ type Receive = (seat: number, packet: unknown[]) => void;
 
 // Like Classic, the host binds each connection to a seat. Only that connection
 // can provide the seat's controls. Freeze the roster at launch so every peer simulates the same CPU seats.
-export function raceRoom(receive: Receive, begin: (humans: number[], timers: Timers) => void) {
+export function raceRoom(receive: Receive, begin: (humans: number[], settings: MatchSettings) => void) {
   const dialog = document.createElement("dialog");
   dialog.id = "raceRoom";
   dialog.setAttribute("aria-labelledby", "roomTitle");
@@ -105,34 +105,34 @@ export function raceRoom(receive: Receive, begin: (humans: number[], timers: Tim
           "Different game versions. If players cannot join, everyone should reload and use a new code.";
     }
   }
-  function launch(humans: number[], timers: Timers) {
+  function launch(humans: number[], settings: MatchSettings) {
     if (closed || active) return;
     active = true;
     dialog.close();
-    begin(humans, timers);
+    begin(humans, settings);
   }
   let seed = 0;
-  let hostTimers: Timers | undefined;
+  let hostSettings: MatchSettings | undefined;
   function local(humans: number[]) {
-    const timers = panel.read();
-    if (!timers) return;
+    const settings = panel.read();
+    if (!settings) return;
     seed = Math.floor(Math.random() * 65536);
     seat = 0;
-    launch(humans, timers);
+    launch(humans, settings);
   }
   dialog.querySelector<HTMLButtonElement>("#demo")!.onclick = () => local([]);
   dialog.querySelector<HTMLButtonElement>("#soloRace")!.onclick = () => local([0]);
   start.onclick = () => {
     if (seat !== 0 || closed || active) return;
     const humans = [0, ...wires.keys()];
-    if (!hostTimers) return;
-    send(["begin", humans, hostTimers]);
-    launch(humans, hostTimers);
+    if (!hostSettings) return;
+    send(["begin", humans, hostSettings]);
+    launch(humans, hostSettings);
   };
   function connect(code: string, host: boolean) {
     if (host) {
-      hostTimers = panel.read();
-      if (!hostTimers) return;
+      hostSettings = panel.read();
+      if (!hostSettings) return;
     }
     panel.lock(host);
     seed = parseInt(code, 36) % 65536;
@@ -208,7 +208,7 @@ export function raceRoom(receive: Receive, begin: (humans: number[], timers: Tim
           Array.isArray(raw[1]) &&
           raw[1].includes(0) &&
           raw[1].includes(seat) &&
-          validTimers(raw[2])
+          validSettings(raw[2])
         )
           launch(raw[1], raw[2]);
       });

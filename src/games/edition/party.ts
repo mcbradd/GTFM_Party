@@ -170,8 +170,8 @@ const onlineKeys = keys[0].map((code, i) =>
   i === 2 ? [code, keys[1][i], "Space"] : i < 4 ? [code, keys[1][i]] : [code],
 );
 // Bits 8–15 are reserved for host-assigned switch and cargo IDs.
-const previousDevice = 1 << 16;
-const jumpButton = 1 << 25;
+const previousDevice = 1 << 20;
+const jumpButton = 1 << 29;
 // Bits 17–24 carry two four-bit stick magnitudes. Digital keys retain full speed.
 const strength = (magnitude: number) => (magnitude || 15) / 15;
 const pads = () =>
@@ -1087,12 +1087,14 @@ export async function play() {
     }
   };
   let demo = false,
+    shareItems = true,
     buildSeconds = buildingSeconds,
     raceSeconds = defaultRaceSeconds;
   const room = online
-    ? raceRoom(receive, (humans, timers) => {
-        buildSeconds = timers.building;
-        raceSeconds = timers.race || Infinity;
+    ? raceRoom(receive, (humans, settings) => {
+        shareItems = settings.shareItems;
+        buildSeconds = settings.building;
+        raceSeconds = settings.race || Infinity;
         roomSeed = room!.seed;
         demo = humans.length === 0;
         if (demo) get(".modes").insertAdjacentHTML("beforeend", '<a href="?online">Exit demo</a>');
@@ -1131,25 +1133,27 @@ export async function play() {
   const refreshTicks = 15;
   const staleTicks = 60;
   // Keep the host's view of each seat for every tick still accepting input.
-  // A course has at most eight pieces. Two four-bit slots above the button
-  // byte bind E and F to the objects shown on that frame, even if another
-  // piece sinks. In a mode E is Exit and F is the nearby action.
-  const targets = Array.from({ length: staleTicks }, () => new Uint16Array(6));
+  // Bind E and F to the objects shown on that frame. In a mode E is
+  // Exit and F is the nearby action.
+  const targets = Array.from({ length: staleTicks }, () => new Uint32Array(6));
   let openingPieces: Prop[] = [];
-  // Four bits cover the eight shared pieces and seven personal builds.
-  // The same personal index always resolves within the acting seat.
+  // Six bits per target cover eight course pieces and 6 × 7 builds.
+  // Shared IDs use host acceptance order, even if a body later disappears.
+  function targetBuilds(seat: number) {
+    return shareItems ? scene.sharedBuilds : scene.buildsBySeat[seat];
+  }
   function pieceId(seat: number, item?: Prop) {
     if (!item) return 0;
     const shared = openingPieces.indexOf(item.issuedFrom ?? item);
     if (shared >= 0) return shared + 1;
-    const own = scene.buildsBySeat[seat].indexOf(item);
+    const own = targetBuilds(seat).indexOf(item);
     return own < 0 ? 0 : openingPieces.length + own + 1;
   }
   function actionPiece(seat: number, id: number) {
     // A starting vehicle keeps its maker slot on the wire. Resolve
     // that slot to the acting racer's copy, even after more builds.
     if (id > openingPieces.length)
-      return scene.buildsBySeat[seat][id - openingPieces.length - 1];
+      return targetBuilds(seat)[id - openingPieces.length - 1];
     const item = openingPieces[id - 1];
     return item?.perRacer ? scene.crossings[seat].find((p) => p.issuedFrom === item) : item;
   }
@@ -1207,8 +1211,8 @@ export async function play() {
     const pulse =
       phase === "race" ? prior & ~masks[seat] & ~mask & (0xfc | previousDevice | jumpButton) : 0;
     const seen = targets[viewed % staleTicks][seat];
-    const held = mask | (mask & 16 ? seen & 0xf00 : 0) | (mask & 32 ? seen & 0xf000 : 0);
-    const tapped = pulse | (pulse & 16 ? prior & 0xf00 : 0) | (pulse & 32 ? prior & 0xf000 : 0);
+    const held = mask | (mask & 16 ? seen & 0x3f00 : 0) | (mask & 32 ? seen & 0xfc000 : 0);
+    const tapped = pulse | (pulse & 16 ? prior & 0x3f00 : 0) | (pulse & 32 ? prior & 0xfc000 : 0);
     changes.set(seat, held | tapped);
     if (pulse || queued.get(at + 1)?.has(seat)) {
       const next = queued.get(at + 1) ?? new Map<number, number>();
@@ -1226,7 +1230,7 @@ export async function play() {
     pending = false;
   const turn = () => rematches * 6 + maker;
   const validMask = (n: unknown): n is number =>
-    typeof n === "number" && Number.isInteger(n) && n >= 0 && n <= 0x3ffffff && (n & 0xff00) === 0;
+    typeof n === "number" && Number.isInteger(n) && n >= 0 && n <= 0x3fffffff && (n & 0xfff00) === 0;
 
   function loadLayout(hash: string, previewOnly = false) {
     const fresh = courseRiver();
@@ -1381,13 +1385,13 @@ export async function play() {
       return actionLabel(built) + " for speed. Only the maker’s snacks count";
     }
     if (built.art === "hearth") return "Light or put out your fire";
-    if (manualSprayer(built)) return "Spray when your own burning build is in reach";
+    if (manualSprayer(built)) return shareItems ? "Spray a nearby fire" : "Spray when your own burning build is in reach";
     const mode = modeFor(built);
     if (mode === "Climb" && built.landform === "volcano" && built.flame)
       return "Climb to the rim, then Exit to launch";
     if (mode === "Climb") return "Activate to climb, Exit to let go";
     if (mode === "Drive" && built.respondsToFire && built.spray)
-      return "Drive near your own burning builds to put them out";
+      return shareItems ? "Drive near a fire to put it out" : "Drive near your own burning builds to put them out";
     if (mode && built.roadRide && built.iceGrip)
       return (
         mode +
@@ -1482,8 +1486,8 @@ export async function play() {
     const mask = onlineKeys.reduce(
       (n, codes, i) => n | (codes.some((code) => held(code) || taps.has(code)) ? 1 << i : 0),
       (taps.has("PreviousDevice") ? previousDevice : 0) |
-        (Math.abs(touch.x) << 17) |
-        (Math.abs(touch.y) << 21) |
+        (Math.abs(touch.x) << 21) |
+        (Math.abs(touch.y) << 25) |
         (touch.held("TouchJump") || taps.has("TouchJump") ? jumpButton : 0),
     );
     taps.clear();
@@ -1518,7 +1522,7 @@ export async function play() {
         seat >= 6 ||
         typeof value !== "string" ||
         value.length > 64 ||
-        !scene.buildCrossing(seat, value)
+        !scene.buildCrossing(seat, value, shareItems)
       ) {
         if (seat === room.seat) buildReply(false);
         else if (host) room.send(["rejectCrossing", turn(), seat]);
@@ -1537,7 +1541,7 @@ export async function play() {
           scene.terrain.biome.layers[layer].name +
           " · " +
           (builds - pieces.length) +
-          " builds left · " +
+          " builds left · " + (shareItems ? "All players" : "Creator only") + " · " +
           buildHint(built);
       }
       return;
@@ -1619,9 +1623,9 @@ export async function play() {
           typeof n === "number" &&
           Number.isInteger(n) &&
           n >= 0 &&
-          n <= 0x3ffffff &&
-          ((n >> 8) & 15) <= openingPieces.length + scene.buildsBySeat[seat].length &&
-          ((n >> 12) & 15) <= openingPieces.length + scene.buildsBySeat[seat].length,
+          n <= 0x3fffffff &&
+          ((n >> 8) & 63) <= openingPieces.length + targetBuilds(seat).length &&
+          ((n >> 14) & 63) <= openingPieces.length + targetBuilds(seat).length,
       )
     ) {
       lastHostStep = performance.now();
@@ -2827,17 +2831,17 @@ export async function play() {
           ticks === 0 ? false : ticks === 1 ? now || prior : now && !prior;
         const mask = inputs?.[s.i] ?? 0;
         const stick = !inputs && s.control === "WASD";
-        direction *= strength(stick ? Math.abs(touch.x) : (mask >> 17) & 15);
+        direction *= strength(stick ? Math.abs(touch.x) : (mask >> 21) & 15);
         const vertical =
-          (Number(down) - Number(up)) * strength(stick ? Math.abs(touch.y) : (mask >> 21) & 15);
+          (Number(down) - Number(up)) * strength(stick ? Math.abs(touch.y) : (mask >> 25) & 15);
         const button = !!(mask & jumpButton);
         const move = {
           vertical,
           nextCargo: actionEdge(nextCargo, s.nextCargo),
           nextDevice: actionEdge(nextDevice, s.nextDevice),
           reverseDevice: !!(inputs && inputs[s.i] & previousDevice),
-          requestedDevice: inputs && actionPiece(s.i, (inputs[s.i] >> 8) & 15),
-          requestedItem: inputs && actionPiece(s.i, (inputs[s.i] >> 12) & 15),
+          requestedDevice: inputs && actionPiece(s.i, (inputs[s.i] >> 8) & 63),
+          requestedItem: inputs && actionPiece(s.i, (inputs[s.i] >> 14) & 63),
           take: actionEdge(take, s.take),
           use: actionEdge(use, s.use),
           direction,
@@ -2871,7 +2875,7 @@ export async function play() {
               "P" +
               users.join(" + P") +
               (device.doorway ? " used gate " : " switched ") +
-              String.fromCharCode(65 + devices.indexOf(device)) +
+              (device.creator === undefined ? String.fromCharCode(65 + devices.indexOf(device)) : device.word) +
               (device.doorway ? "" : device.switchedOff ? " off" : " on"),
           )
           .join(" / ") +
@@ -2886,7 +2890,7 @@ export async function play() {
       if (room?.seat === 0)
         targets[ticks % staleTicks][i] =
           (pieceId(i, r.mode?.item ?? r.target) << 8) |
-          (pieceId(i, r.mode ? r.target : (r.cargo?.item ?? r.nearby)) << 12);
+          (pieceId(i, r.mode ? r.target : (r.cargo?.item ?? r.nearby)) << 14);
       if (r.finished) seats[i].finish ??= ticks;
     });
   }
