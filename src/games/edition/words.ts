@@ -979,8 +979,15 @@ const movementTraits = new Set([
 function objectPhrase(modifiers: string[], word: string) {
   // An edited panda stays full size even if its new color is red. The parser
   // prefers the longest noun after each modifier, so check every suffix.
-  const ambiguous = modifiers.some((_, i) => lookup([...modifiers.slice(i), word].join(" ")));
-  return [...modifiers, ambiguous ? "(" + word + ")" : word].join(" ");
+  if (!modifiers.length) return word;
+  // Keep separate edits separate on reload. "light and blue" describes
+  // weight and color, while "light (blue jay)" keeps the species intact.
+  const prefix = modifiers.join(" ").replace(compound, (pair) => pair.replaceAll(" ", " and "));
+  const phrase = prefix + " " + word;
+  const ambiguous =
+    normalize(phrase) !== prefix + " " + normalize(word) ||
+    modifiers.some((_, i) => lookup([...modifiers.slice(i), word].join(" ")));
+  return ambiguous ? prefix + " (" + word + ")" : phrase;
 }
 
 export function describe(text: string, selected?: Existing) {
