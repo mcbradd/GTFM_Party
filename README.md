@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+441.1** · [0e8a2ff](https://github.com/mcbradd/GTFM_Party/commit/0e8a2ffc976be0f36dc0c237432d649fd9d9f7bd) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50643331394) · Built 2026-12-20T15:23:16.542Z
+Verified **v0.1.2+442.1** · [756be47](https://github.com/mcbradd/GTFM_Party/commit/756be4743457ba5159f0bdb4cb2ee63014ffa350) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50644330494) · Built 2026-12-20T15:32:19.036Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -40,11 +40,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [756be47](https://github.com/mcbradd/GTFM_Party/commit/756be4743457ba5159f0bdb4cb2ee63014ffa350) | Build a shared switch and its machine from one maker phrase (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [0e8a2ff](https://github.com/mcbradd/GTFM_Party/commit/0e8a2ffc976be0f36dc0c237432d649fd9d9f7bd) | Build shared race routes behind named doors and gates (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [e72ddb3](https://github.com/mcbradd/GTFM_Party/commit/e72ddb39d70a8dd72a5fd58fd5626b180073ab0d) | Resolve building keys and guide each racer through a shared locked entrance (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [41a7063](https://github.com/mcbradd/GTFM_Party/commit/41a7063df46978af3c2bc2fbc9e109a90b4b2172) | Build shared rooftop routes from their named destinations (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [6bf26f9](https://github.com/mcbradd/GTFM_Party/commit/6bf26f9658e98485d44e6b9b1b0f27b869b812fb) | Follow handholds, rungs and attached ladders in six-player climbs (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [74aca4a](https://github.com/mcbradd/GTFM_Party/commit/74aca4a83ccf1872fb28c7bd6a3caa151bf30eea) | Give improvised race vehicles working steering and driver-controlled motors (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
