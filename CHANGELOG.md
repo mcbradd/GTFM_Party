@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+467.1** · [0306822](https://github.com/mcbradd/GTFM_Party/commit/030682284c5835a633ef06255d2c77aa9480109c) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50659896494) · Built 2026-12-20T17:57:54.888Z
+Verified **v0.1.2+468.1** · [45ef1bd](https://github.com/mcbradd/GTFM_Party/commit/45ef1bddaac73bfdbe1e717b4c5cc5198df5e703) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50660785140) · Built 2026-12-20T18:06:24.386Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [45ef1bd](https://github.com/mcbradd/GTFM_Party/commit/45ef1bddaac73bfdbe1e717b4c5cc5198df5e703) | Keep colored safes separate in six-player treasure lists (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [0306822](https://github.com/mcbradd/GTFM_Party/commit/030682284c5835a633ef06255d2c77aa9480109c) | Keep matching keys and locks playable under six-player word limits (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [af91574](https://github.com/mcbradd/GTFM_Party/commit/af91574653a557cf97e07dc1934b9c2aa99f531b) | Reserve authored circuit words once across placement and six-seat replay (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [68ea7eb](https://github.com/mcbradd/GTFM_Party/commit/68ea7eb44f499a9d0a214914dbc499aa21b3e72a) | Keep word conflicts visible through other racers' action notices (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
