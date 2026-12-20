@@ -2834,33 +2834,42 @@ function circuitBuild(text: string, split = true): CoursePiece | null | undefine
   if (!pair) return;
   const [, first, effect, second] = pair;
   const left = circuitSide(first, effect);
-  if (!left) return;
-  const right = circuitSide(
-    second.replace(/^(?:a matching|matching|their own|its own) /, "").replace(/ each$/, ""),
-    effect,
-  );
-  if (!right && split) {
-    // Two complete clauses may alternate controls and machines.
-    // Keep the order of "red lever for a gate and blue button for a fan".
+  const right =
+    left &&
+    circuitSide(
+      second.replace(/^(?:a matching|matching|their own|its own) /, "").replace(/ each$/, ""),
+      effect,
+    );
+  if ((!left || !right) && split) {
+    // Try a complete circuit first so "start a fan and a belt" stays wired.
+    // Either side of a list separator can also be an ordinary placement
+    // such as "a car each" beside "a pressure plate to open a gate".
+    const inputs = (part: CoursePiece) =>
+      part.placementGroup?.inputs ?? [part.name, ...(part.nextBuilds ?? [])];
     for (const separator of phrase.matchAll(/, ?(?:and )?| and /g)) {
-      const a = circuitBuild(phrase.slice(0, separator.index), false);
-      if (!a) continue;
-      const b = circuitBuild(phrase.slice(separator.index! + separator[0].length), false);
-      if (!b) continue;
-      const nextBuilds = [...a.nextBuilds!, b.name, ...b.nextBuilds!];
-      if (nextBuilds.length >= 8 || !a.placementGroup || !b.placementGroup) return null;
+      const before = phrase.slice(0, separator.index);
+      const after = phrase.slice(separator.index! + separator[0].length);
+      const firstCircuit = circuitBuild(before, false);
+      const secondCircuit = circuitBuild(after, false);
+      if (firstCircuit === null || secondCircuit === null || (!firstCircuit && !secondCircuit))
+        continue;
+      const a = firstCircuit ?? placementList(before);
+      const b = secondCircuit ?? placementList(after);
+      if (!a || !b) continue;
+      const nextBuilds = [...(a.nextBuilds ?? []), b.name, ...(b.nextBuilds ?? [])];
+      if (nextBuilds.length >= 8) return null;
       return {
         ...a,
         nextBuilds,
         placementGroup: {
           source: text,
           index: 0,
-          inputs: [...a.placementGroup.inputs, ...b.placementGroup.inputs],
+          inputs: [...inputs(a), ...inputs(b)],
         },
       };
     }
   }
-  if (!right || !!left[0].piece.courseControl === !!right[0].piece.courseControl) return;
+  if (!left || !right || !!left[0].piece.courseControl === !!right[0].piece.courseControl) return;
   const hue = (part: { piece: CoursePiece }) => circuitColor(part.piece)?.replace("grey", "gray");
   const colors = [...new Set([...left, ...right].map(hue).filter(Boolean))];
   // A plural partner stands for one device per named circuit. One
