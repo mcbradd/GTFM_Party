@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+274.1** · [77a94be](https://github.com/mcbradd/GTFM_Party/commit/77a94be8989b5ccc79dcd5437d42b16402f1340a) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50556314384) · Built 2026-12-19T23:55:27.361Z
+Verified **v0.1.2+275.1** · [67e7c0d](https://github.com/mcbradd/GTFM_Party/commit/67e7c0d8c87a4ede17e139f061b623865bf00e02) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50556754258) · Built 2026-12-20T00:00:06.869Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -39,11 +39,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-19 | [67e7c0d](https://github.com/mcbradd/GTFM_Party/commit/67e7c0d8c87a4ede17e139f061b623865bf00e02) | Preserve playable compound meanings in maker spelling corrections (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [77a94be](https://github.com/mcbradd/GTFM_Party/commit/77a94be8989b5ccc79dcd5437d42b16402f1340a) | Offer playable alternate readings of compound course words without dropping modifiers (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [8d10278](https://github.com/mcbradd/GTFM_Party/commit/8d102781c5d9a892f7dbf633f21f700c5c9b98f5) | Recalculate cargo weight and shared flotation when wood replaces dense materials (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [d0b943e](https://github.com/mcbradd/GTFM_Party/commit/d0b943e6e972e3fe6b54bdaaab0e85efe4a33a9c) | Apply stone weight and nonmagnetic behavior to shared cargo and platforms (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [f55c23a](https://github.com/mcbradd/GTFM_Party/commit/f55c23afaa5ea4db383a83a6402fa51d5b6655e8) | Treat wood as a material edit on selected cargo and a noun on its own (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-19 | [6c69a30](https://github.com/mcbradd/GTFM_Party/commit/6c69a30737980d5ed3089327653d636f88bcc5cc) | Explain missed collection goals consistently through six-player scoring and match export (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
