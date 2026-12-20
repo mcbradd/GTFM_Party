@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+409.1** · [0ad67a1](https://github.com/mcbradd/GTFM_Party/commit/0ad67a10c218b2d032edaef4702ea2961957ce6b) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50618628576) · Built 2026-12-20T11:22:27.752Z
+Verified **v0.1.2+410.1** · [1281922](https://github.com/mcbradd/GTFM_Party/commit/12819220fb3d785d2c07f45845355da5308fe43c) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50619270308) · Built 2026-12-20T11:29:24.247Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -39,11 +39,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [1281922](https://github.com/mcbradd/GTFM_Party/commit/12819220fb3d785d2c07f45845355da5308fe43c) | Recognize climbable species with or without tree and share their race credit (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [0ad67a1](https://github.com/mcbradd/GTFM_Party/commit/0ad67a10c218b2d032edaef4702ea2961957ce6b) | Keep the climb action on resized boulders, rocks and stones (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [7078644](https://github.com/mcbradd/GTFM_Party/commit/707864462c431331538f79c18302fac83f2c398f) | Show the maker which food modifiers were saved in shared treasure (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [0c2577c](https://github.com/mcbradd/GTFM_Party/commit/0c2577cae72b1e3e0bab55f52ffc25c48fbc6a8a) | Keep each pickup's movement and sprint modifiers inside shared treasure (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [b88de18](https://github.com/mcbradd/GTFM_Party/commit/b88de1886dd549cc0e7ccd0fad25f7748703302a) | Resolve plural keys and containers in shared treasure challenges (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [37cb635](https://github.com/mcbradd/GTFM_Party/commit/37cb635a0e44c1cdd4adf3b0509cafd122d8a704) | Match remote controls to locks by the same paint as keys across gray and grey (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
