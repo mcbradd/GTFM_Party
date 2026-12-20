@@ -36,7 +36,7 @@ CPU makers take turns with five courses. Jump for pizza, ring a bell, dodge a dr
 
 Type a few letters to see matching race pieces. For example, type `shy do` and choose `shy dog` with a click or the arrow keys and **Enter**. If a word fails, press **Enter** to highlight it and type a replacement. You can keep the rest of the phrase.
 
-Touch the lower left to center the stick under your thumb. Drag a little to walk or farther to run. Drag diagonally up to jump forward, then slide back to horizontal to keep running. Drag down to drop through a platform. Lift to reset the stick. You can also tap **Jump** on the lower right.
+Touch the lower left to center the stick under your thumb. Drag a little to walk or farther to run. Drag diagonally up to jump forward, then slide back to horizontal to keep running. Drag down to drop through a platform. Lift to reset the stick. You can also hold right and tap **Jump** on the lower right. A jump alone cannot clear the channel. Choose **Plank**, run across, then jump from the stone arches to the waterwheel deck and the copper flume.
 
 Move close to an object to light up its action on the lower right. Tap **Drive** beside a parked car and steer left or right. Tap **Climb** beside a ladder, tree, boulder or stairs and drag up or down. Release the stick to hold your place. Tap **Exit** to let go, even halfway up a ladder. On a keyboard, E enters and exits. Several players can climb together. A vehicle has one driver. If several players activate it on the same tick, the closest gets the seat. An equal closest tie leaves it open.
 
@@ -56,7 +56,7 @@ Select a piece and choose **Remove**, press **Delete** outside the word field or
 
 ### Make your own crossing
 
-During countdown or racing, type a support such as `long plank` and tap where you want it. **Build** places a platform in the middle of the river or a climbable support beside you. You can also choose **Plank** for a quick crossing. Each racer, including the maker, has three builds. Only you can stand on your creations. A loose crate falls onto the first surface below it. A fixed crate stays at the chosen height on that surface’s layer.
+During countdown or racing, type a support such as `long plank` and tap where you want it. **Build** places a platform in the middle of the river or a climbable support beside you. You can also choose **Plank** for a quick crossing. Each racer, including the maker, has three builds. Only you can stand on your creations. Rivals’ supports have dotted outlines and numbered owner markers. CPU players build after GO and their cards show what they made. A loose crate falls onto the first surface below it. A fixed crate stays at the chosen height on that surface’s layer.
 
 Try a `ladder`, `stairs`, `tree`, `boulder` or `climbable crate` on the far bank. Only you can climb your own builds. Tap **Climb** or press E, move up until your feet clear the next ledge, then tap **Exit** or press E again to land. During countdown, your climb starts beside the common starting point. Personal climbs need a fixed support.
 

@@ -68,12 +68,17 @@ export function touchControls(
     const radius = ring.clientWidth * 0.4;
     const scale = Math.min(1, radius / Math.max(1, Math.hypot(dx, dy)));
     knob.style.transform = "translate(" + dx * scale + "px," + dy * scale + "px)";
-    // Independent axes allow a full run and jump on the same diagonal.
+    // Keep full running speed on diagonals. A rolling thumb must cross
+    // a distinct vertical threshold before it can jump or drop a layer.
     const axis = (v: number) =>
       Math.sign(v) *
-      Math.round(15 * Math.min(1, Math.max(0, (Math.abs(v) - 7) / (radius * 0.7 - 7))));
-    const x = axis(dx),
-      y = axis(dy);
+      Math.round(
+        15 * Math.min(1, Math.max(0, (Math.abs(v) - 7) / (Math.min(25, radius * 0.6) - 7))),
+      );
+    const x = axis(dx);
+    const engaged = vertical && Math.sign(dy) === Math.sign(vertical);
+    const threshold = radius * (engaged ? 0.26 : x ? 0.5 : 0.38);
+    const y = Math.abs(dy) >= threshold ? axis(dy) : 0;
     if (x === horizontal && y === vertical) return;
     horizontal = x;
     vertical = y;
@@ -81,6 +86,7 @@ export function touchControls(
     if (x) next.push(codes[x < 0 ? 0 : 1]);
     if (y) next.push(codes[y < 0 ? 2 : 3]);
     press(e, next);
+    highlight();
   };
   function button(i: number, label: string) {
     const b = document.createElement("button");
@@ -92,7 +98,8 @@ export function touchControls(
       if (b.disabled) return;
       e.preventDefault();
       b.setPointerCapture(e.pointerId);
-      press(e, [codes[i]]);
+      // A button press is a fresh jump even if the stick is still up.
+      press(e, i === 2 ? [codes[i], "TouchJump"] : [codes[i]]);
       highlight();
     };
     panel.append(b);

@@ -148,6 +148,7 @@ const onlineKeys = keys[0].map((code, i) =>
 );
 // Bits 8–15 are reserved for host-assigned switch and cargo IDs.
 const previousDevice = 1 << 16;
+const jumpButton = 1 << 25;
 // Bits 17–24 carry two four-bit stick magnitudes. Digital keys retain full speed.
 const strength = (magnitude: number) => (magnitude || 15) / 15;
 const pads = () =>
@@ -273,6 +274,7 @@ export async function play() {
       take: false,
       nextCargo: false,
       nextDevice: false,
+      jumpButton: false,
       up: false,
       down: false,
     };
@@ -691,11 +693,15 @@ export async function play() {
       const state =
         finish !== null
           ? placing(i)
-          : binding === "Online"
-            ? remote || (phase === "race" ? "Racing" : "Online")
-            : seats[i].offline
-              ? "Reconnect · Start"
-              : [grab, prompt, mode && key + " Exit"].filter(Boolean).join(" / ");
+          : binding === "CPU" && (phase === "race" || phase === "ready")
+            ? scene.crossings[i].length
+              ? "Built " + scene.crossings[i][0].word
+              : "Building…"
+            : binding === "Online"
+              ? remote || (phase === "race" ? "Racing" : "Online")
+              : seats[i].offline
+                ? "Reconnect · Start"
+                : [grab, prompt, mode && key + " Exit"].filter(Boolean).join(" / ");
       const task =
         (scene.snackGoal || scene.requireSwitch || scene.parcel) &&
         phase !== "build" &&
@@ -1020,7 +1026,8 @@ export async function play() {
     // A delayed press and release can arrive in one batch. Keep a one-step
     // pulse for jump, drop or interaction and restore the latest held state.
     const prior = changes.get(seat) ?? 0;
-    const pulse = phase === "race" ? prior & ~masks[seat] & ~mask & (0xfc | previousDevice) : 0;
+    const pulse =
+      phase === "race" ? prior & ~masks[seat] & ~mask & (0xfc | previousDevice | jumpButton) : 0;
     const seen = targets[viewed % staleTicks][seat];
     const held = mask | (mask & 16 ? seen & 0xf00 : 0) | (mask & 32 ? seen & 0xf000 : 0);
     const tapped = pulse | (pulse & 16 ? prior & 0xf00 : 0) | (pulse & 32 ? prior & 0xf000 : 0);
@@ -1041,7 +1048,7 @@ export async function play() {
     pending = false;
   const turn = () => rematches * 6 + maker;
   const validMask = (n: unknown): n is number =>
-    typeof n === "number" && Number.isInteger(n) && n >= 0 && n <= 0x1ffffff && (n & 0xff00) === 0;
+    typeof n === "number" && Number.isInteger(n) && n >= 0 && n <= 0x3ffffff && (n & 0xff00) === 0;
 
   function loadLayout(hash: string, previewOnly = false) {
     const fresh = courseRiver();
@@ -1155,7 +1162,8 @@ export async function play() {
       (n, codes, i) => n | (codes.some((code) => held(code) || taps.has(code)) ? 1 << i : 0),
       (taps.has("PreviousDevice") ? previousDevice : 0) |
         (Math.abs(touch.x) << 17) |
-        (Math.abs(touch.y) << 21),
+        (Math.abs(touch.y) << 21) |
+        (touch.held("TouchJump") || taps.has("TouchJump") ? jumpButton : 0),
     );
     taps.clear();
     const stamp = changedAt ?? performance.now();
@@ -1289,7 +1297,7 @@ export async function play() {
           typeof n === "number" &&
           Number.isInteger(n) &&
           n >= 0 &&
-          n <= 0x1ffffff &&
+          n <= 0x3ffffff &&
           ((n >> 8) & 15) <= openingPieces.length + scene.crossings[seat].length &&
           ((n >> 12) & 15) <= openingPieces.length,
       )
@@ -1915,8 +1923,7 @@ export async function play() {
     crossingInput.value = "";
     crossingInput.setCustomValidity("");
     crossingForm.hidden = !room || demo;
-    for (const seat of seats)
-      if (!room || seat.control === "CPU") scene.buildCrossing(seat.i, "plank");
+    if (!room) for (const seat of seats) scene.buildCrossing(seat.i, "plank");
     input.blur();
     const onScreen = touchScreen && seats[room?.seat ?? 0].control === "WASD";
     const cargoCount = scene.props.filter((p) => p.handling === "carry").length;
@@ -1927,7 +1934,7 @@ export async function play() {
     remaining = 2;
     ticks = lag = 0;
     seats.forEach((s) => {
-      s.nextCargo = s.nextDevice = s.take = s.use = s.up = s.down = false;
+      s.nextCargo = s.nextDevice = s.take = s.use = s.up = s.jumpButton = s.down = false;
     });
     const first = scene.openingGoal();
     title.textContent = first.x < scene.startPoint.x ? "← Start left!" : "Start right! →";
@@ -1958,7 +1965,7 @@ export async function play() {
     if (room && demo) status.textContent = "Demo · Six CPU racers";
     else if (onScreen)
       status.textContent =
-        "Drag left thumb to move · Swipe diagonally up to jump · Tap a lit action";
+        "Dotted bridges belong to rivals · Build a plank, run across, then tap Jump";
     else if (room || scene.props.some(modeFor))
       status.textContent = [
         "WASD or arrows · Up jumps · Down drops through",
@@ -2116,6 +2123,16 @@ export async function play() {
       }, 4000);
     }
   }
+  // CPU seats submit a normal word request after GO. Only the host does
+  // this, between step packets, using the same limit and validation as P1.
+  function buildForCPUs() {
+    for (const s of seats) {
+      if (s.control !== "CPU" || scene.crossings[s.i].length) continue;
+      const delay = 42 + ((s.i - maker + 6) % 6) * 12;
+      if (ticks >= delay)
+        receive(s.i, ["buildCrossing", turn(), s.i % 2 ? "bridge" : "plank", null, null]);
+    }
+  }
   function tick(inputs?: number[]) {
     const devices = gamepads();
     const priorCargo = scene.racers.map((r) => r.cargo);
@@ -2132,7 +2149,7 @@ export async function play() {
           const mask = inputs[s.i];
           direction = Number(!!(mask & 2)) - (mask & 1);
           up = !!(mask & 4);
-          down = !!(mask & 8);
+          down = !!(mask & 8) && !(mask & jumpButton);
           use = !!(mask & 16);
           take = !!(mask & 32);
           nextCargo = !!(mask & 64);
@@ -2140,7 +2157,7 @@ export async function play() {
         } else if (s.control === "CPU") {
           const r = scene.racers[s.i],
             p = r.body.translation();
-          const started = ticks * scene.dt > 0.1 * (1 + ((s.i - maker + 8) % 6));
+          const started = scene.crossings[s.i].length > 0;
           const target = scene.nextSnack(p, r) ?? (r.collected ? undefined : scene.parcel);
           const needsSwitch = scene.requireSwitch && !r.switched;
           const device = needsSwitch ? scene.nearestDevice(p) : undefined;
@@ -2154,11 +2171,11 @@ export async function play() {
             ? r.target?.trigger === "device" && started
             : !!r.target?.switchedOff && Math.abs(r.body.linvel().x) < 10;
           up =
+            started &&
             r.grace > 0 &&
             ((goal.y < p.y - (target ? 30 : 48) &&
               Math.abs(goal.x - p.x) < 98 &&
               Math.abs(r.body.linvel().y) < 10) ||
-              (forward > 295 && forward < 299 && Math.abs(goal.x - p.x) > 135) ||
               (Math.abs(r.body.linvel().x) < 10 && forward > 270));
           if (
             r.fuel.length &&
@@ -2203,6 +2220,7 @@ export async function play() {
         direction *= strength(stick ? Math.abs(touch.x) : (mask >> 17) & 15);
         const vertical =
           (Number(down) - Number(up)) * strength(stick ? Math.abs(touch.y) : (mask >> 21) & 15);
+        const button = !!(mask & jumpButton);
         const move = {
           vertical,
           nextCargo: actionEdge(nextCargo, s.nextCargo),
@@ -2213,7 +2231,7 @@ export async function play() {
           take: actionEdge(take, s.take),
           use: actionEdge(use, s.use),
           direction,
-          jump: up && !s.up,
+          jump: (up && !s.up) || (button && !s.jumpButton),
           down,
           dropPressed: down && !s.down,
         };
@@ -2221,6 +2239,7 @@ export async function play() {
         s.nextDevice = nextDevice;
         s.take = take;
         s.use = use;
+        s.jumpButton = button;
         s.up = up;
         s.down = down;
         return move;
@@ -2315,6 +2334,7 @@ export async function play() {
     } else if (phase === "race" && !room?.seat) {
       lag += dt;
       while (lag >= scene.dt && ticks * scene.dt < 20) {
+        if (room) buildForCPUs();
         const before = ticks;
         const changes = queued.get(ticks);
         if (changes) {

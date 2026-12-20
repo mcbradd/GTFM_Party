@@ -2854,7 +2854,49 @@ export function painter(c: CanvasRenderingContext2D) {
       }
       c.restore();
     }
-    for (const crossing of scene.crossings[edition?.seat ?? 0]) {
+    // Co-located rival supports share a single translucent silhouette.
+    // Owner dots sit below the tread and the local solid always paints last.
+    const viewer = edition?.seat ?? 0;
+    const silhouettes = new Map<string, { item: Prop; owners: number[] }>();
+    scene.crossings.forEach((pieces, seat) => {
+      if (seat === viewer) return;
+      for (const item of pieces) {
+        const p = item.body.translation();
+        const key = [p.x, p.y, item.w, item.h, item.body.rotation()].join("/");
+        const group = silhouettes.get(key);
+        if (group) group.owners.push(seat);
+        else silhouettes.set(key, { item, owners: [seat] });
+      }
+    });
+    for (const { item, owners } of silhouettes.values()) {
+      const at = item.body.translation();
+      c.save();
+      c.globalAlpha = 0.24;
+      object(item, at, item.body.rotation(), time, false, false, scene.rainDistance);
+      c.restore();
+      c.save();
+      c.translate(at.x, at.y);
+      c.rotate(item.body.rotation());
+      c.setLineDash([6, 5]);
+      c.strokeStyle = "#fff1cda8";
+      c.lineWidth = 2;
+      c.strokeRect(-item.w / 2, -item.h / 2, item.w, item.h);
+      c.restore();
+      c.save();
+      c.font = "bold 11px system-ui";
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      owners.forEach((seat, n) => {
+        const x = at.x + (n - (owners.length - 1) / 2) * 18;
+        const y = at.y + item.h / 2 + 12;
+        disk(x, y, 9, cream);
+        disk(x, y, 7.5, seatColors[seat]);
+        c.fillStyle = "#fff";
+        c.fillText(String(seat + 1), x, y);
+      });
+      c.restore();
+    }
+    for (const crossing of scene.crossings[viewer]) {
       c.save();
       if (scene.objectLayer(crossing) !== scene.racers[edition?.seat ?? 0].layer)
         c.globalAlpha *= 0.45;

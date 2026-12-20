@@ -259,6 +259,7 @@ export function river(
       bit,
       groups,
       layer: 0,
+      jumpBuffer: 0,
       ascending: false,
       descending: false,
       finished: false,
@@ -1933,7 +1934,7 @@ export function river(
       const liftedCargo = cargoAt && { x: cargoAt.x, y: cargoAt.y + lifted.y - p.y };
       if (
         !down &&
-        rise > 0.8 &&
+        rise > (racers.length && jump ? 17.1 : 0.8) &&
         rise <= (jump ? 43 : 17) + 0.1 &&
         !(
           cargo &&
@@ -2489,18 +2490,24 @@ export function river(
         r.body.setLinvel({ x: 0, y: 0 }, true);
         return;
       }
+      // Remember a press just before touchdown, including the first
+      // physics frame. Consume it once, never auto-jump on a held stick.
+      if (m.jump) r.jumpBuffer = Math.round(0.1 / world.timestep);
+      if (m.dropPressed) r.jumpBuffer = 0;
       const { grounded, ...motion } = drive(
         r.body,
         r.shape,
         r.groups,
         r,
         m.direction,
-        m.jump,
+        r.jumpBuffer > 0,
         m.down,
         m.dropPressed,
         r.cargo?.item,
         r.sprint > 0,
       );
+      if (r.jumpBuffer && (grounded || r.grace || r.fuel.length)) r.jumpBuffer = 0;
+      else if (r.jumpBuffer) r.jumpBuffer--;
       if (r.body.linvel().y < -100) {
         r.ascending = true;
         r.descending = false;

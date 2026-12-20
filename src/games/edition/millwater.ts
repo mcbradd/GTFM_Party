@@ -1,3 +1,4 @@
+import { millwaterTiles } from "./millwaterTiles";
 import { bank, gap, type Point, riverbed, stepOut, water } from "./river";
 import type { generateTerrain } from "./terrain";
 
@@ -244,25 +245,10 @@ export function millwater(
       2,
       j % 3 ? "#517fa5" : "#95ccd5",
     );
-  for (const x of [left, 500 + gap / 2]) {
-    const w = x === left ? 500 - gap / 2 - left : right - x;
-    rect(x, bank, w, bottom - bank, 0, "#402f39");
-    c.save();
-    c.beginPath();
-    c.rect(x, bank, w, bottom - bank);
-    c.clip();
-    for (let row = 0; row < 9; row++)
-      for (let a = x - (row % 2) * 60; a < x + w; a += 124) {
-        const y = bank + row * 27 + 2;
-        rect(a, y, 121, 24, 3, row % 2 ? "#65414a" : "#774d4d");
-        rect(a + 13, y + 6, 71, 2, 1, "#a86955");
-        disc(a + 110, y + 12, 4, ink);
-        disc(a + 109, y + 11, 2, brass);
-      }
-    rect(x, bank, w, 12, 0, ink);
-    rect(x, bank, w, 6, 0, paper);
-    c.restore();
-  }
+  const { quay, sluice, wheelDeck, flume, supports } = millwaterTiles();
+  c.imageSmoothingEnabled = false;
+  quay(c, left, bank, terrain.near - left, bottom, true);
+  quay(c, terrain.far, bank, right - terrain.far, bottom, false);
   rect(terrain.near, riverbed, gap, 12, 0, ink);
   rect(terrain.near, riverbed, gap, 3, 0, "#80bacc");
   rect(stepOut.x, stepOut.y, stepOut.width, 13, 2, ink);
@@ -277,38 +263,13 @@ export function millwater(
     stepOut.x + 25,
     stepOut.y - 3,
   );
-  // Recessed machinery travels with its plane. The load-bearing rim and
-  // its landing marks stay registered to the physics edge on every device.
-  for (const { x, y, width: w, layer } of terrain.ledges.toReversed()) {
-    const plane = planes[layer];
-    c.save();
-    c.translate(x + w / 2 + travel * plane.parallax, y);
-    if (layer === 2) {
-      c.translate(0, 32);
-      c.rotate(-t * 0.00045);
-      for (let j = 0; j < 10; j++) {
-        c.rotate(Math.PI / 5);
-        rect(-3, -32, 6, 32, 1, "#335267");
-        rect(-9, -34, 18, 6, 1, "#487488");
-      }
-      disc(0, 0, 7, brass, 2);
-    } else if (layer === 3) {
-      for (const dx of [-58, 58]) {
-        rect(dx, 6, 10, 123, 1, "#465471");
-        rect(dx + 1, 9, 2, 120, 0, "#afbed7");
-      }
-    } else {
-      for (let j = -4; j <= 4; j++) rect(j * 28, 10, 15, bank - y - 10, 1, "#36435a");
-    }
-    c.restore();
-    rect(x, y, w, 14, 3, ink);
-    rect(x + 1, y, w - 2, 5, 2, plane.color);
-    for (let j = 10; j < w - 6; j += 24) disc(x + j, y + 9, 1.8, plane.color);
-    rect(x - 5, y - 19, 92, 20, 5, ink);
-    c.fillStyle = plane.color;
-    c.font = "bold 12px system-ui";
-    c.textAlign = "left";
-    c.fillText(layer + "  " + plane.name, x + 3, y - 5);
-  }
+  const [gates, deck, channel] = terrain.ledges;
+  const frame = Math.floor(t / 80);
+  const axle = channel.x + 44;
+  supports(c, channel, deck.y, travel * planes[channel.layer].parallax);
+  supports(c, deck, gates.y, travel * planes[deck.layer].parallax);
+  flume(c, channel, deck.y, frame);
+  wheelDeck(c, deck, axle, t);
+  sluice(c, gates, bank, frame);
   c.restore();
 }
