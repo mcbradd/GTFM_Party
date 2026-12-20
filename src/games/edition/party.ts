@@ -736,7 +736,7 @@ export async function play() {
   }
   function hud() {
     if (phase === "result") return;
-    const devices = scene.raceDevices();
+    const devices = scene.raceDevices(room?.seat);
     snackRule.hidden = phase !== "build" || !scene.snackCount() || seats[maker].control === "CPU";
     if (!snackRule.hidden) {
       const label = scene.snackGoal
@@ -2100,7 +2100,11 @@ export async function play() {
     } else if (idea.perRacer) {
       const action = modeFor(idea);
       let hint = idea.fixed ? "Jump onto it to cross." : "Jump aboard. Each copy moves independently.";
-      if (idea.freight) hint = "Grab cargo before boarding. Exit to unload.";
+      if (idea.liftRate || isEscalator(idea)) {
+        hint = (idea.freight ? "Grab cargo first. " : "") +
+          (idea.liftRate ? "Tap Ride lift. " : "Tap Climb. ") +
+          (idea.trigger ? "Start or Stop controls your motor." : "Up or Down changes direction.");
+      } else if (idea.freight) hint = "Grab cargo before boarding. Exit to unload.";
       else if (action === "Climb")
         hint = idea.handling === "carry" ? "Grab to carry it. Drop it before climbing." : "Tap Climb nearby.";
       else if (action) hint = "Tap " + action + " nearby to board.";

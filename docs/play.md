@@ -152,6 +152,10 @@ For a shared load, try `a parcel I can carry` or `a box I can pick up`. A plain 
 
 During a race, build a `tiny light crate` beside you and tap **Grab**. Build a `triggered freight elevator`, then tap **Ride lift** and **Start**. **Stop** pauses only your platform. **Exit** keeps the load in hand. Carrying the crate and riding the lift count as two personal creations. Your motor cannot satisfy the maker’s **Require switch**. To put the crate in the channel instead, build a `tiny floating crate`.
 
+Try `a tiny crate and a triggered freight elevator for each racer`. Place the crate just left of the start and the lift on the right. Choose **Require switch**. Tap **Grab**, **Ride lift**, then **Start**. Only your platform moves. Tap **Stop** to pause or **Exit** to step off with the crate. Each racer earns switch credit by operating their own motor. A lift you build during the race still counts only toward your personal builds.
+
+Try `give everyone a triggered lift`, `a triggered escalator for each racer` or `a hotel with a triggered elevator for each racer`. For the escalator, tap **Climb**, then **Start**. Omit `for each racer` to share one motor across the course. A lift wired to a lever always shares that circuit.
+
 Place an `elevator` and attach a parcel to it. Tap **Ride lift** near the bottom to go up automatically or near the top to go down. Push Up or Down to change direction. Tap **Exit** at a landing to step off, or midair to fall. Each racer controls a separate platform inside the same shaft. Try a slower, wider `freight lift` or a taller, faster `express elevator`. On a freight or cargo lift, **Grab** a light crate before boarding. Keep the side carrying the load clear. At the roof, tap **Exit**, then **Drop** to set the crate on a pressure plate beside the shaft. The crate holds the plate down, but each racer must still land on it to earn checkpoint credit. Passenger and express lifts release cargo on boarding.
 
 Try `a hotel with a gate and a fast elevator`. Tap **Open**, then **Ride lift**. Push Down to return to the lobby while other racers continue up. For a slower trip with cargo, try `a tower with a slow freight lift`.

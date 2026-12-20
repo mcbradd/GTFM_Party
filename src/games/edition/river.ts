@@ -2647,7 +2647,7 @@ export function river(
     return false;
   }
   function nearestDevice(at: Point, r?: Racer) {
-    const item = nearestItem(at, raceDevices());
+    const item = nearestItem(at, raceDevices(r ? racers.indexOf(r) : 0));
     return item && approach(at, item, r);
   }
   // Work backwards through locked containers, one lock at a time. Prefer
@@ -2734,7 +2734,15 @@ export function river(
       if (sound && machine.noise) onWhistle?.(machine);
     }
   }
-  function raceDevices() {
+  // After GO, resolve each maker-issued switch on the current seat's
+  // layer. Personal builds never satisfy the maker's switch goal.
+  function raceDevices(seat = 0) {
+    const devices = sharedDevices();
+    for (const item of crossings[seat] ?? [])
+      if (item.issuedFrom && item.trigger === "device") devices.push(item);
+    return devices;
+  }
+  function sharedDevices() {
     return props.filter(
       (p) =>
         !!p.courseControl ||
@@ -2757,7 +2765,7 @@ export function river(
   // Resolve a shared switch once from the inputs for this tick, before anyone moves.
   // Equal-distance targets use placement order. Other couriers never obstruct reach.
   function switchDevices(activated: readonly (Prop | undefined)[]) {
-    const devices = raceDevices();
+    const devices = sharedDevices();
     const requests = new Map<Prop, number[]>();
     activated.forEach((item, i) => {
       if (!item || !devices.includes(item) || (item.locked && !hasKey(racers[i], item))) return;
@@ -3396,8 +3404,10 @@ export function river(
       activated,
     );
     switches.forEach((item, i) => {
-      if (item?.trigger === "device" && crossings[i].includes(item) && toggleDevice(item))
+      if (item?.trigger === "device" && crossings[i].includes(item) && toggleDevice(item)) {
+        if (item.issuedFrom) racers[i].switched = true;
         notices.push("P" + (i + 1) + (item.switchedOff ? " stopped " : " started ") + item.word);
+      }
     });
     function extinguish(target: Prop, users: string[]) {
       if (target.art === "hearth") toggleDevice(target);
@@ -3742,7 +3752,7 @@ export function river(
         r.body.setEnabled(false);
       }
     }
-    const devices = raceDevices();
+    const devices = sharedDevices();
     const free = props.filter(
       (p) => p.handling === "carry" && !racers.some((r) => r.cargo?.item === p),
     );

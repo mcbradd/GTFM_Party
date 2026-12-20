@@ -7,7 +7,7 @@ import {
   markings,
 } from "./english.ts";
 import { type Diet, diets, type Flavor, flavors, mealNames } from "./food.ts";
-import { transport } from "./actions.ts";
+import { isEscalator, transport } from "./actions.ts";
 import { addPortions } from "./kitchen.ts";
 import { extendLibrary } from "./lexicon.ts";
 import { readings } from "./meanings.ts";
@@ -2720,22 +2720,23 @@ function issuedNoun(phrase: string) {
       /^(.+?) (?:each|apiece|for everyone|for all (?:six |6 )?(?:players|racers)|(?:per|for (?:each|every)) (?:racer|player|driver|person|runner))$/i,
     ) ??
     phrase.match(
-      /^(?:give (?:each|every) (?:player|racer)|(?:each|every) (?:player|racer) gets) (.+)$/i,
+      /^(?:give everyone|give (?:each|every) (?:player|racer)|(?:each|every) (?:player|racer) gets) (.+)$/i,
     );
   return request?.[1].replace(/^(?:one|1) /i, "");
 }
 
 function canIssue(base: CoursePiece) {
-  // A load on a floating support displaces only that racer's copy.
-  // Keep powered obstacles and their switches on the shared course.
+  // Each rider can operate a motor on their own climb. Wired
+  // machinery and gates still need the shared course circuit.
+  const climb = base.fixed && base.climbPath && !base.doorway;
   const support =
-    !base.trigger &&
+    (!base.trigger || (climb && (base.liftRate || isEscalator(base)))) &&
     !base.speed &&
     !base.animal &&
     !base.linked &&
     !base.needsPower &&
     ((base.fixed && base.oneWay && base.courseSurface) ||
-      (base.fixed && base.climbPath && !base.doorway && !base.liftRate) ||
+      climb ||
       (base.floating && base.waterRide && (base.oneWay || base.courseSurface)));
   return transport(base) || support || (base.handling === "carry" && !base.trigger && !base.fixed);
 }
