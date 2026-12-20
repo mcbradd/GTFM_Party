@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+431.1** · [1098577](https://github.com/mcbradd/GTFM_Party/commit/1098577866957f4807cb9fe506ffe65f7fe0983b) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50634593827) · Built 2026-12-20T14:01:08.871Z
+Verified **v0.1.2+432.1** · [1f7e4c8](https://github.com/mcbradd/GTFM_Party/commit/1f7e4c8820c97237ee8cc325643ad1aad09cc3ad) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50635506472) · Built 2026-12-20T14:10:04.107Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [1f7e4c8](https://github.com/mcbradd/GTFM_Party/commit/1f7e4c8820c97237ee8cc325643ad1aad09cc3ad) | Preserve drink identity and serving temperature across race builds (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [1098577](https://github.com/mcbradd/GTFM_Party/commit/1098577866957f4807cb9fe506ffe65f7fe0983b) | Keep winged mounts on one item credit and recognize race horse builds (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [1b61b0c](https://github.com/mcbradd/GTFM_Party/commit/1b61b0ce74af6af23420bf7a2307b3eb52212764) | Give shared landmarks climbable faces and coolable volcanic launches (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [453d4f7](https://github.com/mcbradd/GTFM_Party/commit/453d4f7a20d129901e6e90dcccaee1e984c1f2fc) | Make bare destination names playable while preserving older sign courses (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
