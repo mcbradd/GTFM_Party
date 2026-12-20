@@ -183,16 +183,13 @@ export function workshop(inherit: Inherit) {
       h: 154,
     },
   );
-  inherit(
-    "ladder",
-    "treehouse|tree house|tree fort|treetop house|tree hut|tree hideout",
-    {
-      art: "treehouse",
-      color: "#4da659",
-      w: 142,
-      h: 188,
-    },
-  );
+  inherit("ladder", "treehouse|tree house|tree fort|treetop house|tree hut|tree hideout", {
+    art: "treehouse",
+    entrance: "optional",
+    color: "#4da659",
+    w: 142,
+    h: 188,
+  });
   inherit(
     "box",
     "pallet|shipping pallet|wood pallet|workbench|coffin|trunk|treasure chest|cask|basket|picnic basket",
@@ -407,7 +404,7 @@ export function workshop(inherit: Inherit) {
   );
   inherit(
     "gate",
-    "security gate|prison gate|castle gate|portcullis|iron gate|jail door|cell door|security door|bank door|iron door|steel door|airlock|air lock|prison door|fortress gate|draw gate|floodgate|flood gate|sluice gate|garage door|rolling door|roller door|sliding door|sliding gate|elevator door|hangar door|toll gate|tollgate|border gate|turnpike gate|barrier gate|blast door|blast gate|safety gate|baby gate|dog gate|pet gate|farm gate|ranch gate|front gate|back gate|city gate|main gate|factory gate|wrought iron gate|metal gate|metal door|emergency exit|fire door",
+    "security gate|prison gate|castle gate|castle door|house door|hotel door|entrance gate|doorway|portcullis|iron gate|jail door|cell door|security door|bank door|iron door|steel door|airlock|air lock|prison door|fortress gate|draw gate|floodgate|flood gate|sluice gate|garage door|rolling door|roller door|sliding door|sliding gate|elevator door|hangar door|toll gate|tollgate|border gate|turnpike gate|barrier gate|blast door|blast gate|safety gate|baby gate|dog gate|pet gate|farm gate|ranch gate|front gate|back gate|city gate|main gate|factory gate|wrought iron gate|metal gate|metal door|emergency exit|fire door",
     {
       hasLock: true,
       doorway: true,

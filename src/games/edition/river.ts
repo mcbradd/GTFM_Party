@@ -729,6 +729,12 @@ export function river(
             ? 0xffffffff
             : (membership << 16) | (mask & 0x1ffe) | 1 | layerBit(layer);
       if (shape.collisionGroups() !== groups) shape.setCollisionGroups(groups);
+      if (item.gateHeight && !staging) {
+        const roof = item.body.collider(1);
+        if (roof.collisionGroups() !== groups) roof.setCollisionGroups(groups);
+        if (roof.solverGroups() !== shape.solverGroups())
+          roof.setSolverGroups(shape.solverGroups());
+      }
     }
   }
   let grace = 0,
@@ -933,6 +939,7 @@ export function river(
     }
     gate.open = gate.passage = !gate.switchedOff;
     collider.setEnabled(!gate.passage);
+    if (gate.gateHeight && !staging) gate.body.collider(1).setEnabled(gate.passage);
     for (const pieces of [props, ...crossings])
       for (const source of pieces) if (source.hasWind) source.streams = undefined;
   }
@@ -3880,7 +3887,20 @@ export function river(
               .setCollisionGroups(0),
           ),
         );
-      for (const item of props) supportPassengers(item);
+      for (const item of props) {
+        supportPassengers(item);
+        // Keep the full footprint during editing and for reach and safe
+        // closing checks. Only the ground floor opens during a race.
+        if (item.gateHeight) {
+          world.createCollider(
+            R.ColliderDesc.cuboid(item.w / 2, (item.h - item.gateHeight) / 2)
+              .setTranslation(0, -item.gateHeight / 2)
+              .setFriction(item.friction)
+              .setEnabled(item.passage),
+            item.body,
+          );
+        }
+      }
       staging = false;
       syncMachines(false);
       if (flagCarrier) flag = flagSpot(flagCarrier);

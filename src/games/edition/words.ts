@@ -113,6 +113,7 @@ export type Traits = {
   repairTool?: "kit" | "driver" | "wrench";
   hasLock?: boolean;
   doorway?: boolean;
+  entrance?: "optional" | "gate";
   lootKind?: "coin" | "gem" | "card";
   lootContainer?: "chest" | "safe";
   keyType?: "regular" | "master" | "card";
@@ -592,6 +593,7 @@ refine("net|safety net", {
 refine("rope", { courseSurface: true, climbPath: "vertical", art: "rope", w: 16, h: 180 });
 refine("pole", { courseSurface: true, climbPath: "vertical", art: "pole", w: 16, h: 170 });
 refine("ivy", { courseSurface: true, climbPath: "vertical", art: "vine", w: 40, h: 170 });
+refine("wall|tower", { entrance: "optional" });
 refine("tower", { courseSurface: true, climbPath: "face", art: "holds", h: 190 });
 refine("cliff|mountain|crag|mesa|hill", { courseSurface: true, climbPath: "face", art: "holds" });
 refine("wood", { courseSurface: true, floating: true });
@@ -888,6 +890,7 @@ for (const group of [
   "repaired mended restored functional working operational",
   "repairing fixing mending restorative",
   "locked padlocked bolted latched secured closed",
+  "gated openable",
   "open unlocked unlatched unbolted",
   "unlocking key-shaped",
   "sleeping sleepy asleep resting",
@@ -1865,6 +1868,7 @@ export function describe(text: string, selected?: Existing, course = false) {
         (!!base.fragile && !has("metal") && !has("wooden") && !has("stone") && !has("fabric"))),
     tempting: has("irresistible"),
     doorway,
+    gateHeight: 0,
     passage: doorway && has("open"),
     locked,
     open: has("open"),
@@ -2151,6 +2155,7 @@ for (const key of orderOf(briefs)) {
     heavy: material === "stone",
     cold: material === "ice",
     objectSpec: spec,
+    entrance: name === "building" ? "optional" : parent ? nouns.get(parent)?.entrance : undefined,
     courseSurface: true,
   });
   communityObjects.set(name, spec);
@@ -2310,6 +2315,7 @@ export function coursePiece(
         piece.modifiers.some(
           (m) =>
             !finishModifier(m) &&
+            m !== "openable" &&
             !["locked", "open", "tiny", "giant", "stationary", "metal", "wooden"].includes(
               traits.get(m) ?? "",
             ),
@@ -2340,14 +2346,18 @@ export function coursePiece(
         return;
       return { ...piece, fixed: true, handling: "anchored", pickupOnly: true };
     }
-    if (base.doorway) {
+    const entrance =
+      base.entrance === "gate" ||
+      (base.entrance === "optional" && (modifiers.includes("gated") || piece.locked || piece.open));
+    if (base.doorway || entrance) {
+      if (entrance && (piece.h < 88 || piece.w < 44)) return;
       if (
         piece.modifiers.some((m) => {
           const trait = traits.get(m) ?? "";
           return (
             !finishModifier(m) &&
             !controlTraits.has(trait) &&
-            !["locked", "open", "linked"].includes(trait)
+            !["locked", "open", "linked", "gated"].includes(trait)
           );
         })
       )
@@ -2358,8 +2368,10 @@ export function coursePiece(
       const passage = !locked && (piece.open || modifiers.includes("activated"));
       return {
         ...piece,
-        w: base.hasLock ? piece.w : (piece.w / base.w) * 34,
-        h: base.hasLock ? piece.h : (piece.h / base.h) * 132,
+        w: entrance || base.hasLock ? piece.w : (piece.w / base.w) * 34,
+        h: entrance || base.hasLock ? piece.h : (piece.h / base.h) * 132,
+        gateHeight: entrance ? Math.min(102, piece.h - 32) : 0,
+        climbPath: undefined,
         fixed: true,
         handling: "anchored",
         doorway: true,

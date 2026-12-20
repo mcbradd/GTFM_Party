@@ -514,7 +514,11 @@ export function painter(c: CanvasRenderingContext2D) {
       c.translate(p.x, p.y);
       c.rotate(angle);
       const w = o.w,
-        h = o.h;
+        h = o.gateHeight || o.h;
+      if (o.gateHeight) {
+        drawBody({ ...o, h: o.h - h }, { x: 0, y: -h / 2 }, 0, time, selected, false);
+        c.translate(0, (o.h - h) / 2);
+      }
       const trim = finish(o, o.color ?? "#8698b2");
       if (selected) box(-w / 2 - 4, -h / 2 - 4, w + 8, h + 8, "#ffce5080", 5);
       if (!o.passage) {
@@ -527,6 +531,16 @@ export function painter(c: CanvasRenderingContext2D) {
         c.strokeStyle = "#237961";
         c.lineWidth = 2;
         c.strokeRect(-w / 2, -h / 2, w, h);
+      }
+      if (o.gateHeight) {
+        // Recessed jambs stay visible behind racers in the open passage.
+        for (const side of [-1, 1]) {
+          const x = side * (w / 2 - 6);
+          box(x - 6, -h / 2, 12, h, ink, 2);
+          box(x - 4, -h / 2, 8, h - 2, trim, 1);
+          for (let y = 16 - h / 2; y < h / 2; y += 16) box(x - 4, y, 8, 2, ink);
+          path(ink, x - 5 * side, -h / 2 + 6, x - 5 * side, 22 - h / 2, x - 20 * side, 6 - h / 2);
+        }
       }
       box(-w / 2 - 3, -h / 2 - 2, w + 6, 12, ink, 3);
       box(-w / 2, -h / 2 + 1, w, 6, o.passage ? "#65ee9e" : trim, 2);
@@ -716,7 +730,8 @@ export function painter(c: CanvasRenderingContext2D) {
     }
     if (o.locked || o.open) {
       const x = p.x,
-        y = p.y + (o.passage ? -o.h / 2 + 4 : 2);
+        height = o.gateHeight || o.h,
+        y = p.y + (o.h - height) / 2 + (o.passage ? -height / 2 + 4 : 2);
       const shackle = o.locked && !o.passage ? x : x + 12;
       box(shackle - 9, y - 17, 18, 20, ink, 8);
       box(shackle - 5, y - 13, 10, 15, cream, 5);

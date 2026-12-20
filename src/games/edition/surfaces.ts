@@ -79,6 +79,7 @@ export function surfaces(inherit: Inherit) {
     "brick wall|garden wall|retaining wall|city wall|boundary wall|masonry wall|brickwork",
     {
       art: "masonry",
+      entrance: "optional",
       w: 120,
       h: 108,
       color: "#b76149",
@@ -103,6 +104,11 @@ export function surfaces(inherit: Inherit) {
       heavy: true,
     },
   );
+  inherit("castle", "gatehouse|gate house|castle gatehouse|fortified gatehouse", {
+    entrance: "gate",
+    w: 118,
+    h: 168,
+  });
   inherit(
     "castle",
     "turret|castle turret|castle tower|watchtower|watch tower|lookout tower|guard tower|defense tower|defence tower",
@@ -122,6 +128,7 @@ export function surfaces(inherit: Inherit) {
     "high rise|highrise|high rise building|tower block|apartment building|apartment block|apartment tower|office building|office block|office tower|condominium|hotel",
     {
       art: "highrise",
+      entrance: "optional",
       w: 128,
       h: 188,
       color: "#5487ad",
