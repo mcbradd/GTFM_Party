@@ -202,6 +202,8 @@ export type Traits = {
     | "saucer"
     | "plane"
     | "stone"
+    | "ramp"
+    | "spiral"
     | "stairs"
     | "ladder"
     | "rope"
@@ -339,6 +341,14 @@ refine("plane|airplane|jet|drone|helicopter", { art: "plane", color: "#a9ebff" }
 refine("boulder|stone|rock", { art: "stone", color: "#8d9698" });
 refine("magnet|lodestone|electromagnet|horseshoe magnet", { art: "magnet" });
 refine("ladder", { art: "ladder", climbPath: "vertical", w: 42, h: 164, courseSurface: true });
+refine("ramp", {
+  art: "ramp",
+  climbPath: "steps",
+  w: 198,
+  h: 88,
+  courseSurface: true,
+  color: "#ca884c",
+});
 refine("stairs", { art: "stairs", climbPath: "steps", w: 154, h: 105, courseSurface: true });
 for (const alias of ["staircase", "stairway", "steps", "flight of stairs", "stair steps"])
   nouns.set(alias, nouns.get("stairs")!);

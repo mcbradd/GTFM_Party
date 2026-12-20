@@ -1,3 +1,4 @@
+import { spiralOffset } from "./actions";
 import { pixelLayer, objectiveTiles, palette } from "./pixelArt";
 import { courier as expedition, millwater, pressColors } from "./millwater";
 import { type RaceMarker, raceTags } from "./raceTags";
@@ -843,6 +844,53 @@ export function painter(c: CanvasRenderingContext2D) {
         box(x, -h / 2, 2 * inset, h, ink, 4);
         box(x + 2, -h / 2 + 2, 2 * inset - 4, h - 4, color, 3);
       }
+      c.restore();
+      return;
+    }
+    if (o.art === "ramp") {
+      const x = w / 2,
+        y = h / 2,
+        lip = Math.min(20, x);
+      path(ink, -x, y, x - lip, -y, x, -y, x, y);
+      path(color, -x + 10, y - 3, x - lip + 1, -y + 3, x - 3, -y + 3, x - 3, y - 3);
+      for (let i = 1; i < 5; i++) {
+        const top = y - (h * i) / 5;
+        box(-x + ((w - lip) * i) / 5, top, 4, y - top, ink);
+      }
+      path(
+        cream,
+        -x + 11,
+        y - 4,
+        x - lip + 1,
+        -y + 2,
+        x - 2,
+        -y + 2,
+        x - 2,
+        -y + 5,
+        x - lip + 2,
+        -y + 5,
+      );
+      c.restore();
+      return;
+    }
+    if (o.art === "spiral") {
+      const n = Math.max(6, Math.round(h / 13));
+      box(-6, -h / 2, 12, h, ink, 4);
+      box(-3, -h / 2, 5, h, color);
+      for (let i = 0; i <= n; i++) {
+        const t = i / n,
+          x = spiralOffset(w, t),
+          y = (h - 9) * (0.5 - t);
+        const left = Math.min(0, x - w * 0.17),
+          right = Math.max(0, x + w * 0.17);
+        box(left, y - 4.5, right - left, 9, ink, 3);
+        box(left + 2, y - 2.5, right - left - 4, 5, color, 2);
+        box(x - w * 0.13, y - 2.5, w * 0.26, 2, cream);
+      }
+      // The top landing supports the full width when the player exits.
+      box(-w / 2, -h / 2, w, 9, ink, 3);
+      box(-w / 2 + 2, -h / 2 + 2, w - 4, 5, color, 2);
+      box(-w / 2 + 4, -h / 2 + 2, w - 8, 2, cream);
       c.restore();
       return;
     }

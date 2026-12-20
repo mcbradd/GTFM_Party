@@ -35,6 +35,11 @@ export function actionLabel(item: Idea) {
   return item.switchedOff ? "Start" : "Stop";
 }
 
+// Project one turn onto the side view for both the treads and the climber.
+export function spiralOffset(width: number, progress: number) {
+  return -Math.sin(progress * 2 * Math.PI) * width * 0.32;
+}
+
 // Keep the seat and climbing path relative to the moving body's center.
 export function modePosition({ kind, item, progress, side }: Mode): Point {
   const at = item.body.translation();
@@ -49,10 +54,12 @@ export function modePosition({ kind, item, progress, side }: Mode): Point {
     };
   }
   const x =
-    item.climbPath === "steps"
-      ? (progress - 0.5) * (item.w - 20)
-      : item.climbPath === "face"
-        ? side * Math.max(0, item.w * 0.48 - Math.min(54, item.w * 0.48) * progress)
-        : 0;
+    item.art === "spiral"
+      ? spiralOffset(item.w, progress)
+      : item.climbPath === "steps"
+        ? (progress - 0.5) * (item.w - 20)
+        : item.climbPath === "face"
+          ? side * Math.max(0, item.w * 0.48 - Math.min(54, item.w * 0.48) * progress)
+          : 0;
   return { x: at.x + x, y: at.y + item.h * (0.5 - progress) - 24 };
 }

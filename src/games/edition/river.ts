@@ -139,6 +139,14 @@ export type Prop = Idea & {
 };
 
 function geometry(idea: Idea, inset = 0) {
+  if (idea.art === "ramp" && !idea.round) {
+    // Match the slope and the short landing. A rectangular hull would
+    // let a climber walk on air after turning back from the top.
+    const x = idea.w / 2 - inset,
+      y = idea.h / 2 - inset,
+      lip = Math.min(20, x);
+    return new R.ConvexPolygon(new Float32Array([-x, y, x - lip, -y, x, -y, x, y]), false);
+  }
   return idea.round
     ? new R.Ball(idea.w / 2 - inset)
     : new R.Cuboid(idea.w / 2 - inset, idea.h / 2 - inset);
@@ -221,16 +229,17 @@ export function crossingPiece(text: string) {
     piece.outputs.spin ||
     (piece.climbPath && !piece.fixed) ||
     piece.w > gap * 2 ||
-    // Tall mounts need the same headroom as ladders. Placement still checks
-    // the full footprint against the banks, terrain and world ceiling.
+    // A fixed climb may span the entire height from the bank to the ceiling.
+    // Mobile builds still need clearance above their spawn point.
     piece.h >
-      (piece.climbPath ||
-      piece.animal ||
-      (piece.noun === "bird" && modeFor(piece) === "Ride") ||
-      piece.art === "gust" ||
-      piece.ballStyle === "shell"
-        ? 240
-        : 120)
+      (piece.climbPath
+        ? bank
+        : piece.animal ||
+            (piece.noun === "bird" && modeFor(piece) === "Ride") ||
+            piece.art === "gust" ||
+            piece.ballStyle === "shell"
+          ? 240
+          : 120)
   )
     return;
   // Personal devices remain switchable but never enter the shared device list.
@@ -381,7 +390,13 @@ export function river(
       } else if (ride) {
         spot = { x: pos.x + racer.facing * (idea.w / 2 + 22), y: feet - idea.h / 2 - 18 };
       } else if (idea.climbPath) {
-        const x = pos.x + (idea.climbPath === "steps" ? idea.w / 2 - 10 : 32 * racer.facing);
+        const x =
+          pos.x +
+          (idea.art === "spiral"
+            ? 0
+            : idea.climbPath === "steps"
+              ? idea.w / 2 - 10
+              : 32 * racer.facing);
         spot = {
           x: Math.max(bounds.left + idea.w / 2, Math.min(bounds.right - idea.w / 2, x)),
           y: Math.max(idea.h / 2, feet - idea.h / 2),
@@ -1000,7 +1015,11 @@ export function river(
     consumed?: Prop,
   ) {
     const { body } = prop;
-    const resize = idea.round !== prop.round || idea.w !== prop.w || idea.h !== prop.h;
+    const resize =
+      idea.round !== prop.round ||
+      idea.w !== prop.w ||
+      idea.h !== prop.h ||
+      (idea.art === "ramp") !== (prop.art === "ramp");
     if (!moveTo && prop.name === idea.name) return true;
     if (prop.passage && !idea.passage && !fits(idea, moveTo ?? body.translation(), prop, angle))
       return false;

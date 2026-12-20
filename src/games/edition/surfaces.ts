@@ -3,6 +3,20 @@ import type { Inherit } from "./lexicon";
 export type Coating = "oily" | "gluey" | "muddy";
 
 export function surfaces(inherit: Inherit) {
+  inherit(
+    "ramp",
+    "incline|inclined plane|access ramp|wheelchair ramp|boarding ramp|loading ramp|loading dock ramp|wood ramp|walkway ramp|sloping ramp|skate ramp|skateboard ramp|bike ramp",
+  );
+  inherit(
+    "stairs",
+    "spiral staircase|spiral stairs|spiral stairway|winding stairs|winding staircase|circular staircase|helical staircase|spiral steps",
+    { art: "spiral", w: 112, h: 172, color: "#5086ac" },
+  );
+  inherit(
+    "ladder",
+    "fire ladder|fire escape ladder|firefighter ladder|fireman's ladder|rescue ladder|hook ladder|chain ladder|hanging ladder|cable ladder|ship ladder|boarding ladder",
+    { w: 46, h: 192, color: "#b3c9db", metal: true, material: "metal" },
+  );
   // All racers can share these paths. Use a plain plank for a horizontal deck.
   inherit(
     "ladder",
