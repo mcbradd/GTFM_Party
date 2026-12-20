@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+418.1** · [edb54f3](https://github.com/mcbradd/GTFM_Party/commit/edb54f34fc256d35b084e5c57039cf106f0bfc84) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50625300600) · Built 2026-12-20T12:30:14.954Z
+Verified **v0.1.2+419.1** · [038f5f5](https://github.com/mcbradd/GTFM_Party/commit/038f5f540742b8a9d674269ae45926792dad4790) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50625663635) · Built 2026-12-20T12:33:52.715Z
 
 Use `/join object` on [#5](https://github.com/mcbradd/GTFM_Party/issues/5). Assignments skip current reservations. This release snapshot includes reserved work.
 
@@ -12,13 +12,11 @@ Use `/join object` on [#5](https://github.com/mcbradd/GTFM_Party/issues/5). Assi
 
 | Word | Confidence | Reason | Newly ready nouns | All descendants | Distinct reporters | Image-label counts |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
-| adjective-greased | High | The recipe fixes both sliding and oil. Only the pattern is open. | 2 | 2 | 0 | 246 |
 | object-tank-top | High | Shirt supplies all reactions. Sleeve length distinguishes the silhouette. | 0 | 0 | 0 | 584 |
 | object-sweatshirt | High | Shirt supplies all reactions. Sleeve length distinguishes the silhouette. | 0 | 0 | 0 | 446 |
-| object-hat | Medium | Wind behavior is specified. The nearby runner response and its priority are open. | 2 | 2 | 0 | 8558 |
+| adjective-greased | High | The recipe fixes both sliding and oil. Only the pattern is open. | 0 | 0 | 0 | 0 |
 | object-jersey | Medium | Shirt behavior is fixed. Distinguishing both poses from a shirt needs care. | 0 | 0 | 0 | 1117 |
 | object-mat | Medium | The lift and inherited rebound must work together on contact. | 0 | 0 | 0 | 614 |
-| object-blouse | Medium | Shirt behavior is fixed. Distinguishing both poses from a shirt needs care. | 0 | 0 | 0 | 363 |
 | object-glove | Low | The brief requires a lift but leaves how the wearable signals that effect unclear. | 0 | 0 | 0 | 2810 |
 | object-wristband | Low | The brief requires a lift but leaves how the wearable signals that effect unclear. | 0 | 0 | 0 | 683 |
 | object-headband | Low | The brief requires a lift but leaves how the wearable signals that effect unclear. | 0 | 0 | 0 | 565 |
@@ -43,60 +41,36 @@ Use `/join object` on [#5](https://github.com/mcbradd/GTFM_Party/issues/5). Assi
 
 ## Needs a functional brief or component tests
 
-- object-pants (0 reports)
 - object-shorts (0 reports)
 - object-helmet (0 reports)
-- object-jeans (0 reports)
-- object-coat (0 reports)
-- object-leaf (0 reports)
-- object-frame (0 reports)
-- object-sink (0 reports)
 - object-collar (0 reports)
 - object-lid (0 reports)
 - object-watch (0 reports)
-- object-toilet (0 reports)
-- object-tie (0 reports)
 - object-sweater (0 reports)
 - object-faucet (0 reports)
-- object-tag (0 reports)
 - object-sock (0 reports)
-- object-sticker (0 reports)
 - object-arrow (0 reports)
-- object-sleeve (0 reports)
 - object-tray (0 reports)
 - object-knob (0 reports)
 - object-stem (0 reports)
 - object-patch (0 reports)
-- object-vest (0 reports)
 - object-rack (0 reports)
 - object-skirt (0 reports)
 - object-scarf (0 reports)
 - object-cone (0 reports)
-- object-hood (0 reports)
 - object-monitor (0 reports)
-- object-holder (0 reports)
 - object-blinds (0 reports)
 - object-sneakers (0 reports)
 - object-trash-can (0 reports)
 - object-wetsuit (0 reports)
 - object-cockpit (0 reports)
 - object-bumper (0 reports)
-- object-outfit (0 reports)
-- object-river (0 reports)
-- object-thumb (0 reports)
-- object-slope (0 reports)
-- object-remote (0 reports)
 - object-rim (0 reports)
-- object-pan (0 reports)
-- object-display (0 reports)
 - object-ski-pole (0 reports)
-- object-luggage (0 reports)
 - object-hoodie (0 reports)
-- object-refrigerator (0 reports)
 - object-headboard (0 reports)
 - object-lake (0 reports)
 - object-pond (0 reports)
-- object-controller (0 reports)
 - object-drain (0 reports)
 - object-frosting (0 reports)
 - object-zipper (0 reports)
@@ -113,8 +87,6 @@ Use `/join object` on [#5](https://github.com/mcbradd/GTFM_Party/issues/5). Assi
 - object-apron (0 reports)
 - object-moss (0 reports)
 - object-dispenser (0 reports)
-- object-saddle (0 reports)
-- object-utensil (0 reports)
 - object-toothbrush (0 reports)
 - object-toilet-seat (0 reports)
 - object-grate (0 reports)
@@ -126,7 +98,6 @@ Use `/join object` on [#5](https://github.com/mcbradd/GTFM_Party/issues/5). Assi
 - object-fender (0 reports)
 - object-dome (0 reports)
 - object-buckle (0 reports)
-- object-burner (0 reports)
 - object-cooler (0 reports)
 - object-reflector (0 reports)
 - object-kickstand (0 reports)
@@ -134,7 +105,6 @@ Use `/join object` on [#5](https://github.com/mcbradd/GTFM_Party/issues/5). Assi
 - object-windshield-wiper (0 reports)
 - object-bridle (0 reports)
 - object-headphones (0 reports)
-- object-weed (0 reports)
 - object-parking-meter (0 reports)
 - object-door-handle (0 reports)
 - object-computer-monitor (0 reports)
@@ -144,4 +114,3 @@ Use `/join object` on [#5](https://github.com/mcbradd/GTFM_Party/issues/5). Assi
 - object-bracket (0 reports)
 - object-wallpaper (0 reports)
 - object-bus-stop (0 reports)
-- object-remote-control (0 reports)
