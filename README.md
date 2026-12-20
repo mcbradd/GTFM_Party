@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+323.1** · [9e7e9e5](https://github.com/mcbradd/GTFM_Party/commit/9e7e9e5d56660f90daa6b71cdbde46537e3bac3f) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50574175127) · Built 2026-12-20T03:10:59.428Z
+Verified **v0.1.2+324.1** · [0f703ca](https://github.com/mcbradd/GTFM_Party/commit/0f703caab876ec86ee70a4fef97ead4faadc5eb0) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50574807809) · Built 2026-12-20T03:17:55.310Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -39,11 +39,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [0f703ca](https://github.com/mcbradd/GTFM_Party/commit/0f703caab876ec86ee70a4fef97ead4faadc5eb0) | Suggest playable personal builds and let racers bounce across on their own pads (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [9e7e9e5](https://github.com/mcbradd/GTFM_Party/commit/9e7e9e5d56660f90daa6b71cdbde46537e3bac3f) | Equip personal jump gear, wings and balloons without sharing pickup credit (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [c4e1726](https://github.com/mcbradd/GTFM_Party/commit/c4e1726810386550da6f411a7883f79494fa375a) | Let six racers pilot personal flying creations and land on the flag deck (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [ccd4c74](https://github.com/mcbradd/GTFM_Party/commit/ccd4c74d7e792ea6690e50e3dda22714791df746) | Give racers control of personal vehicles on their bridges and at the quay (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [ba8f155](https://github.com/mcbradd/GTFM_Party/commit/ba8f155e5b09350425da03f045f2f811d83b4314) | Retry one missed automated jump while the personal snack is still outstanding (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [d3b357c](https://github.com/mcbradd/GTFM_Party/commit/d3b357c1c4b9cd268bed6c9cf61f07e428f695f8) | Build Millwater from distinct tiles and make CPU crossings and touch jumps readable (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
