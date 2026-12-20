@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+316.1** · [0ae9242](https://github.com/mcbradd/GTFM_Party/commit/0ae92428b16d68dd0ec5835b672d1bffa567be7b) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50571188236) · Built 2026-12-20T02:36:32.293Z
+Verified **v0.1.2+317.1** · [b429496](https://github.com/mcbradd/GTFM_Party/commit/b4294962ee24c1ac32e31554471a1f89c82f115b) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50571741999) · Built 2026-12-20T02:42:44.944Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -39,11 +39,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [b429496](https://github.com/mcbradd/GTFM_Party/commit/b4294962ee24c1ac32e31554471a1f89c82f115b) | Let each racer build and climb personal supports to reach higher decks (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [0ae9242](https://github.com/mcbradd/GTFM_Party/commit/0ae92428b16d68dd0ec5835b672d1bffa567be7b) | Keep personal crossing tools clear of the thumbstick and Jump (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [fc215e6](https://github.com/mcbradd/GTFM_Party/commit/fc215e6eeff5b2a0b8303550e590398d9baa87ad) | Let racers jump mounted obstacles and makers create hopping objects (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [75556c0](https://github.com/mcbradd/GTFM_Party/commit/75556c0f773ddb6aebfadeb5235ef683db6c695b) | Keep objects on their landing layer and verify water recovery and personal builds (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [3a736b8](https://github.com/mcbradd/GTFM_Party/commit/3a736b8070ff3a4eff19e92082704856a2f902ba) | Resolve descending contacts before the next depth filter (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [b432e98](https://github.com/mcbradd/GTFM_Party/commit/b432e984f0846973d62c5da10bfa447ac0ca9fd2) | Generate layered Millwater terrain and give each racer their own builds (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
