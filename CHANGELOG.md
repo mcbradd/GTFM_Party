@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+465.1** · [68ea7eb](https://github.com/mcbradd/GTFM_Party/commit/68ea7eb44f499a9d0a214914dbc499aa21b3e72a) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50658886769) · Built 2026-12-20T17:48:18.175Z
+Verified **v0.1.2+466.1** · [af91574](https://github.com/mcbradd/GTFM_Party/commit/af91574653a557cf97e07dc1934b9c2aa99f531b) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50659032204) · Built 2026-12-20T17:49:36.122Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [af91574](https://github.com/mcbradd/GTFM_Party/commit/af91574653a557cf97e07dc1934b9c2aa99f531b) | Reserve authored circuit words once across placement and six-seat replay (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [68ea7eb](https://github.com/mcbradd/GTFM_Party/commit/68ea7eb44f499a9d0a214914dbc499aa21b3e72a) | Keep word conflicts visible through other racers' action notices (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [f67b205](https://github.com/mcbradd/GTFM_Party/commit/f67b205cacc8be56ec66aa20e23771f58bca2fc5) | Stop and restart normally running obstacles with shared race controls (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [19cdfc0](https://github.com/mcbradd/GTFM_Party/commit/19cdfc02c2ad09221fa73b91d5227c346537cfe9) | Reserve each noun and adjective once across all six seats per level (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
