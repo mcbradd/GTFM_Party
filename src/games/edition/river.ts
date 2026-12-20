@@ -359,7 +359,7 @@ export function river(
       deviceOptions: [] as Prop[],
       chosenCargo: undefined as Prop | undefined,
       chosenDevice: undefined as Prop | undefined,
-      cargo: undefined as { item: Prop; joint: number } | undefined,
+      cargo: undefined as { item: Prop; joint: number; offset: Point } | undefined,
       facing: 1,
       stride: 0,
       grace: 0,
@@ -906,7 +906,7 @@ export function river(
     joint.setContactsEnabled(false);
 
     world.propagateModifiedBodyPositionsToColliders();
-    return { handle: body.handle, joint: joint.handle };
+    return { handle: body.handle, joint: joint.handle, offset };
   }
   // The requested state and actual opening can differ while a racer,
   // vehicle or loose object is in the frame. Retry after it clears.
@@ -2664,7 +2664,7 @@ export function river(
         continue;
       }
       if (item.waterRide) item.body.collider(0).setDensity(item.density);
-      r.cargo = { item, joint: grip.joint };
+      r.cargo = { item, joint: grip.joint, offset: grip.offset };
       notices.push("P" + (seat + 1) + " took " + item.name);
     }
     return notices;
@@ -2826,6 +2826,48 @@ export function river(
     if (kind !== "Climb" || progress < 1) r.dropping = item.body.handle;
   }
 
+  // The grip travels outside the rail. Check its whole path, including
+  // the horizontal step onto the platform, before moving either body.
+  function freightClear(r: Racer, mode: Mode) {
+    if (!r.cargo || !mode.loadSide) return true;
+    const { item, offset } = r.cargo;
+    const at = modePosition(mode),
+      from = item.body.translation();
+    const delta = { x: at.x + offset.x - from.x, y: at.y + offset.y - from.y };
+    if (at.y + offset.y - item.h / 2 < skyTop) return false;
+    if (Math.abs(delta.x) + Math.abs(delta.y) < 0.001) return true;
+    const privateItems = crossings[racers.indexOf(r)];
+    const personal = privateItems.includes(item);
+    return !world.castShape(
+      from,
+      0,
+      delta,
+      geometry(item, 0.3),
+      0,
+      1,
+      false,
+      undefined,
+      undefined,
+      r.shape,
+      item.body,
+      (shape) => {
+        const body = shape.parent();
+        if (!body) return delta.y > 0 || !(shelves.includes(shape) || decks.includes(shape));
+        if (body === mode.item.body) return false;
+        const other =
+          props.find((p) => p.body === body) ??
+          (personal ? privateItems.find((p) => p.body === body) : undefined);
+        if (!other || other.pickupOnly || other.passage || objectLayer(other) !== r.layer)
+          return false;
+        if (
+          other.oneWay &&
+          (delta.y <= 0 || from.y + item.h / 2 > body.translation().y - other.h / 2 + 1)
+        )
+          return false;
+        return !racers.some((player) => player.cargo?.item === other);
+      },
+    );
+  }
   function activateModes(
     inputs: readonly { use: boolean; requestedDevice?: Prop }[],
     notices: string[],
@@ -2865,13 +2907,21 @@ export function river(
         list.length = 1;
       }
       for (const { r } of list) {
-        releaseCargo(r);
+        if (!item.freight) releaseCargo(r);
         const pos = r.body.translation(),
           center = item.body.translation();
         const side =
           kind !== "Climb" ? Math.sign(item.speed) || r.facing : Math.sign(pos.x - center.x) || -1;
         const progress = Math.min(1, Math.max(0, (center.y + item.h / 2 - pos.y - 24) / item.h));
-        r.mode = { item, kind, progress, side };
+        const boarding: Mode = { item, kind, progress, side };
+        if (r.cargo) {
+          boarding.loadSide = Math.sign(r.cargo.offset.x);
+          if (!freightClear(r, boarding)) {
+            notices.push("P" + (racers.indexOf(r) + 1) + " needs room for cargo.");
+            continue;
+          }
+        }
+        r.mode = boarding;
         if (item.liftRate) r.mode.liftDirection = progress >= 0.5 ? -1 : 1;
         r.jumpBuffer = 0;
         r.standing = undefined;
@@ -3055,6 +3105,7 @@ export function river(
           const walk = -vertical || (item.climbPath === "steps" ? m.direction : 0);
           // The direction belongs to this rider. Another runner can board
           // or reverse on the same tick without changing this platform.
+          const wasMoving = r.mode.liftDirection;
           if (item.liftRate && vertical) r.mode.liftDirection = -Math.sign(vertical);
           const ascend = item.liftRate
             ? (r.mode.liftDirection ?? 1) * item.liftRate
@@ -3063,10 +3114,16 @@ export function river(
             r.ascending = true;
             r.descending = false;
           }
-          r.mode.progress = Math.min(
+          const progress = Math.min(
             1,
             Math.max(0, r.mode.progress + (ascend * world.timestep) / item.h),
           );
+          if (!r.mode.loadSide || freightClear(r, { ...r.mode, progress }))
+            r.mode.progress = progress;
+          else if (r.mode.liftDirection) {
+            r.mode.liftDirection = 0;
+            if (wasMoving) notices.push("P" + (i + 1) + " cargo blocked. Reverse or exit.");
+          }
         }
         if (m.direction) r.facing = Math.sign(m.direction);
         if (kind !== "Climb" && m.direction) r.mode.side = r.facing;
@@ -3124,6 +3181,10 @@ export function river(
     });
     updateDecks();
     platforms();
+    // The swept load already has its path resolved. Do not let its grip
+    // push other objects or depress a plate until the rider steps off.
+    for (const r of racers)
+      if (r.mode?.loadSide && r.cargo) r.cargo.item.body.collider(0).setCollisionGroups(0);
     function controlMount(mount: Prop, seat: number) {
       const m = inputs[seat];
       steer(mount, m.direction, m.vertical ?? (m.down ? 1 : m.jump ? -1 : 0), seat);
@@ -3210,7 +3271,14 @@ export function river(
     let attached = false;
     for (const r of racers) {
       if (!r.mode) continue;
-      r.body.setTranslation(modePosition(r.mode), true);
+      const at = modePosition(r.mode);
+      r.body.setTranslation(at, true);
+      if (r.cargo && r.mode.loadSide) {
+        const { item, offset } = r.cargo;
+        item.body.setTranslation({ x: at.x + offset.x, y: at.y + offset.y }, true);
+        item.body.setLinvel({ x: 0, y: 0 }, true);
+        item.body.setAngvel(0, true);
+      }
       attached = true;
     }
     if (attached) world.propagateModifiedBodyPositionsToColliders();

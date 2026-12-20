@@ -33,6 +33,7 @@ export type Traits = {
   launchSpeed?: number;
   pinned?: boolean;
   liftRate?: number;
+  freight?: boolean;
   returns?: boolean;
   role?: Costume;
   interest?: Interest;

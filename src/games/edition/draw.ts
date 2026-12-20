@@ -3901,9 +3901,10 @@ export function painter(c: CanvasRenderingContext2D) {
         } else {
           if (r.mode?.item.liftRate) {
             const width = r.mode.item.w - 10;
-            box(p.x - width / 2, p.y + 19, width, 10, ink, 3);
-            box(p.x - width / 2 + 2, p.y + 21, width - 4, 6, seatColors[i], 2);
-            box(p.x - width / 2 + 2, p.y + 21, width - 4, 2, cream);
+            const center = r.mode.item.body.translation().x;
+            box(center - width / 2, p.y + 19, width, 10, ink, 3);
+            box(center - width / 2 + 2, p.y + 21, width - 4, 6, seatColors[i], 2);
+            box(center - width / 2 + 2, p.y + 21, width - 4, 2, cream);
           }
           const stride =
             r.mode && !r.mode.item.liftRate

@@ -733,7 +733,7 @@ export async function play() {
       const device =
         target && devices.includes(target) ? String.fromCharCode(65 + devices.indexOf(target)) : "";
       const grab =
-        phase === "race" && (cargo || nearby)
+        phase === "race" && !mode && (cargo || nearby)
           ? (control === "Touch" ? "" : grabKey) +
             (cargo ? " Drop" : " Grab") +
             number +
@@ -1263,6 +1263,7 @@ export async function play() {
       if (built.switchedOff) return "Move close and tap Start for wind";
       if (built.airflow) return "Blows " + built.outlet + " · Carries you and your loose builds";
     }
+    if (built.freight) return "Grab cargo before boarding · Exit to carry it off";
     if (built.liftRate) return "Ride lift · Up or Down changes direction · Exit to step off";
     if (built.art === "escalator")
       return "Climb to board · " + (built.switchedOff ? "Start to move" : "Exit to step off");
@@ -1913,6 +1914,8 @@ export async function play() {
       status.textContent =
         (idea.courseControl === "plate" ? "Land on the plate" : "Use this switch") +
         " to run matching linked machines for everyone.";
+    else if (idea.freight)
+      status.textContent = "Grab a load, then ride with it beside the shaft. Exit before dropping it.";
     else if (idea.liftRate)
       status.textContent = "Ride lift to travel automatically. Up or Down changes your direction. Exit to step off.";
     else if (idea.art === "escalator")

@@ -20,6 +20,7 @@ export type Mode = {
   item: Prop;
   progress: number;
   liftDirection?: number;
+  loadSide?: number;
   side: number;
 };
 
@@ -66,7 +67,7 @@ export function faceOffset(width: number, progress: number) {
 }
 
 // Keep the seat and climbing path relative to the moving body's center.
-export function modePosition({ kind, item, progress, side }: Mode): Point {
+export function modePosition({ kind, item, progress, side, loadSide }: Mode): Point {
   const at = item.body.translation();
   if (kind !== "Climb") {
     if (item.art === "skateboard" || item.art === "skates" || (item.iceGrip && kind === "Ride"))
@@ -81,8 +82,10 @@ export function modePosition({ kind, item, progress, side }: Mode): Point {
       y: at.y - (item.wheels ? item.h * 0.16 : item.h / 2 + 10),
     };
   }
-  const x =
-    item.art === "spiral"
+  // Keep a freight rider beside the rail with the load clear of the shaft.
+  const x = loadSide
+    ? loadSide * (item.w / 2 - 14)
+    : item.art === "spiral"
       ? spiralOffset(item.w, progress)
       : item.climbPath === "steps"
         ? (progress - 0.5) * (item.w - 20)

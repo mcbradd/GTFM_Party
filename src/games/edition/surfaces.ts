@@ -36,6 +36,7 @@ export function surfaces(inherit: Inherit) {
     "freight elevator|freight lift|cargo elevator|cargo lift|industrial elevator|construction elevator|construction lift",
     {
       liftRate: 140,
+      freight: true,
       w: 120,
       color: "#efa63c",
     },
