@@ -1177,6 +1177,11 @@ export async function play() {
     button.onclick = () => requestCrossing(button.dataset.piece!);
 
   function buildHint(built: Prop, placed: boolean) {
+    if (built.hasBelt) {
+      if (!built.friction) return "Slippery belt · No grip";
+      if (built.switchedOff) return "Move close and tap Start to run your belt";
+      return (built.conveyor < 0 ? "Carries left" : "Carries right") + " · Stop or restart nearby";
+    }
     if (built.fixed && (built.bouncy || built.launchSpeed)) return "Land on top to bounce";
     if (built.pickupOnly) {
       if (built.thrust) return actionLabel(built) + ", then jump again in midair";

@@ -206,11 +206,10 @@ export function crossingPiece(text: string) {
       !(
         piece.fixed &&
         piece.trigger === "device" &&
-        (piece.bouncy || piece.launchSpeed) &&
+        (piece.bouncy || piece.launchSpeed || piece.hasBelt) &&
         !piece.needsPower &&
         !piece.magnetic &&
         !piece.airflow &&
-        !piece.hasBelt &&
         !piece.instrument
       )) ||
     piece.outputs.spin ||
@@ -219,6 +218,8 @@ export function crossingPiece(text: string) {
     piece.h > (piece.climbPath ? 240 : 120)
   )
     return;
+  // Personal belts remain switchable but never enter the shared device list.
+  if (piece.hasBelt) return piece;
   // A personal pad launches its owner on contact. It cannot be used
   // as one of the maker's shared switches.
   return piece.trigger ? { ...piece, trigger: undefined } : piece;
@@ -390,6 +391,8 @@ export function river(
       spot.y + idea.h / 2 > riverbed ||
       ((spot.x - idea.w / 2 < terrain.near || spot.x + idea.w / 2 > terrain.far) &&
         spot.y + idea.h / 2 > bank &&
+        // Recess a fixed belt's casing so the tread stays within walking height.
+        !(idea.fixed && idea.hasBelt && spot.y - idea.h / 2 <= bank - 16) &&
         !(
           creek &&
           spot.x - idea.w / 2 >= creek.left &&
@@ -1834,16 +1837,17 @@ export function river(
       target.body.setLinvel({ x: v.x + dx * force, y: v.y + dy * force }, true);
     }
   }
-  function convey(source: Prop) {
+  function convey(source: Prop, personal?: readonly Prop[]) {
     const belt = source.body.collider(0);
     const angle = source.body.rotation();
     const dx = Math.cos(angle),
       dy = Math.sin(angle);
     const speed = source.conveyor;
     const velocity = source.body.linvel();
-    for (const cargo of props) {
+    for (const cargo of personal ?? props) {
       if (
         cargo === source ||
+        (personal && (cargo.pickupOnly || objectLayer(source) !== objectLayer(cargo))) ||
         cargo.fixed ||
         !cargo.friction ||
         racers.some((r) => r.cargo?.item === cargo)
@@ -2625,6 +2629,10 @@ export function river(
         return { take: input.take || pickup };
       }),
     );
+    activated.forEach((item, i) => {
+      if (item?.hasBelt && crossings[i].includes(item) && toggleDevice(item))
+        notices.push("P" + (i + 1) + (item.switchedOff ? " stopped" : " started") + " their belt");
+    });
     activateModes(inputs, notices);
     notices.push(...missed);
     wakeNearby(notices);
@@ -2730,7 +2738,10 @@ export function river(
         if (mount.waterRide || floatsFreely(mount))
           moveInWater(mount, mount.waterRide && autonomous);
       }
-      for (const pad of pieces) if (pad.launchSpeed) launchCargo(pad, pieces);
+      for (const source of pieces) {
+        if (source.launchSpeed) launchCargo(source, pieces);
+        if (source.conveyor && source.friction) convey(source, pieces);
+      }
     }
     for (const mount of props) {
       if (mount.fixed) continue;
@@ -2932,7 +2943,8 @@ export function river(
             (!support.fallSpeed || !r.glide || support.fallSpeed < r.glide.limit)
           )
             available.push(support);
-        } else if (!r.mode && modeFor(support)) available.push(support);
+        } else if (support.trigger === "device" || (!r.mode && modeFor(support)))
+          available.push(support);
       }
       r.target = findTargets(r, r.finished ? [] : available, r.deviceOptions, r.chosenDevice);
       if (r.nearby !== r.chosenCargo) r.chosenCargo = undefined;

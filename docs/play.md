@@ -62,6 +62,8 @@ During countdown or racing, type a support such as `long plank` and tap where yo
 
 If a word misses, select a suggested phrase or edit the highlighted word. Tap a suggestion to keep editing, then tap **Build** or choose a spot. On a keyboard, use the arrow keys and Enter to build the selected match. Only a placed object spends a build.
 
+Build a `moving walkway` and walk onto it. Lift your thumb to let the belt carry you. Tap **Stop** or **Start** nearby, or press **E**. A `triggered moving walkway` waits for you to start it. Try a `fast moving sidewalk` or a `left conveying plank` with a `loose crate`. Your belt moves your own builds and never counts toward the maker’s switch objective.
+
 Build a `short floating plank` and then a `floating crate` during the countdown. Jump diagonally from the bank onto the crate, lift your thumb, then jump again toward the far side. Your pieces support each other. On its own, a `drifting crate` follows the current and a `swimming crate` turns back at the banks.
 
 Try a `trampoline` in the middle of the river. Run to the edge and jump onto it. Keep moving forward as it launches you to the far bank. Build a `loose crate` above it to launch the crate instead. For a platform that jumps on its own, try a `short hopping floating plank`. Jump onto it, then push diagonally up toward the far bank as it rises. Your own spring surfaces cannot satisfy the maker’s switch objective.
