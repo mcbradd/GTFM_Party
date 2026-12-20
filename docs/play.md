@@ -116,7 +116,9 @@ For an airborne route, try `a rug I can fly for each player` or `a bike and a fl
 
 Move close to an object to light up its action on the lower right. Tap **Drive** beside a car and steer left or right. Cars, buses, trucks and bikes wait for a driver. For moving traffic, place a `driverless car`, `self-driving truck` or `moving bus`. Speed and direction words such as `fast` or `left` also start the vehicle. Tap **Climb** beside a ladder, tree, boulder or stairs and drag up or down. Release the stick to hold your place. Tap **Exit** to let go, even halfway up a ladder. On a keyboard, E enters and exits. Several players can climb together. A vehicle has one driver. If several players activate it on the same tick, the closest gets the seat. An equal closest tie leaves it open.
 
-Try `a delivery truck and a shipping box for each racer`. Place the truck near the start and the box within reach. **Grab** the box, tap **Drive** to load it and steer. **Exit** puts the box back in your hands. Tap **Drop** to deliver it. If the load is too large, it stays in your hands. If there’s no room to unload, drive to a clear spot and try again.
+Try `a delivery truck and a package for each racer`. Place the truck near the start and the box within reach. **Grab** the box, tap **Drive** to load it and steer. **Exit** puts the box back in your hands. Tap **Drop** to deliver it. If the load is too large, it stays in your hands. If there’s no room to unload, drive to a clear spot and try again.
+
+For a shared load, try `a parcel I can carry` or `a box I can pick up`. A plain `package` remains a collectible card. Use `a collectible package for each racer` to ask for cards explicitly.
 
 During a race, build a `tiny light crate` beside you and tap **Grab**. Build a `triggered freight elevator`, then tap **Ride lift** and **Start**. **Stop** pauses only your platform. **Exit** keeps the load in hand. Carrying the crate and riding the lift count as two personal creations. Your motor cannot satisfy the maker’s **Require switch**. To put the crate in the channel instead, build a `tiny floating crate`.
 

@@ -562,6 +562,8 @@ const clauses: Record<string, Record<string, string>> = {
   that: verbs,
   which: verbs,
   player: {
+    carry: "light loose",
+    "pick up": "light loose",
     ride: "rideable",
     "ride on": "rideable",
     "ride in": "rideable",

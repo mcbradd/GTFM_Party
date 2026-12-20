@@ -2603,7 +2603,11 @@ function buildParts(text: string, mode: "circuit" | "issued" | "list") {
         if (singular && lookup(name) === lookup(singular)) name = singular;
       }
       const individual = circuit ? undefined : issuedNoun(name);
-      let piece = singlePiece(individual ?? name);
+      let piece = singlePiece(
+        individual ?? name,
+        undefined,
+        mode === "issued" || individual ? "issued" : "shared",
+      );
       if (piece && (mode === "issued" || individual)) {
         piece = issueToRacers(piece);
         if (piece) name = piece.name;
@@ -2820,7 +2824,7 @@ export function coursePiece(
       // Offer all the listed alternatives at their own positions. Riders
       // can change their choice by exiting and boarding the other mount.
       const list = noun.replace(/ or /gi, " and ");
-      const base = singlePiece(list);
+      const base = singlePiece(list, undefined, "issued");
       const expanded = sharedNouns(list, base, list !== noun);
       if (base && expanded === list) {
         const item = issueToRacers(base);
@@ -2830,7 +2834,7 @@ export function coursePiece(
         if (group) return group;
       }
     } else if (target && (noun || target.perRacer)) {
-      const base = singlePiece(noun ?? phrase, text === target.name ? undefined : target);
+      const base = singlePiece(noun ?? phrase, text === target.name ? undefined : target, "issued");
       // A full replacement restores a shared vehicle. Adjective-only
       // edits keep the maker's distribution choice.
       if (base && (noun || singlePiece(phrase)?.word !== base.word)) {
@@ -2839,7 +2843,7 @@ export function coursePiece(
       }
     }
   }
-  const piece = singlePiece(text, target, personal);
+  const piece = singlePiece(text, target, personal ? "personal" : "shared");
   if (personal || target || invalidDraft(text) || piece?.keyRing) return piece;
   if (!piece) {
     const paired = matchingKeys(text.trim());
@@ -2873,13 +2877,39 @@ function placementList(text: string, distribute = false): CoursePiece | undefine
 function singlePiece(
   text: string,
   target?: Existing & { name?: string },
-  personal = false,
+  scope: "shared" | "personal" | "issued" = "shared",
+): CoursePiece | undefined {
+  const piece = resolvePiece(text, target, scope === "personal", scope === "issued");
+  // An explicit carry request must leave Grab available. Weight alone
+  // cannot make oversized scenery fit in a racer's hands.
+  if (/\bi can (?:carry|pick up)\b/i.test(text) && piece?.handling !== "carry") return;
+  return piece;
+}
+
+function resolvePiece(
+  text: string,
+  target: (Existing & { name?: string }) | undefined,
+  personal: boolean,
+  issued: boolean,
 ): CoursePiece | undefined {
   // Moving a piece resubmits its saved name. Parse it like a course link
   // so a noun like "wood" cannot overwrite the material in "metal wood".
   const selected = text === target?.name ? undefined : target;
   try {
-    const piece = describe(text, selected, true);
+    let piece = describe(text, selected, true);
+    // Keep ordinary parcel cards intact. A personal delivery or a loose
+    // package needs a body and a stable cargo name for course replay.
+    if (
+      /^(?:package|parcel)s?$/.test(piece.word) &&
+      !piece.modifiers.some((m) => traits.get(m) === "collectible") &&
+      (issued || piece.modifiers.some((m) => ["loose", "light"].includes(traits.get(m) ?? "")))
+    ) {
+      piece = describe(
+        objectPhrase(piece.modifiers, "shipping " + piece.word.replace(/s$/, "")),
+        undefined,
+        true,
+      );
+    }
     const base = lookup(flyingTextile(piece.word, piece.modifiers) ? "flying carpet" : piece.word);
     if (!base) return;
     const modifiers = piece.modifiers.map((m) => traits.get(m));

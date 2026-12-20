@@ -273,7 +273,7 @@ export function extendLibrary(nouns: Map<string, Traits>) {
   // the gold parcel objective into contested cargo.
   inherit(
     "parcel",
-    "cardboard box|carton|cardboard carton|shipping box|packing box|moving box|shipping carton|packing carton",
+    "cardboard box|carton|cardboard carton|shipping box|shipping package|shipping parcel|delivery package|delivery parcel|delivery box|packing box|moving box|shipping carton|packing carton",
     { courseCargo: true },
   );
   inherit(
