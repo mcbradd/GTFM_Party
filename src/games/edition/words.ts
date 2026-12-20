@@ -618,6 +618,7 @@ for (const group of [
   "windy blowing gusty breezy windblown",
   "calm still windless inactive",
   "stationary fixed rooted anchored immovable frozen static",
+  "loose movable moveable unanchored unpinned unfixed",
   "firefighting fire-fighting extinguishing",
   "rainy raining drizzling pouring",
   "dry arid",
@@ -886,6 +887,7 @@ for (const group of [
   "winged wingless",
   "rocket-powered self-propelled",
   "heavy light",
+  "stationary loose",
   "bouncy firm",
   "metal wooden glass stone fabric",
   "sharp blunt",
@@ -1762,12 +1764,20 @@ export function coursePiece(
       return;
     const flight = modifiers.includes("flying") || modifiers.includes("winged");
     if (flight && !piece.flying) return;
-    // Ordinary terrain starts anchored. A later movement word releases it,
-    // and the maker can pin it again with fixed.
+    // Loose cargo and hand-sized balls never need an automatic anchor.
+    // Their maker's pin must survive changes of material and weight.
+    const normallyLoose =
+      base.courseCargo || (base.noun === "ball" && !base.heavy && base.courseSurface);
     const anchor = modifiers.indexOf("stationary");
     const mobile =
       anchor < 0 ||
-      modifiers.some((t, i) => i > anchor && t !== undefined && movementTraits.has(t));
+      modifiers.some(
+        (t, i) =>
+          i > anchor &&
+          t !== undefined &&
+          movementTraits.has(t) &&
+          !(normallyLoose && t === "heavy"),
+      );
     const airborne = piece.flying && mobile;
     const wind = !!base.airflow || modifiers.includes("windy");
     // Explicit weight frees ordinary terrain for shared pushing. Built-in
@@ -1804,10 +1814,12 @@ export function coursePiece(
     const sinking = modifiers.includes("sinking");
     const afloat = !sinking && !piece.flying && mobile && !piece.diving && watercraft;
     const rolling = mobile && piece.wheels && !airborne && !afloat;
+    const released = modifiers.includes("loose");
     // A material edit releases ordinary terrain. Preserve explicit anchors in
     // typed phrases and saved courses, including old "fixed metal" layouts.
     const materialWord = (word: string) => category(word) === category("metal");
     const materialEdit =
+      !normallyLoose &&
       (denseLoad || woodenLoad) &&
       anchor >= 0 &&
       selected?.word === piece.word &&
@@ -1826,6 +1838,7 @@ export function coursePiece(
     // Release the default anchor when the maker adds light. Re-resolve
     // without fixed so size still determines whether to carry or push.
     const lightEdit =
+      !normallyLoose &&
       (piece.instrument || movableLoad) &&
       selected?.word === piece.word &&
       modifiers.includes("light") &&
@@ -1849,6 +1862,7 @@ export function coursePiece(
       const trait = traits.get(mod) ?? "";
       if (trait === "flying" || trait === "winged") continue;
       if (trait === "floating" || trait === "swimming") continue;
+      if (trait === "loose" && (piece.instrument || (movableLoad && !piece.launchSpeed))) continue;
       if (trait === "stone" && (base.courseSurface || base.courseCargo)) continue;
       if (trait === "sinking" && (movableLoad || base.noun === "boat")) continue;
       if (trait === "wheeled" || trait === "wheel-less") continue;
@@ -1979,13 +1993,14 @@ export function coursePiece(
     if (
       passive &&
       (base.courseCargo ||
+        (released && movableLoad) ||
         (portable && (piece.noun === "ball" || (base.courseSurface && piece.bouncy))))
     ) {
       return { ...piece, trigger: undefined };
     }
     // A portable instrument uses the same switch states as a fixed one.
     // Keep force-producing mechanisms on their anchored circuit.
-    const loose = !piece.fixed && modifiers.includes("light");
+    const loose = !piece.fixed && (modifiers.includes("light") || released);
     if (loose) {
       if (piece.handling !== "carry") return;
       if (!piece.trigger) return piece;
