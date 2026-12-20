@@ -519,7 +519,7 @@ export function painter(c: CanvasRenderingContext2D) {
         drawBody({ ...o, h: o.h - h }, { x: 0, y: -h / 2 }, 0, time, selected, false);
         c.translate(0, (o.h - h) / 2);
       }
-      const trim = finish(o, o.color ?? "#8698b2");
+      const trim = o.gateTint?.color ?? finish(o, o.color ?? "#8698b2");
       if (selected) box(-w / 2 - 4, -h / 2 - 4, w + 8, h + 8, "#ffce5080", 5);
       if (!o.passage) {
         box(-w / 2, -h / 2, w, h, ink, 4);
@@ -749,7 +749,8 @@ export function painter(c: CanvasRenderingContext2D) {
       box(shackle - 9, y - 17, 18, 20, ink, 8);
       box(shackle - 5, y - 13, 10, 15, cream, 5);
       box(x - 13, y - 6, 26, 21, ink, 5);
-      box(x - 10, y - 3, 20, 15, o.open ? "#66d895" : "#ffca42", 3);
+      box(x - 10, y - 3, 20, 15, o.open ? "#66d895" : (o.lockTint?.color ?? "#ffca42"), 3);
+      if (o.lockTint && !o.open) disk(x, y + 2, 4, cream);
       disk(x, y + 2, 3, ink);
       box(x - 2, y + 2, 4, 7, ink);
     }

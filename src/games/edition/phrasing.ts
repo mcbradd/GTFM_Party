@@ -10,6 +10,8 @@ const equipment = {
   "a door": "gated",
   "an entrance": "gated",
   "a portcullis": "gated",
+  "a lock": "locked",
+  "a padlock": "locked",
   "a locked gate": "gated locked",
   "a locked door": "gated locked",
   "an open gate": "gated open",
@@ -30,6 +32,7 @@ const equipment = {
 export function equipmentFor(
   nouns: ReadonlyMap<string, Traits>,
   forms: ReadonlyMap<string, string>,
+  colors: Iterable<string>,
 ) {
   const options: Record<string, string> = { ...equipment };
   const routes: Partial<Record<NonNullable<Traits["art"]>, string>> = {
@@ -70,6 +73,17 @@ export function equipmentFor(
       nouns.get(name)?.climbPath
     )
       options[form] ??= options[name];
+  }
+  for (const hue of colors) {
+    const article = /^[aeiou]/.test(hue) ? "an " : "a ";
+    for (const entry of ["gate", "door", "entrance", "portcullis"]) {
+      const part = hue + " " + entry;
+      options[article + part] = hue + "-gated";
+      options["a locked " + part] = options[article + hue + " locked " + entry] =
+        hue + "-gated locked";
+      options["an open " + part] = options[article + hue + " open " + entry] = hue + "-gated open";
+    }
+    options[article + hue + " lock"] = options[article + hue + " padlock"] = hue + "-keyed";
   }
   return options;
 }

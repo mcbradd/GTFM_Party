@@ -634,7 +634,6 @@ refine("button|push button|pushbutton", { courseControl: "button", w: 58, h: 34 
 addEnglish(nouns);
 // A plural still names one placement. Keep these forms out of prefix suggestions.
 const { forms, pluralsOnly } = nounForms(nouns);
-const fixtures = equipmentFor(nouns, forms);
 
 // A race credits one use per noun. Keep the first registered spelling for
 // compounds such as "hot air balloon", "hot-air balloon" and "hotair balloon".
@@ -741,6 +740,7 @@ const colors = new Map(
     "dark-green": "#126743",
   }),
 );
+const fixtures = equipmentFor(nouns, forms, colors.keys());
 const traits = new Map<string, string>();
 for (const group of [
   "striped stripy stripey banded tiger-striped",
@@ -955,6 +955,17 @@ for (const pigment of [...colors.keys(), "rainbow"]) {
   const layer = pigment + "-painted";
   traits.set(layer, "painted");
   layers.set(layer, pigment);
+}
+// Keep the paint of an attached door and its lock independent on replay.
+const fixturesByColor = new Map<string, { name: string; color: string }>();
+for (const [name, color] of colors) {
+  for (const [suffix, trait] of [
+    ["-gated", "gated"],
+    ["-keyed", "locked"],
+  ]) {
+    traits.set(name + suffix, trait);
+    fixturesByColor.set(name + suffix, { name, color });
+  }
 }
 function normalize(text: string) {
   return searchKey(text).replace(compound, (name) => name.replaceAll(" ", "-"));
@@ -1259,6 +1270,13 @@ export function describe(text: string, selected?: Existing, course = false) {
     // Map.set alone leaves a repeated motion word before a later "fixed".
     // Preserve the order of the last pin and movement commands.
     const trait = traits.get(word);
+    // "A blue lock I can unlock" confirms the lock without repainting it.
+    if (
+      key &&
+      (word === "locked" || word === "openable") &&
+      fixturesByColor.has(modifiers.get(key) ?? "")
+    )
+      return;
     // "With stairs I can climb" confirms the attached route.
     if (
       key &&
@@ -1416,6 +1434,8 @@ export function describe(text: string, selected?: Existing, course = false) {
   const cold = has("icy") || (naturallyCold && !has("burning") && !has("warm"));
   const wet = has("wet");
   const flame = !wet && !cold && !has("fireproof") && (has("burning") || base.flame);
+  const gateTint = fixturesByColor.get(modifiers.get(category("gated")!) ?? "");
+  const lockTint = fixturesByColor.get(modifiers.get(category("locked")!) ?? "") ?? gateTint;
   const locked = has("locked");
   const doorway = !!base.doorway && (locked || has("open"));
   const broken = has("broken");
@@ -1889,6 +1909,8 @@ export function describe(text: string, selected?: Existing, course = false) {
     tempting: has("irresistible"),
     doorway,
     gateHeight: 0,
+    gateTint,
+    lockTint,
     passage: doorway && has("open"),
     locked,
     open: has("open"),
