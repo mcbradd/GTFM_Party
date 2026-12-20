@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+359.1** · [1178d30](https://github.com/mcbradd/GTFM_Party/commit/1178d30bce1a70c505387968b2780fa5d0dcf923) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50587045050) · Built 2026-12-20T05:40:00.424Z
+Verified **v0.1.2+360.1** · [fe73059](https://github.com/mcbradd/GTFM_Party/commit/fe730591e53c2959ad070b734f25ba5e98ac0fcd) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50587896863) · Built 2026-12-20T05:50:25.431Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -39,11 +39,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [fe73059](https://github.com/mcbradd/GTFM_Party/commit/fe730591e53c2959ad070b734f25ba5e98ac0fcd) | Ride skateboards and skates standing up and jump across bridge edges (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [1178d30](https://github.com/mcbradd/GTFM_Party/commit/1178d30bce1a70c505387968b2780fa5d0dcf923) | Let makers connect one-way ledges with shared vertical climbs (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [c7ab7d5](https://github.com/mcbradd/GTFM_Party/commit/c7ab7d5ce9a6415b23fa3dadd0196510e06625bb) | Catch descending racers on shared shelves after leaving a climb (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [7e0847a](https://github.com/mcbradd/GTFM_Party/commit/7e0847a4279a89f163ca4171b7ad0d61d83c4ad9) | Allow tall personal climbs to reach upper shelves in six-player races (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [06cbebc](https://github.com/mcbradd/GTFM_Party/commit/06cbebc10b0de330aaaeb663dbfd8485646e1fca) | Keep climb and grab available inside a dismounted support at ground level (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [85db5a2](https://github.com/mcbradd/GTFM_Party/commit/85db5a2fc37314c01900264191aee13f69f3ca4c) | Count plural and alternate spellings once toward each racer's three creations (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
