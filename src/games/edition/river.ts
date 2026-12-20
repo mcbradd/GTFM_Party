@@ -221,7 +221,12 @@ export function crossingPiece(text: string) {
     piece.outputs.spin ||
     (piece.climbPath && !piece.fixed) ||
     piece.w > gap * 2 ||
-    piece.h > (piece.climbPath || piece.art === "gust" || piece.ballStyle === "shell" ? 240 : 120)
+    // Tall mounts need the same headroom as ladders. Placement still checks
+    // the full footprint against the banks, terrain and world ceiling.
+    piece.h >
+      (piece.climbPath || piece.animal || piece.art === "gust" || piece.ballStyle === "shell"
+        ? 240
+        : 120)
   )
     return;
   // Personal devices remain switchable but never enter the shared device list.

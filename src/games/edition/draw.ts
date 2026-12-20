@@ -308,6 +308,7 @@ export function painter(c: CanvasRenderingContext2D) {
     selected = false,
     burning = o.flame,
     rainDistance?: (source: Prop, x: number) => number,
+    riderFacing?: number,
   ) {
     if (o.smoky) {
       const { x, y, radius: r } = plume(o, p, angle);
@@ -452,9 +453,9 @@ export function painter(c: CanvasRenderingContext2D) {
       // Keep the identity art visible inside the new collision silhouette.
       const scale = o.round ? 0.63 : 0.82;
       c.scale(scale, scale);
-      drawBody(o, { x: 0, y: 0 }, 0, time, false, false);
+      drawBody(o, { x: 0, y: 0 }, 0, time, false, false, riderFacing);
       c.restore();
-    } else drawBody(o, p, angle, time, selected, burning);
+    } else drawBody(o, p, angle, time, selected, burning, riderFacing);
     if (o.modifiers.includes("saddled")) {
       c.save();
       c.translate(p.x, p.y);
@@ -744,6 +745,7 @@ export function painter(c: CanvasRenderingContext2D) {
     time: number,
     selected = false,
     burning = o.flame,
+    riderFacing?: number,
   ) {
     c.save();
     c.translate(p.x, p.y);
@@ -1965,9 +1967,59 @@ export function painter(c: CanvasRenderingContext2D) {
       c.restore();
       return;
     }
+    if (o.saddleHeight) {
+      const vx = "body" in o ? (o as Prop).body.linvel().x : o.speed;
+      c.scale((riderFacing ?? (Math.abs(vx) > 1 ? vx : o.speed)) < 0 ? -w / 100 : w / 100, h / 100);
+      const back = 50 - 100 * o.saddleHeight;
+      const camel = o.art === "camel" || o.art === "dromedary";
+      const gait = Math.sin(time / 96) * Math.min(4, Math.abs(vx) / 36);
+      // Far legs move out of phase with the near pair.
+      for (const [i, x] of [-32, 10, -20, 20].entries()) {
+        const toe = x + (i === 0 || i === 3 ? gait : -gait);
+        path(ink, x - 5, 8, x + 5, 8, toe + 3, 47, toe - 4, 47);
+        path(color, x - 2, 9, x + 2, 9, toe + 1, 43, toe - 1, 43);
+        if (o.art === "okapi") for (const y of [24, 31, 38]) box(toe - 4, y, 8, 3, cream);
+        box(toe - 5, 44, 12, 6, ink, 2);
+      }
+      path(ink, -32, 0, -44, 19, -49, 22, -47, 12, -39, -4);
+      if (camel) {
+        for (const x of o.art === "camel" ? [-22, 5] : [-8]) {
+          disk(x, back + 10, 15, ink);
+          disk(x, back + 10, 12, color);
+        }
+      }
+      const rump = camel ? -10 : back;
+      box(-41, rump, 70, 19 - rump, ink, 13);
+      box(-38, rump + 3, 64, 13 - rump, color, 10);
+      path(ink, 6, 4, 22, -40, 37, -36, 30, 4, 21, 13);
+      path(color, 10, 3, 24, -36, 34, -34, 27, 3, 20, 10);
+      if (o.art === "giraffe")
+        for (const x of [24, 33]) {
+          box(x - 2, -48, 4, 12, ink);
+          disk(x, -47, 3, ink);
+        }
+      path(ink, 24, -32, 13, -46, 29, -41);
+      box(19, -43, 23, 21, ink, 8);
+      box(22, -40, 17, 15, color, 6);
+      box(31, -35, 19, 14, ink, 6);
+      box(34, -32, 13, 8, cream, 4);
+      disk(44, -29, 1.6, ink);
+      if (o.sleeping) box(24, -35, 8, 2, ink);
+      else {
+        disk(28, -35, 4.5, cream);
+        disk(29, -35, 2.7, ink);
+      }
+      if (!o.unrideable) {
+        box(-14, back - 2, 28, 14, ink, 4);
+        box(-11, back + 1, 22, 8, red, 2);
+        box(-8, back + 4, 16, 2, cream);
+      }
+      c.restore();
+      return;
+    }
     if (o.animal || o.art === "pegasus") {
       const kind = o.animal ?? "horse";
-      c.scale((o.speed < 0 ? -w : w) / 100, h / 68);
+      c.scale(((riderFacing ?? o.speed) < 0 ? -w : w) / 100, h / 68);
       if (kind === "chameleon") {
         const step = Math.sin(time / 103) * 3;
         for (const x of [-14, 12]) {
@@ -2998,6 +3050,9 @@ export function painter(c: CanvasRenderingContext2D) {
       });
       c.restore();
     }
+    function riderFacing(item: Prop) {
+      if (item.animal) return scene.racers.find((r) => r.mode?.item === item)?.mode?.side;
+    }
     for (const crossing of scene.crossings[viewer]) {
       if (scene.racers[viewer].usedPickups.has(crossing)) continue;
       c.save();
@@ -3011,6 +3066,7 @@ export function painter(c: CanvasRenderingContext2D) {
         false,
         false,
         scene.rainDistance,
+        riderFacing(crossing),
       );
       c.restore();
     }
@@ -3035,6 +3091,7 @@ export function painter(c: CanvasRenderingContext2D) {
         highlighted,
         prop.burning,
         scene.rainDistance,
+        riderFacing(prop),
       );
       if (
         edition &&

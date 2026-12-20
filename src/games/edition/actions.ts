@@ -40,6 +40,8 @@ export function modePosition({ kind, item, progress, side }: Mode): Point {
   const at = item.body.translation();
   if (kind !== "Climb") {
     if (item.ballStyle === "shell" && item.round) return { x: at.x, y: at.y };
+    if (item.saddleHeight && !item.wheels)
+      return { x: at.x, y: at.y + (0.5 - item.saddleHeight) * item.h - 16 };
     const offset = item.art === "vehicle" ? 0.31 : item.art === "car" ? 0.08 : 0;
     return {
       x: at.x + side * item.w * offset,

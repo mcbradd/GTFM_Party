@@ -27,11 +27,46 @@ export function wildlife(inherit: Inherit) {
     mood: "shy",
     speed: 132,
   });
-  inherit("deer", "giraffe|okapi|camel|dromedary|vicuna|guanaco", {
+  // Neck height changes clearance without raising the rider above the head.
+  // Saddle heights are fractions of the full body measured from its feet.
+  inherit("deer", "giraffe|reticulated giraffe|masai giraffe", {
+    art: "giraffe",
     w: 115,
-    h: 132,
+    h: 144,
+    saddleHeight: 0.54,
     pattern: "spotted",
     color: "#e6ae62",
+  });
+  inherit("deer", "okapi|forest giraffe", {
+    art: "okapi",
+    w: 124,
+    h: 110,
+    saddleHeight: 0.62,
+    color: "#975537",
+  });
+  inherit("deer", "camel|bactrian camel|two humped camel|two hump camel|pack camel", {
+    art: "camel",
+    w: 150,
+    h: 132,
+    saddleHeight: 0.68,
+    color: "#e6ae62",
+    speed: 135,
+  });
+  inherit(
+    "camel",
+    "dromedary|dromedary camel|arabian camel|one humped camel|one hump camel|racing camel",
+    {
+      art: "dromedary",
+      saddleHeight: 0.76,
+      speed: 170,
+    },
+  );
+  inherit("deer", "vicuna|vicuña|guanaco", {
+    art: "guanaco",
+    w: 106,
+    h: 122,
+    saddleHeight: 0.58,
+    color: "#cd915a",
   });
   inherit("rabbit", "kangaroo|wallaby|joey|springbok|jerboa", {
     w: 79,

@@ -78,6 +78,7 @@ export type Traits = {
   wheels?: boolean;
   climbPath?: "vertical" | "steps" | "face";
   mountAction?: "Drive" | "Ride";
+  saddleHeight?: number;
   tool?: "saw" | "axe" | "hammer" | "pick" | "drill" | "shears" | "blade" | "shovel";
   pattern?: "striped" | "spotted" | "checked" | "rainbow";
   glow?: number;
@@ -147,6 +148,11 @@ export type Traits = {
     | "tractor"
     | "robot"
     | "eagle"
+    | "giraffe"
+    | "okapi"
+    | "camel"
+    | "dromedary"
+    | "guanaco"
     | "surfboard"
     | "raft"
     | "speedboat"
