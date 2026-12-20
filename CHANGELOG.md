@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+342.1** · [ca33b89](https://github.com/mcbradd/GTFM_Party/commit/ca33b89a6dca4d2832c40bf62801e98017f40abf) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50579415013) · Built 2026-12-20T04:11:31.715Z
+Verified **v0.1.2+343.1** · [ade4289](https://github.com/mcbradd/GTFM_Party/commit/ade42897660a95d44568498be6f4a215ad6cbd00) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50580142490) · Built 2026-12-20T04:19:53.720Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [ade4289](https://github.com/mcbradd/GTFM_Party/commit/ade42897660a95d44568498be6f4a215ad6cbd00) | Read materials, equipment and actions after the noun in six-player builds (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [ca33b89](https://github.com/mcbradd/GTFM_Party/commit/ca33b89a6dca4d2832c40bf62801e98017f40abf) | Grab and release personal builds independently alongside shared cargo (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [a28dbf2](https://github.com/mcbradd/GTFM_Party/commit/a28dbf250866665d9411044b66ebf6b4b1e72efd) | Show round rival builds at their physical radius and explain rolling controls (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [2d06d32](https://github.com/mcbradd/GTFM_Party/commit/2d06d325aa09c5e29d893b35a0d4233b6abe3408) | Roll personal balls and tires and steer jumping hamster balls across the course (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
