@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+443.1** · [4e9a098](https://github.com/mcbradd/GTFM_Party/commit/4e9a09811ec87f3012d2aa68941166308861a442) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50645222342) · Built 2026-12-20T15:40:39.465Z
+Verified **v0.1.2+444.1** · [533ea83](https://github.com/mcbradd/GTFM_Party/commit/533ea8391adb6eb0ef30ad0d3b51a9ce532ae5ad) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50646062981) · Built 2026-12-20T15:48:35.813Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [533ea83](https://github.com/mcbradd/GTFM_Party/commit/533ea8391adb6eb0ef30ad0d3b51a9ce532ae5ad) | Place counted objects and mixed lists in shared maker courses (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [4e9a098](https://github.com/mcbradd/GTFM_Party/commit/4e9a09811ec87f3012d2aa68941166308861a442) | Place multiple shared controls and machines from one race description (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [756be47](https://github.com/mcbradd/GTFM_Party/commit/756be4743457ba5159f0bdb4cb2ee63014ffa350) | Build a shared switch and its machine from one maker phrase (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [0e8a2ff](https://github.com/mcbradd/GTFM_Party/commit/0e8a2ffc976be0f36dc0c237432d649fd9d9f7bd) | Build shared race routes behind named doors and gates (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
