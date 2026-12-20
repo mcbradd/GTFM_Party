@@ -53,6 +53,7 @@ export function focusedTag(c: CanvasRenderingContext2D, item: Prop, top: number)
   const t = c.getTransform();
   const half = c.canvas.width / (2 * t.a);
   const center = half - t.e / t.a;
+  if (Math.abs(p.x - center) > half + item.w / 2) return;
   const margin = Math.min(148, half);
   const x = Math.max(center - half + margin, Math.min(center + half - margin, p.x));
   const above = p.y - item.h / 2 - 6;

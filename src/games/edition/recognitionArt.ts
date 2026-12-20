@@ -1,6 +1,9 @@
 // Authored for GTFM_Party. Each silhouette uses a 100 × 64 design box.
 // Keys are noun senses. Aliases deliberately share their defining features.
 const designs = {
+  mamba: "black mamba",
+  pickle: "dill pickle|pickle",
+  spill: "oil trap",
   garlic: "clove of garlic|garlic clove",
   pretzel: "pretzel",
   freight: "freight train",
@@ -234,6 +237,23 @@ export function recognitionArt(
     eye(end - 13, 29);
   } else
     switch (k) {
+      case "mamba":
+        stroke(ink, 14, 8, 27, 19, 48, 39, 52, 55, 28, 72, 26);
+        stroke(color("#667159"), 8, 8, 27, 19, 48, 39, 52, 55, 28, 72, 26);
+        oval(76, 26, 17, 15, color("#667159"));
+        eye(81, 22);
+        stroke(red, 3, 91, 31, 99, 37);
+        break;
+      case "pickle":
+        oval(50, 32, 45, 25, color("#89ab36"));
+        for (const x of [22, 42, 62, 78]) oval(x, 20 + (x % 17), 4, 5, "#466729", 0);
+        stroke(cream, 3, 32, 16, 56, 14);
+        break;
+      case "spill":
+        box(2, 24, 96, 37, "#625270");
+        oval(50, 23, 38, 19, ink);
+        oval(35, 17, 13, 6, blue, 0);
+        break;
       case "garlic":
         path(color(cream), 7, 38, 34, 23, 78, 2, 68, 20, 95, 42, 84, 56, 39, 62, 15, 55);
         stroke(brown, 3, 28, 50, 39, 33, 67, 17);
