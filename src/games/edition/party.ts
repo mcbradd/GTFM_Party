@@ -1967,6 +1967,16 @@ export async function play() {
       seats.forEach((seat, i) => (seat.score += changes[i]));
     });
     title.textContent = maker === 5 ? "Final scores" : "Match totals after round " + (maker + 1);
+    if (room && maker < 5) {
+      const next = maker + 1;
+      const handoff =
+        seats[next].control === "CPU"
+          ? "CPU P" + (next + 1) + " builds next"
+          : room.seat === next
+            ? "You build next"
+            : "P" + (next + 1) + " builds next";
+      title.textContent = "Round " + (maker + 1) + " · " + handoff;
+    }
     const best = Math.max(...seats.map((s) => s.score));
     const leaders = seats.filter((s) => s.score === best).map((s) => "P" + (s.i + 1));
     status.textContent =
