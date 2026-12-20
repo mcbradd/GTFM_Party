@@ -682,6 +682,33 @@ export function painter(c: CanvasRenderingContext2D) {
       o,
       o.color ?? (o.bouncy ? "#fb6590" : o.heavy ? "#89929c" : o.floating ? "#59dce5" : "#e99b49"),
     );
+    if (o.art === "ladder") {
+      const inset = Math.min(6, w / 6);
+      const n = Math.max(3, Math.floor(h / 18));
+      for (let i = 0; i < n; i++) {
+        const y = -h / 2 + ((i + 0.5) * h) / n;
+        box(-w / 2 + inset, y - 4, w - 2 * inset, 8, ink, 3);
+        box(-w / 2 + inset, y - 2, w - 2 * inset, 4, cream, 2);
+      }
+      for (const x of [-w / 2, w / 2 - 2 * inset]) {
+        box(x, -h / 2, 2 * inset, h, ink, 4);
+        box(x + 2, -h / 2 + 2, 2 * inset - 4, h - 4, color, 3);
+      }
+      c.restore();
+      return;
+    }
+    if (o.art === "stairs") {
+      const n = Math.max(3, Math.round(h / 16));
+      for (let i = 0; i < n; i++) {
+        const x = -w / 2 + (w * i) / n,
+          y = h / 2 - (h * (i + 1)) / n;
+        box(x, y, w / n + 1, h / 2 - y, ink, 2);
+        box(x + 2, y + 2, w / n - 3, h / 2 - y - 4, color, 2);
+        box(x, y + 2, w / n, 3, cream, 1);
+      }
+      c.restore();
+      return;
+    }
     if (o.objectSpec) {
       const { idle, active } = o.objectSpec;
       const frame = o.reacting && Math.sin(time / 95) > -0.45 ? active : idle;
@@ -2459,7 +2486,7 @@ export function painter(c: CanvasRenderingContext2D) {
       disk(w / 4, 0, h / 3, ink);
       disk(w / 4, 0, h / 4, "#8ee1d8");
     }
-    if (o.art === "carpet" || o.art === "ladder") {
+    if (o.art === "carpet") {
       for (let x = 10 - w / 2; x < w / 2 - 4; x += 14) box(x, 3 - h / 2, 4, h - 6, cream);
     }
     if (o.noun === "crate" && !o.art) {
@@ -2940,7 +2967,24 @@ export function painter(c: CanvasRenderingContext2D) {
         if (r.standing || (Math.abs(p.y + 24 - bank) < 1 && Math.abs(p.x - 500) > gap / 2)) {
           box(p.x - 13, p.y + 23, 26, 3, "#162d3899", 2);
         }
-        expedition(c, i, p, r.facing, moving ? Math.sin(time / 60) * 4 : 0, wet, !!r.cargo);
+        if (r.mode?.kind === "Drive") {
+          const size = Math.min(1, r.mode.item.w / 54, r.mode.item.h / 48 + 0.25);
+          c.save();
+          c.translate(p.x, p.y);
+          c.scale(size, size);
+          c.beginPath();
+          c.rect(-34, -42, 68, 51);
+          c.clip();
+          expedition(c, i, { x: 0, y: 0 }, r.facing, 0, wet, true);
+          c.restore();
+        } else {
+          const stride = r.mode
+            ? Math.sin((r.mode.progress * r.mode.item.h) / 5) * 4
+            : moving
+              ? Math.sin(time / 60) * 4
+              : 0;
+          expedition(c, i, p, r.facing, stride, wet, !!r.cargo);
+        }
       });
       const tags = raceTags(scene, markers);
       // Paint every connector before any badge so lines never cross the digits.

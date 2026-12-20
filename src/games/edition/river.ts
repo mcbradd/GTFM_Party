@@ -1,3 +1,4 @@
+import { modeFor, modePosition, type Mode } from "./actions";
 import { react } from "./objects";
 import { accepts } from "./food";
 import { glowReaches } from "./sensors";
@@ -229,6 +230,7 @@ export function river(
       liftSpeed: 0,
       sprint: 0,
       glide: undefined as { limit: number; airborne: boolean; open: boolean } | undefined,
+      mode: undefined as Mode | undefined,
       target: undefined as Prop | undefined,
       nearby: undefined as Prop | undefined,
       cargoOptions: [] as Prop[],
@@ -1905,9 +1907,18 @@ export function river(
   // Resolve a shared switch once from the inputs for this tick, before anyone moves.
   // Equal-distance targets use placement order. Other couriers never obstruct reach.
   function switchDevices(inputs: readonly { use: boolean }[]) {
+    const devices = raceDevices();
     const requests = new Map<Prop, number[]>();
     racers.forEach((r, i) => {
-      if (r.finished || !inputs[i].use || !r.target) return;
+      if (
+        r.finished ||
+        !inputs[i].use ||
+        !r.target ||
+        r.mode ||
+        modeFor(r.target) ||
+        !devices.includes(r.target)
+      )
+        return;
       const users = requests.get(r.target) ?? [];
       users.push(i + 1);
       requests.set(r.target, users);
@@ -1946,7 +1957,7 @@ export function river(
     const requests = new Map<Prop, { seat: number; distance: number }[]>();
     const notices: string[] = [];
     racers.forEach((r, i) => {
-      if (!inputs[i].take || r.finished) return;
+      if (!inputs[i].take || r.finished || r.mode) return;
       if (r.cargo) {
         notices.push("P" + (i + 1) + " dropped " + r.cargo.item.name);
         releaseCargo(r);
@@ -2031,7 +2042,7 @@ export function river(
     const active = racers.filter((r) => !r.finished);
     const groups: { p: Point; v: Point; dropping?: number; bodies: R.RigidBody[] }[] = [];
     for (const r of active) {
-      if (r.cargo) continue; // A grip adds an independent joint.
+      if (r.cargo || r.mode) continue; // A grip adds an independent joint.
       const p = r.body.translation(),
         v = r.body.linvel();
       const same = groups.find(
@@ -2061,9 +2072,126 @@ export function river(
     }
     if (moved) world.propagateModifiedBodyPositionsToColliders();
   }
+  function leaveMode(r: Racer) {
+    if (!r.mode) return;
+    const { kind, item, side, progress } = r.mode;
+    r.mode = undefined;
+    r.shape.setCollisionGroups(r.groups);
+    r.body.setLinvel({ x: 0, y: 0 }, true);
+    if (kind !== "Climb") {
+      const center = item.body.translation();
+      if (item.flying) {
+        item.body.setEnabledTranslations(true, false, true);
+        item.body.setGravityScale(1, true);
+      }
+      // Try the trailing door, then the far door and roof. Never eject
+      // through another solid object or over the boundary of the course.
+      for (const exit of [-side, side, 0]) {
+        const pos = {
+          x: center.x + exit * (item.w / 2 + 17),
+          y: center.y + (exit ? item.h / 2 - 25 : -item.h / 2 - 25),
+        };
+        if (pos.x < bounds.left + 14 || pos.x > bounds.right - 14 || pos.y < 24) continue;
+        if (
+          !world.intersectionWithShape(
+            pos,
+            0,
+            r.shape.shape,
+            undefined,
+            terrainGroups,
+            r.shape,
+            item.body,
+          )
+        ) {
+          r.body.setTranslation(pos, true);
+          break;
+        }
+      }
+    }
+    // Mid-climb release lets gravity take over. The runner can step off
+    // the top normally, or pass through the rungs until clear.
+    if (kind !== "Climb" || progress < 1) r.dropping = item.body.handle;
+  }
+
+  function activateModes(inputs: readonly { use: boolean }[], notices: string[]) {
+    const requests = new Map<Prop, { r: Racer; distance: number }[]>();
+    racers.forEach((r, i) => {
+      if (!inputs[i].use || r.finished || !r.target) return;
+      if (r.mode) {
+        notices.push("P" + (i + 1) + " left " + r.mode.item.name);
+        leaveMode(r);
+        return;
+      }
+      const item = r.target;
+      const kind = modeFor(item);
+      if (!kind) return;
+      const distance = reachDistance(item, r.shape, r.body);
+      if (!Number.isFinite(distance)) return;
+      const list = requests.get(item) ?? [];
+      list.push({ r, distance });
+      requests.set(item, list);
+    });
+    for (const [item, list] of requests) {
+      const kind = modeFor(item)!;
+      if (kind !== "Climb") {
+        if (racers.some((r) => r.mode?.item === item)) continue;
+        list.sort((a, b) => a.distance - b.distance);
+        if (list.length > 1 && list[1].distance - list[0].distance < 0.001) {
+          notices.push("Tied for the driver's seat. Move closer and try again.");
+          continue;
+        }
+        list.length = 1;
+      }
+      for (const { r } of list) {
+        releaseCargo(r);
+        const pos = r.body.translation(),
+          center = item.body.translation();
+        const side =
+          kind !== "Climb" ? Math.sign(item.speed) || r.facing : Math.sign(pos.x - center.x) || -1;
+        const progress = Math.min(1, Math.max(0, (center.y + item.h / 2 - pos.y - 24) / item.h));
+        r.mode = { item, kind, progress, side };
+        r.standing = undefined;
+        r.grace = r.stride = r.launchCooldown = r.liftTicks = 0;
+        r.dropping = undefined;
+        r.shape.setCollisionGroups(0);
+        if (kind !== "Climb" && item.flying) {
+          item.body.setEnabledTranslations(true, true, true);
+          item.body.setGravityScale(0, true);
+        }
+        notices.push(
+          "P" +
+            (racers.indexOf(r) + 1) +
+            (kind === "Drive" ? " driving " : kind === "Ride" ? " riding " : " climbing ") +
+            item.name,
+        );
+      }
+    }
+  }
+
+  function steer(item: Prop, horizontal: number, vertical: number) {
+    const v = item.body.linvel();
+    const speed = Math.max(230, Math.abs(item.speed) * 1.6);
+    const grip = item.roadRide ? traction(item) : 0.18;
+    if (item.waterRide) floatBody(item, item.body.translation().y);
+    const vy = item.body.linvel().y;
+    const y = item.body.translation().y;
+    item.body.setLinvel(
+      {
+        x: v.x + (horizontal * speed - v.x) * grip,
+        y: item.flying
+          ? Math.max(
+              (item.h / 2 + 12 - y) * 8,
+              Math.min((water - item.h / 2 - y) * 8, vertical * 210),
+            )
+          : vy,
+      },
+      true,
+    );
+  }
   function race(
     inputs: readonly {
       direction: number;
+      vertical?: number;
       jump: boolean;
       down: boolean;
       dropPressed: boolean;
@@ -2082,6 +2210,12 @@ export function river(
     racers.forEach((r, i) => {
       if (r.finished) return;
       const input = inputs[i];
+      // Exit stays bound to our own mount even after leaving its entry range.
+      if (r.mode) {
+        r.target =
+          input.requestedDevice && input.requestedDevice !== r.mode.item ? undefined : r.mode.item;
+        return;
+      }
       if (input.nextCargo && r.cargoOptions.length > 1)
         r.nearby = r.chosenCargo = cycle(r.cargoOptions, r.nearby);
       else if (input.take && !r.cargo && input.requestedItem) {
@@ -2094,16 +2228,38 @@ export function river(
         r.target = r.deviceOptions.includes(input.requestedDevice)
           ? input.requestedDevice
           : undefined;
-        if (!r.target) missed.push("P" + (i + 1) + " moved out of switch range.");
+        if (!r.target) missed.push("P" + (i + 1) + " moved out of range.");
       }
     });
     const events = switchDevices(inputs);
-    const notices = resolveGrabs(inputs);
+    const notices = resolveGrabs(
+      inputs.map((input, i) => {
+        const r = racers[i];
+        const pickup = input.use && !input.requestedDevice && !r.target && !!(r.nearby || r.cargo);
+        return { take: input.take || pickup };
+      }),
+    );
+    activateModes(inputs, notices);
     notices.push(...missed);
     wakeNearby(notices);
     racers.forEach((r, i) => {
       if (r.finished) return;
       const m = inputs[i];
+      if (r.mode) {
+        const { kind, item } = r.mode;
+        if (kind === "Climb") {
+          const vertical = m.vertical ?? (m.down ? 1 : m.jump ? -1 : 0);
+          const ascend = -vertical || (item.art === "stairs" ? m.direction : 0);
+          r.mode.progress = Math.min(
+            1,
+            Math.max(0, r.mode.progress + (ascend * world.timestep * 158) / item.h),
+          );
+        }
+        if (m.direction) r.facing = Math.sign(m.direction);
+        if (kind !== "Climb" && m.direction) r.mode.side = r.facing;
+        r.body.setLinvel({ x: 0, y: 0 }, true);
+        return;
+      }
       const { grounded, ...motion } = drive(
         r.body,
         r.shape,
@@ -2150,6 +2306,12 @@ export function river(
     platforms();
     for (const mount of props) {
       if (mount.fixed) continue;
+      const driver = racers.findIndex((r) => r.mode?.item === mount && r.mode.kind !== "Climb");
+      if (driver >= 0) {
+        const m = inputs[driver];
+        steer(mount, m.direction, m.vertical ?? (m.down ? 1 : m.jump ? -1 : 0));
+        continue;
+      }
       if (mount.roadRide) {
         const grip = traction(mount);
         if (grip && mount.speed && !mount.sleeping) {
@@ -2196,6 +2358,13 @@ export function river(
       if (source.conveyor && source.friction) convey(source);
     }
     integrateRace();
+    let attached = false;
+    for (const r of racers) {
+      if (!r.mode) continue;
+      r.body.setTranslation(modePosition(r.mode), true);
+      attached = true;
+    }
+    if (attached) world.propagateModifiedBodyPositionsToColliders();
     // Sample once so a carrier dropping or finishing cannot change the goal mid-tick.
     const goal = pickup();
     const finish = finishPoint();
@@ -2203,6 +2372,7 @@ export function river(
       if (r.finished) continue;
       const { x, y } = r.body.translation();
       if (y > water + 5) {
+        leaveMode(r);
         releaseCargo(r);
         r.body.setTranslation(r.spawn, true);
         r.body.setLinvel({ x: 0, y: 0 }, true);
@@ -2220,7 +2390,11 @@ export function river(
         const canopy =
           item.pickupOnly && item.fallSpeed && (!r.glide || item.fallSpeed < r.glide.limit);
         const fuel = item.pickupOnly && (item.thrust || item.balloonLift) && !r.refueled.has(item);
-        if ((!snack && !canopy && !fuel) || !r.shape.contactCollider(item.body.collider(0), 1))
+        const activate = inputs[racers.indexOf(r)].use && r.target === item && item.pickupOnly;
+        if (
+          (!snack && !canopy && !fuel) ||
+          (!activate && !r.shape.contactCollider(item.body.collider(0), 1))
+        )
           continue;
         if (fuel) {
           r.refueled.add(item);
@@ -2255,6 +2429,7 @@ export function river(
         !flagCarrier.fixed &&
         r.shape.contactCollider(flagCarrier.body.collider(0), 1);
       if (tagged || (Math.abs(x - finish.x) < 30 && Math.abs(y - finish.y) < 54)) {
+        leaveMode(r);
         releaseCargo(r);
         r.finished = true;
         r.body.setEnabled(false);
@@ -2295,11 +2470,35 @@ export function river(
           );
           break;
         }
-      } else remove(item);
+      } else {
+        for (const r of racers) if (r.mode?.item === item) leaveMode(r);
+        remove(item);
+      }
     }
+    const actions = props.filter(
+      (item) =>
+        devices.includes(item) ||
+        item.pickupOnly ||
+        (modeFor(item) && !racers.some((r) => r.mode?.item === item && r.mode.kind !== "Climb")),
+    );
     for (const r of racers) {
-      r.nearby = findTargets(r, r.finished || r.cargo ? [] : free, r.cargoOptions, r.chosenCargo);
-      r.target = findTargets(r, r.finished ? [] : devices, r.deviceOptions, r.chosenDevice);
+      r.nearby = findTargets(
+        r,
+        r.finished || r.cargo || r.mode ? [] : free,
+        r.cargoOptions,
+        r.chosenCargo,
+      );
+      const available = actions.filter(
+        (p) =>
+          !p.pickupOnly || (!r.snacks.has(p) && !r.refueled.has(p) && !(p.fallSpeed && r.glide)),
+      );
+      r.target = findTargets(
+        r,
+        r.finished || r.mode ? [] : available,
+        r.deviceOptions,
+        r.chosenDevice,
+      );
+      if (r.mode) r.target = r.mode.item;
       if (r.nearby !== r.chosenCargo) r.chosenCargo = undefined;
       if (r.target !== r.chosenDevice) r.chosenDevice = undefined;
     }

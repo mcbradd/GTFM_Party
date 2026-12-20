@@ -1,6 +1,7 @@
 import R from "@dimforge/rapier2d-deterministic-compat";
 import { instruments } from "../../audio/instruments";
 import { raceScores } from "../../core/raceScores";
+import { actionLabel, modeFor } from "./actions";
 import { controller, gamepads } from "./controller";
 import { courseView } from "./courseView";
 import { courseWordMenu } from "./courseWordMenu";
@@ -138,6 +139,8 @@ const onlineKeys = keys[0].map((code, i) =>
 );
 // Bits 8–15 are reserved for host-assigned switch and cargo IDs.
 const previousDevice = 1 << 16;
+// Bits 17–24 carry two four-bit stick magnitudes. Digital keys retain full speed.
+const strength = (magnitude: number) => (magnitude || 15) / 15;
 const pads = () =>
   Array.from(gamepads()).filter((p): p is Gamepad => !!p && p.mapping === "standard");
 
@@ -537,7 +540,7 @@ export async function play() {
   const goalText = document.createElement("span");
   const switchName = document.createElement("button");
   switchName.hidden = true;
-  switchName.title = "Next switch (R) · Previous switch (Shift+R)";
+  switchName.title = "Next action (R) · Previous action (Shift+R)";
   switchName.onclick = (e) => {
     controlChanged(e);
     if (room && phase === "race") taps.add(e.shiftKey ? "PreviousDevice" : "KeyR");
@@ -570,7 +573,13 @@ export async function play() {
       racing && seats[seat].finish === null && runner.deviceOptions.length > 1 && runner.target;
     switchName.hidden = demo || !target;
     if (target) {
-      const name = String.fromCharCode(65 + devices.indexOf(target)) + " · " + target.word + " ↻";
+      const name =
+        (devices.includes(target)
+          ? String.fromCharCode(65 + devices.indexOf(target))
+          : actionLabel(target)) +
+        " · " +
+        target.word +
+        " ↻";
       if (switchName.textContent !== name) switchName.textContent = name;
     }
     if (racing) {
@@ -618,14 +627,25 @@ export async function play() {
       const text = finished ? finished + "/6 finished · " + goal : goal;
       if (title.textContent !== text) title.textContent = text;
     }
-    if (touchScreen) touch.carrying(!!scene.racers[room?.seat ?? 0].cargo);
+    if (touchScreen) {
+      const r = scene.racers[room?.seat ?? 0];
+      const active = phase === "race" && !r.finished;
+      touch.update(
+        active && r.target ? (r.mode ? "Exit" : actionLabel(r.target)) : "",
+        active && !!r.nearby,
+        active && !!r.cargo,
+        r.cargoOptions.length,
+        r.deviceOptions.length,
+        !!r.mode,
+      );
+    }
     const loose = scene.props.filter((p) => p.handling === "carry");
     seats.forEach(({ card, control: binding, i, score }) => {
       const control = touchScreen && binding === "WASD" ? "Touch" : binding;
       const target = scene.racers[i].target;
       const key =
         control === "Touch"
-          ? "Switch"
+          ? ""
           : control === "WASD"
             ? "E"
             : control === "Arrows"
@@ -650,7 +670,8 @@ export async function play() {
       // the course. Keep showing the number when a runner picks up the item.
       const item = cargo?.item ?? nearby;
       const number = item && loose.length > 1 ? " " + (loose.indexOf(item) + 1) : "";
-      const device = target ? String.fromCharCode(65 + devices.indexOf(target)) : "";
+      const device =
+        target && devices.includes(target) ? String.fromCharCode(65 + devices.indexOf(target)) : "";
       const grab =
         phase === "race" && (cargo || nearby)
           ? (control === "Touch" ? "" : grabKey) +
@@ -668,8 +689,8 @@ export async function play() {
         phase === "race" && target
           ? key +
             " " +
-            (target.switchedOff ? "Start " : "Stop ") +
-            device +
+            (scene.racers[i].mode ? "Exit" : actionLabel(target)) +
+            (device ? " " + device : "") +
             cycleHint(deviceOptions.length, "R", ".", "RB")
           : grab
             ? ""
@@ -680,7 +701,7 @@ export async function play() {
         binding === "Online" && phase === "race"
           ? [
               cargo ? "Holding item" + number : nearby ? "Near item" + number : "",
-              device && "Target " + device,
+              scene.racers[i].mode?.kind ?? (device && "Target " + device),
               riding && "Riding",
             ]
               .filter(Boolean)
@@ -1030,10 +1051,7 @@ export async function play() {
     pending = false;
   const turn = () => rematches * 6 + maker;
   const validMask = (n: unknown): n is number =>
-    typeof n === "number" &&
-    Number.isInteger(n) &&
-    n >= 0 &&
-    (n <= 255 || (n >= previousDevice && n <= previousDevice + 255));
+    typeof n === "number" && Number.isInteger(n) && n >= 0 && n <= 0x1ffffff && (n & 0xff00) === 0;
 
   function loadLayout(hash: string, previewOnly = false) {
     const fresh = courseRiver();
@@ -1121,7 +1139,9 @@ export async function play() {
     if (!room || demo) return;
     const mask = onlineKeys.reduce(
       (n, codes, i) => n | (codes.some((code) => held(code) || taps.has(code)) ? 1 << i : 0),
-      taps.has("PreviousDevice") ? previousDevice : 0,
+      (taps.has("PreviousDevice") ? previousDevice : 0) |
+        (Math.abs(touch.x) << 17) |
+        (Math.abs(touch.y) << 21),
     );
     taps.clear();
     const stamp = changedAt ?? performance.now();
@@ -1216,7 +1236,7 @@ export async function play() {
           typeof n === "number" &&
           Number.isInteger(n) &&
           n >= 0 &&
-          n <= 0x1ffff &&
+          n <= 0x1ffffff &&
           ((n >> 8) & 15) <= openingPieces.length &&
           ((n >> 12) & 15) <= openingPieces.length,
       )
@@ -1638,15 +1658,16 @@ export async function play() {
     edits.push(() => scene.remove(placed));
     scene.refreshRaceWind();
     remaining ||= 35;
-    if (idea.pickupOnly && idea.thrust)
+    if (modeFor(idea))
+      status.textContent =
+        modeFor(idea) === "Ride"
+          ? "Activate nearby to ride. Steer and activate again to dismount."
+          : modeFor(idea) === "Drive"
+            ? "Activate nearby to drive. Steer with movement. Activate again to exit."
+            : "Activate nearby to climb. Move up or down. Activate again to let go.";
+    else if (idea.pickupOnly && idea.thrust)
       status.textContent =
         "Touch for an extra jump. Press Jump again in midair. Each player gets one charge per rocket.";
-    else if (idea.roadRide)
-      status.textContent = !idea.friction
-        ? "Slippery wheels have no grip. Try sticky."
-        : idea.speed
-          ? "Wheels need a road. Jump on the roof and release left or right to ride."
-          : "Parked. Add fast or slow to drive.";
     else if (idea.waterRide && idea.heavy)
       status.textContent = "Heavy rides sit lower in the water. Everyone can board.";
     else if (idea.waterRide)
@@ -1686,7 +1707,7 @@ export async function play() {
       status.textContent = "Too heavy to grab. Push together, or add fixed to anchor it.";
     else if (idea.handling === "carry" && idea.trigger === "device")
       status.textContent = touchScreen
-        ? "Grab to carry. Anyone in reach can tap Switch. Only those who tap get credit."
+        ? "Grab to carry. Tap Play or Stop to use the instrument."
         : "F to carry or drop. Anyone in reach can press E to switch the sound. Only those who press get credit.";
     else if (idea.handling === "carry")
       status.textContent = touchScreen
@@ -1700,11 +1721,11 @@ export async function play() {
         "The dotted circle shows who wakes. Add triggered to let runners start the sound.";
     else if (idea.switchedOff)
       status.textContent = touchScreen
-        ? "Starts off. Run close and tap Switch to turn it on for everyone."
+        ? "Starts off. Move closer and tap Start to turn it on for everyone."
         : "Starts off. Run close and press " + switchControl + " to switch it for everyone.";
     else if (idea.bouncy && idea.trigger === "device")
       status.textContent = touchScreen
-        ? "Land on top to bounce. Add firm for steady ground, or tap Switch nearby."
+        ? "Land on top to bounce. Add firm for steady ground, or tap Stop nearby."
         : "Land on top to bounce. Add firm for a steady surface, or switch the bounce with " +
           switchControl +
           ".";
@@ -1856,7 +1877,7 @@ export async function play() {
     const onScreen = touchScreen && seats[room?.seat ?? 0].control === "WASD";
     const cargoCount = scene.props.filter((p) => p.handling === "carry").length;
     const deviceCount = scene.raceDevices().length;
-    touch.show(onScreen, cargoCount, deviceCount);
+    touch.show(onScreen);
     pressed.clear();
     taps.clear();
     remaining = 2;
@@ -1896,44 +1917,21 @@ export async function play() {
                       ? "Jump aboard with W, Up or gamepad A. Release left or right to ride."
                       : "Left / Right to run · Up to jump · Down to drop through · Gamepad stick or D-pad and A";
     if (cpuBriefing) status.textContent = cpuBriefing;
-    if (onScreen && !cpuBriefing)
-      status.textContent = scene.requireSwitch
-        ? "Tap Switch near a device before finishing." +
-          (scene.parcel ? " Collect the parcel too." : "")
-        : deviceCount
-          ? "Tap Switch near a device. Down drops through platforms."
-          : cargoCount
-            ? "Tap Grab near an item. Tap Drop to let go."
-            : scene.props.some((p) => p.pickupOnly && p.thrust)
-              ? "Collect a jet and tap Jump again in midair."
-              : scene.props.some((p) => p.pickupOnly && p.balloonLift)
-                ? "Touch to rise. Down lets go."
-                : scene.props.some((p) => p.pickupOnly && p.fallSpeed)
-                  ? "Hold Down to dive. Release to glide."
-                  : scene.props.some((p) => p.drinkable)
-                    ? "Touch drinks to sprint. Hold an arrow to run and tap Jump to leap."
-                    : "Hold an arrow to run. Tap Jump to leap or Down to drop through.";
-    if (room) {
-      status.textContent = demo
-        ? "Demo · Six CPU racers"
-        : onScreen
-          ? [
-              "Move · Jump · ↓ Drop through",
-              deviceCount && "Tap Switch near a device.",
-              cargoCount && "Tap Grab to carry.",
-            ]
-              .filter(Boolean)
-              .join(" ")
-          : [
-              "WASD or arrows · Up or Space jumps · Down drops through",
-              deviceCount && "E switch",
-              cargoCount && "F grab / drop",
-              cargoCount > 1 && "Q next item",
-              deviceCount > 1 && "R next switch · Shift+R previous",
-            ]
-              .filter(Boolean)
-              .join(" | ");
-    } else if (scene.snackGoal) status.textContent = snackBriefing();
+    if (room && demo) status.textContent = "Demo · Six CPU racers";
+    else if (onScreen)
+      status.textContent =
+        "Drag left thumb to move · Swipe diagonally up to jump · Tap a lit action";
+    else if (room || scene.props.some(modeFor))
+      status.textContent = [
+        "WASD or arrows · Up jumps · Down drops through",
+        "E activate / exit",
+        cargoCount && "F grab / drop",
+        cargoCount > 1 && "Q next item",
+        (deviceCount > 1 || scene.props.some(modeFor)) && "R next action",
+      ]
+        .filter(Boolean)
+        .join(" | ");
+    else if (scene.snackGoal) status.textContent = snackBriefing();
   }
   function advance(reuse?: string) {
     if (phase !== "result") return;
@@ -2104,7 +2102,7 @@ export async function play() {
           if (started) direction = Math.sign(goal.x - p.x);
           take = !!r.nearby && Math.abs(r.body.linvel().x) < 10 && forward > 270;
           use = needsSwitch
-            ? !!r.target && started
+            ? r.target?.trigger === "device" && started
             : !!r.target?.switchedOff && Math.abs(r.body.linvel().x) < 10;
           up =
             r.grace > 0 &&
@@ -2152,7 +2150,13 @@ export async function play() {
         // the first target list, then use normal rising edges for every seat.
         const actionEdge = (now: boolean, prior: boolean) =>
           ticks === 0 ? false : ticks === 1 ? now || prior : now && !prior;
+        const mask = inputs?.[s.i] ?? 0;
+        const stick = !inputs && s.control === "WASD";
+        direction *= strength(stick ? Math.abs(touch.x) : (mask >> 17) & 15);
+        const vertical =
+          (Number(down) - Number(up)) * strength(stick ? Math.abs(touch.y) : (mask >> 21) & 15);
         const move = {
+          vertical,
           nextCargo: actionEdge(nextCargo, s.nextCargo),
           nextDevice: actionEdge(nextDevice, s.nextDevice),
           reverseDevice: !!(inputs && inputs[s.i] & previousDevice),

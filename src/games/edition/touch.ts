@@ -1,4 +1,4 @@
-// Match the P1 keyboard bindings while keeping held fingers independent of keys.
+// Each thumb owns its pointer until release, even outside the starting zone.
 export function touchControls(
   field: HTMLElement,
   codes: string[],
@@ -6,95 +6,146 @@ export function touchControls(
   changed: (event: Event) => void,
 ) {
   const held = new Map<number, string[]>();
+  const zone = document.createElement("div");
+  zone.className = "touch-move";
+  zone.setAttribute("aria-label", "Movement stick");
+  const ring = document.createElement("div"),
+    knob = document.createElement("div");
+  ring.append(knob);
+  zone.append(ring);
+  const panel = document.createElement("div");
+  panel.className = "touch-act";
+  zone.hidden = panel.hidden = true;
+  field.append(zone, panel);
+  let stick: { id: number; x: number; y: number } | undefined;
+  let horizontal = 0,
+    vertical = 0;
+
   function down(code: string) {
-    for (const value of held.values()) if (value.includes(code)) return true;
+    for (const keys of held.values()) if (keys.includes(code)) return true;
     return false;
   }
-  const panels = ["move", "act"].map((side) => {
-    const panel = document.createElement("div");
-    panel.className = "touch-" + side;
-    panel.hidden = true;
-    field.append(panel);
-    return panel;
-  });
-  const buttons = ["←", "→", "Jump", "↓", "Switch", "Grab", "Next item", "Next switch"].map(
-    (label, i) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.textContent = label;
-      b.dataset.key = codes[i];
-      b.setAttribute(
-        "aria-label",
-        ["Move left", "Move right", "Jump", "Down - drop through or step down"][i] ?? label,
-      );
-      panels[i < 2 || i === 3 ? 0 : 1].append(b);
-      b.oncontextmenu = (e) => e.preventDefault();
-      b.onpointerdown = (e) => {
-        e.preventDefault();
-        b.setPointerCapture(e.pointerId);
-        press(e, [codes[i]]);
-      };
-      if (i < 2)
-        b.onpointermove = (e) => {
-          if (!held.has(e.pointerId)) return;
-          // Sliding the left thumb changes direction independently of Jump.
-          const left = buttons[0].getBoundingClientRect();
-          const right = buttons[1].getBoundingClientRect();
-          const next: string[] = [];
-          if (e.clientX <= left.right) next.push(codes[0]);
-          if (e.clientX >= right.left) next.push(codes[1]);
-          if (e.clientY > left.bottom) next.push(codes[3]);
-          press(e, next);
-        };
-      b.onpointerup =
-        b.onpointercancel =
-        b.onlostpointercapture =
-          (e) => {
-            if (held.delete(e.pointerId)) {
-              changed(e);
-              highlight();
-            }
-          };
-      return b;
-    },
-  );
-  function highlight() {
-    buttons.forEach((b, i) => b.classList.toggle("held", down(codes[i])));
-  }
-  function press(event: PointerEvent, next: string[]) {
-    const id = event.pointerId;
-    const prior = held.get(id);
-    if (prior && prior.length === next.length && prior.every((code, i) => code === next[i])) return;
-    changed(event);
+  function press(e: PointerEvent, next: string[]) {
     const fresh = next.filter((code) => !down(code));
-    held.set(id, next);
-    highlight();
+    held.set(e.pointerId, next);
     fresh.forEach(tap);
+    changed(e);
+  }
+  function center() {
+    stick = undefined;
+    horizontal = vertical = 0;
+    ring.removeAttribute("style");
+    knob.removeAttribute("style");
+    zone.classList.remove("active");
+  }
+  function release(e: PointerEvent) {
+    if (stick?.id === e.pointerId) center();
+    if (held.delete(e.pointerId)) {
+      changed(e);
+      highlight();
+    }
+  }
+  function capture(el: HTMLElement) {
+    el.oncontextmenu = (e) => e.preventDefault();
+    el.onpointerup = el.onpointercancel = el.onlostpointercapture = release;
+  }
+  capture(zone);
+  zone.onpointerdown = (e) => {
+    if (stick) return;
+    e.preventDefault();
+    zone.setPointerCapture(e.pointerId);
+    stick = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    const rect = zone.getBoundingClientRect();
+    ring.style.left = e.clientX - rect.left + "px";
+    ring.style.top = e.clientY - rect.top + "px";
+    zone.classList.add("active");
+    held.set(e.pointerId, []);
+  };
+  zone.onpointermove = (e) => {
+    if (!stick || stick.id !== e.pointerId) return;
+    const dx = e.clientX - stick.x,
+      dy = e.clientY - stick.y;
+    const radius = ring.clientWidth * 0.4;
+    const scale = Math.min(1, radius / Math.max(1, Math.hypot(dx, dy)));
+    knob.style.transform = "translate(" + dx * scale + "px," + dy * scale + "px)";
+    // Independent axes allow a full run and jump on the same diagonal.
+    const axis = (v: number) =>
+      Math.sign(v) *
+      Math.round(15 * Math.min(1, Math.max(0, (Math.abs(v) - 7) / (radius * 0.7 - 7))));
+    const x = axis(dx),
+      y = axis(dy);
+    if (x === horizontal && y === vertical) return;
+    horizontal = x;
+    vertical = y;
+    const next: string[] = [];
+    if (x) next.push(codes[x < 0 ? 0 : 1]);
+    if (y) next.push(codes[y < 0 ? 2 : 3]);
+    press(e, next);
+  };
+  function button(i: number, label: string) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.dataset.key = codes[i];
+    b.textContent = label;
+    capture(b);
+    b.onpointerdown = (e) => {
+      if (b.disabled) return;
+      e.preventDefault();
+      b.setPointerCapture(e.pointerId);
+      press(e, [codes[i]]);
+      highlight();
+    };
+    panel.append(b);
+    return b;
+  }
+  const nextCargo = button(6, "Next item"),
+    nextAction = button(7, "Next action");
+  const grab = button(5, "Grab"),
+    action = button(4, "Activate"),
+    jump = button(2, "Jump");
+  const buttons = [nextCargo, nextAction, grab, action, jump];
+  function highlight() {
+    for (const b of buttons) b.classList.toggle("held", down(b.dataset.key!));
   }
   function clear() {
     held.clear();
-    for (const b of buttons) b.classList.remove("held");
+    center();
+    highlight();
+  }
+  function update(
+    label: string,
+    canGrab: boolean,
+    carrying: boolean,
+    items: number,
+    actions: number,
+    inMode: boolean,
+  ) {
+    if (action.textContent !== (label || "Activate")) action.textContent = label || "Activate";
+    action.disabled = !label;
+    grab.disabled = !canGrab && !carrying;
+    const cargoLabel = carrying ? "Drop" : "Grab";
+    if (grab.textContent !== cargoLabel) grab.textContent = cargoLabel;
+    nextCargo.hidden = items < 2;
+    nextAction.hidden = actions < 2;
+    jump.disabled = inMode;
   }
   window.addEventListener("blur", clear);
   document.addEventListener("visibilitychange", clear);
   return {
     clear,
     held: down,
-    show(active: boolean, cargo = 0, devices = 0) {
+    update,
+    get x() {
+      return horizontal;
+    },
+    get y() {
+      return vertical;
+    },
+    show(active: boolean) {
       clear();
       field.classList.toggle("touching", active);
-      for (const panel of panels) panel.hidden = !active;
-      buttons[4].hidden = !devices;
-      buttons[5].hidden = !cargo;
-      buttons[6].hidden = cargo < 2;
-      buttons[7].hidden = devices < 2;
-    },
-    carrying(value: boolean) {
-      const label = value ? "Drop" : "Grab";
-      if (buttons[5].textContent !== label) {
-        buttons[5].textContent = label;
-        buttons[5].setAttribute("aria-label", label);
-      }
+      zone.hidden = panel.hidden = !active;
+      update("", false, false, 0, 0, false);
     },
   };
 }

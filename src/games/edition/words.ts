@@ -180,6 +180,7 @@ export type Traits = {
     | "magnet"
     | "plane"
     | "stone"
+    | "stairs"
     | "ladder";
 };
 const defaults = {
@@ -221,7 +222,7 @@ function refine(names: string, traits: Partial<Traits>) {
 }
 family(
   "plank",
-  "board|wood|beam|bridge|walkway|log|tree trunk|surfboard|door|ladder|stick|platform|drawbridge|footbridge|diving board|skateboard|ramp",
+  "board|wood|beam|bridge|walkway|log|tree trunk|surfboard|door|ladder|stairs|stick|platform|drawbridge|footbridge|diving board|skateboard|ramp",
 );
 family(
   "crate",
@@ -295,7 +296,18 @@ refine("car|truck|bus|train", { wheels: true, art: "vehicle", speed: 110, color:
 refine("plane|airplane|jet|drone|helicopter", { art: "plane", color: "#a9ebff" });
 refine("boulder|stone|rock", { art: "stone", color: "#8d9698" });
 refine("magnet|lodestone|electromagnet|horseshoe magnet", { art: "magnet" });
-refine("ladder", { art: "ladder", h: 26 });
+refine("ladder", { art: "ladder", w: 42, h: 164, courseSurface: true });
+refine("stairs", { art: "stairs", w: 154, h: 105, courseSurface: true });
+for (const alias of ["staircase", "stairway", "steps", "flight of stairs", "stair steps"])
+  nouns.set(alias, nouns.get("stairs")!);
+for (const alias of [
+  "stepladder",
+  "step ladder",
+  "rope ladder",
+  "extension ladder",
+  "climbing ladder",
+])
+  nouns.set(alias, nouns.get("ladder")!);
 refine("ball|tennis ball|football|soccer ball|beach ball|basketball|bowling ball|stick", {
   lure: "toy",
 });
@@ -1683,6 +1695,9 @@ function riverCraft(base: Traits) {
 function raceNoun(base: Traits) {
   return (
     base.courseSurface ||
+    base.art === "tree" ||
+    base.art === "pine" ||
+    base.art === "fruit" ||
     (!!base.instrument && !base.role && !base.needsPower && !base.vessel) ||
     base.noun === "rocket" ||
     !!base.balloon ||
