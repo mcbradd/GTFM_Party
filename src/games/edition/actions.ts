@@ -31,11 +31,22 @@ export type Mode = {
   side: number;
 };
 
+export function manualSprayer(item: Idea) {
+  return (
+    item.art === "extinguisher" &&
+    !item.pickupOnly &&
+    !!item.spray &&
+    !item.trigger &&
+    !modeFor(item)
+  );
+}
+
 // Board first. Once aboard, the secondary control operates the motor.
 export function actionLabel(item: Idea, secondary = false) {
   const mode = !secondary && modeFor(item);
   if (mode && item.liftRate) return "Ride lift";
   if (mode) return mode;
+  if (manualSprayer(item)) return "Spray";
   if (item.pickupOnly) {
     if (item.lootKind) return "Collect";
     if (item.lootContainer) return item.locked ? "Unlock" : "Open";

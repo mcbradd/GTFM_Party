@@ -2228,6 +2228,7 @@ function raceNoun(base: Traits) {
     base.doorway ||
     base.lootContainer ||
     base.keyType ||
+    base.art === "extinguisher" ||
     base.art === "tree" ||
     base.art === "pine" ||
     base.art === "fruit" ||
@@ -2857,6 +2858,18 @@ export function coursePiece(
         continue;
       if ((wind && windTraits.has(trait)) || (piece.hasBelt && beltTraits.has(trait))) continue;
       if (!communityAdjectives.has(mod) && !colors.has(mod) && !courseTraits.has(trait)) return;
+    }
+    // A nozzle fires on demand. It is not a switch for linked machines.
+    if (
+      base.art === "extinguisher" &&
+      !airborne &&
+      !afloat &&
+      !onRoad &&
+      !mechanism &&
+      piece.spray
+    ) {
+      const nozzle = piece.fixed || modifiers.includes("light") ? piece : describe("fixed", piece);
+      return { ...nozzle, trigger: undefined };
     }
     // Animals and balls can bounce without being switchable devices.
     // An explicit mechanism anchors the piece instead.

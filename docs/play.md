@@ -104,6 +104,8 @@ Attach a parcel to a `treehouse` or a `chain-link fence`. Tap **Climb** and push
 
 Build a rooftop route with a `brick wall`, `castle`, `clock tower` or `skyscraper`. Approach either side, tap **Climb** and follow the gold handholds upward. Tap **Exit** at the top to stand on the roof. Let go halfway to fall. All six racers can climb together. An `unclimbable castle` keeps its roof but loses the handholds.
 
+Place a `fire extinguisher` below a `burning crate`. Stand near the extinguisher and tap **Spray**. The button lights up only when a fire is within clear reach. A `fire hose` or `water pistol` reaches farther. Add `light` to carry the tool. Personal tools work on your own builds and count toward **Use different items**. Shared tools work on shared fires and do not count as switches.
+
 Place a `fire truck` near a `burning crate`. Tap **Drive** and steer within range. The hose sprays automatically when the path is clear. A `rescue boat` or `fire helicopter` works on water or in the air. A shared vehicle puts out fires on the course. A personal vehicle only puts out fires on your own builds. Tap **Exit** to stop driving.
 
 Try `a couch I can drive`, `a floating log I can steer` or `a bed I can fly`. A drivable land object gets wheels. These creations wait for a driver unless you add a speed or direction. A plain `hot air balloon` gives a short lift. With `a hot air balloon I can pilot`, tap **Drive** and steer the basket in both directions. Tap **Exit** to drop from it. A `bed that flies` moves on its own.

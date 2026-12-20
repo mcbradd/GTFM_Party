@@ -1,6 +1,14 @@
 import { builds, ceiling, required } from "./collapse";
 import R from "@dimforge/rapier2d-deterministic-compat";
-import { isEscalator, type Mode, modeFor, modePosition, stairLift, stairOffset } from "./actions";
+import {
+  isEscalator,
+  manualSprayer,
+  type Mode,
+  modeFor,
+  modePosition,
+  stairLift,
+  stairOffset,
+} from "./actions";
 import { accepts } from "./food";
 import { react } from "./objects";
 import { distributePower } from "./power";
@@ -394,6 +402,7 @@ export function river(
   function crossingTarget(idea: Idea, racer: Racer, pos: Point): Point {
     const feet = Math.min(bank, Math.round(pos.y + 24));
     const beside = pos.x + racer.facing * (idea.w / 2 + 24);
+    if (manualSprayer(idea)) return { x: beside, y: feet - idea.h / 2 };
     if (idea.pickupOnly) {
       // Put gear within reach, including when wading or airborne.
       if (terrain.path && !staging)
@@ -1305,7 +1314,7 @@ export function river(
       source.body,
     );
   }
-  function spray(source: Prop, target: Prop, course?: Prop[]) {
+  function sprayReaches(source: Prop, target: Prop, course?: Prop[]) {
     const from = source.body.translation();
     const point = target.body.translation();
     const dx = point.x - from.x,
@@ -1334,10 +1343,22 @@ export function river(
           );
         }),
     );
-    if (hit?.collider.parent()?.handle !== target.body.handle) return false;
-    target.sprayedFrom = { x: from.x, y: from.y };
+    return hit?.collider.parent()?.handle === target.body.handle;
+  }
+  function showSpray(source: Prop, target: Prop) {
+    const { x, y } = source.body.translation();
+    target.sprayedFrom = { x, y };
     target.sprayTime = 0.35;
-    return true;
+  }
+  function reachableFire(source: Prop, course: Prop[]) {
+    return course.find(
+      (target) =>
+        target.burning &&
+        target !== source &&
+        !target.pickupOnly &&
+        objectLayer(target) === objectLayer(source) &&
+        sprayReaches(source, target, course),
+    );
   }
   function watering() {
     const wet = new Set<Prop>();
@@ -1365,8 +1386,9 @@ export function river(
           source.spray &&
           (target.burning || !source.respondsToFire) &&
           !wet.has(target) &&
-          spray(source, target)
+          sprayReaches(source, target)
         ) {
+          showSpray(source, target);
           wet.add(target);
           if (target.grows) target.hydrated = true;
         }
@@ -3186,6 +3208,26 @@ export function river(
       if (item?.trigger === "device" && crossings[i].includes(item) && toggleDevice(item))
         notices.push("P" + (i + 1) + (item.switchedOff ? " stopped " : " started ") + item.word);
     });
+    function extinguish(source: Prop, course: Prop[], users: string[]) {
+      const target = reachableFire(source, course);
+      if (!target) return;
+      showSpray(source, target);
+      target.burning = false;
+      target.heat = 0;
+      notices.push(users.join(" + ") + " put out the fire on " + target.word);
+    }
+    // One jet per tool per tick, even if all six players press together.
+    const sprays = new Map<Prop, string[]>();
+    activated.forEach((item, seat) => {
+      if (!item || !manualSprayer(item)) return;
+      if (crossings[seat].includes(item)) extinguish(item, crossings[seat], ["P" + (seat + 1)]);
+      else {
+        const users = sprays.get(item) ?? [];
+        users.push("P" + (seat + 1));
+        sprays.set(item, users);
+      }
+    });
+    for (const [tool, users] of sprays) extinguish(tool, props, users);
     activateModes(inputs, notices, switches);
     notices.push(...missed);
     wakeNearby(notices);
@@ -3303,22 +3345,7 @@ export function river(
     for (const r of racers)
       if (r.mode?.loadSide && r.cargo) r.cargo.item.body.collider(0).setCollisionGroups(0);
     function controlMount(mount: Prop, seat: number, course: Prop[]) {
-      if (mount.respondsToFire && mount.spray) {
-        for (const target of course) {
-          if (
-            !target.burning ||
-            target === mount ||
-            target.pickupOnly ||
-            objectLayer(target) !== objectLayer(mount) ||
-            !spray(mount, target, course)
-          )
-            continue;
-          target.burning = false;
-          target.heat = 0;
-          notices.push("P" + (seat + 1) + " put out the fire on " + target.word);
-          break;
-        }
-      }
+      if (mount.respondsToFire && mount.spray) extinguish(mount, course, ["P" + (seat + 1)]);
       const m = inputs[seat];
       steer(mount, m.direction, m.vertical ?? (m.down ? 1 : m.jump ? -1 : 0), seat);
       const rider = racers[seat];
@@ -3570,6 +3597,9 @@ export function river(
     const availableCargo = free.filter((p) => !racers.some((r) => r.mode?.item === p));
     const actions = props.filter(
       (item) =>
+        (manualSprayer(item) &&
+          !racers.some((r) => r.cargo?.item === item) &&
+          reachableFire(item, props)) ||
         (devices.includes(item) && item.courseControl !== "plate") ||
         item.pickupOnly ||
         (modeFor(item) &&
@@ -3592,11 +3622,25 @@ export function river(
           (!p.pickupOnly ||
             (!r.snacks.has(p) && !r.usedPickups.has(p) && (!p.fallSpeed || improvesGlide(r, p)))),
       );
+      const held = r.cargo?.item;
+      if (
+        !r.mode &&
+        held &&
+        props.includes(held) &&
+        manualSprayer(held) &&
+        reachableFire(held, props)
+      )
+        available.push(held);
       for (const support of crossings[seat]) {
         if (support.pickupOnly) {
           if (!r.usedPickups.has(support) && (!support.fallSpeed || improvesGlide(r, support)))
             available.push(support);
-        } else if (support.trigger === "device" || (!r.mode && modeFor(support)))
+        } else if (
+          support.trigger === "device" ||
+          (!r.mode &&
+            (modeFor(support) ||
+              (manualSprayer(support) && reachableFire(support, crossings[seat]))))
+        )
           available.push(support);
       }
       r.target = findTargets(r, r.finished ? [] : available, r.deviceOptions, r.chosenDevice);

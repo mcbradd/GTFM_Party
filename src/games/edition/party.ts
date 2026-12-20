@@ -4,7 +4,7 @@ import { raceSeconds as defaultRaceSeconds } from "./terrain";
 import R from "@dimforge/rapier2d-deterministic-compat";
 import { instruments } from "../../audio/instruments";
 import { raceScores } from "../../core/raceScores";
-import { actionLabel, isEscalator, modeFor } from "./actions";
+import { actionLabel, isEscalator, manualSprayer, modeFor } from "./actions";
 import { controller, gamepads } from "./controller";
 import { courseView } from "./courseView";
 import { courseWordMenu } from "./courseWordMenu";
@@ -1303,6 +1303,7 @@ export async function play() {
       if (built.fallSpeed) return actionLabel(built) + ", then jump to glide. Down dives";
       return actionLabel(built) + " for speed. Only the maker’s snacks count";
     }
+    if (manualSprayer(built)) return "Spray when your own burning build is in reach";
     const mode = modeFor(built);
     if (mode === "Climb") return "Activate to climb, Exit to let go";
     if (mode === "Drive" && built.respondsToFire && built.spray)
@@ -1957,6 +1958,8 @@ export async function play() {
       status.textContent =
         (idea.courseControl === "plate" ? "Land on the plate" : "Use this switch") +
         " to run matching linked machines for everyone.";
+    else if (manualSprayer(idea))
+      status.textContent = "Place a burning piece within clear reach of the nozzle to enable Spray.";
     else if (idea.respondsToFire && idea.spray && modeFor(idea) === "Drive")
       status.textContent = "Drive near a burning course piece. The hose sprays automatically with a clear path.";
     else if (idea.waterRide && idea.roadRide && modeFor(idea))
