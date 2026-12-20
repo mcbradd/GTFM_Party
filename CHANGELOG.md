@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+375.1** · [5fd49ec](https://github.com/mcbradd/GTFM_Party/commit/5fd49ec6ca81b291490bd35d46dc40b1642b3f42) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50598060454) · Built 2026-12-20T07:46:03.155Z
+Verified **v0.1.2+376.1** · [993a633](https://github.com/mcbradd/GTFM_Party/commit/993a63314df7f0d2a4520b40c9c1b90da529d819) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50599013535) · Built 2026-12-20T07:56:56.724Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [993a633](https://github.com/mcbradd/GTFM_Party/commit/993a63314df7f0d2a4520b40c9c1b90da529d819) | Carry gripped loads up freight lifts without sharing pressure plate credit (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [5fd49ec](https://github.com/mcbradd/GTFM_Party/commit/5fd49ec6ca81b291490bd35d46dc40b1642b3f42) | Let racers call and reverse independent elevator platforms for shared objectives (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [57205f2](https://github.com/mcbradd/GTFM_Party/commit/57205f2cb67b0f01882dcad65dbac5827e86403d) | Share climbable castle, masonry and high-rise rooftops across all six racers (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [9d63a42](https://github.com/mcbradd/GTFM_Party/commit/9d63a427ff93ed3a9ddab2c5cd1ebe5f850be3e9) | Let each racer steer from first touch on the left half of the field (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
