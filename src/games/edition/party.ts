@@ -591,8 +591,18 @@ export async function play() {
     }
     if (scene.requireSwitch && !(racing && runner.switched)) {
       const gate = devices.length === 1 && devices[0].locked ? devices[0] : undefined;
-      if (gate) tasks.push(scene.hasKey(runner, gate) ? "Use key at gate" : keyTask(gate));
-      else tasks.push(switchTask(devices));
+      if (!gate) tasks.push(switchTask(devices));
+      else if (!scene.hasKey(runner, gate)) tasks.push(keyTask(gate));
+      else if (runner.target !== gate) tasks.push("Use key at gate");
+      else {
+        // A rival may have opened the entrance since we took the key.
+        // Boarding its route moves the lock to the secondary button.
+        const lock = actionLabel(gate, true);
+        const primary = actionLabel(gate);
+        if (runner.mode) tasks.push(touchScreen ? "Tap " + lock : lock + " gate (F)");
+        else if (primary !== lock) tasks.push(primary + " then " + lock);
+        else tasks.push(lock + " gate");
+      }
     }
     if (scene.parcel && !(racing && runner.collected)) tasks.push("Touch the parcel");
     const label = tasks.length ? tasks.join(" + ") + " → Flag" : "Reach the red flag";

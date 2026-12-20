@@ -40,6 +40,8 @@ Place a `red lever` near the start and a `red linked moving walkway` across the 
 
 Build `a red castle with a blue gate and a yellow lock`. The yellow lock accepts a yellow key or master key. A yellow lever can control it remotely. Without a separate lock color, `a red castle with a locked blue gate` takes a blue key. Try `a green treasure chest with a blue padlock` for an individual reward.
 
+Try `a hotel with a door that needs a red key and an elevator`. Attach a parcel to the roof and choose **Require switch**. Build `a key for the hotel's red door`. If another racer unlocks it first, tap **Ride lift** and then **Lock** beside **Exit** to earn your own gate credit. On a keyboard, use **E** to board and **F** to operate the lock.
+
 Try `a blue castle with a locked gate and spiral stairs` with a `blue key card` nearby, or `a hotel with a door and an express elevator`. Attach a parcel to the roof. Open the entrance, then tap **Climb** or **Ride lift**. Everyone can use the open route. With **Require switch**, each racer must operate the gate. While inside, use the button beside **Exit** or press F. A locked gate still needs a matching key.
 
 Build `a blue castle with a locked gate`, `a locked hotel` or `a house with a door I can open`. The ground floor opens for everyone and the roof stays solid. Place a matching key nearby and choose **Require switch** to make each racer operate the lock. A `gatehouse` comes with a gate. It waits to close until everyone clears the opening.

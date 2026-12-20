@@ -201,6 +201,31 @@ export function equipmentFor(
       else return;
     }
   }
+  // Read the key requirement as a lock, leaving any contents or route
+  // after it for the normal attachment parser.
+  function lockRequirement(text: string) {
+    return text.replace(
+      / (?:that |which )?(?:needs|requires|takes|opens with|unlocks with|(?:is )?locked with|can be (?:opened|unlocked) with) (?:an? |the )?(?:(\w+) )?(?:key|keycard|key card|access card)(?= and | with | containing | holding |$)/g,
+      (clause, color = "") => {
+        if (color && !palette.has(color)) return clause;
+        return (
+          " with " + (/^[aeiou]/.test(color) ? "an " : "a ") + (color ? color + " " : "") + "lock"
+        );
+      },
+    );
+  }
+  // Keep the building, door and lock separate so the most specific
+  // color wins in all three word orders.
+  function keyTarget(text: string) {
+    const lock = text.match(/ with (?:an? |the )?(?:\w+ )?(?:pad)?lock$/)?.[0] ?? "";
+    const target = text.slice(0, text.length - lock.length);
+    const possessive = target.match(/^(.+?)'s (.+)$/);
+    if (possessive && entranceInside(possessive[2]))
+      return possessive[1] + " with " + possessive[2] + lock;
+    const location = target.match(/^(.+?) (?:of|on|at|in) (?:an? |the )?(.+)$/);
+    if (location && entranceInside(location[1])) return location[2] + " with " + location[1] + lock;
+    return text;
+  }
   // Resolve the named lock once. Saved builds and inventory still use
   // ordinary keys, so a matching lock works even if placed later.
   function keyPurpose(text: string) {
@@ -221,14 +246,20 @@ export function equipmentFor(
     const type = lookup(paint ? head.slice(paint.length + 1) : head)?.keyType;
     if (!type) return;
     const target = match ? match[2] : suffix![1];
-    const parts = target.split(" and ");
+    // "Castle with a blue gate and a red lock" names one lock.
+    // "Blue gate and red lock" names two independent targets.
+    const parts = target
+      .replace(/ with (.+?) and ((?:an? |the )?(?:\w+ )?(?:pad)?lock)$/, (all, door, lock) =>
+        entranceInside(door) ? " with " + door + " with " + lock : all,
+      )
+      .split(" and ");
     const keys: string[] = [];
     for (const [i, part] of parts.entries()) {
       const universal = /^(?:all |every |any |anything$|everything$)/.test(part);
-      const [body, fitting, extra] = part
-        .replace(/^(?:all |every |any )?(?:an? |the |my )?/, "")
-        .split(/ with (?:an? |the )?/);
-      if (extra !== undefined) return;
+      const [body, ...fittings] = keyTarget(
+        part.replace(/^(?:all |every |any )?(?:an? |the |my )?/, ""),
+      ).split(/ with (?:an? |the )?/);
+      if (fittings.length > 2) return;
       const words = body.replace(/\blocked\b ?/, "").split(" ");
       let hue = palette.has(words[0]) ? words.shift()! : "";
       const name = words.join(" ");
@@ -242,10 +273,13 @@ export function equipmentFor(
         !(hue && !name && i < parts.length - 1)
       )
         return;
-      if (fitting !== undefined) {
-        const color = fitting.split(" ")[0];
-        const item = palette.has(color) ? fitting.slice(color.length + 1) : fitting;
-        if (!/^(?:pad)?lock$/.test(item) && !lookup(item)?.doorway) return;
+      for (const [index, fitting] of fittings.entries()) {
+        const color = fitting.replace(/\blocked\b ?/, "").split(" ")[0];
+        const lock = /^(?:\w+ )?(?:pad)?lock$/.test(fitting);
+        if (lock) {
+          if (index !== fittings.length - 1 || (fitting.includes(" ") && !palette.has(color)))
+            return;
+        } else if (index || !base?.entrance || !entranceInside(fitting)) return;
         if (palette.has(color)) hue = color;
       }
       if (paint && hue && paint.replace("grey", "gray") !== hue.replace("grey", "gray")) return;
@@ -412,6 +446,7 @@ export function equipmentFor(
     rewardInside,
     keyList,
     keyPurpose,
+    lockRequirement,
     servingPhrase,
     fittingInside,
     routeFirst,
@@ -540,7 +575,7 @@ export function trailingTraits(
   nounStart: (head: string[]) => number | undefined,
   fixtures: ReturnType<typeof equipmentFor>,
 ) {
-  phrase = fixtures.routeFirst(phrase);
+  phrase = fixtures.routeFirst(fixtures.lockRequirement(phrase));
   const purpose = fixtures.keyPurpose(phrase);
   const keys = fixtures.keyList(purpose ?? phrase);
   if (keys) return { words: [...keys, "key", "ring"] };
