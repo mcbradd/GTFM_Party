@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+428.1** · [89d6614](https://github.com/mcbradd/GTFM_Party/commit/89d661493a539bcf323cd23e37bdfc0b23bf0ed6) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50631883151) · Built 2026-12-20T13:34:22.846Z
+Verified **v0.1.2+429.1** · [453d4f7](https://github.com/mcbradd/GTFM_Party/commit/453d4f7a20d129901e6e90dcccaee1e984c1f2fc) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50632603804) · Built 2026-12-20T13:41:43.105Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -40,11 +40,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [453d4f7](https://github.com/mcbradd/GTFM_Party/commit/453d4f7a20d129901e6e90dcccaee1e984c1f2fc) | Make bare destination names playable while preserving older sign courses (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [89d6614](https://github.com/mcbradd/GTFM_Party/commit/89d661493a539bcf323cd23e37bdfc0b23bf0ed6) | Resolve the destination library in the Node release check (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [4370644](https://github.com/mcbradd/GTFM_Party/commit/4370644869f2e5b11265059e5caac8f466b8b239) | Build shared routes and lockable entrances at named destinations (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [4102e2c](https://github.com/mcbradd/GTFM_Party/commit/4102e2c02c22f564c59c74046f28ae51eee72d14) | Give fire stations and lookout towers reusable routes and working exits (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [a56845d](https://github.com/mcbradd/GTFM_Party/commit/a56845d365ef0a0317167470ac8e4e45bcd08b72) | Let each racer light or extinguish a reusable fire checkpoint (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [b6ce90d](https://github.com/mcbradd/GTFM_Party/commit/b6ce90dbac9fda2f7c4181184d9953238be829de) | Enable contextual spray for shared and personal firefighting tools (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
