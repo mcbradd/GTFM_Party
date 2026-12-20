@@ -3048,16 +3048,22 @@ function matchingKeys(text: string, source = text): CoursePiece | undefined {
       text = simple[1] + " and its " + simple[2];
   }
   const pair = text.match(
-    /^(.+)\s+(?:and|with)\s+(?:(?:(?:its|their)(?: own)?|(?:an? |the )?matching) (.+)|(?:an? |the )?(.+?) for (?:it|them))$/i,
+    /^(.+)\s+(?:and|with)\s+(?:(?:(?:its|their)(?: own)?(?: matching)?|(?:an? |the )?matching) (.+)|(?:an? |the )?(.+?) for (?:it|them))$/i,
   );
   if (!pair) return;
   const partner = searchKey(pair[2] ?? pair[3]).trim();
-  const key = lookup(partner)?.keyType ? undefined : singlePiece(pair[1]);
+  // In "a safe and its key hidden in a box", resolve the key from
+  // the lock first. A location on a matching door stays with the door.
+  const inside = partner.match(/^(.+?) (?:hidden )?(?:in|inside) (.+)$/);
+  const hidden = inside && lookup(inside[1])?.keyType ? inside : undefined;
+  const keyName = hidden?.[1] ?? partner;
+  const container = hidden?.[2].replace(/^(?:an?|the) /, "");
+  const key = lookup(keyName)?.keyType ? undefined : singlePiece(pair[1]);
   if (key?.keyRing) return;
-  const kind = key?.keyType ?? lookup(partner)?.keyType;
+  const kind = key?.keyType ?? lookup(keyName)?.keyType;
   if (kind !== "regular" && kind !== "card") return;
   const request = key ? partner : pair[1].replace(/,$/, "");
-  const first = lockList(request, partner.endsWith("s")) ?? coursePiece(request);
+  const first = lockList(request, keyName.endsWith("s")) ?? coursePiece(request);
   if (!first || (first.nextBuilds?.length ?? 0) >= 7) return;
   const locks: CoursePiece[] = [];
   const keys = new Set<string>();
@@ -3083,8 +3089,18 @@ function matchingKeys(text: string, source = text): CoursePiece | undefined {
     keys.add([color, kind === "card" ? "keycard" : "key"].filter(Boolean).join(" "));
   }
   const label = [...keys].join(" and ");
-  const pickup = singlePiece(label);
-  if (!pickup?.unlocks || (keys.size > 1 && pickup.rewards?.length !== keys.size)) return;
+  const connector = container?.includes(" containing ") ? " and " : " containing ";
+  const placement = container ? container + connector + label : label;
+  const pickup = singlePiece(placement);
+  if (!pickup) return;
+  if (container) {
+    // Reject a partial parse if any of the requested keys fell out.
+    if (
+      !pickup.lootContainer ||
+      [...keys].some((name) => !pickup.rewards?.some((reward) => reward.name === name))
+    )
+      return;
+  } else if (!pickup.unlocks || (keys.size > 1 && pickup.rewards?.length !== keys.size)) return;
   // Save the nouns before supplying a matching color and lock. A player
   // who explicitly repeats an adjective still gets the usual conflict.
   if (key)
@@ -3095,10 +3111,14 @@ function matchingKeys(text: string, source = text): CoursePiece | undefined {
     };
   return {
     ...locks[0],
-    placementGroup: { source, index: 0, inputs: [...inputs, pickup.word] },
+    placementGroup: {
+      source,
+      index: 0,
+      inputs: [...inputs, container ? pickup.name : pickup.word],
+    },
     nextBuilds: [
       ...locks.slice(1).map((lock) => lock.name),
-      label.length <= 64 ? label : pickup.name,
+      placement.length <= 64 ? placement : pickup.name,
     ],
   };
 }
