@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+287.1** · [68b2917](https://github.com/mcbradd/GTFM_Party/commit/68b2917cabf01cfe841ef81a25002b7c21b85af5) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50561942172) · Built 2026-12-20T00:55:06.626Z
+Verified **v0.1.2+290.1** · [2954fc5](https://github.com/mcbradd/GTFM_Party/commit/2954fc56268040d109af11cb7a324718bf10b31f) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50562196553) · Built 2026-12-20T00:58:38.422Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -39,11 +39,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [2954fc5](https://github.com/mcbradd/GTFM_Party/commit/2954fc56268040d109af11cb7a324718bf10b31f) | Schedule six-player inputs on the race clock and bound asymmetric echo bias (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-20 | [76a92a3](https://github.com/mcbradd/GTFM_Party/commit/76a92a3be8070ba38c027e83d792253f4e473913) | Launch landscape from home screens and handle browsers without fullscreen (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-20 | [cca353c](https://github.com/mcbradd/GTFM_Party/commit/cca353c9eae0766fe9ad94aa2b78d388902dad29) | Require a thread handoff and continued critical-path work on hard blockers (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [68b2917](https://github.com/mcbradd/GTFM_Party/commit/68b2917cabf01cfe841ef81a25002b7c21b85af5) | Pan and zoom the six-player course beyond one screen (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [3cabe7b](https://github.com/mcbradd/GTFM_Party/commit/3cabe7b40cdaf23d7bb9c520090fc1f8f8d2ca41) | Tell all six online players who builds next at the round results (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [79e675b](https://github.com/mcbradd/GTFM_Party/commit/79e675ba1ef2d1f69b516f839cbed65dcf474984) | Audit fullscreen play and two-thumb input across phone sizes (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [afe803e](https://github.com/mcbradd/GTFM_Party/commit/afe803ecafd8be73aeb4bd328431ecbc81b90fa5) | Keep six racers active with CPU fill, fullscreen landscape and independent thumb controls (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [0e8ef7e](https://github.com/mcbradd/GTFM_Party/commit/0e8ef7e16d794fcc50efcd3556cb6ea4bf2ffa41) | Make ice material reversible without replacing shared course pieces (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
