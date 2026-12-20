@@ -450,7 +450,7 @@ export function river(
       return { x: pos.x + racer.facing * (idea.w / 2 + 22), y: feet - idea.h / 2 - 18 };
     }
     if (idea.climbPath === "cable")
-      return { x: pos.x + racer.facing * (idea.w / 2 - 20), y: feet - 70 };
+      return { x: pos.x + racer.facing * (idea.w / 2 - 20), y: feet - 80 };
     if (idea.climbPath) {
       const offset = idea.climbPath === "steps" ? -stairOffset(idea, 0) : 32 * racer.facing;
       return { x: pos.x + offset, y: feet - idea.h / 2 };
@@ -485,7 +485,9 @@ export function river(
       return;
     // Expand obstacles by the footprint so we can test just the centre.
     // A belt's casing can be recessed to keep its tread at walking height.
-    const below = idea.climbPath === "cable" ? cablePoint(idea, 0.5).y + 24 : h;
+    // Keep two units between a hanging rider's feet and a support.
+    // Exact contact would engage the trolley's obstacle stop.
+    const below = idea.climbPath === "cable" ? cablePoint(idea, 0.5).y + 26 : h;
     const bankLimit = idea.fixed && idea.hasBelt ? Math.max(bank - h, bank - 16 + h) : bank - below;
     const blocked = banks.map(([a, b]) => ({
       left: a - w,
@@ -823,6 +825,9 @@ export function river(
         const p = player.body.translation();
         const depth = ((p.y - at.y) * c - (p.x - at.x) * s) * (c >= 0 ? 1 : -1);
         const thin = item.oneWay && Math.abs(c) > 0.7;
+        // A race-built crossing overlaps the bank with a 16-unit lip.
+        // Give every runner the same step allowance as a private crossing.
+        const step = item.creator !== undefined && item.fixed ? 17 : 2;
         if (
           player.dropping === item.body.handle &&
           (depth > item.h / 2 + 24 || !shape.contactCollider(player.shape, 4))
@@ -831,7 +836,7 @@ export function river(
         if (
           ("layer" in player && player.layer !== layer) ||
           player.dropping === item.body.handle ||
-          (thin && depth + 14 + 10 * Math.abs(c) > -item.h / 2 + 2)
+          (thin && depth + 14 + 10 * Math.abs(c) > -item.h / 2 + step)
         )
           mask &= ~player.bit;
       }
@@ -1277,7 +1282,7 @@ export function river(
     const inset = staging || selected ? 0.1 : 0;
     const shape = geometry(idea, inset);
     // A line can clear the bank while its riders would be underground.
-    const depth = idea.climbPath === "cable" ? cablePoint(idea, 0.5).y + 24 : 0;
+    const depth = idea.climbPath === "cable" ? cablePoint(idea, 0.5).y + 26 : 0;
     const clearance = depth && new R.Cuboid(halfWidth - inset, depth / 2 - inset);
     if (
       staging &&
