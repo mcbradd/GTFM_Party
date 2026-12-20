@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+277.1** · [7dc1540](https://github.com/mcbradd/GTFM_Party/commit/7dc1540ddb7c3d8aeec9c3a06dc9fd3f9d988e5a) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50558092389) · Built 2026-12-20T00:14:05.406Z
+Verified **v0.1.2+278.1** · [4f7d83f](https://github.com/mcbradd/GTFM_Party/commit/4f7d83fcb30a309f403b3fdf7e48688004ef3437) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50558602483) · Built 2026-12-20T00:19:39.813Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [4f7d83f](https://github.com/mcbradd/GTFM_Party/commit/4f7d83fcb30a309f403b3fdf7e48688004ef3437) | Let oversized sports balls and bowling balls roll as shared cargo (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [7dc1540](https://github.com/mcbradd/GTFM_Party/commit/7dc1540ddb7c3d8aeec9c3a06dc9fd3f9d988e5a) | Keep shared cargo pinned through material and weight edits and release it with loose (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [cb1ec89](https://github.com/mcbradd/GTFM_Party/commit/cb1ec89335e428d698144481ffd3e6da846d4b15) | Let six racers grab, float and magnetize shared bucket cargo (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [67e7c0d](https://github.com/mcbradd/GTFM_Party/commit/67e7c0d8c87a4ede17e139f061b623865bf00e02) | Preserve playable compound meanings in maker spelling corrections (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
