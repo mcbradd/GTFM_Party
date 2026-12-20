@@ -2950,6 +2950,17 @@ function sharedNouns(text: string, single?: CoursePiece, alternatives = false) {
   return parts.join("");
 }
 
+// "Safe" can also be an adjective. A color on the safe, a comma or
+// a request for multiple keys distinguishes a list of separate locks.
+function lockList(text: string, multipleKeys = false) {
+  const names = text.split(/\s+and\s+|\s*,\s*(?:and\s+)?/i);
+  if (names.length < 2 || names.length > 8) return;
+  const locks = names.map((name) => singlePiece(name));
+  if (!multipleKeys && !text.includes(",") && !locks[0]?.sampleColor) return;
+  if (!locks.every((item) => item?.doorway || item?.lootContainer)) return;
+  return placementList(names.join(", "));
+}
+
 // "With its key" describes a playable pair. Reserve a separate
 // pickup so a racer never needs the contents to open the same lock.
 function matchingKeys(text: string): CoursePiece | undefined {
@@ -2962,7 +2973,8 @@ function matchingKeys(text: string): CoursePiece | undefined {
   if (key?.keyRing) return;
   const kind = key?.keyType ?? lookup(partner)?.keyType;
   if (kind !== "regular" && kind !== "card") return;
-  const first = coursePiece(key ? partner : pair[1].replace(/,$/, ""));
+  const request = key ? partner : pair[1].replace(/,$/, "");
+  const first = lockList(request, partner.endsWith("s")) ?? coursePiece(request);
   if (!first || (first.nextBuilds?.length ?? 0) >= 7) return;
   const locks: CoursePiece[] = [];
   const keys = new Set<string>();
@@ -3040,6 +3052,10 @@ export function coursePiece(
     if (paired) return paired;
     const circuit = circuitBuild(text);
     if (circuit !== undefined) return circuit ?? undefined;
+  }
+  if (piece?.doorway || piece?.lootContainer) {
+    const locks = lockList(text);
+    if (locks) return locks;
   }
   const expanded = sharedNouns(text, piece);
   if (piece && expanded === text) return piece;

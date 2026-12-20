@@ -10,9 +10,9 @@ In **Course piece** or **Your crossing**, try `a dog with a saddle`, `a rock I c
 
 As maker, enter `two gold coins and a ruby` or `a car, a ramp and a trampoline` in **Course piece**. Tap once per object, up to eight pieces in total. **Undo** steps back one placement. Typing a different phrase ends the list. A filled container or key ring still uses one slot.
 
-Type `red and blue safes and a ring of red and blue keys`. Tap once for each safe and once for the ring. Choose **Require treasures** twice. Every racer can take both keys from the same ring and unlock each safe independently.
+Type `a red safe and blue chest with matching keys`. Tap once for the safe, once for the chest and once for the key ring. Choose **Require treasures** twice. Each racer can tap **Take keys** once and unlock the two treasures in either order.
 
-Try `a red locked chest, a blue safe with a red key, and a blue key`. The final comma keeps the blue key outside the safe. Place all three pieces, then choose **Require treasures** twice. Each racer can take the blue key, unlock the safe and use the red key inside to open the chest.
+For a fixed order, try `a red locked chest, a safe with a red key, and a keycard`. Place all three pieces and choose **Require treasures** twice. Each racer takes the keycard, opens the safe and uses the red key inside to unlock the chest.
 
 Choose **Demo** to watch six CPU players or **Solo** to race five. Hosts can start with CPU players in empty slots. The sixth arrival starts the first build automatically. Both timers default to off during the proof of concept. Before hosting, open **Dev panel** to enable **Building time** or **Race time** independently and set each duration in seconds (1–3600). P1’s settings apply to all six seats and rematches. Reloading resets both switches. When enabled, the build timer starts on the first shared edit. When time runs out, the race uses the last valid course P1 received. Undo keeps the clock running. All six see the same requirements above the course as the maker edits. During the race, that line shows what you still need to do. Press **Start race** or let the clock expire. Everyone races at once until all six finish or the race timer expires. In an untimed race P1 can choose **End race** and **Score now** to count unfinished racers as misses. Move with WASD, arrow keys or the floating thumbstick. Up, W or Space jumps or steps up. Down or S steps down or drops through the platform. Use E to activate, F to grab or drop, and Q to cycle cargo. When several switches are in reach, click the switch name or press R for the next switch. Shift+R selects the previous one. P1 advances the results after each race. After six rounds everyone has built once.
 
@@ -84,15 +84,15 @@ Place `a chest containing a jetpack and wings`. Tap **Open**, jump, then jump ag
 
 Name the lock when building a key. Try `a key for the red safe`, `a keycard that opens the blue door` or `keys for red and blue gates`. The lock’s color takes priority over the object's color. A `key that opens any safe` gives you a master key.
 
-Try `a ring of red and blue keys` beside a `red locked chest` and a `blue locked chest`. Choose **Require treasures** twice. Each racer can tap **Take keys** once and unlock both chests. A `yellow keychain with a red key and a blue keycard` opens red and blue locks. Painting the ring yellow does not add a yellow key.
+A `yellow keychain with a red key and a blue keycard` opens red and blue locks. Painting the ring yellow does not add a yellow key.
 
 Ask for `a red safe and its key`, `a blue keycard and a matching door` or `a green gate and a red door with matching keys`. Place the keys separately so racers can reach them first. A `red safe with a blue lock and its key` gives you a blue key. To hide a key inside a safe, use `a red safe containing a blue key`.
 
-For three locks, type `red, blue and green safes, red, blue and green access cards`. Place the three safes and one set of cards. Choose **Require treasures** three times. Each racer can take all three cards together. You can also ask for `keycards for red, blue and green safes` or put them in `a chest with red, blue and green keycards`.
+For three locks, type `a red safe, blue chest and green gate with matching access cards`. Place the safe, chest, gate and set of cards. Choose **Require treasures** twice and **Require switch** once. Each racer can take all three cards together.
 
-For a chain of locks, place a `red locked chest`, `a blue safe containing a red key` and `a blue key`. The race hint follows the keys each player has. If the only keys are locked inside each other’s safes, build a matching key to get started.
+For a chain of locks, place `a safe with a blue key, a blue locked gate, and a keycard`. Choose **Require treasure** and **Require switch**. The race hint guides each player from the keycard to the safe, then to the gate.
 
-Make a key hunt with `a safe with a red lock and a blue key` and a `blue locked gate`. Give racers a `red key` to start. Choose **Require treasure** and **Require switch** to require both actions. Each racer opens the safe separately and keeps both keys. Plurals work here too. `A safe with a red lock and blue keys` gives each opener one reusable blue key. For two rewards in one treasure, try `a chest containing a blue key and a yellow keycard`. A `master key in a box` opens any color after you collect it.
+For two rewards in one treasure, try `a chest containing a blue key and a yellow keycard`. A `master key in a box` opens any color after you collect it.
 
 For a treasure hunt, place a `blue locked treasure chest` and a `blue keycard`. Choose **Require treasure**. Take the card and tap **Unlock** beside the chest. Each racer opens it separately. Colored dots show who still needs it. A plain `treasure chest` opens without a key. A `safe` or `lockbox` needs a key by default. Mix treasure with food or drinks and choose **Require items** to set a combined goal.
 
