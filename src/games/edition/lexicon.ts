@@ -959,9 +959,15 @@ export function extendLibrary(nouns: Map<string, Traits>) {
   });
   inherit(
     "plane",
-    "water bomber|fire plane|air tanker|fire helicopter|water helicopter|firefighting aircraft|fire drone",
+    "water bomber|fire plane|air tanker|firefighting aircraft|fire drone",
     { respondsToFire: true, spray: 260, speed: 160, color: "#ed5330" },
   );
+  inherit("helicopter", "fire helicopter|water helicopter", {
+    respondsToFire: true,
+    spray: 260,
+    speed: 160,
+    color: "#ed5330",
+  });
   inherit(
     "block",
     "fire extinguisher|extinguisher|foam extinguisher|spray bottle|water sprayer|sprayer|squirt bottle|garden sprayer|mister",

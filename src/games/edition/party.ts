@@ -1305,6 +1305,8 @@ export async function play() {
     }
     const mode = modeFor(built);
     if (mode === "Climb") return "Activate to climb, Exit to let go";
+    if (mode === "Drive" && built.respondsToFire && built.spray)
+      return "Drive near your own burning builds to put them out";
     if (mode && built.roadRide && built.iceGrip)
       return (
         mode +
@@ -1955,6 +1957,8 @@ export async function play() {
       status.textContent =
         (idea.courseControl === "plate" ? "Land on the plate" : "Use this switch") +
         " to run matching linked machines for everyone.";
+    else if (idea.respondsToFire && idea.spray && modeFor(idea) === "Drive")
+      status.textContent = "Drive near a burning course piece. The hose sprays automatically with a clear path.";
     else if (idea.waterRide && idea.roadRide && modeFor(idea))
       status.textContent = "Drive on land and water. Steer into the bank at the surface to climb ashore.";
     else if (idea.waterRide && idea.diving && modeFor(idea))

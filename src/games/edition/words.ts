@@ -2197,10 +2197,9 @@ function courseAnimal(base: Traits) {
   return !base.swimming && (!!base.animal || base.noun === "bird");
 }
 function courseFlier(base: Traits) {
-  // Weather, rescue craft and their active effects use separate rules.
+  // Rescue aircraft use the same pilot controls as other aircraft.
   return (
     base.flying &&
-    !base.respondsToFire &&
     !base.rain &&
     !base.mist &&
     (base.noun === "bird" ||
@@ -2213,7 +2212,6 @@ function courseFlier(base: Traits) {
 function riverCraft(base: Traits) {
   return (
     (!base.diving || base.aquatic === "sub") &&
-    !base.respondsToFire &&
     base.aquatic !== "scope" &&
     (base.noun === "boat" || base.noun === "fish")
   );
@@ -2238,7 +2236,7 @@ function raceNoun(base: Traits) {
     courseAnimal(base) ||
     courseFlier(base) ||
     riverCraft(base) ||
-    (!!(base.wheels || base.iceGrip) && !base.thrust && !base.respondsToFire)
+    (!!(base.wheels || base.iceGrip) && !base.thrust)
   );
 }
 const animalTraits = new Set([
@@ -2817,6 +2815,7 @@ export function coursePiece(
     }
     for (const mod of piece.modifiers) {
       const trait = traits.get(mod) ?? "";
+      if (trait === "firefighting" && vehicle) continue;
       if (trait === "flying" || trait === "winged") continue;
       if (trait === "floating" || trait === "swimming" || trait === "amphibious") continue;
       if (

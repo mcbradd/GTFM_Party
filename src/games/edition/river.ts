@@ -522,7 +522,7 @@ export function river(
     const spot = nearestCrossing(idea, crossingTarget(idea, racer, pos), pos, crossings[seat]);
     if (!spot) return false;
     const body = createPropBody(idea, spot, 0);
-    const piece = { ...idea, body, heat: 0, burning: false, fuel: 4 };
+    const piece = { ...idea, body, heat: 0, burning: idea.flame, fuel: 4 };
     if (!idea.pickupOnly)
       body.collider(0).setCollisionGroups((layerBit(objectLayer(piece)) << 16) | racer.bit);
     crossings[seat].push(piece);
@@ -1305,7 +1305,7 @@ export function river(
       source.body,
     );
   }
-  function spray(source: Prop, target: Prop) {
+  function spray(source: Prop, target: Prop, course?: Prop[]) {
     const from = source.body.translation();
     const point = target.body.translation();
     const dx = point.x - from.x,
@@ -1320,6 +1320,19 @@ export function river(
       undefined,
       undefined,
       source.body,
+      // A shared hose ignores private builds and racers. A personal hose
+      // can only affect its owner's creations. Both respect solid terrain.
+      course &&
+        ((shape) => {
+          const body = shape.parent();
+          if (!body) return true;
+          const obstacle =
+            course.find((item) => item.body === body) ??
+            (course !== props ? props.find((item) => item.body === body) : undefined);
+          return (
+            !!obstacle && !obstacle.pickupOnly && objectLayer(obstacle) === objectLayer(source)
+          );
+        }),
     );
     if (hit?.collider.parent()?.handle !== target.body.handle) return false;
     target.sprayedFrom = { x: from.x, y: from.y };
@@ -3289,7 +3302,23 @@ export function river(
     // push other objects or depress a plate until the rider steps off.
     for (const r of racers)
       if (r.mode?.loadSide && r.cargo) r.cargo.item.body.collider(0).setCollisionGroups(0);
-    function controlMount(mount: Prop, seat: number) {
+    function controlMount(mount: Prop, seat: number, course: Prop[]) {
+      if (mount.respondsToFire && mount.spray) {
+        for (const target of course) {
+          if (
+            !target.burning ||
+            target === mount ||
+            target.pickupOnly ||
+            objectLayer(target) !== objectLayer(mount) ||
+            !spray(mount, target, course)
+          )
+            continue;
+          target.burning = false;
+          target.heat = 0;
+          notices.push("P" + (seat + 1) + " put out the fire on " + target.word);
+          break;
+        }
+      }
       const m = inputs[seat];
       steer(mount, m.direction, m.vertical ?? (m.down ? 1 : m.jump ? -1 : 0), seat);
       const rider = racers[seat];
@@ -3300,9 +3329,10 @@ export function river(
     }
     for (const [seat, pieces] of crossings.entries()) {
       for (const mount of pieces) {
+        if (mount.sprayTime) mount.sprayTime = Math.max(0, mount.sprayTime - world.timestep);
         if (mount.fixed || mount.pickupOnly || racers[seat].cargo?.item === mount) continue;
         if (racers[seat].mode?.item === mount) {
-          controlMount(mount, seat);
+          controlMount(mount, seat, pieces);
           if ((!mount.waterRide || mount.roadRide) && !mount.flying) {
             stepOntoRoad(mount, pieces);
             if (mount.roadRide) stepOntoRoad(mount, props, true);
@@ -3323,10 +3353,11 @@ export function river(
       }
     }
     for (const mount of props) {
+      if (mount.sprayTime) mount.sprayTime = Math.max(0, mount.sprayTime - world.timestep);
       if (mount.fixed) continue;
       const driver = racers.findIndex((r) => r.mode?.item === mount && r.mode.kind !== "Climb");
       if (driver >= 0) {
-        controlMount(mount, driver);
+        controlMount(mount, driver, props);
         if (mount.roadRide) stepOntoRoad(mount, props, true);
         continue;
       }

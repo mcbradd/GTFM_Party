@@ -3857,7 +3857,7 @@ export function painter(c: CanvasRenderingContext2D) {
         crossing.body.rotation(),
         time,
         false,
-        false,
+        crossing.burning,
         scene.rainDistance,
         riderFacing(crossing),
       );
@@ -4029,7 +4029,7 @@ export function painter(c: CanvasRenderingContext2D) {
         c.restore();
       }
     }
-    for (const prop of scene.props) {
+    for (const prop of [...scene.props, ...scene.crossings[viewer]]) {
       if (!prop.sprayTime || !prop.sprayedFrom) continue;
       const from = prop.sprayedFrom,
         to = prop.body.translation();
