@@ -637,6 +637,28 @@ refine(
   { courseControl: "plate" },
 );
 refine("button|push button|pushbutton", { courseControl: "button", w: 58, h: 34 });
+// Register servings before plural, completion and container indexes are built.
+// Keep the drink's effects and use the existing vessel drawings and sizes.
+const servings = new Map<string, string>();
+const vessels = [
+  ["cup", "cup of coffee"],
+  ["mug", "cup of coffee"],
+  ["glass", "glass of juice"],
+  ["bottle", "bottle of water"],
+] as const;
+for (const [drink, base] of [...nouns]) {
+  if (!base.drinkable || base.needsPower || base.vessel === "kettle") continue;
+  if (!base.vessel && !/(water|milk|shake)$/.test(drink)) continue;
+  if (/\b(of|cup|mug|glass|bottle|bottled|jug|can|box|pouch|carton|flask|canteen)\b/.test(drink))
+    continue;
+  for (const [kind, model] of vessels) {
+    const name = kind + " of " + drink;
+    const { vessel, w, h, noun } = nouns.get(model)!;
+    if (!nouns.get(name)?.vessel)
+      nouns.set(name, { ...base, noun, vessel, w, h, waterDrop: false });
+    servings.set(name, drink);
+  }
+}
 // A species can stand alone or qualify "tree". Keep a fruit (apple)
 // distinct from its tree, and preserve "red maple tree" as painted maple.
 const treeNames = new Map<string, string>();
@@ -679,6 +701,9 @@ for (const [noun, ...variants] of [
 ]) {
   for (const variant of variants) useNames.set(compact(variant), noun);
 }
+// Swapping a cup for a bottle does not create a second drink.
+for (const [name, drink] of servings)
+  useNames.set(compact(name), useNames.get(compact(drink)) ?? drink);
 function useName(word: string) {
   const singular = forms.get(word) ?? forms.get(word.replaceAll("-", " ")) ?? word;
   // Some pairs also have an explicit singular entry in the menu.
