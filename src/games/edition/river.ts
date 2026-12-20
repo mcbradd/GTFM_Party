@@ -384,12 +384,22 @@ export function river(
         // Equip gear at the runner when no world position was selected.
         const wet = pos.y + 24 > bank + 1;
         const span = channel(pos.x);
-        spot = {
-          x: wet
-            ? Math.max(span.left + idea.w / 2, Math.min(span.right - idea.w / 2, pos.x))
-            : pos.x,
-          y: Math.min(pos.y, Math.min(riverbed, pos.y + 24) - idea.h / 2),
-        };
+        // Resting contacts can settle a fraction of a unit into the floor.
+        // Snap to the support and slide wider gear away from adjacent walls.
+        const half = idea.w / 2;
+        let x = Math.max(
+          (wet ? span.left : bounds.left) + half,
+          Math.min((wet ? span.right : bounds.right) - half, pos.x),
+        );
+        let floor = wet ? riverbed : bank;
+        for (const block of terrain.path.solids) {
+          if (x + half <= block.x || x - half >= block.x + block.width) continue;
+          if (pos.y + 24 <= block.y + 1 || (pos.x >= block.x && pos.x <= block.x + block.width))
+            floor = Math.min(floor, block.y);
+          else if (pos.x < block.x) x = block.x - half;
+          else if (pos.x > block.x + block.width) x = block.x + block.width + half;
+        }
+        spot = { x, y: Math.min(pos.y, Math.min(floor, pos.y + 24) - idea.h / 2) };
       } else if (idea.pickupOnly) {
         spot = {
           x: pos.x + racer.facing * (idea.w / 2 + 24),
