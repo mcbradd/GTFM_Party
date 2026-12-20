@@ -154,12 +154,45 @@ export function workshop(inherit: Inherit) {
     w: 158,
     h: 18,
   });
+  inherit("board", "gate|garden gate|wooden gate|shutter|screen", { w: 119, h: 88 });
+  inherit("gate", "locker door|hut|shed|cabin|doghouse|barn", { w: 112, h: 135 });
   inherit(
     "board",
-    "fence|picket fence|barricade|barrier|gate|garden gate|palisade|fence panel|wood fence|fence post|railing|wooden gate|shutter|screen",
-    { w: 119, h: 88 },
+    "fence|fence panel|picket fence|garden fence|yard fence|wood fence|wooden fence|privacy fence|stockade|barricade|barrier",
+    {
+      courseSurface: true,
+      climbPath: "face",
+      art: "fence",
+      color: "#d69753",
+      w: 119,
+      h: 88,
+    },
   );
-  inherit("gate", "locker door|hut|shed|cabin|doghouse|treehouse|barn", { w: 112, h: 135 });
+  inherit("fence", "palisade|palisade fence|stockade fence", { h: 154 });
+  inherit("fence", "railing|railings|balustrade|guardrail|guard rail", { h: 56 });
+  inherit("fence", "fence post|gate post|fencepost|gatepost", { w: 24, h: 118 });
+  inherit(
+    "fence",
+    "chain link fence|chainlink fence|wire fence|wire mesh fence|mesh fence|metal fence|security fence|wire mesh|chicken wire",
+    {
+      art: "mesh",
+      material: "metal",
+      metal: true,
+      flammable: false,
+      color: "#93acbb",
+      h: 154,
+    },
+  );
+  inherit(
+    "ladder",
+    "treehouse|tree house|tree fort|treetop house|tree hut|tree hideout",
+    {
+      art: "treehouse",
+      color: "#4da659",
+      w: 142,
+      h: 188,
+    },
+  );
   inherit(
     "box",
     "pallet|shipping pallet|wood pallet|workbench|coffin|trunk|treasure chest|cask|basket|picnic basket",

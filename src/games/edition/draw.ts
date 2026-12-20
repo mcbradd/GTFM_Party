@@ -874,6 +874,81 @@ export function painter(c: CanvasRenderingContext2D) {
       c.restore();
       return;
     }
+    if (o.art === "treehouse") {
+      c.scale(w / 142, h / 188);
+      box(-15, -35, 30, 129, ink, 5);
+      box(-11, -33, 22, 125, "#935934", 4);
+      for (const side of [-1, 1]) {
+        disk(42 * side, -46, 29, ink);
+        disk(42 * side, -46, 25, color);
+        disk(53 * side, -24, 17, ink);
+        disk(53 * side, -24, 13, color);
+      }
+      box(-49, -83, 98, 72, ink, 4);
+      box(-45, -81, 90, 65, "#c77c3a", 2);
+      for (let y = -71; y < -14; y += 11) box(-44, y, 88, 2, "#915330");
+      for (const side of [-1, 1]) {
+        box(28 * side - 11, -58, 22, 26, ink, 2);
+        box(28 * side - 8, -55, 16, 19, "#ffd66b");
+        box(28 * side - 1, -55, 2, 19, ink);
+      }
+      box(-59, -94, 118, 16, ink, 4);
+      box(-55, -91, 110, 8, "#de5942", 2);
+      box(-62, -19, 124, 11, ink, 3);
+      box(-59, -16, 118, 5, "#f5bc62", 2);
+      if (o.climbPath) {
+        for (const x of [-12, 8]) box(x, -94, 4, 188, ink);
+        for (let y = -90; y < 92; y += 16) {
+          box(-13, y, 26, 7, ink, 2);
+          box(-11, y + 2, 22, 3, "#ffd266", 1);
+        }
+      }
+      c.restore();
+      return;
+    }
+    if (o.art === "fence" || o.art === "mesh") {
+      c.translate(-w / 2, -h / 2);
+      if (o.art === "mesh") {
+        c.save();
+        c.beginPath();
+        c.rect(0, 0, w, h);
+        c.clip();
+        c.strokeStyle = color;
+        c.lineWidth = 2;
+        c.beginPath();
+        for (let x = -h; x <= w; x += 16) {
+          c.moveTo(x, 0);
+          c.lineTo(x + h, h);
+          c.moveTo(x, h);
+          c.lineTo(x + h, 0);
+        }
+        c.stroke();
+        c.restore();
+        for (const x of [0, w - 8]) {
+          box(x, 0, 8, h, ink, 3);
+          box(x + 2, 2, 4, h - 4, color);
+        }
+      } else {
+        const count = Math.max(1, Math.round(w / 18));
+        const step = w / count;
+        for (let i = 0; i < count; i++) {
+          const x = i * step;
+          path(ink, x, h, x, 8, x + step / 2, 0, x + step - 1, 8, x + step - 1, h);
+          box(x + 3, 8, step - 7, h - 10, color, 2);
+        }
+      }
+      const bars = Math.max(2, Math.floor(h / 38));
+      for (let i = 0; i < bars; i++) {
+        const y = 4 + ((h - 14) * i) / (bars - 1);
+        box(0, y, w, 10, ink, 2);
+        box(2, y + 2, w - 4, 5, color, 1);
+        if (o.climbPath)
+          for (const side of [-1, 1])
+            disk(w / 2 + side * faceOffset(w, 1 - y / h), y + 4, 3, "#ffd266");
+      }
+      c.restore();
+      return;
+    }
     if (o.art === "masonry" || o.art === "keep" || o.art === "clockTower" || o.art === "highrise") {
       c.translate(-w / 2, -h / 2);
       const city = o.art === "highrise",
