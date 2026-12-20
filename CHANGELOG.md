@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+315.1** · [fc215e6](https://github.com/mcbradd/GTFM_Party/commit/fc215e6eeff5b2a0b8303550e590398d9baa87ad) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50570925480) · Built 2026-12-20T02:33:27.033Z
+Verified **v0.1.2+316.1** · [0ae9242](https://github.com/mcbradd/GTFM_Party/commit/0ae92428b16d68dd0ec5835b672d1bffa567be7b) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50571188236) · Built 2026-12-20T02:36:32.293Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [0ae9242](https://github.com/mcbradd/GTFM_Party/commit/0ae92428b16d68dd0ec5835b672d1bffa567be7b) | Keep personal crossing tools clear of the thumbstick and Jump (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [fc215e6](https://github.com/mcbradd/GTFM_Party/commit/fc215e6eeff5b2a0b8303550e590398d9baa87ad) | Let racers jump mounted obstacles and makers create hopping objects (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [75556c0](https://github.com/mcbradd/GTFM_Party/commit/75556c0f773ddb6aebfadeb5235ef683db6c695b) | Keep objects on their landing layer and verify water recovery and personal builds (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [3a736b8](https://github.com/mcbradd/GTFM_Party/commit/3a736b8070ff3a4eff19e92082704856a2f902ba) | Resolve descending contacts before the next depth filter (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
