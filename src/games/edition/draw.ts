@@ -1057,6 +1057,37 @@ export function painter(c: CanvasRenderingContext2D) {
       c.restore();
       return;
     }
+    if (o.lootContainer) {
+      c.scale(w / 74, h / 54);
+      const safe = o.lootContainer === "safe";
+      const trim = safe ? "#c7d2dd" : "#ffc24f";
+      box(-37, -27, 74, 54, ink, safe ? 4 : 10);
+      box(-34, -24, 68, 48, color, 6);
+      if (safe) {
+        box(-29, -20, 58, 40, ink, 3);
+        if (!o.open) {
+          box(-26, -17, 52, 34, trim, 2);
+          disk(0, 0, 14, ink);
+          disk(0, 0, 9, color);
+          box(-2, -12, 4, 10, cream);
+        } else box(-36, -21, 10, 44, trim, 3);
+      } else {
+        for (const x of [-26, 18]) box(x, -24, 8, 48, trim, 2);
+        box(-36, -7, 72, 5, ink);
+        if (o.open) box(-32, -18, 64, 19, ink, 5);
+        else box(-8, -10, 16, 14, trim, 2);
+      }
+      if (o.open) {
+        for (const x of [-17, -6, 5, 16]) {
+          const y = (safe ? 9 : -5) - (Math.abs(x) % 5);
+          disk(x, y, 7, "#d99020");
+          disk(x, y - 2, 6, "#ffdf51");
+          disk(x - 2, y - 4, 2, cream);
+        }
+      }
+      c.restore();
+      return;
+    }
     if (o.keyType) {
       c.scale(w / 54, h / 24);
       if (o.keyType === "card") {
@@ -3339,7 +3370,9 @@ export function painter(c: CanvasRenderingContext2D) {
         if (!revealed) c.globalAlpha *= prop.opacity;
       }
       object(
-        prop,
+        prop.lootContainer && scene.racers[viewer]?.snacks.has(prop)
+          ? { ...prop, locked: false, open: true }
+          : prop,
         prop.body.translation(),
         prop.body.rotation(),
         time,
@@ -3430,9 +3463,9 @@ export function painter(c: CanvasRenderingContext2D) {
           }
         }
         const gear = item.pickupOnly && (item.thrust || item.balloonLift || item.keyType);
-        if (!item.edible && !item.drinkable && !gear) continue;
+        if (!item.lootContainer && !item.edible && !item.drinkable && !gear) continue;
         // A solid edible prop grants speed but cannot satisfy a collection goal.
-        const counts = scene.snackGoal > 0 && scene.isSnack(item);
+        const counts = scene.snackGoal > 0 && scene.isCollectible(item);
         const below = counts && (item === scene.flagCarrier || item === scene.parcelCarrier);
         const top = below ? y + item.h / 2 + 12 : counts ? y - item.h / 2 - 12 : y - item.h / 2 - 9;
         if (counts) {

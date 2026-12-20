@@ -459,12 +459,15 @@ export async function play() {
   const snackRule = get<HTMLButtonElement>("#snackRule");
   function collectionName(world: ReturnType<typeof river>) {
     let total = 0,
+      treasures = 0,
       drinks = 0;
     for (const item of world.props) {
-      if (!world.isSnack(item)) continue;
+      if (!world.isCollectible(item)) continue;
       total++;
+      if (item.lootContainer) treasures++;
       if (item.drinkable) drinks++;
     }
+    if (treasures) return treasures < total ? "items" : total === 1 ? "treasure" : "treasures";
     if (drinks && drinks < total) return "snacks/drinks";
     return (drinks ? "drink" : "snack") + (total === 1 ? "" : "s");
   }
@@ -550,11 +553,14 @@ export async function play() {
       const count = racing ? scene.snackCount(runner) : 0;
       if (count < scene.snackGoal) {
         const progress = racing ? collectionProgress(count) : collectionGoal(scene);
-        tasks.push("◆ " + progress);
+        const lock = scene.snackCount() === scene.snackGoal && scene.props.find((item) =>
+          item.lootContainer && item.locked && !runner.snacks.has(item) && !scene.hasKey(runner, item)
+        );
+        tasks.push("◆ " + progress + (lock ? " · Use " + lockHint(lock) : ""));
       }
     }
     if (scene.requireSwitch && !(racing && runner.switched)) {
-      const ready = devices.length === 1 && devices[0].locked && scene.hasGateKey(runner, devices[0]);
+      const ready = devices.length === 1 && devices[0].locked && scene.hasKey(runner, devices[0]);
       tasks.push(ready ? "Use key at gate" : switchTask(devices));
     }
     if (scene.parcel && !(racing && runner.collected)) tasks.push("Touch the parcel");
@@ -1241,7 +1247,7 @@ export async function play() {
     }
     if (built.fixed && (built.bouncy || built.launchSpeed)) return "Land on top to bounce";
     if (built.pickupOnly) {
-      if (built.keyType) return "Take the key, then use it beside a matching gate";
+      if (built.keyType) return "Take the key, then use it at a matching gate, chest or safe";
       if (built.thrust) return actionLabel(built) + ", then jump again in midair";
       if (built.balloonLift) return "Down releases lift · Try a jetpack or spring next";
       if (built.fallSpeed) return actionLabel(built) + ", then jump to glide. Down dives";
@@ -1607,7 +1613,7 @@ export async function play() {
       "." +
       (parcelAttached ? " Parcel stays here." : "") +
       (required && !scene.requireSwitch ? " Switch requirement cleared." : "") +
-      (goal !== scene.snackGoal ? " Updated snack goal " + scene.snackGoal + "." : "") +
+      (goal !== scene.snackGoal ? " Updated collection goal " + scene.snackGoal + "." : "") +
       " Undo to restore.";
   };
   undo.onclick = () => {
@@ -1826,7 +1832,7 @@ export async function play() {
       remaining ||= 35;
       status.textContent =
         priorGoal !== scene.snackGoal
-          ? "Updated snack goal " + scene.snackGoal + "."
+          ? "Updated collection goal " + scene.snackGoal + "."
           : required && !scene.requireSwitch
             ? "Last device removed. Switch requirement cleared."
             : "Updated " +
@@ -1846,8 +1852,12 @@ export async function play() {
     remaining ||= 35;
     if (idea.doorway && idea.locked && !scene.remotelyControlled(placed))
       status.textContent = "Use " + lockHint(idea) + " at the gate, or add a matching control.";
+    else if (idea.lootContainer)
+      status.textContent = idea.locked
+        ? "Each racer needs " + lockHint(idea) + " to collect this treasure."
+        : "Open nearby to collect treasure once per racer.";
     else if (idea.keyType)
-      status.textContent = "Each racer can take a key here. Use it beside a matching locked gate.";
+      status.textContent = "Each racer can take a key here. Use it at a matching gate, chest or safe.";
     else if (idea.doorway && !scene.remotelyControlled(placed))
       status.textContent = "Open or close nearby. A gate waits for everyone to clear the opening.";
     else if (idea.linked)
@@ -2017,7 +2027,7 @@ export async function play() {
     help.textContent =
       seat.control +
       " · Left aim / right pan / D-pad up-down zoom · LB/RB piece · A edit/place · B undo · X parcel · Y type · Start race" +
-      (snackRule.hidden ? "" : " · R3 snack goal") +
+      (snackRule.hidden ? "" : " · R3 collection goal") +
       (switchRule.hidden ? "" : " · RT switch rule") +
       (selected ? " · LT remove" : "");
     if (!resume.hidden) {
@@ -2240,7 +2250,7 @@ export async function play() {
       if (scene.parcel && !r.collected) pending.push("parcel");
       const collected = scene.snackCount(r);
       if (collected < scene.snackGoal)
-        pending.push(room ? collectionProgress(collected) : "snacks");
+        pending.push(room ? collectionProgress(collected) : collectionName(scene));
       if (room && r.assists.size < required)
         pending.push("items " + r.assists.size + "/" + required);
       return pending.join(" + ") || "flag";
@@ -2301,7 +2311,7 @@ export async function play() {
     const r = scene.racers[seat],
       p = r.body.translation();
     const device = scene.requireSwitch && !r.switched ? scene.nearestDevice(p, r) : undefined;
-    const target = scene.nextSnack(p, r) ?? (r.collected ? undefined : scene.parcel);
+    const target = scene.nextCollectible(p, r) ?? (r.collected ? undefined : scene.parcel);
     return { device, target, goal: device ?? target ?? scene.flag };
   }
   function buildForCPUs() {
@@ -2311,8 +2321,8 @@ export async function play() {
       const p = runner.body.translation();
       if (scene.crossings[s.i].length) {
         if (runner.finished || runner.liftTicks || scene.crossings[s.i].length >= builds) continue;
-        const { goal, device } = cpuTarget(s.i);
-        if (device?.buildKey && !scene.crossings[s.i].some((item) => item.keyType)) {
+        const { goal } = cpuTarget(s.i);
+        if ("buildKey" in goal && goal.buildKey && !scene.crossings[s.i].some((item) => item.keyType)) {
           receive(s.i, ["buildCrossing", turn(), "master key", null, null]);
           continue;
         }
@@ -2376,6 +2386,8 @@ export async function play() {
             ? started &&
               (!!r.target?.keyType || r.target?.trigger === "device" || r.target?.trigger === "switch")
             : !!r.target?.switchedOff && Math.abs(r.body.linvel().x) < 10;
+          if (started && (r.target?.lootContainer || r.target?.keyType) && scene.snackCount(r) < scene.snackGoal)
+            use = true;
           if (r.mode?.item.art === "escalator") {
             take = needsSwitch && r.target === r.mode.item;
             use = !needsSwitch && r.mode.progress >= 1;

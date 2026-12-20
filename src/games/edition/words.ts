@@ -98,6 +98,7 @@ export type Traits = {
   repairTool?: "kit" | "driver" | "wrench";
   hasLock?: boolean;
   doorway?: boolean;
+  lootContainer?: "chest" | "safe";
   keyType?: "regular" | "master" | "card";
   airflow?: number;
   outlet?: "up" | "down" | "left" | "right";
@@ -578,6 +579,13 @@ refine(
   "steel block|anvil|cannonball|metal|steel|iron|scrap|scrap metal|sheet metal|sheet of metal|metal plate|ingot|iron ingot|steel ingot|iron bar|rebar|girder|crowbar|chain|pipe|tube|rod",
   { courseCargo: true },
 );
+refine(
+  "chest|treasure chest|pirate chest|treasure box|chest of gold|jewelry box|cash box|strongbox|strong box|lockbox|lock box|security box|safe deposit box|safety deposit box",
+  { lootContainer: "chest" },
+);
+refine("safe|vault|bank vault|bank safe|floor safe|wall safe|gun safe|hotel safe|money safe", {
+  lootContainer: "safe",
+});
 refine(
   "pressure plate|pressure pad|floor switch|pressure switch|weight sensor|pressure sensor|foot switch|foot pedal|trigger plate|trip switch|floor button",
   { courseControl: "plate" },
@@ -1231,7 +1239,10 @@ export function describe(text: string, selected?: Existing, course = false) {
   if (base.material === "ice" && modifiers.get(materialKey) === "ice")
     modifiers.delete(materialKey);
   // Make the built-in lock explicit so opening it always fits in the phrase budget.
-  if (base.hasLock && !(course && base.doorway) && !modifiers.has(category("locked")!))
+  if (
+    ((base.hasLock && !(course && base.doorway)) || (course && base.lootContainer === "safe")) &&
+    !modifiers.has(category("locked")!)
+  )
     add("locked");
   const hue = modifiers.get("color");
   const color = colors.get(hue ?? "");
@@ -1737,6 +1748,7 @@ export function describe(text: string, selected?: Existing, course = false) {
     passage: doorway && has("open"),
     locked,
     open: has("open"),
+    lootContainer: course ? base.lootContainer : undefined,
     keyType: base.keyType,
     unlocks: !broken && !locked && !has("sleeping") && (!!base.keyType || has("unlocking")),
     sleeping: has("sleeping"),
@@ -1912,6 +1924,7 @@ function raceNoun(base: Traits) {
     base.courseSurface ||
     base.courseControl ||
     base.doorway ||
+    base.lootContainer ||
     base.keyType ||
     base.art === "tree" ||
     base.art === "pine" ||
@@ -2040,6 +2053,29 @@ export function coursePiece(
     const base = lookup(piece.word);
     if (!base || !raceNoun(base)) return;
     const modifiers = piece.modifiers.map((m) => traits.get(m));
+    if (base.lootContainer) {
+      if (
+        piece.modifiers.some(
+          (m) =>
+            !colors.has(m) &&
+            !["locked", "open", "tiny", "giant", "stationary", "metal", "wooden"].includes(
+              traits.get(m) ?? "",
+            ),
+        )
+      )
+        return;
+      const safe = base.lootContainer === "safe";
+      return {
+        ...piece,
+        w: (piece.w / base.w) * (safe ? 64 : 74),
+        h: (piece.h / base.h) * (safe ? 66 : 54),
+        locked: piece.locked && !piece.modifiers.includes("closed"),
+        open: false,
+        fixed: true,
+        handling: "anchored",
+        pickupOnly: true,
+      };
+    }
     if (base.keyType) {
       if (
         !piece.unlocks ||

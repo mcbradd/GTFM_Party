@@ -219,6 +219,7 @@ export function crossingPiece(text: string) {
   const piece = personalPiece(text);
   if (
     !piece ||
+    piece.lootContainer ||
     piece.linked ||
     (piece.flying && !piece.pickupOnly && !transport(piece)) ||
     (piece.animal && modeFor(piece) !== "Ride") ||
@@ -2448,27 +2449,31 @@ export function river(
   }
   let requireSwitch = false;
   let snackGoal = 0;
-  const isSnack = (item: Prop) => item.fixed && item.pickupOnly && (item.edible || item.drinkable);
+  const isCollectible = (item: Prop) =>
+    item.fixed && item.pickupOnly && (item.edible || item.drinkable || !!item.lootContainer);
   function snackCount(r?: Racer) {
     let count = 0;
-    for (const item of props) if (isSnack(item) && (!r || r.snacks.has(item))) count++;
+    for (const item of props) if (isCollectible(item) && (!r || r.snacks.has(item))) count++;
     return count;
   }
-  function nextSnack(at: Point, r?: Racer) {
+  function nextCollectible(at: Point, r?: Racer) {
     if (!snackGoal || (r && snackCount(r) >= snackGoal)) return;
-    return nearestItem(
+    const item = nearestItem(
       at,
-      props.filter((item) => isSnack(item) && !r?.snacks.has(item)),
-    )?.body.translation();
+      props.filter((item) => isCollectible(item) && !r?.snacks.has(item)),
+    );
+    return item && approach(at, item, r);
   }
-  function hasGateKey(r: Racer, gate: Prop) {
+  function hasKey(r: Racer, gate: Prop) {
     for (const key of r.usedPickups) if (keyFits(gate, key)) return true;
     return false;
   }
   function nearestDevice(at: Point, r?: Racer) {
     const item = nearestItem(at, raceDevices());
-    if (!item) return;
-    const needsKey = item.locked && (!r || !hasGateKey(r, item));
+    return item && approach(at, item, r);
+  }
+  function approach(at: Point, item: Prop, r?: Racer) {
+    const needsKey = item.locked && (!r || !hasKey(r, item));
     const key =
       needsKey &&
       nearestItem(
@@ -2497,7 +2502,7 @@ export function river(
   function openingGoal() {
     return (
       (requireSwitch ? nearestDevice(start) : undefined) ??
-      nextSnack(start) ??
+      nextCollectible(start) ??
       pickup() ??
       finishPoint()
     );
@@ -2543,7 +2548,7 @@ export function river(
     const devices = raceDevices();
     const requests = new Map<Prop, number[]>();
     activated.forEach((item, i) => {
-      if (!item || !devices.includes(item) || (item.locked && !hasGateKey(racers[i], item))) return;
+      if (!item || !devices.includes(item) || (item.locked && !hasKey(racers[i], item))) return;
       const users = requests.get(item) ?? [];
       users.push(i + 1);
       requests.set(item, users);
@@ -3218,6 +3223,11 @@ export function river(
         const item = personal ? own[i - props.length] : props[i];
         if (personal && (!item.pickupOnly || r.usedPickups.has(item))) continue;
         if (objectLayer(item) !== r.layer) continue;
+        if (item.lootContainer) {
+          if (!personal && activated[seat] === item && (!item.locked || hasKey(r, item)))
+            r.snacks.add(item);
+          continue;
+        }
         const snack = (item.edible || item.drinkable) && !r.snacks.has(item);
         // Each runner can reuse the station. Overlaps choose the slowest descent.
         const canopy =
@@ -3356,7 +3366,7 @@ export function river(
       );
       const available = actions.filter(
         (p) =>
-          (!p.locked || hasGateKey(r, p)) &&
+          (!p.locked || hasKey(r, p)) &&
           (!r.mode || p.pickupOnly || devices.includes(p)) &&
           (!p.pickupOnly ||
             (!r.snacks.has(p) && !r.usedPickups.has(p) && !(p.fallSpeed && r.glide))),
@@ -3679,9 +3689,9 @@ export function river(
     dockedBank,
     carryables,
     nearestDevice,
-    hasGateKey,
-    nextSnack,
-    isSnack,
+    hasKey,
+    nextCollectible,
+    isCollectible,
     snackCount,
     get snackGoal() {
       return snackGoal;

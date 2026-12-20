@@ -27,6 +27,7 @@ export function actionLabel(item: Idea, secondary = false) {
   const mode = !secondary && modeFor(item);
   if (mode) return mode;
   if (item.pickupOnly) {
+    if (item.lootContainer) return item.locked ? "Unlock" : "Open";
     if (item.keyType) return "Take key";
     if (item.drinkable) return "Drink";
     if (item.edible) return "Eat";
