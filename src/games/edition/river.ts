@@ -200,9 +200,9 @@ export function crossingPiece(text: string) {
     piece.pickupOnly ||
     piece.trigger ||
     piece.outputs.spin ||
-    piece.climbPath ||
+    (piece.climbPath && !piece.fixed) ||
     piece.w > gap * 2 ||
-    piece.h > 120
+    piece.h > (piece.climbPath ? 240 : 120)
   )
     return;
   return piece;
@@ -299,7 +299,23 @@ export function river(
     if (!racer || racer.finished || crossings[seat].length >= 3) return false;
     const idea = crossingPiece(phrase);
     if (!idea) return false;
-    const spot = at ?? { x: midstream, y: idea.fixed ? bank - 16 + idea.h / 2 : bank - 90 };
+    // Start a climb within reach on the runner's current surface. Stairs
+    // start at their left edge, ladders at their center.
+    const pos = staging ? start : racer.body.translation();
+    const spot =
+      at ??
+      (idea.climbPath
+        ? {
+            x: Math.max(
+              bounds.left + idea.w / 2,
+              Math.min(
+                bounds.right - idea.w / 2,
+                pos.x + (idea.climbPath === "steps" ? idea.w / 2 - 10 : 32 * racer.facing),
+              ),
+            ),
+            y: Math.max(idea.h / 2, Math.min(bank, Math.round(pos.y + 24)) - idea.h / 2),
+          }
+        : { x: midstream, y: idea.fixed ? bank - 16 + idea.h / 2 : bank - 90 });
     if (
       !Number.isFinite(spot.x) ||
       !Number.isFinite(spot.y) ||
@@ -2178,7 +2194,8 @@ export function river(
     let nearest: Prop | undefined;
     let distance = Infinity;
     for (const item of candidates) {
-      if (!props.includes(item) || objectLayer(item) !== r.layer) continue;
+      if (!props.includes(item) && !crossings[racers.indexOf(r)].includes(item)) continue;
+      if (objectLayer(item) !== r.layer) continue;
       // A climber overlaps the ladder. Keep every other obstacle in the ray.
       const d = reachDistance(item, r.shape, r.body, r.mode?.item.body);
       if (!Number.isFinite(d)) continue;
@@ -2458,6 +2475,10 @@ export function river(
         if (kind === "Climb") {
           const vertical = m.vertical ?? (m.down ? 1 : m.jump ? -1 : 0);
           const ascend = -vertical || (item.climbPath === "steps" ? m.direction : 0);
+          if (ascend > 0) {
+            r.ascending = true;
+            r.descending = false;
+          }
           r.mode.progress = Math.min(
             1,
             Math.max(0, r.mode.progress + (ascend * world.timestep * 158) / item.h),
@@ -2700,7 +2721,7 @@ export function river(
         item.pickupOnly ||
         (modeFor(item) && !racers.some((r) => r.mode?.item === item && r.mode.kind !== "Climb")),
     );
-    for (const r of racers) {
+    for (const [seat, r] of racers.entries()) {
       r.nearby = findTargets(
         r,
         r.finished || r.cargo || r.mode ? [] : free,
@@ -2712,6 +2733,9 @@ export function river(
           (!r.mode || p.pickupOnly || devices.includes(p)) &&
           (!p.pickupOnly || (!r.snacks.has(p) && !r.refueled.has(p) && !(p.fallSpeed && r.glide))),
       );
+      if (!r.mode) {
+        for (const support of crossings[seat]) if (support.climbPath) available.push(support);
+      }
       r.target = findTargets(r, r.finished ? [] : available, r.deviceOptions, r.chosenDevice);
       if (r.nearby !== r.chosenCargo) r.chosenCargo = undefined;
       if (r.target !== r.chosenDevice) r.chosenDevice = undefined;

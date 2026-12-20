@@ -56,7 +56,9 @@ Select a piece and choose **Remove**, press **Delete** outside the word field or
 
 ### Make your own crossing
 
-During countdown or racing, type a support such as `long plank` and tap where you want it. **Build** places it in the middle of the river. You can also choose **Plank** for a quick crossing. Each racer, including the maker, has three builds. Only you can stand on your creations. A loose crate falls onto the first surface below it. A fixed crate stays at the chosen height on that surface’s layer.
+During countdown or racing, type a support such as `long plank` and tap where you want it. **Build** places a platform in the middle of the river or a climbable support beside you. You can also choose **Plank** for a quick crossing. Each racer, including the maker, has three builds. Only you can stand on your creations. A loose crate falls onto the first surface below it. A fixed crate stays at the chosen height on that surface’s layer.
+
+Try a `ladder`, `stairs`, `tree`, `boulder` or `climbable crate` on the far bank. Only you can climb your own builds. Tap **Climb** or press E, move up until your feet clear the next ledge, then tap **Exit** or press E again to land. During countdown, your climb starts beside the common starting point. Personal climbs need a fixed support.
 
 Run across, then jump through the **Sluice**, **Wheel deck** and **Flume** in order. Landing moves you one layer back. Down drops you toward the layer in front. Objects on other layers appear faded. If you miss the crossing, wade left and jump from the marked step to the quay. The clock keeps running and you keep your pickups.
 

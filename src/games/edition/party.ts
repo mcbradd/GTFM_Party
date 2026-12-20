@@ -955,8 +955,19 @@ export async function play() {
   // piece sinks. In a mode E is Exit and F is the nearby action.
   const targets = Array.from({ length: staleTicks }, () => new Uint16Array(6));
   let openingPieces: Prop[] = [];
-  function pieceId(item?: Prop) {
-    return item ? openingPieces.indexOf(item) + 1 : 0;
+  // Four bits cover the eight shared pieces and three personal supports.
+  // The same personal index always resolves within the acting seat.
+  function pieceId(seat: number, item?: Prop) {
+    if (!item) return 0;
+    const shared = openingPieces.indexOf(item);
+    if (shared >= 0) return shared + 1;
+    const own = scene.crossings[seat].indexOf(item);
+    return own < 0 ? 0 : openingPieces.length + own + 1;
+  }
+  function actionPiece(seat: number, id: number) {
+    return id <= openingPieces.length
+      ? openingPieces[id - 1]
+      : scene.crossings[seat][id - openingPieces.length - 1];
   }
   let lastHostStep = 0,
     waitingForHost = false,
@@ -1128,7 +1139,7 @@ export async function play() {
   function requestCrossing(phrase: string, at?: Point) {
     if (!room || crossingForm.hidden) return;
     if (!crossingPiece(phrase)) {
-      crossingInput.setCustomValidity("Try a solid platform such as a plank or short bridge.");
+      crossingInput.setCustomValidity("Try a plank, bridge, ladder or stairs.");
       crossingInput.reportValidity();
       return;
     }
@@ -1196,7 +1207,9 @@ export async function play() {
           scene.terrain.biome.layers[layer].name +
           " · " +
           (3 - pieces.length) +
-          " builds left · Up jumps back, Down drops forward";
+          (pieces[pieces.length - 1].climbPath
+            ? " builds left · Activate to climb, Exit to let go"
+            : " builds left · Up jumps back, Down drops forward");
       }
       return;
     }
@@ -1272,12 +1285,12 @@ export async function play() {
       value <= 16 &&
       values.length === 6 &&
       values.every(
-        (n): n is number =>
+        (n, seat): n is number =>
           typeof n === "number" &&
           Number.isInteger(n) &&
           n >= 0 &&
           n <= 0x1ffffff &&
-          ((n >> 8) & 15) <= openingPieces.length &&
+          ((n >> 8) & 15) <= openingPieces.length + scene.crossings[seat].length &&
           ((n >> 12) & 15) <= openingPieces.length,
       )
     ) {
@@ -2195,7 +2208,7 @@ export async function play() {
           nextCargo: actionEdge(nextCargo, s.nextCargo),
           nextDevice: actionEdge(nextDevice, s.nextDevice),
           reverseDevice: !!(inputs && inputs[s.i] & previousDevice),
-          requestedDevice: inputs && openingPieces[((inputs[s.i] >> 8) & 15) - 1],
+          requestedDevice: inputs && actionPiece(s.i, (inputs[s.i] >> 8) & 15),
           requestedItem: inputs && openingPieces[((inputs[s.i] >> 12) & 15) - 1],
           take: actionEdge(take, s.take),
           use: actionEdge(use, s.use),
@@ -2240,8 +2253,8 @@ export async function play() {
     scene.racers.forEach((r, i) => {
       if (room?.seat === 0)
         targets[ticks % staleTicks][i] =
-          (pieceId(r.mode?.item ?? r.target) << 8) |
-          (pieceId(r.mode ? r.target : (r.cargo?.item ?? r.nearby)) << 12);
+          (pieceId(i, r.mode?.item ?? r.target) << 8) |
+          (pieceId(i, r.mode ? r.target : (r.cargo?.item ?? r.nearby)) << 12);
       if (r.finished) seats[i].finish ??= ticks;
     });
   }
