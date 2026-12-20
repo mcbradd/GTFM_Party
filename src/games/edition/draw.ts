@@ -2771,7 +2771,7 @@ export function painter(c: CanvasRenderingContext2D) {
       return;
     }
     if (o.art === "tractor" || o.art === "cart" || o.art === "bike") {
-      c.scale((o.speed < 0 ? -w : w) / 120, h / 70);
+      c.scale(((riderFacing ?? o.speed) < 0 ? -w : w) / 120, h / 70);
       if (o.art === "bike") {
         path(ink, -44, 15, -20, -23, 29, -21, 42, 15, 33, 16, 22, -12, -14, -13, -34, 18);
         path(color, -36, 8, -17, -15, 25, -14, 3, 11);

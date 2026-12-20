@@ -81,6 +81,14 @@ export function modePosition({ kind, item, progress, side, loadSide }: Mode): Po
     if (item.art === "speedboat") return { x: at.x - side * item.w * 0.1, y: at.y - item.h * 0.24 };
     if (item.art === "helicopter" || item.art === "plane")
       return { x: at.x + side * item.w * 0.25, y: at.y - item.h * 0.02 };
+    // Match the saddle and cab in the 120 × 70 vehicle drawings.
+    if (item.art === "bike")
+      return {
+        x: at.x - (side * item.w) / 6,
+        y: at.y - item.h * (29 / 70) - Math.min(7, item.h / 8),
+      };
+    if (item.art === "tractor")
+      return { x: at.x - side * item.w * (26 / 120), y: at.y - item.h * (10 / 70) };
     const offset = item.art === "vehicle" ? 0.31 : item.art === "car" ? 0.08 : 0;
     return {
       x: at.x + side * item.w * offset,
