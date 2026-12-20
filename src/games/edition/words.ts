@@ -1002,6 +1002,7 @@ for (const [name, color] of colors) {
   for (const [suffix, trait] of [
     ["-gated", "gated"],
     ["-keyed", "locked"],
+    ["-escalator", "stepped"],
   ]) {
     traits.set(name + suffix, trait);
     fixturesByColor.set(name + suffix, { name, color });
@@ -1565,7 +1566,8 @@ export function describe(text: string, selected?: Existing, course = false) {
   const pace =
     (base.wheels && !wheels ? 0 : base.speed) ||
     (mood || wheels || swimming || (winged && flying) || has("self-propelled") ? 105 : 0);
-  const escalator = applied.includes("escalator-equipped");
+  const stepTint = fixturesByColor.get(modifiers.get(category("stepped")!) ?? "");
+  const escalator = !!stepTint || applied.includes("escalator-equipped");
   const belt =
     base.conveyor ?? (escalator ? lookup("escalator")!.conveyor! : has("conveying") ? 160 : 0);
   const reverseSteps = (base.art === "escalator" || escalator) && has("down");
@@ -1760,6 +1762,7 @@ export function describe(text: string, selected?: Existing, course = false) {
       : undefined,
     liftRate: fittedLift?.liftRate ?? base.liftRate,
     freight: fittedLift?.freight ?? base.freight,
+    stepTint,
     attachedSteps: escalator
       ? ("escalator" as const)
       : applied.includes("spiral-stepped")

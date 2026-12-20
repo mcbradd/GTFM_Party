@@ -98,6 +98,22 @@ export function equipmentFor(
   const contents: Record<string, string> = {};
   const rewards = new Map<string, string>();
   const palette = new Set(colors);
+  // Parse modifiers separately so every moving-stair alias can share the
+  // palette without multiplying the completion list by every combination.
+  function escalatorInside(value: string) {
+    const words = value.replace(/^(?:an?|the) /, "").split(" ");
+    const extra: string[] = [];
+    let paint = "";
+    while (words.length) {
+      if (options[words.join(" ")] === "escalator-equipped")
+        return [...extra, paint ? paint + "-escalator" : "escalator-equipped"];
+      const word = words.shift()!;
+      if (!paint && palette.has(word)) paint = word;
+      else if (["linked", "triggered", "fast", "slow", "up", "down"].includes(word))
+        extra.push(word);
+      else return;
+    }
+  }
   function keyInside(text: string) {
     const name = text.replace(/^(?:a|an|the) /, "").replace(/ inside$/, "");
     const first = name.split(" ")[0];
@@ -185,6 +201,7 @@ export function equipmentFor(
     contents,
     rewardName,
     rewardInside,
+    escalatorInside,
     isChest: (word: string) => !!lookup(word)?.lootContainer,
     holdsItems: (word: string) => !!(lookup(word)?.lootContainer || lookup(word)?.pack),
   };
@@ -352,12 +369,22 @@ export function trailingTraits(
       while (
         end > j + 1 &&
         !Object.hasOwn(options, value) &&
+        !(options === fixtures.options && fixtures.escalatorInside(value)) &&
         !(acceptsContents && fixtures.rewardInside(value))
       ) {
         end--;
         value = phrase.slice(offset, markers[end].index).trim();
       }
       j = end - 1;
+      const escalator =
+        options === fixtures.options &&
+        !Object.hasOwn(options, value) &&
+        fixtures.escalatorInside(value);
+      if (escalator) {
+        traits.push(...escalator);
+        previous = undefined;
+        continue;
+      }
       if (acceptsContents) {
         // A crate with a parachute descends slowly. A chest containing
         // one equips its opener. Preserve the other existing attachments.

@@ -1945,7 +1945,7 @@ export async function play() {
       status.textContent = scene.remotelyControlled(placed)
         ? "Linked. Any matching switch or plate can run this machine."
         : "Add a " +
-          (idea.sampleColor ? idea.sampleColor + " " : "") +
+          (idea.stepTint ? idea.stepTint.name + " " : idea.sampleColor ? idea.sampleColor + " " : "") +
           "lever or pressure plate to control it from afar. Until then, use it up close.";
     else if (idea.courseControl && scene.props.some((machine) => scene.controls(placed, machine)))
       status.textContent =

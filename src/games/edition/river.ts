@@ -33,9 +33,9 @@ function lockColor(lock: Idea) {
 }
 // Match alternate spellings like gray/grey for keys and remote controls.
 // Only explicitly painted objects can match by pigment, never by default artwork.
-function matchingColor(lock: Idea, source: Idea) {
-  const hue = lockColor(lock);
-  const color = lock.lockTint?.color ?? lock.color;
+function matchingColor(lock: Idea, source: Idea, tint = lock.lockTint) {
+  const hue = tint?.name ?? lock.sampleColor;
+  const color = tint?.color ?? lock.color;
   return (
     hue === source.sampleColor ||
     (!!hue &&
@@ -2543,7 +2543,11 @@ export function river(
   // An explicit paint color selects a circuit. Unpainted controls share
   // the default circuit regardless of the artwork's built-in color.
   function controls(control: Prop, machine: Prop) {
-    return machine.linked && !!control.courseControl && matchingColor(machine, control);
+    return (
+      machine.linked &&
+      !!control.courseControl &&
+      matchingColor(machine, control, machine.doorway ? machine.lockTint : machine.stepTint)
+    );
   }
   function remotelyControlled(machine: Prop) {
     return machine.linked && props.some((control) => controls(control, machine));

@@ -154,6 +154,8 @@ Place a `lifting magnet` high over the middle of the river. Build a `metal crate
 
 Build an `updraft` or `vertical wind tunnel`. Run to the river, then jump forward and keep moving through the rising air. Try a `loose crate` above the vent to see the lift. A `triggered fan` waits for **Start**. Your wind moves you and your loose builds. Your walls and the maker’s walls block it.
 
+Try `a red hotel with a blue linked escalator` and a `blue lever`. Flip the lever to start the stairs for everyone. A red lever matches the building paint but cannot start the blue stairs. Each racer can choose Climb or Exit independently. On a gated building the switch controls the entrance, so match the gate or lock color instead.
+
 Build `a hotel with a slow escalator`. Tap **Climb** and release the stick to ride. **Stop** pauses the steps for everyone. **Start** restarts them. Try `a tower with a down escalator` and walk up against the steps. In `a hotel with a gate and an escalator`, tap **Open** before **Climb**. The second button controls the gate while you ride.
 
 Tap **Climb** (E) to board an `escalator`. Release the stick to ride, walk against the steps to reverse direction or tap **Exit** (E) to step off. Use **Start** or **Stop** (F) while aboard. Try a `down escalator` or `fast moving stairs`. For a switch challenge, place a `triggered escalator` and select **Require switch**. One press moves everyone aboard, but each racer must operate the motor for their own credit.
