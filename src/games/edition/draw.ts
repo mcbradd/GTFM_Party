@@ -395,6 +395,22 @@ export function painter(c: CanvasRenderingContext2D) {
       drawBody(o, { x: 0, y: 0 }, 0, time, false, false);
       c.restore();
     } else drawBody(o, p, angle, time, selected, burning);
+    if (o.modifiers.includes("saddled")) {
+      c.save();
+      c.translate(p.x, p.y);
+      c.rotate(angle);
+      c.translate(0, -o.h * 0.29);
+      const scale = Math.min(1, o.w / 58, o.h / 34);
+      c.scale(scale, scale);
+      box(-18, -7, 36, 20, ink, 6);
+      box(-15, -4, 30, 14, "#b93e34", 4);
+      box(-20, -10, 40, 9, ink, 4);
+      box(-17, -8, 34, 4, "#c88045", 2);
+      box(-3, -1, 6, 14, ink);
+      box(-6, 9, 12, 8, ink, 3);
+      box(-4, 11, 8, 4, "#ffd65d", 2);
+      c.restore();
+    }
     if (o.coating) {
       c.save();
       c.translate(p.x, p.y);
@@ -1889,8 +1905,7 @@ export function painter(c: CanvasRenderingContext2D) {
       c.restore();
       return;
     }
-    const wingedHorse = o.noun === "bird" && o.mountAction === "Ride";
-    if (o.animal || wingedHorse) {
+    if (o.animal || o.art === "pegasus") {
       const kind = o.animal ?? "horse";
       c.scale((o.speed < 0 ? -w : w) / 100, h / 68);
       if (kind === "chameleon") {
@@ -2435,6 +2450,18 @@ export function painter(c: CanvasRenderingContext2D) {
       return;
     }
     c.scale(o.speed < 0 ? -1 : 1, 1);
+    if (o.art === "broom") {
+      c.scale(w / 126, h / 26);
+      box(-32, -5, 95, 10, ink, 5);
+      box(-30, -2, 90, 4, "#bc7441", 3);
+      path(ink, -63, -13, -31, -10, -17, -6, -17, 6, -31, 10, -63, 13, -55, 0);
+      path(color, -58, -10, -32, -7, -21, -4, -21, 4, -32, 7, -58, 10, -51, 0);
+      for (const side of [-1, 1]) path(ink, -57, side * 6, -33, side * 3, -55, side * 3);
+      box(-30, -10, 8, 20, ink, 3);
+      box(-28, -8, 4, 16, red, 2);
+      c.restore();
+      return;
+    }
     if (o.art === "raft") {
       c.scale(w / 152, h / 36);
       for (const y of [-18, 0]) {

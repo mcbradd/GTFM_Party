@@ -133,6 +133,7 @@ export function extendLibrary(nouns: Map<string, Traits>) {
   inherit("wyvern", "fire dragon|fire drake|phoenix|firebird", { flame: true, color: "#ef5325" });
   inherit("wyvern", "ice dragon|frost dragon|snow dragon", { cold: true });
   inherit("eagle", "griffin|gryphon|griffon|hippogriff|thunderbird", {
+    mountAction: "Ride",
     w: 145,
     h: 65,
     color: "#d19143",

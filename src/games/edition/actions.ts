@@ -3,7 +3,7 @@ import type { Idea, Prop, Point } from "./river";
 export function modeFor(item: Idea) {
   // An explicit switch must remain usable for each player's objective.
   if (item.trigger === "device" || item.pickupOnly) return;
-  if (!item.fixed && !item.sleeping) {
+  if (!item.fixed && !item.sleeping && !item.unrideable) {
     if (item.mountAction === "Ride") return "Ride";
     if (
       item.roadRide ||

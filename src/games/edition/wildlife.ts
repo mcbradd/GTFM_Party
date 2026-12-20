@@ -4,7 +4,7 @@ export function wildlife(inherit: Inherit) {
   inherit(
     "cow",
     "elephant|african elephant|asian elephant|pachyderm|mammoth|woolly mammoth|mastodon",
-    { animal: "elephant", w: 174, h: 114, speed: 73, color: "#8893a7" },
+    { mountAction: "Ride", animal: "elephant", w: 174, h: 114, speed: 73, color: "#8893a7" },
   );
   inherit("elephant", "baby elephant|elephant calf", {
     w: 93,

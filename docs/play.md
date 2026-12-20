@@ -40,6 +40,8 @@ Touch the lower left to center the stick under your thumb. Drag a little to walk
 
 Move close to an object to light up its action on the lower right. Tap **Drive** beside a parked car and steer left or right. Tap **Climb** beside a ladder, tree, boulder or stairs and drag up or down. Release the stick to hold your place. Tap **Exit** to let go, even halfway up a ladder. On a keyboard, E enters and exits. Several players can climb together. A vehicle has one driver. If several players activate it on the same tick, the closest gets the seat. An equal closest tie leaves it open.
 
+Try a **parked flying broom** or a **parked dragon** beside the start. Tap **Ride** and steer up and sideways, then tap **Exit** to dismount. Add **saddled** or **rideable** to an animal or a moving surface, such as a **rideable floating log**. **Unrideable** removes steering and leaves the object's own movement intact. The same one-seat tie rule applies.
+
 While climbing, riding or driving, **Exit** stays available. The **Grab** button changes to the nearby action, such as **Play** beside a bell or **Eat** beside an apple. Press **F** on a keyboard. Use **Next action** or **R** to choose between targets. Only players who use a switch get credit, even when everyone can hear it.
 
 Try a **long rope**, **magic beanstalk**, **cargo net**, **scaffolding** or **climbing wall** for a vertical route. A **scaffold plank** is a horizontal deck. Add **climbable** to a wall or crate to make a way up, or **unclimbable** to a ladder to block that route.

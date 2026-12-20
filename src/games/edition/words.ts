@@ -149,6 +149,8 @@ export type Traits = {
     | "raft"
     | "speedboat"
     | "dolphin"
+    | "broom"
+    | "pegasus"
     | "dragon"
     | "ghost"
     | "mask"
@@ -312,7 +314,8 @@ refine(
 );
 refine("airship|blimp", { art: "airship", color: "#fac755" });
 refine("ufo|flying saucer", { art: "saucer", color: "#ad95eb" });
-refine("pegasus", { mountAction: "Ride", color: "#ffedfa" });
+refine("dragon", { mountAction: "Ride" });
+refine("pegasus", { art: "pegasus", mountAction: "Ride", color: "#ffedfa" });
 refine("skateboard", { wheels: true, speed: 120 });
 refine("car|truck|bus|train", { wheels: true, art: "vehicle", speed: 110, color: "#f8ae40" });
 refine("plane|airplane|jet|drone|helicopter", { art: "plane", color: "#a9ebff" });
@@ -737,6 +740,8 @@ for (const group of [
   "unlocking key-shaped",
   "sleeping sleepy asleep resting",
   "awake alert",
+  "rideable ridable mountable saddled",
+  "unrideable unridable unmountable",
   "climbable scalable",
   "unclimbable unscalable",
   "tall high",
@@ -962,6 +967,7 @@ for (const group of [
   "waterproof absorbent",
   "round square",
   "long short",
+  "rideable unrideable",
   "climbable unclimbable",
   "flat tall",
 ]) {
@@ -1419,6 +1425,8 @@ export function describe(text: string, selected?: Existing) {
       (trigger === "source" && has("activated") && connected && !needsPower && !stopped));
   return {
     ...base,
+    mountAction: base.mountAction ?? (has("rideable") && !wheels ? ("Ride" as const) : undefined),
+    unrideable: has("unrideable"),
     climbPath: has("unclimbable")
       ? undefined
       : (base.climbPath ??
@@ -1680,6 +1688,8 @@ const courseTraits = new Set([
   "stationary",
   "tiny",
   "giant",
+  "rideable",
+  "unrideable",
   "climbable",
   "unclimbable",
   "long",
@@ -1919,6 +1929,19 @@ export function coursePiece(
       buoyantLoad;
     const afloat = !sinking && !piece.flying && mobile && !piece.diving && watercraft;
     const rolling = mobile && piece.wheels && !airborne && !afloat;
+    // A saddle grants steering. The noun or another modifier supplies locomotion.
+    if (modifiers.includes("rideable") || modifiers.includes("unrideable")) {
+      if (
+        !mobile ||
+        !(animal || airborne || afloat || rolling) ||
+        mechanism ||
+        piece.thrust ||
+        piece.fallSpeed ||
+        piece.balloonLift ||
+        piece.pinned
+      )
+        return;
+    }
     // A material edit releases ordinary terrain. Preserve explicit anchors in
     // typed phrases and saved courses, including old "fixed metal" layouts.
     const materialWord = (word: string) => category(word) === category("metal");
@@ -2058,6 +2081,7 @@ export function coursePiece(
       // Buoyancy alone doesn't turn hand-held cargo into a powered ride.
       const carry =
         portable &&
+        !piece.mountAction &&
         !powered &&
         !piece.launchSpeed &&
         (base.courseSurface || base.courseCargo || piece.noun === "ball");

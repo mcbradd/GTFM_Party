@@ -2149,7 +2149,11 @@ export function river(
         if (racers.some((r) => r.mode?.item === item)) continue;
         list.sort((a, b) => a.distance - b.distance);
         if (list.length > 1 && list[1].distance - list[0].distance < 0.001) {
-          notices.push("Tied for the driver's seat. Move closer and try again.");
+          notices.push(
+            kind === "Ride"
+              ? "Tied for the ride. Move closer and try again."
+              : "Tied for the driver's seat. Move closer and try again.",
+          );
           continue;
         }
         list.length = 1;

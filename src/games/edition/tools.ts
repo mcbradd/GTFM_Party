@@ -238,10 +238,26 @@ export function workshop(inherit: Inherit) {
   );
   inherit(
     "stick",
-    "toothpick|matchstick|twig|skewer|chopstick|pencil|paintbrush|ruler|broom|broomstick|baton|wand|baseball bat|club|handle|dowel|staff|walking stick",
+    "toothpick|matchstick|twig|skewer|chopstick|pencil|paintbrush|ruler|baton|wand|baseball bat|club|handle|dowel|staff|walking stick",
     { w: 84, h: 12, lure: undefined },
   );
 
+  inherit("stick", "broom|broomstick|broom stick|besom|straw broom", {
+    art: "broom",
+    mountAction: "Ride",
+    w: 126,
+    h: 26,
+    courseSurface: true,
+    lure: undefined,
+    color: "#ffbd58",
+  });
+  inherit(
+    "broom",
+    "magic broom|magic broomstick|witch broom|witch broomstick|witch's broom|witch's broomstick|enchanted broom|enchanted broomstick",
+    {
+      flying: true,
+    },
+  );
   inherit(
     "block",
     "fabric|cloth|cotton|wool|linen|silk|felt|velvet|canvas|denim|leather|textile|burlap|nylon|polyester|rag|towel|napkin|handkerchief|bandana|flag|banner|sheet|blanket|quilt|duvet|curtain|tapestry|rug|carpet|tablecloth|bedsheet|sail|tarpaulin|tarp",
