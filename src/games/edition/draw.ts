@@ -2861,6 +2861,7 @@ export function painter(c: CanvasRenderingContext2D) {
     scene.crossings.forEach((pieces, seat) => {
       if (seat === viewer) return;
       for (const item of pieces) {
+        if (scene.racers[seat].usedPickups.has(item)) continue;
         const p = item.body.translation();
         const key = [p.x, p.y, item.w, item.h, item.body.rotation()].join("/");
         const group = silhouettes.get(key);
@@ -2897,6 +2898,7 @@ export function painter(c: CanvasRenderingContext2D) {
       c.restore();
     }
     for (const crossing of scene.crossings[viewer]) {
+      if (scene.racers[viewer].usedPickups.has(crossing)) continue;
       c.save();
       if (scene.objectLayer(crossing) !== scene.racers[edition?.seat ?? 0].layer)
         c.globalAlpha *= 0.45;
@@ -3033,7 +3035,7 @@ export function painter(c: CanvasRenderingContext2D) {
         } else box(x - 25, top - 6, 50, 12, ink, 6);
         scene.racers.forEach((runner, i) => {
           // Splash resets fuel, but a collected edible boost stays credited.
-          const used = boost && !counts ? runner.refueled : runner.snacks;
+          const used = boost && !counts ? runner.usedPickups : runner.snacks;
           const offset = counts ? (i < 3 ? -11 : 11) : 0;
           if (!used.has(item)) disk(x + 8 * i - 20 + offset, top, 3.3, seatColors[i]);
         });

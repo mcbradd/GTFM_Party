@@ -1146,6 +1146,22 @@ export async function play() {
   for (const button of crossingForm.querySelectorAll<HTMLButtonElement>("[data-piece]"))
     button.onclick = () => requestCrossing(button.dataset.piece!);
 
+  function buildHint(built: Prop, placed: boolean) {
+    if (built.pickupOnly) {
+      if (built.thrust) return actionLabel(built) + ", then jump again in midair";
+      if (built.balloonLift) return "Lift to rise, Down to release";
+      if (built.fallSpeed) return actionLabel(built) + ", then jump to glide. Down dives";
+      return actionLabel(built) + " for speed. Only the maker’s snacks count";
+    }
+    const mode = modeFor(built);
+    if (mode === "Climb") return "Activate to climb, Exit to let go";
+    if (mode && built.flying) return mode + " · Fly above the flag, then steer down to land";
+    if (mode)
+      return (
+        (built.waterRide && !placed ? "At the quay · " : "") + mode + " to steer, Exit to get off"
+      );
+    return "Up jumps back, Down drops forward";
+  }
   function requestCrossing(phrase: string, at?: Point) {
     if (!room || crossingForm.hidden) return;
     if (!crossingPiece(phrase)) {
@@ -1213,7 +1229,6 @@ export async function play() {
         crossingInput.value = "";
         const built = pieces[pieces.length - 1];
         const layer = scene.objectLayer(built);
-        const mode = modeFor(built);
         status.textContent =
           value +
           " · " +
@@ -1221,15 +1236,7 @@ export async function play() {
           " · " +
           (3 - pieces.length) +
           " builds left · " +
-          (mode === "Climb"
-            ? "Activate to climb, Exit to let go"
-            : mode && built.flying
-              ? mode + " · Fly above the flag, then steer down to land"
-              : mode
-                ? (built.waterRide && !at ? "At the quay · " : "") +
-                  mode +
-                  " to steer, Exit to get off"
-                : "Up jumps back, Down drops forward");
+          buildHint(built, !!at);
       }
       return;
     }
@@ -1311,7 +1318,7 @@ export async function play() {
           n >= 0 &&
           n <= 0x3ffffff &&
           ((n >> 8) & 15) <= openingPieces.length + scene.crossings[seat].length &&
-          ((n >> 12) & 15) <= openingPieces.length,
+          ((n >> 12) & 15) <= openingPieces.length + scene.crossings[seat].length,
       )
     ) {
       lastHostStep = performance.now();
@@ -2239,7 +2246,7 @@ export async function play() {
           nextDevice: actionEdge(nextDevice, s.nextDevice),
           reverseDevice: !!(inputs && inputs[s.i] & previousDevice),
           requestedDevice: inputs && actionPiece(s.i, (inputs[s.i] >> 8) & 15),
-          requestedItem: inputs && openingPieces[((inputs[s.i] >> 12) & 15) - 1],
+          requestedItem: inputs && actionPiece(s.i, (inputs[s.i] >> 12) & 15),
           take: actionEdge(take, s.take),
           use: actionEdge(use, s.use),
           direction,

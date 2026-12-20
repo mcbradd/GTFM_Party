@@ -198,11 +198,10 @@ export function crossingPiece(text: string) {
   const piece = coursePiece(text);
   if (
     !piece ||
-    (piece.flying && !transport(piece)) ||
+    (piece.flying && !piece.pickupOnly && !transport(piece)) ||
     (piece.animal && modeFor(piece) !== "Ride") ||
     piece.passage ||
-    piece.round ||
-    piece.pickupOnly ||
+    (piece.round && !piece.pickupOnly) ||
     piece.trigger ||
     piece.outputs.spin ||
     (piece.climbPath && !piece.fixed) ||
@@ -271,7 +270,7 @@ export function river(
       collected: false,
       switched: false,
       snacks: new Set<Prop>(),
-      refueled: new Set<Prop>(),
+      usedPickups: new Set<Prop>(),
       fuel: [] as number[],
       exhaust: 0,
       liftTicks: 0,
@@ -309,29 +308,28 @@ export function river(
     // near lip where the runner can board it from the quay.
     const ride = transport(idea);
     const pos = staging ? start : racer.body.translation();
-    const spot =
-      at ??
-      (ride
-        ? {
-            x: idea.waterRide
-              ? terrain.near + idea.w / 2 + 1
-              : pos.x + racer.facing * (idea.w / 2 + 22),
-            y: idea.waterRide
-              ? bank - idea.h / 2
-              : Math.min(bank, Math.round(pos.y + 24)) - idea.h / 2 - 18,
-          }
-        : idea.climbPath
-          ? {
-              x: Math.max(
-                bounds.left + idea.w / 2,
-                Math.min(
-                  bounds.right - idea.w / 2,
-                  pos.x + (idea.climbPath === "steps" ? idea.w / 2 - 10 : 32 * racer.facing),
-                ),
-              ),
-              y: Math.max(idea.h / 2, Math.min(bank, Math.round(pos.y + 24)) - idea.h / 2),
-            }
-          : { x: midstream, y: idea.fixed ? bank - 16 + idea.h / 2 : bank - 90 });
+    const feet = Math.min(bank, Math.round(pos.y + 24));
+    let spot = at;
+    if (!spot) {
+      if (idea.pickupOnly) {
+        spot = {
+          x: pos.x + racer.facing * (idea.w / 2 + 24),
+          y: Math.max(idea.h / 2, feet - idea.h / 2),
+        };
+      } else if (ride && idea.waterRide) {
+        spot = { x: terrain.near + idea.w / 2 + 1, y: bank - idea.h / 2 };
+      } else if (ride) {
+        spot = { x: pos.x + racer.facing * (idea.w / 2 + 22), y: feet - idea.h / 2 - 18 };
+      } else if (idea.climbPath) {
+        const x = pos.x + (idea.climbPath === "steps" ? idea.w / 2 - 10 : 32 * racer.facing);
+        spot = {
+          x: Math.max(bounds.left + idea.w / 2, Math.min(bounds.right - idea.w / 2, x)),
+          y: Math.max(idea.h / 2, feet - idea.h / 2),
+        };
+      } else {
+        spot = { x: midstream, y: idea.fixed ? bank - 16 + idea.h / 2 : bank - 90 };
+      }
+    }
     if (
       !Number.isFinite(spot.x) ||
       !Number.isFinite(spot.y) ||
@@ -345,7 +343,8 @@ export function river(
       return false;
     const body = createPropBody(idea, spot, 0);
     const piece = { ...idea, body, heat: 0, burning: false, fuel: 4 };
-    body.collider(0).setCollisionGroups((layerBit(objectLayer(piece)) << 16) | racer.bit);
+    if (!idea.pickupOnly)
+      body.collider(0).setCollisionGroups((layerBit(objectLayer(piece)) << 16) | racer.bit);
     crossings[seat].push(piece);
     return true;
   }
@@ -433,6 +432,7 @@ export function river(
   function platforms() {
     for (const [i, pieces] of crossings.entries()) {
       for (const piece of pieces) {
+        if (piece.pickupOnly) continue;
         const r = racers[i];
         const layer = objectLayer(piece);
         landingLayers.set(piece, layer);
@@ -2454,7 +2454,7 @@ export function river(
     if (!v.x || Math.abs(v.y) > 10) return;
     const at = mount.body.translation();
     for (const road of pieces) {
-      if (!road.fixed || objectLayer(road) !== objectLayer(mount)) continue;
+      if (road.pickupOnly || !road.fixed || objectLayer(road) !== objectLayer(mount)) continue;
       const p = road.body.translation();
       const rise = at.y + mount.h / 2 - (p.y - road.h / 2);
       const distance = (p.x - at.x) * Math.sign(v.x) - (road.w + mount.w) / 2;
@@ -2706,7 +2706,7 @@ export function river(
     // Sample once so a carrier dropping or finishing cannot change the goal mid-tick.
     const goal = pickup();
     const finish = finishPoint();
-    for (const r of racers) {
+    for (const [seat, r] of racers.entries()) {
       if (r.finished) continue;
       const { x, y } = r.body.translation();
       // A rider can be pulled under by a sinking mount even though free
@@ -2717,21 +2717,28 @@ export function river(
         r.body.setLinvel({ x: 0, y: 0 }, true);
       }
       if (r.sprint) r.sprint--;
-      for (const item of props) {
+      // Only the maker's props count toward the shared snack objective.
+      // Keep spent personal gear in its original build slot for replay.
+      const own = crossings[seat];
+      for (let i = 0; i < props.length + own.length; i++) {
+        const personal = i >= props.length;
+        const item = personal ? own[i - props.length] : props[i];
+        if (personal && (!item.pickupOnly || r.usedPickups.has(item))) continue;
         if (objectLayer(item) !== r.layer) continue;
         const snack = (item.edible || item.drinkable) && !r.snacks.has(item);
         // Each runner can reuse the station. Overlaps choose the slowest descent.
         const canopy =
           item.pickupOnly && item.fallSpeed && (!r.glide || item.fallSpeed < r.glide.limit);
-        const fuel = item.pickupOnly && (item.thrust || item.balloonLift) && !r.refueled.has(item);
-        const activate = activated[racers.indexOf(r)] === item && item.pickupOnly;
+        const fuel =
+          item.pickupOnly && (item.thrust || item.balloonLift) && !r.usedPickups.has(item);
+        const activate = activated[seat] === item && item.pickupOnly;
         if (
           (!snack && !canopy && !fuel) ||
           (!activate && !r.shape.contactCollider(item.body.collider(0), 1))
         )
           continue;
+        if (personal || fuel) r.usedPickups.add(item);
         if (fuel) {
-          r.refueled.add(item);
           if (!item.thrust) {
             r.liftSpeed = Math.max(r.liftTicks ? r.liftSpeed : 0, item.balloonLift);
             r.liftTicks = Math.round(1.2 / world.timestep);
@@ -2762,7 +2769,7 @@ export function river(
         r.collected = true;
       }
       if (r.layer !== terrain.ledges.length) continue;
-      if (!crossings[racers.indexOf(r)].length) continue;
+      if (!own.length) continue;
       if (requireSwitch && !r.switched) continue;
       if (snackGoal && snackCount(r) < snackGoal) continue;
       const tagged =
@@ -2832,10 +2839,17 @@ export function river(
       const available = actions.filter(
         (p) =>
           (!r.mode || p.pickupOnly || devices.includes(p)) &&
-          (!p.pickupOnly || (!r.snacks.has(p) && !r.refueled.has(p) && !(p.fallSpeed && r.glide))),
+          (!p.pickupOnly ||
+            (!r.snacks.has(p) && !r.usedPickups.has(p) && !(p.fallSpeed && r.glide))),
       );
-      if (!r.mode) {
-        for (const support of crossings[seat]) if (modeFor(support)) available.push(support);
+      for (const support of crossings[seat]) {
+        if (support.pickupOnly) {
+          if (
+            !r.usedPickups.has(support) &&
+            (!support.fallSpeed || !r.glide || support.fallSpeed < r.glide.limit)
+          )
+            available.push(support);
+        } else if (!r.mode && modeFor(support)) available.push(support);
       }
       r.target = findTargets(r, r.finished ? [] : available, r.deviceOptions, r.chosenDevice);
       if (r.nearby !== r.chosenCargo) r.chosenCargo = undefined;

@@ -22,22 +22,17 @@ export type Mode = {
 };
 
 export function actionLabel(item: Idea) {
-  return (
-    modeFor(item) ??
-    (item.pickupOnly
-      ? item.drinkable
-        ? "Drink"
-        : item.edible
-          ? "Eat"
-          : "Use"
-      : item.instrument
-        ? item.switchedOff
-          ? "Play"
-          : "Stop"
-        : item.switchedOff
-          ? "Start"
-          : "Stop")
-  );
+  const mode = modeFor(item);
+  if (mode) return mode;
+  if (item.pickupOnly) {
+    if (item.drinkable) return "Drink";
+    if (item.edible) return "Eat";
+    if (item.thrust) return "Equip";
+    if (item.balloonLift) return "Lift";
+    return item.fallSpeed ? "Pack" : "Use";
+  }
+  if (item.instrument) return item.switchedOff ? "Play" : "Stop";
+  return item.switchedOff ? "Start" : "Stop";
 }
 
 // Keep the seat and climbing path relative to the moving body's center.

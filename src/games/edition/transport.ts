@@ -272,7 +272,7 @@ export function transport(inherit: Inherit) {
   );
   inherit(
     "block",
-    "wing|wings|pair of wings|bird wing|bird wings|angel wing|angel wings|fairy wings|butterfly wings|dragon wings|bat wings|feathered wings|mechanical wings|artificial wings|wing pack|winged shoes|winged sandals|winged boots|flying boots|winged helmet|flying hat|propeller hat",
+    "wing|wings|pair of wings|bird wing|bird wings|angel wing|angel wings|fairy wings|butterfly wings|dragon wings|bat wings|feathered wings|mechanical wings|artificial wings|wing pack|wing backpack|winged shoes|flying shoes|winged sneakers|winged sandals|flying sandals|winged boots|flying boots|winged helmet|flying hat|propeller hat",
     {
       winged: true,
       flying: true,

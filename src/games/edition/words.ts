@@ -2068,6 +2068,18 @@ export function coursePiece(
       if (!passive || piece.bouncy || piece.trigger) return;
       return { ...piece, fixed: true, handling: "anchored" as const, pickupOnly: true };
     }
+    // Wearable wings glide like a wingsuit. A saddle still grants
+    // control of the flying object itself.
+    if (base.winged && airborne && passive && !piece.mountAction && !piece.trigger) {
+      return {
+        ...piece,
+        fixed: true,
+        handling: "anchored" as const,
+        pickupOnly: true,
+        canopy: "wing" as const,
+        fallSpeed: modifiers.includes("light") ? 62 * 0.7 : 62,
+      };
+    }
     // Canopies are shared pickup zones. A fixed canopy is a solid platform.
     if (piece.fallSpeed && !piece.fixed) {
       if (!passive || piece.bouncy || piece.trigger || rolling || afloat) return;
