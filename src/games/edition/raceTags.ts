@@ -9,7 +9,7 @@ const offsets = [0, -34, 34, -68, 68, -102, 102];
 const staggered = [-17, 17, -51, 51, -85, 85];
 const rows = [-47, -81, 47, 81, -115, 115, -149, 149, -183, 183, -217, 217];
 
-export function raceTags(scene: Scene, markers: RaceMarker[]) {
+export function raceTags(scene: Scene, markers: RaceMarker[], tagTop = 0) {
   const active = scene.racers.flatMap((r, i) =>
     r.finished ? [] : [{ i, r, p: r.body.translation() }],
   );
@@ -34,15 +34,16 @@ export function raceTags(scene: Scene, markers: RaceMarker[]) {
     });
   }
   const used: RaceMarker[] = [];
+  const top = Math.max(0, tagTop);
   return active.map(({ i, r, p }) => {
     const left = r.fuel.length || r.exhaust ? 30 : 16;
     const right = r.glide?.open ? 36 : r.liftTicks ? 31 : 16;
     let best = Infinity;
     let chosen: RaceMarker | undefined;
-    const baseY = Math.max(0, Math.min(480, p.y));
+    const baseY = Math.max(top, Math.min(480, p.y));
     for (const dy of rows) {
       const y = baseY + dy;
-      if (y < 18 || y > 462) continue;
+      if (y < top + 18 || y > 462) continue;
       for (const dx of Math.abs(dy) === 81 ? staggered : offsets) {
         const x = Math.max(
           scene.bounds.left + left + 2,
@@ -67,7 +68,7 @@ export function raceTags(scene: Scene, markers: RaceMarker[]) {
     // A runner outside the view can still be identified at the edge.
     const tag = chosen ?? {
       x: Math.max(scene.bounds.left + left, Math.min(scene.bounds.right - right, p.x)),
-      y: p.y < 0 ? 18 : 462,
+      y: p.y < top ? top + 18 : 462,
       left,
       right,
       height: 16,

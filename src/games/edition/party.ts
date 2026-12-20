@@ -2298,8 +2298,15 @@ export async function play() {
     const density = frameWorld();
     if (phase === "ready" || phase === "race")
       view.follow(scene.racers[demo ? maker : (room?.seat ?? 0)].body.translation());
+    const hudBottom = (
+      goalBar.hidden ? (dispatch.hidden ? get("section") : dispatch) : goalBar
+    ).getBoundingClientRect().bottom;
+    const mapScale = Math.min(1.25, canvas.clientWidth / 800) * density;
     context.save();
     view.apply(context);
+    // The HUD is in screen pixels. Place badges in this seat's camera coordinates.
+    const camera = context.getTransform();
+    const tagTop = (hudBottom * density + view.overviewBottom * mapScale - camera.f) / camera.d;
     draw(
       display ?? scene,
       now,
@@ -2309,14 +2316,10 @@ export async function play() {
       route ?? (aiming ? { parcel: true } : undefined),
       undefined,
       0,
-      { maker: display ? viewed : maker, reduced: reduced.matches },
+      { maker: display ? viewed : maker, reduced: reduced.matches, tagTop },
     );
     context.restore();
     context.save();
-    const hudBottom = (
-      goalBar.hidden ? (dispatch.hidden ? get("section") : dispatch) : goalBar
-    ).getBoundingClientRect().bottom;
-    const mapScale = Math.min(1.25, canvas.clientWidth / 800) * density;
     context.setTransform(
       mapScale,
       0,

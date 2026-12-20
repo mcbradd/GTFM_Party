@@ -2663,7 +2663,7 @@ export function painter(c: CanvasRenderingContext2D) {
     route?: { start?: Point; parcel?: boolean; zone?: boolean },
     inspected?: Prop,
     angle = 0,
-    edition?: { maker: number; reduced: boolean },
+    edition?: { maker: number; reduced: boolean; tagTop?: number },
   ) => {
     if (edition) {
       if (edition.reduced) time = 0;
@@ -3106,7 +3106,7 @@ export function painter(c: CanvasRenderingContext2D) {
           expedition(c, i, p, r.facing, stride, wet, !!r.cargo);
         }
       });
-      const tags = raceTags(scene, markers);
+      const tags = raceTags(scene, markers, edition?.tagTop);
       // Paint every connector before any badge so lines never cross the digits.
       c.save();
       c.lineWidth = 2;

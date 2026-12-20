@@ -3,6 +3,7 @@ import { courseBounds, type Point, type river } from "./river";
 const center = { x: 500, y: 240 };
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const minimum = 1000 / (courseBounds.right - courseBounds.left);
+const strip = { top: 6, height: 24 };
 
 export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel: () => void) {
   let x = 500,
@@ -70,7 +71,7 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
     ctx.save();
     ctx.fillStyle = "#102636cc";
     ctx.beginPath();
-    ctx.roundRect(340, 6, 320, 24, 12);
+    ctx.roundRect(340, strip.top, 320, strip.height, 12);
     ctx.fill();
     ctx.fillStyle = "#fff8df50";
     ctx.fillRect(350, 16, 300, 4);
@@ -212,6 +213,9 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
     startRace,
     follow,
     apply,
+    get overviewBottom() {
+      return zoom === minimum ? 0 : strip.top + strip.height;
+    },
     overview,
     down,
     drag,
