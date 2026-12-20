@@ -15,7 +15,7 @@ import { equipmentFor, trailingTraits } from "./phrasing.ts";
 import { offline } from "./power.ts";
 import type { Costume, Interest } from "./roles";
 import { invalidDraft, nounForms, searchKey } from "./spellings.ts";
-import { addDestinations, type Coating } from "./surfaces";
+import { addDestinations, type Coating } from "./surfaces.ts";
 import { adjectiveSpec, briefs, definition, orderOf } from "./vocabulary.ts";
 
 type Kind = "plank" | "crate" | "spring" | "ball" | "boat" | "cloud" | "rocket" | "fish" | "bird";
