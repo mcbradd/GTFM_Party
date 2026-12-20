@@ -113,17 +113,7 @@ export function generateTerrain(
     for (const rock of path.solids) {
       if (feet > rock.y + 17 && ahead(rock.x + (direction < 0 ? rock.width : 0), 82)) return true;
     }
-    const { left, right } = path.creek;
-    if (feet > bank + 20) return false;
-    // Deep water requires a creation.
-    return (
-      feet >= bank - 12 &&
-      [
-        left,
-        right,
-        
-      ].some((edge) => ahead(edge, 49) && edge !== (direction > 0 ? right : left))
-    );
+    return false;
   }
   return {
     path, shelves,base,

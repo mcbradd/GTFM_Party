@@ -267,6 +267,7 @@ export function river(
   const props: Prop[] = [];
   const creek = terrain.path?.creek;
   const channel=(x:number)=>creek&&x>creek.left-140?creek:{left:terrain.near,right:terrain.far};
+  const basinWater=creek?new R.Cuboid((creek.right-creek.left)/2,150):undefined;
   const banks = [
     [bounds.left, terrain.near],
     [terrain.far, creek?.left ?? bounds.right],
@@ -327,11 +328,12 @@ export function river(
       jumpBuffer: 0,
       ascending: false,
       descending: false,
+      dropShelf:-1,
       finished: false,
       collected: false,
       switched: false,
       snacks: new Set<Prop>(),
-      assists:new Set<Prop>(),
+      assists:new Set<string>(),
       usedPickups: new Set<Prop>(),
       fuel: [] as number[],
       exhaust: 0,
@@ -387,7 +389,7 @@ export function river(
         idea.outlet !== "up"
       ) {
         // Put a tailwind behind the runner and downdrafts over the crossing.
-        if (idea.outlet === "down") spot = { x: midstream, y: Math.max(idea.h / 2, bank - 190) };
+        if (idea.outlet === "down") spot = { x: feet<bank-140?pos.x:midstream, y: Math.max(skyTop+idea.h / 2, feet - 190) };
         else {
           const side = idea.outlet === "left" ? 1 : -1;
           spot = {
@@ -426,7 +428,7 @@ export function river(
             .map((s) => s.y),
         );
         const landing=terrain.shelves.find(p=>Math.abs(p.y-feet)<3 && pos.x>=p.x-14&&pos.x<=p.x+p.width+14);
-        const placement=landing&& (idea.bouncy||idea.launchSpeed)?Math.min(landing.x+landing.width-idea.w/2,Math.max(landing.x+idea.w/2,pos.x)):x;
+        const placement=landing&& (idea.bouncy||idea.launchSpeed)?pos.x:x;
         let y = onTrail ? Math.min(surface,feet) - idea.h / 2 : idea.fixed ? bank - 16 + idea.h / 2 : bank - 90;
         // Before GO several loads can spawn without a physics step between them.
         if (!idea.fixed)
@@ -509,7 +511,11 @@ export function river(
       for(const r of racers){
         if(r.finished||r.mode||r.body.linvel().y< -1)continue;
         const feet=r.body.translation().y+24;
-        if(feet<=p.y+1 && !(r.descending&&feet>p.y-4)) mask|=r.bit;
+        if(r.dropShelf===i){
+          if(feet<=p.y+1)continue;
+          r.dropShelf=-1;
+        }
+        if(feet<=p.y+1)mask|=r.bit;
       }
       const groups=0x007f0000|mask;
       if(shelves[i].collisionGroups()!==groups)shelves[i].setCollisionGroups(groups);
@@ -570,7 +576,7 @@ export function river(
       r.body.setLinvel({ x: r.body.linvel().x, y: 0 }, true);
     }
     if (!floor && y + 24 < bank - 1){
-      if((r.layer||r.descending)&&terrain.shelves.some(p=>Math.abs(y+24-p.y)<1 && x>=p.x-2 && x<=p.x+p.width+2 && !r.body.linvel().y))landOn(r,0);
+      if(r.layer&&terrain.shelves.some(p=>Math.abs(y+24-p.y)<1 && x>=p.x-2 && x<=p.x+p.width+2 && Math.abs(r.body.linvel().y)<1))landOn(r,0);
       return;
     }
     landOn(r, floor?.layer ?? 0);
@@ -1205,7 +1211,8 @@ export function river(
       if (!target.smoky && !target.burning && !target.grows && target.coating !== "muddy") continue;
       const collider = target.body.collider(0);
       if (target.wet || (target.grows && target.hydrated)) wet.add(target);
-      if (collider.intersectsShape(riverWater, { x: 500, y: water + 150 }, 0)) wet.add(target);
+      if (collider.intersectsShape(riverWater, { x: 500, y: water + 150 }, 0) ||
+        (basinWater&&creek&&collider.intersectsShape(basinWater,{x:(creek.left+creek.right)/2,y:water+150},0))) wet.add(target);
       for (const source of sources) {
         if (source === target) continue;
         if (
@@ -1263,7 +1270,7 @@ export function river(
       if (!seed.grows || seed.grip) continue;
       const here = seed.body.translation();
       const bottom = here.y + seed.h / 2;
-      const inWater = bottom >= water && here.x > 500 - gap / 2 && here.x < 500 + gap / 2;
+      const inWater = bottom>=water && here.x>channel(here.x).left&&here.x<channel(here.x).right;
       // A falling seed waits for a resting surface. The river itself can anchor roots.
       if (!inWater && !seed.fixed) {
         if (Math.abs(seed.body.linvel().y) > 12) continue;
@@ -1922,6 +1929,7 @@ export function river(
       const y = dy * strength * 3100 * world.timestep;
       const limit = (v: number, delta: number) =>
         delta > 0 ? Math.min(delta, Math.max(0, 490 - v)) : Math.max(delta, Math.min(0, -490 - v));
+      if(seat!==undefined && (limit(v.x,x)||limit(v.y,y)))racers[seat].assists.add(source.word);
       target.setLinvel({ x: v.x + limit(v.x, x), y: v.y + limit(v.y, y) }, true);
     }
   }
@@ -1941,12 +1949,14 @@ export function river(
       yield { target, point, dx, dy, distance };
     }
   }
-  function attract(source: Prop, personal?: readonly Prop[]) {
+  function attract(source: Prop, seat?:number) {
+    const personal=seat===undefined?undefined:crossings[seat];
     for (const { target, dx, dy, distance } of magneticTargets(
       source.body.translation(),
       source,
       personal,
     )) {
+      if(seat!==undefined)racers[seat].assists.add(source.word);
       const force = ((1 - distance / 300) * 3800 * world.timestep) / distance;
       const v = target.body.linvel();
       target.body.setLinvel({ x: v.x + dx * force, y: v.y + dy * force }, true);
@@ -2528,6 +2538,7 @@ export function river(
         r.layer,
         r.ascending,
         r.descending,
+        r.dropShelf,
         ...crossings[racers.indexOf(r)].map((p) => p.body.handle),
       ].join("/");
       const same = groups.find(
@@ -2794,7 +2805,15 @@ export function river(
     racers.forEach((r, i) => {
       if (r.finished) return;
       const m = inputs[i];
-      if (m.dropPressed && (r.layer || terrain.shelves.some(p=>Math.abs(p.y-r.body.translation().y-24)<2)) && r.grace) {
+      if(m.dropPressed && !r.layer && r.grace){
+        const {x,y}=r.body.translation();
+        r.dropShelf=terrain.shelves.findIndex(p=>Math.abs(p.y-y-24)<2&&x>=p.x-14&&x<=p.x+p.width+14);
+        if(r.dropShelf>=0){
+          r.grace=0;
+          r.body.setLinvel({x:r.body.linvel().x,y:160},true);
+        }
+      }
+      if(m.dropPressed && r.layer && r.grace){
         r.descending = true;
         r.ascending = false;
         r.grace = 0;
@@ -2847,7 +2866,7 @@ export function river(
       if (m.jump && !grounded && !r.grace && !r.stride && r.fuel.length) {
         const thrust = r.fuel.pop()!;
         const v = r.body.linvel();
-        r.body.setLinvel({ x: v.x, y: Math.min(v.y, -Math.min(720, 320 + thrust * 0.8)) }, true);
+        r.body.setLinvel({ x: v.x, y: Math.min(v.y, -Math.min(1200, 820 + thrust * 0.8)) }, true);
         r.exhaust = Math.round(0.2 / world.timestep);
       }
       Object.assign(r, motion);
@@ -2895,7 +2914,7 @@ export function river(
           moveInWater(mount, mount.waterRide && autonomous);
       }
       for (const source of pieces) {
-        if (source.magnetic) attract(source, pieces);
+        if (source.magnetic) attract(source,seat);
         if (source.airflow) blow(source, seat);
         if (source.launchSpeed) launchCargo(source, pieces);
         if (source.conveyor && source.friction) convey(source, pieces);
@@ -3016,7 +3035,7 @@ export function river(
       // Only a used personal object counts, once. Shared props and
       // another player's creations never satisfy this requirement.
       for(const item of own){
-        if(item===r.standing||item===r.mode?.item||item===r.cargo?.item||r.usedPickups.has(item)||activated[seat]===item)r.assists.add(item);
+        if(item===r.standing||item===r.mode?.item||item===r.cargo?.item||r.usedPickups.has(item)||activated[seat]===item)r.assists.add(item.word);
       }
       if (goal && !r.collected) {
         if (
@@ -3607,7 +3626,7 @@ export function river(
       return hit ? Math.max(0, hit.timeOfImpact - ropeOffset(rod)) : 260;
     },
     rainDistance(source: Prop, x: number) {
-      const limit = (Math.abs(x - 500) < gap / 2 ? water : 480) - source.body.translation().y;
+      const limit = (x>channel(x).left&&x<channel(x).right? water : 480) - source.body.translation().y;
       return Math.min(limit, rainHit(source, x)?.timeOfImpact ?? limit);
     },
     flagSpot,

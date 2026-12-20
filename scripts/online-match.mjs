@@ -228,7 +228,12 @@ try {
           // off early, the others stay on the ground until the next bank.
           if(height>20 && distance<(j%2?2050:2480) && !goal.includes("Lift ") &&
             Date.now()-lastBuild>800 && launches<6){
-            await p.locator('[data-piece="hot air balloon"]').click({timeout:2500});
+            if(launches===(j%2?0:1)){
+              if(key)await p.keyboard.up(key);
+              await buildCrossing(p,"balloon");
+              await waitForLayer("Lift ");
+              if(key)await p.keyboard.down(key);
+            }else await p.locator('[data-piece="hot air balloon"]').click({timeout:2500});
             lastBuild=Date.now();
             launches++;
           }
@@ -254,7 +259,7 @@ try {
           await p.waitForTimeout(25);
         }
         assert.match(await hud.innerText(), /↑ Jump/);
-        assert.doesNotMatch(await hud.innerText(),/Use builds/);
+        assert.doesNotMatch(await hud.innerText(),/Use different items/);
         if(j<2)console.log("P"+(j+1),"reached the upper mill with",launches,"lift requests");
         for (const layer of ["Sluice", "Wheel deck"]) {
           await p.keyboard.press("w", { delay: 90 });
@@ -338,7 +343,7 @@ try {
         "\n\n" +
         report +
         "\n\nP1, P3 and P5 activated the raised apple from the ground. P2, P4 and P6 still needed it, then jumped to collect it. All six created crossings, climbed two layers, dropped one, climbed again and finished." +
-        "\n\nP6 missed the unaided jump, climbed out of the water, kept switch credit, built a crossing and finished. Finishers used at least three creations on each generated field. All six courses, scores, maker handoffs and rematch agreed.\n",
+        "\n\nP6 missed the unaided jump, climbed out of the water, kept switch credit, built a crossing and finished. Finishers used at least three different creations on each generated field. All six courses, scores, maker handoffs and rematch agreed.\n",
     );
 } finally {
   await browser.close();

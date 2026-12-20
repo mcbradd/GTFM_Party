@@ -201,7 +201,7 @@ export async function play() {
  <form id="crossing" hidden>
    <label>Type, then tap terrain <input aria-label="Your crossing" role="combobox" aria-autocomplete="list" aria-controls="crossingWords" aria-expanded="false" maxlength="64" autocomplete="off" placeholder="plank, loose crate…"></label>
    <div id="crossingWords" role="listbox" aria-label="Crossing words" hidden></div>
-   <button>Build</button><button type="button" data-piece="plank">Plank</button><button type="button" data-piece="hot air balloon">Balloon</button>
+   <button>Build</button><button type="button" data-piece="plank">Plank</button><button type="button" data-piece="hot air balloon">Hot air</button>
  </form>
  <p role="status"></p>
  </main>`;
@@ -567,7 +567,7 @@ export async function play() {
       hint += " · ↑ Leap";
     else if (Math.abs(dx)<=26 && height<=3 && runner.grace)hint="↑ Jump";
     if(runner.liftTicks)hint+=" · Lift "+Math.ceil(runner.liftTicks/120)+"s";
-    if(runner.assists.size<required)hint+=" · Use builds "+runner.assists.size+"/"+required;
+    if(runner.assists.size<required)hint+=" · Use different items "+runner.assists.size+"/"+required;
     if (racing && runner.finished) crossingForm.hidden = true;
     const text =
       racing && !demo
@@ -1209,7 +1209,7 @@ export async function play() {
     if (built.fixed && (built.bouncy || built.launchSpeed)) return "Land on top to bounce";
     if (built.pickupOnly) {
       if (built.thrust) return actionLabel(built) + ", then jump again in midair";
-      if (built.balloonLift) return "Lift to rise, Down to release";
+      if (built.balloonLift) return "Down releases lift · Try a jetpack or spring next";
       if (built.fallSpeed) return actionLabel(built) + ", then jump to glide. Down dives";
       return actionLabel(built) + " for speed. Only the maker’s snacks count";
     }
@@ -1293,7 +1293,7 @@ export async function play() {
         value.length > 64 ||
         !scene.buildCrossing(seat, value, at)
       ) {
-        if (seat === room.seat) status.textContent = "Place the whole object above the ground.";
+        if (seat === room.seat) status.textContent = "Place the whole object in open space.";
         else if (host) room.send(["rejectCrossing", turn(), seat]);
         return;
       }
@@ -1537,7 +1537,7 @@ export async function play() {
         ? "Tap to place. Tap the map to travel. Pinch to zoom."
         : "Click to place. Click the map to travel. Drag to pan or move a piece. Scroll to zoom.";
     if (room)
-      status.textContent = "Map or drag to explore · Use 3 creations to reach the high flag · 35s on edit";
+      status.textContent = "Map or drag to explore · Use 3 different items to reach the high flag · 35s on edit";
     hud();
   }
   second.onclick = () => {
@@ -2175,12 +2175,13 @@ export async function play() {
   function finish() {
     const missed = scene.racers.map((r, seat) => {
       const pending = [];
-      if (room && r.assists.size<required) pending.push("builds "+r.assists.size+"/"+required);
+
       if (scene.requireSwitch && !r.switched) pending.push("switch");
       if (scene.parcel && !r.collected) pending.push("parcel");
       const collected = scene.snackCount(r);
       if (collected < scene.snackGoal)
         pending.push(room ? collectionProgress(collected) : "snacks");
+      if(room && r.assists.size<required)pending.push("items "+r.assists.size+"/"+required);
       return pending.join(" + ") || "flag";
     });
     rounds.push({ url: opening, finishes: seats.map((s) => s.finish), missed });
@@ -2244,7 +2245,7 @@ export async function play() {
         if(!runner.finished && !runner.liftTicks && p.x>690+30*s.i && p.y>scene.terrain.base-28 &&
           ticks%12===0 && scene.crossings[s.i].length<builds &&
           !scene.nextSnack(p,runner) && (!scene.parcel||runner.collected)&&(!scene.requireSwitch||runner.switched))
-          receive(s.i,["buildCrossing",turn(),"hot air balloon",null,null]);
+          receive(s.i,["buildCrossing",turn(),runner.assists.has("hot air balloon")&&!runner.assists.has("balloon")?"balloon":"hot air balloon",null,null]);
         continue;
       }
       const delay = 42 + ((s.i - maker + 6) % 6) * 12;
