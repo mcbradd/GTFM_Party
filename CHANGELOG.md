@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+447.1** · [3cb9238](https://github.com/mcbradd/GTFM_Party/commit/3cb923800f7c6e16deee83bd35b4eaa0da5c9743) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50648203737) · Built 2026-12-20T16:08:27.484Z
+Verified **v0.1.2+448.1** · [cf912cc](https://github.com/mcbradd/GTFM_Party/commit/cf912cc0ce31cf92d6f56c46b19ad45f1a2496ad) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50648610736) · Built 2026-12-20T16:12:33.005Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [cf912cc](https://github.com/mcbradd/GTFM_Party/commit/cf912cc0ce31cf92d6f56c46b19ad45f1a2496ad) | Pair maker locks with reachable matching keys in either order (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [3cb9238](https://github.com/mcbradd/GTFM_Party/commit/3cb923800f7c6e16deee83bd35b4eaa0da5c9743) | Keep multicolor keycard sets intact across shared course placements and reloads (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [d8235c4](https://github.com/mcbradd/GTFM_Party/commit/d8235c47742824501ca1458108f64db20019ebd8) | Let drivers steer off the starting pack in shared races (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [87c85c2](https://github.com/mcbradd/GTFM_Party/commit/87c85c2492f0f56afacc028d69f2327a1f58b402) | Keep each named color in shared maker lists (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
