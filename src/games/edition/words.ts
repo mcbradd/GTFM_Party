@@ -2654,6 +2654,49 @@ function sharedNouns(text: string, single?: CoursePiece) {
   return parts.join("");
 }
 
+// "With its key" describes a playable pair. Reserve a separate
+// pickup so a racer never needs the contents to open the same lock.
+function matchingKeys(text: string): CoursePiece | undefined {
+  const pair = text.match(
+    /^(.+)\s+(?:and|with)\s+(?:(?:its|their|(?:an? |the )?matching) (.+)|(?:an? |the )?(.+?) for (?:it|them))$/i,
+  );
+  if (!pair) return;
+  const partner = searchKey(pair[2] ?? pair[3]).trim();
+  const key = lookup(partner)?.keyType ? undefined : singlePiece(pair[1]);
+  if (key?.keyRing) return;
+  const kind = key?.keyType ?? lookup(partner)?.keyType;
+  if (kind !== "regular" && kind !== "card") return;
+  const first = coursePiece(key ? partner : pair[1].replace(/,$/, ""));
+  if (!first || (first.nextBuilds?.length ?? 0) >= 7) return;
+  const locks: CoursePiece[] = [];
+  const keys = new Set<string>();
+  for (const name of [first.name, ...(first.nextBuilds ?? [])]) {
+    let item = singlePiece(name);
+    if (!item || item.open || item.broken || (!item.doorway && !item.lootContainer)) return;
+    if (key?.sampleColor && !item.lockTint && !item.sampleColor) {
+      item = singlePiece(key.sampleColor, item);
+      if (!item) return;
+    }
+    const lock = item.locked ? item : singlePiece("locked", item);
+    if (!lock?.locked) return;
+    locks.push(lock);
+    const color = lock.lockTint?.name ?? lock.sampleColor;
+    if (key?.sampleColor && color !== key.sampleColor) return;
+    keys.add([color, kind === "card" ? "keycard" : "key"].filter(Boolean).join(" "));
+  }
+  const label = [...keys].join(" and ");
+  const pickup = singlePiece(label);
+  if (!pickup?.unlocks || (keys.size > 1 && pickup.rewards?.length !== keys.size)) return;
+  if (key) return { ...pickup, nextBuilds: locks.map((lock) => lock.name) };
+  return {
+    ...locks[0],
+    nextBuilds: [
+      ...locks.slice(1).map((lock) => lock.name),
+      label.length <= 64 ? label : pickup.name,
+    ],
+  };
+}
+
 export function coursePiece(
   text: string,
   target?: Existing & { name?: string },
@@ -2661,6 +2704,10 @@ export function coursePiece(
 ): CoursePiece | undefined {
   const piece = singlePiece(text, target, personal);
   if (personal || target || invalidDraft(text) || piece?.keyRing) return piece;
+  if (!piece) {
+    const paired = matchingKeys(text.trim());
+    if (paired) return paired;
+  }
   const expanded = sharedNouns(text, piece);
   if (piece && expanded === text) return piece;
   text = expanded;
