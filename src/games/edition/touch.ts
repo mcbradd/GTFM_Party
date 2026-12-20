@@ -1,5 +1,10 @@
 // Match the P1 keyboard bindings while keeping held fingers independent of keys.
-export function touchControls(field: HTMLElement, codes: string[], tap: (code: string) => void) {
+export function touchControls(
+  field: HTMLElement,
+  codes: string[],
+  tap: (code: string) => void,
+  changed: (event: Event) => void,
+) {
   const held = new Map<number, string[]>();
   function down(code: string) {
     for (const value of held.values()) if (value.includes(code)) return true;
@@ -29,7 +34,7 @@ export function touchControls(field: HTMLElement, codes: string[], tap: (code: s
       b.onpointerdown = (e) => {
         e.preventDefault();
         b.setPointerCapture(e.pointerId);
-        press(e.pointerId, [codes[i]]);
+        press(e, [codes[i]]);
       };
       if (i < 4)
         b.onpointermove = (e) => {
@@ -42,13 +47,16 @@ export function touchControls(field: HTMLElement, codes: string[], tap: (code: s
           if (e.clientX >= right.left) next.push(codes[1]);
           if (e.clientY < left.top) next.push(codes[2]);
           if (e.clientY > left.bottom) next.push(codes[3]);
-          press(e.pointerId, next);
+          press(e, next);
         };
       b.onpointerup =
         b.onpointercancel =
         b.onlostpointercapture =
           (e) => {
-            if (held.delete(e.pointerId)) highlight();
+            if (held.delete(e.pointerId)) {
+              changed(e);
+              highlight();
+            }
           };
       return b;
     },
@@ -56,7 +64,11 @@ export function touchControls(field: HTMLElement, codes: string[], tap: (code: s
   function highlight() {
     buttons.forEach((b, i) => b.classList.toggle("held", down(codes[i])));
   }
-  function press(id: number, next: string[]) {
+  function press(event: PointerEvent, next: string[]) {
+    const id = event.pointerId;
+    const prior = held.get(id);
+    if (prior && prior.length === next.length && prior.every((code, i) => code === next[i])) return;
+    changed(event);
     const fresh = next.filter((code) => !down(code));
     held.set(id, next);
     highlight();

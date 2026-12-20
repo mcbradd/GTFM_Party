@@ -349,9 +349,18 @@ export async function play() {
   };
   const pressed = new Set<string>();
   const taps = new Set<string>();
-  const touch = touchControls(get(".field"), keys[0], (code) => {
-    if (phase === "race") taps.add(code);
-  });
+  let changedAt: number | undefined;
+  function controlChanged(event: Event) {
+    if (room && phase === "race") changedAt ??= event.timeStamp;
+  }
+  const touch = touchControls(
+    get(".field"),
+    keys[0],
+    (code) => {
+      if (phase === "race") taps.add(code);
+    },
+    controlChanged,
+  );
   const lens = placementLens(get(".field"), canvas);
   let touchAim: number | undefined;
   let placementPointer: number | undefined;
@@ -510,6 +519,7 @@ export async function play() {
   switchName.hidden = true;
   switchName.title = "Next switch (R) · Previous switch (Shift+R)";
   switchName.onclick = (e) => {
+    controlChanged(e);
     if (room && phase === "race") taps.add(e.shiftKey ? "PreviousDevice" : "KeyR");
   };
   goalBar.append(goalText, switchName);
@@ -898,7 +908,14 @@ export async function play() {
     sentAt = 0;
   const queued = new Map<number, Map<number, number>>();
   const lastSample = Array<number>(6).fill(-1);
-  function schedule(seat: number, mask: number, sample: unknown, viewed: unknown = sample) {
+  // Estimate each browser's monotonic clock offset from the shortest
+  // countdown round trip. The guest echoes immediately (RFC 5905, §8).
+  let probe = 0;
+  const bestTrip = Array<number>(6);
+  const offsets = Array<number>(6);
+  const frameTimes = new Float64Array(inputDelay);
+  const lastQueued = Array<number>(6);
+  function schedule(seat: number, mask: number, sample: unknown, viewed: unknown, stamp: unknown) {
     if (
       typeof sample !== "number" ||
       !Number.isInteger(sample) ||
@@ -913,7 +930,17 @@ export async function play() {
     )
       return;
     lastSample[seat] = sample;
-    const at = Math.max(ticks, sample + inputDelay);
+    // Compare the press with host frame boundaries, not the guest's replay
+    // progress. Never reopen a completed step or reorder one seat's packets.
+    let shared = sample;
+    if (typeof stamp === "number" && Number.isFinite(stamp) && Number.isFinite(offsets[seat])) {
+      const when = stamp + offsets[seat];
+      shared = ticks;
+      const oldest = Math.max(0, ticks - inputDelay);
+      while (shared > oldest && frameTimes[(shared - 1) % inputDelay] > when) shared--;
+    }
+    const at = Math.max(ticks, lastQueued[seat], shared + inputDelay);
+    lastQueued[seat] = at;
     let changes = queued.get(at);
     if (!changes) {
       changes = new Map();
@@ -985,6 +1012,12 @@ export async function play() {
     targets[0].fill(0);
     queued.clear();
     lastSample.fill(-1);
+    lastQueued.fill(0);
+    changedAt = undefined;
+    probe = 0;
+    bestTrip.fill(Infinity);
+    offsets.fill(NaN);
+    offsets[0] = 0;
     displayedTick = 0;
     sent = -1;
     start();
@@ -1030,13 +1063,14 @@ export async function play() {
       taps.has("PreviousDevice") ? previousDevice : 0,
     );
     taps.clear();
-    // Guests replay steps between draws. Schedule from the latest simulation
-    // tick like the host, but target the item visible when the player pressed.
+    const stamp = changedAt ?? performance.now();
+    changedAt = undefined;
+    // Use the displayed frame for targeting even when replay has advanced.
     if (sent === mask && (!mask || ticks - sentAt < refreshTicks)) return;
     sentAt = ticks;
     sent = mask;
-    if (room.seat) room.send(["keys", turn(), mask, ticks, displayedTick]);
-    else schedule(0, mask, ticks, displayedTick);
+    if (room.seat) room.send(["keys", turn(), mask, ticks, displayedTick, stamp]);
+    else schedule(0, mask, ticks, displayedTick, stamp);
   }
   // The host sequences the same inputs for every deterministic physics step.
   // Only the host advances the race clock. Clients replay ordered frame batches.
@@ -1045,6 +1079,21 @@ export async function play() {
     const [kind, round, value, ...values] = packet;
     if (round !== turn()) return;
     const host = room.seat === 0;
+    if (phase === "ready" && typeof value === "number" && Number.isFinite(value)) {
+      if (!host && kind === "sync") {
+        room.send(["echo", turn(), value, performance.now()]);
+        return;
+      }
+      if (host && kind === "echo" && from > 0 && probe && value === probe) {
+        const trip = performance.now() - probe;
+        const remote = values[0];
+        if (typeof remote === "number" && Number.isFinite(remote) && trip < bestTrip[from]) {
+          bestTrip[from] = trip;
+          offsets[from] = probe + trip / 2 - remote;
+        }
+        return;
+      }
+    }
     if (
       kind === "keys" &&
       host &&
@@ -1052,7 +1101,7 @@ export async function play() {
       validMask(value) &&
       (phase === "ready" || phase === "race")
     ) {
-      schedule(from, value, values[0], values[1]);
+      schedule(from, value, values[0], values[1], values[2]);
     } else if (
       kind === "clock" &&
       phase === "build" &&
@@ -1845,6 +1894,7 @@ export async function play() {
       (room ? onlineKeys : keys).some((codes) => codes.includes(e.code))
     ) {
       e.preventDefault();
+      if (!e.repeat) controlChanged(e);
       if (room && phase === "race" && e.code === "KeyR") {
         if (!e.repeat) taps.add(e.shiftKey ? "PreviousDevice" : "KeyR");
         return;
@@ -1855,7 +1905,7 @@ export async function play() {
     }
   };
   window.onkeyup = (e) => {
-    pressed.delete(e.code);
+    if (pressed.delete(e.code)) controlChanged(e);
   };
   function releaseInputs() {
     pressed.clear();
@@ -2049,6 +2099,7 @@ export async function play() {
   }
   let last = performance.now();
   function frame(now: number) {
+    const frameStart = performance.now();
     if (room && now - last >= staleTicks * scene.dt * 1000) releaseInputs();
     const dt = Math.max(0, Math.min(0.1, (now - last) / 1000));
     last = now;
@@ -2081,6 +2132,10 @@ export async function play() {
         }
       } else if (remaining > 0 && (remaining -= dt) <= 0) submitCourse();
     } else if (phase === "ready") {
+      if (room && !room.seat && (!probe || now - probe >= 250)) {
+        probe = performance.now();
+        room.send(["sync", turn(), probe]);
+      }
       remaining = Math.max(0, remaining - dt);
       if (!remaining && !room?.seat) {
         room?.send(["go", turn()]);
@@ -2105,6 +2160,7 @@ export async function play() {
         // A render frame can straddle an input change. Split the packet
         // at that physics step so even a short jump survives replay.
         do {
+          if (room) frameTimes[ticks % inputDelay] = frameStart;
           tick(room ? masks : undefined);
           lag -= scene.dt;
         } while (lag >= scene.dt && ticks * scene.dt < 20 && !queued.has(ticks));
