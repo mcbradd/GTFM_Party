@@ -42,7 +42,14 @@ const clauses: Record<string, Record<string, string>> = {
   made: Object.fromEntries(materials.map((m) => [m, m === "wood" ? "wooden" : m])),
   that: verbs,
   which: verbs,
-  ride: { ride: "rideable", climb: "climbable" },
+  player: {
+    ride: "rideable",
+    climb: "climbable",
+    drive: "drivable",
+    steer: "drivable",
+    pilot: "drivable",
+    fly: "flying drivable",
+  },
 };
 
 export function trailingTraits(phrase: string, nounStart: (head: string[]) => number | undefined) {
@@ -64,7 +71,7 @@ export function trailingTraits(phrase: string, nounStart: (head: string[]) => nu
       const marker = markers[j],
         connector = marker[1];
       if (connector !== "and")
-        options = clauses[connector.endsWith("i can") ? "ride" : connector.split(" ")[0]];
+        options = clauses[connector.endsWith("i can") ? "player" : connector.split(" ")[0]];
       const offset = marker.index! + marker[0].length;
       const value = phrase.slice(offset, markers[j + 1]?.index).trim();
       if (!Object.hasOwn(options, value)) {
@@ -76,7 +83,7 @@ export function trailingTraits(phrase: string, nounStart: (head: string[]) => nu
           replace: (choice: string) => phrase.slice(0, offset) + " " + choice + rest,
         };
       }
-      traits.push(options[value]);
+      traits.push(...options[value].split(" "));
       if (value.startsWith("can ")) options = canContinue;
     }
     head.splice(start, 0, ...traits);

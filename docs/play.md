@@ -62,6 +62,8 @@ Touch the lower left to center the stick under your thumb. Drag a little to walk
 
 Move close to an object to light up its action on the lower right. Tap **Drive** beside a parked car and steer left or right. Tap **Climb** beside a ladder, tree, boulder or stairs and drag up or down. Release the stick to hold your place. Tap **Exit** to let go, even halfway up a ladder. On a keyboard, E enters and exits. Several players can climb together. A vehicle has one driver. If several players activate it on the same tick, the closest gets the seat. An equal closest tie leaves it open.
 
+Try `a couch I can drive`, `a floating log I can steer` or `a bed I can fly`. A drivable land object gets wheels. These creations wait for a driver unless you add a speed or direction. A plain `hot air balloon` gives a short lift. With `a hot air balloon I can pilot`, tap **Drive** and steer the basket in both directions. Tap **Exit** to drop from it. A `bed that flies` moves on its own.
+
 Try a **parked flying broom** or a **parked dragon** beside the start. Tap **Ride** and steer up and sideways, then tap **Exit** to dismount. Add **saddled** or **rideable** to an animal or a moving surface, such as a **rideable floating log**. **Unrideable** removes steering and leaves the object's own movement intact. The same one-seat tie rule applies.
 
 Build a **dolphin**, **blue whale**, **hammerhead shark**, **orca**, **narwhal** or **manta ray**. Walk to the quay, tap **Ride** and steer across. When the hint says **Exit onto the bank**, tap **Exit**. Try an **unrideable dolphin** for a moving platform that swims on its own.

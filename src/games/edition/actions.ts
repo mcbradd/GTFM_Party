@@ -63,6 +63,7 @@ export function modePosition({ kind, item, progress, side }: Mode): Point {
   if (kind !== "Climb") {
     if (item.art === "skateboard" || item.art === "skates" || (item.iceGrip && kind === "Ride"))
       return { x: at.x, y: at.y - item.h / 2 - 24 };
+    if (item.balloon === "basket") return { x: at.x, y: at.y + item.h * 0.54 };
     if (item.ballStyle === "shell" && item.round) return { x: at.x, y: at.y };
     if (item.saddleHeight && !item.wheels)
       return { x: at.x, y: at.y + (0.5 - item.saddleHeight) * item.h - 16 };

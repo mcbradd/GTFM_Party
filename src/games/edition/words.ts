@@ -865,6 +865,7 @@ for (const group of [
   "sleeping sleepy asleep resting",
   "awake alert",
   "rideable ridable mountable saddled",
+  "drivable driveable steerable",
   "unrideable unridable unmountable",
   "climbable scalable",
   "unclimbable unscalable",
@@ -1091,7 +1092,7 @@ for (const group of [
   "waterproof absorbent",
   "round square",
   "long short",
-  "rideable unrideable",
+  "rideable drivable unrideable",
   "climbable unclimbable",
   "flat tall",
 ]) {
@@ -1160,6 +1161,7 @@ const movementTraits = new Set([
   "sinking",
   "swimming",
   "wheeled",
+  "drivable",
   "parachuting",
   "rocket-powered",
   "heavy",
@@ -1420,7 +1422,12 @@ export function describe(text: string, selected?: Existing, course = false) {
   const edible =
     !has("inedible") &&
     (has("edible") || !!added || (!!base.lure && base.lure !== "toy" && !base.applies));
-  const wheels = has("wheeled") || (!!base.wheels && !has("wheel-less"));
+  // Give improvised land vehicles wheels. Aircraft and watercraft steer
+  // with their own movement model and keep their original silhouettes.
+  const drive = has("drivable");
+  const chassis =
+    drive && !flying && !swimming && !has("floating") && !riverCraft(base) && !base.iceGrip;
+  const wheels = has("wheeled") || ((!!base.wheels || chassis) && !has("wheel-less"));
   const pace =
     (base.wheels && !wheels ? 0 : base.speed) ||
     (mood || wheels || swimming || (winged && flying) || has("self-propelled") ? 105 : 0);
@@ -1580,7 +1587,11 @@ export function describe(text: string, selected?: Existing, course = false) {
     ...base,
     mountAction:
       base.mountAction ??
-      ((has("rideable") || flyingMount) && !wheels ? ("Ride" as const) : undefined),
+      ((has("rideable") || flyingMount) && !wheels
+        ? ("Ride" as const)
+        : drive
+          ? ("Drive" as const)
+          : undefined),
     unrideable: has("unrideable"),
     riderJumpSpeed:
       jumpSpeed ||
@@ -1658,7 +1669,7 @@ export function describe(text: string, selected?: Existing, course = false) {
     caffeinated: !has("sleeping") && !has("decaf") && (has("caffeinated") || !!base.caffeinated),
     balloon: base.balloon,
     balloonLift:
-      base.balloon && flying
+      base.balloon && flying && !(drive && base.balloon === "basket")
         ? (base.balloon === "basket" ? 176 : 132) * Math.sqrt(size) * (has("light") ? 1.25 : 1)
         : 0,
     canopy: base.canopy,
@@ -1869,6 +1880,7 @@ const courseTraits = new Set([
   "jumping",
   "grounded",
   "rideable",
+  "drivable",
   "unrideable",
   "climbable",
   "unclimbable",
@@ -2270,8 +2282,21 @@ export function coursePiece(
       )
         return;
     }
+    const driving = modifiers.includes("drivable");
+    if (
+      driving &&
+      ((animal && !airborne) ||
+        (base.mountAction === "Ride" && !airborne && !afloat) ||
+        modifiers.includes("sinking") ||
+        !(onRoad || airborne || afloat))
+    )
+      return;
+    // An explicit request for controls waits at the start unless the maker
+    // supplied a speed or direction. Steering supplies power once boarded.
+    const waiting = driving && !modifiers.some((m) => m && beltTraits.has(m));
+    if (waiting) piece.speed = 0;
     // A saddle grants steering. The noun or another modifier supplies locomotion.
-    if (modifiers.includes("rideable") || modifiers.includes("unrideable")) {
+    if (driving || modifiers.includes("rideable") || modifiers.includes("unrideable")) {
       if (
         !mobile ||
         !(animal || airborne || afloat || onRoad || jumper) ||
@@ -2433,7 +2458,7 @@ export function coursePiece(
         base.noun === "fish" ||
         modifiers.includes("left") ||
         modifiers.includes("right");
-      const resting = piece.sleeping || modifiers.includes("stopped");
+      const resting = waiting || piece.sleeping || modifiers.includes("stopped");
       // Buoyancy alone doesn't turn hand-held cargo into a powered ride.
       const carry =
         portable &&
@@ -2455,7 +2480,7 @@ export function coursePiece(
     }
     if (airborne) {
       if (!passive) return;
-      const resting = piece.sleeping || modifiers.includes("stopped");
+      const resting = waiting || piece.sleeping || modifiers.includes("stopped");
       const speed = resting ? 0 : piece.speed || (piece.outlet === "left" ? -105 : 105);
       return {
         ...piece,
