@@ -396,7 +396,7 @@ export async function play() {
   const adjective = new URLSearchParams(location.search).get("adjective");
   if (!requested && adjective && communityAdjectives.has(adjective))
     input.value = adjective + " crate";
-  let placementQueue: { name: string; circuit?: Idea["circuit"] }[] = [];
+  let placementQueue: { name: string; placementGroup?: Idea["placementGroup"] }[] = [];
   input.addEventListener("input", () => {
     placementQueue = [];
   });
@@ -1955,8 +1955,8 @@ export async function play() {
       return;
     }
     const fit = fits(pos);
-    const wiring = !selected && placementQueue[0]?.name === input.value && placementQueue[0].circuit;
-    const idea = fit && wiring ? { ...fit, circuit: wiring } : fit;
+    const group = !selected && placementQueue[0]?.name === input.value && placementQueue[0].placementGroup;
+    const idea = fit && group ? { ...fit, placementGroup: group } : fit;
     if (!idea) {
       const surface = piece();
       if (!surface) {
@@ -1993,13 +1993,13 @@ export async function play() {
         status.textContent = "Remove the shared parcel before giving each racer a vehicle.";
         return;
       }
-      const original = { ...(coursePiece(item.name) ?? describe(item.name)), circuit: item.circuit };
+      const original = { ...(coursePiece(item.name) ?? describe(item.name)), placementGroup: item.placementGroup };
       const from = item.body.translation();
       if (!scene.edit(item, idea, pos)) {
         status.textContent = "Leave room for the whole piece or cancel to keep the original.";
         return;
       }
-      if (original.name !== idea.name) item.circuit = idea.circuit;
+      if (original.name !== idea.name) item.placementGroup = idea.placementGroup;
       const required = scene.requireSwitch;
       const priorGoal = scene.snackGoal;
       scene.snackGoal = priorGoal;
@@ -2030,7 +2030,7 @@ export async function play() {
     const pending = placementQueue[0]?.name === previous ? placementQueue : [];
     let remainingParts = idea.nextBuilds?.map((name, i) => ({
       name,
-      circuit: idea.circuit && { ...idea.circuit, index: i + 1 },
+      placementGroup: idea.placementGroup && { ...idea.placementGroup, index: i + 1 },
     })) ?? pending.slice(1);
     if (idea.nextBuilds?.length === 1) {
       const partner = coursePiece(idea.nextBuilds[0]);

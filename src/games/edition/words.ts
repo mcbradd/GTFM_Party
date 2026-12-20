@@ -1368,24 +1368,31 @@ export function creationWords(piece: CoursePiece, phrase?: string) {
   return words;
 }
 
-// The maker supplies a circuit's color once. Preserve it on the first
-// remaining machine if its controller is removed or placed later.
+// A matching lock or machine can inherit a color from another piece.
+// Reserve it once even when the original piece is removed or placed last.
 export function makerWords(pieces: readonly CoursePiece[]) {
   const claims = pieces.map((piece) => {
-    const group = piece.circuit;
+    const group = piece.placementGroup;
     const authored = group && singlePiece(group.inputs[group.index]);
     return creationWords(authored && authored.useKey === piece.useKey ? authored : piece);
   });
   pieces.forEach((piece, i) => {
-    const color = piece.circuit && circuitColor(piece);
-    if (!color) return;
-    const key = "adj:" + (colors.get(color) ?? color);
-    if (
-      !claims.some(
-        (words, j) => pieces[j].circuit?.source === piece.circuit?.source && words.has(key),
+    const group = piece.placementGroup;
+    if (!group) return;
+    const pigments =
+      piece.keyRing && piece.rewards
+        ? piece.rewards.map((key) => key.sampleColor)
+        : [piece.lockTint?.name ?? circuitColor(piece)];
+    for (const color of pigments) {
+      if (!color) continue;
+      const key = "adj:" + (colors.get(color) ?? color);
+      if (
+        !claims.some(
+          (words, j) => pieces[j].placementGroup?.source === group.source && words.has(key),
+        )
       )
-    )
-      claims[i].set(key, color);
+        claims[i].set(key, color);
+    }
   });
   return claims;
 }
@@ -2639,7 +2646,7 @@ export type CoursePiece = ReturnType<typeof describe> & {
   // Maker suggestions only. Each placed object has its own saved name.
   nextBuilds?: string[];
   // Retain the maker's words before matching colors and wiring are added.
-  circuit?: { source: string; inputs: string[]; index: number };
+  placementGroup?: { source: string; inputs: string[]; index: number };
   // One maker placement supplies a separate object to each racer at GO.
   perRacer?: CoursePiece;
   miniature?: ReturnType<typeof describe>;
@@ -2839,11 +2846,15 @@ function circuitBuild(text: string, split = true): CoursePiece | null | undefine
       const b = circuitBuild(phrase.slice(separator.index! + separator[0].length), false);
       if (!b) continue;
       const nextBuilds = [...a.nextBuilds!, b.name, ...b.nextBuilds!];
-      if (nextBuilds.length >= 8 || !a.circuit || !b.circuit) return null;
+      if (nextBuilds.length >= 8 || !a.placementGroup || !b.placementGroup) return null;
       return {
         ...a,
         nextBuilds,
-        circuit: { source: text, index: 0, inputs: [...a.circuit.inputs, ...b.circuit.inputs] },
+        placementGroup: {
+          source: text,
+          index: 0,
+          inputs: [...a.placementGroup.inputs, ...b.placementGroup.inputs],
+        },
       };
     }
   }
@@ -2892,7 +2903,7 @@ function circuitBuild(text: string, split = true): CoursePiece | null | undefine
   return {
     ...group[0].piece,
     nextBuilds: group.slice(1).map(({ name }) => name),
-    circuit: { source: text, index: 0, inputs: group.map((part) => part.input) },
+    placementGroup: { source: text, index: 0, inputs: group.map((part) => part.input) },
   };
 }
 
@@ -2955,7 +2966,8 @@ function matchingKeys(text: string): CoursePiece | undefined {
   if (!first || (first.nextBuilds?.length ?? 0) >= 7) return;
   const locks: CoursePiece[] = [];
   const keys = new Set<string>();
-  for (const name of [first.name, ...(first.nextBuilds ?? [])]) {
+  const inputs = [first.name, ...(first.nextBuilds ?? [])];
+  for (const name of inputs) {
     let item = singlePiece(name);
     if (!item || item.open || item.broken || (!item.doorway && !item.lootContainer)) return;
     if (key?.sampleColor && !item.lockTint && !item.sampleColor) {
@@ -2972,9 +2984,17 @@ function matchingKeys(text: string): CoursePiece | undefined {
   const label = [...keys].join(" and ");
   const pickup = singlePiece(label);
   if (!pickup?.unlocks || (keys.size > 1 && pickup.rewards?.length !== keys.size)) return;
-  if (key) return { ...pickup, nextBuilds: locks.map((lock) => lock.name) };
+  // Save the nouns before supplying a matching color and lock. A player
+  // who explicitly repeats an adjective still gets the usual conflict.
+  if (key)
+    return {
+      ...pickup,
+      placementGroup: { source: text, index: 0, inputs: [key.name, ...inputs] },
+      nextBuilds: locks.map((lock) => lock.name),
+    };
   return {
     ...locks[0],
+    placementGroup: { source: text, index: 0, inputs: [...inputs, pickup.word] },
     nextBuilds: [
       ...locks.slice(1).map((lock) => lock.name),
       label.length <= 64 ? label : pickup.name,

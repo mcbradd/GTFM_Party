@@ -59,8 +59,8 @@ export function raceLink(scene: Scene) {
   const layout: RaceLayout = [
     scene.terrain.seed,
     marker(scene.parcel, scene.parcelCarrier),
-    scene.props.map((p) => p.circuit
-      ? [p.name, ...pair(p.body.translation()), p.circuit.source, p.circuit.index]
+    scene.props.map((p) => p.placementGroup
+      ? [p.name, ...pair(p.body.translation()), p.placementGroup.source, p.placementGroup.index]
       : [p.name, ...pair(p.body.translation())]),
   ];
   const hash = courseHash(layout, scene.requireSwitch, scene.snackGoal);
@@ -123,10 +123,10 @@ export function openRace(scene: Scene, hash: string) {
       if (row.length === 5) {
         if (typeof source !== "string" || source.length > 256 || !Number.isInteger(index)) return false;
         const group = coursePiece(source);
-        if (!group?.circuit || index < 0 || index >= group.circuit.inputs.length) return false;
+        if (!group?.placementGroup || index < 0 || index >= group.placementGroup.inputs.length) return false;
         const expected = index === 0 ? group : coursePiece(group.nextBuilds![index - 1]);
         if (expected?.name !== idea.name) return false;
-        idea.circuit = { ...group.circuit, index };
+        idea.placementGroup = { ...group.placementGroup, index };
       }
       scene.drop(idea, at);
     }
