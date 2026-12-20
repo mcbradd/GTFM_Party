@@ -2,14 +2,15 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+420.1** · [dd8c0f5](https://github.com/mcbradd/GTFM_Party/commit/dd8c0f5cea3bfb7ffc27cb05e1e3c74fc9503d85) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50626027046) · Built 2026-12-20T12:37:11.415Z
+Verified **v0.1.2+421.1** · [a823e10](https://github.com/mcbradd/GTFM_Party/commit/a823e1061a34d844e92287986c862af04d441f9a) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50626929110) · Built 2026-12-20T12:46:20.245Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
 ## Project progress
 
-14 of 16 project issues closed at verification, excluding the ongoing sign-up thread. Issue status tracks planning. The catalog below counts playable designs.
+14 of 17 project issues closed at verification, excluding the ongoing sign-up thread. Issue status tracks planning. The catalog below counts playable designs.
 
+- Open · [#41](https://github.com/mcbradd/GTFM_Party/issues/41) &#91;Backlog&#93; Race variant &#8212; secretly create three items before the level reveal
 - Open · [#40](https://github.com/mcbradd/GTFM_Party/issues/40) &#91;Post-Alpha&#93; Verify typed words with players and prioritize behavior gaps
 - Closed · [#35](https://github.com/mcbradd/GTFM_Party/issues/35) Show a distinct version and local timestamp for every build
 - Closed · [#32](https://github.com/mcbradd/GTFM_Party/issues/32) Explain what players build and how to make a first contribution
@@ -39,11 +40,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [a823e10](https://github.com/mcbradd/GTFM_Party/commit/a823e1061a34d844e92287986c862af04d441f9a) | Keep climb and release independent from switchable route effects (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [dd8c0f5](https://github.com/mcbradd/GTFM_Party/commit/dd8c0f5cea3bfb7ffc27cb05e1e3c74fc9503d85) | Keep classified drinks and their serving modifiers in shared lunches (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [038f5f5](https://github.com/mcbradd/GTFM_Party/commit/038f5f540742b8a9d674269ae45926792dad4790) | Carry expanded drink classifications and race credit across serving containers (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [1d532da](https://github.com/mcbradd/GTFM_Party/commit/1d532da4c8de7e26f510c5e4abbb8d237ad5f81f) | Extend shared maker words through 90&#37; of noun and adjective usage, including cutoff ties (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [edb54f3](https://github.com/mcbradd/GTFM_Party/commit/edb54f34fc256d35b084e5c57039cf106f0bfc84) | Inherit drink effects and personal credit across serving containers (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [6faa141](https://github.com/mcbradd/GTFM_Party/commit/6faa141bf075b88b639bf70cb8c649f0e6cff6c9) | Let six racers eat soft foods while preserving explicit bounce platforms (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
