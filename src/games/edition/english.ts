@@ -188,7 +188,7 @@ for (const [parent, names] of [
 // still represents a person even though its collider is a collectible card.
 const subjects = {
   person:
-    "friend customer person child man girl kid vet woman doctor baby parent student police soldier boy judge officer teacher adult father dad tourist trader attorney worker mom citizen lawyer mother pilot dentist lady human mechanic author chef king neighbor reporter surgeon vendor visitor brother instructor player artist astronaut guard professor scientist traveler musician sister waiter waitress broker engineer journalist secretary therapist neighbour count",
+    "friend customer person child man girl kid vet woman doctor baby parent student police soldier boy judge officer teacher adult father dad tourist trader attorney worker mom citizen lawyer mother pilot dentist lady human mechanic author chef king neighbor reporter surgeon vendor visitor brother instructor player artist astronaut guard professor scientist traveler musician sister waiter waitress broker engineer journalist secretary therapist neighbour count server",
   animal:
     "cat dog horse wolf bird snake fish chicken rat rabbit bear hamster kitten mouse parakeet puppy worm pig chick cow crab hen budgie pup python ray buck animal pet bug civet reptile silkie predator guinea silky sussex lobster shrimp",
   vehicle:
@@ -198,7 +198,7 @@ const subjects = {
   building:
     "hotel building cabin barn house palace shelter hall garage restaurant school hospital church clinic embassy apartment",
   technology:
-    "phone tv camera generator laser telephone satellite computer laptop machine engine modem device tablet pager compressor equipment screen server program software",
+    "phone tv camera generator laser telephone satellite computer laptop machine engine modem device tablet pager compressor equipment screen program software",
   route: "step street road track path highway trail bridge rail",
   nature:
     "oil egg mountain rock branch soil earth nest smoke dirt fire shower draft ice bulb spore light",

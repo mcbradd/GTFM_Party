@@ -44,6 +44,21 @@ try {
     use: false,
     take: false,
   }));
+  for (const noun of ["price", "result", "friend", "key", "button", "door", "chest"]) {
+    const original = resolve(noun);
+    const marked = resolve("excellent " + noun);
+    assert(marked?.emblem, noun);
+    for (const key of [
+      "lootKind",
+      "keyType",
+      "courseControl",
+      "doorway",
+      "lootContainer",
+      "pickupOnly",
+      "trigger",
+    ])
+      assert.equal(marked[key], original[key], noun + " " + key);
+  }
   const cases = [];
   const inputs = [];
   assert.equal(resolve("pet").animal, resolve("dog").animal);
@@ -63,6 +78,18 @@ try {
     const piece = resolve(word);
     assert.equal(piece?.word, word, word);
     assert(piece.concept, word);
+    const subject = piece.miniature ?? piece;
+    if (subject.role) assert(["person", "group"].includes(piece.concept), word);
+    if (subject.animal) assert.equal(piece.concept, "animal", word);
+    if (piece.concept === "person") assert.equal(piece.lootKind, "card", word);
+    if (piece.concept === "drink") assert(piece.drinkable, word);
+    if (piece.concept === "food") assert(piece.edible || piece.drinkable, word);
+    if (piece.concept === "vehicle")
+      assert(piece.wheels || piece.flying || piece.floating || piece.thrust, word);
+    if (piece.concept === "time") assert(piece.conveyor > 0, word);
+    if (piece.concept === "risk") assert.equal(piece.friction, 0, word);
+    if (piece.concept === "result") assert.equal(piece.lootKind, "gem", word);
+    if (piece.lootKind === "card") assert.equal(piece.useKey, subject.useKey, word);
     cases.push(piece);
     inputs.push([word, piece.name]);
   }
@@ -109,6 +136,20 @@ try {
       assert(piece.w > 0 && piece.h > 0 && piece.density > 0 && piece.friction >= 0, piece.name);
       for (let seat = 0; seat < 6; seat++) assert(scene.buildCrossing(seat, "plank"));
       scene.startRace();
+      if (piece.lootKind || (piece.pickupOnly && (piece.edible || piece.drinkable))) {
+        const collect = (r) => r.body.setTranslation({ x: 500, y: 190 }, true);
+        scene.racers.filter((_, seat) => seat % 2 === 0).forEach(collect);
+        scene.race(idle);
+        for (const [seat, runner] of scene.racers.entries()) {
+          assert.equal(runner.snacks.has(prop), seat % 2 === 0, piece.name + " first wave " + seat);
+        }
+        scene.racers.filter((_, seat) => seat % 2 === 1).forEach(collect);
+        scene.race(idle);
+        assert(
+          scene.racers.every((r) => r.snacks.has(prop)),
+          piece.name + " second wave",
+        );
+      }
       for (const runner of scene.racers)
         runner.body.setTranslation({ x: 500, y: 190 - piece.h / 2 - 24 }, true);
       for (let t = 0; t < 12; t++) scene.race(idle);

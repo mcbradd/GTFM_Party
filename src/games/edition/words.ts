@@ -2137,6 +2137,11 @@ export type CoursePiece = ReturnType<typeof describe> & {
   miniature?: ReturnType<typeof describe>;
 };
 
+// A printed or painted finish keeps a key, control or pickup in its original role.
+function finishModifier(word: string) {
+  return colors.has(word) || markings.has(word);
+}
+
 export function coursePiece(
   text: string,
   target?: Existing & { name?: string },
@@ -2155,8 +2160,8 @@ export function coursePiece(
         personal ||
         piece.modifiers.some(
           (m) =>
-            !colors.has(m) &&
-            !["collectible", "emblem", "tiny", "giant", "stationary", "locked", "open"].includes(
+            !finishModifier(m) &&
+            !["collectible", "tiny", "giant", "stationary", "locked", "open"].includes(
               traits.get(m) ?? "",
             ),
         )
@@ -2187,7 +2192,7 @@ export function coursePiece(
       if (
         piece.modifiers.some(
           (m) =>
-            !colors.has(m) &&
+            !finishModifier(m) &&
             ![
               "rideable",
               "climbable",
@@ -2215,7 +2220,7 @@ export function coursePiece(
       !personal &&
       base.lootKind &&
       piece.modifiers.every(
-        (m) => colors.has(m) || ["stationary", "tiny", "giant"].includes(traits.get(m) ?? ""),
+        (m) => finishModifier(m) || ["stationary", "tiny", "giant"].includes(traits.get(m) ?? ""),
       )
     ) {
       const gem = base.lootKind === "gem";
@@ -2234,7 +2239,7 @@ export function coursePiece(
       if (
         piece.modifiers.some(
           (m) =>
-            !colors.has(m) &&
+            !finishModifier(m) &&
             !["locked", "open", "tiny", "giant", "stationary", "metal", "wooden"].includes(
               traits.get(m) ?? "",
             ),
@@ -2258,7 +2263,7 @@ export function coursePiece(
         !piece.unlocks ||
         piece.modifiers.some(
           (m) =>
-            !colors.has(m) &&
+            !finishModifier(m) &&
             !["tiny", "giant", "metal", "wooden", "stationary"].includes(traits.get(m) ?? ""),
         )
       )
@@ -2270,7 +2275,7 @@ export function coursePiece(
         piece.modifiers.some((m) => {
           const trait = traits.get(m) ?? "";
           return (
-            !colors.has(m) &&
+            !finishModifier(m) &&
             !controlTraits.has(trait) &&
             !["locked", "open", "linked"].includes(trait)
           );
@@ -2311,7 +2316,9 @@ export function coursePiece(
     // Shared controls are checkpoints. A press changes the signal
     // for everyone, while each racer still needs their own activation.
     if (base.courseControl) {
-      if (piece.modifiers.some((m) => !colors.has(m) && !controlTraits.has(traits.get(m) ?? "")))
+      if (
+        piece.modifiers.some((m) => !finishModifier(m) && !controlTraits.has(traits.get(m) ?? ""))
+      )
         return;
       if (base.courseControl === "plate") {
         // A pad follows its load. It cannot be latched on by the maker.
