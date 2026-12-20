@@ -619,12 +619,15 @@ export async function play() {
     else if (!craft && runner.grace && scene.terrain.jumpAhead(position.x, position.y + 24, 1))
       hint += " · ↑ Leap";
     else if (Math.abs(dx) <= 26 && height <= 3 && runner.grace) hint = "↑ Jump";
-    const keys = Array.from(runner.usedPickups).filter((item) => item.keyType);
+    const keys = Array.from(runner.usedPickups).flatMap(
+      (item) => item.rewardKeys ?? (item.keyType ? [item] : []),
+    );
     if (keys.length) {
-      const last = keys[keys.length - 1];
-      const name = last.keyType === "master" ? "master" : last.sampleColor;
-      hint += " · " + (name ? name + " key" : "Key");
-      if (keys.length > 1) hint += " +" + (keys.length - 1);
+      const names = keys.slice(-3).map((key) =>
+        key.keyType === "master" ? "master" : (key.sampleColor ?? "plain"),
+      );
+      hint += " · " + names.join("/") + (keys.length === 1 ? " key" : " keys");
+      if (keys.length > 3) hint += " +" + (keys.length - 3);
     }
     if (runner.liftTicks) hint += " · Lift " + Math.ceil(runner.liftTicks / 120) + "s";
     if (runner.assists.size < required)
@@ -1917,6 +1920,12 @@ export async function play() {
     else if (idea.lootKind)
       status.textContent =
         "Run through it or tap Collect. Each racer gets one. Add “loose” to make cargo.";
+    else if (idea.rewardKeys)
+      status.textContent =
+        (idea.locked ? "Use " + lockHint(idea) : "Open it") +
+        " to collect " +
+        idea.rewardKeys.map((key) => key.name).join(" + ") +
+        ". Each racer gets their own.";
     else if (idea.lootContainer)
       status.textContent = idea.locked
         ? "Each racer needs " + lockHint(idea) + " to collect this treasure."

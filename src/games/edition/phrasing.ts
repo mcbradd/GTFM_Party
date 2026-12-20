@@ -74,7 +74,30 @@ export function equipmentFor(
     )
       options[form] ??= options[name];
   }
-  for (const hue of colors) {
+  const contents: Record<string, string> = {};
+  const rewards = new Map<string, string>();
+  const palette = new Set(colors);
+  function keyInside(text: string) {
+    const name = text.replace(/^(?:a|an|the) /, "").replace(/ inside$/, "");
+    const first = name.split(" ")[0];
+    const hue = palette.has(first) ? first : "";
+    const type = nouns.get(hue ? name.slice(hue.length + 1) : name)?.keyType;
+    if (!type) return;
+    const key = type === "master" ? "master key" : type === "card" ? "keycard" : "key";
+    const reward = hue ? hue + " " + key : key;
+    return reward.replaceAll(" ", "-") + "-inside";
+  }
+  for (const hue of ["", ...palette]) {
+    for (const key of ["key", "keycard", "key card", "master key", "skeleton key"]) {
+      const name = hue ? hue + " " + key : key;
+      const modifier = keyInside(name)!;
+      const article = /^[aeiou]/.test(name) ? "an " : "a ";
+      contents[article + name] = modifier;
+      if (!rewards.has(modifier)) rewards.set(modifier, name);
+    }
+  }
+  Object.assign(options, contents);
+  for (const hue of palette) {
     const article = /^[aeiou]/.test(hue) ? "an " : "a ";
     for (const entry of ["gate", "door", "entrance", "portcullis"]) {
       const part = hue + " " + entry;
@@ -85,7 +108,7 @@ export function equipmentFor(
     }
     options[article + hue + " lock"] = options[article + hue + " padlock"] = hue + "-keyed";
   }
-  return options;
+  return { options, contents, rewards, keyInside };
 }
 const materials =
   "wood metal steel iron glass ice stone granite concrete marble fabric cloth wool canvas cotton crystal porcelain ceramic rubber".split(
@@ -205,12 +228,15 @@ const riderActions = { ...clauses.player, jump: "jumping", hop: "jumping", "jump
 export function trailingTraits(
   phrase: string,
   nounStart: (head: string[]) => number | undefined,
-  fixtures: Record<string, string>,
+  fixtures: ReturnType<typeof equipmentFor>,
 ) {
+  // A key in a chest and a chest containing a key share a saved phrase.
+  const inside = phrase.match(/^(.+?) (?:in|inside) (?:an? |the )?(.+)$/);
+  if (inside && fixtures.keyInside(inside[1])) phrase = inside[2] + " containing " + inside[1];
   // A connector may itself belong to a compound noun. Keep the longest head.
   const markers = [
     ...phrase.matchAll(
-      / (?:and )?((?:that |which )?i can|made (?:out of|from|of)|with|without|that|which|on|and)(?= |$)/g,
+      / (?:and )?((?:that |which )?i can|made (?:out of|from|of)|with|containing|holding|without|that|which|on|and)(?= |$)/g,
     ),
   ];
   if (!markers.length || nounStart(phrase.split(" ")) !== undefined) return;
@@ -228,8 +254,10 @@ export function trailingTraits(
       if (connector !== "and")
         options =
           connector === "with"
-            ? fixtures
-            : clauses[connector.endsWith("i can") ? "player" : connector.split(" ")[0]];
+            ? fixtures.options
+            : connector === "holding" || connector === "containing"
+              ? fixtures.contents
+              : clauses[connector.endsWith("i can") ? "player" : connector.split(" ")[0]];
       if (
         options === clauses.player &&
         (traits.includes("rideable") || traits.includes("drivable"))
@@ -245,6 +273,15 @@ export function trailingTraits(
         value = phrase.slice(offset, markers[end].index).trim();
       }
       j = end - 1;
+      if (options === fixtures.options || options === fixtures.contents) {
+        const reward = fixtures.keyInside(value);
+        if (reward) {
+          traits.push(reward);
+          options = fixtures.options;
+          previous = undefined;
+          continue;
+        }
+      }
       if (!Object.hasOwn(options, value)) {
         // A partial route may have split at "on" or "and". Suggest
         // only its missing ending, preserving the noun and later clauses.

@@ -2487,7 +2487,8 @@ export function river(
     return item && approach(at, item, r);
   }
   function hasKey(r: Racer, gate: Prop) {
-    for (const key of r.usedPickups) if (keyFits(gate, key)) return true;
+    for (const item of r.usedPickups)
+      if (keyFits(gate, item) || item.rewardKeys?.some((key) => keyFits(gate, key))) return true;
     return false;
   }
   function nearestDevice(at: Point, r?: Racer) {
@@ -2500,7 +2501,11 @@ export function river(
       needsKey &&
       nearestItem(
         at,
-        props.filter((p) => keyFits(item, p)),
+        props.filter(
+          (p) =>
+            keyFits(item, p) ||
+            ((!p.locked || (r && hasKey(r, p))) && p.rewardKeys?.some((key) => keyFits(item, key))),
+        ),
       );
     return {
       ...(key || item).body.translation(),
@@ -3374,8 +3379,10 @@ export function river(
             (!item.locked || hasKey(r, item)) &&
             (activated[seat] === item ||
               (item.lootKind && r.shape.contactCollider(item.body.collider(0), 1)))
-          )
+          ) {
             r.snacks.add(item);
+            if (item.rewardKeys) r.usedPickups.add(item);
+          }
           continue;
         }
         const snack = (item.edible || item.drinkable) && !r.snacks.has(item);

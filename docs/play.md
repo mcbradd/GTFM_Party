@@ -52,6 +52,8 @@ Make a scavenger hunt with `a soccer ball I can collect`, `collectible sunflower
 
 Place a `gold coin` and a `ruby` and choose **Require treasures** twice to require both. Run through each one or tap **Collect** in reach. Each pickup fades for you and stays available to your rivals. A course of only coins or gems shows **Require coins** or **Require gems**. Use `loose coin` for cargo. Personal creations never count toward the maker’s collection goal.
 
+Make a key hunt with `a safe with a red lock and a blue key` and a `blue locked gate`. Give racers a `red key` to start. Choose **Require treasure** and **Require switch** to require both actions. Each racer opens the safe separately and keeps both keys. For two rewards in one treasure, try `a chest containing a blue key and a yellow keycard`. A `master key in a box` opens any color after you collect it.
+
 For a treasure hunt, place a `blue locked treasure chest` and a `blue keycard`. Choose **Require treasure**. Take the card and tap **Unlock** beside the chest. Each racer opens it separately. Colored dots show who still needs it. A plain `treasure chest` opens without a key. A `safe` or `lockbox` needs a key by default. Mix treasure with food or drinks and choose **Require items** to set a combined goal.
 
 For a key challenge, place a `blue locked gate` and a `blue keycard` without a matching switch or plate. Choose **Require switch** so each racer must operate the lock. Run through the card or tap **Take key**. Every racer gets their own copy. Tap **Unlock** or **Lock** at the gate to earn credit. Racers can also build a `blue key`, `master key` or `skeleton key`. Master and skeleton keys work on any color. An uncolored lock accepts any key.
