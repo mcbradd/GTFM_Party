@@ -1202,12 +1202,16 @@ export async function play() {
     }
     const mode = modeFor(built);
     if (mode === "Climb") return "Activate to climb, Exit to let go";
+    if (mode && built.round && built.roadRide)
+      return mode + " to roll" + (built.riderJumpSpeed ? " · Up jumps" : "") + " · Exit to get off";
     if (mode && built.flying) return mode + " · Fly above the flag, then steer down to land";
     if (mode)
       return (
         (built.waterRide && !placed ? "At the quay · " : "") + mode + " to steer, Exit to get off"
       );
     if (built.jumpSpeed && !built.fixed) return "Jumps on landing · Land on top to ride";
+    if (built.round && !built.fixed && !built.waterRide)
+      return built.metal ? "Rolls on contact · Magnets pull it" : "Push it to roll";
     return "Up jumps back, Down drops forward";
   }
   let awaitingBuild = "";

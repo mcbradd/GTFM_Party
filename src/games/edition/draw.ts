@@ -2948,7 +2948,9 @@ export function painter(c: CanvasRenderingContext2D) {
       for (const item of pieces) {
         if (scene.racers[seat].usedPickups.has(item)) continue;
         const p = item.body.translation();
-        const key = [p.x, p.y, item.w, item.h, item.body.rotation()].join("/");
+        const key = [p.x, p.y, item.w, item.h, item.round ? "circle" : item.body.rotation()].join(
+          "/",
+        );
         const group = silhouettes.get(key);
         if (group) group.owners.push(seat);
         else silhouettes.set(key, { item, owners: [seat] });
@@ -2966,7 +2968,11 @@ export function painter(c: CanvasRenderingContext2D) {
       c.setLineDash([6, 5]);
       c.strokeStyle = "#fff1cda8";
       c.lineWidth = 2;
-      c.strokeRect(-item.w / 2, -item.h / 2, item.w, item.h);
+      if (item.round) {
+        c.beginPath();
+        c.arc(0, 0, item.w / 2, 0, 2 * Math.PI);
+        c.stroke();
+      } else c.strokeRect(-item.w / 2, -item.h / 2, item.w, item.h);
       c.restore();
       c.save();
       c.font = "bold 11px system-ui";
