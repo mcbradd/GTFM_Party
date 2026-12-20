@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+412.1** · [4499a47](https://github.com/mcbradd/GTFM_Party/commit/4499a47c080f8f9be8e8e89d9fb3d9754bb07181) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50620425701) · Built 2026-12-20T11:41:39.808Z
+Verified **v0.1.2+413.1** · [b116066](https://github.com/mcbradd/GTFM_Party/commit/b1160664b20d896956695d3e5b69b20db6f8d2a7) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50621122172) · Built 2026-12-20T11:48:56.498Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -39,11 +39,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [b116066](https://github.com/mcbradd/GTFM_Party/commit/b1160664b20d896956695d3e5b69b20db6f8d2a7) | Ride and switch shared escalators fitted to buildings and gated routes (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [4499a47](https://github.com/mcbradd/GTFM_Party/commit/4499a47c080f8f9be8e8e89d9fb3d9754bb07181) | Carry lift speeds into shared buildings and gated routes (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [e52a51f](https://github.com/mcbradd/GTFM_Party/commit/e52a51f1cc7cc4328703deb8f543de5fde5b1b06) | Keep speed adjectives effective while racers drive and fly (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [1281922](https://github.com/mcbradd/GTFM_Party/commit/12819220fb3d785d2c07f45845355da5308fe43c) | Recognize climbable species with or without tree and share their race credit (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [0ad67a1](https://github.com/mcbradd/GTFM_Party/commit/0ad67a10c218b2d032edaef4702ea2961957ce6b) | Keep the climb action on resized boulders, rocks and stones (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [7078644](https://github.com/mcbradd/GTFM_Party/commit/707864462c431331538f79c18302fac83f2c398f) | Show the maker which food modifiers were saved in shared treasure (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
