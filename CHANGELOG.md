@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+464.1** · [cb5f3f2](https://github.com/mcbradd/GTFM_Party/commit/cb5f3f2ed75060dca3312a27aa1f573fef50c348) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50658339808) · Built 2026-12-20T17:43:09.191Z
+Verified **v0.1.2+465.1** · [68ea7eb](https://github.com/mcbradd/GTFM_Party/commit/68ea7eb44f499a9d0a214914dbc499aa21b3e72a) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50658886769) · Built 2026-12-20T17:48:18.175Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [68ea7eb](https://github.com/mcbradd/GTFM_Party/commit/68ea7eb44f499a9d0a214914dbc499aa21b3e72a) | Keep word conflicts visible through other racers' action notices (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [f67b205](https://github.com/mcbradd/GTFM_Party/commit/f67b205cacc8be56ec66aa20e23771f58bca2fc5) | Stop and restart normally running obstacles with shared race controls (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [19cdfc0](https://github.com/mcbradd/GTFM_Party/commit/19cdfc02c2ad09221fa73b91d5227c346537cfe9) | Reserve each noun and adjective once across all six seats per level (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [fb9997c](https://github.com/mcbradd/GTFM_Party/commit/fb9997ca2a09b92cd02c708d5c56ff667d10fc94) | Let a single lever lower a drawbridge and open a gate for six racers (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
