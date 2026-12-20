@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+280.1** · [1ec3735](https://github.com/mcbradd/GTFM_Party/commit/1ec37356349b1df2d2690440efbeb2f98e3b68cf) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50559397788) · Built 2026-12-20T00:28:11.849Z
+Verified **v0.1.2+281.1** · [6aef0cb](https://github.com/mcbradd/GTFM_Party/commit/6aef0cb5feca3b3c98a4e62c4b9bc4b63346c6e2) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50560189279) · Built 2026-12-20T00:36:25.390Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [6aef0cb](https://github.com/mcbradd/GTFM_Party/commit/6aef0cb5feca3b3c98a4e62c4b9bc4b63346c6e2) | Schedule shared cargo grabs against host frame times across six browsers (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [1ec3735](https://github.com/mcbradd/GTFM_Party/commit/1ec37356349b1df2d2690440efbeb2f98e3b68cf) | Float released wooden terrain using its inherited material (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [1c63328](https://github.com/mcbradd/GTFM_Party/commit/1c63328a35053a73709f4977b4ebf9170f406019) | Preserve buoyancy when shared cargo becomes too large or heavy to grab (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [4f7d83f](https://github.com/mcbradd/GTFM_Party/commit/4f7d83fcb30a309f403b3fdf7e48688004ef3437) | Let oversized sports balls and bowling balls roll as shared cargo (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
