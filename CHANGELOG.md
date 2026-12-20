@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+397.1** · [39e26b0](https://github.com/mcbradd/GTFM_Party/commit/39e26b03c369f5f15176b428db058bbfabb0a58b) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50610502764) · Built 2026-12-20T09:59:06.056Z
+Verified **v0.1.2+398.1** · [e3ca5ce](https://github.com/mcbradd/GTFM_Party/commit/e3ca5ce6c4245ca94cf16b45f824acecae45db52) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50611232057) · Built 2026-12-20T10:06:14.709Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [e3ca5ce](https://github.com/mcbradd/GTFM_Party/commit/e3ca5ce6c4245ca94cf16b45f824acecae45db52) | Inherit climb names in maker phrases and follow spiral stairs to shared rooftop parcels (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [39e26b0](https://github.com/mcbradd/GTFM_Party/commit/39e26b03c369f5f15176b428db058bbfabb0a58b) | Fit ropes, vines, nets, poles and scaffolding to shared climbing challenges (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [d4197b8](https://github.com/mcbradd/GTFM_Party/commit/d4197b8fd78510fab7f76f5b86d41a9de53e3028) | Give locked buildings working ground floor gates and solid rooftops for six racers (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [e21df97](https://github.com/mcbradd/GTFM_Party/commit/e21df9743f94edce51c89fa81947faf8c628f4cf) | Let racers fit passenger, express and freight lifts to rooftop challenges (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
