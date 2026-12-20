@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+454.1** · [bd63c97](https://github.com/mcbradd/GTFM_Party/commit/bd63c97cfede51adb94221eca3964b326ec254fb) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50653496454) · Built 2026-12-20T16:57:52.066Z
+Verified **v0.1.2+455.1** · [13e09c6](https://github.com/mcbradd/GTFM_Party/commit/13e09c6ea5dc6e4084f87367d2d5e43534840946) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50654139420) · Built 2026-12-20T17:03:48.872Z
 
 Use `/join object` on [#5](https://github.com/mcbradd/GTFM_Party/issues/5). Assignments skip current reservations. This release snapshot includes reserved work.
 
@@ -40,19 +40,10 @@ Use `/join object` on [#5](https://github.com/mcbradd/GTFM_Party/issues/5). Assi
 
 ## Needs a functional brief or component tests
 
-- object-shorts (0 reports)
-- object-helmet (0 reports)
-- object-lid (0 reports)
 - object-faucet (0 reports)
-- object-sock (0 reports)
-- object-arrow (0 reports)
 - object-knob (0 reports)
-- object-stem (0 reports)
-- object-patch (0 reports)
-- object-skirt (0 reports)
 - object-scarf (0 reports)
 - object-cone (0 reports)
-- object-monitor (0 reports)
 - object-blinds (0 reports)
 - object-sneakers (0 reports)
 - object-trash-can (0 reports)
@@ -60,15 +51,10 @@ Use `/join object` on [#5](https://github.com/mcbradd/GTFM_Party/issues/5). Assi
 - object-cockpit (0 reports)
 - object-rim (0 reports)
 - object-ski-pole (0 reports)
-- object-lake (0 reports)
-- object-pond (0 reports)
-- object-drain (0 reports)
 - object-zipper (0 reports)
 - object-wiper (0 reports)
-- object-bin (0 reports)
 - object-toilet-paper (0 reports)
 - object-landing-gear (0 reports)
-- object-bow (0 reports)
 - object-tail-light (0 reports)
 - object-train-car (0 reports)
 - object-mitt (0 reports)
@@ -80,9 +66,7 @@ Use `/join object` on [#5](https://github.com/mcbradd/GTFM_Party/issues/5). Assi
 - object-grate (0 reports)
 - object-puddle (0 reports)
 - object-archway (0 reports)
-- object-knot (0 reports)
 - object-garbage-can (0 reports)
-- object-dome (0 reports)
 - object-buckle (0 reports)
 - object-cooler (0 reports)
 - object-kickstand (0 reports)
@@ -96,6 +80,5 @@ Use `/join object` on [#5](https://github.com/mcbradd/GTFM_Party/issues/5). Assi
 - object-placemat (0 reports)
 - object-lampshade (0 reports)
 - object-toilet-bowl (0 reports)
-- object-bracket (0 reports)
 - object-wallpaper (0 reports)
 - object-bus-stop (0 reports)
