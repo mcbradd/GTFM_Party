@@ -129,7 +129,7 @@ export function equipmentFor(
         return [paint ? paint + "-gated" : "gated", ...(state ? [state] : [])];
       const word = words.shift()!;
       if (!paint && palette.has(word)) paint = word;
-      else if (!state && (word === "locked" || word === "open")) state = word;
+      else if (!state && (word === "locked" || word === "open" || word === "closed")) state = word;
       else return;
     }
   }
@@ -171,14 +171,39 @@ export function equipmentFor(
     }
     return phrase;
   }
-  function fittingInside(value: string) {
+  function routeFitting(value: string) {
     const name = value.replace(
       /(?: attached| mounted)? (?:on|to) (?:it|the side|its side|the front|its front)$| (?:attached|mounted)$/,
       "",
     );
     if (destination.test(name))
       return routeInside(name.replace(destination, "").replace(motion, ""));
-    return routeInside(name) ?? entranceInside(value);
+    return routeInside(name);
+  }
+  function gatedRoute(entrance: string, path: string) {
+    const [door, lock, extra] = entrance.split(" with ");
+    const gate = entranceInside(door);
+    if (!gate || extra !== undefined) return;
+    if (lock !== undefined) {
+      const trait = options[lock];
+      if (typeof trait !== "string" || !(trait === "locked" || trait.endsWith("-keyed"))) return;
+      gate.push(trait);
+    }
+    const route = routeFitting(path);
+    if (route) return [...gate, ...route];
+  }
+  // Resolve both ends before consuming "to" in "stairs to the roof".
+  function fittingInside(value: string) {
+    const behind = value.match(
+      /^(.+?) (?:behind|beyond|past|through|guarded by|protected by|blocked by) (.+)$/,
+    );
+    if (behind) return gatedRoute(behind[2], behind[1]);
+    const ahead = value.match(
+      /^(.+?) (?:(?:that|which) )?(?:leads? to|leading to|(?:opens|opening) (?:onto|to|into)|(?:guard|protect|block)(?:s|ing)|in front of|to) (.+)$/,
+    );
+    return (
+      (ahead && gatedRoute(ahead[1], ahead[2])) || routeFitting(value) || entranceInside(value)
+    );
   }
   // Parse modifiers separately so lifts and moving stairs can share the
   // palette without multiplying the completion list by every combination.
@@ -205,7 +230,7 @@ export function equipmentFor(
   // after it for the normal attachment parser.
   function lockRequirement(text: string) {
     return text.replace(
-      / (?:that |which )?(?:needs|requires|takes|opens with|unlocks with|(?:is )?locked with|can be (?:opened|unlocked) with) (?:an? |the )?(?:(\w+) )?(?:key|keycard|key card|access card)(?= and | with | containing | holding |$)/g,
+      / (?:that |which )?(?:needs|requires|takes|opens with|unlocks with|(?:is )?locked with|can be (?:opened|unlocked) with) (?:an? |the )?(?:(\w+) )?(?:key|keycard|key card|access card)(?= and | with | containing | holding | leading to | guarding | protecting | blocking |$)/g,
       (clause, color = "") => {
         if (color && !palette.has(color)) return clause;
         return (

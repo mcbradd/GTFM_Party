@@ -516,7 +516,15 @@ export function painter(c: CanvasRenderingContext2D) {
       const w = o.w,
         h = o.gateHeight || o.h;
       if (o.gateHeight) {
-        drawBody({ ...o, h: o.h - h }, { x: 0, y: -h / 2 }, 0, time, selected, false);
+        // The upper facade is shorter than the route drawn over the whole building.
+        drawBody(
+          { ...o, climbPath: undefined, h: o.h - h },
+          { x: 0, y: -h / 2 },
+          0,
+          time,
+          selected,
+          false,
+        );
         c.translate(0, (o.h - h) / 2);
       }
       const trim = o.gateTint?.color ?? finish(o, o.color ?? "#8698b2");
@@ -629,17 +637,16 @@ export function painter(c: CanvasRenderingContext2D) {
       }
       c.restore();
     }
-    // Plain surfaces and boulders have no built-in route markings.
-    // Place each grip under the same path used by the two climbing sides.
+    // A gated climb spans the entrance and facade. Vertical routes
+    // follow the center line, while face routes start at either edge.
     if (
-      o.climbPath === "face" &&
-      (!o.art || o.art === "stone") &&
-      o.modifiers.includes("climbable")
+      o.modifiers.includes("climbable") &&
+      (o.gateHeight || (o.climbPath === "face" && (!o.art || o.art === "stone")))
     ) {
       c.save();
       c.translate(p.x, p.y);
       c.rotate(angle);
-      drawFaceHolds(o.w, o.h);
+      drawFaceHolds(o.climbPath === "vertical" ? 0 : o.w, o.h);
       c.restore();
     }
     if (typeof o.attachedClimb === "object") {

@@ -415,6 +415,9 @@ export function workshop(inherit: Inherit) {
     "vault|bank vault|bank safe|floor safe|wall safe|gun safe|hotel safe|money safe",
     { hasLock: true, w: 90, h: 95 },
   );
+  inherit("door", "front door|back door|side door|main door|entrance door|lobby door", {
+    doorway: true,
+  });
   inherit(
     "gate",
     "security gate|prison gate|castle gate|castle door|house door|hotel door|entrance gate|doorway|portcullis|iron gate|jail door|cell door|security door|bank door|iron door|steel door|airlock|air lock|prison door|fortress gate|draw gate|floodgate|flood gate|sluice gate|garage door|rolling door|roller door|sliding door|sliding gate|elevator door|hangar door|toll gate|tollgate|border gate|turnpike gate|barrier gate|blast door|blast gate|safety gate|baby gate|dog gate|pet gate|farm gate|ranch gate|front gate|back gate|city gate|main gate|factory gate|wrought iron gate|metal gate|metal door|emergency exit|fire door|fire exit|fire exit door|emergency exit door|fire escape door|fire safety door|emergency door|exit door",

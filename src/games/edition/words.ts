@@ -2695,7 +2695,9 @@ export function coursePiece(
       if (entrance && (piece.h < 88 || piece.w < 44)) return;
       // An explicit route is behind the door. A plain gate stays a gate,
       // even if its building normally offers an exterior climb.
-      const route = entrance && (piece.attachedClimb || piece.attachedSteps || piece.attachedLift);
+      const grips = piece.climbPath && modifiers.includes("climbable");
+      const route =
+        entrance && (piece.attachedClimb || piece.attachedSteps || piece.attachedLift || grips);
       if (route && (!base.courseSurface || base.liftRate || base.climbPath === "steps")) return;
       if (
         piece.modifiers.some((m) => {
@@ -2707,7 +2709,10 @@ export function coursePiece(
               piece.attachedSteps === "escalator" && ["up", "down", "fast", "slow"].includes(trait)
             ) &&
             !(piece.attachedLift && (trait === "fast" || trait === "slow")) &&
-            !(route && ["laddered", "stepped", "ramped", "lift-equipped"].includes(trait)) &&
+            !(
+              route &&
+              ["climbable", "laddered", "stepped", "ramped", "lift-equipped"].includes(trait)
+            ) &&
             !["locked", "open", "linked", "gated"].includes(trait)
           );
         })
