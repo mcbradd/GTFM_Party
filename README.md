@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+456.1** · [9a1fea9](https://github.com/mcbradd/GTFM_Party/commit/9a1fea9362ef6ee3155745f71f6063b02eef392b) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50654283058) · Built 2026-12-20T17:05:09.736Z
+Verified **v0.1.2+457.1** · [7e72481](https://github.com/mcbradd/GTFM_Party/commit/7e724816e124f629799004de7cb8b2100e932b24) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50654992258) · Built 2026-12-20T17:11:47.849Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -40,11 +40,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [7e72481](https://github.com/mcbradd/GTFM_Party/commit/7e724816e124f629799004de7cb8b2100e932b24) | Let six racers carry, set down and climb upright ladders (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [9a1fea9](https://github.com/mcbradd/GTFM_Party/commit/9a1fea9362ef6ee3155745f71f6063b02eef392b) | Keep each racer's carried supports out of climb targets until dropped (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [13e09c6](https://github.com/mcbradd/GTFM_Party/commit/13e09c6ea5dc6e4084f87367d2d5e43534840946) | Cover 783 British National Corpus gaps in six-player maker courses (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [bd63c97](https://github.com/mcbradd/GTFM_Party/commit/bd63c97cfede51adb94221eca3964b326ec254fb) | Give racers physical packages when the maker requests individual loads (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [92d0869](https://github.com/mcbradd/GTFM_Party/commit/92d08699fac5f261ddbf434ca9a57268491843d1) | Allow drawing the lobby before racers line up (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [edcf2af](https://github.com/mcbradd/GTFM_Party/commit/edcf2afba73d7e082c0c42ccff3f250174190d75) | Carry held loads in freight vehicles during six-player races (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
