@@ -2762,8 +2762,36 @@ export function painter(c: CanvasRenderingContext2D) {
       c.restore();
       return;
     }
+    if (o.art === "helicopter") {
+      c.scale(((riderFacing ?? o.speed) < 0 ? -w : w) / 122, h / 56);
+      // Leave a gap above the cockpit for the seated pilot.
+      box(3, -25, 6, 14, ink, 1);
+      const blade = 33 * Math.abs(Math.cos(time / 73)) + 22;
+      box(6 - blade, -28, blade * 2, 4, ink, 2);
+      box(7 - blade, -27, blade * 2 - 2, 1, cream, 1);
+      path(ink, -57, -15, -47, -15, -39, -6, 6, -3, 6, 10, -53, 0);
+      path(color, -53, -12, -49, -12, -41, -4, 5, 0, 5, 6, -51, -2);
+      disk(-52, -6, 9, ink);
+      c.save();
+      c.translate(-52, -6);
+      c.rotate(time / 66);
+      box(-8, -1, 16, 2, cream, 1);
+      box(-1, -8, 2, 16, cream, 1);
+      c.restore();
+      for (const x of [-5, 28]) box(x, 15, 4, 12, ink, 1);
+      box(-14, 24, 61, 4, ink, 2);
+      box(-24, -16, 84, 36, ink, 17);
+      box(-21, -13, 78, 30, color, 14);
+      box(10, -12, 43, 24, ink, 10);
+      box(13, -10, 37, 19, "#77d9ee", 8);
+      box(18, -8, 14, 3, cream, 1);
+      box(-14, -7, 17, 13, ink, 3);
+      box(-11, -4, 11, 7, "#7298ad", 1);
+      c.restore();
+      return;
+    }
     if (o.art === "plane") {
-      c.scale(w / 122, h / 32);
+      c.scale(((riderFacing ?? o.speed) < 0 ? -w : w) / 122, h / 32);
       path(ink, -61, -16, -45, -16, -30, -4, 47, -4, 61, 11, 51, 16, -53, 16);
       path(color, -57, -13, -46, -13, -31, 0, 45, 0, 55, 10, 49, 13, -51, 13);
       path(ink, 20, 6, -9, -16, -24, -16, -6, 6);
@@ -3540,7 +3568,13 @@ export function painter(c: CanvasRenderingContext2D) {
       c.restore();
     }
     function riderFacing(item: Prop) {
-      if (item.animal || item.noun === "fish" || item.noun === "bird")
+      if (
+        item.animal ||
+        item.noun === "fish" ||
+        item.noun === "bird" ||
+        item.art === "plane" ||
+        item.art === "helicopter"
+      )
         return scene.racers.find((r) => r.mode?.item === item)?.mode?.side;
     }
     for (const crossing of scene.crossings[viewer]) {
@@ -3889,7 +3923,11 @@ export function painter(c: CanvasRenderingContext2D) {
           );
           c.restore();
         } else if (r.mode?.kind === "Drive") {
-          const size = Math.min(1, r.mode.item.w / 54, r.mode.item.h / 48 + 0.25);
+          const craft = r.mode.item;
+          const size =
+            craft.art === "helicopter" || craft.art === "plane"
+              ? Math.min(0.72, craft.w / 125, craft.h / 69)
+              : Math.min(1, craft.w / 54, craft.h / 48 + 0.25);
           c.save();
           c.translate(p.x, p.y);
           c.scale(size, size);

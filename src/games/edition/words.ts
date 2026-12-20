@@ -216,6 +216,7 @@ export type Traits = {
     | "magnet"
     | "airship"
     | "saucer"
+    | "helicopter"
     | "plane"
     | "stone"
     | "ramp"
@@ -345,11 +346,11 @@ refine("magic carpet|flying carpet|hoverboard", { art: "carpet", h: 14, w: 142, 
 // Actions belong to the noun family. Locomotion can change independently.
 refine(
   "boat|raft|ship|canoe|kayak|yacht|ferry|rowboat|sailboat|speedboat|motorboat|pirate ship|dinghy",
-  { mountAction: "Drive" },
+  { mountAction: "Drive", waitForDriver: true },
 );
 refine(
   "magic carpet|flying carpet|hoverboard|ufo|flying saucer|airship|blimp|plane|airplane|jet|drone|helicopter",
-  { mountAction: "Drive" },
+  { mountAction: "Drive", waitForDriver: true },
 );
 refine("airship|blimp", { art: "airship", color: "#fac755" });
 refine("ufo|flying saucer", { art: "saucer", color: "#ad95eb" });
@@ -367,7 +368,8 @@ refine("skateboard", {
   color: "#e85f40",
 });
 refine("car|truck|bus|train", { wheels: true, art: "vehicle", speed: 110, color: "#f8ae40" });
-refine("plane|airplane|jet|drone|helicopter", { art: "plane", color: "#a9ebff" });
+refine("helicopter", { art: "helicopter", h: 56, color: "#ffb732" });
+refine("plane|airplane|jet|drone", { art: "plane", color: "#a9ebff" });
 refine("boulder|stone|rock", { art: "stone", color: "#8d9698" });
 refine("magnet|lodestone|electromagnet|horseshoe magnet", { art: "magnet" });
 refine("ladder", { art: "ladder", climbPath: "vertical", w: 42, h: 164, courseSurface: true });
@@ -2363,12 +2365,14 @@ export function coursePiece(
       return;
     // Keep shared vehicles within reach at GO unless the maker asks
     // for motion. Preserve the driver's speed and jump when parked.
-    const needsDriver = onRoad && base.waitForDriver && !piece.unrideable;
+    const vehicle = onRoad || ((airborne || afloat) && piece.mountAction === "Drive");
+    const needsDriver = vehicle && base.waitForDriver && !piece.unrideable;
     const waiting =
       (driving || needsDriver) &&
-      !(onRoad && piece.propelled) &&
+      !(vehicle && piece.propelled) &&
+      !modifiers.includes("swimming") &&
       !modifiers.some((m) => m && beltTraits.has(m));
-    piece.driverSpeed = onRoad && waiting ? piece.speed : undefined;
+    piece.driverSpeed = vehicle && waiting ? piece.speed : undefined;
     if (onRoad && waiting) piece.jumpSpeed = 0;
     if (waiting) piece.speed = 0;
     // A saddle grants steering. The noun or another modifier supplies locomotion.
@@ -2442,7 +2446,7 @@ export function coursePiece(
       if ((trait === "stone" || trait === "ice") && (base.courseSurface || base.courseCargo))
         continue;
       if (trait === "sinking" && (movableLoad || base.noun === "boat")) continue;
-      if (trait === "self-propelled" && onRoad) continue;
+      if (trait === "self-propelled" && vehicle) continue;
       if (trait === "wheeled" || trait === "wheel-less") continue;
       if (
         trait === "heavy" &&

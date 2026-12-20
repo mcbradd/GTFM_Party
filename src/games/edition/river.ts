@@ -1621,6 +1621,7 @@ export function river(
           return (
             target.noun === "rocket" ||
             target.art === "plane" ||
+            target.art === "helicopter" ||
             target.word === "moon" ||
             target.word === "planet"
           );
