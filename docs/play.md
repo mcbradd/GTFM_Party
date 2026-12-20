@@ -96,6 +96,8 @@ Place an `elevator` and attach a parcel to it. Tap **Ride lift** near the bottom
 
 Try `a hotel with a gate and a fast elevator`. Tap **Open**, then **Ride lift**. Push Down to return to the lobby while other racers continue up. For a slower trip with cargo, try `a tower with a slow freight lift`.
 
+Name the destination in your build. Try `a ladder to the roof of a building`, `a tower with stairs to the top` or `an elevator to the roof of a hotel`. Each route and its support use one build. Choose **Add parcel** and tap the building to put a checkpoint at the landing.
+
 Type `a hotel with an elevator`, `a skyscraper with an express lift` or `an office building with a freight lift`. The lift runs from the ground to the roof and counts as part of the same build. Attach a parcel to the building and tap **Ride lift**. Reversing your platform leaves the other racers moving in their own directions.
 
 Try `a police station with a jail door`, `a hospital with an express elevator` or `a bank with a locked blue vault door`. Use a `blue key` to open the vault door. Turn on **Require switch** if every racer must operate it. A `train station` comes with stairs. Using a `railway station` afterward counts as the same item.

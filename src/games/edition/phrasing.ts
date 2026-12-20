@@ -141,14 +141,44 @@ export function equipmentFor(
     if (route === "laddered" || route === "climbable" || lookup(name)?.climbPath) return route;
     if (/^(?:iron|steel|metal|wooden) (?:ladder )?rungs$/.test(name)) return "laddered";
   }
+  const destination =
+    / (?:up to|to|up|along) (?:the |its )?(?:roof|rooftop|top|summit|side|front)$/;
+  const motion = / (?:going|leading|running|(?:that |which )?(?:goes|leads|runs))$/;
+  function routeInside(name: string) {
+    const route = climbFitting(name);
+    return route ? route.split(" ") : motorInside(name);
+  }
+  // Keep the equipment and its host in one build, whichever comes first.
+  // A direction may belong to the equipment itself ("fast up escalator").
+  function routeFirst(phrase: string) {
+    const attached = phrase.match(
+      /^(.+?) (?:(?:attached to|mounted on) (?:the (?:side|front) of )?|on the side of )(.+)$/,
+    );
+    if (attached && routeInside(attached[1]))
+      return attached[2].replace(/^(?:an?|the) /, "") + " with " + attached[1];
+    for (const part of phrase.matchAll(/ (?:up to|up|to|along) /g)) {
+      const route = phrase.slice(0, part.index).replace(motion, "");
+      if (!routeInside(route)) continue;
+      const rest = phrase.slice(part.index + part[0].length);
+      const of = rest.indexOf(" of ");
+      let host: string;
+      if (of > 0 && destination.test(part[0] + rest.slice(0, of))) host = rest.slice(of + 4);
+      else if (/'s (?:roof|rooftop|top|summit|side|front)$/.test(rest))
+        host = rest.slice(0, rest.lastIndexOf("'s "));
+      else if (part[0] === " up ") host = rest;
+      else continue;
+      return host.replace(/^(?:an?|the) /, "") + " with " + route;
+    }
+    return phrase;
+  }
   function fittingInside(value: string) {
     const name = value.replace(
       /(?: attached| mounted)? (?:on|to) (?:it|the side|its side|the front|its front)$| (?:attached|mounted)$/,
       "",
     );
-    const route = climbFitting(name);
-    if (route) return route.split(" ");
-    return entranceInside(value) ?? motorInside(value);
+    if (destination.test(name))
+      return routeInside(name.replace(destination, "").replace(motion, ""));
+    return routeInside(name) ?? entranceInside(value);
   }
   // Parse modifiers separately so lifts and moving stairs can share the
   // palette without multiplying the completion list by every combination.
@@ -384,7 +414,7 @@ export function equipmentFor(
     keyPurpose,
     servingPhrase,
     fittingInside,
-    climbFitting,
+    routeFirst,
     isKeyRing: (word: string) => !!lookup(word)?.keyRing,
     isChest: (word: string) => !!lookup(word)?.lootContainer,
     holdsItems: (word: string) => !!(lookup(word)?.lootContainer || lookup(word)?.pack),
@@ -510,10 +540,7 @@ export function trailingTraits(
   nounStart: (head: string[]) => number | undefined,
   fixtures: ReturnType<typeof equipmentFor>,
 ) {
-  const attached = phrase.match(
-    /^(.+?) (?:(?:attached to|mounted on) (?:the (?:side|front) of )?|on the side of )(?:an? |the )?(.+)$/,
-  );
-  if (attached && fixtures.climbFitting(attached[1])) phrase = attached[2] + " with " + attached[1];
+  phrase = fixtures.routeFirst(phrase);
   const purpose = fixtures.keyPurpose(phrase);
   const keys = fixtures.keyList(purpose ?? phrase);
   if (keys) return { words: [...keys, "key", "ring"] };
