@@ -325,7 +325,13 @@ export function river(
     const {x, y} = r.body.translation();
     const floor = terrain.ledges.find((p,i) =>
       (decks[i].collisionGroups() & r.bit) && x >= p.x - 2 && x <= p.x + p.width + 2 &&
-      Math.abs(y + 24 - p.y) < 1);
+      y + 24 >= p.y - 0.1 && y + 24 <= p.y + 1 + r.body.linvel().y * physicsStep);
+    // A descending foot can travel several pixels in one step. Resolve
+    // that first crossing before the one-way filter tests the next tick.
+    if (floor && r.body.linvel().y > 1) {
+      r.body.setTranslation({x, y: floor.y - 24}, true);
+      r.body.setLinvel({x: r.body.linvel().x, y: 0}, true);
+    }
     if (!floor && y + 24 < bank - 1) return;
     r.layer = floor?.layer ?? 0;
     r.ascending = r.descending = false;
