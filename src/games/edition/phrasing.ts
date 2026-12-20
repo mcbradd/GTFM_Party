@@ -35,6 +35,8 @@ const equipment = {
   "a parachute": "parachuting",
   springs: "spring-loaded",
   "a magnet": "magnetic",
+  motor: "motorized",
+  engine: "motorized",
   "a motor": "motorized",
   "an engine": "motorized",
   "a steering wheel": "drivable",

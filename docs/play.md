@@ -184,6 +184,8 @@ Facing a wall? Build `stairs`, a `ramp` or an `escalator` in **Your crossing**. 
 
 At the fallen log, try building `a couch with a steering wheel` or `a tiger with a saddle`. If the log blocks boarding, look behind you. The game tries the other side when you can reach it. Tap **Drive** or **Ride** to take control. Watercraft without wheels still launch at the shore.
 
+Try `a tiny couch with a motor for each racer` near the start. Each racer gets a separate couch. Tap **Drive**, drag the stick to steer and tap **Exit** to get off. A motor also works on ordinary cargo and furniture without adding a steering wheel. The motor and speed count as separate words. Try `a slow crate with an engine` for moving traffic.
+
 Give a `couch` a steering wheel by typing `a couch with a steering wheel`. Tap **Drive** and drag the stick, then tap **Exit**. Try `a crate with an engine and a steering wheel` for extra speed. It waits for you to board. Handlebars, a helm and a steering yoke also give you control. A `boat with a helm` waits at the water’s edge.
 
 Try `a couch I can drive`, `a floating log I can steer` or `a bed I can fly`. A drivable land object gets wheels. These creations wait for a driver unless you add a speed or direction. A plain `hot air balloon` gives a short lift. With `a hot air balloon I can pilot`, tap **Drive** and steer the basket in both directions. Tap **Exit** to drop from it. A `bed that flies` moves on its own.

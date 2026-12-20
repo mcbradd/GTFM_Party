@@ -974,7 +974,8 @@ for (const group of [
   "triggered manual switched-off",
   "activated switched-on",
   "stopped halted motionless parked braked",
-  "fast speedy motorized powered moving racing",
+  "fast speedy powered moving racing",
+  "motorized motorised",
   "slow sluggish",
   "left leftward backwards reversed westward westbound",
   "right rightward eastward eastbound",
@@ -1586,9 +1587,6 @@ export function describe(text: string, selected?: Existing, course = false) {
     // Preserve the order of the last pin and movement commands.
     const trait = traits.get(word);
     if (trait === "linked" && key && modifiers.get(key) === "normally-on") return;
-    // An attached engine supplies a default pace, preserving a maker's
-    // explicit speed or parking instruction on the vehicle.
-    if (tail && key && word === "motorized" && modifiers.has(key)) return;
     // "A blue lock I can unlock" confirms the lock without repainting it.
     if (
       key &&
@@ -1720,6 +1718,9 @@ export function describe(text: string, selected?: Existing, course = false) {
     }
   }
   const mods = new Set([...effective.values()].map((w) => traits.get(w)));
+  // A motor is equipment. It supplies the old default boost unless
+  // the player has also specified a pace.
+  if (mods.has("motorized") && !effective.has(category("fast")!)) mods.add("fast");
   const has = (key: string) => mods.has(key);
   const young = has("young") && !base.maturesTo;
   const size = (has("giant") ? 1.65 : has("tiny") ? 0.55 : 1) * (young ? 0.6 : 1);
@@ -1872,9 +1873,24 @@ export function describe(text: string, selected?: Existing, course = false) {
   const edible =
     !has("inedible") &&
     (has("edible") || !!added || (!!base.lure && base.lure !== "toy" && !base.applies));
-  // Give improvised land vehicles wheels. Aircraft and watercraft steer
-  // with their own movement model and keep their original silhouettes.
-  const drive = has("drivable");
+  // Give ordinary cargo and furniture the same controls as an explicit
+  // steering wheel. Keep the motor on existing machinery doing its own job.
+  const motorChassis =
+    course &&
+    has("motorized") &&
+    !boarding &&
+    (base.courseCargo || base.courseSurface) &&
+    !base.climbPath &&
+    !has("lift-equipped") &&
+    !has("stepped") &&
+    !base.mountAction &&
+    !base.conveyor &&
+    !base.airflow &&
+    !base.launchSpeed &&
+    !base.spin &&
+    !base.pinned &&
+    !has("wheel-less");
+  const drive = has("drivable") || motorChassis;
   const chassis =
     drive && !flying && !swimming && !has("floating") && !riverCraft(base) && !base.iceGrip;
   const amphibious = has("amphibious") && !base.animal && base.noun !== "fish";
@@ -2374,6 +2390,11 @@ export function describe(text: string, selected?: Existing, course = false) {
 
 // Shared races support terrain, traction, launch surfaces, belts and wind. Resolve
 // aliases through the same dictionary and reject unsupported active effects.
+// A motor counts as a speed modifier for equipment compatibility only.
+function equipmentTrait(word: string) {
+  const trait = traits.get(word);
+  return trait === "motorized" ? "fast" : (trait ?? "");
+}
 const windTraits = new Set(["left", "right", "up", "down", "fast", "slow"]);
 const beltTraits = new Set(["left", "right", "fast", "slow", "stopped"]);
 const controlTraits = new Set([
@@ -3211,6 +3232,7 @@ function resolvePiece(
     )
       piece = describe("normally-on", piece, true);
     const modifiers = piece.modifiers.map((m) => traits.get(m));
+    const motorized = modifiers.includes("motorized");
     if (modifiers.includes("collectible") || (!raceNoun(base) && cardSubject(piece.word, base))) {
       if (
         personal ||
@@ -3250,7 +3272,7 @@ function resolvePiece(
     // Apply the speed to the rider's platform, even behind a gate.
     // The shaft and any building around it stay in place.
     if (piece.liftRate) {
-      piece.liftRate *= modifiers.includes("fast") ? 1.5 : modifiers.includes("slow") ? 0.6 : 1;
+      piece.liftRate *= modifiers.includes("slow") ? 0.6 : piece.speedAdjusted ? 1.5 : 1;
       piece.speed = 0;
     }
     if (piece.liftRate && !entrance) {
@@ -3293,7 +3315,7 @@ function resolvePiece(
               "slow",
               "metal",
               "glass",
-            ].includes(traits.get(m) ?? ""),
+            ].includes(equipmentTrait(m)),
         )
       )
         return;
@@ -3405,7 +3427,7 @@ function resolvePiece(
       if (route && (!base.courseSurface || base.liftRate || base.climbPath === "steps")) return;
       if (
         piece.modifiers.some((m) => {
-          const trait = traits.get(m) ?? "";
+          const trait = equipmentTrait(m);
           return (
             !finishModifier(m) &&
             !controlTraits.has(trait) &&
@@ -3542,7 +3564,7 @@ function resolvePiece(
         (t, i) =>
           i > anchor &&
           t !== undefined &&
-          movementTraits.has(t) &&
+          (movementTraits.has(t) || (t === "motorized" && piece.wheels)) &&
           !(normallyLoose && t === "heavy"),
       );
     const airborne = piece.flying && mobile;
@@ -3626,17 +3648,15 @@ function resolvePiece(
       onRoad || ((airborne || afloat) && (piece.wheels || piece.mountAction === "Drive"));
     const needsDriver =
       vehicle &&
-      (piece.rocketMotor || base.waitForDriver || (afloat && piece.wheels)) &&
+      (motorized || piece.rocketMotor || base.waitForDriver || (afloat && piece.wheels)) &&
       !piece.unrideable;
     const waiting =
       (driving || riding || needsDriver) &&
       !piece.propelled &&
       !modifiers.includes("swimming") &&
-      // A motor with steering sets the driver's pace. Explicit movement
-      // words and unpiloted traffic still start moving on their own.
-      !modifiers.some(
-        (m, i) => m && beltTraits.has(m) && !(driving && piece.modifiers[i] === "motorized"),
-      );
+      // A motor alone waits for its driver. Direction and motion
+      // requests still start moving traffic.
+      !modifiers.some((m) => m && beltTraits.has(m));
     piece.driverSpeed = vehicle && waiting ? piece.speed : undefined;
     if (waiting && (onRoad || riding)) piece.jumpSpeed = 0;
     if (waiting) piece.speed = 0;
@@ -3698,7 +3718,7 @@ function resolvePiece(
       return coursePiece(objectPhrase(next, piece.word), undefined, personal);
     }
     for (const mod of piece.modifiers) {
-      const trait = traits.get(mod) ?? "";
+      const trait = equipmentTrait(mod);
       if (trait === "firefighting" && vehicle) continue;
       if (trait === "flying" || trait === "winged") continue;
       if (trait === "floating" || trait === "swimming" || trait === "amphibious") continue;
