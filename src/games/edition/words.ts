@@ -1,3 +1,4 @@
+import { trailingTraits } from "./phrasing.ts";
 import { adjectiveSpec, briefs, definition, orderOf } from "./vocabulary.ts";
 import { type Definition } from "./objects.ts";
 import { diets, flavors, mealNames, type Diet, type Flavor } from "./food.ts";
@@ -1072,12 +1073,19 @@ function objectPhrase(modifiers: string[], word: string) {
   return ambiguous ? prefix + " (" + word + ")" : phrase;
 }
 
+function nounStart(head: string[]) {
+  const i = afterModifiers(head, 0);
+  return lookup(head.slice(i).join(" ")) ? i : undefined;
+}
+
 export function describe(text: string, selected?: Existing) {
   const invalid = invalidDraft(text);
   if (invalid) throw Error(invalid);
   const name = normalize(text).trimEnd();
   const phrase = name.replace(/^(a|an|the) /, "");
-  const words = phrase.split(" ");
+  const tail = trailingTraits(phrase, nounStart);
+  if (tail?.error) throw new UnknownWord(text, tail.error.split(" "));
+  const words = tail?.words ?? phrase.split(" ");
   if (!name) throw Error("Name something to create.");
   const modifiers = new Map<string, string>();
   function add(word: string) {
@@ -1101,6 +1109,7 @@ export function describe(text: string, selected?: Existing) {
   // keeps the noun even when every word also works as a modifier.
   if (
     selected &&
+    !tail &&
     (!lookup(phrase) || name === words[0]) &&
     words.some(category) &&
     words.every((w) => w === "and" || category(w)) &&
@@ -2287,6 +2296,12 @@ export function raceSuggestions(
         : ["spring deck", "light tiny crate", "playful dog", "soccer ball"])
       add(name);
     return [...candidates];
+  }
+  const tail = trailingTraits(draft.trimEnd().replace(/^(a|an|the) /, ""), nounStart);
+  if (tail?.error) {
+    for (const option of tail.options)
+      if (option.startsWith(tail.value) || near(tail.value, option)) add(tail.replace(option));
+    if (candidates.size) return [...candidates];
   }
   // A correction can restore a compound whose only playable reading is the second one.
   function alternatives(name: string) {
