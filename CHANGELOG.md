@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+452.1** · [edcf2af](https://github.com/mcbradd/GTFM_Party/commit/edcf2afba73d7e082c0c42ccff3f250174190d75) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50652669851) · Built 2026-12-20T16:49:57.432Z
+Verified **v0.1.2+453.1** · [92d0869](https://github.com/mcbradd/GTFM_Party/commit/92d08699fac5f261ddbf434ca9a57268491843d1) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50652807060) · Built 2026-12-20T16:51:13.446Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [92d0869](https://github.com/mcbradd/GTFM_Party/commit/92d08699fac5f261ddbf434ca9a57268491843d1) | Allow drawing the lobby before racers line up (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [edcf2af](https://github.com/mcbradd/GTFM_Party/commit/edcf2afba73d7e082c0c42ccff3f250174190d75) | Carry held loads in freight vehicles during six-player races (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [e670b63](https://github.com/mcbradd/GTFM_Party/commit/e670b637ce6042bde26b3a4a928044eb12d131cd) | Offer each racer multiple rides and steerable flying textiles (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [a6f5372](https://github.com/mcbradd/GTFM_Party/commit/a6f53726a5c52b52eb1ec07ceacd827f9d6d15f3) | Give every racer a separately controlled vehicle from one maker placement (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
