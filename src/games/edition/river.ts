@@ -430,7 +430,9 @@ export function river(
           };
         }
       } else if (ride && idea.waterRide) {
-        spot = { x: channel(pos.x).left + idea.w / 2 + 1, y: bank - idea.h / 2 };
+        const shore = channel(pos.x).left;
+        const edge = idea.diving && shore === stepOut.x ? shore + stepOut.width : shore;
+        spot = { x: edge + idea.w / 2 + 1, y: bank - idea.h / 2 };
       } else if (ride) {
         spot = { x: pos.x + racer.facing * (idea.w / 2 + 22), y: feet - idea.h / 2 - 18 };
       } else if (idea.climbPath) {
@@ -1769,7 +1771,11 @@ export function river(
     // A floating body displaces water. Extra mass lowers the waterline.
     if (!prop.flying && prop.floating) {
       const v = body.linvel();
-      const dive = prop.diving && !prop.sleeping && (!prop.needsPower || prop.energized);
+      const dive =
+        prop.diving &&
+        (!prop.waterRide || !!prop.speed) &&
+        !prop.sleeping &&
+        (!prop.needsPower || prop.energized);
       const depth = y + prop.h / 2 - water - (dive ? 44 : 0);
       const lift = Math.max(0, Math.min(3, depth / (prop.h * 0.35))) * (prop.heavy ? 0.45 : 1);
       body.setLinvel(
@@ -2996,8 +3002,18 @@ export function river(
     }
     if (item.waterRide && item.body.translation().y + item.h / 2 > water)
       floatBody(item, item.body.translation().y);
-    const vy = item.body.linvel().y;
+    let vy = item.body.linvel().y;
     const y = item.body.translation().y;
+    if (item.waterRide && item.diving && y + item.h / 2 > water) {
+      // Neutral ballast holds the current depth. The surface and bed
+      // limit travel, and solid obstacles still resolve against the hull.
+      const bottom = riverbed - item.h / 2 - 1;
+      const surface = Math.min(bottom, water - item.h * 0.15);
+      const mode = racers[seat].mode!;
+      mode.holdY = vertical ? undefined : (mode.holdY ?? y);
+      const target = Math.max(surface, Math.min(bottom, mode.holdY ?? y + vertical * 7));
+      vy = (target - y) * 14 - gravity * world.timestep;
+    }
     item.body.setLinvel(
       {
         x: v.x + (horizontal * speed - v.x) * grip,
@@ -3291,7 +3307,11 @@ export function river(
       const { x, y } = r.body.translation();
       // A rider can be pulled under by a sinking mount even though free
       // couriers collide with the bed. Release in place, preserving progress.
-      if (y > riverbed - 23) {
+      const hull = r.mode?.item;
+      if (
+        y > riverbed - 23 &&
+        !(hull?.waterRide && hull.diving && hull.body.translation().y < riverbed)
+      ) {
         leaveMode(r);
         r.body.setTranslation({ x, y: riverbed - 24 }, true);
         r.body.setLinvel({ x: 0, y: 0 }, true);

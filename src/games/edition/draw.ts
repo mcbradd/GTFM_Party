@@ -1545,7 +1545,7 @@ export function painter(c: CanvasRenderingContext2D) {
     }
     if (o.aquatic) {
       c.scale(w / 100, h / 60);
-      if (o.speed < 0) c.scale(-1, 1);
+      if ((riderFacing ?? o.speed) < 0) c.scale(-1, 1);
       switch (o.aquatic) {
         case "rod":
           path(ink, -49, -30, 49, -21, 49, -7, -49, 0);
@@ -3572,6 +3572,7 @@ export function painter(c: CanvasRenderingContext2D) {
         item.animal ||
         item.noun === "fish" ||
         item.noun === "bird" ||
+        item.aquatic === "sub" ||
         item.art === "speedboat" ||
         item.art === "plane" ||
         item.art === "helicopter"
@@ -3926,7 +3927,10 @@ export function painter(c: CanvasRenderingContext2D) {
         } else if (r.mode?.kind === "Drive") {
           const craft = r.mode.item;
           const size =
-            craft.art === "speedboat" || craft.art === "helicopter" || craft.art === "plane"
+            craft.aquatic === "sub" ||
+            craft.art === "speedboat" ||
+            craft.art === "helicopter" ||
+            craft.art === "plane"
               ? Math.min(0.72, craft.w / 125, craft.h / 69)
               : Math.min(1, craft.w / 54, craft.h / 48 + 0.25);
           c.save();

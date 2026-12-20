@@ -85,7 +85,7 @@ export function aquatic(inherit: Inherit) {
   );
   inherit(
     "boat",
-    "submarine|sub|submersible|mini submarine|midget submarine|yellow submarine|research submarine|underwater vehicle|deep sea submersible|bathyscaphe|bathysphere|diving bell|underwater drone|undersea explorer|torpedo|u boat",
+    "submarine|sub|submersible|mini submarine|midget submarine|yellow submarine|research submarine|underwater vehicle|deep sea submersible|bathyscaphe|bathysphere|diving bell|underwater drone|undersea explorer|u boat",
     {
       aquatic: "sub",
       material: "metal",
@@ -99,6 +99,10 @@ export function aquatic(inherit: Inherit) {
       color: "#ffcc45",
     },
   );
+  inherit("submarine", "torpedo", {
+    mountAction: undefined,
+    waitForDriver: false,
+  });
   inherit(
     "submarine",
     "periscope|snorkel|diving mask|snorkeling mask|scuba mask|goggles|swimming goggles|scuba gear|scuba tank|diving helmet|oxygen tank",

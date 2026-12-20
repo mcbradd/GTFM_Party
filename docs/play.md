@@ -74,6 +74,8 @@ Try `a couch I can drive`, `a floating log I can steer` or `a bed I can fly`. A 
 
 Place a `helicopter` beside the start. Tap **Drive**, drag diagonally to climb and fly forward, then tap **Exit** to drop. Planes and helicopters hover until boarded. A `speedboat` waits with its motor off but still drifts with the current. For moving obstacles try a `moving plane` or `self-propelled speedboat`.
 
+Build a `submarine`, `submersible` or `diving speedboat` over the water beyond the quay step. Tap **Drive**. Push down to dive, release to hold depth and push up to surface. Tap **Exit** at the bank. Try a `tiny submarine` to slip beneath a `tiny floating crate`. A full-size hull needs more clearance. Each racer can build and pilot a separate sub. A shared sub has one seat.
+
 Try a **parked flying broom** or a **parked dragon** beside the start. Tap **Ride** and steer up and sideways, then tap **Exit** to dismount. Add **saddled** or **rideable** to an animal or a moving surface, such as a **rideable floating log**. **Unrideable** removes steering and leaves the object's own movement intact. The same one-seat tie rule applies.
 
 Build a **dolphin**, **blue whale**, **hammerhead shark**, **orca**, **narwhal** or **manta ray**. Walk to the quay, tap **Ride** and steer across. When the hint says **Exit onto the bank**, tap **Exit**. Try an **unrideable dolphin** for a moving platform that swims on its own.

@@ -25,6 +25,7 @@ import {
   type Point,
   type Prop,
   river,
+  water,
 } from "./river";
 import { communityAdjectives, communityObjects, courseNames, coursePiece } from "./words";
 import "@fontsource/bangers/latin-400.css";
@@ -604,7 +605,11 @@ export async function play() {
       else
         hint = craft.body.translation().y + craft.h / 2 > summit.y + 1 ? "↑ Fly higher" : "↓ Land";
     } else if (craft?.waterRide) {
-      hint = scene.dockedBank(craft) !== undefined ? "Exit onto the bank" : "→ Steer across";
+      if (scene.dockedBank(craft) !== undefined) hint = "Exit onto the bank";
+      else if (craft.diving) {
+        const depth = Math.max(0, Math.round(craft.body.translation().y - water));
+        hint = (depth ? "Depth " + depth : "Surfaced") + " · ↓ Dive · ↑ Surface";
+      } else hint = "→ Steer across";
     } else if (!craft && position.x < scene.terrain.far && position.y > bank + 30)
       hint = "Jump left to the quay";
     else if (!craft && runner.grace && scene.terrain.jumpAhead(position.x, position.y + 24, 1))
@@ -1291,6 +1296,7 @@ export async function play() {
       );
     if (mode && built.roadRide && (built.round || mode === "Ride"))
       return mode + " to roll" + (built.riderJumpSpeed ? " · Up jumps" : "") + " · Exit to get off";
+    if (mode && built.waterRide && built.diving) return "Drive · Down dives · Up surfaces";
     if (mode && built.flying) return mode + " · Fly above the flag, then steer down to land";
     if (mode)
       return (
@@ -1914,6 +1920,8 @@ export async function play() {
       status.textContent =
         (idea.courseControl === "plate" ? "Land on the plate" : "Use this switch") +
         " to run matching linked machines for everyone.";
+    else if (idea.waterRide && idea.diving && modeFor(idea))
+      status.textContent = "Place over water. Drive to dive with Down and surface with Up. Exit at the bank.";
     else if (idea.freight)
       status.textContent = "Grab a load, then ride with it beside the shaft. Exit before dropping it.";
     else if (idea.liftRate)

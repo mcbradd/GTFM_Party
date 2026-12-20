@@ -1950,7 +1950,7 @@ function courseFlier(base: Traits) {
 }
 function riverCraft(base: Traits) {
   return (
-    !base.diving &&
+    (!base.diving || base.aquatic === "sub") &&
     !base.respondsToFire &&
     base.aquatic !== "scope" &&
     (base.noun === "boat" || base.noun === "fish")
@@ -2334,7 +2334,9 @@ export function coursePiece(
       modifiers.includes("floating") ||
       modifiers.includes("swimming") ||
       buoyantLoad;
-    const afloat = !sinking && !piece.flying && mobile && !piece.diving && watercraft;
+    const sub =
+      piece.diving && watercraft && (base.aquatic === "sub" || piece.mountAction === "Drive");
+    const afloat = !sinking && !piece.flying && mobile && (!piece.diving || sub) && watercraft;
     const onRoad =
       mobile &&
       !airborne &&
@@ -2446,6 +2448,7 @@ export function coursePiece(
       if ((trait === "stone" || trait === "ice") && (base.courseSurface || base.courseCargo))
         continue;
       if (trait === "sinking" && (movableLoad || base.noun === "boat")) continue;
+      if (trait === "diving" && sub) continue;
       if (trait === "self-propelled" && vehicle) continue;
       if (trait === "wheeled" || trait === "wheel-less") continue;
       if (
@@ -2553,6 +2556,10 @@ export function coursePiece(
         fixed: false,
         handling: carry ? ("carry" as const) : ("push" as const),
         trigger: undefined,
+        // The race channel has 40 units of water. Leave room for ballast
+        // travel while keeping size modifiers relative to the original hull.
+        aquatic: sub ? "sub" : piece.aquatic,
+        h: sub ? (piece.h / base.h) * 30 : piece.h,
         waterRide: true,
         floating: true,
         swimming: powered,
