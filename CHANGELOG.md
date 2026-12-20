@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+472.1** · [8680922](https://github.com/mcbradd/GTFM_Party/commit/86809226aa00485216bb3109866285ba01f589cc) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50665018870) · Built 2026-12-20T18:45:18.349Z
+Verified **v0.1.2+473.1** · [1e9f230](https://github.com/mcbradd/GTFM_Party/commit/1e9f230ee467398f5152fc9709a364b4f9b8ac0d) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50665929111) · Built 2026-12-20T18:53:52.315Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [1e9f230](https://github.com/mcbradd/GTFM_Party/commit/1e9f230ee467398f5152fc9709a364b4f9b8ac0d) | Combine six-player equipment and wired course requests in either order (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [8680922](https://github.com/mcbradd/GTFM_Party/commit/86809226aa00485216bb3109866285ba01f589cc) | Let six drivers earn individual credit on road-level pressure plates (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [868a37b](https://github.com/mcbradd/GTFM_Party/commit/868a37b344e25db2bcf8189552a5e3a55c9644ad) | Let racers jump past parked aircraft after dismounting at the mill (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [97658d8](https://github.com/mcbradd/GTFM_Party/commit/97658d80f8442442f9f24d16ff06d5522ab732b7) | Issue climbing routes to six racers and support driving up ramps (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
