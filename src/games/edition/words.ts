@@ -2553,7 +2553,7 @@ export function legacyPlaceName(name: string, version: number) {
 export type CoursePiece = ReturnType<typeof describe> & {
   // Maker suggestions only. Each placed object has its own saved name.
   nextBuilds?: string[];
-  // One maker placement supplies a separate mount to each racer at GO.
+  // One maker placement supplies a separate object to each racer at GO.
   perRacer?: CoursePiece;
   miniature?: ReturnType<typeof describe>;
   rewards?: ReturnType<typeof describe>[];
@@ -2582,7 +2582,18 @@ function issuedNoun(phrase: string) {
 function issueToRacers(base: CoursePiece) {
   // Shared pickups already give each racer an independent use.
   if (base.pickupOnly && !base.lootContainer) return base;
-  if (!transport(base) && !(base.handling === "carry" && !base.trigger && !base.fixed)) return;
+  // A load on a floating support displaces only that racer's copy.
+  // Keep powered obstacles and their switches on the shared course.
+  const support =
+    !base.trigger &&
+    !base.speed &&
+    !base.animal &&
+    !base.linked &&
+    !base.needsPower &&
+    ((base.fixed && base.oneWay && base.courseSurface) ||
+      (base.floating && base.waterRide && (base.oneWay || base.courseSurface)));
+  if (!transport(base) && !support && !(base.handling === "carry" && !base.trigger && !base.fixed))
+    return;
   const name = base.name + " each";
   if (name.length <= 64) return { ...base, name, perRacer: base };
 }

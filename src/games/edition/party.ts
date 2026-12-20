@@ -2004,10 +2004,13 @@ export async function play() {
       status.textContent = placementHint();
     } else if (idea.perRacer) {
       const action = modeFor(idea);
-      status.textContent = "Each racer gets their own " + idea.word + " here. " +
-        (idea.freight ? "Grab cargo before boarding. Exit to unload." :
-          action === "Climb" ? "Grab to carry it. Drop it before climbing." :
-          action ? "Tap " + action + " nearby to board." : "Tap Grab nearby to carry it.");
+      let hint = idea.fixed ? "Jump onto it to cross." : "Jump aboard. Each copy moves independently.";
+      if (idea.freight) hint = "Grab cargo before boarding. Exit to unload.";
+      else if (action === "Climb")
+        hint = idea.handling === "carry" ? "Grab to carry it. Drop it before climbing." : "Tap Climb nearby.";
+      else if (action) hint = "Tap " + action + " nearby to board.";
+      else if (idea.handling === "carry") hint = "Tap Grab nearby to carry it.";
+      status.textContent = "Each racer gets their own " + idea.word + " here. " + hint;
     } else if (idea.doorway && idea.climbPath && !scene.remotelyControlled(placed)) {
       const entry = idea.locked ? "Use " + lockHint(idea) : "Open the door";
       status.textContent =
