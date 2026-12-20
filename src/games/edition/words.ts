@@ -675,6 +675,7 @@ for (const [name, base] of nouns) {
   if (!nouns.has(full)) nouns.set(full, base);
   if (nouns.get(full) === base) treeNames.set(full, name);
 }
+refine("gravy", { lure: "meat", flavor: "meat" });
 addEnglish(nouns);
 // A plural still names one placement. Keep these forms out of prefix suggestions.
 const { forms, pluralsOnly } = nounForms(nouns);
@@ -2089,6 +2090,17 @@ const controlTraits = new Set([
   "wooden",
 ]);
 const courseTraits = new Set([
+  "broken",
+  "repaired",
+  "calm",
+  "wet",
+  "waterproof",
+  "fragile",
+  "sharp",
+  "blunt",
+  "translucent",
+  "grown",
+  "solar-powered",
   "emblem",
   "young",
   "burning",
@@ -3005,7 +3017,8 @@ export function coursePiece(
         !active.magnetic &&
         !active.glow &&
         !active.broodRange &&
-        !active.powerSource
+        !active.powerSource &&
+        !active.solar
       ) {
         if (!active.conveyor) return;
         // A slick belt is usable terrain, but switching it would have no effect.

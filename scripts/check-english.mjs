@@ -31,11 +31,29 @@ try {
     ["firefly", "dark"],
     ["bell", "quiet silent"],
     ["conveyor", "left"],
-    ["fan", "up"],
+    [
+      "dog",
+      "aggressive attentive devoted brave dehydrated hostile mean curious express faithful loyal protective affectionate attached bold fed fussy picky pre-killed rapid tame terrified trusty",
+    ],
+    ["fan", "up calm down"],
+    ["spring", "firm"],
+    ["puppy", "mature"],
     ["zebra", "plain"],
   ])
     for (const word of words.split(" ")) examples[word] = noun;
-  const edits = { independent: "loyal dog", gentle: "scary dog", visible: "hidden block" };
+  const edits = {
+    independent: "loyal dog",
+    gentle: "scary dog",
+    visible: "hidden block",
+    closed: "open door",
+    functional: "broken block",
+    operational: "broken block",
+    harmless: "sharp block",
+    wary: "brave dog",
+    cautious: "brave dog",
+    indifferent: "loyal dog",
+    comforting: "scary dog",
+  };
   const idle = Array.from({ length: 6 }, () => ({
     direction: 0,
     jump: false,
@@ -59,6 +77,18 @@ try {
     ])
       assert.equal(marked[key], original[key], noun + " " + key);
   }
+  assert.equal(resolve("slippery slope").art, "ramp");
+  assert.equal(resolve("trotter").animal, "horse");
+  assert.equal(resolve("checkerspot").concept, "animal");
+  assert(resolve("vessel").waterRide);
+  assert(resolve("gravy").edible);
+  assert.equal(resolve("mature puppy").word, "dog");
+  assert.equal(resolve("rapid dog").speed, resolve("fast dog").speed);
+  assert.equal(resolve("broken fan").airflow, 0);
+  assert.equal(resolve("functional", resolve("broken fan")).airflow, resolve("fan").airflow);
+  assert.equal(resolve("sharp block").cuts.includes("wood"), true);
+  assert.equal(resolve("solar block").sensor, "sundial");
+  assert(resolve("transparent block").opacity < 1);
   const cases = [];
   const inputs = [];
   assert.equal(resolve("pet").animal, resolve("dog").animal);
