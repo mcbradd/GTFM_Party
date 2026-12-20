@@ -899,6 +899,7 @@ for (const group of [
   "laddered rope-laddered",
   "stepped stair-stepped",
   "ramped",
+  "lift-equipped express-lift-equipped freight-lift-equipped",
   "collectible collectable",
   "unclimbable unscalable",
   "tall high",
@@ -1126,7 +1127,7 @@ for (const group of [
   "round square",
   "long short",
   "rideable drivable unrideable",
-  "climbable laddered stepped ramped unclimbable",
+  "climbable laddered stepped ramped lift-equipped unclimbable",
   "flat tall",
 ]) {
   for (const key of group.split(" ")) categories.set(key, group);
@@ -1250,7 +1251,9 @@ export function describe(text: string, selected?: Existing, course = false) {
     if (
       key &&
       trait === "climbable" &&
-      ["laddered", "stepped", "ramped"].includes(traits.get(modifiers.get(key) ?? "") ?? "")
+      ["laddered", "stepped", "ramped", "lift-equipped"].includes(
+        traits.get(modifiers.get(key) ?? "") ?? "",
+      )
     )
       return;
     if (key && trait && (trait === "stationary" || movementTraits.has(trait)))
@@ -1621,7 +1624,17 @@ export function describe(text: string, selected?: Existing, course = false) {
   // release can lift it. Axles, launch pads and switches keep their mounts.
   const releaseSurface =
     base.courseSurface && !base.launchSpeed && (has("loose") || has("sinking"));
-  const pinned = !!base.pinned && !releaseSurface;
+  const fittedLift =
+    course && has("lift-equipped")
+      ? lookup(
+          applied.includes("express-lift-equipped")
+            ? "express lift"
+            : applied.includes("freight-lift-equipped")
+              ? "freight lift"
+              : "lift",
+        )
+      : undefined;
+  const pinned = !!fittedLift || (!!base.pinned && !releaseSurface);
   const fixed = doorway || pinned || has("stationary") || base.art === "gust" || !!base.conveyor;
   const handling = fixed
     ? ("anchored" as const)
@@ -1658,6 +1671,14 @@ export function describe(text: string, selected?: Existing, course = false) {
       jumpSpeed ||
       (base.riderJumpSpeed ?? (base.animal === "horse" || base.ballStyle === "shell" ? 455 : 0)) *
         leap,
+    attachedLift: fittedLift
+      ? {
+          w: fittedLift.freight ? w : Math.min(58, w),
+          color: fittedLift.color,
+        }
+      : undefined,
+    liftRate: fittedLift?.liftRate ?? base.liftRate,
+    freight: fittedLift?.freight ?? base.freight,
     attachedSteps: has("stepped")
       ? ("stairs" as const)
       : has("ramped")
@@ -1672,7 +1693,7 @@ export function describe(text: string, selected?: Existing, course = false) {
       ? undefined
       : has("stepped") || has("ramped")
         ? ("steps" as const)
-        : has("laddered")
+        : has("laddered") || fittedLift
           ? ("vertical" as const)
           : (base.climbPath ??
             (has("climbable") || (base.art === "stone" && w >= 46 && h >= 40)
@@ -2220,7 +2241,23 @@ export function coursePiece(
       };
     }
     if (!raceNoun(base)) return;
-    if (base.liftRate) {
+    if (piece.liftRate) {
+      // An attached shaft uses the support's footprint. Keep standalone
+      // lifts, moving machinery and narrow climbing gear separate.
+      if (
+        piece.attachedLift &&
+        (!base.courseSurface ||
+          base.liftRate ||
+          base.climbPath === "steps" ||
+          (base.climbPath === "vertical" && base.art !== "treehouse") ||
+          piece.trigger ||
+          piece.wheels ||
+          piece.flying ||
+          piece.swimming ||
+          piece.w < 44 ||
+          piece.h < 48)
+      )
+        return;
       if (
         piece.modifiers.some(
           (m) =>
@@ -2228,6 +2265,7 @@ export function coursePiece(
             ![
               "rideable",
               "climbable",
+              "lift-equipped",
               "stationary",
               "tiny",
               "giant",
@@ -2244,7 +2282,7 @@ export function coursePiece(
       )
         return;
       const pace = modifiers.includes("fast") ? 1.5 : modifiers.includes("slow") ? 0.6 : 1;
-      return { ...piece, liftRate: base.liftRate * pace, speed: 0 };
+      return { ...piece, liftRate: piece.liftRate * pace, speed: 0 };
     }
     // Shared treasure can be collected once by each racer. Explicit loose
     // pieces and personal builds keep their ordinary cargo physics.

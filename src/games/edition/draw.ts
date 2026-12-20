@@ -554,6 +554,13 @@ export function painter(c: CanvasRenderingContext2D) {
       drawBody(o, { x: 0, y: 0 }, 0, time, false, false, riderFacing);
       c.restore();
     } else drawBody(o, p, angle, time, selected, burning, riderFacing);
+    if (o.attachedLift) {
+      c.save();
+      c.translate(p.x, p.y);
+      c.rotate(angle);
+      drawLift(o.attachedLift.w, o.h, o.attachedLift.color ?? ink);
+      c.restore();
+    }
     if (o.attachedSteps) {
       c.save();
       c.translate(p.x, p.y);
@@ -889,6 +896,30 @@ export function painter(c: CanvasRenderingContext2D) {
     path(cream, -1, -18, 9, -3, 4, -1, 6, 9, 0, -2, 5, -4);
     c.restore();
   }
+  function drawLift(w: number, h: number, color: string | CanvasPattern) {
+    const left = -w / 2,
+      top = -h / 2;
+    box(left, top, w, h, "#13294188", 5);
+    for (const side of [-1, 1]) {
+      const x = side * (w / 2 - 6);
+      box(x - 6, top, 12, h, ink, 3);
+      box(x - 3, top + 3, 6, h - 6, color, 2);
+      box(side * w * 0.19 - 1, top, 2, h, "#b6cfda");
+    }
+    for (const y of [top, -top - 9]) {
+      box(left, y, w, 9, ink, 3);
+      box(left + 3, y + 2, w - 6, 4, color, 1);
+    }
+    for (const side of [-1, 1]) {
+      const y = side * Math.min(24, h * 0.17);
+      c.save();
+      c.translate(0, y);
+      c.scale(Math.min(1, w / 58), side);
+      path(ink, -13, -6, 0, 7, 13, -6, 13, 1, 0, 14, -13, 1);
+      path(cream, -10, -3, 0, 6, 10, -3, 10, 1, 0, 10, -10, 1);
+      c.restore();
+    }
+  }
   function drawLadder(w: number, h: number, color: string | CanvasPattern, rope = false) {
     const inset = Math.min(rope ? 3 : 6, w / 6);
     const n = Math.max(3, Math.floor(h / 18));
@@ -1005,7 +1036,7 @@ export function painter(c: CanvasRenderingContext2D) {
       box(-55, -91, 110, 8, "#de5942", 2);
       box(-62, -19, 124, 11, ink, 3);
       box(-59, -16, 118, 5, "#f5bc62", 2);
-      if (o.climbPath === "vertical") {
+      if (o.climbPath === "vertical" && !o.attachedLift) {
         for (const x of [-12, 8]) box(x, -94, 4, 188, ink);
         for (let y = -90; y < 92; y += 16) {
           box(-13, y, 26, 7, ink, 2);
@@ -1127,7 +1158,7 @@ export function painter(c: CanvasRenderingContext2D) {
     if (o.art === "holds") {
       box(-w / 2, -h / 2, w, h, ink, 9);
       box(3 - w / 2, 3 - h / 2, w - 6, h - 6, color, 6);
-      const rows = o.attachedSteps ? 0 : Math.max(1, Math.floor(h / 22));
+      const rows = o.attachedSteps || o.attachedLift ? 0 : Math.max(1, Math.floor(h / 22));
       for (let i = 0; i < rows; i++) {
         const x = w * (i % 2 ? 0.2 : -0.2);
         const y = h * ((i + 0.5) / rows - 0.5);
@@ -1137,29 +1168,8 @@ export function painter(c: CanvasRenderingContext2D) {
       c.restore();
       return;
     }
-    if (o.liftRate) {
-      const left = -w / 2,
-        top = -h / 2;
-      box(left, top, w, h, "#13294188", 5);
-      for (const side of [-1, 1]) {
-        const x = side * (w / 2 - 6);
-        box(x - 6, top, 12, h, ink, 3);
-        box(x - 3, top + 3, 6, h - 6, color, 2);
-        box(side * w * 0.19 - 1, top, 2, h, "#b6cfda");
-      }
-      for (const y of [top, -top - 9]) {
-        box(left, y, w, 9, ink, 3);
-        box(left + 3, y + 2, w - 6, 4, color, 1);
-      }
-      for (const side of [-1, 1]) {
-        const y = side * Math.min(24, h * 0.17);
-        c.save();
-        c.translate(0, y);
-        c.scale(Math.min(1, w / 58), side);
-        path(ink, -13, -6, 0, 7, 13, -6, 13, 1, 0, 14, -13, 1);
-        path(cream, -10, -3, 0, 6, 10, -3, 10, 1, 0, 10, -10, 1);
-        c.restore();
-      }
+    if (o.liftRate && !o.attachedLift) {
+      drawLift(w, h, color);
       c.restore();
       return;
     }
@@ -4140,7 +4150,7 @@ export function painter(c: CanvasRenderingContext2D) {
           c.restore();
         } else {
           if (r.mode?.item.liftRate) {
-            const width = r.mode.item.w - 10;
+            const width = (r.mode.item.attachedLift?.w ?? r.mode.item.w) - 10;
             const center = r.mode.item.body.translation().x;
             box(center - width / 2, p.y + 19, width, 10, ink, 3);
             box(center - width / 2 + 2, p.y + 21, width - 4, 6, seatColors[i], 2);
