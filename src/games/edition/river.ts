@@ -206,19 +206,19 @@ export function crossingPiece(text: string) {
       !(
         piece.fixed &&
         piece.trigger === "device" &&
-        (piece.bouncy || piece.launchSpeed) &&
+        (piece.bouncy || piece.launchSpeed || piece.hasBelt || piece.hasWind) &&
         !piece.needsPower &&
         !piece.magnetic &&
-        !piece.airflow &&
-        !piece.hasBelt &&
         !piece.instrument
       )) ||
     piece.outputs.spin ||
     (piece.climbPath && !piece.fixed) ||
     piece.w > gap * 2 ||
-    piece.h > (piece.climbPath ? 240 : 120)
+    piece.h > (piece.climbPath || piece.art === "gust" ? 240 : 120)
   )
     return;
+  // Personal devices remain switchable but never enter the shared device list.
+  if (piece.hasBelt || piece.hasWind) return piece;
   // A personal pad launches its owner on contact. It cannot be used
   // as one of the maker's shared switches.
   return piece.trigger ? { ...piece, trigger: undefined } : piece;
@@ -346,6 +346,20 @@ export function river(
           x: pos.x + racer.facing * (idea.w / 2 + 24),
           y: Math.max(idea.h / 2, feet - idea.h / 2),
         };
+      } else if (
+        idea.hasWind &&
+        (idea.art === "fan" || idea.art === "gust") &&
+        idea.outlet !== "up"
+      ) {
+        // Put a tailwind behind the runner and downdrafts over the crossing.
+        if (idea.outlet === "down") spot = { x: midstream, y: Math.max(idea.h / 2, bank - 190) };
+        else {
+          const side = idea.outlet === "left" ? 1 : -1;
+          spot = {
+            x: pos.x + side * (idea.w / 2 + 22),
+            y: Math.max(idea.h / 2, feet - idea.h / 2),
+          };
+        }
       } else if (ride && idea.waterRide) {
         spot = { x: terrain.near + idea.w / 2 + 1, y: bank - idea.h / 2 };
       } else if (ride) {
@@ -390,6 +404,8 @@ export function river(
       spot.y + idea.h / 2 > riverbed ||
       ((spot.x - idea.w / 2 < terrain.near || spot.x + idea.w / 2 > terrain.far) &&
         spot.y + idea.h / 2 > bank &&
+        // Recess a fixed belt's casing so the tread stays within walking height.
+        !(idea.fixed && idea.hasBelt && spot.y - idea.h / 2 <= bank - 16) &&
         !(
           creek &&
           spot.x - idea.w / 2 >= creek.left &&
@@ -413,6 +429,9 @@ export function river(
     if (!idea.pickupOnly)
       body.collider(0).setCollisionGroups((layerBit(objectLayer(piece)) << 16) | racer.bit);
     crossings[seat].push(piece);
+    // A wall built during play can shorten an existing private air stream.
+    if (idea.fixed)
+      for (const source of crossings[seat]) if (source.hasWind) source.streams = undefined;
     return true;
   }
   // Bits 13–15 identify rear terrain. Only the eligible seats see the
@@ -1724,7 +1743,13 @@ export function river(
 
   // A restored challenge has collider transforms before the first physics
   // step populates the world's spatial index. Inspect those shapes directly.
-  function windHit(source: Prop, ray: R.Ray, reach: number, restored: boolean) {
+  function windHit(
+    source: Prop,
+    ray: R.Ray,
+    reach: number,
+    restored: boolean,
+    personal?: readonly Prop[],
+  ) {
     if (!restored)
       return world.castRay(ray, reach, true, undefined, undefined, undefined, source.body);
     let hit: { collider: R.Collider; timeOfImpact: number } | undefined;
@@ -1733,7 +1758,9 @@ export function river(
       if (racers.length) {
         const parent = collider.parent();
         if (parent) {
-          const blocker = props.find((p) => p.body.handle === parent.handle);
+          const blocker =
+            props.find((p) => p.body.handle === parent.handle) ??
+            personal?.find((p) => p.body.handle === parent.handle);
           if (
             !blocker?.fixed ||
             !collider.collisionGroups() ||
@@ -1748,7 +1775,8 @@ export function river(
     });
     return hit;
   }
-  function traceWind(source: Prop, restored = false) {
+  function traceWind(source: Prop, restored = false, seat?: number) {
+    const personal = seat === undefined ? undefined : crossings[seat];
     const { angle, offset, count, side, reach } = outlet(source);
     const heading = angle + source.body.rotation();
     const dx = Math.cos(heading),
@@ -1766,10 +1794,11 @@ export function river(
       if (racers.length) {
         // Only anchored scenery clips the stream. Sample loose objects and
         // runners independently so overlapping players receive equal wind.
-        streams[i] ??= windHit(source, ray, reach, true)?.timeOfImpact ?? reach;
-        for (const item of props) {
+        streams[i] ??= windHit(source, ray, reach, true, personal)?.timeOfImpact ?? reach;
+        for (const item of personal ?? props) {
           if (
             item.fixed ||
+            (personal && item.pickupOnly) ||
             objectLayer(source) !== objectLayer(item) ||
             racers.some((r) => r.cargo?.item === item)
           )
@@ -1779,7 +1808,12 @@ export function river(
             targets.set(item.body, Math.min(targets.get(item.body) ?? reach, distance));
         }
         for (const r of racers) {
-          if (r.finished || objectLayer(source) !== r.layer) continue;
+          if (
+            (seat !== undefined && racers[seat] !== r) ||
+            r.finished ||
+            objectLayer(source) !== r.layer
+          )
+            continue;
           const distance = r.shape.castRay(ray, streams[i], true);
           if (distance >= 0) targets.set(r.body, Math.min(targets.get(r.body) ?? reach, distance));
         }
@@ -1794,8 +1828,8 @@ export function river(
     }
     return { targets, dx, dy, reach };
   }
-  function blow(source: Prop) {
-    const { targets, dx, dy, reach } = traceWind(source);
+  function blow(source: Prop, seat?: number) {
+    const { targets, dx, dy, reach } = traceWind(source, false, seat);
     for (const [target, distance] of targets) {
       if (!target.isDynamic()) continue;
       const player =
@@ -1834,16 +1868,17 @@ export function river(
       target.body.setLinvel({ x: v.x + dx * force, y: v.y + dy * force }, true);
     }
   }
-  function convey(source: Prop) {
+  function convey(source: Prop, personal?: readonly Prop[]) {
     const belt = source.body.collider(0);
     const angle = source.body.rotation();
     const dx = Math.cos(angle),
       dy = Math.sin(angle);
     const speed = source.conveyor;
     const velocity = source.body.linvel();
-    for (const cargo of props) {
+    for (const cargo of personal ?? props) {
       if (
         cargo === source ||
+        (personal && (cargo.pickupOnly || objectLayer(source) !== objectLayer(cargo))) ||
         cargo.fixed ||
         !cargo.friction ||
         racers.some((r) => r.cargo?.item === cargo)
@@ -2625,6 +2660,10 @@ export function river(
         return { take: input.take || pickup };
       }),
     );
+    activated.forEach((item, i) => {
+      if (item?.trigger === "device" && crossings[i].includes(item) && toggleDevice(item))
+        notices.push("P" + (i + 1) + (item.switchedOff ? " stopped " : " started ") + item.word);
+    });
     activateModes(inputs, notices);
     notices.push(...missed);
     wakeNearby(notices);
@@ -2730,7 +2769,11 @@ export function river(
         if (mount.waterRide || floatsFreely(mount))
           moveInWater(mount, mount.waterRide && autonomous);
       }
-      for (const pad of pieces) if (pad.launchSpeed) launchCargo(pad, pieces);
+      for (const source of pieces) {
+        if (source.airflow) blow(source, seat);
+        if (source.launchSpeed) launchCargo(source, pieces);
+        if (source.conveyor && source.friction) convey(source, pieces);
+      }
     }
     for (const mount of props) {
       if (mount.fixed) continue;
@@ -2932,7 +2975,8 @@ export function river(
             (!support.fallSpeed || !r.glide || support.fallSpeed < r.glide.limit)
           )
             available.push(support);
-        } else if (!r.mode && modeFor(support)) available.push(support);
+        } else if (support.trigger === "device" || (!r.mode && modeFor(support)))
+          available.push(support);
       }
       r.target = findTargets(r, r.finished ? [] : available, r.deviceOptions, r.chosenDevice);
       if (r.nearby !== r.chosenCargo) r.chosenCargo = undefined;

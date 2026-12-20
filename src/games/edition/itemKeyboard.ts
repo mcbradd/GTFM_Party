@@ -11,6 +11,8 @@ export function itemKeyboard(
   board.className = "item-keys";
   board.setAttribute("role", "group");
   board.setAttribute("aria-label", "Item keyboard");
+  // Misses between keys must not blur the field or reach the level.
+  board.onpointerdown = (event) => event.preventDefault();
   main.append(board);
 
   // Keep the canvas flush with the selection bar even when maker actions wrap.
@@ -57,10 +59,7 @@ export function itemKeyboard(
       button.dataset.letter = key;
       button.textContent = key === "Backspace" ? "\u232b" : key;
       button.setAttribute("aria-label", key);
-      button.onpointerdown = (e) => {
-        e.preventDefault();
-        type(key);
-      };
+      button.onpointerdown = () => type(key);
       button.onclick = (e) => {
         if (!e.detail) type(key);
       };

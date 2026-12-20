@@ -1553,6 +1553,7 @@ export function describe(text: string, selected?: Existing) {
     brave: has("brave") || (!!base.brave && !has("cautious")),
     scary: has("scary") || (!!base.scary && !has("gentle")),
     hasBelt: !!belt,
+    hasWind: !!base.airflow || has("windy"),
     material,
     cuts:
       broken || has("blunt") || has("sleeping")
@@ -1914,7 +1915,7 @@ export function coursePiece(
           !(normallyLoose && t === "heavy"),
       );
     const airborne = piece.flying && mobile;
-    const wind = !!base.airflow || modifiers.includes("windy");
+    const wind = piece.hasWind;
     // Explicit weight frees ordinary terrain for shared pushing. Built-in
     // weight (e.g. a rock) and switches keep their original anchoring.
     const controlled =
