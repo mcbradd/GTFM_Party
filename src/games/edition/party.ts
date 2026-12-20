@@ -25,7 +25,8 @@ import {
 import { communityAdjectives, communityObjects, courseNames, coursePiece } from "./words";
 import "@fontsource/bangers/latin-400.css";
 import "./party.css";
-import { landscapePrompt, touchScreen } from "./landscape";
+import { itemKeyboard } from "./itemKeyboard";
+import { landscapePrompt, portraitTest, touchScreen } from "./landscape";
 import { placementLens } from "./placementLens";
 import { touchControls } from "./touch";
 
@@ -205,6 +206,7 @@ export async function play() {
  </main>`;
   document.body.hidden = false;
   const get = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
+  if (portraitTest) get("main").classList.add("portrait-test");
   const sound = instruments(get<HTMLButtonElement>("#sound"));
   function playInstrument(item: Prop) {
     if (item.noise) sound(item.instrument ?? "speaker", item.material);
@@ -954,7 +956,8 @@ export async function play() {
     },
     ".play-surface, #raceRoom",
     "#raceRoom button, #go, canvas",
-    !room || touchScreen,
+    portraitTest || !room || touchScreen,
+    portraitTest,
   );
   // Each online player uses their own keyboard or touch controls.
   const switchControl = room ? (touchScreen ? "Switch" : "E") : "E, Enter or gamepad X";
@@ -1147,8 +1150,9 @@ export async function play() {
   }
   const crossingForm = get<HTMLFormElement>("#crossing");
   const crossingInput = get<HTMLInputElement>("#crossing input");
+  if (portraitTest) itemKeyboard(get("main"), input, crossingInput, crossingForm);
   crossingInput.onfocus = () => {
-    releaseInputs();
+    if (!portraitTest) releaseInputs();
     crossingWords.show();
   };
   const crossingWords = courseWordMenu(
@@ -1190,16 +1194,23 @@ export async function play() {
     if (built.jumpSpeed && !built.fixed) return "Jumps on landing · Land on top to ride";
     return "Up jumps back, Down drops forward";
   }
+  let awaitingBuild = "";
   function requestCrossing(phrase: string, at?: Point) {
-    if (!room || crossingForm.hidden) return;
+    if (!room || crossingForm.hidden || awaitingBuild) return;
     if (!crossingPiece(phrase)) {
       crossingWords.explain(true);
       return;
     }
     crossingInput.blur();
     const packet = ["buildCrossing", turn(), phrase, at?.x ?? null, at?.y ?? null];
-    if (room.seat) room.send(packet);
-    else receive(0, packet);
+    if (room.seat) {
+      if (portraitTest) {
+        // Let the next word start immediately without resubmitting the previous one.
+        awaitingBuild = phrase;
+        crossingInput.value = "";
+      }
+      room.send(packet);
+    } else receive(0, packet);
   }
 
   function updateControls() {
@@ -1230,8 +1241,11 @@ export async function play() {
     const host = room.seat === 0;
     // Only the host assigns the owner. Ordered delivery puts each construction
     // between the same two step packets on all six devices.
-    if (!host && kind === "rejectCrossing" && value === room.seat)
+    if (!host && kind === "rejectCrossing" && value === room.seat) {
+      crossingInput.value ||= awaitingBuild;
+      awaitingBuild = "";
       status.textContent = "Place the whole object above the ground.";
+    }
     if (kind === "buildCrossing" && (phase === "ready" || phase === "race")) {
       const seat = host ? from : values[2];
       const [x, y] = values;
@@ -1253,7 +1267,8 @@ export async function play() {
       if (seat === room.seat && !demo) {
         const pieces = scene.crossings[seat];
         crossingForm.hidden = pieces.length >= 3;
-        crossingInput.value = "";
+        if (!awaitingBuild) crossingInput.value = "";
+        awaitingBuild = "";
         const built = pieces[pieces.length - 1];
         const layer = scene.objectLayer(built);
         status.textContent =
@@ -1976,10 +1991,11 @@ export async function play() {
     phase = "ready";
     crossingInput.value = "";
     crossingWords.clear();
+    awaitingBuild = "";
     crossingForm.hidden = !room || demo;
     if (!room) for (const seat of seats) scene.buildCrossing(seat.i, "plank");
     input.blur();
-    const onScreen = touchScreen && seats[room?.seat ?? 0].control === "WASD";
+    const onScreen = (portraitTest || touchScreen) && seats[room?.seat ?? 0].control === "WASD";
     const cargoCount = scene.props.filter((p) => p.handling === "carry").length;
     const deviceCount = scene.raceDevices().length;
     touch.show(onScreen);

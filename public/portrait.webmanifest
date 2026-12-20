@@ -1,0 +1,9 @@
+{
+  "name": "GTFM_Party",
+  "start_url": "./?portrait",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "portrait-primary",
+  "theme_color": "#102636",
+  "background_color": "#102636"
+}

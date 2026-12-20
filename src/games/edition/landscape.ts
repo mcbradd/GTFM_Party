@@ -1,5 +1,11 @@
 import "./landscape.css";
 
+export const portraitTest = new URLSearchParams(location.search).has("portrait");
+if (portraitTest) {
+  const manifest = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
+  if (manifest) manifest.href = new URL("portrait.webmanifest", manifest.href).href;
+}
+
 export const touchScreen =
   navigator.maxTouchPoints > 0 || matchMedia("(any-pointer: coarse)").matches;
 
@@ -8,7 +14,7 @@ const root = document.documentElement as HTMLElement & {
 };
 const canFullscreen = document.fullscreenEnabled || !!root.webkitRequestFullscreen;
 
-async function enterFullscreen(lockLandscape: boolean) {
+async function enterFullscreen(lock: boolean, upright: boolean) {
   if (canFullscreen && !document.fullscreenElement) {
     try {
       if (document.fullscreenEnabled) await root.requestFullscreen({ navigationUI: "hide" });
@@ -17,12 +23,12 @@ async function enterFullscreen(lockLandscape: boolean) {
       // The viewport layout and rotation gate work without fullscreen permission.
     }
   }
-  if (!lockLandscape) return;
+  if (!lock) return;
   try {
     const orientation = screen.orientation as ScreenOrientation & {
-      lock(mode: "landscape"): Promise<void>;
+      lock(mode: "landscape" | "portrait-primary"): Promise<void>;
     };
-    await orientation.lock("landscape");
+    await orientation.lock(upright ? "portrait-primary" : "landscape");
   } catch {
     // Unsupported on some phones and embedded browsers.
   }
@@ -32,7 +38,8 @@ export function landscapePrompt(
   clear: () => void,
   playSelector = "main",
   startSelector = "button, canvas",
-  lockLandscape = true,
+  lock = true,
+  upright = false,
 ) {
   root.classList.toggle("viewport-only", !canFullscreen);
   document.addEventListener(
@@ -44,7 +51,7 @@ export function landscapePrompt(
         target.closest("[data-fullscreen]") ||
         (!document.fullscreenElement && target.closest(startSelector))
       )
-        void enterFullscreen(lockLandscape);
+        void enterFullscreen(lock, upright);
     },
     true,
   );
@@ -71,24 +78,40 @@ export function landscapePrompt(
     );
   }
   const portrait = matchMedia("(orientation: portrait)");
-  if (!lockLandscape) {
+  if (!lock) {
     portrait.addEventListener("change", clear);
     return () => false;
   }
   const prompt = document.createElement("dialog");
   prompt.id = "rotateDevice";
   prompt.setAttribute("aria-label", "Rotate your device");
-  prompt.innerHTML = `<div aria-hidden="true">↻</div><b>Rotate your device</b><span>Turn your screen sideways to play.</span><button data-fullscreen>Fullscreen</button>`;
+  prompt.innerHTML = `<div aria-hidden="true">↻</div><b>Rotate your device</b><span>Turn your screen ${upright ? "upright" : "sideways"} to play.</span><button data-fullscreen>Fullscreen</button>`;
   document.body.append(prompt);
   prompt.oncancel = (e) => e.preventDefault();
+  // A native room-code keyboard may shorten the viewport without rotating the phone.
+  const blocked = () => {
+    if (
+      upright &&
+      document.activeElement?.matches("#raceRoom input") &&
+      screen.orientation?.type.startsWith("portrait")
+    )
+      return false;
+    return portrait.matches !== upright;
+  };
   const sync = () => {
     clear();
-    if (portrait.matches) {
+    if (blocked()) {
       if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
       if (!prompt.open) prompt.showModal();
     } else prompt.close();
   };
   portrait.addEventListener("change", sync);
   sync();
-  return () => portrait.matches;
+  if (upright) {
+    screen.orientation?.addEventListener("change", sync);
+    document
+      .querySelector("#raceRoom input")
+      ?.addEventListener("blur", () => requestAnimationFrame(sync));
+  }
+  return blocked;
 }

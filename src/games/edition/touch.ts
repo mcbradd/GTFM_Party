@@ -8,10 +8,19 @@ export function touchControls(
   const held = new Map<number, string[]>();
   const zone = document.createElement("div");
   zone.className = "touch-move";
-  zone.setAttribute("aria-label", "Movement stick");
+  const pad = field.closest(".portrait-test");
+  zone.setAttribute("aria-label", pad ? "Directional pad" : "Movement stick");
   const ring = document.createElement("div"),
     knob = document.createElement("div");
   ring.append(knob);
+  if (pad) {
+    for (let angle = 0; angle < 360; angle += 90) {
+      const arrow = document.createElement("span");
+      arrow.style.setProperty("--angle", angle + "deg");
+      arrow.textContent = "\u25b2";
+      ring.append(arrow);
+    }
+  }
   zone.append(ring);
   const panel = document.createElement("div");
   panel.className = "touch-act";
@@ -56,12 +65,19 @@ export function touchControls(
     zone.setPointerCapture(e.pointerId);
     stick = { id: e.pointerId, x: e.clientX, y: e.clientY };
     const rect = zone.getBoundingClientRect();
+    if (pad) {
+      stick.x = rect.left + rect.width / 2;
+      stick.y = rect.top + rect.height / 2;
+      move(e);
+      return;
+    }
     ring.style.left = e.clientX - rect.left + "px";
     ring.style.top = e.clientY - rect.top + "px";
     zone.classList.add("active");
     held.set(e.pointerId, []);
   };
-  zone.onpointermove = (e) => {
+  zone.onpointermove = move;
+  function move(e: PointerEvent) {
     if (!stick || stick.id !== e.pointerId) return;
     const dx = e.clientX - stick.x,
       dy = e.clientY - stick.y;
@@ -87,7 +103,7 @@ export function touchControls(
     if (y) next.push(codes[y < 0 ? 2 : 3]);
     press(e, next);
     highlight();
-  };
+  }
   function button(i: number, label: string) {
     const b = document.createElement("button");
     b.type = "button";

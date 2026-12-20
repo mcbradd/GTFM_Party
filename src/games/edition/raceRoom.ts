@@ -1,3 +1,4 @@
+import { portraitTest } from "./landscape";
 import Peer, { type DataConnection } from "peerjs";
 import { names, portrait } from "./millwater";
 
@@ -33,6 +34,8 @@ export function raceRoom(receive: Receive, begin: (humans: number[]) => void) {
   const retry = dialog.querySelector<HTMLAnchorElement>("#retryRoom")!;
   const leave = dialog.querySelector<HTMLAnchorElement>("#leaveRoom")!;
   dialog.showModal();
+  const lobbyUrl = portraitTest ? "?portrait&online" : "?online";
+  retry.href = lobbyUrl;
   const wires = new Map<number, DataConnection>();
   let peer: Peer | undefined,
     active = false,
@@ -84,7 +87,7 @@ export function raceRoom(receive: Receive, begin: (humans: number[]) => void) {
         return;
       }
       const link = host ? leave : retry;
-      link.href = "?online&rev=" + sha;
+      link.href = lobbyUrl + "&rev=" + sha;
       link.textContent = "Load latest game";
       if (host)
         help.textContent =
@@ -121,7 +124,7 @@ export function raceRoom(receive: Receive, begin: (humans: number[]) => void) {
   function connect(code: string, host: boolean) {
     form.hidden = true;
     leave.textContent = "Leave room";
-    leave.href = "?online";
+    leave.href = lobbyUrl;
     help.textContent = host
       ? "Share the code. Start anytime with CPU racers or wait for six."
       : "Keep this tab active. P1 starts the match.";

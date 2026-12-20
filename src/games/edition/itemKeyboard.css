@@ -1,0 +1,175 @@
+.portrait-test {
+  --keys: clamp(156px, 23dvh, 242px);
+  --dock: 0px;
+  --pad: min(38vw, 18dvh, 158px);
+  padding-bottom: var(--dock);
+}
+.portrait-test:has(nav:not([hidden]) .word-entry input:not([hidden]), #crossing:not([hidden])) {
+  --dock: calc(var(--keys) + env(safe-area-inset-bottom));
+}
+.portrait-test .field {
+  bottom: var(--dock);
+}
+.portrait-test .item-keys {
+  display: none;
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--dock);
+  padding: 5px 4px calc(6px + env(safe-area-inset-bottom));
+  background: #102636;
+  gap: 6px;
+  grid-template-rows: repeat(4, 1fr);
+}
+.portrait-test:has(nav:not([hidden]) .word-entry input:not([hidden]), #crossing:not([hidden]))
+  .item-keys {
+  display: grid;
+}
+.item-keys div {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+.item-keys button {
+  flex: 0 1 9.6%;
+  padding: 0;
+  min-width: 0;
+  border-radius: 6px;
+  font: 700 clamp(15px, 4.4vw, 21px) system-ui;
+  text-transform: uppercase;
+}
+.item-keys [data-letter="Space"] {
+  flex-basis: 53%;
+  max-width: none;
+}
+.item-keys [data-letter="Backspace"],
+.item-keys [data-letter="Enter"] {
+  flex-basis: 23%;
+  background: #a6e3e3;
+}
+.item-keys [data-letter="Enter"] {
+  background: #ffd66a;
+}
+.item-keys button:active {
+  transform: translateY(2px);
+  background: #ffd66a;
+  box-shadow: none;
+}
+.portrait-test header {
+  margin: 2px auto;
+}
+.portrait-test h1,
+.portrait-test .modes,
+.portrait-test #padHelp {
+  display: none;
+}
+.portrait-test strong {
+  font-size: 15px;
+}
+/* Keep messages below the score strip and away from the runner. */
+.portrait-test .hud-space {
+  order: 1;
+}
+.portrait-test > p,
+.portrait-test:has(.touching) > p {
+  margin: 18px auto 0;
+  font-size: 11px;
+  max-width: 96%;
+}
+.portrait-test #roster {
+  order: 1;
+}
+.portrait-test nav {
+  order: 1;
+  padding-bottom: 8px;
+}
+.portrait-test nav button {
+  padding: 6px;
+  font-size: 12px;
+}
+.portrait-test .word-entry input {
+  max-width: 45vw;
+  padding: 6px;
+}
+.portrait-test .field.touching ~ #crossing:not([hidden]) {
+  order: 2;
+  width: 100%;
+  grid-template-columns: 1fr auto;
+  border-radius: 0;
+  padding: 4px 7px 7px;
+}
+.portrait-test #crossing [data-piece] {
+  display: none;
+}
+.portrait-test .field.touching ~ #crossing :is(button, input) {
+  max-width: none;
+  min-height: 38px;
+  padding: 5px 10px;
+}
+.portrait-test :is(#pieces, #crossingWords):not([hidden]) {
+  max-height: 14dvh;
+  grid-template-columns: 1fr;
+  max-width: 90vw;
+}
+.portrait-test #crossingWords:not([hidden]) {
+  bottom: calc(100% + var(--pad) + 12px);
+}
+.portrait-test .field {
+  --edge: 10px;
+}
+.portrait-test:has(#crossing:not([hidden])) .field {
+  --edge: 58px;
+}
+.portrait-test .field .touch-move:not([hidden]),
+.portrait-test .field .touch-act:not([hidden]) {
+  position: absolute;
+  bottom: var(--edge);
+}
+.portrait-test .field .touch-move:not([hidden]) {
+  left: 10px;
+  width: var(--pad);
+  height: var(--pad);
+  --size: var(--pad);
+}
+.portrait-test .touch-move > div {
+  left: 50%;
+  top: 50%;
+  border-radius: 25%;
+  background: #173448db;
+  clip-path: polygon(
+    33% 0,
+    67% 0,
+    67% 33%,
+    100% 33%,
+    100% 67%,
+    67% 67%,
+    67% 100%,
+    33% 100%,
+    33% 67%,
+    0 67%,
+    0 33%,
+    33% 33%
+  );
+}
+.portrait-test .touch-move > div > div {
+  width: 32%;
+  z-index: 1;
+}
+.portrait-test .field .touch-act:not([hidden]) {
+  width: min(48vw, 220px);
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+}
+.portrait-test .touch-act button {
+  min-height: clamp(36px, 5.4dvh, 54px);
+}
+
+.portrait-test .touch-move span {
+  position: absolute;
+  color: #fff1cd;
+  font-size: calc(var(--pad) * 0.16);
+  line-height: 1;
+  transform: rotate(var(--angle)) translateY(calc(var(--pad) * -0.33));
+}
+.portrait-test .touch-act [data-key="KeyW"] {
+  max-width: none;
+}
