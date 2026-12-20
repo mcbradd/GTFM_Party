@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+455.1** · [13e09c6](https://github.com/mcbradd/GTFM_Party/commit/13e09c6ea5dc6e4084f87367d2d5e43534840946) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50654139420) · Built 2026-12-20T17:03:48.872Z
+Verified **v0.1.2+456.1** · [9a1fea9](https://github.com/mcbradd/GTFM_Party/commit/9a1fea9362ef6ee3155745f71f6063b02eef392b) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50654283058) · Built 2026-12-20T17:05:09.736Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [9a1fea9](https://github.com/mcbradd/GTFM_Party/commit/9a1fea9362ef6ee3155745f71f6063b02eef392b) | Keep each racer's carried supports out of climb targets until dropped (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [13e09c6](https://github.com/mcbradd/GTFM_Party/commit/13e09c6ea5dc6e4084f87367d2d5e43534840946) | Cover 783 British National Corpus gaps in six-player maker courses (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [bd63c97](https://github.com/mcbradd/GTFM_Party/commit/bd63c97cfede51adb94221eca3964b326ec254fb) | Give racers physical packages when the maker requests individual loads (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [92d0869](https://github.com/mcbradd/GTFM_Party/commit/92d08699fac5f261ddbf434ca9a57268491843d1) | Allow drawing the lobby before racers line up (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
