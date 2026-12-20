@@ -191,6 +191,7 @@ function configure(body: R.RigidBody, idea: Idea) {
     !driven &&
       (!!idea.outputs.thrust ||
         !!idea.fallSpeed ||
+        (idea.art === "ladder" && idea.handling === "carry") ||
         !!idea.interest ||
         !!idea.role ||
         idea.kitchen === "chef" ||
@@ -260,7 +261,7 @@ export function crossingPiece(text: string) {
         !piece.instrument
       )) ||
     piece.outputs.spin ||
-    (piece.climbPath && !piece.fixed) ||
+    (piece.climbPath && !piece.fixed && !(piece.art === "ladder" && piece.handling === "carry")) ||
     piece.w > gap * 2 ||
     // Anchored climbs can span the field. Placement checks the actual sky limit.
     // Mobile builds still need clearance above their spawn point.
@@ -664,8 +665,14 @@ export function river(
         // need their gravity contacts. No other seat or cargo shares the bit.
         // A held load keeps its private support contacts but stays out of the
         // owner's foot and action rays. The grip joint disables self-contact.
+        // A mid-climb exit overlaps the rungs until the runner steps
+        // clear. Keep gravity on the ladder without pushing it sideways.
+        const steppingOff = !piece.fixed && piece.climbPath && r.dropping === piece.body.handle;
+        if (steppingOff && !piece.body.collider(0).contactCollider(r.shape, 4))
+          r.dropping = undefined;
         const active =
-          r.cargo?.item !== piece && (!piece.fixed || (!below && r.dropping !== piece.body.handle));
+          r.cargo?.item !== piece &&
+          (piece.fixed ? !below && r.dropping !== piece.body.handle : !steppingOff);
         // The owner bit pairs private loads with each other. Fixed supports
         // stay one-way for falling cargo and allow the wheel step for vehicles.
         const top = piece.body.translation().y - piece.h / 2;
@@ -684,7 +691,7 @@ export function river(
         shape.setCollisionGroups((membership << 16) | r.bit);
         // Owner bits span all decks. Resolve forces only on this layer.
         shape.setSolverGroups((layerBit(layer) << 16) | layerBit(layer));
-        if (below && r.dropping === piece.body.handle) r.dropping = undefined;
+        if (!steppingOff && below && r.dropping === piece.body.handle) r.dropping = undefined;
       }
     }
     const players = racers.length ? racers : [{ body: hero, shape: courier, bit: 2, dropping }];

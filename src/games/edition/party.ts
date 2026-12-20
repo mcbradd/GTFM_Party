@@ -638,6 +638,7 @@ export async function play() {
       else
         hint = craft.body.translation().y + craft.h / 2 > summit.y + 1 ? "↑ Fly higher" : "↓ Land";
     } else if (
+      runner.mode?.kind !== "Climb" &&
       craft?.waterRide &&
       (!craft.roadRide || craft.body.translation().y + craft.h / 2 > bank + 1)
     ) {

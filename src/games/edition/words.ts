@@ -1940,9 +1940,13 @@ export function describe(text: string, selected?: Existing, course = false) {
       : undefined;
   const pinned = !!fittedLift || (!!base.pinned && !releaseSurface);
   const fixed = doorway || pinned || has("stationary") || base.art === "gust" || !!base.conveyor;
+  // Narrow ladders travel upright. The grip still sweeps the whole
+  // ladder for headroom, including the taller metal rescue variants.
+  const handLadder =
+    course && base.art === "ladder" && upright && has("light") && w <= 46 && h <= 192;
   const handling = fixed
     ? ("anchored" as const)
-    : heavy || flying || w > 100 || h > 96 || w * h > 6500 || spin || flame
+    : heavy || flying || (!handLadder && (w > 100 || h > 96 || w * h > 6500)) || spin || flame
       ? ("push" as const)
       : ("carry" as const);
   // A soft food inherits bounce in the kitchen. In a race its default
@@ -2923,6 +2927,15 @@ function resolvePiece(
     }
     const base = lookup(flyingTextile(piece.word, piece.modifiers) ? "flying carpet" : piece.word);
     if (!base) return;
+    if (
+      issued &&
+      base.art === "ladder" &&
+      !base.pinned &&
+      !piece.fixed &&
+      !piece.modifiers.some((m) => ["light", "heavy", "collectible"].includes(traits.get(m) ?? ""))
+    ) {
+      piece = describe(objectPhrase(["portable", ...piece.modifiers], piece.word), undefined, true);
+    }
     const modifiers = piece.modifiers.map((m) => traits.get(m));
     if (modifiers.includes("collectible") || (!raceNoun(base) && cardSubject(piece.word, base))) {
       if (
