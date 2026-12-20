@@ -78,6 +78,7 @@ export type Traits = {
   powerSource?: boolean;
   needsPower?: boolean;
   balloon?: "gas" | "basket";
+  nounFamily?: string;
   canopy?: "chute" | "wing" | "umbrella" | "jumper";
   dish?: "plate" | "bowl" | "soup";
   vessel?: "kettle" | "mug" | "bottle" | "glass";
@@ -486,6 +487,12 @@ refine("dolphin|shark|whale", { mountAction: "Ride" });
 refine("dolphin", { art: "dolphin", color: "#55adce" });
 refine("shark", { art: "shark", color: "#728da2" });
 refine("whale", { art: "whale", color: "#43779e" });
+// Inherit concepts only where the parent represents a vehicle family.
+// Generic physics parents such as "crate" and "plank" cover unrelated nouns.
+for (const nounFamily of ["car", "truck", "train", "bus", "plane", "helicopter", "drone",
+  "speedboat", "skateboard", "raft", "airship", "ufo"]) {
+  refine(nounFamily, { nounFamily });
+}
 extendLibrary(nouns);
 // Only cargo variants inherit the lift's ability to keep a held load.
 refine(
@@ -1337,6 +1344,46 @@ for (const group of [
 ]) {
   for (const key of group.split(" ")) categories.set(key, group);
 }
+// Claims can overlap. Rocket boots use both propulsion and footwear, but
+// a plain shoe never spends the rocket and a plain rocket never spends shoes.
+// Physics templates are much broader (e.g. "crate" also includes cars).
+const families = new Map<string, string>();
+for (const group of [
+  "grappling hook|grapnel|grappling gun|rope gun|grapple gun|grappling line",
+  "climbing harness|belay device",
+  "climbing claws|climbing spikes|crampons",
+  "ice axe|ice ax|ice pick",
+  "pitons|piton",
+  "harpoon|harpoon gun|spear gun|speargun",
+  "plank|board|wood|timber|lumber|wood plank|wooden plank|floorboard|plank of wood|timber plank|plywood",
+  "beam|wood beam|wooden beam|timber beam|girder",
+  "bridge|footbridge|walkway|boardwalk|catwalk|wooden bridge|rope bridge|suspension bridge|ice bridge|pedestrian bridge",
+  "road|roadway|street|highway|motorway|freeway",
+  "log|tree trunk|driftwood",
+  "jetty|dock|pier|wharf",
+  "spring|trampoline|springboard|jump pad|bounce pad|launch pad|spring deck",
+  "bike|bicycle|cycle|mountain bike|road bike|racing bike",
+  "plane|airplane|aeroplane|aircraft|jet|jet plane|airliner|biplane|fighter jet|seaplane",
+  "helicopter|chopper|helicopter taxi|rescue helicopter|rotorcraft",
+  "drone|quadcopter|quadrotor|multirotor|camera drone|delivery drone",
+  "airship|blimp|zeppelin",
+  "spaceship|rocketship|space shuttle|starship|spacecraft",
+  "ufo|saucer|flying saucer",
+  "speedboat|motorboat|powerboat|motor boat|speed boat|power boat",
+  "kayak|canoe|rowboat|row boat",
+  "truck|pickup|pickup truck|lorry|semi truck",
+  "skateboard|rocket board|longboard",
+  "carpet|magic carpet|flying carpet",
+  "glider|hang glider|sailplane|wingsuit|wing suit|hangglider",
+  "parachute|paraglider|parasail|parafoil",
+  "umbrella|parasol|brolly",
+  "sofa|couch|settee",
+  "crate|box|wooden box|packing crate",
+]) {
+  const names = group.split("|");
+  for (const name of names) families.set(name, names[0]);
+}
+
 // Placement may add defaults (e.g. "fixed" on a plank). Use the actual
 // request for personal builds. Saved courses contain only resolved names.
 export function creationWords(piece: CoursePiece, phrase?: string) {
@@ -1367,7 +1414,23 @@ export function creationWords(piece: CoursePiece, phrase?: string) {
     const prefix = spelling.slice(0, -(noun.length + 1));
     if (category(prefix)) modifiers.push(prefix);
   }
-  const words = new Map([["noun:" + noun, noun]]);
+  const words = new Map<string, string>();
+  const claim = (family: string) => words.set("noun:" + family, noun);
+  if (piece.thrust || piece.rocketMotor || /(?:^| )(?:jet|rocket)s?(?: |$)|^jetliner$/.test(noun))
+    claim("rocket");
+  const footwear = /(?:^| )(?:boot|shoe|sneaker|trainer|skate|slipper|sandal|footwear)s?$/;
+  if (piece.art === "jetBoots" || (requested.noun !== "fish" && footwear.test(noun)))
+    claim("footwear");
+  if (piece.climbPath === "cable") claim("zip line");
+  const stock = lookup(requested.word);
+  if (stock?.art === "bike") claim("bike");
+  if (stock?.canopy === "chute") claim("parachute");
+  if (stock?.canopy === "umbrella") claim("umbrella");
+  if (stock?.canopy === "wing") claim("glider");
+  if (stock?.winged && /(?:^| )wings?(?: pack| backpack)?$/.test(noun)) claim("wing");
+  const chassis = requested.useKey.match(/^(?:jet|rocket) (car|truck|bike|boat|train|skateboard|sled|wagon)$/);
+  if (chassis) claim(chassis[1]);
+  claim(families.get(noun) ?? (noun === requested.useKey ? stock?.nounFamily : undefined) ?? noun);
   for (const word of modifiers) {
     const pigment = layers.get(word) ?? fixturesByColor.get(word)?.name;
     if (pigment) words.set("adj:" + (colors.get(pigment) ?? pigment), pigment);
@@ -1428,9 +1491,15 @@ export function makerWords(pieces: readonly CoursePiece[]) {
 export function levelWords() {
   const claims = new Map<string, { seat: number; word: string }>();
   function conflicts(words: Map<string, string>) {
+    const reported = new Set<string>();
     return Array.from(words.keys()).flatMap((key) => {
       const owner = claims.get(key);
-      return owner ? [{ ...owner, noun: key.startsWith("noun:") }] : [];
+      if (!owner) return [];
+      const noun = key.startsWith("noun:");
+      const message = [owner.seat, noun, owner.word].join(":");
+      if (reported.has(message)) return [];
+      reported.add(message);
+      return [{ ...owner, noun }];
     });
   }
   function claim(seat: number, words: Map<string, string>) {

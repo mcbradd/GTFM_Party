@@ -26,7 +26,7 @@ Choose your own approach. A raft or dolphin can use the long basin. Cars and rol
 
 Launch in open sky. Beams, trestles, rock, water and builds in your layer can stop you. A balloon pops, a winged animal rebounds, a plane falls and a jet blows its engine. Stand on a terrain ledge to refresh your 600 units of lift. Switching vehicles or stacking boosts keeps the same limit.
 
-For a ground route, build a Climb kit. Stop on solid footing and jump to hook a higher ledge. Hold a direction to reach across. Down releases the line. In water, move to the far bank and press Up to climb out.
+For a ground route, build a Climb kit. Stop on solid footing and jump to fire toward a higher ledge. Hold a direction to reach across from a ledge. The line catches the first solid surface in its path, including builds on other layers. Grappling hooks and harpoons can travel underwater. Other kits cast from the surface. Down releases the line. In water, move to the far bank and press Up to climb out.
 
 
 
@@ -262,7 +262,7 @@ During countdown or racing, type a word in **Your crossing** or tap a suggestion
 
 Your item goes straight to the nearest space where it fits. A crate appears beside you, a plank spans the channel at the start, and a boat launches at the water’s edge. If the usual spot is blocked, the game finds the closest opening. Only a successful build counts against your limit. You can also choose **Plank** for a quick crossing.
 
-Each racer, including the maker, has seven builds. Use three different item names to unlock your finish. Each noun and adjective can be used once across all six players per round. The maker’s placed pieces count too. When asking for a circuit or a lock and its key, name each color once. The game copies it to matching pieces without charging another use. Each noun is still reserved. A `blue flying car` claims **car**, **blue** and **flying**. If a rival got there first, you’ll see their name and each word to change. Plurals and alternate spellings such as `jetpack` and `jet pack` count as the same noun. Rejected attempts cost nothing. By default everyone can stand on everyone else’s creations. Choose **Creator only** for private crossings. CPU players build after GO and their cards show what they made. A loose crate falls onto the first surface below it. A fixed crate stays where it appears on that surface’s layer.
+Each racer, including the maker, has seven builds. Use three different item names to unlock your finish. Each noun and adjective can be used once across all six players per round. The maker’s placed pieces count too. When asking for a circuit or a lock and its key, name each color once. The game copies it to matching pieces without charging another use. Each noun is still reserved. A `blue flying car` claims **car**, **blue** and **flying**. If a rival got there first, you’ll see their name and each word to change. Plurals and alternate spellings such as `jetpack` and `jet pack` count as the same noun. Related names share a claim too. For example, `rocket boots` block both propulsion gear such as `jet belt` and footwear such as `shoes`. Rejected attempts cost nothing. By default everyone can stand on everyone else’s creations. Choose **Creator only** for private crossings. CPU players build after GO and their cards show what they made. A loose crate falls onto the first surface below it. A fixed crate stays where it appears on that surface’s layer.
 
 If the game doesn’t recognize a word, choose a suggestion or edit the highlighted word and try again.
 
@@ -290,7 +290,7 @@ Build a `short floating plank` and then a `floating crate` during the countdown.
 
 Try a `trampoline` in the middle of the river. Run to the edge and jump onto it. Keep moving forward as it launches you to the far bank. Build a `loose crate` above it to launch the crate instead. For a platform that jumps on its own, try a `short hopping floating plank`. Jump onto it, then push diagonally up toward the far bank as it rises. Your own spring surfaces cannot satisfy the maker’s switch objective.
 
-Build a `jetpack` or `rocket boots` and tap **Equip**. Run toward the edge, jump and tap **Jump** again in midair for one boost. With `wings`, a `parachute` or even a `parachuting crate`, tap **Pack** and jump from the edge to glide until landing. Hold Down to dive. A `balloon` lifts you briefly. Steer toward the far bank as you tap **Lift**. You can also run into these items to use them. Each personal pickup is single-use and takes one build. Your own food gives you speed. Only the maker’s snacks count toward a collection goal.
+Build a `jetpack` or `rocket boots` and tap **Equip**. Run toward the edge, jump and tap **Jump** again in midair for one boost. With `wings`, a `parachute` or even a `parachuting crate`, tap **Pack** and jump from the edge to glide until landing. Hold Down to dive. A `balloon` lifts you briefly. Steer toward the far bank as you tap **Lift**. Run into your own gear to equip it. Use the action button to take another player’s shared gear. Each personal pickup is single-use and takes one build. Your own food gives you speed. Only the maker’s snacks count toward a collection goal.
 
 Try an `eagle`, `pterodactyl`, `giant owl` or `a pig with wings`. Tap **Ride**, fly over the flag and steer down until your mount lands on the top deck. A flyover alone earns no credit.
 

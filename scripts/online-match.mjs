@@ -66,15 +66,15 @@ async function buildCrossing(p, phrase, selection) {
   }
 }
 
-const spans = ["plank", "bridge", "walkway", "beam", "platform", "footbridge"];
-const gear = ["jetpack", "parachute", "rocket pack", "wings", "jet belt", "kite"];
+const spans = ["plank", "bridge", "road", "railway", "platform", "tree trunk"];
+const gear = ["jetpack", "parachute", "sandwich", "wings", "coffee", "umbrella"];
 const kits = [
   "grappling hook",
   "climbing harness",
   "ascender",
   "climbing claws",
   "ice axe",
-  "rope gun",
+  "pitons",
 ];
 
 async function blocked(p, phrase, messages) {
@@ -172,6 +172,10 @@ try {
     }, undefined, { timeout: 6000 });
   });
   console.log("P1–3 rode P5's zip line and P4–6 crossed P3's plank in the default room");
+  await buildCrossing(shared.seats[1], "rocket boots");
+  for (const phrase of ["jet belt", "jump jets", "jet shoes", "rocket skates", "shoes"])
+    await blocked(shared.seats[3], phrase, ["Tack has already created the Rocket boots"]);
+  console.log("Rocket boots blocked both propulsion and footwear across clients");
   await shared.all((p) => p.close());
   // The recovery course below deliberately requires a player to fall
   // through other players' crossings. Select that rule explicitly.
@@ -200,7 +204,7 @@ try {
     await all(async (p, j) => {
       await p.waitForFunction(() => document.querySelector("time").innerText.includes("Ready"));
       if (i === 0 && j < 2) await buildCrossing(p, j ? "bridge" : "plank", j ? "highlight" : "tap");
-      else if (i !== 1 || j !== 5) await buildCrossing(p, i === 0 && j === 2 ? "blue walkway" : spans[j]);
+      else if (i !== 1 || j !== 5) await buildCrossing(p, i === 0 && j === 2 ? "blue road" : spans[j]);
       if (i === 0) {
         await p.waitForFunction(() => document.querySelector("time").innerText.includes("GO"));
         await p.waitForFunction(() =>

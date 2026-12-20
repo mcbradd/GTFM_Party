@@ -4279,18 +4279,22 @@ export function painter(c: CanvasRenderingContext2D) {
     for (const [i, r] of scene.racers.entries()) {
       if (!r.tether) continue;
       const pos = r.body.translation();
+      // Once above the impact point the racer is climbing the support face.
+      const head = r.tether.hit && !r.tether.hit.item && pos.y < r.tether.head.y
+        ? { x: r.tether.hit.top.x, y: Math.max(r.tether.hit.top.y, pos.y - 32) }
+        : r.tether.head;
       c.save();
       c.beginPath();
       c.moveTo(pos.x, pos.y);
-      c.lineTo(r.tether.x, r.tether.y + 22);
+      c.lineTo(head.x, head.y);
       c.strokeStyle = ink;
       c.lineWidth = 6;
       c.stroke();
       c.strokeStyle = seatColors[i];
       c.lineWidth = 3;
       c.stroke();
-      disk(r.tether.x, r.tether.y + 22, 6, ink);
-      disk(r.tether.x, r.tether.y + 22, 3, cream);
+      disk(head.x, head.y, 6, ink);
+      disk(head.x, head.y, 3, cream);
       c.restore();
     }
     const driver = scene.racers[viewer];

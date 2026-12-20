@@ -10,7 +10,7 @@ const server = await createServer({
   appType: "custom",
 });
 try {
-  const { river, courseBounds } = await server.ssrLoadModule("/src/games/edition/river.ts");
+  const { river, courseBounds, bank, water, riverbed, stepOut } = await server.ssrLoadModule("/src/games/edition/river.ts");
   const start = (seed = 1) => {
     const s = river(undefined, undefined, undefined, courseBounds, seed);
     s.lineUp();
@@ -28,6 +28,33 @@ try {
     nextCargo: false,
     nextDevice: false,
   };
+  const { airspace } = await server.ssrLoadModule("/src/games/edition/airspace.ts");
+  const { coursePiece } = await server.ssrLoadModule("/src/games/edition/words.ts");
+  {
+    const s = start();
+    const { castLine } = airspace(s.terrain, courseBounds, bank, water, stepOut);
+    const from = { x: -180, y: 295 }, to = { x: 26, y: 67 };
+    assert.equal(castLine(from, to, [], false, 0), undefined);
+    s.drop(coursePiece("fixed crate"), { x: -5, y: 100 });
+    s.drop(coursePiece("fixed crate"), { x: -90, y: 190 });
+    const nearest = s.props.at(-1);
+    assert.ok(castLine(from, to, s.props, false, 0)?.item === nearest, "Near crate must win");
+    const above = { x: 450, y: water - 10 }, below = { x: 450, y: riverbed + 10 };
+    assert.equal(Math.round(castLine(above, below, [], false, 0)?.point.y), water);
+    assert.equal(Math.round(castLine(above, below, [], true, 0)?.point.y), riverbed);
+    const r = s.racers[0];
+    r.body.setTranslation(from, true);
+    assert.ok(s.buildCrossing(0, "grappling hook"));
+    const tick = (action = {}) => s.race(s.racers.map((_, i) => i ? idle : { ...idle, ...action }));
+    for (let i = 0; i < 12; i++) tick();
+    tick({ jump: true });
+    assert.ok(r.tether && !r.tether.hit, "Line must travel before attachment");
+    for (let i = 0; i < 12 && !r.tether?.hit; i++) tick();
+    assert.ok(r.tether?.hit?.item === nearest, "Line must attach to the first solid");
+    tick({ down: true });
+    assert.equal(r.tether, undefined);
+    s.dispose();
+  }
   // Isolate contact at the truss, then clear sky off the starting bank.
   // Use the same public builds, steering and collision masks as the race.
   for (const [name, outcome, x] of [
@@ -70,16 +97,16 @@ try {
     if (outcome === "Bounced off") assert.ok(vehicle.body.linvel().x < 0);
     s.dispose();
   }
-  const spans = ["plank", "bridge", "walkway", "beam", "platform", "footbridge"];
-  const gear = ["jetpack", "parachute", "rocket pack", "wings", "jet belt", "kite"];
-  const craft = ["plane", "helicopter", "blimp", "drone", "magic carpet", "jet"];
+  const spans = ["plank", "bridge", "road", "railway", "platform", "tree trunk"];
+  const gear = ["jetpack", "parachute", "sandwich", "wings", "coffee", "umbrella"];
+  const craft = ["plane", "helicopter", "blimp", "drone", "magic carpet", "ufo"];
   const kits = [
     "grappling hook",
     "climbing harness",
     "ascender",
     "climbing claws",
     "ice axe",
-    "rope gun",
+    "pitons",
   ];
 
   const average = [];

@@ -10,7 +10,7 @@ import {
   stairOffset,
   transport,
 } from "./actions";
-import { airspace, anchor, ascent, rigs } from "./airspace";
+import { airspace, anchor, ascent, rigs, climbSpeed, type Line } from "./airspace";
 import { builds, ceiling, required } from "./collapse";
 import { accepts } from "./food";
 import { react } from "./objects";
@@ -326,7 +326,8 @@ export function river(
   round = 0,
 ) {
   const terrain = generateTerrain(round, bank, gap, undefined, bounds.right >= courseBounds.right);
-  const sweep = terrain.path ? airspace(terrain, bounds, bank, water, stepOut) : undefined;
+  const sky = terrain.path ? airspace(terrain, bounds, bank, water, stepOut) : undefined;
+  const sweep = sky?.sweep;
   const skyTop = terrain.path ? ceiling : 0;
   let world = new R.World({ x: 0, y: gravity });
   world.lengthUnit = 40;
@@ -412,7 +413,7 @@ export function river(
       liftTicks: 0,
       rested: bank,
       powered: false,
-      tether: undefined as Point | undefined,
+      tether: undefined as Line | undefined,
       rig: undefined as Prop | undefined,
       impact: "",
       impactTicks: 0,
@@ -3557,36 +3558,72 @@ export function river(
         r.grace &&
         pos.y + 24 > terrain.base + 5
       ) {
-        // Only attach from a real foothold. Reaching a cap demands a
-        // fresh action before another climb. Aim sideways for a transfer.
         const edge = creek && pos.x > terrain.far ? creek.right : terrain.far;
         const exit = pos.y > bank && Math.abs(pos.x - edge) < 130;
-        const next = exit
+        const target = exit
           ? { x: edge + 24, y: bank - 24 }
           : !m.direction || pos.y < bank - 140
-            ? anchor(terrain, pos, m.direction)
+            ? anchor(terrain, pos, m.direction) ??
+              // Even without a ledge, a free shot can catch a placed object.
+              { x: pos.x + m.direction * 300, y: r.rested - ascent - 24 }
             : undefined;
-        if (next && next.y + 24 >= r.rested - ascent) {
-          r.tether = next;
-          if (r.rig.creator === i) r.assists.add(r.rig.useKey);
+        if (sky && target && target.y + 24 >= r.rested - ascent) {
+          r.tether = { head: pos, aim: { x: target.x, y: target.y + 24 }, ticks: 0 };
           r.liftTicks = r.jumpBuffer = r.grace = 0;
           r.powered = false;
         }
       }
-      if (r.tether) {
-        const exiting = pos.y > bank - 25 && r.tether.y === bank - 24;
-        const dx = exiting ? 0 : r.tether.x - pos.x,
-          dy = r.tether.y - pos.y - (r.tether.y === bank - 24 ? 6 : 0);
+      if (r.tether && r.rig && sky) {
+        const line = r.tether;
+        const kit = r.rig.name;
+        if (!line.hit) {
+          // A metal hook or spear can travel underwater. Other tools
+          // cast from the surface when the racer is wading at the bank.
+          const wet = /harpoon|spear|grappl|grapnel/.test(kit);
+          if (!wet && line.head.y >= water) line.head.y = water - 1;
+          const dx = line.aim.x - line.head.x, dy = line.aim.y - line.head.y;
+          const step = Math.min(1, 1250 * physicsStep / Math.max(1, Math.hypot(dx, dy)));
+          const end = { x: line.head.x + dx * step, y: line.head.y + dy * step };
+          line.hit = sky.castLine(line.head, end, [...props, ...crossings[i]], wet, physicsStep);
+          line.head = line.hit?.point ?? end;
+          if (!line.hit) {
+            if (step === 1) r.tether = undefined;
+            r.body.setLinvel({ x: 0, y: 0 }, true);
+            return;
+          }
+          const item = line.hit.item;
+          if (item) {
+            const center = item.body.translation(), a = -item.body.rotation();
+            const x = line.head.x - center.x, y = line.head.y - center.y;
+            line.local = { x: x * Math.cos(a) - y * Math.sin(a), y: x * Math.sin(a) + y * Math.cos(a) };
+          }
+          if (r.rig.creator === i) r.assists.add(r.rig.useKey);
+        }
+        const { item, top } = line.hit;
+        if (item && line.local) {
+          // Follow the struck point, even on a rotating or translating prop.
+          if (!item.body.isValid() || !item.body.isEnabled() || !line.hit.collider?.isEnabled()) {
+            r.tether = undefined;
+            return;
+          }
+          const center = item.body.translation(), a = item.body.rotation();
+          const { x, y } = line.local;
+          line.head = { x: center.x + x * Math.cos(a) - y * Math.sin(a),
+            y: center.y + x * Math.sin(a) + y * Math.cos(a) };
+        }
+        const exiting = !item && top.y === bank;
+        const dx = exiting ? 0 : (item ? line.head.x : top.x) - pos.x;
+        const dy = (item ? line.head.y + 25 : top.y - (exiting ? 30 : 24)) - pos.y;
         const d = Math.hypot(dx, dy);
-        if (d < 2) {
-          // Finish the final sub-step flush with the lip so the one-way
-          // surface catches even the slowest approach on this tick.
-          if (r.tether.y !== bank - 24) r.body.setTranslation(r.tether, true);
+        line.ticks++;
+        if (d < 2 || (item && d < 36) ||
+            line.ticks > 4 / physicsStep || pos.y + 24 < r.rested - ascent) {
+          if (d < 2 && !item && !exiting) r.body.setTranslation({x: top.x, y: top.y - 24}, true);
           r.tether = undefined;
           r.body.setLinvel({ x: 0, y: 0 }, true);
         } else {
-          const speed = Math.min(235, d / world.timestep);
-          r.body.setLinvel({ x: (speed * dx) / d, y: (speed * dy) / d - 6 }, true);
+          const speed = Math.min(climbSpeed(kit, line.ticks), d / world.timestep);
+          r.body.setLinvel({ x: speed * dx / d, y: speed * dy / d - 6 }, true);
         }
         return;
       }
@@ -4017,16 +4054,20 @@ export function river(
           }
           continue;
         }
+        // Running past somebody else's gear must not silently equip it.
+        // Rivals can still select and activate the shared pickup.
+        if (item.pickupOnly && !item.keyType && item.creator !== undefined &&
+            item.creator !== seat && activated[seat] !== item) continue;
         const snack = (item.edible || item.drinkable) && !r.snacks.has(item);
         // Each runner can reuse the station. Overlaps choose the slowest descent.
-        const canopy = item.pickupOnly && improvesGlide(r, item);
+        const canopy = item.pickupOnly && !r.usedPickups.has(item) && improvesGlide(r, item);
         if (
           item.pickupOnly &&
           rigs.includes(item.name) &&
           !r.usedPickups.has(item) &&
           (activated[seat] === item || r.shape.contactCollider(item.body.collider(0), 1))
         ) {
-          if (!r.rig || item.creator === seat) r.rig = item;
+          if (!r.rig || item.creator === seat || activated[seat] === item) r.rig = item;
           r.usedPickups.add(item);
           continue;
         }

@@ -3,7 +3,7 @@ import { instruments } from "../../audio/instruments";
 import { raceScores } from "../../core/raceScores";
 import { actionLabel, isEscalator, manualSprayer, modeFor } from "./actions";
 import { anchor, ascent, rigs } from "./airspace";
-import { builds, ceiling, required } from "./collapse";
+import { builds, ceiling, pitch, required } from "./collapse";
 import { controller, gamepads } from "./controller";
 import { courseView } from "./courseView";
 import { courseWordMenu } from "./courseWordMenu";
@@ -161,10 +161,19 @@ const pieces = [
     ...courseNames,
   ]),
 ];
-const spans = ["plank", "bridge", "walkway", "beam", "platform", "footbridge", "tree trunk", "boardwalk",
-  "timber", "lumber", "floorboard", "plywood", "hardwood", "particle board", "balsa wood", "driftwood"];
-const gear = ["jetpack", "parachute", "rocket boots", "wings", "jet belt", "kite", "glider", "jump jets",
-  "paraglider", "parasol", "umbrella", "wingsuit", "jet shoes", "rocket skates", "boost pack", "jump boots","rocket pack","rocket belt","jet boots","jump pack","rocket shoes","thruster pack","rocket backpack","jet suit","rocket suit","jet harness"];
+const spans = ["plank", "bridge", "road", "railway", "platform", "tree trunk", "beam", "runway"];
+// A shared span frees the other five seats to start with different tools.
+// The field seed rotates both terrain choices and tools, independently of seat order.
+const routes = [
+  { gear: "jetpack", kit: "grappling hook" },
+  { gear: "parachute", kit: "climbing harness" },
+  { gear: "coffee", kit: "ascender" },
+  { gear: "wings", kit: "climbing claws" },
+  { gear: "sandwich", kit: "ice axe" },
+  { gear: "umbrella", kit: "pitons" },
+];
+const provisions = ["banana", "water bottle", "taco", "orange", "milk", "cookie",
+  "coconut", "cheese", "soda", "cake", "grapes", "chocolate", "blueberry"];
 // Parse once, since goal text updates every frame. Keep ordinary keys
 // first so a plain lock needn't consume a master key for a colored one.
 const spareKeys = [
@@ -889,7 +898,7 @@ export async function play() {
           ? placing(i)
           : binding === "CPU" && (phase === "race" || phase === "ready")
             ? scene.buildsBySeat[i].length
-              ? "Built " + scene.buildsBySeat[i][0].word
+              ? "Built " + scene.buildsBySeat[i].at(-1)!.word
               : "Building…"
             : binding === "Online"
               ? remote || (phase === "race" ? "Racing" : "Online")
@@ -2711,7 +2720,20 @@ export async function play() {
     const collectible = scene.nextCollectible(p, r);
     const target = collectible ?? (r.collected ? undefined : scene.parcel);
     const lock = (device ?? collectible)?.buildKey;
-    return { device, target, lock, goal: device ?? target ?? scene.flag };
+    const route = (seat + scene.terrain.seed + Math.floor(scene.terrain.seed / 6)) % routes.length;
+    const goal = device ?? target ?? scene.flag;
+    // Approach different piers. Transfer across the gallery between pulls,
+    // leaving the final approach to the common flag for the top storey.
+    let aim = goal.x;
+    if (goal === scene.flag && r.rig && p.y + 24 > scene.terrain.base + 5) {
+      const tower = scene.terrain.shelves.find((shelf) => shelf.kind === "viaduct");
+      if (tower) {
+        const level = Math.round((bank - r.rested) / pitch);
+        const lane = level % 2 ? [0, 3, 2, 1, 5, 4][route] : route;
+        aim = tower.x + 29 + lane * (tower.width - 58) / 5;
+      }
+    }
+    return { device, target, lock, goal, aim, route };
   }
   const nextBuild = Array(6).fill(0);
   function buildForCPUs() {
@@ -2721,13 +2743,13 @@ export async function play() {
       const own = scene.buildsBySeat[s.i];
       if (runner.finished || runner.mode || runner.liftTicks || own.length >= builds) continue;
       const offset = (s.i - maker + 6) % 6;
-      // Rotate the primary choices each round. Keep reserves for contested builds.
-      const preference = (offset + maker * 2) % 8;
       if (ticks < 42 + offset * 12 || ticks < nextBuild[s.i]) continue;
-      nextBuild[s.i] = ticks + 10;
+      nextBuild[s.i] = ticks + 18;
+      const { goal, lock, route } = cpuTarget(s.i);
+      const plan = routes[route];
+      const p = runner.body.translation();
       function choose(options: string[]) {
-        for (let i = 0; i < options.length; i++) {
-          const phrase = options[(i + preference) % options.length];
+        for (const phrase of options) {
           const idea = crossingPiece(phrase);
           if (!idea || scene.words.conflicts(creationWords(idea, phrase)).length) continue;
           const count = own.length;
@@ -2736,37 +2758,34 @@ export async function play() {
         }
       }
       if (!own.length) {
-        // In shared play one bridge serves all six. Stacking another
-        // five over it obstructs the bank and wastes the runners' words.
-        const bridge = scene.sharedBuilds.some(
-          (p) => p.oneWay && p.w >= scene.terrain.far - scene.terrain.near,
+        const span = scene.sharedBuilds.some(
+          (item) => item.oneWay && !item.climbPath && item.w >= scene.terrain.far - scene.terrain.near,
         );
-        if (bridge) choose(gear.filter((name) => crossingPiece(name)?.thrust));
-        else choose(spans);
+        if (span) choose([plan.gear, ...provisions]);
+        else choose([...spans.slice(route), ...spans.slice(0, route)]);
         continue;
       }
-      const { goal, lock } = cpuTarget(s.i);
-      const p = runner.body.translation();
       if (lock) {
         const phrase = availableKey(s.i, lock);
         if (phrase) receive(s.i, ["buildCrossing", turn(), phrase]);
         continue;
       }
       if (goal !== scene.flag && p.y - goal.y <= 96) continue;
-      if (goal === scene.flag && p.x < 480 + offset * 12) continue;
-      if (!own.some((item) => item.thrust || item.fallSpeed)) {
-        choose(gear);
+      // Build at the launch point instead of stranding a boat upstream.
+      const creek = scene.terrain.path?.creek;
+      if (creek && goal === scene.flag && p.x > creek.left - 58 && p.x < creek.left &&
+          (route === 1 || route === 4) && !own.some((item) => item.climbPath || item.waterRide)) {
+        choose(route === 1 ? ["long zip line", "zip line"] : ["speedboat", "kayak"]);
+      }
+      if (goal === scene.flag && p.x < 510 + route * 45) continue;
+      if (!own.some((item) => item.pickupOnly && !item.keyType)) {
+        choose([plan.gear, ...provisions]);
       } else if (!own.some((item) => rigs.includes(item.name))) {
-        choose(rigs);
-      } else if (runner.rig?.creator !== s.i) {
-        choose(rigs);
-      } else if (
-        p.x > 1000 &&
-        runner.assists.size + (runner.assists.has(runner.rig.useKey) ? 0 : 1) < required
-      ) {
-        // Shared spans may carry a rival instead. Equip a reserve boost
-        // for the creek rather than relying on credit for their bridge.
-        choose(gear.filter((name) => crossingPiece(name)?.thrust));
+        choose([plan.kit, ...rigs]);
+      } else if (p.x > 850 && runner.assists.size < required - 1 && own.length < 5) {
+        // Crossing a rival's span gives no creation credit. Save a sprint
+        // for the next obstacle, instead of repeatedly equipping boosters.
+        choose([...provisions.slice(route), ...provisions.slice(0, route)]);
       }
     }
   }
@@ -2795,7 +2814,7 @@ export async function play() {
           const r = scene.racers[s.i],
             p = r.body.translation();
           const started = scene.buildsBySeat[s.i].length > 0;
-          const { target, device, goal } = cpuTarget(s.i);
+          const { target, device, goal, aim, route } = cpuTarget(s.i);
           const needsSwitch = scene.requireSwitch && !r.switched;
           if (goal !== scene.flag) {
             if (r.liftTicks && p.y <= goal.y + 5) down = true;
@@ -2804,7 +2823,7 @@ export async function play() {
           const forward = goal.x < p.x ? scene.bounds.right - p.x : p.x;
           if (started)
             direction =
-              Math.abs(goal.x - p.x) < 8 && !device && !target ? 0 : Math.sign(goal.x - p.x);
+              Math.abs(aim - p.x) < 8 && !device && !target ? 0 : Math.sign(aim - p.x);
           take = !!r.nearby && Math.abs(r.body.linvel().x) < 10 && forward > 270;
           use = needsSwitch
             ? started &&
@@ -2845,9 +2864,25 @@ export async function play() {
             (Math.abs(p.x - 500) < 160 || goal.y < p.y - 48)
           )
             up = true;
+          // Sprinters stay grounded for the food bonus. Gliders launch at the bank.
+          const creekEdge = scene.terrain.path?.creek.left;
+          if (creekEdge && r.grace && route !== 1 && route !== 4 && (r.glide || r.fuel.length) &&
+            p.x > creekEdge - 65 && p.x < creekEdge) up = true;
           if (r.rig && !r.mode && (goal === scene.flag || p.y - goal.y > 96)) {
             const creek = scene.terrain.path?.creek;
-            if (r.tether) {
+            // Once above the river, walk to the next launch point before
+            // casting. A premature leap would pull every racer to one cap.
+            if (goal === scene.flag && p.y < bank - 140 && p.y + 24 > scene.terrain.base + 5) up = false;
+            if (p.y > bank && r.target?.waterRide && !r.tether) {
+              // A shared boat can be the first obstacle at the quay. Board it
+              // and use its dry exit rather than firing through the hull.
+              use = ticks % 12 === route * 2;
+              up = take = false;
+            } else if (r.target?.creator === s.i && !r.assists.has(r.target.useKey) &&
+                (r.target.climbPath === "cable" || r.target.waterRide)) {
+              use = true;
+              up = take = false;
+            } else if (r.tether) {
               up = false;
               direction = 0;
             } else if (
@@ -2856,10 +2891,19 @@ export async function play() {
               (Math.abs(p.x - creek.right) < 120 || Math.abs(p.x - scene.terrain.far) < 120)
             )
               up = !!r.grace && !s.up;
-            else if (Math.abs(goal.x - p.x) < 10 && r.grace) {
+            else if (Math.abs(aim - p.x) < 10 && r.grace) {
               direction = 0;
               up = !s.up;
             }
+          }
+          if (r.mode && (r.mode.item.climbPath === "cable" || r.mode.item.waterRide)) {
+            const ride = r.mode;
+            take = up = down = false;
+            direction = 1;
+            const dock = scene.dockedBank(ride.item);
+            use = !s.use && (ride.item.waterRide
+              ? dock === scene.terrain.far || dock === scene.terrain.path?.creek.right
+              : ride.progress >= 1);
           }
         } else if (s.pad >= 0) {
           const pad = devices[s.pad];

@@ -202,7 +202,7 @@ try {
       ])
         assert.deepEqual(prop[k], piece[k], piece.name + " " + k);
       assert(piece.w > 0 && piece.h > 0 && piece.density > 0 && piece.friction >= 0, piece.name);
-      const spans = ["plank", "bridge", "walkway", "beam", "platform", "footbridge"];
+      const spans = ["plank", "bridge", "road", "railway", "platform", "tree trunk"];
       for (const [seat, span] of spans.entries()) assert(scene.buildCrossing(seat, span));
       scene.startRace();
       if (piece.lootKind || (piece.pickupOnly && (piece.edible || piece.drinkable))) {

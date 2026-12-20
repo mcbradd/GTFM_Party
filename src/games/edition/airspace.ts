@@ -17,7 +17,29 @@ export const rigs = [
   "grapnel",
   "climbing spikes",
   "belay device",
+  "grappling gun", "grapple gun", "grappling line", "crampons", "ice ax", "ice pick", "piton",
+  "harpoon", "harpoon gun", "speargun", "spear gun",
 ];
+// Motor, hand-over-hand, and planted tools have different cadences.
+export function climbSpeed(kit: string, tick: number) {
+  if (kit === "ascender") return Math.min(290, 100 + tick * 4);
+  if (kit.startsWith("ice ")) return tick % 60 < 17 ? 0 : 355;
+  if (kit.startsWith("piton")) return tick % 90 < 30 ? 0 : 380;
+  if (kit === "climbing claws" || kit === "crampons" || kit === "climbing spikes")
+    return 263 + 110 * Math.sin(tick * Math.PI / 12);
+  if (kit === "climbing harness" || kit === "belay device") return 245;
+  return 310;
+}
+
+export type LineHit = { point: Point; top: Point; item?: Prop; collider?: R.Collider };
+export type Line = {
+  head: Point;
+  aim: Point;
+  hit?: LineHit;
+  local?: Point;
+  ticks: number;
+};
+
 type Terrain = ReturnType<typeof generateTerrain>;
 export function anchor(t: Terrain, pos: Point, direction: number) {
   let best: Point | undefined,
@@ -46,10 +68,13 @@ export function airspace(
   water: number,
   step: { x: number; y: number; width: number },
 ) {
-  const boxes: { center: Point; shape: R.Cuboid; w: number; h: number }[] = [];
-  function box(x: number, y: number, w: number, h: number) {
+  let shelf: Terrain["shelves"][number] | undefined;
+  const boxes: { center: Point; shape: R.Cuboid; w: number; h: number; shelf?: Terrain["shelves"][number]; liquid: boolean }[] = [];
+  function box(x: number, y: number, w: number, h: number, liquid = false) {
     boxes.push({
       center: { x: x + w / 2, y: y + h / 2 },
+      shelf,
+      liquid,
       shape: new R.Cuboid(w / 2, h / 2),
       w: w / 2,
       h: h / 2,
@@ -64,7 +89,8 @@ export function airspace(
   box(t.far, bank, creek.left - t.far, 200);
   box(creek.right, bank, bounds.right - creek.right, 200);
   box(step.x, step.y, step.width, water - step.y);
-  box(bounds.left, water, bounds.right - bounds.left, 100);
+  box(bounds.left, water, bounds.right - bounds.left, creek.floor - water, true);
+  box(bounds.left, creek.floor, bounds.right - bounds.left, 60);
   for (const p of path.solids) box(p.x, p.y, p.width, p.bottom - p.y);
   for (const p of t.ledges) box(p.x, p.y, p.width, 24);
   const [gates, deck, channel] = t.ledges;
@@ -76,6 +102,7 @@ export function airspace(
     for (const edge of [p.x, p.x + p.width - 64]) box(edge, p.y, 64, floor.y - p.y);
   }
   for (const p of t.shelves) {
+    shelf = p;
     const arched = p.kind === "mill" || p.kind === "viaduct" || p.kind === "arch";
     const top = p.kind === "left" ? 30 : p.kind === "pine" ? 38 : p.kind === "stones" ? 28 : 48;
     box(p.x, p.y, p.width, top);
@@ -109,9 +136,47 @@ export function airspace(
     }
   }
   const still = { x: 0, y: 0 };
-  // Cast the entire moving hull, independently of the one-way mask used
-  // by pedestrians. Actor contacts use relative velocities and true shapes.
-  return function sweep(body: R.RigidBody, dt: number, objects: Prop[], ignore?: Prop) {
+  // Sweep each segment, not just the end of the shot. All solid layers
+  // participate. The first shape owns the contact, even on an oblique shot.
+  function castLine(from: Point, to: Point, objects: Prop[], wet: boolean, dt: number) {
+    const v = { x: to.x - from.x, y: to.y - from.y };
+    const ray = new R.Ray(from, v);
+    let first = 1;
+    let hit: LineHit | undefined;
+    for (const b of boxes) {
+      if (wet && b.liquid) continue;
+      if (Math.abs(b.center.x - from.x) > b.w + Math.abs(v.x) ||
+          Math.abs(b.center.y - from.y) > b.h + Math.abs(v.y)) continue;
+      const time = b.shape.castRay(ray, b.center, 0, first, true);
+      if (time < 0 || (hit && time >= first)) continue;
+      first = time;
+      const point = ray.pointAt(time);
+      // The cap belongs to the support we struck, not the shelf we aimed at.
+      const cap = b.shelf;
+      const top = cap
+        ? { x: Math.max(cap.x + 18, Math.min(cap.x + cap.width - 18, point.x)), y: cap.y }
+        : { x: point.x, y: b.center.y - b.h };
+      hit = { point, top };
+    }
+    for (const item of objects) {
+      if (item.pickupOnly || !item.body.isEnabled()) continue;
+      const speed = item.body.linvel();
+      const relative = new R.Ray(from, { x: v.x - speed.x * dt, y: v.y - speed.y * dt });
+      for (let i = 0; i < item.body.numColliders(); i++) {
+        const collider = item.body.collider(i);
+        if (!collider.isEnabled() || collider.isSensor()) continue;
+        const time = collider.castRay(relative, first, true);
+        if (time < 0 || (hit && time >= first)) continue;
+        first = time;
+        const point = relative.pointAt(time);
+        hit = { point, top: point, item, collider };
+      }
+    }
+    return hit;
+  }
+
+  // Sweep the entire moving hull independently of the one-way pedestrian mask.
+  function sweep(body: R.RigidBody, dt: number, objects: Prop[], ignore?: Prop) {
     const pos = body.translation(),
       v = body.linvel(),
       angle = body.rotation();
@@ -159,5 +224,6 @@ export function airspace(
         test(item.body.collider(0).shape, at, item.body.rotation(), speed);
     }
     return normal;
-  };
+  }
+  return { sweep, castLine };
 }

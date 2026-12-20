@@ -50,13 +50,20 @@ export async function verifyVocabulary(server) {
       scene.lineUp();
       const other = 5 - first;
       assert(scene.buildCrossing(first, "Blue Flying Car"));
-      for (const phrase of ["large cars", "blue truck", "hovering truck", "blue flying truck"])
+      for (const phrase of ["large cars", "sedan", "blue truck", "hovering truck", "blue flying truck"])
         assert(!scene.buildCrossing(other, phrase), phrase);
       assert(!scene.buildCrossing(first, "car"));
       assert.equal(scene.buildsBySeat[other].length, 0);
       assert(scene.buildCrossing(other, "large red truck"));
       assert(!scene.buildCrossing(2, "giant crate"));
       assert(scene.buildCrossing(2, "green crate"));
+      assert(scene.buildCrossing(first, "rocket boots"));
+      for (const phrase of ["jet belt", "jump jets", "jet shoes", "rocket skates",
+        "shoes", "boots", "jet pack", "rocket", "jet", "yellow shoe"])
+        assert(!scene.buildCrossing(other, phrase), phrase);
+      assert(scene.buildCrossing(other, "yellow plank"));
+      assert(scene.buildCrossing(first, "parachute"));
+      assert(!scene.buildCrossing(other, "reserve parachute"));
     } finally {
       scene.dispose();
     }
@@ -110,7 +117,7 @@ export async function verifyVocabulary(server) {
         phrase + " course round trip",
       );
       assert.equal(scene.props[0].name, piece.name);
-      const spans = ["plank", "bridge", "walkway", "beam", "platform", "footbridge"];
+      const spans = ["plank", "bridge", "road", "railway", "platform", "tree trunk"];
       for (const [seat, span] of spans.entries()) assert(scene.buildCrossing(seat, span));
       scene.startRace();
       for (const runner of scene.racers)
