@@ -897,6 +897,8 @@ for (const group of [
   "unrideable unridable unmountable",
   "climbable scalable",
   "laddered rope-laddered",
+  "stepped stair-stepped",
+  "ramped",
   "collectible collectable",
   "unclimbable unscalable",
   "tall high",
@@ -1124,7 +1126,7 @@ for (const group of [
   "round square",
   "long short",
   "rideable drivable unrideable",
-  "climbable laddered unclimbable",
+  "climbable laddered stepped ramped unclimbable",
   "flat tall",
 ]) {
   for (const key of group.split(" ")) categories.set(key, group);
@@ -1244,8 +1246,13 @@ export function describe(text: string, selected?: Existing, course = false) {
     // Map.set alone leaves a repeated motion word before a later "fixed".
     // Preserve the order of the last pin and movement commands.
     const trait = traits.get(word);
-    // "With a ladder I can climb" confirms the existing equipment.
-    if (key && trait === "climbable" && traits.get(modifiers.get(key) ?? "") === "laddered") return;
+    // "With stairs I can climb" confirms the attached route.
+    if (
+      key &&
+      trait === "climbable" &&
+      ["laddered", "stepped", "ramped"].includes(traits.get(modifiers.get(key) ?? "") ?? "")
+    )
+      return;
     if (key && trait && (trait === "stationary" || movementTraits.has(trait)))
       modifiers.delete(key);
     if (key) modifiers.set(key, word);
@@ -1651,6 +1658,11 @@ export function describe(text: string, selected?: Existing, course = false) {
       jumpSpeed ||
       (base.riderJumpSpeed ?? (base.animal === "horse" || base.ballStyle === "shell" ? 455 : 0)) *
         leap,
+    attachedSteps: has("stepped")
+      ? ("stairs" as const)
+      : has("ramped")
+        ? ("ramp" as const)
+        : undefined,
     attachedLadder: has("laddered")
       ? applied.includes("rope-laddered")
         ? ("rope" as const)
@@ -1658,12 +1670,14 @@ export function describe(text: string, selected?: Existing, course = false) {
       : undefined,
     climbPath: has("unclimbable")
       ? undefined
-      : has("laddered")
-        ? ("vertical" as const)
-        : (base.climbPath ??
-          (has("climbable") || (base.art === "stone" && w >= 46 && h >= 40)
-            ? ("face" as const)
-            : undefined)),
+      : has("stepped") || has("ramped")
+        ? ("steps" as const)
+        : has("laddered")
+          ? ("vertical" as const)
+          : (base.climbPath ??
+            (has("climbable") || (base.art === "stone" && w >= 46 && h >= 40)
+              ? ("face" as const)
+              : undefined)),
     handling,
     linked: has("linked"),
     trigger: broken ? undefined : trigger,
@@ -1961,6 +1975,8 @@ const courseTraits = new Set([
   "unrideable",
   "climbable",
   "laddered",
+  "stepped",
+  "ramped",
   "unclimbable",
   "long",
   "short",
@@ -2346,10 +2362,15 @@ export function coursePiece(
       const on = describe("activated", off);
       return modifiers.includes("activated") ? on : off;
     }
-    // A fitted ladder shares a solid support and its single build slot.
+    // An attached route shares a solid support and its single build slot.
+    if (
+      piece.attachedSteps &&
+      (piece.w < 44 || (base.climbPath === "vertical" && base.art !== "treehouse"))
+    )
+      return;
     // Preserve the separate actions of moving steps, lifts and switches.
     if (
-      modifiers.includes("laddered") &&
+      (piece.attachedLadder || piece.attachedSteps) &&
       (base.climbPath === "steps" ||
         base.art === "spiral" ||
         piece.flying ||
@@ -2362,7 +2383,8 @@ export function coursePiece(
     )
       return;
     if (
-      (modifiers.includes("laddered") ||
+      (piece.attachedLadder ||
+        piece.attachedSteps ||
         modifiers.includes("climbable") ||
         modifiers.includes("unclimbable")) &&
       ((!base.courseSurface && !base.climbPath) ||

@@ -70,6 +70,8 @@ Move close to an object to light up its action on the lower right. Tap **Drive**
 
 Place an `elevator` and attach a parcel to it. Tap **Ride lift** near the bottom to go up automatically or near the top to go down. Push Up or Down to change direction. Tap **Exit** at a landing to step off, or midair to fall. Each racer controls a separate platform inside the same shaft. Try a slower, wider `freight lift` or a taller, faster `express elevator`. On a freight or cargo lift, **Grab** a light crate before boarding. Keep the side carrying the load clear. At the roof, tap **Exit**, then **Drop** to set the crate on a pressure plate beside the shaft. The crate holds the plate down, but each racer must still land on it to earn checkpoint credit. Passenger and express lifts release cargo on boarding.
 
+Build `a castle with stairs`, `a house with steps` or `a building with a ramp`. The route and its support count as one build. Tap **Climb** and move right or up to ascend, left or down to return. Attach a parcel to put it at the upper landing. Each racer can reach it independently.
+
 Type `a wall with a ladder`, `a building with a rope ladder` or `a tall crate with a ladder I can climb`. The ladder runs straight up the middle. The support and ladder count as one build. Attach a parcel to the top for a shared climb.
 
 Attach a parcel to a `treehouse` or a `chain-link fence`. Tap **Climb** and push up, then tap **Exit** at the top. Everyone can climb at once, and each racer must reach the parcel. Try `a tree fort I can climb up and down`, `a fence I can climb over` or `a rock I can scale`. An `unclimbable fence` blocks climbing. A gate opens instead.

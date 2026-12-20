@@ -48,6 +48,11 @@ export function actionLabel(item: Idea, secondary = false) {
   return item.switchedOff ? "Start" : "Stop";
 }
 
+// Leave ten units of footing at either end of the climb.
+export function stepOffset(width: number, progress: number) {
+  return (progress - 0.5) * (width - 20);
+}
+
 // Motor speed along the incline, projected onto the vertical climbing axis.
 // Keep even a fast escalator slow enough to walk against it.
 export function stairLift(item: Idea) {
@@ -102,7 +107,7 @@ export function modePosition({ kind, item, progress, side, loadSide }: Mode): Po
     : item.art === "spiral"
       ? spiralOffset(item.w, progress)
       : item.climbPath === "steps"
-        ? (progress - 0.5) * (item.w - 20)
+        ? stepOffset(item.w, progress)
         : item.climbPath === "face"
           ? side * faceOffset(item.w, progress)
           : 0;

@@ -1,4 +1,4 @@
-import { faceOffset, spiralOffset, stairLift } from "./actions";
+import { faceOffset, spiralOffset, stairLift, stepOffset } from "./actions";
 import { markings } from "./english";
 import { courier as expedition, millwater, pressColors } from "./millwater";
 import { objectiveTiles, palette, pixelLayer } from "./pixelArt";
@@ -554,6 +554,51 @@ export function painter(c: CanvasRenderingContext2D) {
       drawBody(o, { x: 0, y: 0 }, 0, time, false, false, riderFacing);
       c.restore();
     } else drawBody(o, p, angle, time, selected, burning, riderFacing);
+    if (o.attachedSteps) {
+      c.save();
+      c.translate(p.x, p.y);
+      c.rotate(angle);
+      const left = stepOffset(o.w, 0),
+        right = stepOffset(o.w, 1),
+        bottom = o.h / 2;
+      path(
+        ink,
+        left - 8,
+        bottom,
+        left - 8,
+        bottom - 8,
+        right - 8,
+        -bottom,
+        right + 8,
+        -bottom,
+        right + 8,
+        12 - bottom,
+        left + 8,
+        bottom,
+      );
+      path(
+        "#d08343",
+        left - 5,
+        bottom - 4,
+        right - 6,
+        3 - bottom,
+        right + 5,
+        6 - bottom,
+        left + 5,
+        bottom - 2,
+      );
+      const steps = o.attachedSteps === "stairs";
+      const count = steps ? Math.max(2, Math.round(o.h / 15)) : 1;
+      const span = steps ? Math.max(16, (o.w - 20) / count + 5) : 20;
+      for (let i = 1; i <= count; i++) {
+        const x = stepOffset(o.w, i / count),
+          y = bottom - (o.h * i) / count;
+        const width = i === count ? 20 : span;
+        box(x - width / 2, y, width, 8, ink, 2);
+        box(x - width / 2 + 2, y + 2, width - 4, 3, "#ffda6c", 1);
+      }
+      c.restore();
+    }
     if (o.attachedLadder && o.art !== "ladder" && o.art !== "treehouse") {
       c.save();
       c.translate(p.x, p.y);
@@ -960,7 +1005,7 @@ export function painter(c: CanvasRenderingContext2D) {
       box(-55, -91, 110, 8, "#de5942", 2);
       box(-62, -19, 124, 11, ink, 3);
       box(-59, -16, 118, 5, "#f5bc62", 2);
-      if (o.climbPath) {
+      if (o.climbPath === "vertical") {
         for (const x of [-12, 8]) box(x, -94, 4, 188, ink);
         for (let y = -90; y < 92; y += 16) {
           box(-13, y, 26, 7, ink, 2);
@@ -1006,7 +1051,7 @@ export function painter(c: CanvasRenderingContext2D) {
         const y = 4 + ((h - 14) * i) / (bars - 1);
         box(0, y, w, 10, ink, 2);
         box(2, y + 2, w - 4, 5, color, 1);
-        if (o.climbPath)
+        if (o.climbPath === "face")
           for (const side of [-1, 1])
             disk(w / 2 + side * faceOffset(w, 1 - y / h), y + 4, 3, "#ffd266");
       }
@@ -1065,7 +1110,7 @@ export function painter(c: CanvasRenderingContext2D) {
       }
       box(0, cap, w, 5, ink, 2);
       box(2, cap, w - 4, 2, cream);
-      if (o.climbPath) {
+      if (o.climbPath === "face") {
         const steps = Math.max(2, Math.floor(h / 32));
         for (let i = 0; i < steps; i++) {
           const y = (h * (i + 0.5)) / steps;
@@ -1082,7 +1127,7 @@ export function painter(c: CanvasRenderingContext2D) {
     if (o.art === "holds") {
       box(-w / 2, -h / 2, w, h, ink, 9);
       box(3 - w / 2, 3 - h / 2, w - 6, h - 6, color, 6);
-      const rows = Math.max(1, Math.floor(h / 22));
+      const rows = o.attachedSteps ? 0 : Math.max(1, Math.floor(h / 22));
       for (let i = 0; i < rows; i++) {
         const x = w * (i % 2 ? 0.2 : -0.2);
         const y = h * ((i + 0.5) / rows - 0.5);
