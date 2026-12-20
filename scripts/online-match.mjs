@@ -142,13 +142,28 @@ try {
         ),
       );
       await all(async (p, j) => {
-        if (j % 2) await p.keyboard.down("w");
+        const collected = () =>
+          document.querySelector("#raceGoal").textContent.includes("Reach the red flag");
         try {
-          await p.waitForFunction(
-            () => document.querySelector("#raceGoal").textContent.includes("Reach the red flag"),
-            undefined,
-            { timeout: 4000 },
-          );
+          if (j % 2) {
+            // Jump is edge-triggered. Allow a full flight and confirmation,
+            // then release and retry once if the HUD still asks for a snack.
+            await p.keyboard.down("w");
+            try {
+              await p.waitForFunction(collected, undefined, { timeout: 1500 });
+              return;
+            } catch (error) {
+              if (error.name !== "TimeoutError") throw error;
+              const goal = await p.innerText("#raceGoal");
+              if (goal.includes("Reach the red flag")) return;
+              if (!goal.includes("0/1")) throw error;
+              console.log("P" + (j + 1), "retrying jump for pickup", goal);
+              await p.keyboard.up("w");
+              await p.waitForTimeout(150);
+              await p.keyboard.down("w");
+            }
+          }
+          await p.waitForFunction(collected, undefined, { timeout: j % 2 ? 2200 : 4000 });
         } catch (error) {
           console.error(
             "P" + (j + 1),
