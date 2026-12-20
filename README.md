@@ -7,15 +7,30 @@
 
 <p align="center"><img src="docs/welcome/banner.svg" width="464" alt="GTFM_Party"></p>
 
+## Live versions
+
+**[Play GTFM_Party online](https://mcbradd.github.io/GTFM_Party/)** — Start here for the current six-player proof of concept. Take turns building a course with words, then race all six players at once. Choose **Demo** to watch or **Solo** to race five CPU players.
+
+**[Try the courier edition](https://mcbradd.github.io/Chibinauts/)** — This separate build turns the six-player race into a newspaper delivery run before dawn. Choose **Try a log** for a quick introduction. It updates separately, so everyone in a room should open the same link.
+
+### Other playable modes
+
+| Mode | What to expect |
+| --- | --- |
+| [Classic](https://mcbradd.github.io/GTFM_Party/?classic) | The earlier grid-based game. Place obstacles tile by tile and race through the maze online or against bots. |
+| [One-screen race](https://mcbradd.github.io/GTFM_Party/?party) | A local prototype of the six-racer crossing. CPU racers fill empty seats. |
+| [Two-player challenge](https://mcbradd.github.io/GTFM_Party/?handoff) | An earlier crossing prototype. Share one keyboard and run the course one at a time. |
+| [Solo practice](https://mcbradd.github.io/GTFM_Party/?solo) | Experiment with a crossing on your own, without the five CPU rivals from online Solo. |
+
 ## How to play
 
-Choose **Demo** for a CPU match, **Solo** to play alone or **Host a match** for 1â€“6 players. Start early to fill open slots with CPU racers.
+Host a match for 1–6 players. Start early to fill open slots with CPU racers.
 
 1. Open [GTFM_Party](https://mcbradd.github.io/GTFM_Party/) on six devices. One player chooses **Host a match**. The other five enter the six-letter room code and choose **Join**.
 2. Each player builds once. Type a phrase like `tiny crate` and place it on the course. Your first edit starts a 35-second clock. Choose **Start race** to start early.
 3. All six race for 20 seconds. Use WASD, arrow keys or touch arrows. On phones, tap **Jump** with your right thumb. Up or Space jumps. Down drops through platforms. Beat rivals for points. Finish your own course for a bonus point or lose five if you miss.
 
-[Full instructions](docs/play.md) Â· [Challenge a friend on one keyboard](https://mcbradd.github.io/GTFM_Party/?handoff) Â· [Practice solo](https://mcbradd.github.io/GTFM_Party/?solo) Â· [Play Classic on separate devices](https://mcbradd.github.io/GTFM_Party/?classic)
+[Full instructions](docs/play.md)
 
 [Share feedback](https://github.com/mcbradd/GTFM_Party/issues/new?template=play-feedback.md) on GitHub. Which creation made everyone change their plans? Your reply will be public.
 
