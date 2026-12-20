@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+457.1** · [7e72481](https://github.com/mcbradd/GTFM_Party/commit/7e724816e124f629799004de7cb8b2100e932b24) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50654992258) · Built 2026-12-20T17:11:47.849Z
+Verified **v0.1.2+458.1** · [55484d8](https://github.com/mcbradd/GTFM_Party/commit/55484d82eb5b17f25a38b73c8ba41c4451e4d240) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50655665529) · Built 2026-12-20T17:18:16.128Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [55484d8](https://github.com/mcbradd/GTFM_Party/commit/55484d82eb5b17f25a38b73c8ba41c4451e4d240) | Let makers issue separate floating and fixed crossings to all six racers (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [7e72481](https://github.com/mcbradd/GTFM_Party/commit/7e724816e124f629799004de7cb8b2100e932b24) | Let six racers carry, set down and climb upright ladders (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [9a1fea9](https://github.com/mcbradd/GTFM_Party/commit/9a1fea9362ef6ee3155745f71f6063b02eef392b) | Keep each racer's carried supports out of climb targets until dropped (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [13e09c6](https://github.com/mcbradd/GTFM_Party/commit/13e09c6ea5dc6e4084f87367d2d5e43534840946) | Cover 783 British National Corpus gaps in six-player maker courses (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
