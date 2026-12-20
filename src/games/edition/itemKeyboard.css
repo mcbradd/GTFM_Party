@@ -111,7 +111,17 @@
   max-width: 90vw;
 }
 .portrait-test #crossingWords:not([hidden]) {
-  bottom: calc(100% + var(--pad) + 12px);
+  /* Keep suggestions out of the racer's path and both thumb zones. */
+  position: fixed;
+  inset: calc(env(safe-area-inset-top) + 130px) 4px auto;
+  display: flex;
+  width: auto;
+  max-width: none;
+  overflow-x: auto;
+}
+.portrait-test #crossingWords button {
+  flex: none;
+  max-width: 65vw;
 }
 .portrait-test .field {
   --edge: 10px;
@@ -126,7 +136,8 @@
 }
 .portrait-test .field .touch-move:not([hidden]) {
   left: 10px;
-  width: var(--pad);
+  min-width: var(--pad);
+  max-width: var(--pad);
   height: var(--pad);
   --size: var(--pad);
 }
