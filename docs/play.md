@@ -62,6 +62,8 @@ During countdown or racing, type a support such as `long plank` and tap where yo
 
 If a word misses, select a suggested phrase or edit the highlighted word. Tap a suggestion to keep editing, then tap **Build** or choose a spot. On a keyboard, use the arrow keys and Enter to build the selected match. Only a placed object spends a build.
 
+Place a `lifting magnet` high over the middle of the river. Build a `metal crate` below it, then a `plank`. The magnet lifts the crate clear of the bridge. Jump beside the magnet and tap **Stop** to drop the crate or **Start** to lift it again. A `loose wooden crate` falls through the same field. Your magnet only pulls your own loose metal on the same layer.
+
 Build an `updraft` or `vertical wind tunnel`. Run to the river, then jump forward and keep moving through the rising air. Try a `loose crate` above the vent to see the lift. A `triggered fan` waits for **Start**. Your wind moves you and your loose builds. Your walls and the maker’s walls block it.
 
 Build a `moving walkway` and walk onto it. Lift your thumb to let the belt carry you. Tap **Stop** or **Start** nearby, or press **E**. A `triggered moving walkway` waits for you to start it. Try a `fast moving sidewalk` or a `left conveying plank` with a `loose crate`. Your belt moves your own builds and never counts toward the maker’s switch objective.

@@ -206,9 +206,8 @@ export function crossingPiece(text: string) {
       !(
         piece.fixed &&
         piece.trigger === "device" &&
-        (piece.bouncy || piece.launchSpeed || piece.hasBelt || piece.hasWind) &&
+        (piece.bouncy || piece.launchSpeed || piece.hasBelt || piece.hasWind || piece.hasMagnet) &&
         !piece.needsPower &&
-        !piece.magnetic &&
         !piece.instrument
       )) ||
     piece.outputs.spin ||
@@ -218,7 +217,7 @@ export function crossingPiece(text: string) {
   )
     return;
   // Personal devices remain switchable but never enter the shared device list.
-  if (piece.hasBelt || piece.hasWind) return piece;
+  if (piece.hasBelt || piece.hasWind || piece.hasMagnet) return piece;
   // A personal pad launches its owner on contact. It cannot be used
   // as one of the maker's shared switches.
   return piece.trigger ? { ...piece, trigger: undefined } : piece;
@@ -389,6 +388,8 @@ export function river(
         if (!idea.fixed)
           for (const base of crossings[seat]) {
             const p = base.body.translation();
+            // Leave space below a raised magnet so material determines what lifts.
+            if (base.hasMagnet && p.y + base.h / 2 <= y - idea.h / 2) continue;
             if (!base.pickupOnly && Math.abs(x - p.x) < (base.w + idea.w) / 2)
               y = Math.min(y, p.y - (base.h + idea.h) / 2 - 2);
           }
@@ -536,7 +537,8 @@ export function river(
               !load.fixed &&
               !load.pickupOnly &&
               objectLayer(load) === layer &&
-              load.body.translation().y + load.h / 2 <= top + (transport(load) ? 18 : 5),
+              ((piece.hasMagnet && load.metal) ||
+                load.body.translation().y + load.h / 2 <= top + (transport(load) ? 18 : 5)),
           );
         const membership = (active ? layerBit(layer) : 0) | (solid ? r.bit : 0);
         const shape = piece.body.collider(0);
@@ -1848,9 +1850,10 @@ export function river(
   }
   // Use the same targets for the pull and its visible direction. Race grabs
   // resolve first, so a pickup shields cargo immediately and a drop releases it.
-  function* magneticTargets(origin: Point, source?: Prop) {
-    for (const target of props) {
-      if (target === source || target.fixed || !target.metal) continue;
+  function* magneticTargets(origin: Point, source?: Prop, personal?: readonly Prop[]) {
+    for (const target of personal ?? props) {
+      if (target === source || target.fixed || !target.metal || (personal && target.pickupOnly))
+        continue;
       if (source && racers.length && objectLayer(target) !== objectLayer(source)) continue;
       if (racers.some((r) => r.cargo?.item === target)) continue;
       const point = target.body.translation();
@@ -1861,8 +1864,12 @@ export function river(
       yield { target, point, dx, dy, distance };
     }
   }
-  function attract(source: Prop) {
-    for (const { target, dx, dy, distance } of magneticTargets(source.body.translation(), source)) {
+  function attract(source: Prop, personal?: readonly Prop[]) {
+    for (const { target, dx, dy, distance } of magneticTargets(
+      source.body.translation(),
+      source,
+      personal,
+    )) {
       const force = ((1 - distance / 300) * 3800 * world.timestep) / distance;
       const v = target.body.linvel();
       target.body.setLinvel({ x: v.x + dx * force, y: v.y + dy * force }, true);
@@ -2770,6 +2777,7 @@ export function river(
           moveInWater(mount, mount.waterRide && autonomous);
       }
       for (const source of pieces) {
+        if (source.magnetic) attract(source, pieces);
         if (source.airflow) blow(source, seat);
         if (source.launchSpeed) launchCargo(source, pieces);
         if (source.conveyor && source.friction) convey(source, pieces);

@@ -1554,6 +1554,7 @@ export function describe(text: string, selected?: Existing) {
     scary: has("scary") || (!!base.scary && !has("gentle")),
     hasBelt: !!belt,
     hasWind: !!base.airflow || has("windy"),
+    hasMagnet: outputs.magnetic,
     material,
     cuts:
       broken || has("blunt") || has("sleeping")
@@ -1919,7 +1920,7 @@ export function coursePiece(
     // Explicit weight frees ordinary terrain for shared pushing. Built-in
     // weight (e.g. a rock) and switches keep their original anchoring.
     const controlled =
-      piece.magnetic ||
+      piece.hasMagnet ||
       piece.hasBelt ||
       wind ||
       modifiers.some((t) => t === "activated" || t === "triggered");

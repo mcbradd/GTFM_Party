@@ -1180,6 +1180,10 @@ export async function play() {
     button.onclick = () => requestCrossing(button.dataset.piece!);
 
   function buildHint(built: Prop, placed: boolean) {
+    if (built.hasMagnet)
+      return built.switchedOff
+        ? "Start nearby to pull metal"
+        : "Pulls your loose metal · Stop to release";
     if (built.hasWind) {
       if (built.switchedOff) return "Move close and tap Start for wind";
       if (built.airflow) return "Blows " + built.outlet + " · Carries you and your loose builds";

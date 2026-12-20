@@ -263,7 +263,7 @@ export function extendLibrary(nouns: Map<string, Traits>) {
   );
   inherit(
     "electromagnet",
-    "electro magnet|electro-magnet|electric magnet|lifting magnet|scrap magnet|junkyard magnet|crane magnet|industrial magnet|magnetic crane|wrecking magnet",
+    "electro magnet|electro-magnet|electric magnet|lifting magnet|scrap magnet|junkyard magnet|crane magnet|industrial magnet|magnetic crane|wrecking magnet|scrapyard magnet|scrap yard magnet|salvage magnet|hoist magnet|magnetic lifter|lifting electromagnet|junkyard crane|scrapyard crane|scrap yard crane|electromagnetic crane|magnet crane",
     { w: 74, h: 54, color: "#566dc3" },
   );
   inherit("cannonball", "ball bearing|bearing", {

@@ -2844,8 +2844,8 @@ export function painter(c: CanvasRenderingContext2D) {
     )
       beam(preview, pos, angle, selected);
     if (scene.racers.length) {
-      const field = (origin: Point, source?: Prop) => {
-        for (const { point } of scene.magneticTargets(origin, source)) {
+      const field = (origin: Point, source?: Prop, personal?: readonly Prop[]) => {
+        for (const { point } of scene.magneticTargets(origin, source, personal)) {
           c.beginPath();
           c.moveTo(point.x, point.y);
           c.lineTo(origin.x, origin.y);
@@ -2859,6 +2859,10 @@ export function painter(c: CanvasRenderingContext2D) {
       c.lineDashOffset = -(time / 18) % 15;
       for (const magnet of scene.props) {
         if (magnet.magnetic) field(magnet.body.translation(), magnet);
+      }
+      const personal = scene.crossings[edition?.seat ?? 0];
+      for (const magnet of personal) {
+        if (magnet.magnetic) field(magnet.body.translation(), magnet, personal);
       }
       if (preview?.magnetic && pos) field(pos);
       c.restore();
