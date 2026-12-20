@@ -11,6 +11,7 @@
     "unit": "node scripts/edition/run/unit.ts",
     "format": "biome check --write .",
     "live": "node scripts/live.mjs",
+    "match:online": "node scripts/online-match.mjs",
     "design": "impeccable detect --github README.md docs/welcome index.html src",
     "worker": "node scripts/edition/run/worker.ts"
   },

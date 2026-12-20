@@ -52,6 +52,6 @@ Each player gets a 35-second turn as maker. Lock the layout and start one 20-sec
 
 [Race together](https://mcbradd.github.io/GTFM_Party/) runs six couriers on one word-built river course. Classic uses the same scoring on its grid. The existing local race and two-player handoff are extras. Neither is an active development target.
 
-Observe six people playing together before drawing conclusions about readability, competition or replay value. Keep one camera and defer extra worlds, progression and polish until the competition works and real players want another round.
+Use six independent automated clients and agent review to evaluate readability, competition and replay potential. Players may frame the same course independently. Defer extra worlds, progression and polish until the core loop is demonstrated. Human feedback is optional and never gates development.
 
 [Pre-pivot archive](https://github.com/mcbradd/GTFM_Party/blob/8cb846300122133b1f04493228a928b7b6470d6a/docs/production2/product.md) · Historical reference only.

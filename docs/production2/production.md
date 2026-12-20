@@ -6,7 +6,7 @@
 
 [Critical-path work only](../../AGENTS.md#critical-path-only) is mandatory. **Two-player mode and local multiplayer are excluded.** Do not allocate time to them, even in parallel. A shared view means all six players can see the same action. Sharing a device is optional and outside this milestone.
 
-The proof requires six players to join the same match without having to share a device, take turns creating challenges with words and objects, compete simultaneously on the same course and clock, and agree on individual results and the next maker through six rounds. Verify the experience with six people. A local demonstration cannot satisfy this requirement.
+The proof requires six independent online clients to join the same match, take turns creating challenges with words and objects, compete simultaneously on the same course and clock, and agree on individual results and the next maker through six rounds. Verify this unattended against the public build. CPU fill and single-browser demonstrations cannot establish online agreement.
 
 Before selecting a task, identify what currently prevents the group from completing or evaluating that loop. Work only on a necessary step to remove that blocker. If none is established, investigate the core loop before scheduling changes. Apply the same rule to verification and delivery.
 
@@ -20,7 +20,7 @@ Before selecting a task, identify what currently prevents the group from complet
 
 Build on the six couriers and individual finishes in the shared crossing. Reuse Classic's match and seat systems where applicable. Consult the [scoring baseline and timing evidence](scoring.md) when changing movement, input, objects or the clock. Bring objects into the shared round with clear ownership and attribution. Avoid dependencies on the handoff mode's single courier, target or global win state.
 
-Stay on the current cut while the answer is unclear. If people hesitate, fix the action they missed. If one object wins every time, change its tradeoff or the terrain. Only add an interaction if its absence blocks the proof. A second level cannot fix a dull first one.
+When an outcome is unclear, compare automated strategies and have agents independently assess the available cues. Use observed failures to select the next change. If one object wins every time, change its tradeoff or the terrain. Only add an interaction if its absence blocks the proof.
 
 ## How to work
 
@@ -32,8 +32,8 @@ Stop the old work queues, including W003, qualification fixtures, staffing appro
 
 ## What would demonstrate the concept?
 
-Observe all six players in one shared match, competing at the same time, rotating through the maker role and understanding the score without coaching. Record which invention changed an opponent’s decisions, whether a plan backfired and what made someone want another round. Look for multiple solutions including a combined property. If a standard answer dominates, focus the next change on the maker’s ability to create a different problem.
+Use the [unattended online match](verification.md) to establish maker rotation, simultaneous competition, independent objective credit, scoring and rematch. Compare strategies on word-built courses. Record when a combined property changes the action required, which alternatives work and when a maker's own plan backfires. Independently derive points from the observed finishes.
 
-A working solo interaction, scripted match or deployment establishes only that the mechanics run. The concept remains open until multiplayer play supplies evidence. Use that evidence to decide what belongs in a vertical slice. Keep the broader production and ten stakeholder reviews for later.
+Use reproducible multiplayer evidence to decide what belongs in a vertical slice. Evaluate readability and replay potential through independent agent critique. Never wait for human participation. A scripted rematch shows that replay works. Enjoyment and purchase intent remain judgments. The final quality decision still requires all ten stakeholder agents to review the playable build.
 
 [Pre-pivot archive](https://github.com/mcbradd/GTFM_Party/blob/8cb846300122133b1f04493228a928b7b6470d6a/docs/production2/production.md) · Historical reference only.

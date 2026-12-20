@@ -1,5 +1,13 @@
 # Working together
 
+## Always operate unattended
+
+**GTFM_Party must run human-out-of-the-loop at every stage.** This rule applies across all threads, worktrees, contributors and automations. Human testing, approval, observation, troubleshooting or intervention must never be a prerequisite or a blocker. It supersedes any older project instruction that requires a person to proceed.
+
+Use existing automation, independent agent review and reproducible gameplay evidence. If a step depends on a person, replace it with an unattended method, verify it and continue. Recover from failures within authorized access. Hand off unresolved technical obstacles to another project thread and continue independent critical-path work. Preserve permissions, release checks and safety controls.
+
+For the six-player proof, run the [automated online match](docs/production2/verification.md) against the published build. Keep evidence tied to its revision. Distinguish automated observations, agent judgments and unmeasured subjective qualities. Voluntary feedback can inform decisions but never gates progress.
+
 ## Critical path only
 
 **Work outside the critical path is forbidden.** This applies to every contributor, agent, worktree and automation. It takes precedence over older plans, issue assignments, contribution prompts and backlog items.
@@ -32,7 +40,7 @@ Use [six-player scoring](docs/production2/scoring.md) and `src/core/raceScores.t
 
 Reuse existing systems only where they directly resolve a critical-path blocker. Local or two-player results cannot establish the multiplayer proof of concept.
 
-Follow the [proof of concept plan](docs/production2/production.md) and [game spec](docs/production2/product.md) on #3. They supersede the old assignment lock, work queues and qualification gates. Build one playable interaction at a time. Until Alpha, only run a focused diagnostic when an error occurs.
+Follow the [proof of concept plan](docs/production2/production.md) and [game spec](docs/production2/product.md) on #3. They supersede the old assignment lock, work queues and qualification gates. Build one playable interaction at a time. Until Alpha, keep verification to the unattended online match, required release checks and focused diagnostics for observed errors.
 
 Claim one issue per prototype. Record the intended behavior, paths you own and shared interfaces. Give each developer or agent a separate checkout. For example, in PowerShell from the main checkout
 
