@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+369.1** · [51f143e](https://github.com/mcbradd/GTFM_Party/commit/51f143ed64a288a063470195e7b41d649b049f05) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50595052510) · Built 2026-12-20T07:11:54.340Z
+Verified **v0.1.2+371.1** · [f610bc0](https://github.com/mcbradd/GTFM_Party/commit/f610bc0d97220c6ca958574ec6c4dc05b6f69107) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50595855126) · Built 2026-12-20T07:21:13.796Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -39,11 +39,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [f610bc0](https://github.com/mcbradd/GTFM_Party/commit/f610bc0d97220c6ca958574ec6c4dc05b6f69107) | Turn player requests to drive, steer and fly into controllable race creations (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-20 | [2cf785a](https://github.com/mcbradd/GTFM_Party/commit/2cf785a3ffa11202116e7d8206e6232e555fae46) | Use the lobby's dialog support for scoring confirmation (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-20 | [0c6c119](https://github.com/mcbradd/GTFM_Party/commit/0c6c1199931912af7cf102589442a844ec7cce8f) | Default six-seat play to untimed, sync lobby timer overrides and recover skipped CPU crossings (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [51f143e](https://github.com/mcbradd/GTFM_Party/commit/51f143ed64a288a063470195e7b41d649b049f05) | Let six players collect the same maker coins and gems independently (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [5b07761](https://github.com/mcbradd/GTFM_Party/commit/5b07761cbece515b50ac04238de6c2e5aa2725c9) | Let six racers open treasure chests and safes independently with contextual actions (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [07c5c9c](https://github.com/mcbradd/GTFM_Party/commit/07c5c9ce39433f820b3041730f0f2c7155c6f330) | Give each racer reusable keys and match them to shared gate locks (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [aa9555c](https://github.com/mcbradd/GTFM_Party/commit/aa9555cd0dd799ac954110c40a62ee64dd462f10) | Open shared gates by hand or matching control and wait for racers to clear (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [a1d2cc8](https://github.com/mcbradd/GTFM_Party/commit/a1d2cc8e8ea41db9bcb1164500f7b706651f0857) | Link shared machines to matching switches and pressure plates in six-player courses (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
