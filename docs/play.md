@@ -38,6 +38,8 @@ As maker, place a `switch`, `lever` or `red push button` and choose **Require sw
 
 Place a `red lever` near the start and a `red linked moving walkway` across the gap. Flip the lever to start the belt for everyone. Add a `blue pressure plate` and a `blue linked fan` for a second route. A machine runs while any switch or plate of its color is on. Omit the color on both to link them together. The letters after ← show which controls run a machine. Without a matching control, operate it up close. Only the racers who use the controls earn switch credit.
 
+Try `a blue castle with a locked gate and spiral stairs` with a `blue key card` nearby, or `a hotel with a door and an express elevator`. Attach a parcel to the roof. Open the entrance, then tap **Climb** or **Ride lift**. Everyone can use the open route. With **Require switch**, each racer must operate the gate. While inside, use the button beside **Exit** or press F. A locked gate still needs a matching key.
+
 Build `a blue castle with a locked gate`, `a locked hotel` or `a house with a door I can open`. The ground floor opens for everyone and the roof stays solid. Place a matching key nearby and choose **Require switch** to make each racer operate the lock. A `gatehouse` comes with a gate. It waits to close until everyone clears the opening.
 
 Place a `gate`, `sliding door` or `portcullis` across a route. Tap **Open** or **Close** nearby (E on foot, F while driving). Choose **Require switch** to count operating a gate. A gate marked **WAIT** closes once the opening is clear. For a remote entrance, place a `blue locked gate` with a `blue lever` or `blue pressure plate`. A matching control takes priority over keys. A `linked gate` also accepts manual operation when it has no matching control.

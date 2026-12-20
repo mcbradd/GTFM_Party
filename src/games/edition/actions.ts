@@ -1,7 +1,8 @@
 import type { Idea, Prop, Point } from "./river";
 
 export function modeFor(item: Idea) {
-  if (item.art === "escalator" && item.climbPath) return "Climb";
+  if (item.climbPath && (item.art === "escalator" || (item.doorway && item.passage)))
+    return "Climb";
   // An explicit switch must remain usable for each player's objective.
   if (item.trigger === "device" || item.pickupOnly) return;
   if (!item.fixed && !item.sleeping && !item.unrideable) {

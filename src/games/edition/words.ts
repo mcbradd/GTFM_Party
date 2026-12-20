@@ -2266,7 +2266,10 @@ export function coursePiece(
       };
     }
     if (!raceNoun(base)) return;
-    if (piece.liftRate) {
+    const entrance =
+      base.entrance === "gate" ||
+      (base.entrance === "optional" && (modifiers.includes("gated") || piece.locked || piece.open));
+    if (piece.liftRate && !entrance) {
       // An attached shaft uses the support's footprint. Keep standalone
       // lifts, moving machinery and narrow climbing gear separate.
       if (
@@ -2366,17 +2369,19 @@ export function coursePiece(
         return;
       return { ...piece, fixed: true, handling: "anchored", pickupOnly: true };
     }
-    const entrance =
-      base.entrance === "gate" ||
-      (base.entrance === "optional" && (modifiers.includes("gated") || piece.locked || piece.open));
     if (base.doorway || entrance) {
       if (entrance && (piece.h < 88 || piece.w < 44)) return;
+      // An explicit route is behind the door. A plain gate stays a gate,
+      // even if its building normally offers an exterior climb.
+      const route = entrance && (piece.attachedClimb || piece.attachedSteps || piece.attachedLift);
+      if (route && (!base.courseSurface || base.liftRate || base.climbPath === "steps")) return;
       if (
         piece.modifiers.some((m) => {
           const trait = traits.get(m) ?? "";
           return (
             !finishModifier(m) &&
             !controlTraits.has(trait) &&
+            !(route && ["laddered", "stepped", "ramped", "lift-equipped"].includes(trait)) &&
             !["locked", "open", "linked", "gated"].includes(trait)
           );
         })
@@ -2391,7 +2396,7 @@ export function coursePiece(
         w: entrance || base.hasLock ? piece.w : (piece.w / base.w) * 34,
         h: entrance || base.hasLock ? piece.h : (piece.h / base.h) * 132,
         gateHeight: entrance ? Math.min(102, piece.h - 32) : 0,
-        climbPath: undefined,
+        climbPath: route ? piece.climbPath : undefined,
         fixed: true,
         handling: "anchored",
         doorway: true,

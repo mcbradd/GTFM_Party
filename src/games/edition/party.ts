@@ -1904,7 +1904,13 @@ export async function play() {
     edits.push(() => scene.remove(placed));
     scene.refreshRaceWind();
     remaining ||= buildSeconds;
-    if (idea.doorway && idea.locked && !scene.remotelyControlled(placed))
+    if (idea.doorway && idea.climbPath && !scene.remotelyControlled(placed)) {
+      const entry = idea.locked ? "Use " + lockHint(idea) : "Open the door";
+      status.textContent =
+        (idea.passage ? "Tap " : entry + ", then tap ") +
+        (idea.liftRate ? "Ride lift" : "Climb") +
+        ". Use the gate control beside Exit to close it.";
+    } else if (idea.doorway && idea.locked && !scene.remotelyControlled(placed))
       status.textContent = "Use " + lockHint(idea) + " at the gate, or add a matching control.";
     else if (idea.lootKind === "card")
       status.textContent = "Run through the card or tap Collect. Each racer gets one copy.";

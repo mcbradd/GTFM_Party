@@ -2893,6 +2893,7 @@ export function river(
   function activateModes(
     inputs: readonly { use: boolean; requestedDevice?: Prop }[],
     notices: string[],
+    switches: readonly (Prop | undefined)[],
   ) {
     const requests = new Map<Prop, { r: Racer; distance: number }[]>();
     racers.forEach((r, i) => {
@@ -2904,7 +2905,8 @@ export function river(
         return;
       }
       const item = r.target;
-      if (!item) return;
+      // An Open press cannot also board the lift it just exposed.
+      if (!item || (item.doorway && switches[i] === item)) return;
       const kind = modeFor(item);
       if (!kind) return;
       const distance = reachDistance(item, r.shape, r.body);
@@ -3099,10 +3101,10 @@ export function river(
     const activated = racers.map((r, i) =>
       !r.finished && (r.mode ? inputs[i].take : inputs[i].use) ? r.target : undefined,
     );
-    // Entering an escalator is independent for each rider. Only an explicit
-    // motor press while aboard may toggle it or earn switch credit.
+    // Boarding an escalator or entering an open stairwell is independent
+    // for each rider. Only an explicit switch press earns switch credit.
     const switches = activated.map((item, i) =>
-      item?.art === "escalator" && item.climbPath && !racers[i].mode ? undefined : item,
+      item?.trigger === "device" && !racers[i].mode && modeFor(item) ? undefined : item,
     );
     const events = switchDevices(switches);
     // Combine simultaneous presses before applying forces to any player.
@@ -3119,7 +3121,7 @@ export function river(
       if (item?.trigger === "device" && crossings[i].includes(item) && toggleDevice(item))
         notices.push("P" + (i + 1) + (item.switchedOff ? " stopped " : " started ") + item.word);
     });
-    activateModes(inputs, notices);
+    activateModes(inputs, notices, switches);
     notices.push(...missed);
     wakeNearby(notices);
     racers.forEach((r, i) => {
@@ -3508,7 +3510,8 @@ export function river(
       );
       const available = actions.filter(
         (p) =>
-          (!p.locked || hasKey(r, p)) &&
+          // Everyone can use an open route. The lock still needs a key.
+          (!p.locked || (!r.mode && p.doorway && p.passage && p.climbPath) || hasKey(r, p)) &&
           (!r.mode || p.pickupOnly || devices.includes(p)) &&
           (!p.pickupOnly ||
             (!r.snacks.has(p) && !r.usedPickups.has(p) && !(p.fallSpeed && r.glide))),
