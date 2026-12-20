@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+404.1** · [e5dcee7](https://github.com/mcbradd/GTFM_Party/commit/e5dcee729dd860d370544326ece056bbb8312e61) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50615930925) · Built 2026-12-20T10:54:51.942Z
+Verified **v0.1.2+405.1** · [37cb635](https://github.com/mcbradd/GTFM_Party/commit/37cb635a0e44c1cdd4adf3b0509cafd122d8a704) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50616519670) · Built 2026-12-20T11:01:09.202Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -39,11 +39,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [37cb635](https://github.com/mcbradd/GTFM_Party/commit/37cb635a0e44c1cdd4adf3b0509cafd122d8a704) | Match remote controls to locks by the same paint as keys across gray and grey (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [e5dcee7](https://github.com/mcbradd/GTFM_Party/commit/e5dcee729dd860d370544326ece056bbb8312e61) | Offer each racer Pack when a nearby shared canopy improves their glide (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [a755012](https://github.com/mcbradd/GTFM_Party/commit/a755012e1fb57c296e9f5c1191eafc27f53a036e) | Let racers open lunchboxes and picnic baskets for individual sprint boosts (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [35532e6](https://github.com/mcbradd/GTFM_Party/commit/35532e6dc36edb91447152b8e935dbe6c8ff20f5) | Equip each racer from shared chests of jump, lift and glide gear (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [c7223ad](https://github.com/mcbradd/GTFM_Party/commit/c7223ad034c7991cb2c1fa03a9228d8879e80e78) | Let each racer collect working keys from word-built treasure containers (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [ee2452f](https://github.com/mcbradd/GTFM_Party/commit/ee2452fa4d1c0369edb82b7350848cc3d0b2e46b) | Match keys and remote controls to a lock independently of gate and building paint (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
