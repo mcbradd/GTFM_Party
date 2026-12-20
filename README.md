@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+312.1** · [3eeed93](https://github.com/mcbradd/GTFM_Party/commit/3eeed9335ca06ed5d756e4d8d1b1937062405122) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50569473933) · Built 2026-12-20T02:17:21.511Z
+Verified **v0.1.2+313.1** · [cfb08f7](https://github.com/mcbradd/GTFM_Party/commit/cfb08f73874730978e10c7ef502e53595fad3768) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50570059738) · Built 2026-12-20T02:23:39.259Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -39,11 +39,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [cfb08f7](https://github.com/mcbradd/GTFM_Party/commit/cfb08f73874730978e10c7ef502e53595fad3768) | Let makers saddle animals and steer flying or floating creations (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [3eeed93](https://github.com/mcbradd/GTFM_Party/commit/3eeed9335ca06ed5d756e4d8d1b1937062405122) | Keep switches and pickups usable while climbing, riding or driving (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [91d67f7](https://github.com/mcbradd/GTFM_Party/commit/91d67f7675998f791095154f315f479d49a0e6d7) | Allow high stationary flags for shared climbing races (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [5e1fc6a](https://github.com/mcbradd/GTFM_Party/commit/5e1fc6a37677ecba35f1a0d5ea7fc37acda96e4b) | Hold the jump input through online pickup confirmation and expose seat failures (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [737ca85](https://github.com/mcbradd/GTFM_Party/commit/737ca856cb17462b26d807c916e24435ded8b929) | Keep six racer numbers clear of the course overview in each camera (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [f04ed1b](https://github.com/mcbradd/GTFM_Party/commit/f04ed1bfda2a32342bd228cd2844de599ff5ca8e) | Let six racers climb ropes, vines, nets and maker-defined surfaces (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
