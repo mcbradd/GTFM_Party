@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+494.1** · [3699ef3](https://github.com/mcbradd/GTFM_Party/commit/3699ef3d7f8f8dbf8093f4468509a2be5ed7e852) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50684323520) · Built 2026-12-20T21:47:50.459Z
+Verified **v0.1.2+495.1** · [a259ee8](https://github.com/mcbradd/GTFM_Party/commit/a259ee836ca3767b124f317eaa7273075313bc11) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50684767100) · Built 2026-12-20T21:52:10.356Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [a259ee8](https://github.com/mcbradd/GTFM_Party/commit/a259ee836ca3767b124f317eaa7273075313bc11) | Let every racer step onto shared bridges and clear them on overhead lines (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [3699ef3](https://github.com/mcbradd/GTFM_Party/commit/3699ef3d7f8f8dbf8093f4468509a2be5ed7e852) | Let P1 share racer builds with all players by default or restrict them to their creator (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [7d34388](https://github.com/mcbradd/GTFM_Party/commit/7d343880473c35f3d673e18b0bd0ecc6082d03b8) | Carry six racers independently on zip lines with braking, reversal and parcel stops (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [2c2a3a8](https://github.com/mcbradd/GTFM_Party/commit/2c2a3a841637e96d54ac1315f304f752b669e0a8) | Give six racers independent climbs and gravity-driven descents on playground, water and ice slides (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
