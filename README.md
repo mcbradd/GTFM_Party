@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+422.1** · [ed7b9ad](https://github.com/mcbradd/GTFM_Party/commit/ed7b9ad54b1e2b3b82bcd4501a2bcb041f5daed7) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50627992812) · Built 2026-12-20T12:56:39.242Z
+Verified **v0.1.2+423.1** · [c70c6ef](https://github.com/mcbradd/GTFM_Party/commit/c70c6ef00367ebe06c5ea441d7b09c5f85c88114) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50628121642) · Built 2026-12-20T12:58:12.285Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -40,11 +40,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [c70c6ef](https://github.com/mcbradd/GTFM_Party/commit/c70c6ef00367ebe06c5ea441d7b09c5f85c88114) | Expand shared race vocabulary through the 99&#37; frequency cutoff and test all 8,165 entries (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [ed7b9ad](https://github.com/mcbradd/GTFM_Party/commit/ed7b9ad54b1e2b3b82bcd4501a2bcb041f5daed7) | Let racers drive firefighting vehicles and extinguish nearby burning builds (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [a823e10](https://github.com/mcbradd/GTFM_Party/commit/a823e1061a34d844e92287986c862af04d441f9a) | Keep climb and release independent from switchable route effects (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [dd8c0f5](https://github.com/mcbradd/GTFM_Party/commit/dd8c0f5cea3bfb7ffc27cb05e1e3c74fc9503d85) | Keep classified drinks and their serving modifiers in shared lunches (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [038f5f5](https://github.com/mcbradd/GTFM_Party/commit/038f5f540742b8a9d674269ae45926792dad4790) | Carry expanded drink classifications and race credit across serving containers (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [1d532da](https://github.com/mcbradd/GTFM_Party/commit/1d532da4c8de7e26f510c5e4abbb8d237ad5f81f) | Extend shared maker words through 90&#37; of noun and adjective usage, including cutoff ties (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
