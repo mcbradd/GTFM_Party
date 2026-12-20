@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+298.1** · [d5e7d9d](https://github.com/mcbradd/GTFM_Party/commit/d5e7d9dcde760083e723670510b8e8314d89606c) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50564762778) · Built 2026-12-20T01:25:28.057Z
+Verified **v0.1.2+299.1** · [7ad1e8d](https://github.com/mcbradd/GTFM_Party/commit/7ad1e8d7fbe14754b0badf490fffeb52d1652c01) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50564946674) · Built 2026-12-20T01:27:46.067Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [7ad1e8d](https://github.com/mcbradd/GTFM_Party/commit/7ad1e8d7fbe14754b0badf490fffeb52d1652c01) | Preserve object properties when makers move pieces with dual-use names (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [d5e7d9d](https://github.com/mcbradd/GTFM_Party/commit/d5e7d9dcde760083e723670510b8e8314d89606c) | Show six Millwater couriers, truthful course cues and maker score breakdowns (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [f9478d9](https://github.com/mcbradd/GTFM_Party/commit/f9478d98541d6380c684fcd2df5c6d759aa868a1) | Keep nearby racers and pass-through pickups from blocking shared grabs (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [7bb8626](https://github.com/mcbradd/GTFM_Party/commit/7bb862603a706b7514a2fccb72c5d29ccee98135) | Recover sunken required instruments beside the shared start when the bank is crowded (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
