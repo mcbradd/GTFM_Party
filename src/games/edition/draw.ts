@@ -6,6 +6,7 @@ import {
   stairLift,
   stepOffset,
 } from "./actions";
+import { rigs } from "./airspace";
 import { markings } from "./english";
 import { focusedTag } from "./itemIdentity";
 import { courier as expedition, millwater, pressColors } from "./millwater";
@@ -3355,6 +3356,22 @@ export function painter(c: CanvasRenderingContext2D) {
       c.restore();
       return;
     }
+    if (o.art === "jetpack" && rigs.includes(o.word)) {
+      c.scale(w / 32, h / 32);
+      for (const [size, tone] of [
+        [30, ink],
+        [26, "#efa93e"],
+        [20, ink],
+        [16, cream],
+        [12, ink],
+      ] as const)
+        box(-size / 2, -size / 2, size, size, tone, size / 2);
+      box(6, -13, 6, 22, ink, 2);
+      box(8, -14, 3, 19, cream, 1);
+      box(3, -14, 12, 4, cream, 1);
+      c.restore();
+      return;
+    }
     if (o.art === "jetpack") {
       c.scale(w / 64, h / 58);
       box(-24, -19, 48, 38, ink, 6);
@@ -4259,6 +4276,23 @@ export function painter(c: CanvasRenderingContext2D) {
       )
         return scene.racers.find((r) => r.mode?.item === item)?.mode?.side;
     }
+    for (const [i, r] of scene.racers.entries()) {
+      if (!r.tether) continue;
+      const pos = r.body.translation();
+      c.save();
+      c.beginPath();
+      c.moveTo(pos.x, pos.y);
+      c.lineTo(r.tether.x, r.tether.y + 22);
+      c.strokeStyle = ink;
+      c.lineWidth = 6;
+      c.stroke();
+      c.strokeStyle = seatColors[i];
+      c.lineWidth = 3;
+      c.stroke();
+      disk(r.tether.x, r.tether.y + 22, 6, ink);
+      disk(r.tether.x, r.tether.y + 22, 3, cream);
+      c.restore();
+    }
     const driver = scene.racers[viewer];
     const stowed =
       driver?.mode?.loadSide && driver.mode.kind !== "Climb" ? driver.cargo?.item : undefined;
@@ -4451,6 +4485,17 @@ export function painter(c: CanvasRenderingContext2D) {
       }
     }
     for (const prop of [...scene.props, ...scene.crossings[viewer]]) {
+      if (prop.blast) {
+        const pos = prop.body.translation();
+        c.save();
+        c.translate(pos.x, pos.y);
+        for (let i = 0; i < 10; i++) {
+          c.rotate(Math.PI / 5);
+          const d = 12 + (40 - prop.blast) * 1.6;
+          disk(d, 0, prop.blast * 0.42, i % 2 ? "#fc622d" : "#ffe16b");
+        }
+        c.restore();
+      }
       if (!prop.sprayTime || !prop.sprayedFrom) continue;
       const from = prop.sprayedFrom,
         to = prop.body.translation();

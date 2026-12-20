@@ -1,18 +1,25 @@
-import { ceiling, builds, required } from "./collapse";
-import { buildingSeconds } from "./devPanel";
-import { raceSeconds as defaultRaceSeconds } from "./terrain";
 import R from "@dimforge/rapier2d-deterministic-compat";
 import { instruments } from "../../audio/instruments";
 import { raceScores } from "../../core/raceScores";
 import { actionLabel, isEscalator, manualSprayer, modeFor } from "./actions";
+import { anchor, ascent, rigs } from "./airspace";
+import { builds, ceiling, required } from "./collapse";
 import { controller, gamepads } from "./controller";
 import { courseView } from "./courseView";
 import { courseWordMenu } from "./courseWordMenu";
 import { cpuCourse } from "./cpuCourses";
+import { buildingSeconds } from "./devPanel";
 import { painter, seatColors } from "./draw";
 import { names, portrait as pressPass } from "./millwater";
 import { checkpoint, type RoundRecord, readMatch } from "./raceHistory";
-import { boundaryHint, canCarryParcel, openRace, parcelClear, raceLink, replayProfile } from "./raceLink";
+import {
+  boundaryHint,
+  canCarryParcel,
+  openRace,
+  parcelClear,
+  raceLink,
+  replayProfile,
+} from "./raceLink";
 import { raceRoom } from "./raceRoom";
 import {
   bank,
@@ -28,7 +35,16 @@ import {
   river,
   water,
 } from "./river";
-import { communityAdjectives, communityObjects, courseNames, coursePiece, creationWords, levelWords, makerWords } from "./words";
+import { raceSeconds as defaultRaceSeconds } from "./terrain";
+import {
+  communityAdjectives,
+  communityObjects,
+  courseNames,
+  coursePiece,
+  creationWords,
+  levelWords,
+  makerWords,
+} from "./words";
 import "@fontsource/bangers/latin-400.css";
 import "./party.css";
 import { itemKeyboard } from "./itemKeyboard";
@@ -148,9 +164,7 @@ const pieces = [
 const spans = ["plank", "bridge", "walkway", "beam", "platform", "footbridge", "tree trunk", "boardwalk",
   "timber", "lumber", "floorboard", "plywood", "hardwood", "particle board", "balsa wood", "driftwood"];
 const gear = ["jetpack", "parachute", "rocket boots", "wings", "jet belt", "kite", "glider", "jump jets",
-  "paraglider", "parasol", "umbrella", "wingsuit", "jet shoes", "rocket skates", "boost pack", "jump boots"];
-const aircraft = ["plane", "helicopter", "blimp", "drone", "magic carpet", "jet", "airship", "ufo",
-  "rocket ship", "hoverboard", "spaceship", "airliner", "biplane", "quadcopter", "seaplane", "rotorcraft"];
+  "paraglider", "parasol", "umbrella", "wingsuit", "jet shoes", "rocket skates", "boost pack", "jump boots","rocket pack","rocket belt","jet boots","jump pack","rocket shoes","thruster pack","rocket backpack","jet suit","rocket suit","jet harness"];
 // Parse once, since goal text updates every frame. Keep ordinary keys
 // first so a plain lock needn't consume a master key for a colored one.
 const spareKeys = [
@@ -221,7 +235,7 @@ export async function play() {
  <form id="crossing" hidden>
    <label>Your crossing <input aria-label="Your crossing" role="combobox" aria-autocomplete="list" aria-controls="crossingWords" aria-expanded="false" maxlength="64" autocomplete="off" placeholder="plank, loose crate…"></label>
    <div id="crossingWords" role="listbox" tabindex="-1" aria-label="Crossing words" hidden></div>
-   <button type="submit">Build</button><button type="button" data-piece="plank">Plank</button><button type="button" data-piece="hot air balloon">Hot air</button>
+   <button type="submit">Build</button><button type="button" data-piece="plank">Plank</button><button type="button" id="rig">Climb kit</button>
  </form>
  <p role="status"></p>
  </main>`;
@@ -667,7 +681,7 @@ export async function play() {
           : "Quay";
     let hint = (dx > 0 ? "→ " : "← ") + Math.round(Math.abs(dx));
     if (height > 3) hint += " · ↑ " + height;
-    if (craft?.flying && Math.abs(dx) <= 26) {
+    if (craft?.flying && Math.abs(dx) <= 26 && height < ascent - 200) {
       if (runner.layer === summit.layer && tasks.length) hint = "";
       else
         hint = craft.body.translation().y + craft.h / 2 > summit.y + 1 ? "↑ Fly higher" : "↓ Land";
@@ -701,6 +715,21 @@ export async function play() {
       const names = Array.from(held.values()).slice(-3);
       hint += " · " + names.join("/") + (held.size === 1 ? " key" : " keys");
       if (held.size > 3) hint += " +" + (held.size - 3);
+    }
+    if (runner.tether) hint += " · Climbing";
+    else if (path && runner.rig && runner.grace && height > 5 && !runner.layer && !craft) {
+      if (
+        position.y > bank &&
+        (Math.abs(position.x - path.creek.right) < 130 ||
+          Math.abs(position.x - scene.terrain.far) < 130)
+      )
+        hint = "↑ Bank";
+      else if (anchor(scene.terrain, position, 0)) hint += " · Stop + ↑ Hook";
+    }
+    if (runner.impactTicks) hint += " · " + runner.impact;
+    if (craft?.flying || runner.liftTicks || runner.powered) {
+      const left = Math.max(0, Math.floor(ascent - runner.rested + position.y + 24));
+      hint += left < 100 ? " · Stand on a ledge to recharge" : " · Lift left " + left;
     }
     if (runner.liftTicks) hint += " · Lift " + Math.ceil(runner.liftTicks / 120) + "s";
     if (runner.assists.size < required)
@@ -1352,7 +1381,17 @@ export async function play() {
   for (const button of crossingForm.querySelectorAll<HTMLButtonElement>("[data-piece]"))
     button.onclick = () => requestCrossing(button.dataset.piece!);
 
+  get<HTMLButtonElement>("#rig").onclick = () => {
+    if (!room) return;
+    const available = rigs
+      .map((_, i) => rigs[(room!.seat + i) % rigs.length])
+      .find((name) => !scene.words.conflicts(creationWords(crossingPiece(name)!, name)).length);
+    if (available) requestCrossing(available);
+    else showConflict("All climbing kits have been claimed");
+  };
   function buildHint(built: Prop) {
+    if (rigs.includes(built.name)) return "Stop and jump to hook a higher ledge · Down releases";
+
     if (built.hasMagnet)
       return built.switchedOff
         ? "Start nearby to pull metal"
@@ -1380,7 +1419,7 @@ export async function play() {
       if (built.keyRing && built.rewards) return "Take the ring to use all its keys";
       if (built.keyType) return "Take the key, then use it at a matching gate, chest or safe";
       if (built.thrust) return actionLabel(built) + ", then jump again in midair";
-      if (built.balloonLift) return "Down releases lift · Try a jetpack or spring next";
+      if (built.balloonLift) return "Down releases lift · Watch for beams overhead";
       if (built.fallSpeed) return actionLabel(built) + ", then jump to glide. Down dives";
       return actionLabel(built) + " for speed. Only the maker’s snacks count";
     }
@@ -1404,7 +1443,7 @@ export async function play() {
     if (mode && built.waterRide && built.roadRide)
       return "Drive on land and water · Keep steering to climb ashore";
     if (mode && built.waterRide && built.diving) return "Drive · Down dives · Up surfaces";
-    if (mode && built.flying) return mode + " · Fly above the flag, then steer down to land";
+    if (mode && built.flying) return mode + " · Fly through gaps · Land before losing lift";
     if (mode)
       return (built.waterRide ? "At the quay · " : "") + mode + " to steer, Exit to get off";
     if (built.jumpSpeed && !built.fixed) return "Jumps on landing · Land on top to ride";
@@ -2697,7 +2736,13 @@ export async function play() {
         }
       }
       if (!own.length) {
-        choose(spans);
+        // In shared play one bridge serves all six. Stacking another
+        // five over it obstructs the bank and wastes the runners' words.
+        const bridge = scene.sharedBuilds.some(
+          (p) => p.oneWay && p.w >= scene.terrain.far - scene.terrain.near,
+        );
+        if (bridge) choose(gear.filter((name) => crossingPiece(name)?.thrust));
+        else choose(spans);
         continue;
       }
       const { goal, lock } = cpuTarget(s.i);
@@ -2707,16 +2752,21 @@ export async function play() {
         if (phrase) receive(s.i, ["buildCrossing", turn(), phrase]);
         continue;
       }
-      if (goal !== scene.flag) {
-        if (p.y - goal.y > 96 && Math.abs(goal.x - p.x) < 650 && runner.body.linvel().y >= -60)
-          choose(["hot air balloon"]);
-        continue;
-      }
-      if (p.x < 660 + offset * 12) continue;
+      if (goal !== scene.flag && p.y - goal.y <= 96) continue;
+      if (goal === scene.flag && p.x < 480 + offset * 12) continue;
       if (!own.some((item) => item.thrust || item.fallSpeed)) {
         choose(gear);
-      } else if (!own.some((item) => item.mountAction)) {
-        choose(aircraft);
+      } else if (!own.some((item) => rigs.includes(item.name))) {
+        choose(rigs);
+      } else if (runner.rig?.creator !== s.i) {
+        choose(rigs);
+      } else if (
+        p.x > 1000 &&
+        runner.assists.size + (runner.assists.has(runner.rig.useKey) ? 0 : 1) < required
+      ) {
+        // Shared spans may carry a rival instead. Equip a reserve boost
+        // for the creek rather than relying on credit for their bridge.
+        choose(gear.filter((name) => crossingPiece(name)?.thrust));
       }
     }
   }
@@ -2795,17 +2845,21 @@ export async function play() {
             (Math.abs(p.x - 500) < 160 || goal.y < p.y - 48)
           )
             up = true;
-          if (r.mode?.item.flying) {
-            const dx = scene.flag.x - p.x;
-            // Some pilots climb first. Others cross the basin before gaining altitude.
-            const route = (s.i + scene.terrain.seed) % 3;
-            direction = dx > 12 && p.y < 210 - route * 420 ? 1 : 0;
-            up = dx > 12 || p.y > scene.terrain.base - 250;
-            down = false;
-            take = false;
-            use = !up;
-          } else if (r.target?.flying && r.target.mountAction && scene.buildsBySeat[s.i].includes(r.target) && goal === scene.flag && p.y > scene.terrain.base + 20) {
-            use = true;
+          if (r.rig && !r.mode && (goal === scene.flag || p.y - goal.y > 96)) {
+            const creek = scene.terrain.path?.creek;
+            if (r.tether) {
+              up = false;
+              direction = 0;
+            } else if (
+              creek &&
+              p.y > bank &&
+              (Math.abs(p.x - creek.right) < 120 || Math.abs(p.x - scene.terrain.far) < 120)
+            )
+              up = !!r.grace && !s.up;
+            else if (Math.abs(goal.x - p.x) < 10 && r.grace) {
+              direction = 0;
+              up = !s.up;
+            }
           }
         } else if (s.pad >= 0) {
           const pad = devices[s.pad];
