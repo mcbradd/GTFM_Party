@@ -3,10 +3,16 @@ import "./landscape.css";
 export const touchScreen =
   navigator.maxTouchPoints > 0 || matchMedia("(any-pointer: coarse)").matches;
 
+const root = document.documentElement as HTMLElement & {
+  webkitRequestFullscreen?: () => Promise<void> | void;
+};
+const canFullscreen = document.fullscreenEnabled || !!root.webkitRequestFullscreen;
+
 async function enterFullscreen() {
-  if (!document.fullscreenElement) {
+  if (canFullscreen && !document.fullscreenElement) {
     try {
-      await document.documentElement.requestFullscreen({ navigationUI: "hide" });
+      if (document.fullscreenEnabled) await root.requestFullscreen({ navigationUI: "hide" });
+      else await root.webkitRequestFullscreen?.();
     } catch {
       // The viewport layout and rotation gate work without fullscreen permission.
     }
@@ -26,6 +32,7 @@ export function landscapePrompt(
   playSelector = "main",
   startSelector = "button, canvas",
 ) {
+  root.classList.toggle("viewport-only", !canFullscreen);
   document.addEventListener(
     "click",
     (event) => {

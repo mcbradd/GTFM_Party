@@ -1436,7 +1436,7 @@ export async function play() {
     pos = destination(locate(e));
   };
   canvas.onpointerdown = (e) => {
-    if (view.down(e, input.hidden || !scene.carrierAt(locate(e)))) return;
+    if (view.down(e, !!input.hidden || !scene.carrierAt(locate(e)))) return;
     if (input.hidden || !e.isPrimary || e.button !== 0 || drag) return;
     placementPointer = e.pointerId;
     const at = locate(e);

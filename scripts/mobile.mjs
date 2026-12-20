@@ -12,6 +12,11 @@ try {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(url);
+  const manifestUrl = await page.locator('link[rel="manifest"]').evaluate((link) => link.href);
+  const manifest = await (await page.request.get(manifestUrl)).json();
+  assert.equal(manifest.display, "fullscreen");
+  assert.equal(manifest.orientation, "landscape");
+  assert.equal(new URL(manifest.start_url, manifestUrl).href, new URL("./", url).href);
   await page.waitForSelector("#rotateDevice[open]");
   assert(await page.locator("#rotateDevice").evaluate((d) => d.matches(":modal")));
   await page.setViewportSize({ width: 844, height: 390 });

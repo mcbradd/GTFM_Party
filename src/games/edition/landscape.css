@@ -56,6 +56,15 @@ body:has(.play-surface, #rotateDevice[open]) {
   color: #102636;
   border-radius: 10px;
 }
+.viewport-only [data-fullscreen],
 :fullscreen [data-fullscreen] {
+  display: none;
+}
+@media (display-mode: fullscreen), (display-mode: standalone) {
+  [data-fullscreen] {
+    display: none;
+  }
+}
+:root:-webkit-full-screen [data-fullscreen] {
   display: none;
 }
