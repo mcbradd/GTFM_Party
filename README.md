@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+309.1** · [737ca85](https://github.com/mcbradd/GTFM_Party/commit/737ca856cb17462b26d807c916e24435ded8b929) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50568474876) · Built 2026-12-20T02:06:36.606Z
+Verified **v0.1.2+310.1** · [5e1fc6a](https://github.com/mcbradd/GTFM_Party/commit/5e1fc6a37677ecba35f1a0d5ea7fc37acda96e4b) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50568797150) · Built 2026-12-20T02:10:08.566Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -39,11 +39,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [5e1fc6a](https://github.com/mcbradd/GTFM_Party/commit/5e1fc6a37677ecba35f1a0d5ea7fc37acda96e4b) | Hold the jump input through online pickup confirmation and expose seat failures (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [737ca85](https://github.com/mcbradd/GTFM_Party/commit/737ca856cb17462b26d807c916e24435ded8b929) | Keep six racer numbers clear of the course overview in each camera (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [f04ed1b](https://github.com/mcbradd/GTFM_Party/commit/f04ed1bfda2a32342bd228cd2844de599ff5ca8e) | Let six racers climb ropes, vines, nets and maker-defined surfaces (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [cb826a3](https://github.com/mcbradd/GTFM_Party/commit/cb826a31f6a6465dde97a7b31eeed46c201c475a) | Verify two independent solutions to one shared online pickup (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [05924a2](https://github.com/mcbradd/GTFM_Party/commit/05924a2e28f521f6474f42f345c93115450514d6) | Keep vehicles steerable and horses rideable across flight and flotation (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [2058c3b](https://github.com/mcbradd/GTFM_Party/commit/2058c3b2364b4f5d7c9c994babe43347c2ef1a82) | Restore the rotate prompt for touch players in online rooms (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
