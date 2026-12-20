@@ -11,7 +11,7 @@
 
 **[Play GTFM_Party online](https://mcbradd.github.io/GTFM_Party/)** — Start here for the current six-player proof of concept. Take turns building a course with words, then race all six players at once. Choose **Demo** to watch or **Solo** to race five CPU players.
 
-**[Try the courier edition](https://mcbradd.github.io/Chibinauts/)** — This separate build turns the six-player race into a newspaper delivery run before dawn. Choose **Try a log** for a quick introduction. It updates separately, so everyone in a room should open the same link.
+**[Play Chibinauts](https://mcbradd.github.io/Chibinauts/)** — Chibinauts extends GTFM_Party with a distinct visual style drawn from the character studies. Six racers in expedition suits take turns building courses with words, then race together. Everyone in a room should open the same link.
 
 ### Other ways to play
 

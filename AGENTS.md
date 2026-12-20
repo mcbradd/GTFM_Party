@@ -18,7 +18,7 @@ The current milestone is proving the [six-player maker loop](docs/production2/pr
 
 Before researching, claiming, delegating or starting work, name the specific milestone outcome that would be blocked without it. If the outcome can still be achieved and verified without the task, skip it. If work in progress fails this check, stop it and return to the blocker. Do not bundle incidental improvements with required changes. Reject out-of-scope work at review and before merge or release. Only an explicit change in user direction can change the scope.
 
-Use the exact working title `GTFM_Party` everywhere. Describe scenes and modes without introducing another game title.
+Use `GTFM_Party` for the base game and `Chibinauts` for its visual extension. These are the only approved names. Chibinauts shares the six-player maker loop and takes its distinct style from the reference art. Courier is a possible future mode only. Never turn a role, theme, scene or mode into a title or edition. Check player-facing copy, links and release descriptions against this rule.
 
 For every task, research working solutions before designing a new one. Check the project and relevant primary sources, then reuse or adapt proven approaches. Invent a new approach only when a concrete requirement remains unmet. Keep the research proportional to the decision and carry the findings into the work.
 
