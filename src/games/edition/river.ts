@@ -1986,6 +1986,26 @@ export function river(
     }
     return chosen && options.includes(chosen) ? chosen : nearest;
   }
+  function* switchReturns(item: Prop) {
+    const left = start.x < 500;
+    const floor = bank - item.h / 2 - 1;
+    // Keep the usual landing spots for courses on the original banks.
+    if (start.x >= 0 && start.x <= 1000) {
+      for (const inset of [235, 70, 155, 285]) yield { x: left ? inset : 1000 - inset, y: floor };
+    }
+    // A single plank can cover every spot. Search beside the actual spawn
+    // on either bank, lifting above low obstacles so gravity can settle it.
+    const min = (left ? bounds.left : 500 + gap / 2) + item.w / 2;
+    const max = (left ? 500 - gap / 2 : bounds.right) - item.w / 2;
+    const towardWater = left ? 1 : -1;
+    for (let distance = item.w / 2 + 18; distance <= max - min + item.w; distance += 24) {
+      for (let y = floor; y >= item.h / 2; y -= 24) {
+        for (const x of [start.x - towardWater * distance, start.x + towardWater * distance]) {
+          if (x >= min && x <= max) yield { x, y };
+        }
+      }
+    }
+  }
   function sharedMotion(values: Point[]) {
     if (values.every((v) => v.x === values[0].x && v.y === values[0].y)) return;
     return {
@@ -2249,8 +2269,7 @@ export function river(
         // Keep the device letter and each player's credit. As with other
         // sunken cargo, leave the race markers behind.
         detachMarkers(item);
-        for (const inset of [235, 70, 155, 285]) {
-          const at = { x: start.x < 500 ? inset : 1000 - inset, y: bank - item.h / 2 - 1 };
+        for (const at of switchReturns(item)) {
           if (!fits(item, at, item, 0)) continue;
           item.body.setTranslation(at, true);
           item.body.setRotation(0, true);
