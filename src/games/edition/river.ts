@@ -238,9 +238,13 @@ function transport(piece: Idea) {
 
 export function crossingPiece(text: string) {
   const piece = personalPiece(text);
-  const motor =
+  const personalDevice =
     piece &&
-    (piece.hasBelt || piece.hasWind || piece.hasMagnet || (piece.liftRate && !piece.doorway));
+    (piece.art === "hearth" ||
+      piece.hasBelt ||
+      piece.hasWind ||
+      piece.hasMagnet ||
+      (piece.liftRate && !piece.doorway));
   if (
     !piece ||
     piece.lootContainer ||
@@ -252,7 +256,7 @@ export function crossingPiece(text: string) {
       !(
         piece.fixed &&
         piece.trigger === "device" &&
-        (piece.bouncy || piece.launchSpeed || motor) &&
+        (piece.bouncy || piece.launchSpeed || personalDevice) &&
         !piece.needsPower &&
         !piece.instrument
       )) ||
@@ -273,7 +277,7 @@ export function crossingPiece(text: string) {
   )
     return;
   // Personal devices remain switchable but never enter the shared device list.
-  if (motor) return piece;
+  if (personalDevice) return piece;
   // A personal pad launches its owner on contact. It cannot be used
   // as one of the maker's shared switches.
   return piece.trigger ? { ...piece, trigger: undefined } : piece;
@@ -402,7 +406,7 @@ export function river(
   function crossingTarget(idea: Idea, racer: Racer, pos: Point): Point {
     const feet = Math.min(bank, Math.round(pos.y + 24));
     const beside = pos.x + racer.facing * (idea.w / 2 + 24);
-    if (manualSprayer(idea)) return { x: beside, y: feet - idea.h / 2 };
+    if (manualSprayer(idea) || idea.art === "hearth") return { x: beside, y: feet - idea.h / 2 };
     if (idea.pickupOnly) {
       // Put gear within reach, including when wading or airborne.
       if (terrain.path && !staging)
@@ -963,6 +967,13 @@ export function river(
       for (const source of pieces) if (source.hasWind) source.streams = undefined;
   }
   function toggleDevice(item: Prop) {
+    if (item.art === "hearth" && racers.length) {
+      item.burning = !item.burning;
+      item.switchedOff = !item.burning;
+      item.glow = item.burning ? item.outputs.glow : 0;
+      item.heat = 0;
+      return true;
+    }
     if ((item.doorway || item.liftRate) && racers.length) {
       item.switchedOff = !item.switchedOff;
       if (item.doorway) moveGate(item);
@@ -2610,6 +2621,7 @@ export function river(
         (p.trigger === "device" &&
           !remotelyControlled(p) &&
           (p.doorway ||
+            p.art === "hearth" ||
             p.switchedOff ||
             // Keep the secondary switch available in both states, including
             // lights and heaters whose outputs vanish when switched off.
@@ -3190,9 +3202,22 @@ export function river(
     );
     // Boarding never toggles the shared effect. Only a separate switch
     // press earns credit, even when another racer boards on this tick.
-    const switches = activated.map((item, i) =>
-      item?.trigger === "device" && !racers[i].mode && modeFor(item) ? undefined : item,
-    );
+    // Resolve aimed hoses before any switch moves. A direct press and a
+    // spray at the same hearth share one change and credit both racers.
+    const sprays = new Map<Prop, string[]>();
+    const switches = activated.map((item, i) => {
+      if (item && manualSprayer(item)) {
+        const target = reachableFire(item, crossings[i].includes(item) ? crossings[i] : props);
+        if (!target) return;
+        showSpray(item, target);
+        if (target.art === "hearth") return target;
+        const users = sprays.get(target) ?? [];
+        users.push("P" + (i + 1));
+        sprays.set(target, users);
+        return;
+      }
+      return item?.trigger === "device" && !racers[i].mode && modeFor(item) ? undefined : item;
+    });
     const events = switchDevices(switches);
     // Combine simultaneous presses before applying forces to any player.
     if (events.length) syncMachines();
@@ -3208,26 +3233,15 @@ export function river(
       if (item?.trigger === "device" && crossings[i].includes(item) && toggleDevice(item))
         notices.push("P" + (i + 1) + (item.switchedOff ? " stopped " : " started ") + item.word);
     });
-    function extinguish(source: Prop, course: Prop[], users: string[]) {
-      const target = reachableFire(source, course);
-      if (!target) return;
-      showSpray(source, target);
-      target.burning = false;
-      target.heat = 0;
+    function extinguish(target: Prop, users: string[]) {
+      if (target.art === "hearth") toggleDevice(target);
+      else {
+        target.burning = false;
+        target.heat = 0;
+      }
       notices.push(users.join(" + ") + " put out the fire on " + target.word);
     }
-    // One jet per tool per tick, even if all six players press together.
-    const sprays = new Map<Prop, string[]>();
-    activated.forEach((item, seat) => {
-      if (!item || !manualSprayer(item)) return;
-      if (crossings[seat].includes(item)) extinguish(item, crossings[seat], ["P" + (seat + 1)]);
-      else {
-        const users = sprays.get(item) ?? [];
-        users.push("P" + (seat + 1));
-        sprays.set(item, users);
-      }
-    });
-    for (const [tool, users] of sprays) extinguish(tool, props, users);
+    for (const [target, users] of sprays) extinguish(target, users);
     activateModes(inputs, notices, switches);
     notices.push(...missed);
     wakeNearby(notices);
@@ -3345,7 +3359,13 @@ export function river(
     for (const r of racers)
       if (r.mode?.loadSide && r.cargo) r.cargo.item.body.collider(0).setCollisionGroups(0);
     function controlMount(mount: Prop, seat: number, course: Prop[]) {
-      if (mount.respondsToFire && mount.spray) extinguish(mount, course, ["P" + (seat + 1)]);
+      if (mount.respondsToFire && mount.spray) {
+        const target = reachableFire(mount, course);
+        if (target) {
+          showSpray(mount, target);
+          extinguish(target, ["P" + (seat + 1)]);
+        }
+      }
       const m = inputs[seat];
       steer(mount, m.direction, m.vertical ?? (m.down ? 1 : m.jump ? -1 : 0), seat);
       const rider = racers[seat];

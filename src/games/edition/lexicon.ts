@@ -130,6 +130,11 @@ export function extendLibrary(nouns: Map<string, Traits>) {
   });
   inherit("bat", "fruit bat|flying fox|vampire bat", { color: "#624665" });
   inherit("dragon", "wyvern|drake|wyrm|sky dragon", { color: "#4ba75b" });
+  inherit(
+    "campfire",
+    "camp fire|bon fire|fire pit|firepit|fire ring|fire bowl|brazier|hearth|fireplace|open fire|wood fire|log fire|signal fire|cooking fire|camping fire|blaze",
+  );
+  inherit("torch", "flaming torch|burning torch|tiki torch|garden torch|wall torch|hand torch");
   inherit("wyvern", "fire dragon|fire drake|phoenix|firebird", { flame: true, color: "#ef5325" });
   inherit("wyvern", "ice dragon|frost dragon|snow dragon", { cold: true });
   inherit("eagle", "griffin|gryphon|griffon|hippogriff|thunderbird", {

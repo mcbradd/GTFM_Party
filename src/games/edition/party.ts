@@ -1303,6 +1303,7 @@ export async function play() {
       if (built.fallSpeed) return actionLabel(built) + ", then jump to glide. Down dives";
       return actionLabel(built) + " for speed. Only the maker’s snacks count";
     }
+    if (built.art === "hearth") return "Light or put out your fire";
     if (manualSprayer(built)) return "Spray when your own burning build is in reach";
     const mode = modeFor(built);
     if (mode === "Climb") return "Activate to climb, Exit to let go";
@@ -1958,6 +1959,8 @@ export async function play() {
       status.textContent =
         (idea.courseControl === "plate" ? "Land on the plate" : "Use this switch") +
         " to run matching linked machines for everyone.";
+    else if (idea.art === "hearth")
+      status.textContent = "Light or put out the fire. Require switch gives each racer credit for their own action.";
     else if (manualSprayer(idea))
       status.textContent = "Place a burning piece within clear reach of the nozzle to enable Spray.";
     else if (idea.respondsToFire && idea.spray && modeFor(idea) === "Drive")

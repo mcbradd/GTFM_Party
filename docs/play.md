@@ -104,7 +104,9 @@ Attach a parcel to a `treehouse` or a `chain-link fence`. Tap **Climb** and push
 
 Build a rooftop route with a `brick wall`, `castle`, `clock tower` or `skyscraper`. Approach either side, tap **Climb** and follow the gold handholds upward. Tap **Exit** at the top to stand on the roof. Let go halfway to fall. All six racers can climb together. An `unclimbable castle` keeps its roof but loses the handholds.
 
-Place a `fire extinguisher` below a `burning crate`. Stand near the extinguisher and tap **Spray**. The button lights up only when a fire is within clear reach. A `fire hose` or `water pistol` reaches farther. Add `light` to carry the tool. Personal tools work on your own builds and count toward **Use different items**. Shared tools work on shared fires and do not count as switches.
+Try a `campfire`, `unlit torch` or `blue fire pit` within reach of the start. Turn on **Require switch**. Each racer can tap **Light** or **Put out** for credit. Simultaneous taps change the fire once and count for everyone who tapped. Spraying a lit campfire by hand also counts. Keep the fire itself within reach so the next racer can relight it. Automatic vehicle spray earns no switch credit. Use `collectible fire` for a card.
+
+Place a `fire extinguisher` below a `burning crate`. Stand near the extinguisher and tap **Spray**. The button lights up only when a fire is within clear reach. A `fire hose` or `water pistol` reaches farther. Add `light` to carry the tool. Personal tools work on your own builds and count toward **Use different items**. Shared tools work on shared fires. Spraying an ordinary ~crate on fire~ gives no switch credit.
 
 Place a `fire truck` near a `burning crate`. Tap **Drive** and steer within range. The hose sprays automatically when the path is clear. A `rescue boat` or `fire helicopter` works on water or in the air. A shared vehicle puts out fires on the course. A personal vehicle only puts out fires on your own builds. Tap **Exit** to stop driving.
 

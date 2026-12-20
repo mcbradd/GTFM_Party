@@ -97,8 +97,19 @@ export function openRace(scene: Scene, hash: string) {
       const [name, ...coords] = row;
       const at = point(coords);
       if (typeof name !== "string" || name.length > 256) return false;
-      const idea = coursePiece(name);
-      if (!idea || idea.name !== name || boundaryHint(at, idea)) return false;
+      let savedName = name;
+      let idea = coursePiece(savedName);
+      // Earlier fire and torch cards lack a collectible prefix. New
+      // physical versions always save their fixed anchor.
+      if (
+        idea?.art === "hearth" &&
+        idea.name !== name &&
+        (idea.word === "fire" || idea.word === "torch")
+      ) {
+        savedName = "collectible " + name;
+        idea = coursePiece(savedName);
+      }
+      if (!idea || idea.name !== savedName || boundaryHint(at, idea)) return false;
       scene.drop(idea, at);
     }
     if (scene.props.some((p) => !scene.fits(p, p.body.translation(), p))) return false;

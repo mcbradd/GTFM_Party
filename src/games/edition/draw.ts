@@ -1067,6 +1067,31 @@ export function painter(c: CanvasRenderingContext2D) {
       o,
       o.color ?? (o.bouncy ? "#fb6590" : o.heavy ? "#89929c" : o.floating ? "#59dce5" : "#e99b49"),
     );
+    if (o.art === "hearth") {
+      if (w < h) {
+        c.scale(w / 20, h / 72);
+        box(-5, -32, 10, 68, ink, 4);
+        box(-2, -25, 4, 58, "#bb7540", 2);
+        box(-10, -36, 20, 25, ink, 5);
+        for (const y of [-33, -26, -19]) box(-7, y, 14, 5, burning ? "#ffb249" : color, 2);
+      } else {
+        c.scale(w / 74, h / 26);
+        for (const side of [-1, 1]) {
+          c.save();
+          c.rotate(side * 0.21);
+          box(-31, -8, 62, 15, ink, 6);
+          box(-28, -5, 56, 9, color, 4);
+          disk(24 * side, -1, 4, "#f5c781");
+          c.restore();
+        }
+        for (let i = -2; i <= 2; i++) {
+          box(i * 14 - 8, 2, 16, 11, ink, 5);
+          box(i * 14 - 6, 4, 12, 6, i % 2 ? "#82879a" : "#abb4ba", 3);
+        }
+      }
+      c.restore();
+      return;
+    }
     if (drawClimb(o.art, w, h, color)) {
       c.restore();
       return;

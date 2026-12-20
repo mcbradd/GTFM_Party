@@ -200,6 +200,7 @@ export type Traits = {
     | "ghost"
     | "mask"
     | "firefighter"
+    | "hearth"
     | "extinguisher"
     | "lamp"
     | "tree"
@@ -325,6 +326,7 @@ family(
 refine("crate|box|chest|barrel|bed|book|table|sofa|couch|mattress", { flammable: true });
 refine("fire|flame|campfire|bonfire|torch|lava|fireball|meteor", { flame: true, color: "#c7472d" });
 refine("fire|flame|campfire|bonfire|lava", { w: 74, h: 26 });
+refine("fire|flame|campfire|bonfire|torch", { art: "hearth" });
 refine("torch", { w: 20, h: 72 });
 refine("ice|ice block|ice cube|snow|snowball|ice ball", {
   cold: true,
@@ -1331,7 +1333,10 @@ export function describe(text: string, selected?: Existing, course = false) {
   const invalid = invalidDraft(text);
   if (invalid) throw Error(invalid);
   const name = normalize(text).trimEnd();
-  const phrase = fixtures.servingPhrase(name.replace(/^(a|an|the) /, ""));
+  const bare = name.replace(/^(a|an|the) /, "");
+  const phrase = fixtures.servingPhrase(
+    course ? bare.replace(/^(.+?) (?:that is |is )?on fire$/, "burning $1") : bare,
+  );
   const tail = trailingTraits(phrase, nounStart, fixtures);
   if (tail?.error) throw new UnknownWord(text, tail.error.split(" "));
   const words = tail?.words ?? phrase.split(" ");
@@ -2228,6 +2233,7 @@ function raceNoun(base: Traits) {
     base.doorway ||
     base.lootContainer ||
     base.keyType ||
+    base.art === "hearth" ||
     base.art === "extinguisher" ||
     base.art === "tree" ||
     base.art === "pine" ||
@@ -2590,6 +2596,27 @@ export function coursePiece(
         open: passage,
         locked,
         linked: locked || piece.linked,
+      };
+    }
+    // The fuel bed stays in place so the next racer can light it again.
+    if (base.art === "hearth") {
+      if (
+        piece.modifiers.some(
+          (m) =>
+            !finishModifier(m) &&
+            !controlTraits.has(traits.get(m) ?? "") &&
+            !["unlit", "glowing", "burning"].includes(traits.get(m) ?? ""),
+        )
+      )
+        return;
+      const fixed = piece.fixed ? piece : describe("fixed", piece);
+      const flame = !piece.switchedOff && !modifiers.includes("unlit");
+      return {
+        ...fixed,
+        trigger: "device" as const,
+        switchedOff: !flame,
+        flame,
+        glow: flame ? fixed.glow : 0,
       };
     }
     // Validate the ordinary switchable version first, including its anchor
