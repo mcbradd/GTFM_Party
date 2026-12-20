@@ -29,11 +29,24 @@ const courses = [
 ];
 
 async function buildCrossing(p, phrase) {
-  await p.getByLabel("Your crossing").fill(phrase);
-  await p.getByLabel("Your crossing").press("Enter");
-  await p.waitForFunction(() =>
-    document.querySelector("[role=status]").textContent.includes("builds left"),
-  );
+  const input = p.getByLabel("Your crossing");
+  await input.fill(phrase);
+  await input.press("Enter");
+  // In the standard room only a confirmed build clears the field. Other
+  // race events can replace the status message before the next frame.
+  try {
+    await p.waitForFunction(
+      () =>
+        !document.querySelector("#crossing input").value ||
+        document.querySelector("[role=status]").textContent.startsWith("Place the whole object"),
+      undefined,
+      { timeout: 3500 },
+    );
+    assert.equal(await input.inputValue(), "", "Host rejected " + phrase);
+  } catch (error) {
+    console.error(phrase, await p.innerText("#raceGoal"), await p.innerText("[role=status]"));
+    throw error;
+  }
 }
 
 async function client() {
