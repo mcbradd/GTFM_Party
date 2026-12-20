@@ -3039,6 +3039,20 @@ function lockList(text: string, multipleKeys = false) {
 // "With its key" describes a playable pair. Reserve a separate
 // pickup so a racer never needs the contents to open the same lock.
 function matchingKeys(text: string, source = text): CoursePiece | undefined {
+  // A comma between complete lock requests keeps their keys local.
+  // Commas inside a single lock list still use the shared ring.
+  if (text.includes(",")) {
+    const clauses = text.split(/,\s*(?:and )?/i);
+    if (clauses.length <= 4 && clauses.every((part) => /\bkey(?:card)?s?\b/i.test(part))) {
+      let combined = matchingKeys(clauses[0].trim());
+      for (const clause of clauses.slice(1)) {
+        const pair = matchingKeys(clause.trim());
+        if (!combined || !pair) return;
+        combined = joinPlacements(source, combined, pair) ?? undefined;
+      }
+      return combined;
+    }
+  }
   // A locked container supplied with an unqualified key needs that
   // key outside. Explicit contents and named keys can start a chain.
   const simple = text.match(/^(.+) (?:and|with) (?:a )?(key|keycard)$/i);
@@ -3057,7 +3071,7 @@ function matchingKeys(text: string, source = text): CoursePiece | undefined {
   const inside = partner.match(/^(.+?) (?:hidden )?(?:in|inside) (.+)$/);
   const hidden = inside && lookup(inside[1])?.keyType ? inside : undefined;
   const keyName = hidden?.[1] ?? partner;
-  const container = hidden?.[2].replace(/^(?:an?|the) /, "");
+  const container = hidden?.[2].replace(/^(?:an?|the) /, "").replace(/ respectively$/, "");
   const key = lookup(keyName)?.keyType ? undefined : singlePiece(pair[1]);
   if (key?.keyRing) return;
   const kind = key?.keyType ?? lookup(keyName)?.keyType;
@@ -3088,38 +3102,43 @@ function matchingKeys(text: string, source = text): CoursePiece | undefined {
     if (key?.sampleColor && color !== key.sampleColor) return;
     keys.add([color, kind === "card" ? "keycard" : "key"].filter(Boolean).join(" "));
   }
-  const label = [...keys].join(" and ");
-  const connector = container?.includes(" containing ") ? " and " : " containing ";
-  const placement = container ? container + connector + label : label;
-  const pickup = singlePiece(placement);
-  if (!pickup) return;
-  if (container) {
-    // Reject a partial parse if any of the requested keys fell out.
-    if (
-      !pickup.lootContainer ||
-      [...keys].some((name) => !pickup.rewards?.some((reward) => reward.name === name))
-    )
-      return;
-  } else if (!pickup.unlocks || (keys.size > 1 && pickup.rewards?.length !== keys.size)) return;
-  // Save the nouns before supplying a matching color and lock. A player
-  // who explicitly repeats an adjective still gets the usual conflict.
-  if (key)
-    return {
-      ...pickup,
-      placementGroup: { source, index: 0, inputs: [key.name, ...inputs] },
-      nextBuilds: locks.map((lock) => lock.name),
-    };
+  // One hiding place holds the whole ring. With a list of hiding
+  // places, pair each distinct key with its container in lock order.
+  const names = [...keys];
+  let places = [container];
+  if (container && (/^separate /.test(container) || !singlePiece(container))) {
+    const list = buildParts(container.replace(/^separate /, ""), "list");
+    if (!list || list.length !== names.length || list.length + locks.length > 8) return;
+    places = list.map(({ name }) => name);
+  }
+  const nextBuilds = locks.slice(1).map((lock) => lock.name);
+  for (const [index, place] of places.entries()) {
+    const contents = places.length === 1 ? names : [names[index]];
+    const connector = place?.includes(" containing ") ? " and " : " containing ";
+    const placement = (place ? place + connector : "") + contents.join(" and ");
+    const pickup = singlePiece(placement);
+    if (!pickup) return;
+    if (place) {
+      if (
+        !pickup.lootContainer ||
+        contents.some((name) => !pickup.rewards?.some((reward) => reward.name === name))
+      )
+        return;
+    } else if (!pickup.unlocks || (keys.size > 1 && pickup.rewards?.length !== keys.size)) return;
+    // Save the nouns before supplying a matching color and lock.
+    if (key)
+      return {
+        ...pickup,
+        placementGroup: { source, index: 0, inputs: [key.name, ...inputs] },
+        nextBuilds: locks.map((lock) => lock.name),
+      };
+    inputs.push(place ? pickup.name : pickup.word);
+    nextBuilds.push(placement.length <= 64 ? placement : pickup.name);
+  }
   return {
     ...locks[0],
-    placementGroup: {
-      source,
-      index: 0,
-      inputs: [...inputs, container ? pickup.name : pickup.word],
-    },
-    nextBuilds: [
-      ...locks.slice(1).map((lock) => lock.name),
-      placement.length <= 64 ? placement : pickup.name,
-    ],
+    placementGroup: { source, index: 0, inputs },
+    nextBuilds,
   };
 }
 
