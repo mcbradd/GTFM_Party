@@ -997,7 +997,7 @@ export async function play() {
   // piece sinks. In a mode E is Exit and F is the nearby action.
   const targets = Array.from({ length: staleTicks }, () => new Uint16Array(6));
   let openingPieces: Prop[] = [];
-  // Four bits cover the eight shared pieces and three personal supports.
+  // Four bits cover the eight shared pieces and seven personal builds.
   // The same personal index always resolves within the acting seat.
   function pieceId(seat: number, item?: Prop) {
     if (!item) return 0;
@@ -2244,23 +2244,25 @@ export async function play() {
   }
   // CPU seats submit a normal word request after GO. Only the host does
   // this, between step packets, using the same limit and validation as P1.
+  function cpuTarget(seat: number) {
+    const r = scene.racers[seat],
+      p = r.body.translation();
+    const device = scene.requireSwitch && !r.switched ? scene.nearestDevice(p) : undefined;
+    const target = scene.nextSnack(p, r) ?? (r.collected ? undefined : scene.parcel);
+    return { device, target, goal: device ?? target ?? scene.flag };
+  }
   function buildForCPUs() {
     for (const s of seats) {
       if (s.control !== "CPU") continue;
       const runner = scene.racers[s.i];
       const p = runner.body.translation();
       if (scene.crossings[s.i].length) {
-        if (
-          !runner.finished &&
-          !runner.liftTicks &&
-          p.x > 690 + 30 * s.i &&
-          p.y > scene.terrain.base - 28 &&
-          ticks % 12 === 0 &&
-          scene.crossings[s.i].length < builds &&
-          !scene.nextSnack(p, runner) &&
-          (!scene.parcel || runner.collected) &&
-          (!scene.requireSwitch || runner.switched)
-        )
+        if (runner.finished || runner.liftTicks || scene.crossings[s.i].length >= builds) continue;
+        const { goal } = cpuTarget(s.i);
+        const summit = goal === scene.flag;
+        const dx = Math.abs(goal.x - p.x);
+        const climb = summit ? p.y > scene.terrain.base - 28 : p.y - goal.y > 96;
+        if (climb && (summit ? p.x > 690 + 30 * s.i : dx < 650) && runner.body.linvel().y >= -60)
           receive(s.i, [
             "buildCrossing",
             turn(),
@@ -2302,10 +2304,12 @@ export async function play() {
           const r = scene.racers[s.i],
             p = r.body.translation();
           const started = scene.crossings[s.i].length > 0;
-          const target = scene.nextSnack(p, r) ?? (r.collected ? undefined : scene.parcel);
+          const { target, device, goal } = cpuTarget(s.i);
           const needsSwitch = scene.requireSwitch && !r.switched;
-          const device = needsSwitch ? scene.nearestDevice(p) : undefined;
-          const goal = device ?? target ?? scene.flag;
+          if (goal !== scene.flag) {
+            if (r.liftTicks && p.y <= goal.y + 5) down = true;
+            else if (r.grace && p.y < goal.y - 65 && Math.abs(p.x - goal.x) < 90) down = true;
+          }
           const forward = goal.x < p.x ? scene.bounds.right - p.x : p.x;
           if (started)
             direction =
@@ -2321,6 +2325,7 @@ export async function play() {
           }
           up =
             started &&
+            !down &&
             r.grace > 0 &&
             (scene.terrain.jumpAhead(p.x, p.y + 24, direction) ||
               (goal.y < p.y - (target ? 30 : 48) &&

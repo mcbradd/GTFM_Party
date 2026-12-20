@@ -382,7 +382,14 @@ export function river(
     if (!spot) {
       if (terrain.path && idea.pickupOnly && !staging) {
         // Equip gear at the runner when no world position was selected.
-        spot = { x: pos.x, y: Math.min(pos.y, feet - idea.h / 2) };
+        const wet = pos.y + 24 > bank + 1;
+        const span = channel(pos.x);
+        spot = {
+          x: wet
+            ? Math.max(span.left + idea.w / 2, Math.min(span.right - idea.w / 2, pos.x))
+            : pos.x,
+          y: Math.min(pos.y, Math.min(riverbed, pos.y + 24) - idea.h / 2),
+        };
       } else if (idea.pickupOnly) {
         spot = {
           x: pos.x + racer.facing * (idea.w / 2 + 24),

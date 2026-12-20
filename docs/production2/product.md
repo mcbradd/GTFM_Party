@@ -15,9 +15,18 @@ Follow the [critical path](production.md#critical-path). Two-player mode and loc
 * Decide how contested items work before adding a rule. A single bell can be passed between players. A personal delivery needs an attainable opportunity for every seat. An exclusive prize needs a clear winner and round ending. Never give all six credit simply because one player changed a shared object.
 * Keep objective progress and results per player. Preserve the round state for the remaining players when someone finishes. A shared clock ends the round. Resolve simultaneous actions consistently and explain the result on screen.
 
-## One crossing
+## The shared field
 
-Millwater generates a shared quay start and an elevated flag from the round’s terrain profile. The open channel exceeds a running jump. The maker places obstacles. Each racer creates up to three personal supports while the shared clock runs and needs at least one creation to finish. Loose objects fall to the first surface below them. Fixed objects occupy that surface’s layer at the placed height. Landing on the next higher surface moves a racer one layer back. Down drops toward the next foreground surface. The quay, sluice, wheel deck and flume have distinct elevations and parallax. A runner interacts with objects on their own layer.
+Millwater generates a shared quay start and an elevated flag from the round’s terrain profile. The open channel exceeds a running jump. The maker places obstacles. Each racer has seven builds and must use three differently named personal creations before finishing. Standing on a support, riding, climbing, carrying, activating a device, directing wind or magnetic force, and collecting gear can earn credit. Repeated uses and color changes to the same noun count once. Loose objects fall to the first surface below them. Fixed objects occupy that surface’s layer at the placed height. Landing on the next higher surface moves a racer one layer back. Down drops toward the next foreground surface. The quay, sluice, wheel deck and flume have distinct elevations and parallax. A runner interacts with objects on their own layer.
+
+### Millwater generation rules
+
+The room seed and maker turn select an 8 × 8 field with 375 world units per cell on both axes. Rematches advance the seed. The course link retains it. Every participant generates the same terrain before the maker places objects.
+
+- Anchor the quay at bottom left and the mill at top right. Keep the entire bottom solid, including both underwater beds. The 320-unit opening exceeds a normal jump. The second basin gives aquatic items 790 units of water and two docking edges.
+- Reserve a two-by-two open patch for turning and gliding. Reserve a matched pair of road tiles with 710 units of level surface for wheels, balls and cargo. Preserve a 144-unit step for ladders, and headroom above it for launch devices.
+- Fill remaining cells using the [simple tiled Wave Function Collapse model](https://github.com/mxgmn/WaveFunctionCollapse). Pair road ends, exclude repeated neighboring solid types, keep clearance above arches and limit empty cells outside flight areas. Propagate horizontal and vertical constraints until stable. Choose among cells with the fewest remaining options and backtrack on contradictions.
+- Use the same footprints for drawing, placement and collision. No route, waypoint sequence or required vocabulary is generated. Players decide how to combine creations and where to change elevation.
 
 The maker can place a gold parcel above ground or attach it to a creation. An attached parcel follows the carrier and stays at its last marker position if the carrier disappears. On those routes the courier must touch it before finishing. A splash keeps each runner’s pickup credit until the round ends. The gap defeats an ordinary jump. The water carries loose objects downstream. The channel has a solid bed and a step back to the near bank. Falling in preserves position and credit. Allow a course overview while building.
 
@@ -48,7 +57,7 @@ Consider a living interaction only if it resolves a demonstrated blocker. For ex
 
 ## Party round and scoring
 
-Each player gets a 35-second turn as maker. Lock the layout and start one 30-second minigame for all six. A finisher earns one point for every later or unfinished opponent. Equal finish ticks give no points against each other. Missing earns zero for rivals. The maker gets one extra point for finishing or loses five for missing, including a total wipeout. Add every seat's points once and rotate the maker. After six rounds the highest total wins, with ties shared. See [scoring and timed play](scoring.md).
+Each player gets a 35-second turn as maker. Lock the layout and start one 45-second minigame for all six. A finisher earns one point for every later or unfinished opponent. Equal finish ticks give no points against each other. Missing earns zero for rivals. The maker gets one extra point for finishing or loses five for missing, including a total wipeout. Add every seat's points once and rotate the maker. After six rounds the highest total wins, with ties shared. See [scoring and timed play](scoring.md).
 
 ## Current prototype and next work
 
