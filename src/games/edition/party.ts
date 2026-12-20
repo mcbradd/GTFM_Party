@@ -1882,6 +1882,8 @@ export async function play() {
       status.textContent = touchScreen
         ? "Tap Grab near this item. Closest wins a contested grab."
         : "Grab or drop with " + grabControl + ". Closest wins a contested grab.";
+    else if (idea.courseControl)
+      status.textContent = "Choose Require switch to make each racer operate a switch in reach.";
     else if (idea.soundRange && idea.switchedOff)
       status.textContent =
         "Switch on to wake sleepers inside the dotted circle, even with sound muted.";
@@ -2322,7 +2324,7 @@ export async function play() {
               Math.abs(goal.x - p.x) < 8 && !device && !target ? 0 : Math.sign(goal.x - p.x);
           take = !!r.nearby && Math.abs(r.body.linvel().x) < 10 && forward > 270;
           use = needsSwitch
-            ? r.target?.trigger === "device" && started
+            ? (r.target?.trigger === "device" || r.target?.trigger === "switch") && started
             : !!r.target?.switchedOff && Math.abs(r.body.linvel().x) < 10;
           if (r.mode?.item.art === "escalator") {
             take = needsSwitch && r.target === r.mode.item;

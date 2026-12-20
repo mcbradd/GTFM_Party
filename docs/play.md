@@ -34,6 +34,8 @@ Choose **Copy course** while building or at results to share the starting layout
 
 Use WASD, choose **Add arrows** for a second keyboard player and press a button on each standard gamepad before the first race. Press **Start** on the first controller or choose **P1 gamepad** to take the opening maker turn. Press **Start** again when ready to race. With six standard controllers available, leave arrows off and choose **P1 gamepad** to play entirely on controllers. CPU runners fill empty seats. If a controller reconnects at a new index, press **Start** on it to reclaim the vacant seat. Place a `tiny crate` over the starter bridge or use **Undo** to build a different crossing.
 
+As maker, place a `switch`, `lever` or `red push button` and choose **Require switch**. Each racer must get close and tap **Flip** or **Press** (E). Players who act on the same tick all get credit and the signal changes once. It starts off unless you type something like `activated green lever`. These controls act as checkpoints. They do not power other objects.
+
 The start arrow points toward the first objective. Hold an action through **GO!** to grab or switch an object already in reach. Releasing it before the race cancels the input. All six players have 45 seconds to reach the flag. Up jumps, Down drops through. Each rival you beat earns you a point. The maker also earns one for finishing or loses five for missing, even when nobody finishes. Everyone builds once.
 
 If the page reloads, choose **Resume after round** in the same tab to recover completed races, scores and seats. On a controller, claim P1 and press the left stick. An interrupted turn restarts from the last results screen. Starting a fresh race replaces the saved match. Browser history must be available.

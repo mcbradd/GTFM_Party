@@ -69,11 +69,12 @@ export function electrical(inherit: Inherit) {
   );
   inherit(
     "wire",
-    "switch|lever|toggle|toggle switch|light switch|power switch|circuit breaker|relay|cutout switch|knife switch|breaker|switchboard",
+    "switch|lever|toggle|toggle switch|light switch|power switch|wall switch|pull switch|switch lever|hand lever|pull lever|power lever|circuit breaker|relay|cutout switch|knife switch|breaker|switchboard",
     {
       w: 59,
       h: 36,
       electrical: "switch",
+      courseControl: "lever",
       color: "#e4573b",
     },
   );

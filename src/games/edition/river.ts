@@ -2452,14 +2452,15 @@ export function river(
   function raceDevices() {
     return props.filter(
       (p) =>
-        p.trigger === "device" &&
-        (p.switchedOff ||
-          p.noise ||
-          p.bouncy ||
-          p.launchSpeed ||
-          p.conveyor ||
-          p.airflow ||
-          p.magnetic),
+        !!p.courseControl ||
+        (p.trigger === "device" &&
+          (p.switchedOff ||
+            p.noise ||
+            p.bouncy ||
+            p.launchSpeed ||
+            p.conveyor ||
+            p.airflow ||
+            p.magnetic)),
     );
   }
   // Resolve a shared switch once from the inputs for this tick, before anyone moves.

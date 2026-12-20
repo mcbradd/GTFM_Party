@@ -91,6 +91,7 @@ export type Traits = {
   waterDrop?: boolean;
   drinkable?: boolean;
   courseSurface?: boolean;
+  courseControl?: "lever" | "button";
   courseCargo?: boolean;
   ballStyle?: "hoops" | "football" | "tennis" | "panels" | "bowling" | "pool" | "tire" | "shell";
   repairs?: boolean;
@@ -577,6 +578,7 @@ refine(
   "steel block|anvil|cannonball|metal|steel|iron|scrap|scrap metal|sheet metal|sheet of metal|metal plate|ingot|iron ingot|steel ingot|iron bar|rebar|girder|crowbar|chain|pipe|tube|rod",
   { courseCargo: true },
 );
+refine("button|push button|pushbutton", { courseControl: "button", w: 58, h: 34 });
 // A plural still names one placement. Keep these forms out of prefix suggestions.
 const { forms, pluralsOnly } = nounForms(nouns);
 
@@ -1791,6 +1793,19 @@ export function describe(text: string, selected?: Existing) {
 // aliases through the same dictionary and reject unsupported active effects.
 const windTraits = new Set(["left", "right", "up", "down", "fast", "slow"]);
 const beltTraits = new Set(["left", "right", "fast", "slow", "stopped"]);
+const controlTraits = new Set([
+  "triggered",
+  "activated",
+  "stationary",
+  "tiny",
+  "giant",
+  "long",
+  "short",
+  "flat",
+  "tall",
+  "metal",
+  "wooden",
+]);
 const courseTraits = new Set([
   "noisy",
   "silent",
@@ -1888,6 +1903,7 @@ function riverCraft(base: Traits) {
 function raceNoun(base: Traits) {
   return (
     base.courseSurface ||
+    base.courseControl ||
     base.art === "tree" ||
     base.art === "pine" ||
     base.art === "fruit" ||
@@ -2015,6 +2031,16 @@ export function coursePiece(
     const base = lookup(piece.word);
     if (!base || !raceNoun(base)) return;
     const modifiers = piece.modifiers.map((m) => traits.get(m));
+    // Manual controls are shared checkpoints. A press changes the signal
+    // for everyone, while each racer still needs their own activation.
+    if (base.courseControl) {
+      if (piece.modifiers.some((m) => !colors.has(m) && !controlTraits.has(traits.get(m) ?? "")))
+        return;
+      const fixed = piece.fixed ? piece : describe("fixed", piece);
+      const off = fixed.switchedOff ? fixed : describe("triggered", fixed);
+      const on = describe("activated", off);
+      return modifiers.includes("activated") ? on : off;
+    }
     if (
       (modifiers.includes("climbable") || modifiers.includes("unclimbable")) &&
       ((!base.courseSurface && !base.climbPath) ||

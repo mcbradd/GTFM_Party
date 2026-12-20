@@ -1252,7 +1252,8 @@ export function painter(c: CanvasRenderingContext2D) {
       return;
     }
     if (o.sensor && !o.solar && !o.windPowered) {
-      const indicator = o.powerSource ? "#ffec5d" : "#56717f";
+      const pressed = o.courseControl === "button" ? !o.switchedOff : o.powerSource;
+      const indicator = pressed ? "#ffec5d" : "#56717f";
       c.scale(w / 100, h / 44);
       if (o.sensor === "sundial") {
         box(-50, -22, 100, 44, ink, 20);
@@ -1284,7 +1285,7 @@ export function painter(c: CanvasRenderingContext2D) {
         }
       } else {
         box(-50, 0, 100, 22, ink, 3);
-        const y = o.readingCount ? -7 : -22;
+        const y = (o.courseControl === "button" ? pressed : o.readingCount) ? -7 : -22;
         box(-45, y, 90, 28, ink, 4);
         box(-42, y + 4, 84, 20, color, 3);
         for (const x of [-12, 0, 12]) box(x - 3, y + 7, 6, 13, indicator, 2);
@@ -1578,7 +1579,7 @@ export function painter(c: CanvasRenderingContext2D) {
           c.rotate(o.conductive ? 0.65 : -0.65);
           box(-3, -24, 6, 35, ink);
           disk(0, -22, 9, ink);
-          disk(0, -22, 6, lit);
+          disk(0, -22, 6, o.courseControl && o.conductive ? "#8affcc" : lit);
           break;
         case "gear":
           for (let i = 0; i < 10; i++) {
