@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+496.1** · [77e6f95](https://github.com/mcbradd/GTFM_Party/commit/77e6f95a05b1ee84eb6fdd9355536cfd447c3ecc) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50685333038) · Built 2026-12-20T21:57:45.342Z
+Verified **v0.1.2+497.1** · [9e18996](https://github.com/mcbradd/GTFM_Party/commit/9e18996bc94d83081f294630a8bf03bc57fb9688) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50686514016) · Built 2026-12-20T22:08:54.493Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -40,11 +40,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [9e18996](https://github.com/mcbradd/GTFM_Party/commit/9e18996bc94d83081f294630a8bf03bc57fb9688) | Route item QA evidence into agent repairs and confirm two fresh six-racer sweeps (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-20 | [532af75](https://github.com/mcbradd/GTFM_Party/commit/532af75a81ca4885bfc43f8350d38cecd21f3056) | Distinguish oil, pickle and mamba and keep focus labels on screen (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-20 | [d2e5f29](https://github.com/mcbradd/GTFM_Party/commit/d2e5f29c426a86f080ab71dcfbd04350864cdc7f) | Exercise private ice axe placement alongside its library sense and distinguish four more props (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-20 | [94ae96d](https://github.com/mcbradd/GTFM_Party/commit/94ae96db6d15e83e4f315c83d0fa45f74a0e176c) | Fix item identity, placement and replay discrepancies in six-seat races (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [77e6f95](https://github.com/mcbradd/GTFM_Party/commit/77e6f95a05b1ee84eb6fdd9355536cfd447c3ecc) | Resolve simultaneous flight impacts and guard climb credit (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [e0b304d](https://github.com/mcbradd/GTFM_Party/commit/e0b304dbc8edf6da8eb3758d20b7436a9aee4f6f) | Preserve shared kit credit and compare six-seat flight against climbs (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [ba5369d](https://github.com/mcbradd/GTFM_Party/commit/ba5369dfeef6e5f430f1d9a49b4fcd9c18a5eb22) | Sweep airborne hulls, require landings and let six racers rig the next ledge (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [a259ee8](https://github.com/mcbradd/GTFM_Party/commit/a259ee836ca3767b124f317eaa7273075313bc11) | Let every racer step onto shared bridges and clear them on overhead lines (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [3699ef3](https://github.com/mcbradd/GTFM_Party/commit/3699ef3d7f8f8dbf8093f4468509a2be5ed7e852) | Let P1 share racer builds with all players by default or restrict them to their creator (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
