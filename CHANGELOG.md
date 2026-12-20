@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+403.1** · [a755012](https://github.com/mcbradd/GTFM_Party/commit/a755012e1fb57c296e9f5c1191eafc27f53a036e) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50614919229) · Built 2026-12-20T10:44:11.673Z
+Verified **v0.1.2+404.1** · [e5dcee7](https://github.com/mcbradd/GTFM_Party/commit/e5dcee729dd860d370544326ece056bbb8312e61) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50615930925) · Built 2026-12-20T10:54:51.942Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [e5dcee7](https://github.com/mcbradd/GTFM_Party/commit/e5dcee729dd860d370544326ece056bbb8312e61) | Offer each racer Pack when a nearby shared canopy improves their glide (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [a755012](https://github.com/mcbradd/GTFM_Party/commit/a755012e1fb57c296e9f5c1191eafc27f53a036e) | Let racers open lunchboxes and picnic baskets for individual sprint boosts (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [35532e6](https://github.com/mcbradd/GTFM_Party/commit/35532e6dc36edb91447152b8e935dbe6c8ff20f5) | Equip each racer from shared chests of jump, lift and glide gear (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [c7223ad](https://github.com/mcbradd/GTFM_Party/commit/c7223ad034c7991cb2c1fa03a9228d8879e80e78) | Let each racer collect working keys from word-built treasure containers (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
