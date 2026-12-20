@@ -3175,7 +3175,7 @@ function equippedRides(source: string, list: string): CoursePiece | undefined {
   const names = subjects.replace(/,$/, "").split(/, *(?:and )?| and /);
   if (names.length < 2 || names.length > 8 || (scope === "both" && names.length !== 2)) return;
   const labels = equipment.split(/, *(?:and )?| and /);
-  // "Wheels" and "handlebars" already describe one ride. Require
+  // "Wings", "wheels" and "handlebars" can describe one ride. Require
   // "both" or another plural fitting before applying them to the list.
   if (!scope && labels.every((label) => Object.hasOwn(fixtures.options, label))) return;
   const fittings: string[] = [];
@@ -3189,7 +3189,7 @@ function equippedRides(source: string, list: string): CoursePiece | undefined {
     if (!fitting) return;
     const trait = fixtures.options[fitting];
     if (
-      !["rideable", "drivable", "motorized", "wheeled"].includes(trait) ||
+      !["rideable", "drivable", "motorized", "wheeled", "winged"].includes(trait) ||
       sharedTraits.includes(trait)
     )
       return;
@@ -3200,8 +3200,12 @@ function equippedRides(source: string, list: string): CoursePiece | undefined {
   const rides: CoursePiece[] = [];
   for (const input of inputs) {
     const base = singlePiece(input, undefined, "issued");
-    if (!base || !transport(base) || !sharedTraits.every((trait) => base.modifiers.includes(trait)))
-      return;
+    if (!base || !transport(base)) return;
+    // A compound like "winged horse" carries its wings in the noun.
+    // Check the same inherited traits the race will reserve.
+    const words = creationWords(base);
+    if (!sharedTraits.every((trait) => words.has("adj:" + trait))) return;
+    if (sharedTraits.includes("winged") && !base.flying) return;
     const ride = issueToRacers(base);
     if (!ride) return;
     rides.push(ride);

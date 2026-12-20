@@ -124,6 +124,8 @@ Try `a bike or a horse for each racer`. Place one on each side of the start, clo
 
 Try `a tiger or a bear with saddles for each racer`. Place one on each side of the start. Tap **Next action** to pick a mount, then **Ride**. For a driving challenge, try `a tiny couch and a crate with motors and steering wheels each`. Both rides get the equipment, and each fitting uses one word for the whole list. For wheels alone, say `a box and a chair both with wheels each`.
 
+Try `a horse and a pony with saddles and wings each` or `a box and a chair with wings and steering wheels each`. Place one on either side of the start. Tap **Next action**, choose **Ride** or **Drive**, then drag diagonally to fly. Tap **Exit** to drop. For wings alone, type `a cat and a dog both with a pair of wings for every racer`. Heavy animals need help taking off. Try `a pig and a light bear with saddles and wings each`.
+
 For an airborne route, try `a rug I can fly for each player` or `a bike and a flying blanket for each racer`. Tap **Drive** to board the flying fabric. Drag diagonally to gain height while moving forward. Tap **Exit** to drop from it.
 
 Try `a tiny car and a ramp for each racer`. Place the car just left of the start and the ramp on the quay to the right, with its low end at ground level. Tap **Drive** and steer right up the slope. On foot, tap **Climb** beside the ramp. If both actions are in reach, use **Next action** to choose.

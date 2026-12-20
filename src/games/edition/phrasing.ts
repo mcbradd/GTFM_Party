@@ -4,6 +4,8 @@ import type { Traits } from "./words";
 // which traits make sense and how a creation is saved or replicated.
 const equipment = {
   wings: "winged",
+  "a pair of wings": "winged",
+  "a set of wings": "winged",
   wheels: "wheeled",
   "a saddle": "rideable",
   "a gate": "gated",
