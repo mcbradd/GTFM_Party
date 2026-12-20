@@ -931,7 +931,7 @@ export async function play() {
   let probe = 0;
   const bestTrip = Array<number>(6);
   const offsets = Array<number>(6);
-  const frameTimes = new Float64Array(inputDelay);
+  let raceStart = 0;
   const lastQueued = Array<number>(6);
   function schedule(seat: number, mask: number, sample: unknown, viewed: unknown, stamp: unknown) {
     if (
@@ -948,14 +948,18 @@ export async function play() {
     )
       return;
     lastSample[seat] = sample;
-    // Compare the press with host frame boundaries, not the guest's replay
-    // progress. Never reopen a completed step or reorder one seat's packets.
+    // One render can span several physics steps. Place the event on the
+    // host's fixed-step timeline, even if this frame hasn't advanced yet.
     let shared = sample;
-    if (typeof stamp === "number" && Number.isFinite(stamp) && Number.isFinite(offsets[seat])) {
-      const when = stamp + offsets[seat];
-      shared = ticks;
-      const oldest = Math.max(0, ticks - inputDelay);
-      while (shared > oldest && frameTimes[(shared - 1) % inputDelay] > when) shared--;
+    if (
+      phase === "race" &&
+      typeof stamp === "number" &&
+      Number.isFinite(stamp) &&
+      Number.isFinite(offsets[seat])
+    ) {
+      // A packet can arrive before the first frame after a suspension.
+      const when = Math.min(performance.now(), last + 100, stamp + offsets[seat]);
+      shared = Math.max(0, Math.floor((when - raceStart) / (scene.dt * 1000)));
     }
     const at = Math.max(ticks, lastQueued[seat], shared + inputDelay);
     lastQueued[seat] = at;
@@ -1100,7 +1104,7 @@ export async function play() {
     const host = room.seat === 0;
     if (phase === "ready" && typeof value === "number" && Number.isFinite(value)) {
       if (!host && kind === "sync") {
-        room.send(["echo", turn(), value, performance.now()]);
+        room.send(["echo", turn(), value, performance.now(), performance.timeOrigin]);
         return;
       }
       if (host && kind === "echo" && from > 0 && probe && value === probe) {
@@ -1108,7 +1112,13 @@ export async function play() {
         const remote = values[0];
         if (typeof remote === "number" && Number.isFinite(remote) && trip < bestTrip[from]) {
           bestTrip[from] = trip;
-          offsets[from] = probe + trip / 2 - remote;
+          // Prefer aligned device clocks only when the echo falls inside
+          // the measured trip. Halving an asymmetric trip otherwise gives
+          // one seat a head start. Fall back to the midpoint for clock skew.
+          const origin = values[1];
+          const delta = typeof origin === "number" ? origin - performance.timeOrigin : NaN;
+          const echo = remote + delta;
+          offsets[from] = echo >= probe && echo <= probe + trip ? delta : probe + trip / 2 - remote;
         }
         return;
       }
@@ -2150,9 +2160,10 @@ export async function play() {
   }
   let last = performance.now();
   function frame(now: number) {
-    const frameStart = performance.now();
     if (room && now - last >= staleTicks * scene.dt * 1000) releaseInputs();
     const dt = Math.max(0, Math.min(0.1, (now - last) / 1000));
+    // Match the simulation's 100 ms cap after a suspended frame.
+    if (phase === "race" && now - last > 100) raceStart += now - last - 100;
     last = now;
     if (room && !room.live) return;
     if (!room && portrait()) {
@@ -2198,6 +2209,7 @@ export async function play() {
       remaining = Math.max(0, remaining - dt);
       if (!remaining && !room?.seat) {
         room?.send(["go", turn()]);
+        raceStart = now;
         launchRace();
       }
     } else if (phase === "race" && !room?.seat) {
@@ -2219,7 +2231,6 @@ export async function play() {
         // A render frame can straddle an input change. Split the packet
         // at that physics step so even a short jump survives replay.
         do {
-          if (room) frameTimes[ticks % inputDelay] = frameStart;
           tick(room ? masks : undefined);
           lag -= scene.dt;
         } while (lag >= scene.dt && ticks * scene.dt < 20 && !queued.has(ticks));
