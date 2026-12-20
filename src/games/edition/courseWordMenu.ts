@@ -61,7 +61,6 @@ export function courseWordMenu(
   }
   function show() {
     clear();
-    if (crossing?.(input.value)) return;
     for (const name of raceSuggestions(input.value, target(), crossing)) {
       const index = options.length;
       const option = document.createElement("button");

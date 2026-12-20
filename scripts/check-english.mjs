@@ -10,8 +10,11 @@ const server = await createServer({
 });
 try {
   const load = (name) => server.ssrLoadModule("/src/games/edition/" + name + ".ts");
-  const { coursePiece: resolve } = await load("words");
-  const { river } = await load("river");
+  const { coursePiece: resolve, raceSuggestions } = await load("words");
+  const { river, crossingPiece } = await load("river");
+  assert.equal(crossingPiece("plan").word, "plan");
+  assert.equal(raceSuggestions("plan", undefined, crossingPiece)[0], "plank");
+
   const { courseHash, openRace } = await load("raceLink");
   const examples = {};
   for (const [noun, words] of [
@@ -59,6 +62,7 @@ try {
   for (const word of Object.keys(data.NOUN)) {
     const piece = resolve(word);
     assert.equal(piece?.word, word, word);
+    assert(piece.concept, word);
     cases.push(piece);
     inputs.push([word, piece.name]);
   }

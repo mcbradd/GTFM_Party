@@ -184,6 +184,60 @@ for (const [parent, names] of [
 ])
   for (const word of names.split(" ")) concrete.set(word, parent);
 
+// Keep the subject independent from its race body. A picture of a doctor
+// still represents a person even though its collider is a collectible card.
+const subjects = {
+  person:
+    "friend customer person child man girl kid vet woman doctor baby parent student police soldier boy judge officer teacher adult father dad tourist trader attorney worker mom citizen lawyer mother pilot dentist lady human mechanic author chef king neighbor reporter surgeon vendor visitor brother instructor player artist astronaut guard professor scientist traveler musician sister waiter waitress broker engineer journalist secretary therapist neighbour count",
+  animal:
+    "cat dog horse wolf bird snake fish chicken rat rabbit bear hamster kitten mouse parakeet puppy worm pig chick cow crab hen budgie pup python ray buck animal pet bug civet reptile silkie predator guinea silky sussex lobster shrimp",
+  vehicle:
+    "car tank bus ship train vehicle plane truck helicopter boat bike auto coach lifeboat submarine aircraft ambulance cycle jet taxi rocket shuttle",
+  food: "food dinner meal lunch meat pizza breakfast cake burger salad sandwich cheese steak sushi cream treat pie sausage snack chocolate dessert rice salsa feed fruit vegetable bacon bagel beef bread corn entree pork potato",
+  money: "money dollar cash currency penny prize gem",
+  building:
+    "hotel building cabin barn house palace shelter hall garage restaurant school hospital church clinic embassy apartment",
+  technology:
+    "phone tv camera generator laser telephone satellite computer laptop machine engine modem device tablet pager compressor equipment screen server program software",
+  route: "step street road track path highway trail bridge rail",
+  nature:
+    "oil egg mountain rock branch soil earth nest smoke dirt fire shower draft ice bulb spore light",
+  material:
+    "metal wood glass petroleum brass lead bronze clay fabric material plaster charcoal mineral",
+  communication:
+    "file letter paper note book web card record ticket mail sheet newspaper receipt poster painting map banner envelope flag picture",
+  furniture: "desk table chair bed seat cabinet couch counter curtain",
+  structure:
+    "door board box window wall gate fence block net chest tent cage roof structure pipeline",
+  tool: "nail key drill knife grill lock screw scale tool staff",
+  clothing: "belt towel dress boot jacket uniform shoe suit clothes clothing cap",
+  instrument: "speaker alarm",
+  sport: "football ball",
+  container: "bag bowl cup bottle barrel package crate container can pack",
+  object:
+    "line top balance gift tire wheel chain dish leash wing club statue button wire cargo ring tile stick lens outlet sculpture turbine spring shot plate cleaner blanket fan",
+  group: "people couple",
+  weapon: "missile weapon gun bomb armament ammunition",
+  fantasy: "dragon spirit nightmare",
+  drink: "water coffee tea wine beer milk drink pop alcohol",
+  transport: "transport transportation traffic airline",
+  music: "music sound noise song hymn lyric",
+  weather: "storm rain snow weather climate",
+  celestial: "moon planet sun star luna",
+  plant: "plant flower tree crop root",
+};
+export type Subject = keyof typeof concepts | keyof typeof subjects;
+const classifications = new Map<string, Subject>();
+for (const [key, names] of Object.entries(subjects)) {
+  for (const word of names.split(" ")) {
+    if (classifications.has(word)) throw Error("Duplicate subject " + word);
+    classifications.set(word, key as Subject);
+  }
+}
+export function subject(word: string, singular: string, fallback?: Subject) {
+  return classifications.get(word) ?? classifications.get(singular) ?? fallback;
+}
+
 export function addEnglish(nouns: Map<string, Traits>) {
   for (const [key, names] of Object.entries(concepts)) {
     const group = key as keyof typeof concepts;

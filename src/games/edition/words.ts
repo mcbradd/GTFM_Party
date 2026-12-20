@@ -1,4 +1,11 @@
-import { addEnglish, addQualities, cardSubjects, type concepts, markings } from "./english.ts";
+import {
+  addEnglish,
+  addQualities,
+  cardSubjects,
+  type Subject,
+  subject,
+  markings,
+} from "./english.ts";
 import { type Diet, diets, type Flavor, flavors, mealNames } from "./food.ts";
 import { extendLibrary } from "./lexicon.ts";
 import { readings } from "./meanings.ts";
@@ -18,7 +25,7 @@ export type Mood = "loyal" | "shy" | "angry" | "curious" | "hungry" | "thirsty" 
 export type Instrument =
   "bell" | "gong" | "drum" | "keys" | "strings" | "horn" | "flute" | "speaker" | "alarm";
 export type Traits = {
-  concept?: keyof typeof concepts;
+  concept?: Subject;
   icon?: string;
   objectSpec?: Definition;
   sensor?: "plate" | "abacus" | "sundial" | "wind";
@@ -1615,6 +1622,7 @@ export function describe(text: string, selected?: Existing, course = false) {
       (trigger === "source" && has("activated") && connected && !needsPower && !stopped));
   return {
     ...base,
+    concept: subject(word, forms.get(word) ?? word, base.concept),
     mountAction:
       base.mountAction ??
       ((has("rideable") || flyingMount) && !wheels
@@ -2771,6 +2779,17 @@ export function raceSuggestions(
         ? ["red", "tiny", "slippery", "bouncy"]
         : ["spring deck", "light tiny crate", "playful dog", "soccer ball"])
       add(name);
+    return [...candidates];
+  }
+  // A complete word may still be the prefix of another crossing (plan → plank).
+  // Leave the exact draft buildable until the racer selects a completion.
+  if (crossing?.(text)) {
+    if (draft.length >= 3 && courseNames.includes(draft)) {
+      for (const name of courseNames) {
+        if (name.length > draft.length && name.startsWith(draft) && !name.includes(" ")) add(name);
+        if (candidates.size === 4) break;
+      }
+    }
     return [...candidates];
   }
   const tail = trailingTraits(draft.trimEnd().replace(/^(a|an|the) /, ""), nounStart);
