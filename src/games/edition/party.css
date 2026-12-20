@@ -781,3 +781,93 @@ main:has(#crossing:not([hidden])) .touch-move {
     --menu-height: 36dvh;
   }
 }
+
+#devPanel {
+  margin: 0.8em auto;
+  max-width: 28em;
+  color: #163d48;
+  border-block: 1px solid #24586a66;
+  text-align: left;
+  padding: 0.55em 0;
+}
+#devPanel summary {
+  cursor: pointer;
+  font-weight: 800;
+}
+#devPanel summary span {
+  float: right;
+  font-size: 0.88em;
+  color: #24586a;
+}
+#devPanel small {
+  display: block;
+  margin: 0.5em 0;
+}
+#devPanel div,
+#devPanel label {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+}
+#devPanel div {
+  justify-content: space-between;
+  padding: 0.25em 0;
+}
+#devPanel label:first-child {
+  flex: 1;
+  max-width: 16em;
+}
+#devPanel input[type="number"] {
+  width: 5em;
+  margin-left: auto;
+  font: inherit;
+  letter-spacing: normal;
+  padding: 0.25em;
+}
+#devPanel input[role="switch"] {
+  appearance: none;
+  width: 2.6em;
+  height: 1.5em;
+  padding: 0;
+  border-radius: 1em;
+  background: #596971;
+  cursor: pointer;
+  margin: 0;
+  font-size: inherit;
+}
+#devPanel input[role="switch"]::before {
+  content: "";
+  display: block;
+  background: #fffaf0;
+  width: 1em;
+  height: 1em;
+  margin: 0.1em;
+  border-radius: 50%;
+}
+#devPanel input:checked {
+  background: #116958;
+}
+#devPanel input:checked::before {
+  transform: translateX(1.1em);
+}
+#devPanel label span {
+  min-width: 2em;
+  font-weight: bold;
+}
+#devPanel label span::before {
+  content: "Off";
+}
+#devPanel input:checked + span::before {
+  content: "On";
+}
+#scoreNow {
+  margin: auto;
+  max-width: 90vw;
+  padding: 1em;
+  border: 3px solid #24586a;
+  background: #fff1cd;
+  color: #162d38;
+}
+#scoreNow button {
+  margin: 0.4em;
+}

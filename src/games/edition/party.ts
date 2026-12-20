@@ -1,5 +1,6 @@
 import { ceiling, builds, required } from "./collapse";
-import { raceSeconds } from "./terrain";
+import { buildingSeconds } from "./devPanel";
+import { raceSeconds as defaultRaceSeconds } from "./terrain";
 import R from "@dimforge/rapier2d-deterministic-compat";
 import { instruments } from "../../audio/instruments";
 import { raceScores } from "../../core/raceScores";
@@ -190,7 +191,7 @@ function animalHint(idea: ReturnType<typeof describe>) {
 export async function play() {
   await R.init();
   document.body.innerHTML = `<main class="play-surface">
- <header><h1>GTFM_Party</h1><strong></strong><time></time><div class="modes"><button data-fullscreen>Fullscreen</button><button id="sound" aria-pressed="false">Sound off</button><a href="?online">Online</a><a href="?handoff">2-player handoff</a><a href="?solo">Solo</a><a href="?classic">Classic</a></div></header>
+ <header><h1>GTFM_Party</h1><strong></strong><time></time><button id="endRace" hidden popovertarget="scoreNow">End race</button><div popover id="scoreNow">Unfinished racers will miss this round. <button>Score now</button><button popovertarget="scoreNow" popovertargetaction="hide">Cancel</button></div><div class="modes"><button data-fullscreen>Fullscreen</button><button id="sound" aria-pressed="false">Sound off</button><a href="?online">Online</a><a href="?handoff">2-player handoff</a><a href="?solo">Solo</a><a href="?classic">Classic</a></div></header>
  <section></section>
  <div id="dispatch" hidden></div>
  <div id="raceGoal" hidden></div>
@@ -511,7 +512,7 @@ export async function play() {
     const prior = scene.snackGoal;
     edits.push(() => (scene.snackGoal = prior));
     scene.snackGoal = (prior + 1) % (scene.snackCount() + 1);
-    remaining ||= 35;
+    remaining ||= buildSeconds;
     status.textContent = scene.snackGoal
       ? snackBriefing()
       : "Collection is optional again. Pickups still boost speed.";
@@ -522,7 +523,7 @@ export async function play() {
     const prior = scene.requireSwitch;
     edits.push(() => (scene.requireSwitch = prior));
     scene.requireSwitch = !prior;
-    remaining ||= 35;
+    remaining ||= buildSeconds;
     status.textContent = scene.requireSwitch
       ? "Each runner must " +
         (scene.raceDevices().some((item) => item.courseControl === "plate" || item.doorway)
@@ -559,9 +560,15 @@ export async function play() {
       const count = racing ? scene.snackCount(runner) : 0;
       if (count < scene.snackGoal) {
         const progress = racing ? collectionProgress(count) : collectionGoal(scene);
-        const lock = scene.snackCount() === scene.snackGoal && scene.props.find((item) =>
-          item.lootContainer && item.locked && !runner.snacks.has(item) && !scene.hasKey(runner, item)
-        );
+        const lock =
+          scene.snackCount() === scene.snackGoal &&
+          scene.props.find(
+            (item) =>
+              item.lootContainer &&
+              item.locked &&
+              !runner.snacks.has(item) &&
+              !scene.hasKey(runner, item),
+          );
         tasks.push("◆ " + progress + (lock ? " · Use " + lockHint(lock) : ""));
       }
     }
@@ -799,14 +806,18 @@ export async function play() {
           : room && phase === "build" && !remaining
             ? pending
               ? "Sending"
-              : "35s on edit"
-            : remaining > 0
-              ? Math.ceil(remaining) + "s"
-              : phase === "build"
-                ? seats[maker].control === "CPU"
-                  ? raceSeconds + "s race"
-                  : "35s"
-                : "";
+              : buildSeconds
+                ? buildSeconds + "s on edit"
+                : "Untimed"
+            : remaining === Infinity
+              ? "Untimed"
+              : remaining > 0
+                ? Math.ceil(remaining) + "s"
+                : phase === "build"
+                  ? seats[maker].control === "CPU"
+                    ? raceSeconds + "s race"
+                    : buildSeconds + "s"
+                  : "";
     if (clock.textContent !== label) {
       clock.textContent = label;
       if (phase === "race" && remaining > 0 && remaining <= 3) sound("alarm");
@@ -986,9 +997,13 @@ export async function play() {
       matchText.select();
     }
   };
-  let demo = false;
+  let demo = false,
+    buildSeconds = buildingSeconds,
+    raceSeconds = defaultRaceSeconds;
   const room = online
-    ? raceRoom(receive, (humans) => {
+    ? raceRoom(receive, (humans, timers) => {
+        buildSeconds = timers.building;
+        raceSeconds = timers.race || Infinity;
         roomSeed = room!.seed;
         demo = humans.length === 0;
         if (demo) get(".modes").insertAdjacentHTML("beforeend", '<a href="?online">Exit demo</a>');
@@ -1262,7 +1277,12 @@ export async function play() {
     const mode = modeFor(built);
     if (mode === "Climb") return "Activate to climb, Exit to let go";
     if (mode && built.roadRide && built.iceGrip)
-      return mode + " to steer on ice" + (built.riderJumpSpeed ? " · Up jumps" : "") + " · Exit to get off";
+      return (
+        mode +
+        " to steer on ice" +
+        (built.riderJumpSpeed ? " · Up jumps" : "") +
+        " · Exit to get off"
+      );
     if (mode && built.roadRide && (built.round || mode === "Ride"))
       return mode + " to roll" + (built.riderJumpSpeed ? " · Up jumps" : "") + " · Exit to get off";
     if (mode && built.flying) return mode + " · Fly above the flag, then steer down to land";
@@ -1400,7 +1420,7 @@ export async function play() {
       typeof value === "number" &&
       Number.isInteger(value) &&
       value >= 1 &&
-      value <= 35
+      value <= buildSeconds
     ) {
       remaining = value;
     } else if (kind === "edit" && !host && phase === "build" && room.seat === maker && pending) {
@@ -1421,7 +1441,8 @@ export async function play() {
       if (host) {
         const edited = values[0] === true || (acceptedPreview !== "" && acceptedPreview !== value);
         acceptedPreview = value;
-        if (edited && !buildDeadline) buildDeadline = performance.now() + 35000;
+        if (buildSeconds && edited && !buildDeadline)
+          buildDeadline = performance.now() + buildSeconds * 1000;
         room.send(["preview", round, value]);
       }
     } else if (!host && kind === "go" && phase === "ready") {
@@ -1466,6 +1487,7 @@ export async function play() {
     waitingForHost = false;
     phase = "race";
     remaining = raceSeconds;
+    endRace.hidden = room?.seat !== 0 || raceSeconds !== Infinity;
     title.textContent = "Reach the red flag!";
     scene.startRace();
     for (const prop of scene.props) playInstrument(prop);
@@ -1587,7 +1609,8 @@ export async function play() {
         : "Click to place. Click the map to travel. Drag to pan or move a piece. Scroll to zoom.";
     if (room)
       status.textContent =
-        "Map or drag to explore · Use 3 different items to reach the high flag · 35s on edit";
+        "Map or drag to explore · Use 3 different items to reach the high flag · " +
+        (buildSeconds ? buildSeconds + "s on edit" : "Start when ready");
     hud();
   }
   second.onclick = () => {
@@ -1612,7 +1635,7 @@ export async function play() {
     pos = undefined;
     parcelMode(false);
     scene.refreshRaceWind();
-    remaining ||= 35;
+    remaining ||= buildSeconds;
     status.textContent =
       "Removed " +
       item.name +
@@ -1645,7 +1668,7 @@ export async function play() {
             ? "Touch the parcel, then reach the flag."
             : "Reach the red flag.";
       scene.refreshRaceWind();
-      remaining ||= 35;
+      remaining ||= buildSeconds;
     }
   };
   input.onfocus = () => {
@@ -1793,7 +1816,7 @@ export async function play() {
       }
       scene.setParcel(pos, carrier);
       edits.push(() => scene.setParcel());
-      remaining ||= 35;
+      remaining ||= buildSeconds;
       parcelMode(false);
       status.textContent =
         (carrier ? "Parcel attached to " + carrier.name + ". " : "") +
@@ -1835,7 +1858,7 @@ export async function play() {
       });
       deselect();
       scene.refreshRaceWind();
-      remaining ||= 35;
+      remaining ||= buildSeconds;
       status.textContent =
         priorGoal !== scene.snackGoal
           ? "Updated collection goal " + scene.snackGoal + "."
@@ -1855,17 +1878,19 @@ export async function play() {
     const placed = scene.props.at(-1)!;
     edits.push(() => scene.remove(placed));
     scene.refreshRaceWind();
-    remaining ||= 35;
+    remaining ||= buildSeconds;
     if (idea.doorway && idea.locked && !scene.remotelyControlled(placed))
       status.textContent = "Use " + lockHint(idea) + " at the gate, or add a matching control.";
     else if (idea.lootKind)
-      status.textContent = "Run through it or tap Collect. Each racer gets one. Add “loose” to make cargo.";
+      status.textContent =
+        "Run through it or tap Collect. Each racer gets one. Add “loose” to make cargo.";
     else if (idea.lootContainer)
       status.textContent = idea.locked
         ? "Each racer needs " + lockHint(idea) + " to collect this treasure."
         : "Open nearby to collect treasure once per racer.";
     else if (idea.keyType)
-      status.textContent = "Each racer can take a key here. Use it at a matching gate, chest or safe.";
+      status.textContent =
+        "Each racer can take a key here. Use it at a matching gate, chest or safe.";
     else if (idea.doorway && !scene.remotelyControlled(placed))
       status.textContent = "Open or close nearby. A gate waits for everyone to clear the opening.";
     else if (idea.linked)
@@ -2190,6 +2215,7 @@ export async function play() {
     }
   };
   window.onkeydown = (e) => {
+    if (e.target instanceof Element && e.target.closest("#raceRoom, #scoreNow, #endRace")) return;
     if (e.target === crossingInput) {
       if (e.key === "Escape") crossingInput.blur();
       return;
@@ -2250,7 +2276,19 @@ export async function play() {
     document.addEventListener("freeze", releaseInputs);
     window.addEventListener("pagehide", releaseInputs);
   }
+  const endRace = get<HTMLButtonElement>("#endRace");
+  const scoreNow = get("#scoreNow");
+  get<HTMLButtonElement>("#scoreNow button").onclick = () => {
+    if (phase === "race" && room?.seat === 0 && raceSeconds === Infinity) endRound();
+  };
+  function endRound() {
+    room?.send(["finish", turn(), seats.map((s) => s.finish)]);
+    finish();
+  }
   function finish() {
+    endRace.hidden = true;
+    if (scoreNow.matches(":popover-open")) scoreNow.hidePopover();
+
     const missed = scene.racers.map((r, seat) => {
       const pending = [];
 
@@ -2330,14 +2368,34 @@ export async function play() {
       if (scene.crossings[s.i].length) {
         if (runner.finished || runner.liftTicks || scene.crossings[s.i].length >= builds) continue;
         const { goal } = cpuTarget(s.i);
-        if ("buildKey" in goal && goal.buildKey && !scene.crossings[s.i].some((item) => item.keyType)) {
+        if (
+          "buildKey" in goal &&
+          goal.buildKey &&
+          !scene.crossings[s.i].some((item) => item.keyType)
+        ) {
           receive(s.i, ["buildCrossing", turn(), "master key", null, null]);
           continue;
         }
         const summit = goal === scene.flag;
+        // An early climb can bypass the bridge. Repeated balloons only
+        // count once, so equip a boost for the next gap or the final jump.
+        if (
+          summit &&
+          runner.assists.size < required &&
+          runner.assists.has("hot air balloon") &&
+          runner.assists.has("balloon") &&
+          !scene.crossings[s.i].some((item) => item.thrust)
+        ) {
+          receive(s.i, ["buildCrossing", turn(), "jetpack", null, null]);
+          continue;
+        }
         const dx = Math.abs(goal.x - p.x);
         const climb = summit ? p.y > scene.terrain.base - 28 : p.y - goal.y > 96;
-        if (climb && (summit ? p.x > 690 + 30 * s.i : dx < 650) && runner.body.linvel().y >= -60)
+        if (
+          climb &&
+          (summit ? p.x > 690 + 30 * s.i || p.y < -100 : dx < 650) &&
+          runner.body.linvel().y >= -60
+        )
           receive(s.i, [
             "buildCrossing",
             turn(),
@@ -2392,9 +2450,15 @@ export async function play() {
           take = !!r.nearby && Math.abs(r.body.linvel().x) < 10 && forward > 270;
           use = needsSwitch
             ? started &&
-              (!!r.target?.keyType || r.target?.trigger === "device" || r.target?.trigger === "switch")
+              (!!r.target?.keyType ||
+                r.target?.trigger === "device" ||
+                r.target?.trigger === "switch")
             : !!r.target?.switchedOff && Math.abs(r.body.linvel().x) < 10;
-          if (started && (r.target?.lootContainer || r.target?.lootKind || r.target?.keyType) && scene.snackCount(r) < scene.snackGoal)
+          if (
+            started &&
+            (r.target?.lootContainer || r.target?.lootKind || r.target?.keyType) &&
+            scene.snackCount(r) < scene.snackGoal
+          )
             use = true;
           if (r.mode?.item.art === "escalator") {
             take = needsSwitch && r.target === r.mode.item;
@@ -2546,7 +2610,7 @@ export async function play() {
         if (!expireBuild(current)) {
           publishPreview(current);
           if (!room.seat && buildDeadline) {
-            remaining = Math.min(35, (buildDeadline - current) / 1000);
+            remaining = Math.min(buildSeconds, (buildDeadline - current) / 1000);
             if (Math.ceil(remaining) !== lastSecond) {
               lastSecond = Math.ceil(remaining);
               room.send(["clock", turn(), lastSecond]);
@@ -2592,8 +2656,7 @@ export async function play() {
       }
       remaining = raceSeconds - ticks * scene.dt;
       if (remaining <= 0 || scene.racers.every((r) => r.finished)) {
-        room?.send(["finish", turn(), seats.map((s) => s.finish)]);
-        finish();
+        endRound();
       }
     }
     displayedTick = ticks;

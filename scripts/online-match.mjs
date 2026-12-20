@@ -121,6 +121,7 @@ try {
         device ? "Use a switch" : "Collect",
       ),
     );
+    await all(async (p) => assert.equal(await p.innerText("time"), "Untimed"));
     await maker.click("#go");
     await all(async (p, j) => {
       await p.waitForFunction(() => document.querySelector("time").innerText.includes("Ready"));
@@ -296,6 +297,14 @@ try {
         throw error;
       }
     });
+    if (i === 5) {
+      await host
+        .locator("header strong")
+        .filter({ hasText: "5/6 finished" })
+        .waitFor({ timeout: 65000 });
+      await host.click("#endRace");
+      await host.click("#scoreNow button:first-of-type");
+    }
     await all(async (p, j) => {
       await p.locator("#courseName").waitFor({ state: "visible", timeout: 65000 });
       await p.keyboard.up("d");
