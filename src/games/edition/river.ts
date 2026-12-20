@@ -2637,7 +2637,9 @@ export function river(
     return machine.linked && props.some((control) => controls(control, machine));
   }
   function poweredByControl(machine: Prop) {
-    return props.some((control) => controls(control, machine) && !control.switchedOff);
+    const active = props.some((control) => controls(control, machine) && !control.switchedOff);
+    // A normally open passage closes while any matching input is active.
+    return machine.doorway && machine.normallyOpen ? !active : active;
   }
   function syncMachines(sound = true) {
     for (const machine of props) {

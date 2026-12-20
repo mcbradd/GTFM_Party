@@ -2050,6 +2050,10 @@ export async function play() {
       status.textContent = "Raise opens a gap. Lower restores the crossing once everyone is clear.";
     else if (idea.doorway && !scene.remotelyControlled(placed))
       status.textContent = "Open or close nearby. A gate waits for everyone to clear the opening.";
+    else if (idea.normallyOpen && scene.remotelyControlled(placed))
+      status.textContent = idea.art === "drawbridge"
+        ? "Turn on a matching control to lower the bridge. Turn them all off to raise it."
+        : "Turn on a matching control to close the gate. Turn them all off to reopen it.";
     else if (idea.linked)
       status.textContent = scene.remotelyControlled(placed)
         ? "Linked. Any matching switch or plate can run this machine."

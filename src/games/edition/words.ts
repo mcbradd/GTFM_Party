@@ -1050,7 +1050,7 @@ for (const group of [
   "repairing fixing mending restorative",
   "locked padlocked bolted latched secured closed",
   "gated openable",
-  "open unlocked unlatched unbolted",
+  "open unlocked unlatched unbolted normally-open",
   "unlocking key-shaped",
   "sleeping sleepy asleep resting",
   "awake alert",
@@ -2034,6 +2034,7 @@ export function describe(text: string, selected?: Existing, course = false) {
               : undefined)),
     handling,
     linked: has("linked"),
+    normallyOpen: applied.includes("normally-open"),
     trigger: broken ? undefined : trigger,
     switchedOff,
     broken,
@@ -2605,7 +2606,7 @@ function issueToRacers(base: CoursePiece) {
 const quantityPrefix = /^([1-8]|one|two|three|four|five|six|seven|eight) /;
 // Try the longest complete object first. The "and" in a hotel with a
 // gate and stairs belongs to the hotel, even in a longer list.
-function buildParts(text: string, mode: "circuit" | "issued" | "list") {
+function buildParts(text: string, mode: "circuit" | "issued" | "list", effect = "") {
   const circuit = mode === "circuit";
   const parts = text.split(" and ");
   const result: { name: string; piece: CoursePiece }[] = [];
@@ -2614,11 +2615,15 @@ function buildParts(text: string, mode: "circuit" | "issued" | "list") {
     let count = parts.length;
     for (; count; count--) {
       let name = parts.slice(0, count).join(" and ");
-      if (circuit && result.length)
-        name = name.replace(
-          /^(?:(?:open|raise|unlock|start|power|control|activate)s?|turns? on|switch(?:es)? on) /,
-          "",
+      if (circuit && result.length) {
+        const verb = name.match(
+          /^(?:(?:open|close|raise|lower|unlock|start|power|control|activate)s?|turns? on|switch(?:es)? on) /,
         );
+        if (verb) {
+          effect = verb[0];
+          name = name.slice(effect.length);
+        }
+      }
       name = name.replace(/^(?:an?|the) /, "");
       const quantity = name.match(quantityPrefix);
       let copies = 1;
@@ -2632,6 +2637,13 @@ function buildParts(text: string, mode: "circuit" | "issued" | "list") {
         const singular = forms.get(name);
         if (singular && lookup(name) === lookup(singular)) name = singular;
       }
+      // "Lower a bridge" requires a moving deck. A plain bridge stays fixed.
+      if (
+        circuit &&
+        /\b(?:lower|raise)/.test(effect) &&
+        !/\b(?:draw|bascule|lifting|opening) bridges?$/.test(name)
+      )
+        name = name.replace(/(^| )bridges?$/, "$1drawbridge");
       const individual = circuit ? undefined : issuedNoun(name);
       let piece = singlePiece(
         individual ?? name,
@@ -2647,6 +2659,17 @@ function buildParts(text: string, mode: "circuit" | "issued" | "list") {
         piece = singlePiece(name);
       }
       if (!piece || (circuit && !piece.courseControl && !piece.linked)) continue;
+      if (circuit && !piece.courseControl && /\b(?:lower|close)/.test(effect)) {
+        if (
+          !piece.doorway ||
+          piece.locked ||
+          (effect.includes("lower") && piece.art !== "drawbridge")
+        )
+          continue;
+        piece = singlePiece("normally-open", piece);
+        if (!piece?.linked || !piece.passage) continue;
+        name = piece.name;
+      }
       // A count belongs to the named keys, not to an implicit ring
       // made by combining them with the next item in the list.
       if (
@@ -2675,10 +2698,10 @@ function singularTail(text: string, word: string) {
     : text;
 }
 
-function circuitSide(text: string) {
+function circuitSide(text: string, effect: string) {
   const parts: { name: string; piece: CoursePiece }[] = [];
   for (const entry of sharedNouns(text).split(/,\s*(?:and\s+)?/)) {
-    const group = buildParts(searchKey(entry).trim(), "circuit");
+    const group = buildParts(searchKey(entry).trim(), "circuit", effect);
     if (!group || parts.length + group.length > 8) return;
     parts.push(...group);
   }
@@ -2691,13 +2714,15 @@ function circuitSide(text: string) {
 function circuitBuild(text: string, split = true): CoursePiece | null | undefined {
   const phrase = text.toLowerCase().trim().replace(/\s+/g, " ");
   const pair = phrase.match(
-    /^(.+?) (?:(?:that|which) )?(?:(?:(?:is|are) )?(?:controlled|powered|operated|activated|opened|triggered) by|(?:opens?|starts?|runs?|turns? on) with|(?:linked|connected|wired) to|for|with(?= (?:a matching|matching|their own|its own) )|(?:to |that |which )(?:open|raise|unlock|start|power|control|activate|turn on)|opens|raises|unlocks|starts|powers|controls|activates|turns on) (.+)$/,
+    /^(.+?) (?:(?:that|which) )?((?:(?:is|are) )?(?:controlled|powered|operated|activated|opened|closed|raised|lowered|triggered) by|(?:opens?|closes?|raises?|lowers?|starts?|runs?|turns? on) with|(?:linked|connected|wired) to|for|with(?= (?:a matching|matching|their own|its own) )|(?:to |that |which )(?:open|close|raise|lower|unlock|start|power|control|activate|turn on)|opens|closes|raises|lowers|unlocks|starts|powers|controls|activates|turns on) (.+)$/,
   );
   if (!pair) return;
-  const left = circuitSide(pair[1]);
+  const [, first, effect, second] = pair;
+  const left = circuitSide(first, effect);
   if (!left) return;
   const right = circuitSide(
-    pair[2].replace(/^(?:a matching|matching|their own|its own) /, "").replace(/ each$/, ""),
+    second.replace(/^(?:a matching|matching|their own|its own) /, "").replace(/ each$/, ""),
+    effect,
   );
   if (!right && split) {
     // Two complete clauses may alternate controls and machines.
@@ -3143,6 +3168,7 @@ function resolvePiece(
       }
       return { ...piece, fixed: true, handling: "anchored", pickupOnly: true };
     }
+    if (piece.normallyOpen && !(base.doorway || entrance)) return;
     if (base.doorway || entrance) {
       if (entrance && (piece.h < 88 || piece.w < 44)) return;
       // An explicit route is behind the door. A plain gate stays a gate,
@@ -3190,7 +3216,7 @@ function resolvePiece(
         passage,
         open: passage,
         locked,
-        linked: locked || piece.linked,
+        linked: locked || piece.linked || piece.normallyOpen,
       };
     }
     // The fuel bed stays in place so the next racer can light it again.
