@@ -239,6 +239,7 @@ const midstream = 500;
 const jumpSpeed = 455;
 const gravity = 1300;
 const walkSpeed = 280;
+const actionReach = 44;
 const physicsStep = 1 / 120;
 const jumpReach = walkSpeed * ((2 * jumpSpeed) / gravity + 10 * physicsStep) + 2 * 14;
 if (gap <= jumpReach) throw new Error("River must exceed unaided jump range");
@@ -552,7 +553,23 @@ export function river(
     const idea = crossingPiece(phrase);
     if (!idea) return false;
     const pos = staging ? start : racer.body.translation();
-    const spot = nearestCrossing(idea, crossingTarget(idea, racer, pos), pos, crossings[seat]);
+    const target = crossingTarget(idea, racer, pos);
+    let spot = nearestCrossing(idea, target, pos, crossings[seat]);
+    if (spot && !staging && idea.flying && transport(idea)) {
+      // A log can push the aircraft above its far corner and block
+      // boarding. Prefer the other side only when it is within reach.
+      const hull = geometry(idea);
+      const reachableFromHere = (at: Point) => {
+        if (terrain.layerBelow(at.x, at.y + idea.h / 2, idea.w) !== racer.layer) return false;
+        const contact = racer.shape.contactShape(hull, at, 0, actionReach);
+        return contact && !reachBlocker(racer.shape, pos, contact.point2);
+      };
+      if (!reachableFromHere(spot)) {
+        const behind = { x: 2 * pos.x - target.x, y: target.y };
+        const alternate = nearestCrossing(idea, behind, pos, crossings[seat]);
+        if (alternate && reachableFromHere(alternate)) spot = alternate;
+      }
+    }
     if (!spot || !words.claim(seat, creationWords(idea, phrase))) return false;
     addPersonal(seat, idea, spot);
     // A wall built during play can shorten an existing private air stream.
@@ -924,15 +941,19 @@ export function river(
   }
   function reachDistance(item: Prop, shape: R.Collider, body: R.RigidBody, support?: R.RigidBody) {
     const target = item.body.collider(0);
-    const contact = shape.contactCollider(target, 44);
+    const contact = shape.contactCollider(target, actionReach);
     if (!contact) return Infinity;
     const from = body.translation();
     // A dismounted racer can be inside the trunk. The penetration witness
     // may lie below the floor, but there is no intervening space to test.
     if (racers.length && contact.distance <= 0 && target.containsPoint(from))
       return contact.distance;
-    const ray = new R.Ray(from, { x: contact.point2.x - from.x, y: contact.point2.y - from.y });
-    const hit = world.castRay(
+    const hit = reachBlocker(shape, from, contact.point2, support);
+    return !hit || hit.collider.parent()?.handle === item.body.handle ? contact.distance : Infinity;
+  }
+  function reachBlocker(shape: R.Collider, from: Point, to: Point, support?: R.RigidBody) {
+    const ray = new R.Ray(from, { x: to.x - from.x, y: to.y - from.y });
+    return world.castRay(
       ray,
       1,
       true,
@@ -942,7 +963,6 @@ export function river(
       support,
       (collider) => collider.parent()?.handle !== hand?.handle || !hand,
     );
-    return !hit || hit.collider.parent()?.handle === item.body.handle ? contact.distance : Infinity;
   }
   function pickUp(item: Prop) {
     if (
