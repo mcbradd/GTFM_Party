@@ -218,6 +218,8 @@ Place a `light tiny crate` just above the bridge. Grab or drop it with **F**, **
 
 When several objects are in reach, your card shows the target number for cargo and the letter for a device. Cycle cargo with **Q**, **comma** or **LB**. Cycle devices with **R**, **period** or **RB**. Online, rival cards show which item they are near or holding and which switch they target. A square number marks a loose item. A round badge on a carried item identifies the player holding it. These choices are independent for each player. Your selection stays on that object until it leaves reach. Grab and activate still use separate buttons.
 
+Place `a bowl of hot tomato soup`, `a slice of apple pie` or `a plate of fries` and choose **Require snack**. Each racer can tap **Eat** in reach. A mug of soup uses **Drink**. Try `a lunchbox with a piece of cake and a slice of pizza`. For personal builds, `pizza`, `a pizza slice` and `a slice of pizza` give one credit together.
+
 Try `a steaming mug of coffee`, `a cup of cold coffee` or `a glass of iced decaf coffee`. Steam and ice show the temperature. The lightning bolt marks caffeine. These servings all count as coffee toward your three personal items. Drink tea and apple juice for two more credits. To light a drink on fire, type `coffee on fire`.
 
 Place `a mug of hot coffee`, `a glass of apple juice` and `a bottle of iced tea` and choose **Require drinks**. Each racer can tap **Drink** in reach. The drink determines the sprint boost. Try `a lunchbox with a mug of decaf iced coffee and a muffin`. For personal builds, switching from a mug of coffee to a bottle of coffee still counts as one kind of creation.

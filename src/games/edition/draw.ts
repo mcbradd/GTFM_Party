@@ -1068,6 +1068,44 @@ export function painter(c: CanvasRenderingContext2D) {
       o,
       o.color ?? (o.bouncy ? "#fb6590" : o.heavy ? "#89929c" : o.floating ? "#59dce5" : "#e99b49"),
     );
+    if (o.servingTemperature === "hot" && o.vessel !== "kettle") {
+      for (let i = 0; i < 3; i++) {
+        const phase = (time / 1050 + i / 3) % 1;
+        disk(
+          (i - 1) * w * 0.18 + Math.sin(phase * 6) * 2,
+          -h / 2 - 2 - phase * 12,
+          2 + phase,
+          "#ffffffe0",
+        );
+      }
+    }
+    if (o.dish) {
+      c.scale(w / 60, h / 40);
+      const bowl = o.dish !== "plate";
+      const rim = bowl ? -5 : 7;
+      const liquid = o.dish === "soup";
+      if (liquid) {
+        path(ink, 8, 0, 19, -20, 24, -18, 13, 0);
+        path("#bed6e1", 11, -2, 20, -18, 22, -17, 13, -2);
+        box(-27, -13, 54, 14, ink, 6);
+        box(-23, -10, 46, 10, color, 4);
+      } else {
+        for (let i = -2; i <= 2; i++) {
+          const y = rim - (bowl ? 5 : 13) + Math.abs(i) * 2;
+          const x = 9 * i;
+          box(x - 7, y - 8, 14, rim - y + 11, ink, 6);
+          box(x - 5, y - 5, 10, rim - y + 7, color, 4);
+        }
+      }
+      for (const x of [-14, -4, 7, 14])
+        box(x, rim - (liquid ? 4 : 5 + Math.cos(x) * 3), 5, 4, x < 0 ? cream : "#e35933", 2);
+      path(ink, -29, rim, 29, rim, 15, 20, -15, 20);
+      path("#87c7de", -24, rim + 3, 24, rim + 3, 14, 17, -14, 17);
+      box(-30, rim, 60, 8, ink, 4);
+      box(-27, rim + 2, 54, 3, cream, 2);
+      c.restore();
+      return;
+    }
     if (o.art === "hearth") {
       if (w < h) {
         c.scale(w / 20, h / 72);
@@ -2284,12 +2322,7 @@ export function painter(c: CanvasRenderingContext2D) {
         box(-26, -18, 37, 8, "#593621", 4);
         box(-25, -7, 4, 20, cream, 2);
       }
-      if (o.drinkTemperature === "hot" && !pot) {
-        for (let i = 0; i < 3; i++) {
-          const phase = (time / 1050 + i / 3) % 1;
-          disk(-14 + i * 10 + Math.sin(phase * 6) * 3, -28 - phase * 16, 3 + phase, "#ffffffe0");
-        }
-      } else if (o.drinkTemperature === "cold") {
+      if (o.servingTemperature === "cold") {
         for (const x of [-14, 5]) {
           box(x, -9, 10, 10, "#a2eaff", 2);
           box(x + 1, -8, 6, 3, cream, 1);

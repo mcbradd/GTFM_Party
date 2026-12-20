@@ -7,6 +7,7 @@ import {
   markings,
 } from "./english.ts";
 import { type Diet, diets, type Flavor, flavors, mealNames } from "./food.ts";
+import { addPortions } from "./kitchen.ts";
 import { extendLibrary } from "./lexicon.ts";
 import { readings } from "./meanings.ts";
 import { nursery } from "./nursery.ts";
@@ -75,6 +76,7 @@ export type Traits = {
   needsPower?: boolean;
   balloon?: "gas" | "basket";
   canopy?: "chute" | "wing" | "umbrella" | "jumper";
+  dish?: "plate" | "bowl" | "soup";
   vessel?: "kettle" | "mug" | "bottle" | "glass";
   caffeinated?: boolean;
   kitchen?: "chef" | "oven" | "jar" | "loaf" | "layers" | "cookie" | "puffs";
@@ -642,6 +644,8 @@ refine(
   { courseControl: "plate" },
 );
 refine("button|push button|pushbutton", { courseControl: "button", w: 58, h: 34 });
+refine("stew|chowder", { dish: "soup", vessel: undefined, w: 50, h: 40, lure: "meat" });
+refine("plate of food", { dish: "plate" });
 refine("gravy", { lure: "meat", flavor: "meat" });
 addEnglish(nouns);
 const destinations = addDestinations(nouns);
@@ -675,6 +679,7 @@ for (const [drink, base] of [...nouns]) {
     servings.set(name, drink);
   }
 }
+addPortions(nouns, servings);
 // A species can stand alone or qualify "tree". Keep a fruit (apple)
 // distinct from its tree, and preserve "red maple tree" as painted maple.
 const treeNames = new Map<string, string>();
@@ -777,9 +782,9 @@ for (const [name, base] of nouns) {
   }
   if (drink !== name) useNames.set(compact(name), useNames.get(compact(drink)) ?? drink);
 }
-// Swapping a cup for a bottle does not create a second drink.
-for (const [name, drink] of servings)
-  useNames.set(compact(name), useNames.get(compact(drink)) ?? drink);
+// Portions and serving containers keep the underlying food or drink credit.
+for (const [name, food] of servings)
+  useNames.set(compact(name), useNames.get(compact(food)) ?? food);
 function useName(word: string) {
   const singular = forms.get(word) ?? forms.get(word.replaceAll("-", " ")) ?? word;
   // Some pairs also have an explicit singular entry in the menu.
@@ -1594,21 +1599,22 @@ export function describe(text: string, selected?: Existing, course = false) {
   // Ice supplies its own chill. A separately applied icy coating survives a material swap.
   const naturallyCold = material === "ice" || (base.cold && base.material !== "ice");
   // "Hot" describes a serving. Explicit fire and incubation still work.
-  const serving = !!base.drinkable && !base.needsPower;
+  const serving = (!!base.drinkable || courseFood(base)) && !base.needsPower;
   const heat = effective.get(category("hot")!);
-  const heatedDrink = serving && (heat === "hot" || heat === "warm" || heat === "steaming");
-  const menuName = serving && !heat ? (forms.get(word.replaceAll("-", " ")) ?? word) : "";
+  const heatedServing = serving && (heat === "hot" || heat === "warm" || heat === "steaming");
+  const menuName =
+    serving && base.drinkable && !heat ? (forms.get(word.replaceAll("-", " ")) ?? word) : "";
   const cold =
     has("icy") ||
     (naturallyCold && !has("burning") && !has("warm")) ||
     /\b(iced|chilled|cold|ice) /.test(menuName);
   const wet = has("wet");
   const flame =
-    !wet && !cold && !has("fireproof") && !heatedDrink && (has("burning") || base.flame);
-  let drinkTemperature: "hot" | "cold" | undefined;
+    !wet && !cold && !has("fireproof") && !heatedServing && (has("burning") || base.flame);
+  let servingTemperature: "hot" | "cold" | undefined;
   if (serving && !flame) {
-    if (cold) drinkTemperature = "cold";
-    else if (heatedDrink || /\b(hot|warm|steamed) /.test(menuName)) drinkTemperature = "hot";
+    if (cold) servingTemperature = "cold";
+    else if (heatedServing || /\b(hot|warm|steamed) /.test(menuName)) servingTemperature = "hot";
   }
   const gateTint = fixturesByColor.get(modifiers.get(category("gated")!) ?? "");
   const lockTint = fixturesByColor.get(modifiers.get(category("locked")!) ?? "") ?? gateTint;
@@ -1828,7 +1834,7 @@ export function describe(text: string, selected?: Existing, course = false) {
     broodRange:
       cold || has("sleeping") || locked
         ? 0
-        : (base.broodRange ?? (has("warm") && !heatedDrink ? 135 : 0)) * size,
+        : (base.broodRange ?? (has("warm") && !heatedServing ? 135 : 0)) * size,
     cookRange: cold || has("sleeping") ? 0 : (base.cookRange ?? 0) * size,
     noise: has("silent") || has("sleeping") ? 0 : Math.min(480, range * size * resonance),
     spray:
@@ -2008,7 +2014,7 @@ export function describe(text: string, selected?: Existing, course = false) {
     soundRange: broken ? 0 : outputs.noise,
     kitchen: base.kitchen,
     vessel: base.vessel,
-    drinkTemperature,
+    servingTemperature,
     caffeinated: !has("sleeping") && !has("decaf") && (has("caffeinated") || !!base.caffeinated),
     balloon: base.balloon,
     balloonLift:

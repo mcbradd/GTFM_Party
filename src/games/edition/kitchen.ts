@@ -1,6 +1,78 @@
 import type { Inherit } from "./lexicon";
+import type { Traits } from "./words";
+
+// Register a serving as one pickup. A slice keeps the food's effects,
+// while its container changes the drawing and never becomes extra cargo.
+export function addPortions(nouns: Map<string, Traits>, servings: Map<string, string>) {
+  function portion(food: string, name: string, dish?: Traits["dish"]) {
+    const base = nouns.get(food);
+    if (!base) throw Error("Missing food: " + food);
+    if (!nouns.has(name)) {
+      const item: Traits = { ...base, dish: base.dish ?? dish, concept: "food" };
+      if (dish) {
+        item.w = dish === "plate" ? 62 : 50;
+        item.h = dish === "plate" ? 32 : 40;
+        // Soup in a mug is drunk. A bowl is eaten with a spoon.
+        if (item.vessel === "mug") {
+          item.dish = "soup";
+          item.vessel = undefined;
+          item.drinkable = false;
+          const meat = food === "chicken soup";
+          item.lure = meat ? "meat" : "produce";
+          item.flavor = meat ? "meat" : "vegetable";
+          if (food === "tomato soup") item.color = "#e84a30";
+        }
+      }
+      nouns.set(name, item);
+    }
+    servings.set(name, food);
+  }
+  function serve(names: string, kinds: string) {
+    for (const food of names.split("|")) {
+      for (const kind of kinds.split("|")) {
+        const dish = kind === "bowl" || kind === "plate" ? kind : undefined;
+        portion(food, kind + " of " + food, dish);
+        if (kind === "slice" || kind === "wedge") portion(food, food + " " + kind);
+      }
+    }
+  }
+  serve(
+    "pizza|cheese pizza|pepperoni pizza|bread|white bread|wheat bread|rye bread|garlic bread|sourdough|toast|buttered toast|french toast|cake|birthday cake|chocolate cake|wedding cake|pound cake|sponge cake|fruitcake|cheesecake|pie|apple pie|pumpkin pie|cherry pie|tart|lasagna|meatloaf",
+    "slice|piece|plate",
+  );
+  serve(
+    "cheese|cheddar|swiss cheese|gouda|brie|blue cheese|cheddar cheese|mozzarella|parmesan",
+    "slice|piece|wedge|wheel",
+  );
+  serve("bread|white bread|wheat bread|rye bread|garlic bread|sourdough", "loaf");
+  serve(
+    "apple|green apple|red apple|pear|banana|peach|plum|orange|lemon|lime|grapefruit|watermelon|melon|pineapple|mango|kiwi|avocado|tomato|cucumber|carrot",
+    "slice|piece",
+  );
+  serve(
+    "soup|tomato soup|chicken soup|broth|stew|chowder|chili|curry|pho|cereal|breakfast cereal|corn flakes|granola|oats|oatmeal|muesli|popcorn|yogurt|yoghurt|custard|pudding|fruit|fruit salad|mixed nuts|trail mix|cat food|dog food|kibble",
+    "bowl",
+  );
+  serve("ice cream|sorbet|gelato|frozen yogurt", "bowl|scoop");
+  serve(
+    "rice|white rice|brown rice|pasta|spaghetti|macaroni|mac and cheese|macaroni and cheese|noodles|ramen|ravioli|gnocchi|chips|fries|french fries|potato chips|nachos|salad|coleslaw|mashed potatoes|food",
+    "bowl|plate",
+  );
+  serve(
+    "steak|roast beef|fried chicken|grilled chicken|fried fish|grilled fish|bacon|fish and chips|hash browns|tater tots",
+    "plate|piece",
+  );
+  for (const [name, food] of [
+    ["loaf", "bread"],
+    ["cheese wheel", "cheese"],
+    ["cheese block", "cheese"],
+    ["piece of fruit", "fruit"],
+  ])
+    servings.set(name, food);
+}
 
 export function kitchen(inherit: Inherit) {
+  inherit("apple", "pineapple", { color: "#f6b738", flavor: "fruit" });
   inherit(
     "block",
     "stove|oven|range cooker|gas stove|electric stove|stovetop|pizza oven|wood fired oven|cooker|barbecue|barbeque|bbq|grill|smoker|kiln",

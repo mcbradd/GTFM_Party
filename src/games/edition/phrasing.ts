@@ -201,18 +201,24 @@ export function equipmentFor(
     if (!modifier.includes("+")) return rewards.get(modifier);
     const parts = modifier.split("+");
     const name = rewards.get(parts.pop()!);
-    if (name && parts.every(lookup(name)?.drinkable ? prefix : rewardAdjective))
-      return [...parts, name].join(" ");
+    if (!name) return;
+    const base = lookup(name);
+    const serving = base && (base.drinkable || courseFood(base));
+    if (parts.every(serving ? prefix : rewardAdjective)) return [...parts, name].join(" ");
   }
   // Keep authored names such as "green tea" intact. An extra adjective
   // inside a serving belongs to that pickup, even in a mixed lunchbox.
   function servingPhrase(text: string) {
-    const match = text.match(/^(.*?\b)((?:cups?|mugs?|glass(?:es)?|bottles?) of )(.+)$/);
+    const match = text.match(
+      /^(.*?\b)((?:cups?|mugs?|glass(?:es)?|bottles?|plates?|bowls?|slices?|pieces?|scoops?|wedges?|loaf|loaves|wheels?) of )(.+)$/,
+    );
     if (!match || lookup(match[2] + match[3])) return text;
     const words = match[3].split(" ");
     for (let i = 1; i < words.length && prefix(words[i - 1]); i++) {
       const serving = match[2] + words.slice(i).join(" ");
-      if (lookup(serving)?.drinkable) return match[1] + words.slice(0, i).join(" ") + " " + serving;
+      const base = lookup(serving);
+      if (base && (base.drinkable || courseFood(base)))
+        return match[1] + words.slice(0, i).join(" ") + " " + serving;
     }
     return text;
   }
