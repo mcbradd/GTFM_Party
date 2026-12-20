@@ -1386,12 +1386,15 @@ export function makerWords(pieces: readonly CoursePiece[]) {
     if (!group) return;
     // A single fitting request can equip several rides. Reserve the
     // adjective on the first surviving member, even after removal.
-    for (const trait of group.sharedTraits ?? []) {
+    for (const trait of piece.perRacer ? (group.sharedTraits ?? []) : []) {
       const key = "adj:" + trait;
       if (
         claims.some(
           (other, j) =>
-            j < i && pieces[j].placementGroup?.source === group.source && other.has(key),
+            j < i &&
+            pieces[j].perRacer &&
+            pieces[j].placementGroup?.source === group.source &&
+            other.has(key),
         )
       )
         claims[i].delete(key);
@@ -2794,6 +2797,10 @@ function buildParts(text: string, mode: "circuit" | "issued" | "list", effect = 
         !/\b(?:draw|bascule|lifting|opening) bridges?$/.test(name)
       )
         name = name.replace(/(^| )bridges?$/, "$1drawbridge");
+      // A plate wired to a machine is a pressure plate. The ordinary
+      // dish keeps its meaning outside a circuit.
+      if (circuit && /(?:^| )plates?$/.test(name) && singlePiece(name)?.useKey === "plate")
+        name = name.replace(/plates?$/, "pressure $&");
       const input = name;
       const individual = circuit ? undefined : issuedNoun(name);
       let piece = singlePiece(
@@ -2907,8 +2914,6 @@ function circuitBuild(
     // Try a complete circuit first so "start a fan and a belt" stays wired.
     // Either side of a list separator can also be an ordinary placement
     // such as "a car each" beside "a pressure plate to open a gate".
-    const inputs = (part: CoursePiece) =>
-      part.placementGroup?.inputs ?? [part.name, ...(part.nextBuilds ?? [])];
     for (const separator of phrase.matchAll(/, ?(?:and )?| and /g)) {
       const before = phrase.slice(0, separator.index);
       const after = phrase.slice(separator.index! + separator[0].length);
@@ -2921,17 +2926,7 @@ function circuitBuild(
       const a = firstCircuit ?? placementList(before, !!distributed);
       const b = secondCircuit ?? placementList(after, !!distributed);
       if (!a || !b) continue;
-      const nextBuilds = [...(a.nextBuilds ?? []), b.name, ...(b.nextBuilds ?? [])];
-      if (nextBuilds.length >= 8) return null;
-      return {
-        ...a,
-        nextBuilds,
-        placementGroup: {
-          source: text,
-          index: 0,
-          inputs: [...inputs(a), ...inputs(b)],
-        },
-      };
+      return joinPlacements(text, a, b);
     }
   }
   // In a circuit alone "each" can mean one gate per color. Let the
@@ -3120,7 +3115,7 @@ export function coursePiece(
         const item = issueToRacers(base);
         if (item) return item;
       } else {
-        const rides = equippedRides(text, expanded);
+        const rides = equippedRides(text, expanded) ?? rideCheckpoint(text, expanded);
         if (rides) return rides;
         const group = placementList(expanded, true);
         if (group) return group;
@@ -3149,7 +3144,10 @@ export function coursePiece(
       .replace(/\s+/g, " ")
       .match(/^(.+?) (to .+)$/i);
     const issued = purpose && issuedNoun(purpose[1]);
-    const circuit = circuitBuild(text, true, issued ? issued + " " + purpose[2] : undefined);
+    const distributed = issued ? issued + " " + purpose[2] : undefined;
+    const rides = rideCheckpoint(text, distributed);
+    if (rides) return rides;
+    const circuit = circuitBuild(text, true, distributed);
     if (circuit !== undefined) return circuit ?? undefined;
   }
   if (piece?.doorway || piece?.lootContainer) {
@@ -3164,6 +3162,52 @@ export function coursePiece(
   const phrase = searchKey(text);
   if (!text.includes(",") && !phrase.includes(" and ") && !quantityPrefix.test(phrase)) return;
   return placementList(text);
+}
+
+// Keep the source and input order so peers can reconstruct equipment
+// and circuit colors even after the maker removes a placement.
+function joinPlacements(source: string, a: CoursePiece, b: CoursePiece): CoursePiece | null {
+  const inputs = (part: CoursePiece) =>
+    part.placementGroup?.inputs ?? [part.name, ...(part.nextBuilds ?? [])];
+  const nextBuilds = [...(a.nextBuilds ?? []), b.name, ...(b.nextBuilds ?? [])];
+  if (nextBuilds.length >= 8) return null;
+  return {
+    ...a,
+    nextBuilds,
+    placementGroup: {
+      source,
+      index: 0,
+      inputs: [...inputs(a), ...inputs(b)],
+      sharedTraits: a.placementGroup?.sharedTraits ?? b.placementGroup?.sharedTraits,
+    },
+  };
+}
+
+// A checkpoint belongs to the whole course even when "each" covers
+// the complete request. Only the ride choices inherit the fittings.
+function rideCheckpoint(source: string, distributed?: string): CoursePiece | undefined {
+  const list = (distributed ?? source).toLowerCase().trim().replace(/\s+/g, " ");
+  if (!list.includes(" with ")) return;
+  for (const separator of list.matchAll(/, ?(?:and )?| and /g)) {
+    const before = list.slice(0, separator.index);
+    const after = list.slice(separator.index! + separator[0].length);
+    for (const first of [true, false]) {
+      const side = first ? before : after;
+      const request = issuedNoun(side) ?? (distributed && side);
+      if (!request?.includes(" with ")) continue;
+      const rides = equippedRides(source, request.replace(/ or /g, " and "));
+      if (!rides) continue;
+      const other = first ? after : before;
+      const plate = singlePiece(other);
+      const checkpoint = plate?.courseControl === "plate" ? plate : circuitBuild(other, false);
+      if (!checkpoint) continue;
+      return (
+        (first
+          ? joinPlacements(source, rides, checkpoint)
+          : joinPlacements(source, checkpoint, rides)) ?? undefined
+      );
+    }
+  }
 }
 
 // "A tiger or a bear with saddles" offers both mounts to every racer.
