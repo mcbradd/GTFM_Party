@@ -1221,7 +1221,7 @@ export async function play() {
     }
     const mode = modeFor(built);
     if (mode === "Climb") return "Activate to climb, Exit to let go";
-    if (mode && built.round && built.roadRide)
+    if (mode && built.roadRide && (built.round || mode === "Ride"))
       return mode + " to roll" + (built.riderJumpSpeed ? " · Up jumps" : "") + " · Exit to get off";
     if (mode && built.flying) return mode + " · Fly above the flag, then steer down to land";
     if (mode)

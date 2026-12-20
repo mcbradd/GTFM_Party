@@ -54,6 +54,8 @@ export function spiralOffset(width: number, progress: number) {
 export function modePosition({ kind, item, progress, side }: Mode): Point {
   const at = item.body.translation();
   if (kind !== "Climb") {
+    if (item.art === "skateboard" || item.art === "skates")
+      return { x: at.x, y: at.y - item.h / 2 - 24 };
     if (item.ballStyle === "shell" && item.round) return { x: at.x, y: at.y };
     if (item.saddleHeight && !item.wheels)
       return { x: at.x, y: at.y + (0.5 - item.saddleHeight) * item.h - 16 };

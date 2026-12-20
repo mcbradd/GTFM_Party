@@ -2704,6 +2704,27 @@ export function painter(c: CanvasRenderingContext2D) {
       c.restore();
       return;
     }
+    if (o.art === "skateboard") {
+      c.scale(w / 120, h / 20);
+      path(ink, -60, -12, -43, -10, 43, -10, 60, -12, 57, -3, 44, 1, -44, 1, -57, -3);
+      path(color, -57, -10, -43, -8, 43, -8, 57, -10, 54, -5, 43, -2, -43, -2, -54, -5);
+      for (const x of [-36, 36]) {
+        box(x - 6, -2, 12, 5, ink, 1);
+        box(x - 3, -6, 6, 4, cream, 1);
+      }
+      c.restore();
+      return;
+    }
+    if (o.art === "skates") {
+      c.scale(w / 48, h / 20);
+      for (const x of [-12, 12]) {
+        box(x - 11, -10, 22, 12, ink, 4);
+        box(x - 9, -8, 18, 7, color, 3);
+        box(x - 4, -8, 3, 6, cream);
+      }
+      c.restore();
+      return;
+    }
     if (o.art === "surfboard") {
       c.scale(w / 170, h / 18);
       path(ink, -85, -8, 52, -8, 85, -9, 75, 2, 56, 8, -64, 8, -85, 3);

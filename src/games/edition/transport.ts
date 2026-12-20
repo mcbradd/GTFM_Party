@@ -196,9 +196,25 @@ export function transport(inherit: Inherit) {
   });
   inherit(
     "skateboard",
-    "longboard|penny board|roller skate|roller skates|inline skates|roller blades|rollerblade|skates|caster|casters",
-    { wheels: true, w: 84, h: 22, speed: 140 },
+    "skate board|street skateboard|cruiser board|cruiser skateboard|trick skateboard",
   );
+  inherit("skateboard", "electric skateboard|electric skate board|motorized skateboard", {
+    speed: 195,
+    metal: true,
+  });
+  inherit(
+    "skateboard",
+    "longboard|caster board|waveboard|wave board|mountain board|mountainboard",
+    { w: 84, h: 18, speed: 140 },
+  );
+  inherit("longboard", "electric longboard", { speed: 195, metal: true });
+  inherit("skateboard", "penny board", { w: 54, speed: 140 });
+  inherit(
+    "skateboard",
+    "roller skate|roller skates|inline skate|inline skates|roller blades|rollerblade|skates",
+    { art: "skates", w: 48, h: 20, speed: 140 },
+  );
+  inherit("plank", "caster|casters", { wheels: true, w: 84, h: 22, speed: 140 });
   inherit(
     "plank",
     "sled|sledge|sleigh|toboggan|snowboard|ski|skis|bobsled|luge|snowmobile|dog sled|ice skate|ice skates|skateboard deck",

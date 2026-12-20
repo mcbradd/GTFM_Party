@@ -29,6 +29,7 @@ export type Traits = {
   winged?: boolean;
   thrust?: number;
   jumpSpeed?: number;
+  riderJumpSpeed?: number;
   launchSpeed?: number;
   pinned?: boolean;
   returns?: boolean;
@@ -154,6 +155,8 @@ export type Traits = {
     | "camel"
     | "dromedary"
     | "guanaco"
+    | "skateboard"
+    | "skates"
     | "surfboard"
     | "raft"
     | "speedboat"
@@ -297,7 +300,7 @@ refine("eagle|dragon|pegasus|pterodactyl", { lift: 1.6 });
 refine("eagle", { art: "eagle", color: "#905633" });
 refine("dragon", { art: "dragon", color: "#43bd82" });
 refine("bee|butterfly", { lift: 0.2 });
-refine("stick|board|log|door|ladder|skateboard|diving board", { w: 170 });
+refine("stick|board|log|door|ladder|diving board", { w: 170 });
 refine("log|beach ball|bubble|ice cube", { floating: true });
 refine("tower|wall|pillar", { h: 152 });
 refine("whale|dragon|ship|pirate ship|bus|train|car|truck|bed|couch|sofa|mattress", { w: 190 });
@@ -336,7 +339,16 @@ refine("ufo|flying saucer", { art: "saucer", color: "#ad95eb" });
 refine("dragon|eagle|pterodactyl", { mountAction: "Ride" });
 refine("pterodactyl", { art: "pterosaur", w: 128, h: 52, color: "#c36e42" });
 refine("pegasus", { art: "pegasus", mountAction: "Ride", color: "#ffedfa" });
-refine("skateboard", { wheels: true, speed: 120 });
+refine("skateboard", {
+  art: "skateboard",
+  w: 68,
+  h: 16,
+  mountAction: "Ride",
+  wheels: true,
+  speed: 120,
+  riderJumpSpeed: 380,
+  color: "#e85f40",
+});
 refine("car|truck|bus|train", { wheels: true, art: "vehicle", speed: 110, color: "#f8ae40" });
 refine("plane|airplane|jet|drone|helicopter", { art: "plane", color: "#a9ebff" });
 refine("boulder|stone|rock", { art: "stone", color: "#8d9698" });
@@ -1516,7 +1528,9 @@ export function describe(text: string, selected?: Existing) {
       ((has("rideable") || flyingMount) && !wheels ? ("Ride" as const) : undefined),
     unrideable: has("unrideable"),
     riderJumpSpeed:
-      jumpSpeed || (base.animal === "horse" || base.ballStyle === "shell" ? 455 * leap : 0),
+      jumpSpeed ||
+      (base.riderJumpSpeed ?? (base.animal === "horse" || base.ballStyle === "shell" ? 455 : 0)) *
+        leap,
     climbPath: has("unclimbable")
       ? undefined
       : (base.climbPath ??

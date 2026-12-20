@@ -2059,6 +2059,7 @@ export function river(
       if (hit && hit.normal1.y > 0.65) grounded = true;
     });
     if (grounded) jumper.body.setLinvel({ x: jumper.body.linvel().x, y: -speed }, true);
+    return grounded;
   }
   function launchCargo(pad: Prop, personal?: readonly Prop[]) {
     const angle = pad.body.rotation();
@@ -2621,6 +2622,7 @@ export function river(
     if (!r.mode) return;
     const { kind, item, side, progress } = r.mode;
     r.mode = undefined;
+    r.jumpBuffer = 0;
     r.shape.setCollisionGroups(r.groups);
     r.body.setLinvel({ x: 0, y: 0 }, true);
     if (kind !== "Climb") {
@@ -2713,6 +2715,7 @@ export function river(
           kind !== "Climb" ? Math.sign(item.speed) || r.facing : Math.sign(pos.x - center.x) || -1;
         const progress = Math.min(1, Math.max(0, (center.y + item.h / 2 - pos.y - 24) / item.h));
         r.mode = { item, kind, progress, side };
+        r.jumpBuffer = 0;
         r.standing = undefined;
         r.grace = r.stride = r.launchCooldown = r.liftTicks = 0;
         r.dropping = undefined;
@@ -2735,7 +2738,9 @@ export function river(
   // quay. Use the same step height as a walking runner.
   function stepOntoRoad(mount: Prop, pieces: Prop[]) {
     const v = mount.body.linvel();
-    if (!v.x || Math.abs(v.y) > 10) return;
+    // A rising wheel can clear the same lip as a rolling one. Letting it
+    // strike the side instead cancels both the jump and the forward motion.
+    if (!v.x || v.y > 10) return;
     const at = mount.body.translation();
     for (const road of pieces) {
       if (road.pickupOnly || !road.fixed || objectLayer(road) !== objectLayer(mount)) continue;
@@ -2872,6 +2877,11 @@ export function river(
         r.grace = 0;
         r.body.setLinvel({ x: r.body.linvel().x, y: 160 }, true);
       }
+      // Remember a press just before touchdown, including the first
+      // physics frame. Consume it once, never auto-jump on a held stick.
+      if (m.jump && (!r.mode || r.mode.item.riderJumpSpeed))
+        r.jumpBuffer = Math.round(0.1 / world.timestep);
+      if (m.dropPressed) r.jumpBuffer = 0;
       if (r.mode) {
         const { kind, item } = r.mode;
         if (kind === "Climb") {
@@ -2892,10 +2902,6 @@ export function river(
         r.body.setLinvel({ x: 0, y: 0 }, true);
         return;
       }
-      // Remember a press just before touchdown, including the first
-      // physics frame. Consume it once, never auto-jump on a held stick.
-      if (m.jump) r.jumpBuffer = Math.round(0.1 / world.timestep);
-      if (m.dropPressed) r.jumpBuffer = 0;
       const { grounded, ...motion } = drive(
         r.body,
         r.shape,
@@ -2950,7 +2956,11 @@ export function river(
     function controlMount(mount: Prop, seat: number) {
       const m = inputs[seat];
       steer(mount, m.direction, m.vertical ?? (m.down ? 1 : m.jump ? -1 : 0));
-      if (m.jump && mount.riderJumpSpeed) jumpFromSupport(mount, mount.riderJumpSpeed);
+      const rider = racers[seat];
+      if (rider.jumpBuffer && mount.riderJumpSpeed) {
+        if (jumpFromSupport(mount, mount.riderJumpSpeed)) rider.jumpBuffer = 0;
+        else rider.jumpBuffer--;
+      }
     }
     for (const [seat, pieces] of crossings.entries()) {
       for (const mount of pieces) {
