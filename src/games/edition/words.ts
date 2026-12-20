@@ -1318,8 +1318,12 @@ export function describe(text: string, selected?: Existing) {
       has("sleeping") || has("dry") ? 0 : (base.spray ?? (has("firefighting") ? 130 : 0)) * size,
   };
   // Every phrase resolves to movement and use capabilities independently.
-  const fixed =
-    doorway || !!base.pinned || has("stationary") || base.art === "gust" || !!base.conveyor;
+  // Docks and decks inherit an anchor for placement. Only an explicit
+  // release can lift it. Axles, launch pads and switches keep their mounts.
+  const releaseSurface =
+    base.courseSurface && !base.launchSpeed && (has("loose") || has("sinking"));
+  const pinned = !!base.pinned && !releaseSurface;
+  const fixed = doorway || pinned || has("stationary") || base.art === "gust" || !!base.conveyor;
   const handling = fixed
     ? ("anchored" as const)
     : heavy || flying || w > 100 || h > 96 || w * h > 6500 || spin || flame
@@ -1429,7 +1433,7 @@ export function describe(text: string, selected?: Existing) {
     fishing: base.aquatic === "rod",
     swimming,
     diving,
-    pinned: !!base.pinned,
+    pinned,
     returns: !!base.returns,
     role: base.role,
     interest: base.interest,
@@ -1865,7 +1869,13 @@ export function coursePiece(
       const trait = traits.get(mod) ?? "";
       if (trait === "flying" || trait === "winged") continue;
       if (trait === "floating" || trait === "swimming") continue;
-      if (trait === "loose" && (piece.instrument || (movableLoad && !piece.launchSpeed))) continue;
+      if (
+        trait === "loose" &&
+        (piece.instrument ||
+          (movableLoad && !piece.launchSpeed) ||
+          (base.noun === "boat" && riverCraft(base) && !mechanism))
+      )
+        continue;
       if (trait === "stone" && (base.courseSurface || base.courseCargo)) continue;
       if (trait === "sinking" && (movableLoad || base.noun === "boat")) continue;
       if (trait === "wheeled" || trait === "wheel-less") continue;
