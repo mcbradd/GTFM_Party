@@ -6,6 +6,7 @@ import { courseView } from "./courseView";
 import { courseWordMenu } from "./courseWordMenu";
 import { cpuCourse } from "./cpuCourses";
 import { painter, seatColors } from "./draw";
+import { names, portrait as pressPass } from "./millwater";
 import { checkpoint, type RoundRecord, readMatch } from "./raceHistory";
 import { boundaryHint, openRace, raceLink } from "./raceLink";
 import { raceRoom } from "./raceRoom";
@@ -173,6 +174,7 @@ export async function play() {
   document.body.innerHTML = `<main class="play-surface">
  <header><h1>GTFM_Party</h1><strong></strong><time></time><div class="modes"><button data-fullscreen>Fullscreen</button><button id="sound" aria-pressed="false">Sound off</button><a href="?online">Online</a><a href="?handoff">2-player handoff</a><a href="?solo">Solo</a><a href="?classic">Classic</a></div></header>
  <section></section>
+ <div id="dispatch" hidden></div>
  <div id="raceGoal" hidden></div>
  <div class="field"><div class="stage"><div class="arena"><canvas width="1000" height="480" aria-label="Six couriers race across the river to the red flag"></canvas><div id="aim" hidden></div></div></div></div>
  <aside id="roster"><button id="resumeMatch" hidden></button><span id="count"></span><button id="first" hidden>P1 gamepad</button><button id="second">Add arrows</button></aside>
@@ -228,6 +230,8 @@ export async function play() {
   const seats = seatColors.map((color, i) => {
     const card = document.createElement("article");
     card.style.backgroundColor = color;
+    card.style.setProperty("--pass", "url(" + pressPass(i) + ")");
+    card.dataset.name = names[i];
     get("section").append(card);
     return {
       card,
@@ -694,6 +698,7 @@ export async function play() {
       const rising = phase === "race" && finish === null && scene.racers[i].liftTicks;
       const glide = phase === "race" && finish === null && scene.racers[i].glide;
       const fuel = phase === "race" && finish === null ? scene.racers[i].fuel.length : 0;
+      card.classList.toggle("maker", i === maker);
       const label = `P${i + 1}${i === maker ? " ★" : ""} · ${score} pt${task ? " / " + task : ""}<small>${fuel ? "Jet ×" + fuel + " · " : ""}${sprint ? "⚡ " : ""}${rising ? "Rising · " : glide ? (glide.open ? "Gliding · " : "Packed · ") : ""}${state}</small>`;
       if (card.innerHTML !== label) card.innerHTML = label;
     });
@@ -713,7 +718,10 @@ export async function play() {
                   ? "20s race"
                   : "35s"
                 : "";
-    if (clock.textContent !== label) clock.textContent = label;
+    if (clock.textContent !== label) {
+      clock.textContent = label;
+      if (phase === "race" && remaining > 0 && remaining <= 3) sound("alarm");
+    }
   }
   const copy = get<HTMLButtonElement>("#copyCourse");
   const manual = get<HTMLInputElement>("#manualCourse");
@@ -770,13 +778,29 @@ export async function play() {
   const remix = get<HTMLButtonElement>("#remix");
   let viewed = 0;
   let display: ReturnType<typeof river> | undefined;
+  const dispatch = get("#dispatch");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   function showCourse(index: number) {
     viewed = (index + rounds.length) % rounds.length;
     const round = rounds[viewed];
     const finished = round.finishes.filter((t) => t !== null).length;
     const deltas = raceScores(viewed, round.finishes);
     clock.textContent = finished + "/6 finished";
+    const first = Math.min(...round.finishes.map((t) => t ?? Infinity));
+    const front = names.map((_, i) => "P" + (i + 1)).filter((_, i) => round.finishes[i] === first);
+    const headline = !finished
+      ? "No deliveries"
+      : front.length === 6
+        ? "Six-way tie at the flag"
+        : front.length > 1
+          ? front.join(", ") + " tie for first"
+          : front[0] + " delivers first";
+    const detail =
+      round.finishes[viewed] === null ? "missed −5" : deltas[viewed] - 1 + " beaten + 1 maker";
+    dispatch.textContent = `Round ${viewed + 1} · ${headline}  /  P${viewed + 1} ${names[viewed]} · ${detail}`;
+    dispatch.hidden = false;
     seats.forEach(({ card, score }, i) => {
+      card.classList.toggle("maker", i === viewed);
       const place = placing(i, round.finishes),
         missed = round.missed[i],
         delta = deltas[i];
@@ -883,7 +907,7 @@ export async function play() {
         get("h1").textContent = demo ? "GTFM_Party · Demo" : "GTFM_Party · P" + (room!.seat + 1);
         seats.forEach((s) => {
           s.control = !humans.includes(s.i) ? "CPU" : s.i === room!.seat ? "WASD" : "Online";
-          if (!demo && s.i === room!.seat) s.card.style.outline = "3px solid white";
+          s.card.classList.toggle("mine", !demo && s.i === room!.seat);
         });
         build();
         last = performance.now();
@@ -1210,6 +1234,7 @@ export async function play() {
   }
 
   function build(reuse?: string) {
+    dispatch.hidden = true;
     copyMatch.hidden = matchText.hidden = true;
     review.hidden = remix.hidden = true;
     display?.dispose();
@@ -2029,6 +2054,7 @@ export async function play() {
   }
   function tick(inputs?: number[]) {
     const devices = gamepads();
+    const priorCargo = scene.racers.map((r) => r.cargo);
     const { events, notices } = scene.race(
       seats.map((s) => {
         let direction = 0,
@@ -2130,6 +2156,8 @@ export async function play() {
       }),
     );
     taps.clear();
+    if (scene.racers.some((r, i) => r.cargo && !priorCargo[i]) && remaining > 3)
+      sound("drum", "fabric");
     if (events.length) {
       for (const { device } of events) playInstrument(device);
       const devices = scene.raceDevices();
@@ -2254,6 +2282,9 @@ export async function play() {
       pos,
       selected,
       route ?? (aiming ? { parcel: true } : undefined),
+      undefined,
+      0,
+      { maker: display ? viewed : maker, reduced: reduced.matches },
     );
     context.restore();
     view.overview(context, display ?? scene);

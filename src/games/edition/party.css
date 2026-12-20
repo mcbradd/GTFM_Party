@@ -242,27 +242,6 @@ nav {
   flex: none;
 }
 
-/* Continue the sky, river and banks to the edge without stretching the course. */
-.arena::before,
-.arena::after {
-  content: "";
-  position: absolute;
-  inset: 0 -100vw;
-  pointer-events: none;
-  background: linear-gradient(
-    #83d4de,
-    #ffedb5 66.66%,
-    #d9e961 66.66% 67.9%,
-    #83bb46 67.9% 69.58%,
-    #543b3d 69.58% 73.75%,
-    #874e40 73.75%
-  );
-}
-.arena::after {
-  inset: 100% 34% auto;
-  height: 100vh;
-  background: #25a6b6;
-}
 .arena canvas {
   position: relative;
 }
@@ -464,5 +443,155 @@ nav[hidden] {
   }
   .play-surface .field {
     min-height: 0;
+  }
+}
+/* Millwater press passes. Preserve the six fixed HUD slots at every zoom. */
+.play-surface {
+  background: #162d38;
+  color: #fff1cd;
+}
+.play-surface .stage {
+  background: repeating-linear-gradient(135deg, #203b49 0 2px, #1d3642 2px 10px);
+}
+.play-surface article {
+  border-radius: 4px;
+  border: 1px solid #fff1cd80;
+  font-variant-numeric: tabular-nums;
+}
+.play-surface article.maker {
+  border-color: #f5ba4e;
+  box-shadow: inset 0 -3px #f5ba4e;
+}
+.play-surface article.mine {
+  outline: 2px solid #fff1cd;
+  outline-offset: 0;
+}
+.play-surface article.mine::before {
+  content: "YOU ";
+  font-size: 0.75em;
+  font-weight: 900;
+}
+.play-surface time {
+  font: 800 clamp(15px, 2.2vw, 25px) system-ui;
+  font-variant-numeric: tabular-nums;
+}
+.play-surface input[aria-invalid="true"] {
+  text-decoration: underline wavy #a63831;
+  text-underline-offset: 3px;
+}
+#dispatch {
+  padding: 0.14em 0.4em;
+  background: #fff1cd;
+  color: #162d38;
+  font-weight: 800;
+}
+@media (min-width: 900px) and (min-height: 530px) {
+  .play-surface article {
+    background-image: var(--pass);
+    background-position: left center;
+    background-repeat: no-repeat;
+    background-size: min(4vw, 52px);
+    padding-left: 3.6vw;
+  }
+  .play-surface article::after {
+    display: block;
+    content: attr(data-name);
+    font-size: 0.72em;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+  }
+}
+#raceRoom {
+  width: min(92vw, 43em);
+  max-width: 92vw;
+  background: #fff1cd;
+  color: #162d38;
+  border: 0;
+  border-radius: 5px;
+  outline: 2px solid #162d38;
+  outline-offset: -8px;
+  padding: clamp(18px, 4vh, 34px) clamp(22px, 4vw, 40px);
+}
+#raceRoom::backdrop {
+  background: radial-gradient(ellipse at 50% 85%, #705771, #273957 55%, #152c39);
+}
+#raceRoom h2 {
+  font-size: clamp(36px, 8vh, 74px);
+  line-height: 1.1;
+}
+#raceRoom .edition-line {
+  font-size: 0.8em;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 0.4em 0;
+  border-block: 3px double #162d38;
+  font-weight: 800;
+}
+#raceRoom .passes {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  margin: 1em 0;
+  font-size: 0.8em;
+}
+#raceRoom .passes div + div {
+  border-left: 1px dashed #a69278;
+}
+#raceRoom .passes img {
+  display: block;
+  margin: auto;
+  width: min(12vw, 13vh, 92px);
+}
+#raceRoom form:not([hidden]) {
+  padding: 1em 0;
+  border-block: 1px solid #b5a88c;
+}
+#raceRoom button {
+  border-radius: 4px;
+  background: #24586a;
+  color: white;
+  box-shadow: 0 3px #162d38;
+}
+#raceRoom button:first-child,
+#raceRoom button:hover {
+  background: #f5ba4e;
+  color: #162d38;
+}
+#raceRoom input {
+  background: #fffaf0;
+  border: 2px solid #24586a;
+  border-radius: 4px;
+  width: 6.5em;
+}
+#raceRoom a,
+#raceRoom #roomHelp {
+  color: #24586a;
+}
+#raceRoom output:not(:empty) {
+  color: #a63831;
+}
+@media (max-height: 500px) {
+  #raceRoom {
+    font-size: 12px;
+    width: min(96vw, 620px);
+    padding: 15px 20px;
+  }
+  #raceRoom h2 {
+    font-size: 26px;
+  }
+  #raceRoom p,
+  #raceRoom .passes {
+    margin: 0.4em 0;
+  }
+  #raceRoom form:not([hidden]) {
+    padding: 0.5em 0;
+  }
+  #raceRoom .passes img {
+    width: 10vh;
+  }
+  #dispatch {
+    font-size: 11px;
+  }
+  .play-surface time {
+    font-size: 15px;
   }
 }

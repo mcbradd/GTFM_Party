@@ -1,19 +1,20 @@
-import { raceTags, type RaceMarker } from "./raceTags";
-import { glowReaches } from "./sensors";
+import { courier as expedition, millwater, pressColors } from "./millwater";
+import { type RaceMarker, raceTags } from "./raceTags";
 import {
-  plume,
-  ropeOffset,
-  outlet,
   bank,
   gap,
   type Idea,
+  outlet,
   type Point,
   type Prop,
+  plume,
   type river,
+  ropeOffset,
   water,
 } from "./river";
+import { glowReaches } from "./sensors";
 
-export const seatColors = ["#d12d46", "#1958c0", "#08704f", "#883ba0", "#b34a06", "#16566a"];
+export const seatColors = pressColors;
 export function painter(c: CanvasRenderingContext2D) {
   function box(x: number, y: number, w: number, h: number, color: string | CanvasPattern, r = 0) {
     c.fillStyle = color;
@@ -2504,6 +2505,7 @@ export function painter(c: CanvasRenderingContext2D) {
     disk(-4, -24, 3, cream);
     c.restore();
   }
+  const splashes = new WeakMap<object, { kit: Set<Prop>; at: number }>();
   let facing = 1;
   const drawScene = (
     scene: ReturnType<typeof river>,
@@ -2514,8 +2516,12 @@ export function painter(c: CanvasRenderingContext2D) {
     route?: { start?: Point; parcel?: boolean; zone?: boolean },
     inspected?: Prop,
     angle = 0,
+    edition?: { maker: number; reduced: boolean },
   ) => {
-    landscape(time, scene.bounds);
+    if (edition) {
+      if (edition.reduced) time = 0;
+      millwater(c, edition.maker, scene.bounds.left, scene.bounds.right, time);
+    } else landscape(time, scene.bounds);
     const left = route?.zone && pos ? scene.zoneStart(pos.x) : scene.zoneLeft;
     if (left !== undefined) {
       c.save();
@@ -2668,6 +2674,43 @@ export function painter(c: CanvasRenderingContext2D) {
         prop.burning,
         scene.rainDistance,
       );
+      if (
+        edition &&
+        !prop.pickupOnly &&
+        (prop.oneWay || prop.floating) &&
+        !scene.racers.some((r) => r.cargo?.item === prop)
+      ) {
+        const { x, y } = prop.body.translation();
+        c.save();
+        if (prop.floating && y + prop.h / 2 >= water && y - prop.h / 2 < water) {
+          const vx = prop.body.linvel().x;
+          if (Math.abs(vx) > 4) {
+            const side = Math.sign(vx);
+            for (let j = 0; j < 3; j++)
+              box(x - side * (prop.w / 2 + 8 + j * 10), water + j * 3, 8, 2, cream);
+          }
+        }
+        // Match the orientation test in river.platforms even after a half turn.
+        const angle = prop.body.rotation();
+        const cosine = Math.cos(angle);
+        if (prop.oneWay && Math.abs(cosine) > 0.7) {
+          c.translate(x, y);
+          c.rotate(angle + (cosine < 0 ? Math.PI : 0));
+          const h = prop.h / 2;
+          box(-prop.w / 2, -h, prop.w, 3, cream);
+          for (let x = -prop.w / 2; x < prop.w / 2; x += 12)
+            box(x, h - 3, Math.min(6, prop.w / 2 - x), 3, ink);
+        }
+        c.restore();
+      }
+      if (edition && selected === prop) {
+        const p = prop.body.translation();
+        box(p.x - 15, p.y - 10, 30, 20, seatColors[edition.maker], 4);
+        c.fillStyle = cream;
+        c.textAlign = "center";
+        c.font = "bold 14px system-ui";
+        c.fillText("P" + (edition.maker + 1), p.x, p.y + 5);
+      }
       if (prop.hatchesTo && prop.heat > 0) {
         const { x, y } = prop.body.translation();
         c.beginPath();
@@ -2774,13 +2817,18 @@ export function painter(c: CanvasRenderingContext2D) {
     }
     if (route && !route.parcel && !route.zone) {
       const first = route.start;
-      if (first) courier(first, first.x < 500 ? 1 : -1, time, false);
+      const startIcon = (point: Point) => {
+        const dir = point.x < 500 ? 1 : -1;
+        if (edition) expedition(c, edition.maker, point, dir);
+        else courier(point, dir, time, false);
+      };
+      if (first) startIcon(first);
       if (pos) {
         const carrier = first ? scene.carrierAt(pos) : undefined;
         const marker = carrier ? scene.flagSpot(carrier) : pos;
         c.globalAlpha = scene.routeError(marker, first, carrier) ? 0.3 : 0.85;
         if (first) flag(marker, time);
-        else courier(pos, pos.x < 500 ? 1 : -1, time, false);
+        else startIcon(pos);
         c.globalAlpha = 1;
       }
       return;
@@ -2875,14 +2923,24 @@ export function painter(c: CanvasRenderingContext2D) {
         c.restore();
       });
       scene.racers.forEach((r, i) => {
-        if (!r.finished)
-          courier(
-            r.body.translation(),
-            r.facing,
-            time,
-            Math.abs(r.body.linvel().x) > 5,
-            seatColors[i],
-          );
+        if (r.finished) return;
+        const moving = Math.abs(r.body.linvel().x) > 5;
+        if (!edition) {
+          courier(r.body.translation(), r.facing, time, moving, seatColors[i]);
+          return;
+        }
+        // The runner gets a fresh equipment set at respawn, even when pickup credit survives.
+        let splash = splashes.get(r);
+        if (splash?.kit !== r.refueled) {
+          splash = { kit: r.refueled, at: splash ? time : -1000 };
+          splashes.set(r, splash);
+        }
+        const wet = edition.reduced ? 0 : Math.max(0, 1 - (time - splash.at) / 550);
+        const p = r.body.translation();
+        if (r.standing || (Math.abs(p.y + 24 - bank) < 1 && Math.abs(p.x - 500) > gap / 2)) {
+          box(p.x - 13, p.y + 23, 26, 3, "#162d3899", 2);
+        }
+        expedition(c, i, p, r.facing, moving ? Math.sin(time / 60) * 4 : 0, wet, !!r.cargo);
       });
       const tags = raceTags(scene, markers);
       // Paint every connector before any badge so lines never cross the digits.
@@ -2986,6 +3044,16 @@ export function painter(c: CanvasRenderingContext2D) {
           ? 0.72
           : 0.25;
       object(preview, pos, angle, time);
+      if (edition) {
+        c.save();
+        c.translate(pos.x, pos.y);
+        c.rotate(angle);
+        c.setLineDash([6, 4]);
+        c.lineWidth = 2;
+        c.strokeStyle = ink;
+        c.strokeRect(-preview.w / 2, -preview.h / 2, preview.w, preview.h);
+        c.restore();
+      }
       c.globalAlpha = 1;
     }
   };

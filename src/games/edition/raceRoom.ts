@@ -1,4 +1,5 @@
 import Peer, { type DataConnection } from "peerjs";
+import { names, portrait } from "./millwater";
 
 declare const __BUILD__: { sha: string };
 const address = (code: string) => "gtfm-river-" + code;
@@ -12,8 +13,9 @@ export function raceRoom(receive: Receive, begin: (humans: number[]) => void) {
   dialog.id = "raceRoom";
   dialog.setAttribute("aria-labelledby", "roomTitle");
   dialog.innerHTML = `<h2 id="roomTitle">GTFM_Party</h2>
-    <p>0–6 players · Six rounds</p>
-    <p>Take turns building with words. All six race your course.<br>
+    <div class="edition-line">Millwater &nbsp; / &nbsp; Morning edition &nbsp; / &nbsp; Six rounds</div>
+    <div class="passes">${names.map((name, i) => `<div><img alt="" src="${portrait(i)}"><b>P${i + 1}</b> ${name}</div>`).join("")}</div>
+    <p>Deliver the paper before dawn. Build a course with words.<br>All six race to the flag, including you.<br>
     Finish your own challenge or lose 5 points.</p>
     <form><button type="button">Host a match</button><button type="button" id="soloRace">Solo</button><button type="button" id="demo">Demo</button>
     <input aria-label="Room code" maxlength="6" placeholder="CODE" required pattern="[A-Za-z]{6}" autocapitalize="characters" spellcheck="false" autocomplete="off">
