@@ -81,6 +81,12 @@ try {
   assert.equal(resolve("trotter").animal, "horse");
   assert.equal(resolve("checkerspot").concept, "animal");
   assert(resolve("vessel").waterRide);
+  for (const drink of ["champagne", "margarita", "cocktail"]) {
+    const serving = resolve("glass of " + drink);
+    assert(serving.drinkable);
+    assert.equal(serving.concept, "drink");
+    assert.equal(serving.useKey, resolve(drink).useKey);
+  }
   assert(resolve("gravy").edible);
   assert.equal(resolve("mature puppy").word, "dog");
   assert.equal(resolve("rapid dog").speed, resolve("fast dog").speed);

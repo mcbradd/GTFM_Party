@@ -637,6 +637,8 @@ refine(
   { courseControl: "plate" },
 );
 refine("button|push button|pushbutton", { courseControl: "button", w: 58, h: 34 });
+refine("gravy", { lure: "meat", flavor: "meat" });
+addEnglish(nouns);
 // Register servings before plural, completion and container indexes are built.
 // Keep the drink's effects and use the existing vessel drawings and sizes.
 const servings = new Map<string, string>();
@@ -655,7 +657,15 @@ for (const [drink, base] of [...nouns]) {
     const name = kind + " of " + drink;
     const { vessel, w, h, noun } = nouns.get(model)!;
     if (!nouns.get(name)?.vessel)
-      nouns.set(name, { ...base, noun, vessel, w, h, waterDrop: false });
+      nouns.set(name, {
+        ...base,
+        concept: subject(drink, drink, base.concept),
+        noun,
+        vessel,
+        w,
+        h,
+        waterDrop: false,
+      });
     servings.set(name, drink);
   }
 }
@@ -675,8 +685,6 @@ for (const [name, base] of nouns) {
   if (!nouns.has(full)) nouns.set(full, base);
   if (nouns.get(full) === base) treeNames.set(full, name);
 }
-refine("gravy", { lure: "meat", flavor: "meat" });
-addEnglish(nouns);
 // A plural still names one placement. Keep these forms out of prefix suggestions.
 const { forms, pluralsOnly } = nounForms(nouns);
 
