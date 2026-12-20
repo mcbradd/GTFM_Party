@@ -29,6 +29,7 @@ export function motion(inherit: Inherit) {
       h: 42,
       launchSpeed: 0,
       jumpSpeed: 394,
+      courseSurface: true,
       lure: "toy",
       color: "#a9c932",
     },

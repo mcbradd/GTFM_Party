@@ -2450,6 +2450,21 @@ export function painter(c: CanvasRenderingContext2D) {
       return;
     }
     c.scale(o.speed < 0 ? -1 : 1, 1);
+    if (o.art === "pogo") {
+      c.scale(w / 34, h / 74);
+      box(-6, -36, 12, 73, ink, 4);
+      box(-3, -33, 6, 64, "#c8e1ea", 2);
+      for (const y of [-37, 6]) {
+        box(-17, y, 34, 9, ink, 4);
+        box(-14, y + 2, 28, 4, color, 2);
+      }
+      for (let y = 16; y < 31; y += 5) {
+        box(-8, y, 16, 5, ink, 2);
+        box(-6, y + 1, 12, 2, "#ffc759", 1);
+      }
+      c.restore();
+      return;
+    }
     if (o.art === "broom") {
       c.scale(w / 126, h / 26);
       box(-32, -5, 95, 10, ink, 5);

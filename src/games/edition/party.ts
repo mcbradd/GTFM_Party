@@ -615,7 +615,7 @@ export async function play() {
         r.mode ? action : active ? cargo : "",
         r.cargoOptions.length,
         r.deviceOptions.length,
-        !!r.mode,
+        !!r.mode && (r.mode.kind === "Climb" || !r.mode.item.riderJumpSpeed),
       );
     }
     const loose = scene.props.filter((p) => p.handling === "carry");
@@ -1679,13 +1679,18 @@ export async function play() {
     edits.push(() => scene.remove(placed));
     scene.refreshRaceWind();
     remaining ||= 35;
-    if (modeFor(idea))
+    if (idea.riderJumpSpeed && (modeFor(idea) === "Ride" || modeFor(idea) === "Drive"))
+      status.textContent =
+        "Activate to steer. Tap Jump or press Up to leap. Activate again to exit.";
+    else if (modeFor(idea))
       status.textContent =
         modeFor(idea) === "Ride"
           ? "Activate nearby to ride. Steer and activate again to dismount."
           : modeFor(idea) === "Drive"
             ? "Activate nearby to drive. Steer with movement. Activate again to exit."
             : "Activate nearby to climb. Move up or down. Activate again to let go.";
+    else if (idea.jumpSpeed && !idea.fixed && !idea.unrideable)
+      status.textContent = "Hops on landing. Add rideable to steer and choose when to jump.";
     else if (idea.pickupOnly && idea.thrust)
       status.textContent =
         "Touch for an extra jump. Press Jump again in midair. Each player gets one charge per rocket.";

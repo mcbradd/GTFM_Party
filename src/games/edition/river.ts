@@ -154,6 +154,7 @@ function configure(body: R.RigidBody, idea: Idea) {
         idea.flying ||
         idea.waterRide ||
         idea.roadRide ||
+        (idea.mountAction === "Ride" && !!idea.riderJumpSpeed) ||
         !!idea.animal ||
         !!idea.mood ||
         idea.respondsToFire),
@@ -171,7 +172,8 @@ function configure(body: R.RigidBody, idea: Idea) {
   else if (!collider.collisionGroups()) collider.setCollisionGroups(0xffffffff);
   collider.setDensity(idea.density);
   collider.setFriction(idea.friction);
-  collider.setRestitution(idea.bouncy ? 0.85 : 0.03);
+  // Jumpers supply their own launch impulse and need reliable footing.
+  collider.setRestitution(idea.bouncy && !idea.riderJumpSpeed ? 0.85 : 0.03);
   body.wakeUp();
 }
 
@@ -1723,15 +1725,16 @@ export function river(
     });
     return supported ? Math.min(0.85, prop.friction * 0.55) : 0;
   }
-  function jumpFromSupport(jumper: Prop) {
+  function jumpFromSupport(jumper: Prop, speed = jumper.jumpSpeed) {
     if (jumper.fixed || jumper.flying || jumper.body.linvel().y < -8) return;
     const sole = jumper.body.collider(0);
-    let grounded = false;
+    const depth = jumper.body.translation().y + jumper.h / 2 - water;
+    let grounded = jumper.waterRide && depth > 0 && depth < jumper.h;
     world.contactPairsWith(sole, (other) => {
       const hit = sole.contactCollider(other, 0.8);
       if (hit && hit.normal1.y > 0.65) grounded = true;
     });
-    if (grounded) jumper.body.setLinvel({ x: jumper.body.linvel().x, y: -jumper.jumpSpeed }, true);
+    if (grounded) jumper.body.setLinvel({ x: jumper.body.linvel().x, y: -speed }, true);
   }
   function launchCargo(pad: Prop) {
     const angle = pad.body.rotation();
@@ -2372,7 +2375,8 @@ export function river(
     const v = item.body.linvel();
     const speed = Math.max(230, Math.abs(item.speed) * 1.6);
     const grip = item.roadRide ? traction(item) : 0.18;
-    if (item.waterRide) floatBody(item, item.body.translation().y);
+    if (item.waterRide && item.body.translation().y + item.h / 2 > water)
+      floatBody(item, item.body.translation().y);
     const vy = item.body.linvel().y;
     const y = item.body.translation().y;
     item.body.setLinvel(
@@ -2519,8 +2523,10 @@ export function river(
       if (driver >= 0) {
         const m = inputs[driver];
         steer(mount, m.direction, m.vertical ?? (m.down ? 1 : m.jump ? -1 : 0));
+        if (m.jump && mount.riderJumpSpeed) jumpFromSupport(mount, mount.riderJumpSpeed);
         continue;
       }
+      if (mount.jumpSpeed && !racers.some((r) => r.cargo?.item === mount)) jumpFromSupport(mount);
       if (mount.roadRide) {
         const grip = traction(mount);
         if (grip && mount.speed && !mount.sleeping) {

@@ -117,7 +117,7 @@ export function touchControls(
     secondary: string,
     items: number,
     actions: number,
-    inMode: boolean,
+    blockJump: boolean,
   ) {
     if (action.textContent !== (label || "Activate")) action.textContent = label || "Activate";
     action.disabled = !label;
@@ -126,7 +126,7 @@ export function touchControls(
     if (grab.textContent !== secondaryLabel) grab.textContent = secondaryLabel;
     nextCargo.hidden = items < 2;
     nextAction.hidden = actions < 2;
-    jump.disabled = inMode;
+    jump.disabled = blockJump;
   }
   window.addEventListener("blur", clear);
   document.addEventListener("visibilitychange", clear);

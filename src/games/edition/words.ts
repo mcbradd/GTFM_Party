@@ -150,6 +150,7 @@ export type Traits = {
     | "speedboat"
     | "dolphin"
     | "broom"
+    | "pogo"
     | "pegasus"
     | "dragon"
     | "ghost"
@@ -445,6 +446,16 @@ refine(
   "baseball bat|cricket bat|softball bat|rounders bat|sports bat|batting club|batting paddle",
   { art: "slugger", launchSpeed: 445, w: 103, h: 18, color: "#e7af69" },
 );
+refine(
+  "pogo stick|pogo|pogo ball|space hopper|hopper ball|kangaroo ball|pogo boots|jumping stilts|spring shoes|moon boots",
+  {
+    courseSurface: true,
+    mountAction: "Ride",
+    launchSpeed: 0,
+    jumpSpeed: 465,
+  },
+);
+refine("pogo stick|pogo", { art: "pogo", w: 34, h: 74 });
 refine("rabbit|bunny|bunny rabbit|cottontail|lop|cottontail rabbit|hare|jackrabbit|snowshoe hare", {
   jumpSpeed: 275,
 });
@@ -1020,6 +1031,7 @@ export class UnknownWord extends Error {
 
 type Existing = { word: string; modifiers: string[] };
 const movementTraits = new Set([
+  "jumping",
   "flying",
   "winged",
   "floating",
@@ -1362,6 +1374,9 @@ export function describe(text: string, selected?: Existing) {
     (has("electric") || !!base.powerSource);
   const needsPower =
     generator || has("unpowered") || has("wired") || (!!base.needsPower && !has("electric"));
+  // Parking stops autonomous movement. A rider can still ask for a jump.
+  const leap = !flying && !has("grounded") ? (heavy ? 0.67 : 1) : 0;
+  const jumpSpeed = (has("jumping") ? 465 : (base.jumpSpeed ?? 0)) * leap;
   const outputs = {
     rain: !has("dry") && (has("rainy") || !!base.rain),
     thrust:
@@ -1370,10 +1385,7 @@ export function describe(text: string, selected?: Existing) {
         : (has("rocket-powered") ? 320 : (base.thrust ?? 0)) *
           (has("fast") ? 1.42 : has("slow") ? 0.52 : 1) *
           (heavy ? 0.6 : 1),
-    jumpSpeed:
-      stopped || flying || has("grounded")
-        ? 0
-        : (has("jumping") ? 465 : (base.jumpSpeed ?? 0)) * (heavy ? 0.67 : 1),
+    jumpSpeed: stopped ? 0 : jumpSpeed,
     launchSpeed: stopped
       ? 0
       : has("spring-loaded")
@@ -1427,6 +1439,7 @@ export function describe(text: string, selected?: Existing) {
     ...base,
     mountAction: base.mountAction ?? (has("rideable") && !wheels ? ("Ride" as const) : undefined),
     unrideable: has("unrideable"),
+    riderJumpSpeed: jumpSpeed || (base.animal === "horse" ? 455 * leap : 0),
     climbPath: has("unclimbable")
       ? undefined
       : (base.climbPath ??
@@ -1688,6 +1701,8 @@ const courseTraits = new Set([
   "stationary",
   "tiny",
   "giant",
+  "jumping",
+  "grounded",
   "rideable",
   "unrideable",
   "climbable",
@@ -1929,11 +1944,23 @@ export function coursePiece(
       buoyantLoad;
     const afloat = !sinking && !piece.flying && mobile && !piece.diving && watercraft;
     const rolling = mobile && piece.wheels && !airborne && !afloat;
+    const jumper = mobile && (modifiers.includes("jumping") || !!base.jumpSpeed);
+    if (modifiers.includes("jumping") || modifiers.includes("grounded")) {
+      if (
+        piece.flying ||
+        piece.pinned ||
+        mechanism ||
+        piece.thrust ||
+        piece.fallSpeed ||
+        !(animal || movableLoad || rolling || afloat || piece.noun === "ball")
+      )
+        return;
+    }
     // A saddle grants steering. The noun or another modifier supplies locomotion.
     if (modifiers.includes("rideable") || modifiers.includes("unrideable")) {
       if (
         !mobile ||
-        !(animal || airborne || afloat || rolling) ||
+        !(animal || airborne || afloat || rolling || jumper) ||
         mechanism ||
         piece.thrust ||
         piece.fallSpeed ||
@@ -1976,6 +2003,7 @@ export function coursePiece(
     if (
       (materialEdit ||
         lightEdit ||
+        jumper ||
         airborne ||
         afloat ||
         rolling ||
@@ -2013,7 +2041,7 @@ export function coursePiece(
         continue;
       if (piece.thrust && ["rocket-powered", "fast", "slow"].includes(trait)) continue;
       if (piece.fallSpeed && trait === "parachuting") continue;
-      if ((airborne || afloat || rolling) && beltTraits.has(trait)) continue;
+      if ((airborne || afloat || rolling || jumper) && beltTraits.has(trait)) continue;
       if ((animal || base.art === "ghost") && animalTraits.has(trait)) continue;
       if ((wind && windTraits.has(trait)) || (piece.hasBelt && beltTraits.has(trait))) continue;
       if (!communityAdjectives.has(mod) && !colors.has(mod) && !courseTraits.has(trait)) return;
@@ -2082,6 +2110,7 @@ export function coursePiece(
       const carry =
         portable &&
         !piece.mountAction &&
+        !jumper &&
         !powered &&
         !piece.launchSpeed &&
         (base.courseSurface || base.courseCargo || piece.noun === "ball");
@@ -2110,7 +2139,7 @@ export function coursePiece(
         returns: !piece.animal,
       };
     }
-    if ((animal || weighted) && passive)
+    if ((animal || weighted || jumper) && passive)
       return { ...piece, handling: "push" as const, trigger: undefined };
     // Plain food is a pass-through pickup. Preserve solid supports, mechanisms
     // and loose cargo when the maker explicitly asks for them.
