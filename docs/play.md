@@ -62,7 +62,7 @@ Type a few letters to see matching race pieces. For example, type `shy do` and c
 
 During a race, touch anywhere on the left half of the playfield to center the stick under your thumb. Drag a little to walk or farther to run. The gold arc shows full speed. The stick follows long swipes so you can reverse without dragging all the way back. Lift to reset it.
 
-Keep steering while you tap **Jump** with your right thumb, or drag diagonally up to jump and return to horizontal to keep running. Drag down to drop through a platform. With a word ready, tap the terrain without dragging to place it. A jump alone cannot clear the channel. Build a plank, run across, then jump from the stone arches to the waterwheel deck and the copper flume.
+Keep steering while you tap **Jump** with your right thumb, or drag diagonally up to jump and return to horizontal to keep running. Drag down to drop through a platform. Tap **Build** to create your item. Tapping the terrain leaves your word alone. A jump alone cannot clear the channel. Build a plank, run across, then jump from the stone arches to the waterwheel deck and the copper flume.
 
 Move close to an object to light up its action on the lower right. Tap **Drive** beside a car and steer left or right. Cars, buses, trucks and bikes wait for a driver. For moving traffic, place a `driverless car`, `self-driving truck` or `moving bus`. Speed and direction words such as `fast` or `left` also start the vehicle. Tap **Climb** beside a ladder, tree, boulder or stairs and drag up or down. Release the stick to hold your place. Tap **Exit** to let go, even halfway up a ladder. On a keyboard, E enters and exits. Several players can climb together. A vehicle has one driver. If several players activate it on the same tick, the closest gets the seat. An equal closest tie leaves it open.
 
@@ -104,11 +104,15 @@ Select a piece and choose **Remove**, press **Delete** outside the word field or
 
 ### Make your own crossing
 
-During countdown or racing, type a support such as `long plank` and tap where you want it. **Build** places a platform in the middle of the river or a climbable support beside you. You can also choose **Plank** for a quick crossing. Each racer, including the maker, has seven builds. Use three different item names to unlock your finish. Reusing the same item still works but earns no extra credit. Colors, plurals, spacing and hyphens count as the same name. An `apple`, a `red apple` and a `green apple` earn one credit together. Try a `pear` and a `peach` for the other two. For example, `jet pack`, `jetpack` and `jetpacks` together earn one of the three credits. Only you can stand on your creations. Rivals’ supports have dotted outlines and numbered owner markers. CPU players build after GO and their cards show what they made. A loose crate falls onto the first surface below it. A fixed crate stays at the chosen height on that surface’s layer.
+During countdown or racing, type a word in **Your crossing** or tap a suggestion to fill the field. You can edit the phrase before pressing **Build**. On a keyboard, highlight a suggestion with the arrow keys and press **Build** or **Enter**.
 
-If a word misses, select a suggested phrase or edit the highlighted word. Tap a suggestion to keep editing, then tap **Build** or choose a spot. On a keyboard, use the arrow keys and Enter to build the selected match. Only a placed object spends a build.
+Your item goes straight to the nearest space where it fits. A crate appears beside you, a plank spans the channel at the start, and a boat launches at the water’s edge. If the usual spot is blocked, the game finds the closest opening. Only a successful build counts against your limit. You can also choose **Plank** for a quick crossing.
 
-Build a `plank`, then place a `soccer ball` beside you. Use **Grab** to carry it over the bridge and **Drop** to let it roll. Your personal cargo follows the maker’s items in the numbered list. Only you can grab it. Heavy items such as a `bowling ball` need a push.
+Each racer, including the maker, has seven builds. Use three different item names to unlock your finish. Reusing the same item still works but earns no extra credit. Colors, plurals, spacing and hyphens count as the same name. An `apple`, a `red apple` and a `green apple` earn one credit together. Try a `pear` and a `peach` for the other two. For example, `jet pack`, `jetpack` and `jetpacks` together earn one of the three credits. Only you can stand on your creations. Rivals’ supports have dotted outlines and numbered owner markers. CPU players build after GO and their cards show what they made. A loose crate falls onto the first surface below it. A fixed crate stays where it appears on that surface’s layer.
+
+If the game doesn’t recognize a word, choose a suggestion or edit the highlighted word and try again.
+
+Build a `plank`, then build a `soccer ball`. Use **Grab** to carry it over the bridge and **Drop** to let it roll. Your personal cargo follows the maker’s items in the numbered list. Only you can grab it. Heavy items such as a `bowling ball` need a push.
 
 Build a `plank` and a `hamster ball`. Tap **Ride** to climb inside, roll with the stick and drag diagonally up to jump. Tap **Exit** to step out. Try a `giant zorb` or a `rideable tire`. Loose balls also work with other builds. Drop a `basketball` onto a `moving walkway` or hang a `steel ball` under a magnet.
 

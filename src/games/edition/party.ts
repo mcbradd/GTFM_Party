@@ -203,9 +203,9 @@ export async function play() {
  <nav><div class="word-entry"><input maxlength="64" role="combobox" autocomplete="off" aria-controls="pieces" aria-autocomplete="list" aria-expanded="false" aria-label="Course piece" value="tiny crate"><div id="pieces" role="listbox" aria-label="Race words" hidden></div></div>
  <button id="parcel">Add parcel</button><button id="snackRule" hidden>Require snacks</button><button id="switchRule" hidden>Require switch</button><button id="removePiece" hidden>Remove</button><button id="undo">Undo</button><div id="review" hidden><button id="prior" aria-label="Previous course">&#9664;</button> <span id="courseName" aria-live="polite"></span> <button id="later" aria-label="Next course">&#9654;</button></div><button id="remix" hidden>Remix</button><button id="copyCourse">Copy course</button><input id="manualCourse" aria-label="Course link" readonly hidden><button id="go">Start race</button></nav>
  <form id="crossing" hidden>
-   <label>Type, then tap terrain <input aria-label="Your crossing" role="combobox" aria-autocomplete="list" aria-controls="crossingWords" aria-expanded="false" maxlength="64" autocomplete="off" placeholder="plank, loose crate…"></label>
-   <div id="crossingWords" role="listbox" aria-label="Crossing words" hidden></div>
-   <button>Build</button><button type="button" data-piece="plank">Plank</button><button type="button" data-piece="hot air balloon">Hot air</button>
+   <label>Your crossing <input aria-label="Your crossing" role="combobox" aria-autocomplete="list" aria-controls="crossingWords" aria-expanded="false" maxlength="64" autocomplete="off" placeholder="plank, loose crate…"></label>
+   <div id="crossingWords" role="listbox" tabindex="-1" aria-label="Crossing words" hidden></div>
+   <button type="submit">Build</button><button type="button" data-piece="plank">Plank</button><button type="button" data-piece="hot air balloon">Hot air</button>
  </form>
  <p role="status"></p>
  </main>`;
@@ -365,7 +365,6 @@ export async function play() {
       if (phase === "race") taps.add(code);
     },
     controlChanged,
-    placeCrossing,
   );
   const lens = placementLens(get(".field"), context);
   let touchAim: number | undefined;
@@ -1234,8 +1233,11 @@ export async function play() {
   }
   const crossingForm = get<HTMLFormElement>("#crossing");
   const crossingInput = get<HTMLInputElement>("#crossing input");
+  let draftId = 0;
+  const pendingBuilds: { phrase: string; draft?: number }[] = [];
   if (portraitTest) itemKeyboard(get("main"), input, crossingInput, crossingForm);
   crossingInput.onfocus = () => {
+    draftId++;
     if (!portraitTest) releaseInputs();
     crossingWords.show();
   };
@@ -1255,16 +1257,21 @@ export async function play() {
     if (event.key === "ArrowUp" || event.key === "ArrowDown") {
       if (!crossingWords.open) crossingWords.show();
       if (crossingWords.cycle(event.key === "ArrowUp" ? -1 : 1)) event.preventDefault();
-    } else if (event.key === "Enter") crossingWords.choose();
+    }
   };
+  // Keep the highlighted option through a pointer press. Enter and the
+  // portrait keyboard submit the same form without moving focus.
+  const buildButton = get<HTMLButtonElement>("#crossing [type=submit]");
+  buildButton.onpointerdown = (event) => event.preventDefault();
   crossingForm.onsubmit = (event) => {
     event.preventDefault();
+    crossingWords.choose();
     requestCrossing(crossingInput.value.trim());
   };
   for (const button of crossingForm.querySelectorAll<HTMLButtonElement>("[data-piece]"))
     button.onclick = () => requestCrossing(button.dataset.piece!);
 
-  function buildHint(built: Prop, placed: boolean) {
+  function buildHint(built: Prop) {
     if (built.hasMagnet)
       return built.switchedOff
         ? "Start nearby to pull metal"
@@ -1306,32 +1313,39 @@ export async function play() {
     if (mode && built.waterRide && built.diving) return "Drive · Down dives · Up surfaces";
     if (mode && built.flying) return mode + " · Fly above the flag, then steer down to land";
     if (mode)
-      return (
-        (built.waterRide && !placed ? "At the quay · " : "") + mode + " to steer, Exit to get off"
-      );
+      return (built.waterRide ? "At the quay · " : "") + mode + " to steer, Exit to get off";
     if (built.jumpSpeed && !built.fixed) return "Jumps on landing · Land on top to ride";
     if (built.handling === "carry") return "Grab nearby · Drop to release";
     if (built.round && !built.fixed && !built.waterRide)
       return built.metal ? "Rolls on contact · Magnets pull it" : "Push it to roll";
     return "Up jumps back, Down drops forward";
   }
-  let awaitingBuild = "";
-  function requestCrossing(phrase: string, at?: Point) {
-    if (!room || crossingForm.hidden || awaitingBuild) return;
+  function requestCrossing(phrase: string) {
+    if (!room || crossingForm.hidden) return;
     if (!crossingPiece(phrase)) {
       crossingWords.explain(true);
       return;
     }
+    // Replies arrive in order. A refocused field belongs to the next draft,
+    // even when the player chooses the same word again.
+    const draft = crossingInput.value.trim() === phrase ? draftId : undefined;
+    const last = pendingBuilds.at(-1);
+    if (last?.phrase === phrase && last.draft === draft) return;
     crossingInput.blur();
-    const packet = ["buildCrossing", turn(), phrase, at?.x ?? null, at?.y ?? null];
-    if (room.seat) {
-      if (portraitTest) {
-        // Let the next word start immediately without resubmitting the previous one.
-        awaitingBuild = phrase;
-        crossingInput.value = "";
-      }
-      room.send(packet);
-    } else receive(0, packet);
+    pendingBuilds.push({ phrase, draft });
+    if (portraitTest && draft === draftId) crossingInput.value = "";
+    const packet = ["buildCrossing", turn(), phrase];
+    if (room.seat) room.send(packet);
+    else receive(0, packet);
+  }
+  function buildReply(accepted: boolean) {
+    const request = pendingBuilds.shift();
+    if (request?.draft !== undefined) {
+      if (request.draft !== draftId) return false;
+      crossingInput.value = accepted ? "" : request.phrase;
+    }
+    if (!accepted) status.textContent = "No room for this item. Try moving or using a smaller one.";
+    return true;
   }
 
   function updateControls() {
@@ -1363,14 +1377,11 @@ export async function play() {
     // Only the host assigns the owner. Ordered delivery puts each construction
     // between the same two step packets on all six devices.
     if (!host && kind === "rejectCrossing" && value === room.seat) {
-      crossingInput.value ||= awaitingBuild;
-      awaitingBuild = "";
-      status.textContent = "Place the whole object above the ground.";
+      buildReply(false);
+      return;
     }
     if (kind === "buildCrossing" && (phase === "ready" || phase === "race")) {
-      const seat = host ? from : values[2];
-      const [x, y] = values;
-      const at = typeof x === "number" && typeof y === "number" ? { x, y } : undefined;
+      const seat = host ? from : values[0];
       if (
         typeof seat !== "number" ||
         !Number.isInteger(seat) ||
@@ -1378,18 +1389,17 @@ export async function play() {
         seat >= 6 ||
         typeof value !== "string" ||
         value.length > 64 ||
-        !scene.buildCrossing(seat, value, at)
+        !scene.buildCrossing(seat, value)
       ) {
-        if (seat === room.seat) status.textContent = "Place the whole object in open space.";
+        if (seat === room.seat) buildReply(false);
         else if (host) room.send(["rejectCrossing", turn(), seat]);
         return;
       }
-      if (host) room.send(["buildCrossing", turn(), value, x, y, seat]);
+      if (host) room.send(["buildCrossing", turn(), value, seat]);
       if (seat === room.seat && !demo) {
         const pieces = scene.crossings[seat];
         crossingForm.hidden = pieces.length >= builds;
-        if (!awaitingBuild) crossingInput.value = "";
-        awaitingBuild = "";
+        if (!buildReply(true)) return;
         const built = pieces[pieces.length - 1];
         const layer = scene.objectLayer(built);
         status.textContent =
@@ -1399,7 +1409,7 @@ export async function play() {
           " · " +
           (builds - pieces.length) +
           " builds left · " +
-          buildHint(built, !!at);
+          buildHint(built);
       }
       return;
     }
@@ -1768,15 +1778,8 @@ export async function play() {
     if (e.pointerId === touchAim) cancelAim();
     if (drag?.id === e.pointerId) deselect();
   };
-  function placeCrossing(e: PointerEvent) {
-    if (!crossingForm.hidden && crossingInput.value.trim() && e.isPrimary && e.button === 0) {
-      requestCrossing(crossingInput.value.trim(), locate(e));
-      return true;
-    }
-    return false;
-  }
   canvas.onpointerup = (e) => {
-    if (view.up(e) || placeCrossing(e)) return;
+    if (view.up(e)) return;
     if (input.hidden || !e.isPrimary || e.button !== 0) return;
     // A canceled drag must not place the previous draft on release.
     if (placementPointer !== e.pointerId) return;
@@ -2164,7 +2167,7 @@ export async function play() {
     phase = "ready";
     crossingInput.value = "";
     crossingWords.clear();
-    awaitingBuild = "";
+    pendingBuilds.length = 0;
     crossingForm.hidden = !room || demo;
     if (!room) for (const seat of seats) scene.buildCrossing(seat.i, "plank");
     input.blur();
@@ -2247,6 +2250,7 @@ export async function play() {
     }
   };
   window.onkeydown = (e) => {
+    if (e.target === buildButton && e.code === "Space") return;
     if (e.target instanceof Element && e.target.closest("#raceRoom, #scoreNow, #endRace")) return;
     if (e.target === crossingInput) {
       if (e.key === "Escape") crossingInput.blur();
@@ -2407,7 +2411,7 @@ export async function play() {
           goal.buildKey &&
           !scene.crossings[s.i].some((item) => item.keyType)
         ) {
-          receive(s.i, ["buildCrossing", turn(), "master key", null, null]);
+          receive(s.i, ["buildCrossing", turn(), "master key"]);
           continue;
         }
         const summit = goal === scene.flag;
@@ -2420,7 +2424,7 @@ export async function play() {
           runner.assists.has("balloon") &&
           !scene.crossings[s.i].some((item) => item.thrust)
         ) {
-          receive(s.i, ["buildCrossing", turn(), "jetpack", null, null]);
+          receive(s.i, ["buildCrossing", turn(), "jetpack"]);
           continue;
         }
         const dx = Math.abs(goal.x - p.x);
@@ -2436,14 +2440,11 @@ export async function play() {
             runner.assists.has("hot air balloon") && !runner.assists.has("balloon")
               ? "balloon"
               : "hot air balloon",
-            null,
-            null,
           ]);
         continue;
       }
       const delay = 42 + ((s.i - maker + 6) % 6) * 12;
-      if (ticks >= delay)
-        receive(s.i, ["buildCrossing", turn(), s.i % 2 ? "bridge" : "plank", null, null]);
+      if (ticks >= delay) receive(s.i, ["buildCrossing", turn(), s.i % 2 ? "bridge" : "plank"]);
     }
   }
   function tick(inputs?: number[]) {

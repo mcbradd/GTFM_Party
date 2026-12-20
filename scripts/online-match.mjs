@@ -28,17 +28,34 @@ const courses = [
   ["water bottle", 455, 193],
 ];
 
-async function buildCrossing(p, phrase) {
+async function buildCrossing(p, phrase, selection) {
   const input = p.getByLabel("Your crossing");
-  await input.fill(phrase);
-  await input.press("Enter");
+  if (selection) {
+    await input.fill(phrase.slice(0, -1));
+    const option = p.getByRole("option", { name: phrase, exact: true });
+    const build = p.getByRole("button", { name: "Build", exact: true });
+    if (selection === "tap") {
+      await option.tap();
+      assert.equal(await input.inputValue(), phrase, "Suggestion must stay editable until Build");
+      await p.locator(".touch-move").tap();
+      assert.equal(await input.inputValue(), phrase, "A field tap must not spend a build");
+      await build.tap();
+    } else {
+      await input.press("ArrowDown");
+      assert.equal(await option.getAttribute("aria-selected"), "true");
+      await build.click();
+    }
+  } else {
+    await input.fill(phrase);
+    await input.press("Enter");
+  }
   // In the standard room only a confirmed build clears the field. Other
   // race events can replace the status message before the next frame.
   try {
     await p.waitForFunction(
       () =>
         !document.querySelector("#crossing input").value ||
-        document.querySelector("[role=status]").textContent.startsWith("Place the whole object"),
+        document.querySelector("[role=status]").textContent.startsWith("No room"),
       undefined,
       { timeout: 3500 },
     );
@@ -53,7 +70,7 @@ async function confirmLift(p) {
   // Contact consumes the balloon automatically. A balloon beside a wall
   // can instead be within reach, with E Lift on this player's card.
   const rising = p.locator("#raceGoal").filter({ hasText: /\bLift [1-9]\d*s\b/ });
-  const prompt = p.locator("article.mine small").filter({ hasText: /\bE Lift\b/ });
+  const prompt = p.locator("article.mine small").filter({ hasText: /\bLift\b/ });
   const deadline = Date.now() + 3500;
   await rising.or(prompt).first().waitFor({ timeout: 3500 });
   if (!(await rising.isVisible()) && (await prompt.isVisible())) {
@@ -63,8 +80,11 @@ async function confirmLift(p) {
   await rising.waitFor({ timeout: Math.max(1, deadline - Date.now()) });
 }
 
-async function client() {
-  const page = await browser.newPage({ viewport: { width: 1120, height: 680 } });
+async function client(_, index) {
+  const page = await browser.newPage({
+    viewport: { width: 1120, height: 680 },
+    hasTouch: index === 0,
+  });
   page.setDefaultTimeout(30000);
   page.on("pageerror", (e) => errors.push(e.message));
   // Isolate clipboard writes so concurrent players cannot read each other's exports.
@@ -139,7 +159,8 @@ try {
     await maker.click("#go");
     await all(async (p, j) => {
       await p.waitForFunction(() => document.querySelector("time").innerText.includes("Ready"));
-      if (i !== 1 || j !== 5) await buildCrossing(p, j % 2 ? "bridge" : "plank");
+      if (i === 0 && j < 2) await buildCrossing(p, j ? "bridge" : "plank", j ? "highlight" : "tap");
+      else if (i !== 1 || j !== 5) await buildCrossing(p, j % 2 ? "bridge" : "plank");
       if (i === 0) {
         await p.waitForFunction(() => document.querySelector("time").innerText.includes("GO"));
         await p.waitForFunction(() =>

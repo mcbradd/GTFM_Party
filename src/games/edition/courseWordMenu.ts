@@ -33,10 +33,11 @@ export function courseWordMenu(
   }
   function ready() {
     const idea = crossing ? crossing(input.value) : coursePiece(input.value, target());
-    if (!idea) return "Press Enter to check this phrase.";
+    if (!idea)
+      return crossing ? "Press Build to check this phrase." : "Press Enter to check this phrase.";
     if (repeat?.(idea.useKey))
       return "Same item · You can build it again, but it only counts once.";
-    return "Ready to place " + input.value + ".";
+    return crossing ? `Ready to build ${input.value}.` : `Ready to place ${input.value}.`;
   }
   function choose() {
     const option = options[active];
@@ -146,7 +147,17 @@ export function courseWordMenu(
     show();
     status.textContent = options.length ? "Choose a match or keep typing." : ready();
   });
-  input.addEventListener("blur", clear);
+  input.addEventListener("blur", (event) => {
+    // Tabbing to Build moves focus before the form submits.
+    if (
+      crossing &&
+      event.relatedTarget instanceof HTMLButtonElement &&
+      event.relatedTarget.type === "submit" &&
+      event.relatedTarget.form === input.form
+    )
+      choose();
+    clear();
+  });
   return {
     show,
     clear,

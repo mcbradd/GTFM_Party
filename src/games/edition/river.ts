@@ -374,144 +374,143 @@ export function river(
   // A personal support occupies the same world coordinates on all peers.
   // A support admits only its owner and that seat’s personal transport.
   const crossings = Array.from({ length: 6 }, () => [] as Prop[]);
-  function buildCrossing(seat: number, phrase: string, at?: Point) {
+  // All peers start from the same item-specific target. Use the common start
+  // during countdown rather than the individual positions in the lineup.
+  function crossingTarget(idea: Idea, racer: Racer, pos: Point): Point {
+    const feet = Math.min(bank, Math.round(pos.y + 24));
+    const beside = pos.x + racer.facing * (idea.w / 2 + 24);
+    if (idea.pickupOnly) {
+      // Put gear within reach, including when wading or airborne.
+      if (terrain.path && !staging)
+        return { x: pos.x, y: Math.min(pos.y, pos.y + 24 - idea.h / 2) };
+      return { x: beside, y: feet - idea.h / 2 };
+    }
+    if (idea.hasWind && (idea.art === "fan" || idea.art === "gust") && idea.outlet !== "up") {
+      // Put a tailwind behind the runner and downdrafts over the crossing.
+      if (idea.outlet === "down")
+        return { x: feet < bank - 140 ? pos.x : midstream, y: feet - 190 };
+      const side = idea.outlet === "left" ? 1 : -1;
+      return { x: pos.x + side * (idea.w / 2 + 22), y: feet - idea.h / 2 };
+    }
+    if (transport(idea)) {
+      if (idea.waterRide && !idea.roadRide) {
+        const shore = channel(pos.x).left;
+        const edge = idea.diving && shore === stepOut.x ? shore + stepOut.width : shore;
+        return { x: edge + idea.w / 2 + 1, y: bank - idea.h / 2 };
+      }
+      return { x: pos.x + racer.facing * (idea.w / 2 + 22), y: feet - idea.h / 2 - 18 };
+    }
+    if (idea.climbPath) {
+      const offset =
+        idea.art === "spiral"
+          ? 0
+          : idea.climbPath === "steps"
+            ? idea.w / 2 - 10
+            : 32 * racer.facing;
+      return { x: pos.x + offset, y: feet - idea.h / 2 };
+    }
+    if (
+      (idea.bouncy || idea.launchSpeed) &&
+      terrain.shelves.some(
+        (p) => Math.abs(p.y - feet) < 3 && pos.x >= p.x - 14 && pos.x <= p.x + p.width + 14,
+      )
+    )
+      return { x: pos.x, y: feet - idea.h / 2 };
+
+    // Keep bridges spanning the gap and floating builds over water.
+    // Ordinary solids and cargo should appear beside their owner.
+    if (idea.oneWay || idea.waterRide || idea.hasMagnet) {
+      if (feet >= bank - 140 && pos.x <= terrain.far + 128)
+        return { x: midstream, y: idea.fixed ? bank - 16 + idea.h / 2 : bank - 90 };
+      if (creek && feet >= bank - 140 && pos.x > creek.left - 180 && pos.x < creek.right + 100)
+        return { x: (creek.left + creek.right) / 2, y: feet - idea.h / 2 };
+    }
+    return { x: beside, y: feet - idea.h / 2 };
+  }
+
+  function nearestCrossing(idea: Idea, target: Point, owner: Point, own: Prop[]) {
+    const w = idea.w / 2,
+      h = idea.h / 2;
+    const left = bounds.left + w,
+      right = bounds.right - w;
+    const top = skyTop + h,
+      bottom = riverbed - h;
+    if (left > right || top > bottom || !Number.isFinite(target.x) || !Number.isFinite(target.y))
+      return;
+    // Expand obstacles by the footprint so we can test just the centre.
+    // A belt's casing can be recessed to keep its tread at walking height.
+    const bankLimit = idea.fixed && idea.hasBelt ? Math.max(bank - h, bank - 16 + h) : bank - h;
+    const blocked = banks.map(([a, b]) => ({
+      left: a - w,
+      right: b + w,
+      top: bankLimit,
+      bottom: Infinity,
+    }));
+    for (const s of terrain.path?.solids ?? [])
+      blocked.push({ left: s.x - w, right: s.x + s.width + w, top: s.y - h, bottom: s.bottom + h });
+    if (creek && creek.floor < riverbed)
+      blocked.push({
+        left: creek.left - w,
+        right: creek.right + w,
+        top: creek.floor - h,
+        bottom: Infinity,
+      });
+    // Rivals and their builds never reserve space. Gear may touch its owner.
+    if (!idea.pickupOnly) {
+      if (!idea.climbPath && !idea.oneWay)
+        blocked.push({
+          left: owner.x - 14 - w,
+          right: owner.x + 14 + w,
+          top: owner.y - 24 - h,
+          bottom: owner.y + 24 + h,
+        });
+      for (const item of [...props, ...own]) {
+        if (item.pickupOnly || item.passage) continue;
+        const p = item.body.translation();
+        const angle = item.round ? 0 : item.body.rotation();
+        const c = Math.abs(Math.cos(angle)),
+          s = Math.abs(Math.sin(angle));
+        const dx = w + (item.w * c + item.h * s) / 2;
+        const dy = h + (item.w * s + item.h * c) / 2;
+        blocked.push({ left: p.x - dx, right: p.x + dx, top: p.y - dy, bottom: p.y + dy });
+      }
+    }
+
+    // For axis-aligned footprints the nearest point is the target, its
+    // projection on an edge, or an intersection of edges. No grid search.
+    const xs = [Math.max(left, Math.min(right, target.x))];
+    const ys = [Math.max(top, Math.min(bottom, target.y))];
+    for (const box of blocked) {
+      if (box.left >= left && box.left <= right) xs.push(box.left);
+      if (box.right >= left && box.right <= right) xs.push(box.right);
+      if (box.top >= top && box.top <= bottom) ys.push(box.top);
+      if (box.bottom >= top && box.bottom <= bottom) ys.push(box.bottom);
+    }
+    let best: Point | undefined;
+    let distance = Infinity;
+    for (const x of xs)
+      for (const y of ys) {
+        const d = (x - target.x) ** 2 + (y - target.y) ** 2;
+        if (
+          d >= distance ||
+          blocked.some((b) => x > b.left && x < b.right && y > b.top && y < b.bottom)
+        )
+          continue;
+        best = { x, y };
+        distance = d;
+        if (!d) return best;
+      }
+    return best;
+  }
+
+  function buildCrossing(seat: number, phrase: string) {
     const racer = racers[seat];
     if (!racer || racer.finished || crossings[seat].length >= builds) return false;
     const idea = crossingPiece(phrase);
     if (!idea) return false;
-    // A land vehicle waits beside its owner. A boat launches at the
-    // near lip where the runner can board it from the quay.
-    const ride = transport(idea);
     const pos = staging ? start : racer.body.translation();
-    const feet = Math.min(bank, Math.round(pos.y + 24));
-    let spot = at;
-    if (!spot) {
-      if (terrain.path && idea.pickupOnly && !staging) {
-        // Equip gear at the runner when no world position was selected.
-        const wet = pos.y + 24 > bank + 1;
-        const span = channel(pos.x);
-        // Resting contacts can settle a fraction of a unit into the floor.
-        // Snap to the support and slide wider gear away from adjacent walls.
-        const half = idea.w / 2;
-        let x = Math.max(
-          (wet ? span.left : bounds.left) + half,
-          Math.min((wet ? span.right : bounds.right) - half, pos.x),
-        );
-        let floor = wet ? riverbed : bank;
-        for (const block of terrain.path.solids) {
-          if (x + half <= block.x || x - half >= block.x + block.width) continue;
-          if (pos.y + 24 <= block.y + 1 || (pos.x >= block.x && pos.x <= block.x + block.width))
-            floor = Math.min(floor, block.y);
-          else if (pos.x < block.x) x = block.x - half;
-          else if (pos.x > block.x + block.width) x = block.x + block.width + half;
-        }
-        spot = { x, y: Math.min(pos.y, Math.min(floor, pos.y + 24) - idea.h / 2) };
-      } else if (idea.pickupOnly) {
-        spot = {
-          x: pos.x + racer.facing * (idea.w / 2 + 24),
-          y: Math.max(skyTop + idea.h / 2, feet - idea.h / 2),
-        };
-      } else if (
-        idea.hasWind &&
-        (idea.art === "fan" || idea.art === "gust") &&
-        idea.outlet !== "up"
-      ) {
-        // Put a tailwind behind the runner and downdrafts over the crossing.
-        if (idea.outlet === "down")
-          spot = {
-            x: feet < bank - 140 ? pos.x : midstream,
-            y: Math.max(skyTop + idea.h / 2, feet - 190),
-          };
-        else {
-          const side = idea.outlet === "left" ? 1 : -1;
-          spot = {
-            x: pos.x + side * (idea.w / 2 + 22),
-            y: Math.max(skyTop + idea.h / 2, feet - idea.h / 2),
-          };
-        }
-      } else if (ride && idea.waterRide && !idea.roadRide) {
-        const shore = channel(pos.x).left;
-        const edge = idea.diving && shore === stepOut.x ? shore + stepOut.width : shore;
-        spot = { x: edge + idea.w / 2 + 1, y: bank - idea.h / 2 };
-      } else if (ride) {
-        spot = { x: pos.x + racer.facing * (idea.w / 2 + 22), y: feet - idea.h / 2 - 18 };
-      } else if (idea.climbPath) {
-        const x =
-          pos.x +
-          (idea.art === "spiral"
-            ? 0
-            : idea.climbPath === "steps"
-              ? idea.w / 2 - 10
-              : 32 * racer.facing);
-        spot = {
-          x: Math.max(bounds.left + idea.w / 2, Math.min(bounds.right - idea.w / 2, x)),
-          y: Math.max(skyTop + idea.h / 2, feet - idea.h / 2),
-        };
-      } else {
-        const onTrail = creek && (feet < bank - 140 || pos.x > terrain.far + 128);
-        const atCreek =
-          onTrail && feet >= bank - 140 && pos.x > creek.left - 180 && pos.x < creek.right + 100;
-        const x = atCreek
-          ? (creek.left + creek.right) / 2
-          : onTrail
-            ? pos.x + racer.facing * (idea.w / 2 + 24)
-            : midstream;
-        const surface = Math.min(
-          bank,
-          ...(terrain.path?.solids ?? [])
-            .filter((s) => x + idea.w / 2 > s.x && x - idea.w / 2 < s.x + s.width)
-            .map((s) => s.y),
-        );
-        const landing = terrain.shelves.find(
-          (p) => Math.abs(p.y - feet) < 3 && pos.x >= p.x - 14 && pos.x <= p.x + p.width + 14,
-        );
-        const placement = landing && (idea.bouncy || idea.launchSpeed) ? pos.x : x;
-        let y = onTrail
-          ? Math.min(surface, feet) - idea.h / 2
-          : idea.fixed
-            ? bank - 16 + idea.h / 2
-            : bank - 90;
-        // Before GO several loads can spawn without a physics step between them.
-        if (!idea.fixed)
-          for (const base of crossings[seat]) {
-            const p = base.body.translation();
-            // Leave space below a raised magnet so material determines what lifts.
-            if (base.hasMagnet && p.y + base.h / 2 <= y - idea.h / 2) continue;
-            if (!base.pickupOnly && Math.abs(placement - p.x) < (base.w + idea.w) / 2)
-              y = Math.min(y, p.y - (base.h + idea.h) / 2 - 2);
-          }
-        spot = { x: placement, y };
-      }
-    }
-    if (
-      !Number.isFinite(spot.x) ||
-      !Number.isFinite(spot.y) ||
-      spot.x < bounds.left + idea.w / 2 ||
-      spot.x > bounds.right - idea.w / 2 ||
-      spot.y < skyTop + idea.h / 2 ||
-      spot.y + idea.h / 2 > riverbed ||
-      ((spot.x - idea.w / 2 < terrain.near || spot.x + idea.w / 2 > terrain.far) &&
-        spot.y + idea.h / 2 > bank &&
-        // Recess a fixed belt's casing so the tread stays within walking height.
-        !(idea.fixed && idea.hasBelt && spot.y - idea.h / 2 <= bank - 16) &&
-        !(
-          creek &&
-          spot.x - idea.w / 2 >= creek.left &&
-          spot.x + idea.w / 2 <= creek.right &&
-          spot.y + idea.h / 2 <= creek.floor
-        ))
-    )
-      return false;
-    if (
-      terrain.path?.solids.some(
-        (s) =>
-          spot.x + idea.w / 2 > s.x &&
-          spot.x - idea.w / 2 < s.x + s.width &&
-          spot.y + idea.h / 2 > s.y &&
-          spot.y - idea.h / 2 < s.bottom,
-      )
-    )
-      return false;
+    const spot = nearestCrossing(idea, crossingTarget(idea, racer, pos), pos, crossings[seat]);
+    if (!spot) return false;
     const body = createPropBody(idea, spot, 0);
     const piece = { ...idea, body, heat: 0, burning: false, fuel: 4 };
     if (!idea.pickupOnly)

@@ -4,7 +4,6 @@ export function touchControls(
   codes: string[],
   tap: (code: string) => void,
   changed: (event: Event) => void,
-  tapField: (event: PointerEvent) => void,
 ) {
   const held = new Map<number, string[]>();
   const zone = document.createElement("div");
@@ -19,7 +18,7 @@ export function touchControls(
   zone.hidden = panel.hidden = true;
   field.append(zone, panel);
   const deadZone = 5;
-  let stick: { id: number; x: number; y: number; radius: number; moved: boolean } | undefined;
+  let stick: { id: number; x: number; y: number; radius: number } | undefined;
   let horizontal = 0,
     vertical = 0;
 
@@ -43,15 +42,7 @@ export function touchControls(
     zone.classList.remove("active", "steering", "running");
   }
   function release(e: PointerEvent) {
-    if (stick?.id === e.pointerId) {
-      // A tap with a word prepared still places it on the left of the field.
-      const place =
-        e.type === "pointerup" &&
-        !stick.moved &&
-        Math.hypot(e.clientX - stick.x, e.clientY - stick.y) <= deadZone;
-      center();
-      if (place) tapField(e);
-    }
+    if (stick?.id === e.pointerId) center();
     if (held.delete(e.pointerId)) {
       changed(e);
       highlight();
@@ -74,7 +65,6 @@ export function touchControls(
       x: e.clientX,
       y: e.clientY,
       radius: ring.offsetWidth * 0.3,
-      moved: false,
     };
     position(stick.x, stick.y);
     zone.classList.add("active");
@@ -87,7 +77,6 @@ export function touchControls(
     let dx = e.clientX - stick.x,
       dy = e.clientY - stick.y;
     const distance = Math.hypot(dx, dy);
-    if (distance > deadZone) stick.moved = true;
     // Slide only the excess travel into the base. Reversing after a long
     // swipe takes the same thumb movement as reversing at the rim.
     if (distance > radius) {
