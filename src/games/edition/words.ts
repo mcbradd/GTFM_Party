@@ -713,6 +713,13 @@ for (const [noun, ...variants] of [
   ["wing", "pair of wings"],
   ["parachute", "parachutes"],
   ["gray whale", "grey whale"],
+  // These have dedicated artwork, but adding wings to an animal never
+  // grants another use of the same noun in a three-item race.
+  ["horse", "flying horse", "winged horse"],
+  ["unicorn", "winged unicorn"],
+  ["thoroughbred", "thoroughbred horse"],
+  ["show jumper", "show jumping horse", "showjumping horse"],
+  ["draft horse", "draught horse", "workhorse", "cart horse"],
 ]) {
   for (const variant of variants) useNames.set(compact(variant), noun);
 }

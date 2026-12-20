@@ -142,6 +142,8 @@ Build a `plank` and a `skateboard`. Tap **Ride** and steer across the bridge. Dr
 
 Try `a car I can drive and jump`, `a horse I can mount and jump` or `a skateboard I can ride on and jump`. Tap **Drive** or **Ride** and drag diagonally up to leap forward. For a water crossing, try `a kayak I can paddle` or `a boat I can sail`. Add `with a rocket engine` for more speed.
 
+Try a `race horse` for speed, a `show jumper` for higher fences or a heavy `draft horse` for a short hop. Tap **Ride** and drag diagonally up and forward. A `horse`, a `flying horse` and a `horse with wings` count once together. A `racehorse` and a `race horse` also share one credit.
+
 Place a **parked horse** before a low obstacle. Tap **Ride**, then drag up and forward in one motion to jump. Return the stick to horizontal before the next jump. You can also tap **Jump** or press Up. A **parked pogo stick** or **parked jumping car** works too. A **hopping crate** jumps on its own. Add **rideable** to take control of its jumps.
 
 While climbing, riding or driving, **Exit** stays available. The **Grab** button changes to the nearby action, such as **Play** beside a bell or **Eat** beside an apple. Press **F** on a keyboard. Use **Next action** or **R** to choose between targets. Only players who use a switch get credit, even when everyone can hear it.

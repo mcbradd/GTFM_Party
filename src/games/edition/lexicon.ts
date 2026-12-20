@@ -545,7 +545,7 @@ export function extendLibrary(nouns: Map<string, Traits>) {
     floating: true,
     speed: 68,
   });
-  inherit("block", "horse|stallion|mare|mustang|gelding|steed|racehorse|thoroughbred|zebra", {
+  inherit("block", "horse|stallion|mare|mustang|gelding|steed|zebra", {
     animal: "horse",
     mountAction: "Ride",
     seeks: "produce",
@@ -553,6 +553,16 @@ export function extendLibrary(nouns: Map<string, Traits>) {
     h: 88,
     speed: 153,
     color: "#b0643a",
+  });
+  inherit("horse", "racehorse|race horse|thoroughbred|thoroughbred horse", { speed: 195 });
+  inherit("horse", "show jumper|showjumper|show jumping horse|showjumping horse", {
+    riderJumpSpeed: 560,
+  });
+  inherit("horse", "draft horse|draught horse|workhorse|work horse|cart horse|carthorse", {
+    heavy: true,
+    w: 155,
+    h: 100,
+    speed: 112,
   });
   inherit("horse", "pony|donkey|mule|foal|colt|filly|burro", {
     w: 99,
