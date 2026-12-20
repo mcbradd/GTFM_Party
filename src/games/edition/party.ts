@@ -390,14 +390,14 @@ export async function play() {
   const adjective = new URLSearchParams(location.search).get("adjective");
   if (!requested && adjective && communityAdjectives.has(adjective))
     input.value = adjective + " crate";
-  let circuit: string[] = [];
+  let placementQueue: string[] = [];
   input.addEventListener("input", () => {
-    circuit = [];
+    placementQueue = [];
   });
   function placementHint() {
     return (
-      "Choose where to place the " + circuit[0] + "." +
-      (circuit.length > 1 ? " " + circuit.length + " pieces left." : "")
+      "Choose where to place the " + placementQueue[0] + "." +
+      (placementQueue.length > 1 ? " " + placementQueue.length + " pieces left." : "")
     );
   }
   let draft = input.value;
@@ -1588,7 +1588,7 @@ export async function play() {
     scene = courseRiver();
     scene.lineUp();
     edits.length = 0;
-    circuit = [];
+    placementQueue = [];
     parcelMode(false);
     seats.forEach((s) => {
       s.finish = null;
@@ -1742,7 +1742,7 @@ export async function play() {
     if (last) {
       last();
       parcelMode(false);
-      status.textContent = circuit.length && circuit[0] === input.value
+      status.textContent = placementQueue.length && placementQueue[0] === input.value
         ? placementHint()
         : scene.snackGoal
         ? snackBriefing()
@@ -1954,7 +1954,7 @@ export async function play() {
       return;
     }
     const previous = input.value;
-    const pending = circuit[0] === previous ? circuit : [];
+    const pending = placementQueue[0] === previous ? placementQueue : [];
     let remainingParts = idea.nextBuilds ?? pending.slice(1);
     if (idea.nextBuilds?.length === 1) {
       const partner = coursePiece(idea.nextBuilds[0]);
@@ -1970,25 +1970,25 @@ export async function play() {
     }
     if (scene.props.length + remainingParts.length + 1 > 8) {
       status.textContent =
-        "This connection needs " + (remainingParts.length + 1) +
+        "This list needs " + (remainingParts.length + 1) +
         " spaces. Remove a piece or shorten the list.";
       return;
     }
     scene.drop(idea, pos);
     replaceOnFocus = true;
     const placed = scene.props.at(-1)!;
-    circuit = remainingParts;
+    placementQueue = remainingParts;
     edits.push(() => {
       scene.remove(placed);
       if ((pending.length || idea.nextBuilds) && input.value === (remainingParts[0] ?? previous)) {
         input.value = previous;
-        circuit = pending;
+        placementQueue = pending;
       }
     });
     scene.refreshRaceWind();
     remaining ||= buildSeconds;
-    if (circuit.length) {
-      input.value = circuit[0];
+    if (placementQueue.length) {
+      input.value = placementQueue[0];
       status.textContent = placementHint();
     } else if (idea.doorway && idea.climbPath && !scene.remotelyControlled(placed)) {
       const entry = idea.locked ? "Use " + lockHint(idea) : "Open the door";

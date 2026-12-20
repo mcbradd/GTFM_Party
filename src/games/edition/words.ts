@@ -2487,7 +2487,7 @@ export function legacyPlaceName(name: string, version: number) {
 }
 
 export type CoursePiece = ReturnType<typeof describe> & {
-  // Maker suggestion only. Each placed endpoint has its own saved name.
+  // Maker suggestions only. Each placed object has its own saved name.
   nextBuilds?: string[];
   miniature?: ReturnType<typeof describe>;
   rewards?: ReturnType<typeof describe>[];
@@ -2502,9 +2502,10 @@ function circuitColor(piece: CoursePiece) {
   return (piece.doorway ? piece.lockTint : piece.motorTint)?.name ?? piece.sampleColor;
 }
 
+const quantityPrefix = /^([1-8]|one|two|three|four|five|six|seven|eight) /;
 // Try the longest complete object first. The "and" in a hotel with a
-// gate and stairs belongs to the hotel, even in a list of machines.
-function circuitSide(text: string) {
+// gate and stairs belongs to the hotel, even in a longer list.
+function buildParts(text: string, circuit: boolean) {
   const parts = text.split(" and ");
   const result: { name: string; piece: CoursePiece }[] = [];
   while (parts.length) {
@@ -2512,28 +2513,41 @@ function circuitSide(text: string) {
     let count = parts.length;
     for (; count; count--) {
       let name = parts.slice(0, count).join(" and ");
-      if (result.length)
+      if (circuit && result.length)
         name = name.replace(
           /^(?:(?:open|unlock|start|power|control|activate)s?|turns? on|switch(?:es)? on) /,
           "",
         );
       name = name.replace(/^(?:an?|the) /, "");
-      const quantity = name.match(/^([1-7]|one|two|three|four|five|six|seven) /);
+      const quantity = name.match(quantityPrefix);
       let copies = 1;
       if (quantity) {
         copies =
           Number(quantity[1]) ||
-          "zero one two three four five six seven".split(" ").indexOf(quantity[1]);
+          "zero one two three four five six seven eight".split(" ").indexOf(quantity[1]);
         name = name.slice(quantity[0].length);
-        if (forms.has(name)) name = useName(name);
+        // A score alias may strip a serving or an item's equipment.
+        // Singularize only when the underlying object is identical.
+        const singular = forms.get(name);
+        if (singular && lookup(name) === lookup(singular)) name = singular;
       }
       let piece = singlePiece(name);
-      if (!piece?.courseControl && !piece?.linked) {
+      if (circuit && !piece?.courseControl && !piece?.linked) {
         name = "linked " + name;
         piece = singlePiece(name);
       }
-      if (!piece?.courseControl && !piece?.linked) continue;
-      if (result.length && !!result[0].piece.courseControl !== !!piece.courseControl) return;
+      if (!piece || (circuit && !piece.courseControl && !piece.linked)) continue;
+      // A count belongs to the named keys, not to an implicit ring
+      // made by combining them with the next item in the list.
+      if (
+        quantity &&
+        count > 1 &&
+        piece.keyRing &&
+        !/\b(?:rings?|sets?|bunch(?:es)?|keyrings?|keychains?)\b/.test(name)
+      )
+        continue;
+      if (circuit && result.length && !!result[0].piece.courseControl !== !!piece.courseControl)
+        return;
       if (result.length + copies > 8) return;
       for (let i = 0; i < copies; i++) result.push({ name, piece });
       break;
@@ -2550,9 +2564,9 @@ function circuitBuild(text: string): CoursePiece | undefined {
     /^(.+?) (?:(?:that|which) )?(?:(?:(?:is|are) )?(?:controlled|powered|operated|activated|opened|triggered) by|(?:opens?|starts?|runs?|turns? on) with|(?:linked|connected|wired) to|for|(?:to |that |which )(?:open|unlock|start|power|control|activate|turn on)|opens|unlocks|starts|powers|controls|activates|turns on) (.+)$/,
   );
   if (!pair) return;
-  const left = circuitSide(pair[1]);
+  const left = buildParts(pair[1], true);
   if (!left) return;
-  const right = circuitSide(pair[2]);
+  const right = buildParts(pair[2], true);
   if (!right || !!left[0].piece.courseControl === !!right[0].piece.courseControl) return;
   const group = [...left, ...right];
   if (group.length > 8) return;
@@ -2581,7 +2595,24 @@ export function coursePiece(
   target?: Existing & { name?: string },
   personal = false,
 ): CoursePiece | undefined {
-  return singlePiece(text, target, personal) ?? (personal ? undefined : circuitBuild(text));
+  const piece = singlePiece(text, target, personal);
+  if (piece || personal || target || invalidDraft(text)) return piece;
+  const circuit = circuitBuild(text);
+  if (circuit) return circuit;
+  // Single builds, including filled containers and key rings, take
+  // priority. Only makers can place a list across multiple course slots.
+  const phrase = searchKey(text);
+  if (!text.includes(",") && !phrase.includes(" and ") && !quantityPrefix.test(phrase)) return;
+  // A comma can separate a chest's contents from the next placement.
+  // Keep that boundary even when the next item could fit inside it.
+  const parts = [];
+  for (const entry of text.split(/,\s*(?:and\s+)?/i)) {
+    const group = buildParts(searchKey(entry).trimEnd(), false);
+    if (!group || parts.length + group.length > 8) return;
+    parts.push(...group);
+  }
+  if (parts.length === 1) return parts[0].piece;
+  return { ...parts[0].piece, nextBuilds: parts.slice(1).map(({ name }) => name) };
 }
 
 function singlePiece(
