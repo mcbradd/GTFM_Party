@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+368.1** · [5b07761](https://github.com/mcbradd/GTFM_Party/commit/5b07761cbece515b50ac04238de6c2e5aa2725c9) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50594331571) · Built 2026-12-20T07:03:58.577Z
+Verified **v0.1.2+369.1** · [51f143e](https://github.com/mcbradd/GTFM_Party/commit/51f143ed64a288a063470195e7b41d649b049f05) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50595052510) · Built 2026-12-20T07:11:54.340Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [51f143e](https://github.com/mcbradd/GTFM_Party/commit/51f143ed64a288a063470195e7b41d649b049f05) | Let six players collect the same maker coins and gems independently (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [5b07761](https://github.com/mcbradd/GTFM_Party/commit/5b07761cbece515b50ac04238de6c2e5aa2725c9) | Let six racers open treasure chests and safes independently with contextual actions (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [07c5c9c](https://github.com/mcbradd/GTFM_Party/commit/07c5c9ce39433f820b3041730f0f2c7155c6f330) | Give each racer reusable keys and match them to shared gate locks (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [aa9555c](https://github.com/mcbradd/GTFM_Party/commit/aa9555cd0dd799ac954110c40a62ee64dd462f10) | Open shared gates by hand or matching control and wait for racers to clear (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
