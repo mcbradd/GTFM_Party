@@ -554,7 +554,10 @@ export async function play() {
       if (runner.layer === summit.layer && tasks.length) hint = "";
       else
         hint = craft.body.translation().y + craft.h / 2 > summit.y + 1 ? "↑ Fly higher" : "↓ Land";
-    } else if (position.x < scene.terrain.far && position.y > bank + 30)
+    } else if (craft?.waterRide && position.x < scene.terrain.far) {
+      hint =
+        scene.dockedBank(craft) === scene.terrain.far ? "Exit onto the bank" : "→ Steer across";
+    } else if (!craft && position.x < scene.terrain.far && position.y > bank + 30)
       hint = "Jump left to the quay";
     else if (!craft && runner.grace && scene.terrain.jumpAhead(position.x, position.y + 24, 1))
       hint += " · ↑ Leap";

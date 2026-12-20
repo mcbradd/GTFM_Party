@@ -147,6 +147,7 @@ export type Traits = {
     | "tractor"
     | "robot"
     | "eagle"
+    | "surfboard"
     | "raft"
     | "speedboat"
     | "dolphin"
@@ -236,7 +237,7 @@ function refine(names: string, traits: Partial<Traits>) {
 }
 family(
   "plank",
-  "board|wood|beam|bridge|walkway|log|tree trunk|surfboard|door|ladder|stairs|stick|platform|drawbridge|footbridge|diving board|skateboard|ramp",
+  "board|wood|beam|bridge|walkway|log|tree trunk|door|ladder|stairs|stick|platform|drawbridge|footbridge|diving board|skateboard|ramp",
 );
 family(
   "crate",
@@ -280,8 +281,8 @@ refine("eagle|dragon|pegasus|pterodactyl", { lift: 1.6 });
 refine("eagle", { art: "eagle", color: "#905633" });
 refine("dragon", { art: "dragon", color: "#43bd82" });
 refine("bee|butterfly", { lift: 0.2 });
-refine("stick|board|log|door|ladder|surfboard|skateboard|diving board", { w: 170 });
-refine("log|surfboard|beach ball|bubble|ice cube", { floating: true });
+refine("stick|board|log|door|ladder|skateboard|diving board", { w: 170 });
+refine("log|beach ball|bubble|ice cube", { floating: true });
 refine("tower|wall|pillar", { h: 152 });
 refine("whale|dragon|ship|pirate ship|bus|train|car|truck|bed|couch|sofa|mattress", { w: 190 });
 refine("marble|tennis ball|apple|egg|goldfish|bee", { w: 32, h: 32 });

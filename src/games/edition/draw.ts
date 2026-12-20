@@ -2550,6 +2550,16 @@ export function painter(c: CanvasRenderingContext2D) {
       c.restore();
       return;
     }
+    if (o.art === "surfboard") {
+      c.scale(w / 170, h / 18);
+      path(ink, -85, -8, 52, -8, 85, -9, 75, 2, 56, 8, -64, 8, -85, 3);
+      path(color, -82, -5, 52, -5, 78, -6, 72, 0, 55, 5, -63, 5, -82, 1);
+      path("#fff4cd", -61, -5, -49, -5, -54, 5, -66, 4);
+      path("#fff4cd", 41, -5, 53, -5, 48, 5, 36, 5);
+      box(-34, -8, 68, 4, ink, 2);
+      c.restore();
+      return;
+    }
     if (o.art === "raft") {
       c.scale(w / 152, h / 36);
       for (const y of [-18, 0]) {

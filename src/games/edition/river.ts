@@ -2510,12 +2510,9 @@ export function river(
         x: center.x + exit * (item.w / 2 + 17),
         y: center.y + (exit ? item.h / 2 - 25 : -item.h / 2 - 25),
       }));
-      if (item.waterRide && center.y >= bank && center.x > terrain.near && center.x < terrain.far) {
-        if (Math.abs(center.x + item.w / 2 - terrain.far) <= 12)
-          exits.unshift({ x: terrain.far + 17, y: bank - 25 });
-        else if (Math.abs(center.x - item.w / 2 - terrain.near) <= 12)
-          exits.unshift({ x: terrain.near - 17, y: bank - 25 });
-      }
+      const dock = dockedBank(item);
+      if (dock !== undefined)
+        exits.unshift({ x: dock + (dock === terrain.far ? 17 : -17), y: bank - 25 });
       for (const pos of exits) {
         if (pos.x < bounds.left + 14 || pos.x > bounds.right - 14 || pos.y < 24) continue;
         if (
@@ -2624,6 +2621,14 @@ export function river(
         break;
       }
     }
+  }
+  // Share the dry landing target between the rider hint and Exit.
+  function dockedBank(item: Prop) {
+    if (!item.waterRide) return;
+    const { x, y } = item.body.translation();
+    if (y < bank || x <= terrain.near || x >= terrain.far) return;
+    if (Math.abs(x + item.w / 2 - terrain.far) <= 12) return terrain.far;
+    if (Math.abs(x - item.w / 2 - terrain.near) <= 12) return terrain.near;
   }
   function steer(item: Prop, horizontal: number, vertical: number) {
     const v = item.body.linvel();
@@ -3321,6 +3326,7 @@ export function river(
     racers,
     lineUp,
     raceDevices,
+    dockedBank,
     carryables,
     nearestDevice,
     nextSnack,

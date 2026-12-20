@@ -32,10 +32,38 @@ export function aquatic(inherit: Inherit) {
     "inner tube|rubber ring|swim ring|swimming ring|pool ring|life ring|lifebuoy|life buoy|life saver|pool noodle|floatie|floaty|pool mattress|pool lounger|lilypad|water lily pad",
     { w: 106, h: 24, color: "#27bac3" },
   );
+  inherit("pool float", "surfboard|surf board|surfing board", {
+    w: 170,
+    h: 18,
+    color: "#ff7853",
+    art: "surfboard",
+    mountAction: "Ride",
+  });
   inherit(
-    "pool float",
-    "kickboard|kick board|paddle board|paddleboard|stand up paddleboard|boogie board|bodyboard|body board|wakeboard|wake board|skimboard|water ski|water skis",
-    { w: 106, h: 24, color: "#27bac3", mountAction: "Ride" },
+    "surfboard",
+    "paddle board|paddleboard|stand up paddleboard|stand up paddle board|sup|sup board|longboard surfboard|longboard surf board",
+    {
+      w: 190,
+      h: 22,
+      color: "#27bac3",
+    },
+  );
+  inherit(
+    "surfboard",
+    "shortboard|short board|shortboard surfboard|fish surfboard|skimboard|skim board|wakeboard|wake board|kneeboard|knee board",
+    {
+      w: 132,
+      color: "#ffd245",
+    },
+  );
+  inherit(
+    "surfboard",
+    "kickboard|kick board|boogie board|boogieboard|bodyboard|body board|water ski|water skis",
+    {
+      w: 106,
+      h: 20,
+      color: "#27bac3",
+    },
   );
   inherit(
     "stick",
