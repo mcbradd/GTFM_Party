@@ -3237,7 +3237,7 @@ export function painter(c: CanvasRenderingContext2D) {
     if (held) facing = Math.sign(held.body.translation().x - person.x) || facing;
     if (!scene.racers.length) courier(person, facing, time, Math.abs(vx) > 5);
     else {
-      const loose = scene.props.filter((p) => p.handling === "carry");
+      const loose = scene.carryables(viewer);
       if (loose.length > 1)
         loose.forEach((item, i) => {
           if (scene.racers.some((r) => r.cargo?.item === item)) return;

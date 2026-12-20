@@ -638,7 +638,6 @@ export async function play() {
         !!r.mode && (r.mode.kind === "Climb" || !r.mode.item.riderJumpSpeed),
       );
     }
-    const loose = scene.props.filter((p) => p.handling === "carry");
     seats.forEach(({ card, control: binding, i, score }) => {
       const control = touchScreen && binding === "WASD" ? "Touch" : binding;
       const target = scene.racers[i].target;
@@ -668,6 +667,7 @@ export async function play() {
       // Use the same order as the numbered items and lettered devices on
       // the course. Keep showing the number when a runner picks up the item.
       const item = cargo?.item ?? nearby;
+      const loose = scene.carryables(i);
       const number = item && loose.length > 1 ? " " + (loose.indexOf(item) + 1) : "";
       const device =
         target && devices.includes(target) ? String.fromCharCode(65 + devices.indexOf(target)) : "";
@@ -697,10 +697,11 @@ export async function play() {
             : riding
               ? control + " · Riding"
               : control;
+      const itemLabel = item && scene.crossings[i].includes(item) ? item.word : "item" + number;
       const remote =
         binding === "Online" && phase === "race"
           ? [
-              cargo ? "Holding item" + number : nearby ? "Near item" + number : "",
+              cargo ? "Holding " + itemLabel : nearby ? "Near " + itemLabel : "",
               scene.racers[i].mode?.kind ?? (device && "Target " + device),
               riding && "Riding",
             ]
@@ -1210,6 +1211,7 @@ export async function play() {
         (built.waterRide && !placed ? "At the quay · " : "") + mode + " to steer, Exit to get off"
       );
     if (built.jumpSpeed && !built.fixed) return "Jumps on landing · Land on top to ride";
+    if (built.handling === "carry") return "Grab nearby · Drop to release";
     if (built.round && !built.fixed && !built.waterRide)
       return built.metal ? "Rolls on contact · Magnets pull it" : "Push it to roll";
     return "Up jumps back, Down drops forward";

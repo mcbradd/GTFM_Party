@@ -62,6 +62,8 @@ During countdown or racing, type a support such as `long plank` and tap where yo
 
 If a word misses, select a suggested phrase or edit the highlighted word. Tap a suggestion to keep editing, then tap **Build** or choose a spot. On a keyboard, use the arrow keys and Enter to build the selected match. Only a placed object spends a build.
 
+Build a `plank`, then place a `soccer ball` beside you. Use **Grab** to carry it over the bridge and **Drop** to let it roll. Your personal cargo follows the maker’s items in the numbered list. Only you can grab it. Heavy items such as a `bowling ball` need a push.
+
 Build a `plank` and a `hamster ball`. Tap **Ride** to climb inside, roll with the stick and drag diagonally up to jump. Tap **Exit** to step out. Try a `giant zorb` or a `rideable tire`. Loose balls also work with other builds. Drop a `basketball` onto a `moving walkway` or hang a `steel ball` under a magnet.
 
 Place a `lifting magnet` high over the middle of the river. Build a `metal crate` below it, then a `plank`. The magnet lifts the crate clear of the bridge. Jump beside the magnet and tap **Stop** to drop the crate or **Start** to lift it again. A `loose wooden crate` falls through the same field. Your magnet only pulls your own loose metal on the same layer.

@@ -525,7 +525,10 @@ export function river(
         const below = r.body.translation().y + 24 > piece.body.translation().y - piece.h / 2 + 17;
         // Fixed platforms allow passage from below. Falling solids always
         // need their gravity contacts. No other seat or cargo shares the bit.
-        const active = !piece.fixed || (!below && r.dropping !== piece.body.handle);
+        // A held load keeps its private support contacts but stays out of the
+        // owner's foot and action rays. The grip joint disables self-contact.
+        const active =
+          r.cargo?.item !== piece && (!piece.fixed || (!below && r.dropping !== piece.body.handle));
         // The owner bit pairs private loads with each other. Fixed supports
         // stay one-way for falling cargo and allow the wheel step for vehicles.
         const top = piece.body.translation().y - piece.h / 2;
@@ -730,6 +733,15 @@ export function river(
     const at = { x: from.x + offset.x, y: from.y + offset.y };
     const shared = racers.length > 0;
     if (!fits(item, at, item, 0, undefined, shared)) return;
+    // A private lift must also clear its owner's platforms. The runner's
+    // collision mask ignores the other five sets of personal builds.
+    const personal = shared && !props.includes(item);
+    const groups = personal ? courier.collisionGroups() : shared ? terrainGroups : undefined;
+    if (
+      personal &&
+      world.intersectionWithShape(at, 0, geometry(item, 0.1), undefined, groups, courier, body)
+    )
+      return;
     const old = body.translation();
     const obstacle = world.castShape(
       old,
@@ -740,7 +752,7 @@ export function river(
       1,
       false,
       undefined,
-      shared ? terrainGroups : undefined,
+      groups,
       courier,
       body,
     );
@@ -2314,11 +2326,19 @@ export function river(
     const capacity = passengers * (item.heavy ? 4 : 1);
     if (hull.mass() < capacity) hull.setMass(capacity);
   }
+  // Shared items retain their numbers. Personal items follow in build order.
+  function carryables(seat: number, shared = props) {
+    return [...shared, ...crossings[seat]].filter(
+      (item) => item.handling === "carry" && !item.pickupOnly,
+    );
+  }
   function releaseCargo(r: Racer) {
     if (!r.cargo) return;
     const { item, joint } = r.cargo;
     world.removeImpulseJoint(world.getImpulseJoint(joint), true);
     r.cargo = undefined;
+    // Private loads never receive shared passenger ballast or affect rival contacts.
+    if (crossings[racers.indexOf(r)].includes(item)) return;
     supportPassengers(item);
     // A runner overlapping a released piece passes through until clear.
     for (const other of racers) {
@@ -2768,7 +2788,7 @@ export function river(
     }
     for (const [seat, pieces] of crossings.entries()) {
       for (const mount of pieces) {
-        if (mount.fixed || mount.pickupOnly) continue;
+        if (mount.fixed || mount.pickupOnly || racers[seat].cargo?.item === mount) continue;
         if (racers[seat].mode?.item === mount) {
           controlMount(mount, seat);
           if (!mount.waterRide && !mount.flying) stepOntoRoad(mount, pieces);
@@ -2970,7 +2990,7 @@ export function river(
     for (const [seat, r] of racers.entries()) {
       r.nearby = findTargets(
         r,
-        r.finished || r.cargo || r.mode ? [] : free,
+        r.finished || r.cargo || r.mode ? [] : carryables(seat, free),
         r.cargoOptions,
         r.chosenCargo,
       );
@@ -3292,6 +3312,7 @@ export function river(
     racers,
     lineUp,
     raceDevices,
+    carryables,
     nearestDevice,
     nextSnack,
     isSnack,
