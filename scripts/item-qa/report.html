@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GTFM_Party · Offline item QA</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f2;color:#182c31;font:15px/1.45 system-ui,sans-serif}header{background:#12343c;color:white;padding:24px 4%}h1{font-size:25px;margin:0}small{color:#426267}header small{color:#b8dddb}h2{font-size:20px;margin:8px 0}h3{font-size:16px}main{margin:auto;width:92%;max-width:1550px}#cards,nav,form,.frames{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}#cards div{flex:1;min-width:110px;background:white;padding:12px;border-radius:9px}strong{display:block;font-size:23px;color:#11665d}button,input,select{background:white;border:1px solid #bfd1ce;padding:9px 12px;border-radius:6px;color:inherit;font:inherit}button{cursor:pointer}button:hover,button.active{background:#13665d;color:white}input{flex:1;min-width:140px}section,article{background:white;border-radius:10px;padding:16px;min-width:0}#layout{display:grid;grid-template-columns:minmax(300px,4fr) minmax(370px,6fr);gap:14px;margin-bottom:36px}#list{max-height:74vh;overflow:auto}#list button{width:100%;display:flex;text-align:left;align-items:center;gap:12px;border:0;border-bottom:1px solid #e4eeea;border-radius:0}#list button:hover small,#list button.active small{color:#d3ffef}#list span{overflow-wrap:anywhere}img{max-width:100%;image-rendering:pixelated;background:#eaf0ef;border-radius:6px}#list img{width:48px;height:48px}figure{margin:0}figcaption{font-size:13px;color:#476065}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f0f4f4;padding:12px;border-radius:5px;font:13px/1.5 monospace}details{border-top:1px solid #d7e3df;padding:10px 0}summary{cursor:pointer;font-weight:600}article{overflow-wrap:anywhere}.note{border-left:4px solid #c67939;background:#fff5e7;padding:10px;margin:10px 0}a{color:#12665a}#scope{max-width:1000px}#pages{display:flex;align-items:center;gap:8px;flex-wrap:wrap}@media(max-width:850px){#layout{display:block}#list{max-height:36vh}article{margin-top:12px}}
+</style>
+<header><h1>GTFM_Party · Offline item QA</h1><small id="rev"></small></header>
+<main><div id="cards"></div><p id="scope">Opening local report…</p>
+<nav id="nav"></nav>
+<form id="filter"><input id="search" type="search" aria-label="Filter" placeholder="Search word, input, effect or file"><select id="status" aria-label="Finding type"></select><select id="role" aria-label="Role"><option>All roles</option><option>Maker</option><option>Personal</option><option>Library only</option><option>Adjectives</option></select></form>
+<div id="layout"><section><div id="pages"></div><div id="list"></div></section><article id="detail"></article></div>
+<p>Download local evidence · <a href="report.json">All results</a> · <a href="issues.json">Findings</a> · <a href="catalog.json">Spellings, masks and inventory</a> · <a href="sources.json">Source index</a></p></main>
+<script src="data.js"></script>
+<script>
+const D=window.audit, $=id=>document.getElementById(id), T=D.totals
+const el=(tag,text,parent,cls)=>{const e=document.createElement(tag); if(text!==undefined)e.textContent=text;if(parent)parent.append(e);if(cls)e.className=cls;return e}
+function button(text,parent,fn){const b=el('button',text,parent);b.onclick=fn;return b}
+function dump(title,value,open=false){const d=el('details',undefined,$('detail'));el('summary',title,d);el('pre',JSON.stringify(value,null,2),d);d.open=open}
+const n=v=>v.toLocaleString('en-US')
+$('rev').textContent=D.meta.revision+' · '+D.meta.date+' · '+D.meta.seconds+' s'+(D.meta.dirty?' · local changes':'')
+for(const [name,count] of [['Cases',T.items],['Scored',T.scored],['Contract checks',T.checks],['Combined cases',T.combinations+T.scoreCases],['Failed checks',T.issues.failure],['Logic candidates',T.issues.candidate],['Changed',T.issues.change]]){const e=el('div',undefined,$('cards'));el('strong',n(count),e);el('small',name,e)}
+$('scope').textContent='Local six-racer fixtures. A failed check contradicts a test expectation. Candidates, lookalikes, model ranks and spelling differences need corroboration. No human recognition or online agreement is inferred.'
+const tabs=['Items','Findings','Interactions','Seat views','Coverage']
+let tab='Items',page=0,filtered=[],size=60
+for(const name of tabs)button(name,$('nav'),()=>{tab=name;$('search').value='';$('status').selectedIndex=0;$('role').selectedIndex=0;refresh()})
+for(const k of ['All findings',...Object.keys(T.issues)])el('option',k,$('status'))
+function show(r){
+ const d=$('detail');d.replaceChildren()
+ if(!r){el('p','No matching results.',d);return}
+ el('small',r.kind+' · '+(r.library?'library fixture':r.name?'maker':'unresolved')+(r.personal?' · personal':''),d)
+ el('h2',r.input,d)
+ el('p','Resolved as '+(r.name||'unresolved')+' · credit key '+(r.useKey||'unknown')+' · '+r.source,d)
+ const frames=el('div',undefined,d,'frames')
+ for(const [state,f] of Object.entries(r.views)){const box=el('figure',undefined,frames);const img=el('img',undefined,box);img.src='images/'+f.key+'.png';img.alt=r.word+' '+state;el('figcaption',state+' · '+f.area+' px',box)}
+ for(const id of r.issues){
+   const x=D.issues[id],a=el('div',undefined,d,'note');el('b',x.type+' · '+x.source,a);el('p',x.fix,a);el('pre',JSON.stringify(x.detail,null,2),a)
+   for(const hash of x.detail?.previous||[]){const img=el('img',undefined,a);img.src='images/'+hash+'.png';img.alt='Prior render'}
+ }
+ const score=r.recognition?.idle
+ if(score){
+   el('h3','Word recognition',d)
+   el('p','Rank '+n(score.rank)+' across '+n(D.model.labels)+' labels · cosine '+score.score+' · closest competitor “'+score.rival+'” · margin '+score.margin,d)
+   el('p',(r.visual.labelDependent?'Text or symbol overlay present. ':'')+r.visual.identicalOtherNouns+' other nouns have identical label-free pixels. '+(r.visual.touchesCrop?'Art reaches the crop edge. ':'')+'A similarity score is not a probability.',d)
+ }
+ el('p','Reproduce from repository root at this revision',d)
+ el('pre','npm run qa:items -- --fresh\nSearch for '+JSON.stringify(r.input)+' · case '+r.id,d)
+ dump('Rendering, rival scores and masks',{visual:r.visual,scores:r.recognition,frames:r.views})
+ dump('Contracts and inferred traits',r.logic)
+ dump('Simulation · first failing tick and final seats',r.simulation)
+ dump('Lookup and placement',{request:r.word,label:r.label,modifiers:r.mods,host:r.host,edit:r.edit,delta:r.delta,personal:r.personal,role:r.kind,family:r.family})
+ dump('Source leads · src/games/edition',Object.fromEntries(Object.keys(r.logic?.attributes||{}).filter(k=>Object.hasOwn(D.index.fields,k)).map(k=>[k,D.index.fields[k]])))
+}
+function select(entry){
+ if(tab==='Items')return show(entry)
+ if(tab==='Findings'&&entry.id!==undefined)return show(D.rows[entry.id])
+ const d=$('detail');d.replaceChildren()
+ if(tab==='Seat views'){el('h2',entry.word+' · P'+entry.seat,d);el('img',undefined,d).src=entry.file;el('p','World crop centered horizontally on the racer. This is a controlled fixture, not a live device capture.',d)}
+ else if(tab==='Coverage'){el('h2',entry.name,d);el('p',entry.note,d);dump('Evidence',entry.data,true)}
+ else dump(entry.test||entry.type,entry,true)
+}
+const coverage=[
+ {name:'Execution',note:'Organic gameplay coverage is limited to the scenarios actually exercised. See the runbook for the fixture coordinates, roles and controls.',data:{meta:D.meta,totals:T,browser:D.browser}},
+ {name:'Recognition calibration',note:'Pairs use one original and a distinct same-family image label swap. Families are held apart. Recall measures synthetic swaps only.',data:D.model},
+ {name:'Interaction inventory',note:'Fields are source leads. A missing trait is unknown unless a contract or matched control establishes a defect. Unmapped fields include cosmetic and metadata values.',data:D.coverage},
+ {name:'Ambiguous words',note:'Alternative senses resolved by the game parser.',data:D.senses},
+ {name:'Peer differences',note:'Support counts distinct credit keys, excluding the tested key.',data:D.gaps},
+ {name:'Handler index',note:'Line numbers in the inspected edition source files. Presence alone does not prove execution.',data:D.index.functions}]
+function refresh(){
+ page=0
+ for(const b of $('nav').children)b.className=b.textContent===tab?'active':''
+ const q=$('search').value.toLowerCase(),kind=$('status').value,role=$('role').value
+ const content=[D.rows,D.issues,D.combinations,D.views,coverage][tabs.indexOf(tab)]
+ $('status').disabled=$('role').disabled=!['Items','Findings'].includes(tab)
+ filtered=content.filter(x=>{
+  const r=tab==='Items'?x:tab==='Findings'?D.rows[x.id]:null
+  if(!$('status').disabled&&kind!=='All findings'&&!(tab==='Items'?x.status.includes(kind):x.type===kind))return false
+  if(!$('role').disabled&&((role==='Personal'&&!r?.personal)||(role==='Library only'&&!r?.library)||(role==='Maker'&&(!r?.name||r.library))||(role==='Adjectives'&&r?.kind!=='adjective')))return false
+  return !q||[x.test,x.name,x.word,x.type,r?.input,r?.source,r?.logic?.observed,x.source,x.seat,x.id,tab==='Findings'?JSON.stringify(x.detail):''].join(' ').toLowerCase().includes(q)
+ })
+ display()
+}
+function display(){
+ const list=$('list'),pages=$('pages')
+ list.replaceChildren();pages.replaceChildren()
+ button('‹',pages,()=>{page--;display()}).disabled=!page
+ el('small',n(filtered.length)+' results · page '+(page+1),pages)
+ button('›',pages,()=>{page++;display()}).disabled=(page+1)*size>=filtered.length
+ for(const x of filtered.slice(page*size,(page+1)*size)){
+   const b=button('',list,()=>{for(const a of list.children)a.className='';b.className='active';select(x)})
+   if(x.views?.shown){const img=el('img',undefined,b);img.src='images/'+x.views.shown.key+'.png';img.alt=''}
+   const label=el('span',undefined,b)
+   el('b',(tab==='Items'?x.input:x.word||x.name||x.type),label);el('br',undefined,label)
+   el('small',x.test?x.test+' · '+(x.ok?'pass':'fail'):x.type||x.status?.join(', ')||(x.seat?'P'+x.seat:x.kind||''),label)
+ }
+ list.scrollTop=0
+ if(list.firstChild)list.firstChild.click();else show(null)
+}
+$('filter').onsubmit=e=>e.preventDefault()
+$('filter').oninput=refresh
+refresh()
+</script></html>

@@ -13,7 +13,9 @@
     "live": "node scripts/live.mjs",
     "match:online": "node scripts/online-match.mjs",
     "design": "impeccable detect --github README.md docs/welcome index.html src",
-    "worker": "node scripts/edition/run/worker.ts"
+    "worker": "node scripts/edition/run/worker.ts",
+    "qa:items": "node scripts/item-qa/run.mjs",
+    "qa:setup": "python scripts/item-qa/vision.py --setup"
   },
   "repository": {
     "type": "git",
