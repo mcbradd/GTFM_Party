@@ -766,6 +766,17 @@ for (const [noun, ...variants] of [
   ["juice", "juice box", "juice pouch", "juice carton"],
   ["soda", "soda can", "soda pop", "pop"],
   ["key ring", "keychain", "set of keys", "bunch of keys", "ring of keys"],
+  ["labor", "labour"],
+  ["counseling", "counselling"],
+  ["sulfur", "sulphur"],
+  ["license", "licence"],
+  ["organizer", "organiser"],
+  ["honor", "honour"],
+  ["tumor", "tumour"],
+  ["flavor", "flavour"],
+  ["privatization", "privatisation"],
+  ["trousers", "trouser"],
+  ["television", "telly"],
   ["gray whale", "grey whale"],
   // These have dedicated artwork, but adding wings to an animal never
   // grants another use of the same noun in a three-item race.

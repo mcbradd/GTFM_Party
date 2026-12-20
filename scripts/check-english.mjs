@@ -1,8 +1,18 @@
 import assert from "node:assert/strict";
 import R from "@dimforge/rapier2d-deterministic-compat";
 import { createServer } from "vite";
-import data from "./english-frequency.json" with { type: "json" };
 
+import bnc from "./bnc-frequency.json" with { type: "json" };
+import ewt from "./english-frequency.json" with { type: "json" };
+
+assert.equal(Object.keys(bnc.NOUN).length, 536);
+assert.equal(Object.keys(bnc.ADJ).length, 247);
+const data = process.argv.includes("--bnc")
+  ? bnc
+  : {
+      NOUN: { ...ewt.NOUN, ...bnc.NOUN },
+      ADJ: { ...ewt.ADJ, ...bnc.ADJ },
+    };
 await R.init();
 const server = await createServer({
   server: { middlewareMode: true, hmr: false, watch: null },
@@ -18,6 +28,8 @@ try {
   const { courseHash, openRace } = await load("raceLink");
   const examples = {};
   for (const [noun, words] of [
+    ["dog", "running swift walking dynamic"],
+    ["spring", "stiff"],
     ["apple", "sweet"],
     [
       "dog",
@@ -29,7 +41,7 @@ try {
       "dog",
       "anxious automated cowardly energetic furious greedy idle inquisitive motionless rideable selective shy skittish slowed supersonic timid vicious",
     ],
-    ["car", "autonomous"],
+    ["car", "autonomous driving"],
     ["plank", "ice concrete"],
     ["fan", "inactive"],
     ["wall", "gated"],
@@ -52,6 +64,7 @@ try {
     for (const word of words.split(" ")) examples[word] = noun;
   const edits = {
     awake: "sleeping dog",
+    living: "dead dog",
     dull: "sparkly block",
     independent: "loyal dog",
     gentle: "scary dog",
@@ -136,6 +149,29 @@ try {
   assert.equal(resolve("ceramic block").material, "glass");
   assert(resolve("coloured block").painted);
   assert.equal(resolve("gated wall").doorway, true);
+  for (const [original, variant] of [
+    ["labor", "labour"],
+    ["counseling", "counselling"],
+    ["sulfur", "sulphur"],
+    ["license", "licence"],
+    ["organizer", "organiser"],
+    ["honor", "honour"],
+    ["tumor", "tumour"],
+    ["flavor", "flavour"],
+    ["privatization", "privatisation"],
+    ["trousers", "trouser"],
+    ["television", "telly"],
+  ])
+    assert.equal(resolve(variant).useKey, resolve(original).useKey, variant);
+  assert(resolve("driving car").propelled);
+  assert(resolve("swift dog").speed > resolve("dog").speed);
+  assert.equal(resolve("living", resolve("dead dog")).sleeping, resolve("dog").sleeping);
+  assert.equal(resolve("pond").drinkable, false);
+  assert.equal(resolve("telly").lootKind, resolve("television").lootKind);
+  for (const drink of ["brandy", "whisky"]) {
+    assert.equal(resolve("glass of " + drink).useKey, resolve(drink).useKey);
+    assert(resolve(drink).drinkable);
+  }
   const cases = [];
   const inputs = [];
   assert.equal(resolve("pet").animal, resolve("dog").animal);

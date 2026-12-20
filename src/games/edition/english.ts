@@ -163,8 +163,135 @@ const models: Record<keyof typeof concepts, [string, string, string]> = {
   symbol: ["block", "Aa", "#babfec"],
 };
 
+// Additional headwords from the British National Corpus. Laboratory and ridge
+// already use destination and terrain models in surfaces.ts.
+const britishNouns = {
+  person:
+    "academic ancestor archbishop attacker auditor bastard bishop bowler capitalist carer chancellor chemist colonel communist competitor constituent councillor counterpart darling democrat distributor earl feminist goalkeeper headmaster housewife inhabitant jew keeper lad landowner learner lecturer lordship magistrate majesty mistress monk motorist newcomer offender opponent organiser pensioner porter practitioner promoter psychologist purchaser republican saint senior shareholder socialist solicitor spectator sponsor steward striker substitute sufferer surveyor theorist treasurer unionist vicar virgin widow",
+  group:
+    "bureaucracy commons commonwealth constituency electorate elite empire faculty grouping kingdom league manpower ministry parish personnel regiment squad troop",
+  time: "dawn daylight debut ending fortnight lunchtime maturity outset renaissance succession wartime",
+  place:
+    "asylum borough cemetery clearing courtyard frontier locality mainland quarry refuge surrounding",
+  route: "bend boundary corridor junction passage queue trench tunnel upstairs",
+  motion:
+    "circulation climb curl descent drift expedition footstep impulse mobility momentum procession reverse thrust velocity voyage",
+  conflict: "boom breach disagreement disturbance explosion offence raid riot robbery unrest",
+  money:
+    "bargain commerce expenditure export import inheritance mortgage pay pension profitability quid repayment shilling taxation treasury voucher wage",
+  number:
+    "acre bulk calorie census density diameter dimension excess few hectare incidence litre measurement prevalence quota ratio",
+  body: "ankle brow chin colon corpse elbow forehead hip receptor skeleton tear vein wrist",
+  medical:
+    "abortion agony antibody anxiety counselling diagnosis fertility heroin mortality nursing pill plasma prescription rehabilitation serum sick syndrome tumour ulcer x-ray",
+  food: "brandy flavour produce whisky",
+  nature:
+    "acid atom bacteria beast electron enzyme galaxy harvest holly hydrogen ion lake lawn mammal meadow molecule mutation nucleus ozone particle pest pond quantum sediment stem sulphur vegetation woodland",
+  building:
+    "abbey academy cathedral cellar classroom dome drainage dwelling institute manor monastery nursery polytechnic ruin terrace villa",
+  object:
+    "arrow basin bin bow bracket compartment decoration doll drain fibre fitting fragment fringe heap helmet ivory knot lid lump make-up overall patch polymer portfolio remain residue skirt sock specimen stitch strand t-shirt tobacco trouser vat whip",
+  communication:
+    "advertisement biography booklet broadcast circular critique diagram dialogue discourse echo edition gaze glance glimpse gossip graph illustration manuscript memorandum mention multimedia narrative nonsense noun publicity publishing questionnaire quotation rhetoric script shout silence syllable telecommunication tone transcription utterance verb vocabulary",
+  law: "accusation charter covenant decree entitlement exemption injunction inquest legislation licence pardon plea precedent presidency referendum statute tribunal",
+  work: "agriculture appraisal co-operation computing dismissal farming labour liaison monitoring productivity redundancy resignation seminar supervision undertaking unemployment",
+  mind: "anticipation bias calm contempt curiosity fury gloom grief inhibition inspiration optimism outlook pity preoccupation reluctance resentment stimulation stimulus want",
+  technology: "desktop machinery mainframe mains monitor telly voltage workstation",
+  play: "boxing championship final marathon midfield recreation rugby semi-final swimming wicket",
+  risk: "caution corruption decay deprivation disadvantage exile exploitation isolation neglect nuisance restraint",
+  culture:
+    "bible communism creed doctrine geography gig gospel honour independence knitting literacy mosaic motif poem poetry portrait pottery realism rehearsal ritual sketch sociology solo spectacle theology tribute verse",
+  logic:
+    "ambiguity analogy arc array axis classification conception contradiction contrary differentiation equilibrium hypothesis parallel physics reasoning symmetry variable variation vector",
+  action:
+    "abolition backing clearance consultation continuation conversion decision-making doing dressing emergence excavation fluctuation formation formulation grasp grin insistence integration laugh manipulation modification placement possession preservation print privatisation privatization proceed projection refusal relate repetition reproduction revelation sigh washing",
+  result: "attainment concession glory revival salvation triumph win yield",
+  plan: "configuration curriculum framework reform",
+  property:
+    "accordance attribute characteristic clarity competence continuity dignity disposition distortion extreme favourite inequality innocence intensity make odd odour particular precision relevance sexuality short significance spectrum trait urgency variant virtue",
+} satisfies Partial<Record<keyof typeof concepts, string>>;
+
+const britishAdjectives = {
+  quality:
+    "astonishing competent decisive encouraging enhanced glorious honourable improved invaluable marvellous remarkable sound systematic winning",
+  origin: "alien indigenous polish",
+  place: "inland interior marine metropolitan neighbouring surrounding",
+  time: "coming continued continuing continuous established eternal full-time gradual long-term old-fashioned part-time prolonged prospective repeated short-term successive up-to-date waiting",
+  quantity:
+    "added combined estimated excessive increased increasing insufficient lesser proportional quantitative reduced statistical supplementary surplus",
+  negative:
+    "appalling awkward doubtful dreadful foolish grave harmful inadequate notorious petty redundant stolen unreasonable wicked",
+  mood: "cheerful desired helpless passionate unwilling",
+  value: "accounting luxury monetary paid retail sterling trading waste",
+  society:
+    "accused allied appointed bourgeois clerical co-operative colonial compulsory departmental disciplinary elected institutional labour managerial managing mandatory middle-class ministerial occupational ruling socialist statutory voluntary working-class",
+  belief: "divine just orthodox papal philosophical",
+  identity: "amateur elderly feminine resident",
+  force: "acute striking vigorous",
+  health: "bodily clinical deaf immune nursing oral psychiatric sore tender terminal",
+  skill: "clever imaginative incapable organisational productive thinking vocational",
+  truth:
+    "abstract ambiguous arbitrary coherent comparative conceptual expected explicit marked nominal objective perceived plausible so-called subjective supposed theoretical",
+  rarity: "bizarre novel peculiar unfamiliar well-known",
+  size: "head large-scale leading",
+  difficulty: "liable optional required restricted restrictive",
+  style:
+    "aesthetic decorative fashionable gothic informal linear literary mechanical pale photographic printed spoken verbal video-taped written",
+  relation:
+    "agricultural archaeological binding characteristic complementary corresponding depending differential exclusive geological grammatical indirect irrespective lexical molecular organic relative rival semantic sociological structural syntactic",
+  state:
+    "absent agreed applied approved attempted balanced changing chosen controlled developed developing distributed evolutionary existing given growing intact intent lacking manufacturing planned proposed renewed resulting revised selected shared specified supporting unlike vacant variable varying",
+  fast: "dynamic running swift",
+  slow: "walking",
+  tiny: "minute",
+  flat: "horizontal slim",
+  firm: "stiff",
+  tall: "raised",
+  "self-propelled": "driving",
+  awake: "living",
+  bouncy: "lively",
+};
+
 const concrete = new Map<string, string>();
 for (const [parent, names] of [
+  ["juice", "brandy whisky"],
+  ["lettuce", "produce"],
+  ["coin", "quid shilling voucher"],
+  ["dog", "mammal"],
+  ["tiger", "beast"],
+  ["beetle", "pest"],
+  ["wetland", "lake pond"],
+  ["bush", "holly vegetation"],
+  ["tree", "woodland"],
+  ["pipe", "drain drainage"],
+  ["rope", "knot"],
+  ["stairs", "upstairs"],
+  ["bridge", "corridor passage"],
+  ["ramp", "descent"],
+  ["ladder", "climb"],
+  ["bucket", "bin vat basin"],
+  ["trousers", "trouser"],
+  ["crate", "compartment"],
+  ["rope", "whip"],
+  ["board", "lid"],
+  ["metal plate", "bracket"],
+  ["rock", "lump fragment"],
+  ["fabric", "patch"],
+  ["cloud", "ozone"],
+  ["fabric", "sock t-shirt skirt fibre overall"],
+  ["book", "bible booklet manuscript biography"],
+  ["bell", "echo"],
+  ["television", "monitor telly"],
+  ["iron", "machinery"],
+  ["stone", "sediment"],
+  ["ball", "rugby"],
+  ["ball", "doll"],
+  ["wall", "boundary"],
+  ["tower", "cathedral abbey monastery manor villa"],
+  ["steel block", "helmet"],
+  ["paper", "memorandum questionnaire circular"],
+  ["bottle", "serum"],
+  ["gem", "triumph win"],
   ["wood", "balsa"],
   ["net", "mesh"],
   ["steel block", "cadmium chromium"],
@@ -322,7 +449,7 @@ const subjects = {
   person:
     "accountant actress apprentice bodyguard builder businessman captain caretaker carpenter cashier cowboy crusader dj explorer fitter grandfather grocer guitarist helper herbalist infant jester laborer landscaper lifeguard magician maid peasant philosopher pirate poet prince princess rescuer robber rogue sailor skater tailor toddler veterinarian warrior brute watcher mulla mullah friend customer person child man girl kid vet woman doctor baby parent student police soldier boy judge officer teacher adult father dad tourist trader attorney worker mom citizen lawyer mother pilot dentist lady human mechanic author chef king neighbor reporter surgeon vendor visitor brother instructor player artist astronaut guard professor scientist traveler musician sister waiter waitress broker engineer journalist secretary therapist neighbour count server companion dancer deputy grandma grandmother historian passenger thief writer ballerina bartender cop detective editor hero merchant ranger researcher runner salesman spy technician teenager youngster buddy burglar clerk clown counselor diner electrician emperor farmer florist mayor nurse painter pal performer physician plumber policeman principal queen rancher reader salesperson scholar seamstress sheriff traveller baker guardian",
   animal:
-    "badger calico camel crawfish dinosaur dogs flea fox gorilla heifer lizard lynx mole moose mutt prawn ram scorpion serpent snail tabby weasel zebra bat cockatoo hornet macaw mosquito ostrich plover swallow woodpecker eagle shark whale catfish cod haddock halibut herring piranha salmon sardine apso birdie birdy bloodworm cavy crustacean cuckoo doberman gourami hammie hammy hoss krib lhasa meadowlark pekin pinscher redwing shih tankmate tzu amazon gardnerus tom capelin whiting phoebe saithe daphnia cat dog horse wolf bird snake fish chicken rat rabbit bear hamster kitten mouse parakeet puppy worm pig chick cow crab hen budgie pup python ray buck animal pet bug civet reptile silkie predator guinea silky sussex lobster shrimp creature insect butterfly cockatiel duck bee dove finch rooster fly parrot pigeon turkey wasp elk giraffe monkey rodent sheep beaver chameleon cricket earthworm elephant goat kitty lamb lion mare pony shepherd ant bull calf cattle chihuahua deer gerbil opossum roach spaniel betta bass tuna killifish loach seal frog critter degu cichlid lineatus beardy blackworm clownloach cocker cory flatfish killie killy prey ringneck steer trotter appy dempsey checkerspot",
+    "beast mammal pest badger calico camel crawfish dinosaur dogs flea fox gorilla heifer lizard lynx mole moose mutt prawn ram scorpion serpent snail tabby weasel zebra bat cockatoo hornet macaw mosquito ostrich plover swallow woodpecker eagle shark whale catfish cod haddock halibut herring piranha salmon sardine apso birdie birdy bloodworm cavy crustacean cuckoo doberman gourami hammie hammy hoss krib lhasa meadowlark pekin pinscher redwing shih tankmate tzu amazon gardnerus tom capelin whiting phoebe saithe daphnia cat dog horse wolf bird snake fish chicken rat rabbit bear hamster kitten mouse parakeet puppy worm pig chick cow crab hen budgie pup python ray buck animal pet bug civet reptile silkie predator guinea silky sussex lobster shrimp creature insect butterfly cockatiel duck bee dove finch rooster fly parrot pigeon turkey wasp elk giraffe monkey rodent sheep beaver chameleon cricket earthworm elephant goat kitty lamb lion mare pony shepherd ant bull calf cattle chihuahua deer gerbil opossum roach spaniel betta bass tuna killifish loach seal frog critter degu cichlid lineatus beardy blackworm clownloach cocker cory flatfish killie killy prey ringneck steer trotter appy dempsey checkerspot",
   vehicle:
     "barge canoe destroyer ferry houseboat liner sub bicycle limousine motorcycle rv subway lander ufo cruiseline hooptie minicab skidoo trailor wheeler convoy hull car tank bus ship train vehicle plane truck helicopter boat bike auto coach lifeboat submarine aircraft ambulance cycle jet taxi rocket shuttle airplane cropduster airliner interceptor spacecraft tanker freighter trailer cab tractor camper limo metro pickup suv tandem van wagon tug vessel",
   food: "apple asparagus banana batter berry bun burrito butter cabbage cauliflower celery cereal chorizo coconut coleslaw cracker crepe croissant cucumber dough feast flour garlic gelato ginger gnocchi herb jalapeno kale mango meatball nigiri oatmeal orange parmesan pasta pastry pepperoni picnic plantain popcorn pretzel pumpkin quesadilla ration romaine sirloin spaghetti spinach strawberry sweet toast tomato waffle wheat yam morelias mousse food dinner meal lunch meat pizza breakfast cake burger salad sandwich cheese steak sushi cream treat pie sausage snack chocolate dessert rice salsa feed fruit vegetable bacon bagel beef bread corn entree pork potato bean bite grain onion seed taco appetizer bait candy cookie donut ham hamburger lettuce pancake pea pepper queso seafood broccoli brunch buffet carrot flatbread hay honey hotdog kebab mayonnaise millet peanut pudding salt sashimi sugar sundae tortilla walnut gravy soup brack",
@@ -335,9 +462,9 @@ const subjects = {
   route:
     "avenue dock driveway gaps walkway ramp step street road track path highway trail bridge rail boulevard curb lane slope",
   nature:
-    "bog wetland iceberg seas bubble saltwater sunlight dust lava fossil peat sludge oil egg mountain rock branch soil earth nest smoke dirt fire shower draft ice bulb spore light breath wind breeze cliff hill falls sap mud steam fungus",
+    "blaze bog wetland iceberg seas bubble saltwater sunlight dust lava fossil peat sludge oil egg mountain rock branch soil earth nest smoke dirt fire shower draft ice bulb spore light breath wind breeze cliff hill falls sap mud steam fungus",
   material:
-    "straw timber plywood cement driftwood glue gravel pane pigment rubble silicone wax windscreen windshield yarn ink polish balsa cadmium chromium mesh insulation silicon styrofoam sulfur uranium varnish vinyl metal wood glass petroleum brass lead bronze clay fabric material plaster charcoal mineral steel scrap stone iron coal cloth paint concrete grease leather linen rubber silk zinc aluminum cotton gold paste powder sand silver tin wool plastic",
+    "fibre ivory polymer sediment sulphur straw timber plywood cement driftwood glue gravel pane pigment rubble silicone wax windscreen windshield yarn ink polish balsa cadmium chromium mesh insulation silicon styrofoam sulfur uranium varnish vinyl metal wood glass petroleum brass lead bronze clay fabric material plaster charcoal mineral steel scrap stone iron coal cloth paint concrete grease leather linen rubber silk zinc aluminum cotton gold paste powder sand silver tin wool plastic",
   communication:
     "cookbook drawing encyclopedia notebook novel file letter paper note book web card record ticket mail sheet newspaper receipt poster painting map banner envelope flag picture bs magazine manual photograph postcard dictionary journal dm ed para",
   furniture:
@@ -346,32 +473,32 @@ const subjects = {
     "beam pedestal plank podium porch pillar escalator pole tower enclosure bulwark coop decking door board box window wall gate fence block net chest tent cage roof structure pipeline balcony platform deck barrier pipe tube brick elevator lift stair landing column skylight conduit railway",
   tool: "chopstick pen lawnmower magnet flashlight pick scissors scope shovel sponge whiteboard barometer blender clamp cutlery eyedropper pipette printer trimmer tweezer wok yoke handcuffs nail key drill knife grill lock screw scale tool staff reel ruler pencil brush handle needle pin duster grinder harness mop spoon blade hammer saw scoop vacuum hose pump utensil",
   clothing:
-    "crown earring jewelry sunglasses apron blindfold bodice bras cape chemise cloak collar costume dancewear earmuff fleece footwear garment garter glove hoodie nightgown nightie onesie panties robe shirtsleeve sweater trousers veil belt towel dress boot jacket uniform shoe suit clothes clothing cap mask coat hat pants gown jeans lingerie outfit blouse diaper hood raincoat sleeve stocking tie underwear vest shirt",
+    "helmet skirt t-shirt trouser sock overall crown earring jewelry sunglasses apron blindfold bodice bras cape chemise cloak collar costume dancewear earmuff fleece footwear garment garter glove hoodie nightgown nightie onesie panties robe shirtsleeve sweater trousers veil belt towel dress boot jacket uniform shoe suit clothes clothing cap mask coat hat pants gown jeans lingerie outfit blouse diaper hood raincoat sleeve stocking tie underwear vest shirt",
   instrument: "bell drum horn instrument organ speaker alarm piano guitar",
   sport:
-    "baseball basketball fives billiard billiards bodybuilding dressage hockey sumo tennis surfing kung football ball ski snowboard soccer golf mma racing jitsu jiu",
+    "boxing marathon midfield rugby swimming wicket baseball basketball fives billiard billiards bodybuilding dressage hockey sumo tennis surfing kung football ball ski snowboard soccer golf mma racing jitsu jiu",
   container:
-    "basket carton tub bucket backpack canister cauldron coffin handbag jug teacup vase baggage pouch litterbox dumpster bag bowl cup bottle barrel package crate container can pack jar pot suitcase wallet purse tote vial tupperware",
+    "vat bin basin compartment basket carton tub bucket backpack canister cauldron coffin handbag jug teacup vase baggage pouch litterbox dumpster bag bowl cup bottle barrel package crate container can pack jar pot suitcase wallet purse tote vial tupperware",
   object:
     "parcel pitch grindstone ornament sphere hinge parachute sandbag umbrella washer conditioner fuse glasses palette register shampoo soap string cord line top balance gift tire wheel chain dish leash wing club statue button wire cargo ring tile stick lens outlet sculpture turbine spring shot plate cleaner blanket fan staple cube freight marble bbq smoker spike gear napkin notepad present thread tissue armature barbecue cable disc oven ribbon stamp stove tape torch candle",
   group: "insurgents mechanics people couple llc",
   weapon:
-    "cannon saber ak bullet armour gunpowder landmine petard shotgun wmd missile weapon gun bomb armament ammunition launcher rifle nuke grenade artillery mortar",
+    "arrow bow whip cannon saber ak bullet armour gunpowder landmine petard shotgun wmd missile weapon gun bomb armament ammunition launcher rifle nuke grenade artillery mortar",
   fantasy: "ghost mermaid devil goddess dragon spirit nightmare angel demon phantom shade giant",
   drink:
-    "beverage cola freshwater latte lemonade oolong splash mimosa colada esa ale ipa liquor refreshment dairy water coffee tea wine beer milk drink pop alcohol juice soda punch champagne cocktail margarita mary",
+    "whisky brandy beverage cola freshwater latte lemonade oolong splash mimosa colada esa ale ipa liquor refreshment dairy water coffee tea wine beer milk drink pop alcohol juice soda punch champagne cocktail margarita mary",
   transport: "airlift navigation transport transportation traffic airline aviation tourism",
   music: "hifi jukebox microphone chord rhythm tune music sound noise song hymn lyric",
   weather:
     "cloud mist vapor whirlwind hailstorm snowstorm frost storm rain snow weather climate tsunami",
-  celestial: "cosmos eclipse moon planet sun star luna",
+  celestial: "galaxy cosmos eclipse moon planet sun star luna",
   plant:
-    "dogwood maple oak palm pine bush cactus daisy dandelion lotus oregano rush shrub caralluma gorse heather hoodia laurel phlox wildflower alga tussock cottonwood plant flower tree crop root willow aspen grass redwood rose hedge sapling weed",
+    "holly vegetation dogwood maple oak palm pine bush cactus daisy dandelion lotus oregano rush shrub caralluma gorse heather hoodia laurel phlox wildflower alga tussock cottonwood plant flower tree crop root willow aspen grass redwood rose hedge sapling weed",
   body: "bone feet",
   culture: "manners",
   conflict: "crash",
   medical: "caffeine aids nick",
-  place: "er",
+  place: "ridge er",
   law: "controls remedies filibuster",
   symbol: "cps prs",
   mind: "respects views",
@@ -389,7 +516,7 @@ export function subject(word: string, singular: string, fallback?: Subject) {
 }
 
 export function addEnglish(nouns: Map<string, Traits>) {
-  for (const [key, names] of Object.entries(concepts)) {
+  for (const [key, names] of [...Object.entries(concepts), ...Object.entries(britishNouns)]) {
     const group = key as keyof typeof concepts;
     const [parent, icon, color] = models[group];
     for (const word of names.split(" ")) {
@@ -448,7 +575,10 @@ export const emblems = {
 };
 export const markings = new Map<string, { group: string; icon: string }>();
 export function addQualities(traits: Map<string, string>) {
-  for (const [group, names] of Object.entries(qualities)) {
+  for (const [group, names] of [
+    ...Object.entries(qualities),
+    ...Object.entries(britishAdjectives),
+  ]) {
     const icon = Object.hasOwn(emblems, group) ? emblems[group as keyof typeof emblems] : undefined;
     for (const word of names.split(" ")) {
       if (traits.has(word)) throw Error("Duplicate adjective " + word);

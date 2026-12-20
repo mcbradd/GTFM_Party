@@ -32,3 +32,16 @@ The frequency table derives from Universal Dependencies English Web Treebank
 annotations © 2013–2021 by The Board of Trustees of The Leland Stanford Junior
 University. The aggregated and filtered frequency table is distributed under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+## British National Corpus additions
+
+[bnc-frequency.json](bnc-frequency.json) records the 536 noun and 247 adjective
+gaps at revision b6ce90d against [Adam Kilgarriff's lemmatised BNC list](https://kilgarriff.co.uk/bnc-readme.html).
+Each value is the observed count in [lemma.num](https://kilgarriff.co.uk/BNClists/lemma.num)
+for that exact headword and part of speech (n or a). The source has 6,318
+ranked rows including 3,262 nouns and 1,124 adjectives. Preserve spelling
+variants and separate grammatical roles. Existing collectible subjects count
+as known nouns. Laboratory and ridge gained terrain models after the comparison.
+
+Run `node scripts/check-english.mjs --bnc` to check these 783 entries alone.
+The default run includes both lists. The EWT recount remains independent.
