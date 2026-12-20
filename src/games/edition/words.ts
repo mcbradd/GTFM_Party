@@ -94,6 +94,7 @@ export type Traits = {
   wheels?: boolean;
   iceGrip?: number;
   climbPath?: "vertical" | "steps" | "face";
+  defaultClimb?: "fire pole" | "fire ladder";
   mountAction?: "Drive" | "Ride";
   saddleHeight?: number;
   tool?: "saw" | "axe" | "hammer" | "pick" | "drill" | "shears" | "blade" | "shovel";
@@ -251,6 +252,7 @@ export type Traits = {
     | "keep"
     | "clockTower"
     | "highrise"
+    | "fireStation"
     | "holds";
 };
 const defaults = {
@@ -711,6 +713,11 @@ for (const [noun, ...variants] of [
   ["gray whale", "grey whale"],
 ]) {
   for (const variant of variants) useNames.set(compact(variant), noun);
+}
+// Every alias of the same rescue building has the same route and use credit.
+for (const canonical of ["fire station", "fire tower"]) {
+  const building = nouns.get(canonical);
+  for (const [word, base] of nouns) if (base === building) useNames.set(compact(word), canonical);
 }
 // Swapping a cup for a bottle does not create a second drink.
 for (const [name, drink] of servings)
@@ -1747,7 +1754,12 @@ export function describe(text: string, selected?: Existing, course = false) {
   const releaseSurface =
     base.courseSurface && !base.launchSpeed && (has("loose") || has("sinking"));
   // Use the standalone climb's width, material color and drawing on the host.
-  const fixture = climbFixtures.get(modifiers.get(category("laddered")!) ?? "");
+  // A fitted route replaces the building's standard equipment.
+  const fixture = has("laddered")
+    ? climbFixtures.get(modifiers.get(category("laddered")!) ?? "")
+    : has("stepped") || has("ramped") || has("lift-equipped") || has("unclimbable")
+      ? undefined
+      : base.defaultClimb;
   const fittedClimb = fixture ? lookup(fixture) : undefined;
   const liftName = modifiers.get(category("lift-equipped")!) ?? "";
   const fittedLift =
@@ -1840,7 +1852,7 @@ export function describe(text: string, selected?: Existing, course = false) {
       ? undefined
       : has("stepped") || has("ramped")
         ? ("steps" as const)
-        : has("laddered") || fittedLift
+        : has("laddered") || fittedClimb || fittedLift
           ? ("vertical" as const)
           : (base.climbPath ??
             (has("climbable") || (base.art === "stone" && w >= 46 && h >= 40)

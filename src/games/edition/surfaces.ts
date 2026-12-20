@@ -134,6 +134,21 @@ export function surfaces(inherit: Inherit) {
       color: "#5487ad",
     },
   );
+  inherit(
+    "high rise",
+    "fire station|firehouse|fire house|fire department|fire hall|firehall|fire brigade station|fire and rescue station|fire service station|fire engine house|fire depot|fire brigade headquarters|fire department headquarters",
+    { art: "fireStation", defaultClimb: "fire pole", w: 142, h: 164, color: "#c84938" },
+  );
+  inherit(
+    "watchtower",
+    "fire tower|fire lookout|fire lookout tower|fire watch tower|fire watchtower|forest fire lookout|forest fire tower|forest lookout tower|fire observation tower",
+    { defaultClimb: "fire ladder", color: "#a36644" },
+  );
+  inherit(
+    "stairs",
+    "fire stairs|fire stairway|fire staircase|fire escape stairs|fire escape steps|fire escape staircase|escape stairs|emergency stairs|emergency staircase|emergency stairway",
+    { material: "metal", metal: true, color: "#7894ac" },
+  );
   inherit("high rise", "skyscraper|sky scraper|skyrise|sky rise|high rise tower", {
     w: 104,
     h: 276,

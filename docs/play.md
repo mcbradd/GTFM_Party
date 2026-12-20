@@ -90,6 +90,8 @@ Try `a hotel with a gate and a fast elevator`. Tap **Open**, then **Ride lift**.
 
 Type `a hotel with an elevator`, `a skyscraper with an express lift` or `an office building with a freight lift`. The lift runs from the ground to the roof and counts as part of the same build. Attach a parcel to the building and tap **Ride lift**. Reversing your platform leaves the other racers moving in their own directions.
 
+A `fire station` has a pole to the roof. A `fire tower` has a ladder. Try `a fire station with a locked blue fire exit` and a `blue key`. Unlock the entrance, tap **Climb** and move up or down. To change the route, try `a firehouse with spiral stairs` or `a fire station with an express elevator`. Use `a fire station on fire` if you want flames.
+
 Try `a castle with a spiral staircase`. Climb around the central post to the parcel on the roof. A `tower with a fire escape` gives everyone a straight climb. A `hotel with a service elevator` lets each player call a lift.
 
 Build `a castle with stairs`, `a house with steps` or `a building with a ramp`. The route and its support count as one build. Tap **Climb** and move right or up to ascend, left or down to return. Attach a parcel to put it at the upper landing. Each racer can reach it independently.
@@ -106,7 +108,7 @@ Build a rooftop route with a `brick wall`, `castle`, `clock tower` or `skyscrape
 
 Try a `campfire`, `unlit torch` or `blue fire pit` within reach of the start. Turn on **Require switch**. Each racer can tap **Light** or **Put out** for credit. Simultaneous taps change the fire once and count for everyone who tapped. Spraying a lit campfire by hand also counts. Keep the fire itself within reach so the next racer can relight it. Automatic vehicle spray earns no switch credit. Use `collectible fire` for a card.
 
-Place a `fire extinguisher` below a `burning crate`. Stand near the extinguisher and tap **Spray**. The button lights up only when a fire is within clear reach. A `fire hose` or `water pistol` reaches farther. Add `light` to carry the tool. Personal tools work on your own builds and count toward **Use different items**. Shared tools work on shared fires. Spraying an ordinary ~crate on fire~ gives no switch credit.
+Place a `fire extinguisher` below a `burning crate`. Stand near the extinguisher and tap **Spray**. The button lights up only when a fire is within clear reach. A `fire hose` or `water pistol` reaches farther. Add `light` to carry the tool. Personal tools work on your own builds and count toward **Use different items**. Shared tools work on shared fires. Spraying an ordinary `crate on fire` gives no switch credit.
 
 Place a `fire truck` near a `burning crate`. Tap **Drive** and steer within range. The hose sprays automatically when the path is clear. A `rescue boat` or `fire helicopter` works on water or in the air. A shared vehicle puts out fires on the course. A personal vehicle only puts out fires on your own builds. Tap **Exit** to stop driving.
 

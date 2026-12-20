@@ -98,6 +98,24 @@ export function equipmentFor(
   const contents: Record<string, string> = {};
   const rewards = new Map<string, string>();
   const palette = new Set(colors);
+  // Reuse the standalone doorway names and the same lock, color and
+  // opening states as ordinary gates without expanding every combination.
+  function entranceInside(value: string) {
+    const words = value.replace(/^(?:an?|the) /, "").split(" ");
+    let paint = "";
+    let state = "";
+    while (words.length) {
+      if (lookup(words.join(" "))?.doorway)
+        return [paint ? paint + "-gated" : "gated", ...(state ? [state] : [])];
+      const word = words.shift()!;
+      if (!paint && palette.has(word)) paint = word;
+      else if (!state && (word === "locked" || word === "open")) state = word;
+      else return;
+    }
+  }
+  function fittingInside(value: string) {
+    return entranceInside(value) ?? motorInside(value);
+  }
   // Parse modifiers separately so lifts and moving stairs can share the
   // palette without multiplying the completion list by every combination.
   function motorInside(value: string) {
@@ -222,7 +240,7 @@ export function equipmentFor(
     rewardName,
     rewardInside,
     servingPhrase,
-    motorInside,
+    fittingInside,
     isChest: (word: string) => !!lookup(word)?.lootContainer,
     holdsItems: (word: string) => !!(lookup(word)?.lootContainer || lookup(word)?.pack),
   };
@@ -390,19 +408,19 @@ export function trailingTraits(
       while (
         end > j + 1 &&
         !Object.hasOwn(options, value) &&
-        !(options === fixtures.options && fixtures.motorInside(value)) &&
+        !(options === fixtures.options && fixtures.fittingInside(value)) &&
         !(acceptsContents && fixtures.rewardInside(value))
       ) {
         end--;
         value = phrase.slice(offset, markers[end].index).trim();
       }
       j = end - 1;
-      const motor =
+      const fitting =
         options === fixtures.options &&
         !Object.hasOwn(options, value) &&
-        fixtures.motorInside(value);
-      if (motor) {
-        traits.push(...motor);
+        fixtures.fittingInside(value);
+      if (fitting) {
+        traits.push(...fitting);
         previous = undefined;
         continue;
       }

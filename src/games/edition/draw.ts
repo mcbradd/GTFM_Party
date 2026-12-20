@@ -634,7 +634,8 @@ export function painter(c: CanvasRenderingContext2D) {
       c.translate(p.x, p.y);
       c.rotate(angle);
       const { art, w, color } = o.attachedClimb;
-      drawClimb(art, Math.min(o.w, w), o.h, color ?? "#7aca38");
+      if (art === "ladder") drawLadder(Math.min(o.w, w), o.h, color ?? "#ffbd40", false);
+      else drawClimb(art, Math.min(o.w, w), o.h, color ?? "#7aca38");
       c.restore();
     } else if (o.attachedClimb && o.art !== "ladder") {
       c.save();
@@ -1167,6 +1168,31 @@ export function painter(c: CanvasRenderingContext2D) {
         if (o.climbPath === "face")
           for (const side of [-1, 1])
             disk(w / 2 + side * faceOffset(w, 1 - y / h), y + 4, 3, "#ffd266");
+      }
+      c.restore();
+      return;
+    }
+    if (o.art === "fireStation") {
+      c.scale(w / 142, h / 164);
+      box(-71, -82, 142, 164, ink, 4);
+      box(-68, -79, 136, 158, color, 3);
+      for (let y = -71; y < 78; y += 9) box(-68, y, 136, 1, "#49293666");
+      box(-69, -80, 138, 5, cream);
+      box(-69, -6, 138, 6, cream);
+      for (const side of [-1, 1]) {
+        const x = side * 37;
+        for (const dx of [-12, 12]) {
+          box(x + dx - 10, -49, 20, 32, ink, 4);
+          box(x + dx - 7, -45, 14, 24, "#ffdb76", 2);
+          box(x + dx - 7, -35, 14, 3, ink);
+        }
+        box(x - 25, 9, 50, 73, ink, 4);
+        box(x - 22, 13, 44, 65, "#93acbb", 3);
+        for (let y = 20; y < 77; y += 9) box(x - 22, y, 44, 2, "#54667b");
+        box(x - 18, 22, 36, 12, ink, 2);
+        for (const dx of [-10, 0, 10]) box(x + dx - 4, 24, 8, 8, "#afdff6", 1);
+        box(x - 15, -70, 30, 12, ink, 5);
+        box(x - 12, -67, 24, 6, Math.sin(time / 210) * side > 0 ? "#ffed91" : "#e65437", 3);
       }
       c.restore();
       return;
