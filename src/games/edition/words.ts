@@ -574,6 +574,7 @@ for (const group of [
   "light lightweight featherweight",
   "floating buoyant floaty inflatable",
   "wooden wood",
+  "ice",
   "glass glassy crystal porcelain ceramic",
   "fragile breakable brittle delicate flimsy cracked frail",
   "sturdy reinforced unbreakable tough durable shatterproof indestructible",
@@ -891,7 +892,7 @@ for (const group of [
   "heavy light",
   "stationary loose",
   "bouncy firm",
-  "metal wooden glass stone fabric",
+  "metal wooden glass stone fabric ice",
   "sharp blunt",
   "fragile sturdy",
   "young grown",
@@ -1038,6 +1039,10 @@ export function describe(text: string, selected?: Existing) {
     age && traits.get(age) === "grown" ? (lookup(requested)?.maturesTo ?? requested) : requested;
   const base = lookup(word);
   if (!base) throw new UnknownWord(text, words);
+  // Restoring an ice floe's original material removes the previous override.
+  const materialKey = category("ice")!;
+  if (base.material === "ice" && modifiers.get(materialKey) === "ice")
+    modifiers.delete(materialKey);
   // Make the built-in lock explicit so opening it always fits in the phrase budget.
   if (base.hasLock && !modifiers.has(category("locked")!)) add("locked");
   const hue = modifiers.get("color");
@@ -1095,14 +1100,16 @@ export function describe(text: string, selected?: Existing) {
           ? "stone"
           : has("fabric")
             ? "fabric"
-            : base.metal
-              ? "metal"
-              : base.material;
+            : has("ice")
+              ? "ice"
+              : base.metal
+                ? "metal"
+                : base.material;
   const metal = material === "metal";
-  // Replacing steel or stone with wood removes the material's weight.
+  // Replacing steel or stone with wood or ice removes the material's weight.
   // Explicit weight still wins, and size limits are evaluated separately.
   const lighterMaterial =
-    has("wooden") &&
+    (has("wooden") || has("ice")) &&
     (base.courseCargo || base.courseSurface) &&
     (base.metal || base.material === "stone");
   const heavy =
@@ -1116,7 +1123,9 @@ export function describe(text: string, selected?: Existing) {
     has("flying") ||
     (!has("wingless") && !has("parachuting") && !swimming && !heavy && (winged || base.flying));
   const descent = !flying && !has("sleeping") && (base.canopy || has("parachuting"));
-  const cold = has("icy") || (base.cold && !has("burning") && !has("warm"));
+  // Ice supplies its own chill. A separately applied icy coating survives a material swap.
+  const naturallyCold = material === "ice" || (base.cold && base.material !== "ice");
+  const cold = has("icy") || (naturallyCold && !has("burning") && !has("warm"));
   const wet = has("wet");
   const flame = !wet && !cold && !has("fireproof") && (has("burning") || base.flame);
   const locked = has("locked");
@@ -1533,7 +1542,7 @@ export function describe(text: string, selected?: Existing) {
       (has("flammable") ||
         has("wooden") ||
         has("fabric") ||
-        (base.flammable && !metal && !has("glass") && !has("stone"))),
+        (base.flammable && !metal && !has("glass") && !has("stone") && !has("ice"))),
     heavy,
     flying,
     metal,
@@ -1562,6 +1571,7 @@ export function describe(text: string, selected?: Existing) {
       (has("floating") ||
         swimming ||
         has("wooden") ||
+        has("ice") ||
         (base.floating && (!base.courseSurface || material === base.material))),
     bouncy: !broken && !switchedOff && bouncy,
   };
@@ -1807,7 +1817,7 @@ export function coursePiece(
       movableLoad &&
       !sinking &&
       ((piece.material === "wood" && (piece.floating || looseLoad)) ||
-        (piece.material === "ice" && looseLoad)) &&
+        (piece.material === "ice" && (modifiers.includes("ice") || looseLoad))) &&
       !piece.launchSpeed &&
       !piece.wheels &&
       !piece.thrust &&
@@ -1876,7 +1886,8 @@ export function coursePiece(
           (base.noun === "boat" && riverCraft(base) && !mechanism))
       )
         continue;
-      if (trait === "stone" && (base.courseSurface || base.courseCargo)) continue;
+      if ((trait === "stone" || trait === "ice") && (base.courseSurface || base.courseCargo))
+        continue;
       if (trait === "sinking" && (movableLoad || base.noun === "boat")) continue;
       if (trait === "wheeled" || trait === "wheel-less") continue;
       if (
