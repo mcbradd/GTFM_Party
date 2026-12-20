@@ -2450,7 +2450,9 @@ export function river(
   let requireSwitch = false;
   let snackGoal = 0;
   const isCollectible = (item: Prop) =>
-    item.fixed && item.pickupOnly && (item.edible || item.drinkable || !!item.lootContainer);
+    item.fixed &&
+    item.pickupOnly &&
+    (item.edible || item.drinkable || !!item.lootContainer || !!item.lootKind);
   function snackCount(r?: Racer) {
     let count = 0;
     for (const item of props) if (isCollectible(item) && (!r || r.snacks.has(item))) count++;
@@ -3223,8 +3225,14 @@ export function river(
         const item = personal ? own[i - props.length] : props[i];
         if (personal && (!item.pickupOnly || r.usedPickups.has(item))) continue;
         if (objectLayer(item) !== r.layer) continue;
-        if (item.lootContainer) {
-          if (!personal && activated[seat] === item && (!item.locked || hasKey(r, item)))
+        if (item.pickupOnly && (item.lootContainer || item.lootKind)) {
+          if (
+            !personal &&
+            !r.snacks.has(item) &&
+            (!item.locked || hasKey(r, item)) &&
+            (activated[seat] === item ||
+              (item.lootKind && r.shape.contactCollider(item.body.collider(0), 1)))
+          )
             r.snacks.add(item);
           continue;
         }

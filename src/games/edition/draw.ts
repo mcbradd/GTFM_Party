@@ -1057,6 +1057,28 @@ export function painter(c: CanvasRenderingContext2D) {
       c.restore();
       return;
     }
+    if (o.lootKind) {
+      c.scale(w / 40, h / 40);
+      if (o.word === "pearl") {
+        disk(0, 0, 20, ink);
+        disk(0, 0, 17, color);
+        disk(-5, -6, 6, cream);
+      } else if (o.lootKind === "coin") {
+        disk(0, 0, 20, ink);
+        disk(0, 0, 17, color);
+        disk(0, 0, 13, ink);
+        disk(0, 0, 11, color);
+        path(cream, 0, -9, 5, 0, 0, 9, -5, 0);
+      } else {
+        path(ink, -20, -6, -11, -20, 11, -20, 20, -6, 0, 20);
+        path(color, -16, -6, -9, -16, 9, -16, 16, -6, 0, 15);
+        path(cream, -16, -6, -9, -16, -4, -6);
+        path(cream, -4, -6, 4, -6, 0, 12);
+        box(-16, -7, 32, 2, ink);
+      }
+      c.restore();
+      return;
+    }
     if (o.lootContainer) {
       c.scale(w / 74, h / 54);
       const safe = o.lootContainer === "safe";
@@ -3369,6 +3391,7 @@ export function painter(c: CanvasRenderingContext2D) {
         const revealed = scene.props.some((light) => glowReaches(light, prop));
         if (!revealed) c.globalAlpha *= prop.opacity;
       }
+      if (prop.lootKind && scene.racers[viewer]?.snacks.has(prop)) c.globalAlpha *= 0.25;
       object(
         prop.lootContainer && scene.racers[viewer]?.snacks.has(prop)
           ? { ...prop, locked: false, open: true }
@@ -3463,7 +3486,8 @@ export function painter(c: CanvasRenderingContext2D) {
           }
         }
         const gear = item.pickupOnly && (item.thrust || item.balloonLift || item.keyType);
-        if (!item.lootContainer && !item.edible && !item.drinkable && !gear) continue;
+        if (!item.lootKind && !item.lootContainer && !item.edible && !item.drinkable && !gear)
+          continue;
         // A solid edible prop grants speed but cannot satisfy a collection goal.
         const counts = scene.snackGoal > 0 && scene.isCollectible(item);
         const below = counts && (item === scene.flagCarrier || item === scene.parcelCarrier);

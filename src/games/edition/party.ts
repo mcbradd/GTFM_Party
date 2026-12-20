@@ -459,14 +459,20 @@ export async function play() {
   const snackRule = get<HTMLButtonElement>("#snackRule");
   function collectionName(world: ReturnType<typeof river>) {
     let total = 0,
+      coins = 0,
+      gems = 0,
       treasures = 0,
       drinks = 0;
     for (const item of world.props) {
       if (!world.isCollectible(item)) continue;
       total++;
-      if (item.lootContainer) treasures++;
+      if (item.lootKind === "coin") coins++;
+      if (item.lootKind === "gem") gems++;
+      if (item.lootContainer || item.lootKind) treasures++;
       if (item.drinkable) drinks++;
     }
+    if (coins === total && coins) return total === 1 ? "coin" : "coins";
+    if (gems === total && gems) return total === 1 ? "gem" : "gems";
     if (treasures) return treasures < total ? "items" : total === 1 ? "treasure" : "treasures";
     if (drinks && drinks < total) return "snacks/drinks";
     return (drinks ? "drink" : "snack") + (total === 1 ? "" : "s");
@@ -1852,6 +1858,8 @@ export async function play() {
     remaining ||= 35;
     if (idea.doorway && idea.locked && !scene.remotelyControlled(placed))
       status.textContent = "Use " + lockHint(idea) + " at the gate, or add a matching control.";
+    else if (idea.lootKind)
+      status.textContent = "Run through it or tap Collect. Each racer gets one. Add “loose” to make cargo.";
     else if (idea.lootContainer)
       status.textContent = idea.locked
         ? "Each racer needs " + lockHint(idea) + " to collect this treasure."
@@ -2386,7 +2394,7 @@ export async function play() {
             ? started &&
               (!!r.target?.keyType || r.target?.trigger === "device" || r.target?.trigger === "switch")
             : !!r.target?.switchedOff && Math.abs(r.body.linvel().x) < 10;
-          if (started && (r.target?.lootContainer || r.target?.keyType) && scene.snackCount(r) < scene.snackGoal)
+          if (started && (r.target?.lootContainer || r.target?.lootKind || r.target?.keyType) && scene.snackCount(r) < scene.snackGoal)
             use = true;
           if (r.mode?.item.art === "escalator") {
             take = needsSwitch && r.target === r.mode.item;

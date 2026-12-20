@@ -40,6 +40,8 @@ Place a `red lever` near the start and a `red linked moving walkway` across the 
 
 Place a `gate`, `sliding door` or `portcullis` across a route. Tap **Open** or **Close** nearby (E on foot, F while driving). Choose **Require switch** to count operating a gate. A gate marked **WAIT** closes once the opening is clear. For a remote entrance, place a `blue locked gate` with a `blue lever` or `blue pressure plate`. A matching control takes priority over keys. A `linked gate` also accepts manual operation when it has no matching control.
 
+Place a `gold coin` and a `ruby` and choose **Require treasures** twice to require both. Run through each one or tap **Collect** in reach. Each pickup fades for you and stays available to your rivals. A course of only coins or gems shows **Require coins** or **Require gems**. Use `loose coin` for cargo. Personal creations never count toward the maker’s collection goal.
+
 For a treasure hunt, place a `blue locked treasure chest` and a `blue keycard`. Choose **Require treasure**. Take the card and tap **Unlock** beside the chest. Each racer opens it separately. Colored dots show who still needs it. A plain `treasure chest` opens without a key. A `safe` or `lockbox` needs a key by default. Mix treasure with food or drinks and choose **Require items** to set a combined goal.
 
 For a key challenge, place a `blue locked gate` and a `blue keycard` without a matching switch or plate. Choose **Require switch** so each racer must operate the lock. Run through the card or tap **Take key**. Every racer gets their own copy. Tap **Unlock** or **Lock** at the gate to earn credit. Racers can also build a `blue key`, `master key` or `skeleton key`. Master and skeleton keys work on any color. An uncolored lock accepts any key.

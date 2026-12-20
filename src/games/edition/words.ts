@@ -98,6 +98,7 @@ export type Traits = {
   repairTool?: "kit" | "driver" | "wrench";
   hasLock?: boolean;
   doorway?: boolean;
+  lootKind?: "coin" | "gem";
   lootContainer?: "chest" | "safe";
   keyType?: "regular" | "master" | "card";
   airflow?: number;
@@ -578,6 +579,17 @@ refine(
 refine(
   "steel block|anvil|cannonball|metal|steel|iron|scrap|scrap metal|sheet metal|sheet of metal|metal plate|ingot|iron ingot|steel ingot|iron bar|rebar|girder|crowbar|chain|pipe|tube|rod",
   { courseCargo: true },
+);
+refine(
+  "coin|gold coin|silver coin|gold piece|doubloon|gold doubloon|penny|nickel coin|dime|quarter|treasure|loot|booty|bounty|riches|fortune|gold nugget|medal|gold medal",
+  { lootKind: "coin" },
+);
+refine("silver coin|nickel coin|dime|quarter", { color: "#bfdaee" });
+refine("pearl", { color: "#fee6ff" });
+refine("penny", { color: "#e58c51" });
+refine(
+  "gem|gemstone|diamond|ruby|emerald|sapphire|amethyst|topaz|garnet|jade|peridot|opal|pearl|precious stone|treasure gem|jewel|aquamarine",
+  { lootKind: "gem", courseCargo: true, treasure: true },
 );
 refine(
   "chest|treasure chest|pirate chest|treasure box|chest of gold|jewelry box|cash box|strongbox|strong box|lockbox|lock box|security box|safe deposit box|safety deposit box",
@@ -1748,6 +1760,7 @@ export function describe(text: string, selected?: Existing, course = false) {
     passage: doorway && has("open"),
     locked,
     open: has("open"),
+    lootKind: undefined as Traits["lootKind"],
     lootContainer: course ? base.lootContainer : undefined,
     keyType: base.keyType,
     unlocks: !broken && !locked && !has("sleeping") && (!!base.keyType || has("unlocking")),
@@ -2020,7 +2033,7 @@ export const courseNames = [...nouns].filter(([, base]) => raceNoun(base)).map((
 // A material can release shared scenery for cargo puzzles. Personal climbs
 // need an anchor, so supply it unless the player specified movement or weight.
 export function personalPiece(text: string) {
-  const piece = coursePiece(text);
+  const piece = coursePiece(text, undefined, true);
   if (
     !piece?.climbPath ||
     piece.fixed ||
@@ -2038,12 +2051,13 @@ export function personalPiece(text: string) {
     )
       return piece;
   }
-  return coursePiece(objectPhrase([...piece.modifiers, "fixed"], piece.word));
+  return coursePiece(objectPhrase([...piece.modifiers, "fixed"], piece.word), undefined, true);
 }
 
 export function coursePiece(
   text: string,
   target?: Existing & { name?: string },
+  personal = false,
 ): ReturnType<typeof describe> | undefined {
   // Moving a piece resubmits its saved name. Parse it like a course link
   // so a noun like "wood" cannot overwrite the material in "metal wood".
@@ -2053,6 +2067,27 @@ export function coursePiece(
     const base = lookup(piece.word);
     if (!base || !raceNoun(base)) return;
     const modifiers = piece.modifiers.map((m) => traits.get(m));
+    // Shared treasure can be collected once by each racer. Explicit loose
+    // pieces and personal builds keep their ordinary cargo physics.
+    if (
+      !personal &&
+      base.lootKind &&
+      piece.modifiers.every(
+        (m) => colors.has(m) || ["stationary", "tiny", "giant"].includes(traits.get(m) ?? ""),
+      )
+    ) {
+      const gem = base.lootKind === "gem";
+      const size = piece.w / base.w;
+      return {
+        ...piece,
+        lootKind: base.lootKind,
+        w: size * (gem && piece.word !== "pearl" ? 42 : 34),
+        h: size * 34,
+        fixed: true,
+        handling: "anchored",
+        pickupOnly: true,
+      };
+    }
     if (base.lootContainer) {
       if (
         piece.modifiers.some(
@@ -2125,7 +2160,7 @@ export function coursePiece(
     if (modifiers.includes("linked")) {
       const local = piece.modifiers.filter((m) => traits.get(m) !== "linked");
       if (!piece.switchedOff) local.push("triggered");
-      const device = coursePiece(objectPhrase(local, piece.word));
+      const device = coursePiece(objectPhrase(local, piece.word), undefined, personal);
       if (!device?.fixed || device.courseControl || device.trigger !== "device") return;
       const linked = describe("linked", device);
       describe("activated", linked);
@@ -2290,7 +2325,7 @@ export function coursePiece(
       anchor >= 0
     ) {
       const next = piece.modifiers.filter((m) => traits.get(m) !== "stationary");
-      return coursePiece(objectPhrase(next, piece.word));
+      return coursePiece(objectPhrase(next, piece.word), undefined, personal);
     }
     for (const mod of piece.modifiers) {
       const trait = traits.get(mod) ?? "";
