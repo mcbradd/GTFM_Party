@@ -1,5 +1,5 @@
 import { ceiling } from "./collapse";
-import { courseBounds, type Point, type Prop, type river } from "./river";
+import { courseBounds, type Idea, type Point, type Prop, type river } from "./river";
 import { millwaterTerrain } from "./terrain";
 import { coursePiece, legacyPlaceName, legacySharedPiece } from "./words";
 
@@ -34,6 +34,12 @@ export function boundaryHint(at: Point, piece: { w: number; h: number }) {
     return "Move left until the whole piece is inside the build area.";
   if (at.y + piece.h / 2 > 365) return "Move the piece higher, above the bottom of the build area.";
   if (at.y < ceiling + piece.h / 2) return "Move the piece down until it fits inside the course.";
+}
+
+// Fixed copies share a landing. Moving copies can carry a single
+// checkpoint to six different places, so they need a separate marker.
+export function canCarryParcel(item: Idea) {
+  return !item.perRacer || (item.perRacer.fixed && !item.perRacer.outputs.spin);
 }
 
 export function parcelClear(scene: Scene, at: Point) {
@@ -138,7 +144,7 @@ export function openRace(scene: Scene, hash: string) {
     if (scene.props.some((p) => !scene.fits(p, p.body.translation(), p))) return false;
     if (parcel !== null) {
       const item = Number.isInteger(parcel) ? scene.props[parcel] : undefined;
-      if (item?.perRacer) return false;
+      if (item && !canCarryParcel(item)) return false;
       const at = item ? scene.parcelSpot(item) : point(parcel);
       if (
         at.x < scene.bounds.left + 20 ||

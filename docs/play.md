@@ -126,7 +126,7 @@ For an airborne route, try `a rug I can fly for each player` or `a bike and a fl
 
 Try `a tiny car and a ramp for each racer`. Place the car just left of the start and the ramp on the quay to the right, with its low end at ground level. Tap **Drive** and steer right up the slope. On foot, tap **Climb** beside the ramp. If both actions are in reach, use **Next action** to choose.
 
-For a climbing challenge, try `a climbing rope and stairs for each racer`, `a tree for each player` or `a boulder for everyone`. Each racer can climb, pause and step off independently. These routes stay fixed. Tap **Exit** partway up to let go.
+For a climbing challenge, try `a climbing rope and stairs for each racer`, `a tree for each player` or `a boulder for everyone`. Each racer can climb, pause and step off independently. These routes stay fixed. Choose **Add parcel** and tap the route to put one checkpoint at the top. Each racer must reach it. Try `stone stairs for each racer` or `a fixed ladder each`. For separate portable ladders, place the parcel on a shared ledge instead. Tap **Exit** partway up to let go.
 
 Try `a short floating plank for each racer`. Place it above the middle of the channel. Run and jump onto it, then jump again to reach the far bank. Each copy drifts under its own load. Try `a log for each racer` for a shorter landing or `a bridge for each racer` for a fixed crossing. Maker placements don’t count toward the three different items each racer must build and use.
 

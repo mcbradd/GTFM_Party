@@ -12,7 +12,7 @@ import { cpuCourse } from "./cpuCourses";
 import { painter, seatColors } from "./draw";
 import { names, portrait as pressPass } from "./millwater";
 import { checkpoint, type RoundRecord, readMatch } from "./raceHistory";
-import { boundaryHint, openRace, parcelClear, raceLink, replayProfile } from "./raceLink";
+import { boundaryHint, canCarryParcel, openRace, parcelClear, raceLink, replayProfile } from "./raceLink";
 import { raceRoom } from "./raceRoom";
 import {
   bank,
@@ -1943,18 +1943,20 @@ export async function play() {
   canvas.onpointerleave = () => {
     pos = undefined;
   };
-  function parcelAllowed(at: Point) {
+  function freeParcelAllowed(at: Point) {
     return (
-      !!scene.carrierAt(at) ||
-      (at.x >= courseBounds.left + 20 &&
-        at.x <= courseBounds.right - 20 &&
-        at.y >= ceiling + 28 &&
-        at.y <= 296 &&
-        parcelClear(scene, at))
+      at.x >= courseBounds.left + 20 &&
+      at.x <= courseBounds.right - 20 &&
+      at.y >= ceiling + 28 &&
+      at.y <= 296 &&
+      parcelClear(scene, at)
     );
   }
   function aimAllowed(at: Point) {
-    if (aiming) return parcelAllowed(at);
+    if (aiming) {
+      const carrier = scene.carrierAt(at);
+      return carrier ? canCarryParcel(carrier) : freeParcelAllowed(at);
+    }
     return !!fits(at) && (!!selected || scene.props.length < 8);
   }
   function fits(at: Point) {
@@ -1965,11 +1967,11 @@ export async function play() {
     pos = at;
     if (aiming) {
       const carrier = scene.carrierAt(pos);
-      if (carrier?.perRacer) {
-        status.textContent = "Attach the shared parcel to a shared object or place it beside the vehicles.";
+      if (carrier && !canCarryParcel(carrier)) {
+        status.textContent = "These copies move separately. Place the parcel nearby or on a fixed route.";
         return;
       }
-      if (!parcelAllowed(pos)) {
+      if (!carrier && !freeParcelAllowed(pos)) {
         status.textContent = "Keep the parcel above ground and inside the course.";
         return;
       }
@@ -1978,7 +1980,8 @@ export async function play() {
       remaining ||= buildSeconds;
       parcelMode(false);
       status.textContent =
-        (carrier ? "Parcel attached to " + carrier.name + ". " : "") +
+        (carrier?.perRacer ? "Parcel attached to each racer's " + carrier.word + ". " :
+          carrier ? "Parcel attached to " + carrier.name + ". " : "") +
         "Each player must touch the parcel before finishing. Splashes keep credit.";
       return;
     }
@@ -2017,8 +2020,8 @@ export async function play() {
     }
     if (selected) {
       const item = selected;
-      if (idea.perRacer && scene.parcelCarrier === item) {
-        status.textContent = "Remove the shared parcel before giving each racer a vehicle.";
+      if (scene.parcelCarrier === item && !canCarryParcel(idea)) {
+        status.textContent = "Remove the shared parcel before giving racers separate moving objects.";
         return;
       }
       const original = { ...(coursePiece(item.name) ?? describe(item.name)), placementGroup: item.placementGroup };

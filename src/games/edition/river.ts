@@ -881,7 +881,7 @@ export function river(
     if (prop === flagSwitch) flagSwitch = secondTask;
     secondTask = undefined;
   }
-  let parcel: Point | undefined;
+  let parcel: (Point & { layer?: number }) | undefined;
   let parcelCarrier: Prop | undefined;
   function parcelSpot(carrier: Prop) {
     const center = carrier.body.translation();
@@ -3683,7 +3683,9 @@ export function river(
       if (goal && !r.collected) {
         if (
           r.layer !==
-          (parcelCarrier ? objectLayer(parcelCarrier) : terrain.layerBelow(goal.x, goal.y))
+          (parcelCarrier
+            ? objectLayer(parcelCarrier)
+            : (parcel?.layer ?? terrain.layerBelow(goal.x, goal.y)))
         )
           continue;
         if (!touchesParcel({ x, y }, goal)) continue;
@@ -4148,6 +4150,12 @@ export function river(
       for (const source of [...props]) {
         if (!source.perRacer) continue;
         const spot = source.body.translation();
+        if (source === parcelCarrier) {
+          // All six fixed copies share this landing. A tall route can
+          // reach above a different ledge, so retain its original layer.
+          parcel = { ...parcelSpot(source), layer: objectLayer(source) };
+          parcelCarrier = undefined;
+        }
         for (const seat of racers.keys()) addPersonal(seat, source.perRacer, spot, source);
         remove(source);
       }
