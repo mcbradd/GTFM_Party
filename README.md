@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+340.1** · [2d06d32](https://github.com/mcbradd/GTFM_Party/commit/2d06d325aa09c5e29d893b35a0d4233b6abe3408) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50578414894) · Built 2026-12-20T04:00:11.953Z
+Verified **v0.1.2+341.1** · [a28dbf2](https://github.com/mcbradd/GTFM_Party/commit/a28dbf250866665d9411044b66ebf6b4b1e72efd) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50578604804) · Built 2026-12-20T04:02:12.040Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -39,11 +39,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [a28dbf2](https://github.com/mcbradd/GTFM_Party/commit/a28dbf250866665d9411044b66ebf6b4b1e72efd) | Show round rival builds at their physical radius and explain rolling controls (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [2d06d32](https://github.com/mcbradd/GTFM_Party/commit/2d06d325aa09c5e29d893b35a0d4233b6abe3408) | Roll personal balls and tires and steer jumping hamster balls across the course (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [1e1613e](https://github.com/mcbradd/GTFM_Party/commit/1e1613ec15756ff8b610e2bfe2268c22e7932aee) | Let racers lift and release their own metal builds with switchable magnets (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [0af7622](https://github.com/mcbradd/GTFM_Party/commit/0af76221e44706abb07bb6c25f2bf9bbef0430fb) | Keep portrait drafts when gap taps or focus changes used to select all text (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [6c66c36](https://github.com/mcbradd/GTFM_Party/commit/6c66c369c08d48c1bf2bac3fd62a41b64eed7540) | Let each racer direct wind, launch cargo and ride updrafts independently (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [d9ac079](https://github.com/mcbradd/GTFM_Party/commit/d9ac07973736d5bbd1f4371927c4835d64be238e) | Unify six-player racers, word art, objectives and Millwater scenery on the tile pixel scale (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
