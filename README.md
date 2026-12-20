@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+372.1** · [5f8717d](https://github.com/mcbradd/GTFM_Party/commit/5f8717d3c73b5b9e0bf72c02fd0bb93f41318c8d) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50596685063) · Built 2026-12-20T07:30:25.996Z
+Verified **v0.1.2+373.1** · [9d63a42](https://github.com/mcbradd/GTFM_Party/commit/9d63a427ff93ed3a9ddab2c5cd1ebe5f850be3e9) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50597152979) · Built 2026-12-20T07:35:30.422Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -39,11 +39,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [9d63a42](https://github.com/mcbradd/GTFM_Party/commit/9d63a427ff93ed3a9ddab2c5cd1ebe5f850be3e9) | Let each racer steer from first touch on the left half of the field (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [5f8717d](https://github.com/mcbradd/GTFM_Party/commit/5f8717d3c73b5b9e0bf72c02fd0bb93f41318c8d) | Let makers turn named objects into individually collectible race cards (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [f610bc0](https://github.com/mcbradd/GTFM_Party/commit/f610bc0d97220c6ca958574ec6c4dc05b6f69107) | Turn player requests to drive, steer and fly into controllable race creations (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [2cf785a](https://github.com/mcbradd/GTFM_Party/commit/2cf785a3ffa11202116e7d8206e6232e555fae46) | Use the lobby's dialog support for scoring confirmation (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [0c6c119](https://github.com/mcbradd/GTFM_Party/commit/0c6c1199931912af7cf102589442a844ec7cce8f) | Default six-seat play to untimed, sync lobby timer overrides and recover skipped CPU crossings (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [51f143e](https://github.com/mcbradd/GTFM_Party/commit/51f143ed64a288a063470195e7b41d649b049f05) | Let six players collect the same maker coins and gems independently (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
