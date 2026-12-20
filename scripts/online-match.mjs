@@ -128,14 +128,21 @@ try {
           { timeout: 4000 },
         ),
       );
-      await all((p, j) => (j % 2 ? p.keyboard.press("w", { delay: 80 }) : undefined));
-      await all((p) =>
-        p.waitForFunction(
-          () => document.querySelector("#raceGoal").textContent.includes("Reach the red flag"),
-          undefined,
-          { timeout: 4000 },
-        ),
-      );
+      await all(async (p, j) => {
+        if (j % 2) await p.keyboard.down("w");
+        try {
+          await p.waitForFunction(
+            () => document.querySelector("#raceGoal").textContent.includes("Reach the red flag"),
+            undefined,
+            { timeout: 4000 },
+          );
+        } catch (error) {
+          console.error("P" + (j + 1), await p.innerText("#raceGoal"), await p.innerText("section"));
+          throw error;
+        } finally {
+          if (j % 2) await p.keyboard.up("w");
+        }
+      });
       await all((p) => p.keyboard.down("d"));
     }
     // P6's raised bottle defeats a straight run. Rivals jump while the maker
