@@ -1,4 +1,4 @@
-import { spiralOffset } from "./actions";
+import { spiralOffset, stairLift } from "./actions";
 import { pixelLayer, objectiveTiles, palette } from "./pixelArt";
 import { courier as expedition, millwater, pressColors } from "./millwater";
 import { type RaceMarker, raceTags } from "./raceTags";
@@ -675,7 +675,7 @@ export function painter(c: CanvasRenderingContext2D) {
       }
       c.restore();
     }
-    if (o.hasBelt) {
+    if (o.hasBelt && o.art !== "escalator") {
       c.save();
       c.translate(p.x, p.y);
       c.rotate(angle);
@@ -844,6 +844,60 @@ export function painter(c: CanvasRenderingContext2D) {
         box(x, -h / 2, 2 * inset, h, ink, 4);
         box(x + 2, -h / 2 + 2, 2 * inset - 4, h - 4, color, 3);
       }
+      c.restore();
+      return;
+    }
+    if (o.art === "escalator") {
+      const speed = stairLift(o);
+      const steps = Math.max(4, Math.round(h / 14));
+      const rise = h / steps,
+        run = (w - 20) / steps;
+      const phase = ((((time * speed) / (1000 * rise)) % 1) + 1) % 1;
+      c.translate(-w / 2, h / 2);
+      path(ink, 0, 0, w - 20, -h, w, -h, w, 0);
+      path(color, 10, -3, w - 18, -h + 4, w - 4, -h + 4, w - 4, -3);
+      c.save();
+      c.beginPath();
+      c.rect(0, -h, w, h);
+      c.clip();
+      for (let i = 0; i < steps; i++) {
+        const x = (i + phase) * run,
+          y = -(i + phase) * rise;
+        box(x, y, run + 2, rise + 1, ink, 1);
+        box(x + 1, y + 2, run, 3, speed ? "#ffca55" : cream);
+      }
+      c.restore();
+      box(w - 20, -h, 20, 8, ink, 2);
+      box(w - 20, -h + 1, 19, 3, cream);
+      path(
+        ink,
+        2,
+        0,
+        2,
+        -19,
+        w - 20,
+        -h - 19,
+        w - 3,
+        -h - 19,
+        w - 3,
+        -h + 1,
+        w - 7,
+        -h + 1,
+        w - 7,
+        -h - 14,
+        w - 18,
+        -h - 14,
+        6,
+        -14,
+        6,
+        0,
+      );
+      c.translate(w - 28, -21);
+      disk(0, 0, 13, ink);
+      if (speed) {
+        c.rotate(speed > 0 ? -0.65 : Math.PI - 0.65);
+        path("#82f7be", -7, -3, 0, -3, 0, -8, 9, 0, 0, 8, 0, 3, -7, 3);
+      } else box(-6, -6, 12, 12, "#ffc354", 2);
       c.restore();
       return;
     }

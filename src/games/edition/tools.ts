@@ -402,11 +402,24 @@ export function workshop(inherit: Inherit) {
   );
   inherit(
     "conveyor",
-    "moving walkway|moving sidewalk|moving pavement|travelator|travellator|autowalk|people mover|moving path|escalator|moving stairs|moving staircase",
+    "moving walkway|moving sidewalk|moving pavement|travelator|travellator|autowalk|people mover|moving path",
     {
       conveyor: 140,
       w: 394,
       h: 24,
+      color: "#387e73",
+    },
+  );
+  inherit(
+    "stairs",
+    "escalator|moving stairs|moving staircase|moving stairway|moving steps|electric stairs|electric staircase|powered stairs|automatic staircase",
+    {
+      art: "escalator",
+      w: 202,
+      h: 128,
+      conveyor: 140,
+      material: "metal",
+      metal: true,
       color: "#387e73",
     },
   );

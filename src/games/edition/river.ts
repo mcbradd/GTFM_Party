@@ -1,5 +1,5 @@
 import R from "@dimforge/rapier2d-deterministic-compat";
-import { type Mode, modeFor, modePosition } from "./actions";
+import { type Mode, modeFor, modePosition, stairLift } from "./actions";
 import { accepts } from "./food";
 import { react } from "./objects";
 import { distributePower } from "./power";
@@ -139,7 +139,7 @@ export type Prop = Idea & {
 };
 
 function geometry(idea: Idea, inset = 0) {
-  if (idea.art === "ramp" && !idea.round) {
+  if ((idea.art === "ramp" || idea.art === "escalator") && !idea.round) {
     // Match the slope and the short landing. A rectangular hull would
     // let a climber walk on air after turning back from the top.
     const x = idea.w / 2 - inset,
@@ -1019,7 +1019,8 @@ export function river(
       idea.round !== prop.round ||
       idea.w !== prop.w ||
       idea.h !== prop.h ||
-      (idea.art === "ramp") !== (prop.art === "ramp");
+      (idea.art === "ramp" || idea.art === "escalator") !==
+        (prop.art === "ramp" || prop.art === "escalator");
     if (!moveTo && prop.name === idea.name) return true;
     if (prop.passage && !idea.passage && !fits(idea, moveTo ?? body.translation(), prop, angle))
       return false;
@@ -1924,6 +1925,7 @@ export function river(
     }
   }
   function convey(source: Prop, personal?: readonly Prop[]) {
+    if (source.art === "escalator") return;
     const belt = source.body.collider(0);
     const angle = source.body.rotation();
     const dx = Math.cos(angle),
@@ -2215,7 +2217,10 @@ export function river(
         ? support.body.velocityAtPoint({ x: p.x, y: p.y + 24 }).x
         : 0;
     const surface =
-      support?.conveyor && landing && Math.cos(support.body.rotation()) > 0.8
+      support?.conveyor &&
+      support.art !== "escalator" &&
+      landing &&
+      Math.cos(support.body.rotation()) > 0.8
         ? support.conveyor *
           Math.min(1, support.friction / 0.85) *
           Math.cos(support.body.rotation())
@@ -2728,7 +2733,12 @@ export function river(
     const activated = racers.map((r, i) =>
       !r.finished && (r.mode ? inputs[i].take : inputs[i].use) ? r.target : undefined,
     );
-    const events = switchDevices(activated);
+    // Entering an escalator is independent for each rider. Only an explicit
+    // motor press while aboard may toggle it or earn switch credit.
+    const switches = activated.map((item, i) =>
+      item?.art === "escalator" && item.climbPath && !racers[i].mode ? undefined : item,
+    );
+    const events = switchDevices(switches);
     const notices = resolveGrabs(
       inputs.map((input, i) => {
         const r = racers[i];
@@ -2736,7 +2746,7 @@ export function river(
         return { take: input.take || pickup };
       }),
     );
-    activated.forEach((item, i) => {
+    switches.forEach((item, i) => {
       if (item?.trigger === "device" && crossings[i].includes(item) && toggleDevice(item))
         notices.push("P" + (i + 1) + (item.switchedOff ? " stopped " : " started ") + item.word);
     });
@@ -2756,14 +2766,15 @@ export function river(
         const { kind, item } = r.mode;
         if (kind === "Climb") {
           const vertical = m.vertical ?? (m.down ? 1 : m.jump ? -1 : 0);
-          const ascend = -vertical || (item.climbPath === "steps" ? m.direction : 0);
+          const walk = -vertical || (item.climbPath === "steps" ? m.direction : 0);
+          const ascend = walk * 158 + stairLift(item);
           if (ascend > 0) {
             r.ascending = true;
             r.descending = false;
           }
           r.mode.progress = Math.min(
             1,
-            Math.max(0, r.mode.progress + (ascend * world.timestep * 158) / item.h),
+            Math.max(0, r.mode.progress + (ascend * world.timestep) / item.h),
           );
         }
         if (m.direction) r.facing = Math.sign(m.direction);

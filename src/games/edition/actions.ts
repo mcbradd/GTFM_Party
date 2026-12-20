@@ -1,6 +1,7 @@
 import type { Idea, Prop, Point } from "./river";
 
 export function modeFor(item: Idea) {
+  if (item.art === "escalator" && item.climbPath) return "Climb";
   // An explicit switch must remain usable for each player's objective.
   if (item.trigger === "device" || item.pickupOnly) return;
   if (!item.fixed && !item.sleeping && !item.unrideable) {
@@ -21,8 +22,9 @@ export type Mode = {
   side: number;
 };
 
-export function actionLabel(item: Idea) {
-  const mode = modeFor(item);
+// Board first. Once aboard, the secondary control operates the motor.
+export function actionLabel(item: Idea, secondary = false) {
+  const mode = !secondary && modeFor(item);
   if (mode) return mode;
   if (item.pickupOnly) {
     if (item.drinkable) return "Drink";
@@ -33,6 +35,14 @@ export function actionLabel(item: Idea) {
   }
   if (item.instrument) return item.switchedOff ? "Play" : "Stop";
   return item.switchedOff ? "Start" : "Stop";
+}
+
+// Motor speed along the incline, projected onto the vertical climbing axis.
+// Keep even a fast escalator slow enough to walk against it.
+export function stairLift(item: Idea) {
+  if (item.art !== "escalator" || !item.friction) return 0;
+  const vertical = (item.conveyor * item.h) / Math.hypot(item.w - 20, item.h);
+  return Math.max(-125, Math.min(125, vertical));
 }
 
 // Project one turn onto the side view for both the treads and the climber.

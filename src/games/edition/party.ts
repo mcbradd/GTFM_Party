@@ -577,7 +577,7 @@ export async function play() {
       const name =
         (devices.includes(target)
           ? String.fromCharCode(65 + devices.indexOf(target))
-          : actionLabel(target)) +
+          : actionLabel(target, !!runner.mode)) +
         " · " +
         target.word +
         " ↻";
@@ -631,7 +631,7 @@ export async function play() {
     if (touchScreen) {
       const r = scene.racers[room?.seat ?? 0];
       const active = phase === "race" && !r.finished;
-      const action = active && r.target ? actionLabel(r.target) : "";
+      const action = active && r.target ? actionLabel(r.target, !!r.mode) : "";
       const cargo = r.cargo ? "Drop" : r.nearby ? "Grab" : "";
       touch.update(
         active && r.mode ? "Exit" : action,
@@ -692,7 +692,7 @@ export async function play() {
         phase === "race" && target
           ? actionKey +
             " " +
-            actionLabel(target) +
+            actionLabel(target, !!mode) +
             (device ? " " + device : "") +
             cycleHint(deviceOptions.length, "R", ".", "RB")
           : grab || mode
@@ -1192,6 +1192,8 @@ export async function play() {
       if (built.switchedOff) return "Move close and tap Start for wind";
       if (built.airflow) return "Blows " + built.outlet + " · Carries you and your loose builds";
     }
+    if (built.art === "escalator")
+      return "Climb to board · " + (built.switchedOff ? "Start to move" : "Exit to step off");
     if (built.hasBelt) {
       if (!built.friction) return "Slippery belt · No grip";
       if (built.switchedOff) return "Move close and tap Start to run your belt";
@@ -1797,7 +1799,10 @@ export async function play() {
     edits.push(() => scene.remove(placed));
     scene.refreshRaceWind();
     remaining ||= 35;
-    if (idea.riderJumpSpeed && (modeFor(idea) === "Ride" || modeFor(idea) === "Drive"))
+    if (idea.art === "escalator")
+      status.textContent =
+        "Climb to board. Use Start or Stop while riding to switch the motor. Exit to step off.";
+    else if (idea.riderJumpSpeed && (modeFor(idea) === "Ride" || modeFor(idea) === "Drive"))
       status.textContent =
         "Activate to steer. Tap Jump or press Up to leap. Activate again to exit.";
     else if (modeFor(idea))
@@ -2268,6 +2273,11 @@ export async function play() {
           use = needsSwitch
             ? r.target?.trigger === "device" && started
             : !!r.target?.switchedOff && Math.abs(r.body.linvel().x) < 10;
+          if (r.mode?.item.art === "escalator") {
+            take = needsSwitch && r.target === r.mode.item;
+            use = !needsSwitch && r.mode.progress >= 1;
+            direction = 1;
+          }
           up =
             started &&
             r.grace > 0 &&

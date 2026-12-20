@@ -204,6 +204,7 @@ export type Traits = {
     | "stone"
     | "ramp"
     | "spiral"
+    | "escalator"
     | "stairs"
     | "ladder"
     | "rope"
@@ -1343,10 +1344,11 @@ export function describe(text: string, selected?: Existing) {
     (base.wheels && !wheels ? 0 : base.speed) ||
     (mood || wheels || swimming || (winged && flying) || has("self-propelled") ? 105 : 0);
   const belt = base.conveyor ?? (has("conveying") ? 160 : 0);
+  const reverseSteps = base.art === "escalator" && has("down");
   const conveyor =
     !belt || stopped
       ? 0
-      : (has("left") ? -1 : has("right") ? 1 : Math.sign(belt)) *
+      : (has("left") || reverseSteps ? -1 : has("right") ? 1 : Math.sign(belt)) *
         (has("fast") ? 360 : has("slow") ? 60 : Math.abs(belt));
   const rotating = base.spin || has("spinning") || has("clockwise") || has("counterclockwise");
   const spin =
@@ -2134,6 +2136,7 @@ export function coursePiece(
       if (piece.fallSpeed && trait === "parachuting") continue;
       if ((airborne || afloat || rolling || jumper) && beltTraits.has(trait)) continue;
       if ((animal || base.art === "ghost") && animalTraits.has(trait)) continue;
+      if (piece.art === "escalator" && (trait === "up" || trait === "down")) continue;
       if ((wind && windTraits.has(trait)) || (piece.hasBelt && beltTraits.has(trait))) continue;
       if (!communityAdjectives.has(mod) && !colors.has(mod) && !courseTraits.has(trait)) return;
     }

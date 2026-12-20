@@ -74,6 +74,8 @@ Place a `lifting magnet` high over the middle of the river. Build a `metal crate
 
 Build an `updraft` or `vertical wind tunnel`. Run to the river, then jump forward and keep moving through the rising air. Try a `loose crate` above the vent to see the lift. A `triggered fan` waits for **Start**. Your wind moves you and your loose builds. Your walls and the maker’s walls block it.
 
+Tap **Climb** (E) to board an `escalator`. Release the stick to ride, walk against the steps to reverse direction or tap **Exit** (E) to step off. Use **Start** or **Stop** (F) while aboard. Try a `down escalator` or `fast moving stairs`. For a switch challenge, place a `triggered escalator` and select **Require switch**. One press moves everyone aboard, but each racer must operate the motor for their own credit.
+
 Build a `moving walkway` and walk onto it. Lift your thumb to let the belt carry you. Tap **Stop** or **Start** nearby, or press **E**. A `triggered moving walkway` waits for you to start it. Try a `fast moving sidewalk` or a `left conveying plank` with a `loose crate`. Your belt moves your own builds and never counts toward the maker’s switch objective.
 
 Build a `short floating plank` and then a `floating crate` during the countdown. Jump diagonally from the bank onto the crate, lift your thumb, then jump again toward the far side. Your pieces support each other. On its own, a `drifting crate` follows the current and a `swimming crate` turns back at the banks.
