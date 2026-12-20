@@ -339,7 +339,15 @@ export function river(
           y: Math.max(idea.h / 2, feet - idea.h / 2),
         };
       } else {
-        spot = { x: midstream, y: idea.fixed ? bank - 16 + idea.h / 2 : bank - 90 };
+        let y = idea.fixed ? bank - 16 + idea.h / 2 : bank - 90;
+        // Before GO several loads can spawn without a physics step between them.
+        if (!idea.fixed)
+          for (const base of crossings[seat]) {
+            const p = base.body.translation();
+            if (!base.pickupOnly && Math.abs(midstream - p.x) < (base.w + idea.w) / 2)
+              y = Math.min(y, p.y - (base.h + idea.h) / 2 - 2);
+          }
+        spot = { x: midstream, y };
       }
     }
     if (
@@ -452,22 +460,23 @@ export function river(
         // Fixed platforms allow passage from below. Falling solids always
         // need their gravity contacts. No other seat or cargo shares the bit.
         const active = !piece.fixed || (!below && r.dropping !== piece.body.handle);
-        // Reuse the owner bit in both halves for private ride-to-road
-        // contacts. Keep the road solid for a vehicle even after its
-        // driver steps below it, without catching the runner from below.
-        const ride = transport(piece);
-        const road =
-          piece.fixed &&
-          pieces.some((vehicle) => {
-            return (
-              transport(vehicle) &&
-              objectLayer(vehicle) === layer &&
-              vehicle.body.translation().y + vehicle.h / 2 <=
-                piece.body.translation().y - piece.h / 2 + 18
-            );
-          });
-        const membership = (active ? layerBit(layer) : 0) | (ride || road ? r.bit : 0);
-        piece.body.collider(0).setCollisionGroups((membership << 16) | r.bit);
+        // The owner bit pairs private loads with each other. Fixed supports
+        // stay one-way for falling cargo and allow the wheel step for vehicles.
+        const top = piece.body.translation().y - piece.h / 2;
+        const solid =
+          !piece.fixed ||
+          pieces.some(
+            (load) =>
+              !load.fixed &&
+              !load.pickupOnly &&
+              objectLayer(load) === layer &&
+              load.body.translation().y + load.h / 2 <= top + (transport(load) ? 18 : 5),
+          );
+        const membership = (active ? layerBit(layer) : 0) | (solid ? r.bit : 0);
+        const shape = piece.body.collider(0);
+        shape.setCollisionGroups((membership << 16) | r.bit);
+        // Owner bits span all decks. Resolve forces only on this layer.
+        shape.setSolverGroups((layerBit(layer) << 16) | layerBit(layer));
         if (below && r.dropping === piece.body.handle) r.dropping = undefined;
       }
     }
@@ -1479,6 +1488,18 @@ export function river(
           !item.roadRide &&
           (item.courseCargo || item.courseSurface)))
     );
+  }
+  function moveInWater(mount: Prop, autonomous: boolean) {
+    const y = mount.body.translation().y;
+    if (y + mount.h / 2 <= water) return;
+
+    if (autonomous && mount.speed) {
+      if (!mount.mood) turnAtBank(mount);
+      const v = mount.body.linvel();
+      const speed = follow(mount) * (mount.coating === "muddy" ? 0.35 : 1);
+      mount.body.setLinvel({ x: v.x + (speed - v.x) * 0.36, y: v.y }, true);
+    }
+    floatBody(mount, y);
   }
   function floatBody(prop: Prop, y: number) {
     const body = prop.body;
@@ -2648,8 +2669,8 @@ export function river(
         if (racers[seat].mode?.item === mount) {
           controlMount(mount, seat);
           if (!mount.waterRide && !mount.flying) stepOntoRoad(mount, pieces);
-        } else if (mount.waterRide && mount.body.translation().y + mount.h / 2 > water) {
-          floatBody(mount, mount.body.translation().y);
+        } else if (mount.waterRide || floatsFreely(mount)) {
+          moveInWater(mount, mount.waterRide && !transport(mount));
         }
       }
     }
@@ -2678,15 +2699,7 @@ export function river(
         continue;
       }
       if (mount.waterRide) {
-        const y = mount.body.translation().y;
-        if (y + mount.h / 2 <= water) continue;
-        if (mount.speed && !mount.mood) turnAtBank(mount);
-        if (mount.speed) {
-          const v = mount.body.linvel();
-          const speed = follow(mount) * (mount.coating === "muddy" ? 0.35 : 1);
-          mount.body.setLinvel({ x: v.x + (speed - v.x) * 0.36, y: v.y }, true);
-        }
-        floatBody(mount, y);
+        moveInWater(mount, true);
         continue;
       }
       if (!mount.animal && !mount.flying) continue;
@@ -3212,6 +3225,7 @@ export function river(
           world.createCollider(
             R.ColliderDesc.cuboid(p.width / 2, 5)
               .setTranslation(p.x + p.width / 2, p.y + 5)
+              .setSolverGroups((layerBit(p.layer) << 16) | layerBit(p.layer))
               .setCollisionGroups(0),
           ),
         );

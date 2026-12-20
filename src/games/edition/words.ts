@@ -632,7 +632,7 @@ for (const group of [
   "metal metallic iron steel",
   "magnetic magnetized magnetised",
   "light lightweight featherweight",
-  "floating buoyant floaty inflatable",
+  "floating buoyant floaty inflatable drifting",
   "wooden wood",
   "ice",
   "glass glassy crystal porcelain ceramic",
