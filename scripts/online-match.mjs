@@ -205,7 +205,9 @@ try {
         while (Date.now() < until) {
           const goal = await hud.innerText();
           const distance = Number(goal.match(/[→←] (\d+)/)?.[1]);
-          if (goal.includes("↑ Jump") || distance <= 42) {
+          // Brake early while moving. If we stop short of the jump cue,
+          // take another step toward the flag instead of waiting in place.
+          if (goal.includes("↑ Jump") || (key && distance <= 42)) {
             if (key) await p.keyboard.up(key);
             await p.waitForTimeout(260);
             if ((await hud.innerText()).includes("↑ Jump")) break;
