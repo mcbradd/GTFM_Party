@@ -132,6 +132,8 @@ Try `a short floating plank for each racer`. Place it above the middle of the ch
 
 Try `a metal ladder` on the bank. Racers can push it along the ground and climb it together. It stays upright and sinks in water. For separate fixed routes, try `stone stairs for each racer` or `a metal climbing wall for everyone`.
 
+Try `a ladder and a light crate for each racer`. Place the ladder to the left of the start and the crate to the right. Everyone can carry either object. The ladder is portable by default, so the word `light` is still available for the crate.
+
 Type `a ladder for each racer` to give everyone a separate portable ladder. **Grab** it, walk to a ledge, stop and **Drop** it. Tap **Climb** and drag up. **Exit** halfway up lets you fall. Leave enough headroom to lift it. Try `a rescue ladder for each racer` for extra reach. A plain `ladder` stays fixed. Use `a ladder I can carry` for one shared ladder or type `portable ladder` during the race for your own.
 
 Move close to an object to light up its action on the lower right. Tap **Drive** beside a car and steer left or right. Cars, buses, trucks and bikes wait for a driver. For moving traffic, place a `driverless car`, `self-driving truck` or `moving bus`. Speed and direction words such as `fast` or `left` also start the vehicle. Tap **Climb** beside a ladder, tree, boulder or stairs and drag up or down. Release the stick to hold your place. Tap **Exit** to let go, even halfway up a ladder. On a keyboard, E enters and exits. Several players can climb together. A vehicle has one driver. If several players activate it on the same tick, the closest gets the seat. An equal closest tie leaves it open.

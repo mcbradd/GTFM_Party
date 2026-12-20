@@ -3219,7 +3219,10 @@ function resolvePiece(
       !piece.fixed &&
       !piece.modifiers.some((m) => ["light", "heavy", "collectible"].includes(traits.get(m) ?? ""))
     ) {
-      piece = describe(objectPhrase(["portable", ...piece.modifiers], piece.word), undefined, true);
+      // Issued ladders are portable by default. Resolve the carrying physics
+      // without charging all six players for an adjective nobody typed.
+      const portable = singlePiece(objectPhrase(["portable", ...piece.modifiers], piece.word));
+      return portable && { ...portable, name: piece.name, modifiers: piece.modifiers };
     }
     // Infer the default from the maker's initial state only. Runtime
     // toggles also use "activated" but must never reverse their wiring.
