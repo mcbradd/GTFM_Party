@@ -27,7 +27,7 @@ import {
   river,
   water,
 } from "./river";
-import { communityAdjectives, communityObjects, courseNames, coursePiece, creationWords, levelWords } from "./words";
+import { communityAdjectives, communityObjects, courseNames, coursePiece, creationWords, levelWords, makerWords } from "./words";
 import "@fontsource/bangers/latin-400.css";
 import "./party.css";
 import { itemKeyboard } from "./itemKeyboard";
@@ -396,13 +396,13 @@ export async function play() {
   const adjective = new URLSearchParams(location.search).get("adjective");
   if (!requested && adjective && communityAdjectives.has(adjective))
     input.value = adjective + " crate";
-  let placementQueue: string[] = [];
+  let placementQueue: { name: string; circuit?: Idea["circuit"] }[] = [];
   input.addEventListener("input", () => {
     placementQueue = [];
   });
   function placementHint() {
     return (
-      "Choose where to place the " + placementQueue[0].replace(/ each$/, " for each racer") + "." +
+      "Choose where to place the " + placementQueue[0].name.replace(/ each$/, " for each racer") + "." +
       (placementQueue.length > 1 ? " " + placementQueue.length + " pieces left." : "")
     );
   }
@@ -1204,7 +1204,7 @@ export async function play() {
     const fresh = courseRiver();
     fresh.lineUp();
     if (!openRace(fresh, hash) ||
-      !fresh.props.every((prop) => fresh.words.claim(maker, creationWords(prop)))) {
+      !makerWords(fresh.props).every((words) => fresh.words.claim(maker, words))) {
       fresh.dispose();
       return false;
     }
@@ -1381,7 +1381,10 @@ export async function play() {
     return "Up jumps back, Down drops forward";
   }
   function conflictMessage(idea: Idea, phrase?: string, claims = scene.words) {
-    return claims.conflicts(creationWords(idea, phrase)).map(({ seat, word, noun }) => {
+    return wordConflict(claims, creationWords(idea, phrase));
+  }
+  function wordConflict(claims: ReturnType<typeof levelWords>, requested: Map<string, string>) {
+    return claims.conflicts(requested).map(({ seat, word, noun }) => {
       const label = word[0].toUpperCase() + word.slice(1);
       return names[seat] + (noun ? " has already created the " : " has already used ") + label + ".";
     }).join(" ");
@@ -1786,7 +1789,7 @@ export async function play() {
     if (last) {
       last();
       parcelMode(false);
-      status.textContent = placementQueue.length && placementQueue[0] === input.value
+      status.textContent = placementQueue.length && placementQueue[0].name === input.value
         ? placementHint()
         : scene.snackGoal
         ? snackBriefing()
@@ -1951,7 +1954,9 @@ export async function play() {
         "Each player must touch the parcel before finishing. Splashes keep credit.";
       return;
     }
-    const idea = fits(pos);
+    const fit = fits(pos);
+    const wiring = !selected && placementQueue[0]?.name === input.value && placementQueue[0].circuit;
+    const idea = fit && wiring ? { ...fit, circuit: wiring } : fit;
     if (!idea) {
       const surface = piece();
       if (!surface) {
@@ -1969,12 +1974,17 @@ export async function play() {
     }
     if (room) {
       const claims = levelWords();
-      for (const other of scene.props)
-        if (other !== selected) claims.claim(maker, creationWords(other));
-      const blocked = conflictMessage(idea, undefined, claims);
-      if (blocked) {
-        status.textContent = blocked;
-        return;
+      const layout: Idea[] = scene.props.map(other => other === selected
+        ? (other.name === idea.name ? other : idea)
+        : other);
+      if (!selected) layout.push(idea);
+      for (const requested of makerWords(layout)) {
+        const blocked = wordConflict(claims, requested);
+        if (blocked) {
+          status.textContent = blocked;
+          return;
+        }
+        claims.claim(maker, requested);
       }
     }
     if (selected) {
@@ -1983,12 +1993,13 @@ export async function play() {
         status.textContent = "Remove the shared parcel before giving each racer a vehicle.";
         return;
       }
-      const original = coursePiece(item.name) ?? describe(item.name);
+      const original = { ...(coursePiece(item.name) ?? describe(item.name)), circuit: item.circuit };
       const from = item.body.translation();
       if (!scene.edit(item, idea, pos)) {
         status.textContent = "Leave room for the whole piece or cancel to keep the original.";
         return;
       }
+      if (original.name !== idea.name) item.circuit = idea.circuit;
       const required = scene.requireSwitch;
       const priorGoal = scene.snackGoal;
       scene.snackGoal = priorGoal;
@@ -2016,8 +2027,11 @@ export async function play() {
       return;
     }
     const previous = input.value;
-    const pending = placementQueue[0] === previous ? placementQueue : [];
-    let remainingParts = idea.nextBuilds ?? pending.slice(1);
+    const pending = placementQueue[0]?.name === previous ? placementQueue : [];
+    let remainingParts = idea.nextBuilds?.map((name, i) => ({
+      name,
+      circuit: idea.circuit && { ...idea.circuit, index: i + 1 },
+    })) ?? pending.slice(1);
     if (idea.nextBuilds?.length === 1) {
       const partner = coursePiece(idea.nextBuilds[0]);
       if (
@@ -2042,7 +2056,7 @@ export async function play() {
     placementQueue = remainingParts;
     edits.push(() => {
       scene.remove(placed);
-      if ((pending.length || idea.nextBuilds) && input.value === (remainingParts[0] ?? previous)) {
+      if ((pending.length || idea.nextBuilds) && input.value === (remainingParts[0]?.name ?? previous)) {
         input.value = previous;
         placementQueue = pending;
       }
@@ -2050,7 +2064,7 @@ export async function play() {
     scene.refreshRaceWind();
     remaining ||= buildSeconds;
     if (placementQueue.length) {
-      input.value = placementQueue[0];
+      input.value = placementQueue[0].name;
       status.textContent = placementHint();
     } else if (idea.perRacer) {
       const action = modeFor(idea);

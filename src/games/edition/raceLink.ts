@@ -18,7 +18,7 @@ type XY = [number, number];
 export type RaceLayout = [
   profile: number,
   parcel: XY | number | null,
-  pieces: [string, number, number][],
+  pieces: ([string, number, number] | [string, number, number, string, number])[],
 ];
 const pair = ({ x, y }: Point): XY => [x, y];
 
@@ -59,7 +59,9 @@ export function raceLink(scene: Scene) {
   const layout: RaceLayout = [
     scene.terrain.seed,
     marker(scene.parcel, scene.parcelCarrier),
-    scene.props.map((p) => [p.name, ...pair(p.body.translation())]),
+    scene.props.map((p) => p.circuit
+      ? [p.name, ...pair(p.body.translation()), p.circuit.source, p.circuit.index]
+      : [p.name, ...pair(p.body.translation())]),
   ];
   const hash = courseHash(layout, scene.requireSwitch, scene.snackGoal);
   return location.origin + location.pathname + hash;
@@ -100,9 +102,9 @@ export function openRace(scene: Scene, hash: string) {
       return false;
     if (!scene.staging) scene.lineUp();
     for (const row of rows) {
-      if (!Array.isArray(row) || row.length !== 3) return false;
-      const [name, ...coords] = row;
-      const at = point(coords);
+      if (!Array.isArray(row) || (row.length !== 3 && row.length !== 5)) return false;
+      const [name, x, y, source, index] = row;
+      const at = point([x, y]);
       if (typeof name !== "string" || name.length > 256) return false;
       let savedName = layout.version < 6 ? legacyPlaceName(name, layout.version) : name;
       let idea = coursePiece(savedName);
@@ -117,6 +119,15 @@ export function openRace(scene: Scene, hash: string) {
         idea = coursePiece(savedName);
       }
       if (!idea || idea.name !== savedName || boundaryHint(at, idea)) return false;
+      // Replay the original request locally. Never trust supplied claims.
+      if (row.length === 5) {
+        if (typeof source !== "string" || source.length > 256 || !Number.isInteger(index)) return false;
+        const group = coursePiece(source);
+        if (!group?.circuit || index < 0 || index >= group.circuit.inputs.length) return false;
+        const expected = index === 0 ? group : coursePiece(group.nextBuilds![index - 1]);
+        if (expected?.name !== idea.name) return false;
+        idea.circuit = { ...group.circuit, index };
+      }
       scene.drop(idea, at);
     }
     if (scene.props.some((p) => !scene.fits(p, p.body.translation(), p))) return false;

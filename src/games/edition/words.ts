@@ -1368,6 +1368,28 @@ export function creationWords(piece: CoursePiece, phrase?: string) {
   return words;
 }
 
+// The maker supplies a circuit's color once. Preserve it on the first
+// remaining machine if its controller is removed or placed later.
+export function makerWords(pieces: readonly CoursePiece[]) {
+  const claims = pieces.map((piece) => {
+    const group = piece.circuit;
+    const authored = group && singlePiece(group.inputs[group.index]);
+    return creationWords(authored && authored.useKey === piece.useKey ? authored : piece);
+  });
+  pieces.forEach((piece, i) => {
+    const color = piece.circuit && circuitColor(piece);
+    if (!color) return;
+    const key = "adj:" + (colors.get(color) ?? color);
+    if (
+      !claims.some(
+        (words, j) => pieces[j].circuit?.source === piece.circuit?.source && words.has(key),
+      )
+    )
+      claims[i].set(key, color);
+  });
+  return claims;
+}
+
 export function levelWords() {
   const claims = new Map<string, { seat: number; word: string }>();
   function conflicts(words: Map<string, string>) {
@@ -2616,6 +2638,8 @@ export function legacyPlaceName(name: string, version: number) {
 export type CoursePiece = ReturnType<typeof describe> & {
   // Maker suggestions only. Each placed object has its own saved name.
   nextBuilds?: string[];
+  // Retain the maker's words before matching colors and wiring are added.
+  circuit?: { source: string; inputs: string[]; index: number };
   // One maker placement supplies a separate object to each racer at GO.
   perRacer?: CoursePiece;
   miniature?: ReturnType<typeof describe>;
@@ -2667,7 +2691,7 @@ const quantityPrefix = /^([1-8]|one|two|three|four|five|six|seven|eight) /;
 function buildParts(text: string, mode: "circuit" | "issued" | "list", effect = "") {
   const circuit = mode === "circuit";
   const parts = text.split(" and ");
-  const result: { name: string; piece: CoursePiece }[] = [];
+  const result: { name: string; piece: CoursePiece; input: string }[] = [];
   while (parts.length) {
     if (result.length === 8) return;
     let count = parts.length;
@@ -2702,6 +2726,7 @@ function buildParts(text: string, mode: "circuit" | "issued" | "list", effect = 
         !/\b(?:draw|bascule|lifting|opening) bridges?$/.test(name)
       )
         name = name.replace(/(^| )bridges?$/, "$1drawbridge");
+      const input = name;
       const individual = circuit ? undefined : issuedNoun(name);
       let piece = singlePiece(
         individual ?? name,
@@ -2746,7 +2771,7 @@ function buildParts(text: string, mode: "circuit" | "issued" | "list", effect = 
       if (circuit && result.length && !!result[0].piece.courseControl !== !!piece.courseControl)
         return;
       if (result.length + copies > 8) return;
-      for (let i = 0; i < copies; i++) result.push({ name, piece });
+      for (let i = 0; i < copies; i++) result.push({ name, piece, input });
       break;
     }
     if (!count) return;
@@ -2763,7 +2788,7 @@ function singularTail(text: string, word: string) {
 }
 
 function circuitSide(text: string, effect: string) {
-  const parts: { name: string; piece: CoursePiece }[] = [];
+  const parts: { name: string; piece: CoursePiece; input: string }[] = [];
   for (const entry of sharedNouns(text).split(/,\s*(?:and\s+)?/)) {
     const group = buildParts(searchKey(entry).trim(), "circuit", effect);
     if (!group || parts.length + group.length > 8) return;
@@ -2814,7 +2839,12 @@ function circuitBuild(text: string, split = true): CoursePiece | null | undefine
       const b = circuitBuild(phrase.slice(separator.index! + separator[0].length), false);
       if (!b) continue;
       const nextBuilds = [...a.nextBuilds!, b.name, ...b.nextBuilds!];
-      return nextBuilds.length < 8 ? { ...a, nextBuilds } : null;
+      if (nextBuilds.length >= 8 || !a.circuit || !b.circuit) return null;
+      return {
+        ...a,
+        nextBuilds,
+        circuit: { source: text, index: 0, inputs: [...a.circuit.inputs, ...b.circuit.inputs] },
+      };
     }
   }
   if (!right || !!left[0].piece.courseControl === !!right[0].piece.courseControl) return;
@@ -2859,7 +2889,11 @@ function circuitBuild(text: string, split = true): CoursePiece | null | undefine
     right.some((b) => !left.some((a) => hue(a) === hue(b)))
   )
     return null;
-  return { ...group[0].piece, nextBuilds: group.slice(1).map(({ name }) => name) };
+  return {
+    ...group[0].piece,
+    nextBuilds: group.slice(1).map(({ name }) => name),
+    circuit: { source: text, index: 0, inputs: group.map((part) => part.input) },
+  };
 }
 
 // In "red and blue safes" each color describes a separate placement.
