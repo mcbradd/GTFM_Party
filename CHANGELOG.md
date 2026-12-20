@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+421.1** · [a823e10](https://github.com/mcbradd/GTFM_Party/commit/a823e1061a34d844e92287986c862af04d441f9a) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50626929110) · Built 2026-12-20T12:46:20.245Z
+Verified **v0.1.2+422.1** · [ed7b9ad](https://github.com/mcbradd/GTFM_Party/commit/ed7b9ad54b1e2b3b82bcd4501a2bcb041f5daed7) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50627992812) · Built 2026-12-20T12:56:39.242Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [ed7b9ad](https://github.com/mcbradd/GTFM_Party/commit/ed7b9ad54b1e2b3b82bcd4501a2bcb041f5daed7) | Let racers drive firefighting vehicles and extinguish nearby burning builds (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [a823e10](https://github.com/mcbradd/GTFM_Party/commit/a823e1061a34d844e92287986c862af04d441f9a) | Keep climb and release independent from switchable route effects (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [dd8c0f5](https://github.com/mcbradd/GTFM_Party/commit/dd8c0f5cea3bfb7ffc27cb05e1e3c74fc9503d85) | Keep classified drinks and their serving modifiers in shared lunches (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [038f5f5](https://github.com/mcbradd/GTFM_Party/commit/038f5f540742b8a9d674269ae45926792dad4790) | Carry expanded drink classifications and race credit across serving containers (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
