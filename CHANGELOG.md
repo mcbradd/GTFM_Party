@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+440.1** · [e72ddb3](https://github.com/mcbradd/GTFM_Party/commit/e72ddb39d70a8dd72a5fd58fd5626b180073ab0d) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50642489581) · Built 2026-12-20T15:15:29.611Z
+Verified **v0.1.2+441.1** · [0e8a2ff](https://github.com/mcbradd/GTFM_Party/commit/0e8a2ffc976be0f36dc0c237432d649fd9d9f7bd) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50643331394) · Built 2026-12-20T15:23:16.542Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [0e8a2ff](https://github.com/mcbradd/GTFM_Party/commit/0e8a2ffc976be0f36dc0c237432d649fd9d9f7bd) | Build shared race routes behind named doors and gates (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [e72ddb3](https://github.com/mcbradd/GTFM_Party/commit/e72ddb39d70a8dd72a5fd58fd5626b180073ab0d) | Resolve building keys and guide each racer through a shared locked entrance (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [41a7063](https://github.com/mcbradd/GTFM_Party/commit/41a7063df46978af3c2bc2fbc9e109a90b4b2172) | Build shared rooftop routes from their named destinations (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [6bf26f9](https://github.com/mcbradd/GTFM_Party/commit/6bf26f9658e98485d44e6b9b1b0f27b869b812fb) | Follow handholds, rungs and attached ladders in six-player climbs (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
