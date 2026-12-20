@@ -201,6 +201,9 @@ export function river(
   let hero = world.createRigidBody(R.RigidBodyDesc.dynamic().lockRotations().setCcdEnabled(true));
   let courier = world.createCollider(courierShape(), hero);
   const playerGroups = 0x0002ffff;
+  // Group one in both halves matches scenery and free objects, excluding
+  // runners, held cargo and pass-through pickups from reach and lift tests.
+  const terrainGroups = 0x00010001;
   courier.setCollisionGroups(playerGroups);
   let dropping: number | undefined;
   let standing: Prop | undefined;
@@ -393,7 +396,7 @@ export function river(
       1,
       true,
       undefined,
-      racers.length ? 0x00010001 : undefined,
+      racers.length ? terrainGroups : undefined,
       shape,
       undefined,
       (collider) => collider.parent()?.handle !== hand?.handle || !hand,
@@ -419,7 +422,8 @@ export function river(
     const side = Math.sign(body.translation().x - from.x) || facing;
     const offset = { x: side * (19 + item.w / 2), y: Math.min(-4, 5 - item.h / 2) };
     const at = { x: from.x + offset.x, y: from.y + offset.y };
-    if (!fits(item, at, item, 0)) return;
+    const shared = racers.length > 0;
+    if (!fits(item, at, item, 0, undefined, shared)) return;
     const old = body.translation();
     const obstacle = world.castShape(
       old,
@@ -430,7 +434,7 @@ export function river(
       1,
       false,
       undefined,
-      undefined,
+      shared ? terrainGroups : undefined,
       courier,
       body,
     );
@@ -589,7 +593,14 @@ export function river(
     props.splice(props.indexOf(prop), 1);
     world.removeRigidBody(prop.body);
   }
-  function fits(idea: Idea, pos: Point, selected?: Prop, angle = 0, consumed?: Prop) {
+  function fits(
+    idea: Idea,
+    pos: Point,
+    selected?: Prop,
+    angle = 0,
+    consumed?: Prop,
+    terrainOnly = false,
+  ) {
     if (idea.round) angle = 0;
     const cos = Math.abs(Math.cos(angle)),
       sin = Math.abs(Math.sin(angle));
@@ -622,6 +633,7 @@ export function river(
       if (
         open &&
         collider.isEnabled() &&
+        (!terrainOnly || (collider.collisionGroups() & terrainGroups) === terrainGroups) &&
         // The display lineup disappears at launch. Only the shared spawn blocks building.
         !(staging && racers.some((r) => r.shape.handle === collider.handle)) &&
         collider.handle !== ignored &&
@@ -1623,7 +1635,7 @@ export function river(
     sprint = false,
   ): Motion & { grounded: boolean } {
     // Sample all terrain, including the lip of a platform still being passed.
-    const queryGroups = racers.length ? 0x00010001 : undefined;
+    const queryGroups = racers.length ? terrainGroups : undefined;
     const p = hero.translation(),
       v = hero.linvel();
     const hit = world.castRay(
