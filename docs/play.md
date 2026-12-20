@@ -122,6 +122,8 @@ In **Course piece**, type `a car for each player`, `one bike per racer` or `give
 
 Try `a bike or a horse for each racer`. Place one on each side of the start, close enough to reach both. Tap **Next action** to choose, then **Drive** or **Ride**. Tap **Exit** to switch rides. Both remain available to each racer. You can also type `red and blue bikes for each racer` or mix a personal ride and a shared obstacle with `a car each and a ramp`.
 
+Try `a tiger or a bear with saddles for each racer`. Place one on each side of the start. Tap **Next action** to pick a mount, then **Ride**. For a driving challenge, try `a tiny couch and a crate with motors and steering wheels each`. Both rides get the equipment, and each fitting uses one word for the whole list. For wheels alone, say `a box and a chair both with wheels each`.
+
 For an airborne route, try `a rug I can fly for each player` or `a bike and a flying blanket for each racer`. Tap **Drive** to board the flying fabric. Drag diagonally to gain height while moving forward. Tap **Exit** to drop from it.
 
 Try `a tiny car and a ramp for each racer`. Place the car just left of the start and the ramp on the quay to the right, with its low end at ground level. Tap **Drive** and steer right up the slope. On foot, tap **Climb** beside the ramp. If both actions are in reach, use **Next action** to choose.

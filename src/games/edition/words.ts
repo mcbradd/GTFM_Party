@@ -1384,6 +1384,18 @@ export function makerWords(pieces: readonly CoursePiece[]) {
   pieces.forEach((piece, i) => {
     const group = piece.placementGroup;
     if (!group) return;
+    // A single fitting request can equip several rides. Reserve the
+    // adjective on the first surviving member, even after removal.
+    for (const trait of group.sharedTraits ?? []) {
+      const key = "adj:" + trait;
+      if (
+        claims.some(
+          (other, j) =>
+            j < i && pieces[j].placementGroup?.source === group.source && other.has(key),
+        )
+      )
+        claims[i].delete(key);
+    }
     const pigments =
       piece.keyRing && piece.rewards
         ? piece.rewards.map((key) => key.sampleColor)
@@ -2683,7 +2695,7 @@ export type CoursePiece = ReturnType<typeof describe> & {
   // Maker suggestions only. Each placed object has its own saved name.
   nextBuilds?: string[];
   // Retain the maker's words before matching colors and wiring are added.
-  placementGroup?: { source: string; inputs: string[]; index: number };
+  placementGroup?: { source: string; inputs: string[]; index: number; sharedTraits?: string[] };
   // One maker placement supplies a separate object to each racer at GO.
   perRacer?: CoursePiece;
   miniature?: ReturnType<typeof describe>;
@@ -3108,6 +3120,8 @@ export function coursePiece(
         const item = issueToRacers(base);
         if (item) return item;
       } else {
+        const rides = equippedRides(text, expanded);
+        if (rides) return rides;
         const group = placementList(expanded, true);
         if (group) return group;
         const circuit = circuitBuild(text, true, list);
@@ -3150,6 +3164,53 @@ export function coursePiece(
   const phrase = searchKey(text);
   if (!text.includes(",") && !phrase.includes(" and ") && !quantityPrefix.test(phrase)) return;
   return placementList(text);
+}
+
+// "A tiger or a bear with saddles" offers both mounts to every racer.
+// Preserve ordinary lists where only the last item has a fitting.
+function equippedRides(source: string, list: string): CoursePiece | undefined {
+  const match = list.toLowerCase().match(/^(.+?) (?:(both|all|each) )?with (.+)$/);
+  if (!match) return;
+  const [, subjects, scope, equipment] = match;
+  const names = subjects.replace(/,$/, "").split(/, *(?:and )?| and /);
+  if (names.length < 2 || names.length > 8 || (scope === "both" && names.length !== 2)) return;
+  const labels = equipment.split(/, *(?:and )?| and /);
+  // "Wheels" and "handlebars" already describe one ride. Require
+  // "both" or another plural fitting before applying them to the list.
+  if (!scope && labels.every((label) => Object.hasOwn(fixtures.options, label))) return;
+  const fittings: string[] = [];
+  const sharedTraits: string[] = [];
+  for (const label of labels) {
+    const singular = label.replace(/s$/, "");
+    if (!scope && singular === label) return;
+    const fitting = [label, singular, "a " + singular, "an " + singular].find((name) =>
+      Object.hasOwn(fixtures.options, name),
+    );
+    if (!fitting) return;
+    const trait = fixtures.options[fitting];
+    if (
+      !["rideable", "drivable", "motorized", "wheeled"].includes(trait) ||
+      sharedTraits.includes(trait)
+    )
+      return;
+    fittings.push(fitting);
+    sharedTraits.push(trait);
+  }
+  const inputs = names.map((name) => name + " with " + fittings.join(" and "));
+  const rides: CoursePiece[] = [];
+  for (const input of inputs) {
+    const base = singlePiece(input, undefined, "issued");
+    if (!base || !transport(base) || !sharedTraits.every((trait) => base.modifiers.includes(trait)))
+      return;
+    const ride = issueToRacers(base);
+    if (!ride) return;
+    rides.push(ride);
+  }
+  return {
+    ...rides[0],
+    nextBuilds: rides.slice(1).map((ride) => ride.name),
+    placementGroup: { source, inputs, index: 0, sharedTraits },
+  };
 }
 
 function placementList(text: string, distribute = false): CoursePiece | undefined {
