@@ -2679,7 +2679,6 @@ export function painter(c: CanvasRenderingContext2D) {
     disk(-4, -24, 3, cream);
     c.restore();
   }
-  const splashes = new WeakMap<object, { kit: Set<Prop>; at: number }>();
   let facing = 1;
   const drawScene = (
     scene: ReturnType<typeof river>,
@@ -2690,11 +2689,11 @@ export function painter(c: CanvasRenderingContext2D) {
     route?: { start?: Point; parcel?: boolean; zone?: boolean },
     inspected?: Prop,
     angle = 0,
-    edition?: { maker: number; reduced: boolean; tagTop?: number },
+    edition?: { seat?: number; maker: number; reduced: boolean; tagTop?: number },
   ) => {
     if (edition) {
       if (edition.reduced) time = 0;
-      millwater(c, edition.maker, scene.bounds.left, scene.bounds.right, time);
+      millwater(c, edition.maker, scene.bounds.left, scene.bounds.right, time, scene.terrain, edition.reduced);
     } else landscape(time, scene.bounds);
     const left = route?.zone && pos ? scene.zoneStart(pos.x) : scene.zoneLeft;
     if (left !== undefined) {
@@ -2832,8 +2831,16 @@ export function painter(c: CanvasRenderingContext2D) {
       }
       c.restore();
     }
+    for (const crossing of scene.crossings[edition?.seat ?? 0]) {
+      c.save();
+      if (scene.objectLayer(crossing) !== scene.racers[edition?.seat ?? 0].layer) c.globalAlpha *= 0.45;
+      object(crossing, crossing.body.translation(), crossing.body.rotation(), time, false, false, scene.rainDistance);
+      c.restore();
+    }
     for (const prop of scene.props) {
       c.save();
+      if (edition && !scene.staging && scene.objectLayer(prop) !== scene.racers[edition.seat ?? 0].layer)
+        c.globalAlpha *= 0.45;
       const highlighted = prop === selected || prop === inspected || prop === scene.held();
       if (prop.opacity < 1 && !highlighted && !scanned.has(prop)) {
         const revealed = scene.props.some((light) => glowReaches(light, prop));
@@ -3103,13 +3110,8 @@ export function painter(c: CanvasRenderingContext2D) {
           courier(r.body.translation(), r.facing, time, moving, seatColors[i]);
           return;
         }
-        // The runner gets a fresh equipment set at respawn, even when pickup credit survives.
-        let splash = splashes.get(r);
-        if (splash?.kit !== r.refueled) {
-          splash = { kit: r.refueled, at: splash ? time : -1000 };
-          splashes.set(r, splash);
-        }
-        const wet = edition.reduced ? 0 : Math.max(0, 1 - (time - splash.at) / 550);
+        // Wading retains equipment and progress.
+        const wet = edition.reduced ? 0 : Number(r.body.translation().y > water - 8);
         const p = r.body.translation();
         if (r.standing || (Math.abs(p.y + 24 - bank) < 1 && Math.abs(p.x - 500) > gap / 2)) {
           box(p.x - 13, p.y + 23, 26, 3, "#162d3899", 2);

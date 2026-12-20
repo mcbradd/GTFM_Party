@@ -1,4 +1,5 @@
-import { bank, gap, type Point, water } from "./river";
+import type { generateTerrain } from "./terrain";
+import { bank, gap, type Point, riverbed, stepOut, water } from "./river";
 
 export const names = ["Pip", "Tack", "Pearl", "Quill", "Snip", "Mallow"];
 export const pressColors = ["#ad3326", "#214fa7", "#006661", "#802d77", "#37611c", "#9f4112"];
@@ -149,12 +150,14 @@ export function portrait(i: number) {
   return canvas.toDataURL();
 }
 
-export function millwater(c: Pen, round: number, left: number, right: number, t: number) {
+export function millwater(c: Pen, round: number, left: number, right: number, t: number, terrain: ReturnType<typeof generateTerrain>, reduced: boolean) {
   c.save();
   // Continue the backdrop through the edges of tall and ultrawide viewports.
   const { a, e, f } = c.getTransform();
   left = Math.min(left, Math.floor(-e / a));
   right = Math.max(right, Math.ceil((c.canvas.width - e) / a));
+  const travel = reduced ? 0 : (c.canvas.width / 2 - e) / a - 500;
+  const planes = terrain.biome.layers;
   const horizon = Math.floor(-f / a);
   const bottom = Math.max(720, Math.ceil((c.canvas.height - f) / a));
   const { rect, disc, shape } = tools(c),
@@ -172,6 +175,8 @@ export function millwater(c: Pen, round: number, left: number, right: number, t:
   disc(718, 63 - round * 6, 22, sky);
   if (round > 1) disc(315, 249 - round * 18, 46, "#fff0b3");
   for (let k = 0; k < 2; k++) {
+    c.save();
+    c.translate(travel * planes[3 - k].parallax, 0);
     const color = k ? "#616683" : "#837997";
     for (let j = Math.floor(left / 160) - 1; j <= right / 160 + 1; j++) {
       const x = j * 160 + k * 63,
@@ -180,7 +185,10 @@ export function millwater(c: Pen, round: number, left: number, right: number, t:
       for (let a = 1; a < 7; a++)
         shape("#ffffff18", 0, x - a * 8, y + a * 9, x - a * 7, y + a * 8, x - a * 21, y + a * 19);
     }
+    c.restore();
   }
+  c.save();
+  c.translate(travel * planes[1].parallax, 0);
   const slate = "#414e68",
     wall = "#64637b";
   for (let j = Math.floor(left / 68); j < right / 68; j++) {
@@ -216,6 +224,7 @@ export function millwater(c: Pen, round: number, left: number, right: number, t:
   disc(0, 0, 14, slate);
   disc(0, 0, 6, brass);
   c.restore();
+  c.restore();
   rect(left, bank - 28, width, water - bank + 28, 0, "#394861");
   rect(left, water, width, bottom - water, 0, "#294876");
   for (let j = 0; j < 48; j++)
@@ -245,6 +254,45 @@ export function millwater(c: Pen, round: number, left: number, right: number, t:
     rect(x, bank, w, 12, 0, ink);
     rect(x, bank, w, 6, 0, paper);
     c.restore();
+  }
+  rect(terrain.near, riverbed, gap, 12, 0, ink);
+  rect(terrain.near, riverbed, gap, 3, 0, "#80bacc");
+  rect(stepOut.x, stepOut.y, stepOut.width, 13, 2, ink);
+  rect(stepOut.x, stepOut.y, stepOut.width, 4, 1, paper);
+  shape(brass, 0, stepOut.x + 9, stepOut.y - 12, stepOut.x + 25, stepOut.y - 21, stepOut.x + 25, stepOut.y - 3);
+  // Recessed machinery travels with its plane. The load-bearing rim and
+  // its landing marks stay registered to the physics edge on every device.
+  for (const {x, y, width: w, layer} of terrain.ledges.toReversed()) {
+    const plane = planes[layer];
+    c.save();
+    c.translate(x + w / 2 + travel * plane.parallax, y);
+    if (layer === 2) {
+      c.translate(0, 32);
+      c.rotate(-t * 0.00045);
+      for (let j = 0; j < 10; j++) {
+        c.rotate(Math.PI / 5);
+        rect(-3, -32, 6, 32, 1, "#335267");
+        rect(-9, -34, 18, 6, 1, "#487488");
+      }
+      disc(0, 0, 7, brass, 2);
+    } else if (layer === 3) {
+      for (const dx of [-58, 58]) {
+        rect(dx, 6, 10, 123, 1, "#465471");
+        rect(dx + 1, 9, 2, 120, 0, "#afbed7");
+      }
+    } else {
+      for (let j = -4; j <= 4; j++)
+        rect(j * 28, 10, 15, bank - y - 10, 1, "#36435a");
+    }
+    c.restore();
+    rect(x, y, w, 14, 3, ink);
+    rect(x + 1, y, w - 2, 5, 2, plane.color);
+    for (let j = 10; j < w - 6; j += 24) disc(x + j, y + 9, 1.8, plane.color);
+    rect(x - 5, y - 19, 92, 20, 5, ink);
+    c.fillStyle = plane.color;
+    c.font = "bold 12px system-ui";
+    c.textAlign = "left";
+    c.fillText(layer + "  " + plane.name, x + 3, y - 5);
   }
   c.restore();
 }

@@ -87,7 +87,7 @@ export async function verifyVocabulary(server) {
     try {
       scene.lineUp();
       assert(
-        openRace(scene, courseHash([[100, 280], [900, 280], null, [[piece.name, 500, 190]]])),
+        openRace(scene, courseHash([scene.terrain.index, null, [[piece.name, 500, 190]]])),
         phrase + " course round trip",
       );
       assert.equal(scene.props[0].name, piece.name);
@@ -100,8 +100,12 @@ export async function verifyVocabulary(server) {
       for (const runner of scene.racers) assert.deepEqual(runner.body.linvel(), velocity);
       if (adjective && piece.bouncy) assert(velocity.y < 0, "shared rebound");
       // Independent, nonexclusive completion on a common legal tick.
-      for (const runner of scene.racers) runner.body.setTranslation(scene.flag, true);
-      scene.race(idle);
+      for (const runner of scene.racers) {
+        runner.body.setTranslation({ x: scene.flag.x, y: scene.startPoint.y }, true);
+        runner.body.setLinvel({ x: 0, y: 0 }, true);
+      }
+      for (let tick = 0; tick < 280; tick++)
+        scene.race(idle.map((input) => ({ ...input, jump: tick % 90 === 10 })));
       assert(scene.racers.every((r) => r.finished));
       for (let maker = 0; maker < 6; maker++) {
         assert.deepEqual(

@@ -85,6 +85,7 @@ try {
   for (const [i, [phrase, x, y]] of courses.entries()) {
     console.log("Maker", i + 1, phrase);
     const maker = seats[i];
+    assert.equal(await maker.locator("#route").count(), 0);
     const device = phrase.includes("triggered");
     await maker.getByLabel("Course piece", { exact: true }).fill(phrase);
     const canvas = maker.locator("#worldView");
@@ -102,6 +103,9 @@ try {
     await maker.click("#go");
     await all(async (p, j) => {
       await p.waitForFunction(() => document.querySelector("time").innerText.includes("Ready"));
+      await p.getByLabel("Your crossing").fill(j % 2 ? "bridge" : "plank");
+      await p.getByLabel("Your crossing").press("Enter");
+      await p.waitForFunction(() => document.querySelector("[role=status]").textContent.includes("builds left"));
       if (i === 0) {
         await p.waitForFunction(() => document.querySelector("time").innerText.includes("GO"));
         await p.waitForFunction(() => document.querySelector("#raceGoal").textContent.includes("0/1"));
@@ -152,6 +156,51 @@ try {
       await host.waitForTimeout(750);
       await all((p, j) => (j === i ? undefined : p.keyboard.press("w", { delay: 80 })));
     }
+    // Follow the same direction and distance cue that a player sees.
+    await all(async (p, j) => {
+      if (i === 5 && i === j) return;
+      const hud = p.locator("#raceGoal");
+      const waitForLayer = async (name) => {
+        await p.waitForFunction((label) => document.querySelector("#raceGoal").textContent.includes(label), name, {timeout: 3500});
+      };
+      try {
+        let key = "d";
+        const until = Date.now() + 10000;
+        while (Date.now() < until) {
+          const goal = await hud.innerText();
+          const distance = Number(goal.match(/[→←] (\d+)/)?.[1]);
+          if (goal.includes("↑ Jump") || distance <= 42) {
+            if (key) await p.keyboard.up(key);
+            await p.waitForTimeout(260);
+            if ((await hud.innerText()).includes("↑ Jump")) break;
+            key = "";
+          } else {
+            const next = goal.includes("←") ? "a" : "d";
+            if (next !== key) {
+              if (key) await p.keyboard.up(key);
+              await p.keyboard.down(next);
+              key = next;
+            }
+          }
+          await p.waitForTimeout(25);
+        }
+        assert.match(await hud.innerText(), /↑ Jump/);
+        for (const layer of ["Sluice", "Wheel deck"]) {
+          await p.keyboard.press("w", {delay: 90});
+          await waitForLayer(layer);
+        }
+        if (!i) {
+          await p.keyboard.press("s", {delay: 90});
+          await waitForLayer("Sluice");
+          await p.keyboard.press("w", {delay: 90});
+          await waitForLayer("Wheel deck");
+        }
+        await p.keyboard.press("w", {delay: 90});
+      } catch (error) {
+        console.error("P" + (j+1), await hud.innerText(), await p.innerText("section"));
+        throw error;
+      }
+    });
     await all(async (p, j) => {
       await p.locator("#courseName").waitFor({ state: "visible", timeout: 45000 });
       await p.keyboard.up("d");
@@ -171,7 +220,7 @@ try {
     const link = agree(await all((p) => copy(p, "Copy course")), "Course disagreement");
     const layout = JSON.parse(decodeURIComponent(new URL(link).hash.split(".").slice(1).join(".")));
     assert.ok(
-      layout[3].some(([name]) => name === phrase),
+      layout[0] === i && layout[2].length === 1 && layout[2].some(([name]) => name === phrase),
       "Missing maker object: " + phrase + JSON.stringify(layout[3]),
     );
     const cards = agree(
@@ -217,7 +266,7 @@ try {
         sha +
         "\n\n" +
         report +
-        "\n\nP1, P3 and P5 activated the raised apple from the ground. P2, P4 and P6 still needed it, then jumped to collect it. All six finished." +
+        "\n\nP1, P3 and P5 activated the raised apple from the ground. P2, P4 and P6 still needed it, then jumped to collect it. All six created crossings, climbed two layers, dropped one, climbed again and finished." +
         "\n\nAll six courses, scores, maker handoffs and rematch agreed.\n",
     );
 } finally {

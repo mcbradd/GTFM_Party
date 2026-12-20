@@ -710,3 +710,17 @@ nav[hidden] {
     padding-block: 1px;
   }
 }
+
+#crossing:not([hidden]) {
+  display: flex;
+  align-self: center;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 10px;
+  background: #102636ed;
+  pointer-events: auto;
+}
+#crossing input {
+  width: min(32vw, 15em);
+}

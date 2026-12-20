@@ -2,13 +2,10 @@ import { courseBounds, type Point, type Prop, type river } from "./river";
 import { coursePiece } from "./words";
 
 type Scene = ReturnType<typeof river>;
-const prefix = "#race=1.";
-const switchPrefix = "#race=2.";
-const snackPrefix = "#race=3.";
+const prefix = "#race=4.";
 type XY = [number, number];
 export type RaceLayout = [
-  start: XY,
-  flag: XY | number,
+  profile: number,
   parcel: XY | number | null,
   pieces: [string, number, number][],
 ];
@@ -28,23 +25,19 @@ export function boundaryHint(at: Point, piece: { w: number; h: number }) {
   if (at.y < piece.h / 2) return "Move the piece down until it fits inside the course.";
 }
 
-export function courseHash(layout: RaceLayout, switches = false) {
-  return (switches ? switchPrefix : prefix) + encodeURIComponent(JSON.stringify(layout));
+export function courseHash(layout: RaceLayout, switches = false, snacks = 0) {
+  return prefix + encodeURIComponent(JSON.stringify([...layout, switches, snacks]));
 }
 
 export function raceLink(scene: Scene) {
   const marker = (at: Point | undefined, carrier?: Prop) =>
     carrier ? scene.props.indexOf(carrier) : at ? pair(at) : null;
   const layout: RaceLayout = [
-    pair(scene.startPoint),
-    marker(scene.flag, scene.flagCarrier)!,
+    scene.terrain.index,
     marker(scene.parcel, scene.parcelCarrier),
     scene.props.map((p) => [p.name, ...pair(p.body.translation())]),
   ];
-  const hash = scene.snackGoal
-    ? snackPrefix +
-      encodeURIComponent(JSON.stringify([...layout, scene.requireSwitch, scene.snackGoal]))
-    : courseHash(layout, scene.requireSwitch);
+  const hash = courseHash(layout, scene.requireSwitch, scene.snackGoal);
   return location.origin + location.pathname + hash;
 }
 
@@ -56,23 +49,14 @@ function point(value: unknown): Point {
 
 // Only call on a fresh world. Discard the whole world on any rejected row.
 export function openRace(scene: Scene, hash: string) {
-  const snacks = hash.startsWith(snackPrefix);
-  if ((!snacks && !hash.startsWith(switchPrefix) && !hash.startsWith(prefix)) || hash.length > 8192)
-    return false;
+  if (!hash.startsWith(prefix) || hash.length > 8192) return false;
   try {
     const layout = JSON.parse(decodeURIComponent(hash.slice(prefix.length)));
-    if (!Array.isArray(layout) || layout.length !== (snacks ? 6 : 4)) return false;
-    const switches = snacks ? layout[4] : hash.startsWith(switchPrefix);
-    if (typeof switches !== "boolean") return false;
-    const [origin, goal, parcel, rows] = layout;
-    if (!Array.isArray(rows) || rows.length > 8) return false;
-    // Validate marker bounds and separation before adding pieces. Once the
-    // route is set, staging fits checks each contact with the same resting
-    // tolerance as the maker's preview, including edits beside the flag.
+    if (!Array.isArray(layout) || layout.length !== 5) return false;
+    const [profile, parcel, rows, switches, count] = layout;
+    if (profile !== scene.terrain.index || typeof switches !== "boolean" ||
+        !Number.isInteger(count) || count < 0 || !Array.isArray(rows) || rows.length > 8) return false;
     if (!scene.staging) scene.lineUp();
-    const start = point(origin);
-    const fixedFlag = Number.isInteger(goal) ? undefined : point(goal);
-    if (scene.routeError(start) || (fixedFlag && scene.routeError(fixedFlag, start))) return false;
     for (const row of rows) {
       if (!Array.isArray(row) || row.length !== 3) return false;
       const [name, ...coords] = row;
@@ -82,13 +66,6 @@ export function openRace(scene: Scene, hash: string) {
       if (!idea || idea.name !== name || boundaryHint(at, idea)) return false;
       scene.drop(idea, at);
     }
-    if (fixedFlag) scene.setRoute(start, fixedFlag);
-    else {
-      const carrier = scene.props[goal];
-      if (!carrier) return false;
-      scene.setRoute(start, scene.flagSpot(carrier), carrier);
-    }
-    // Validate as edits so the starter plank can rest flush against both banks.
     if (scene.props.some((p) => !scene.fits(p, p.body.translation(), p))) return false;
     if (parcel !== null) {
       const item = Number.isInteger(parcel) ? scene.props[parcel] : undefined;
@@ -102,11 +79,8 @@ export function openRace(scene: Scene, hash: string) {
         return false;
       scene.setParcel(at, item);
     }
-    if (snacks) {
-      const count = layout[5];
-      if (!Number.isInteger(count) || count < 1 || count > scene.snackCount()) return false;
-      scene.snackGoal = count;
-    }
+    if (count > scene.snackCount()) return false;
+    scene.snackGoal = count;
     scene.requireSwitch = switches;
     if (switches && !scene.requireSwitch) return false;
     scene.refreshRaceWind();

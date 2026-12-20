@@ -15,7 +15,7 @@ export function raceRoom(receive: Receive, begin: (humans: number[]) => void) {
   dialog.innerHTML = `<h2 id="roomTitle">GTFM_Party</h2>
     <div class="edition-line">Millwater &nbsp; / &nbsp; Morning edition &nbsp; / &nbsp; Six rounds</div>
     <div class="passes">${names.map((name, i) => `<div><img alt="" src="${portrait(i)}"><b>P${i + 1}</b> ${name}</div>`).join("")}</div>
-    <p>Deliver the paper before dawn. Build a course with words.<br>All six race to the flag, including you.<br>
+    <p>Take turns placing obstacles. The river is too wide to jump.<br>Each racer creates a crossing with words and races to the flag.<br>
     Finish your own challenge or lose 5 points.</p>
     <form><button type="button">Host a match</button><button type="button" id="soloRace">Solo</button><button type="button" id="demo">Demo</button>
     <input aria-label="Room code" maxlength="6" placeholder="CODE" required pattern="[A-Za-z]{6}" autocapitalize="characters" spellcheck="false" autocomplete="off">

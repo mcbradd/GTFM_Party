@@ -11,7 +11,7 @@ import { names, portrait as pressPass } from "./millwater";
 import { checkpoint, type RoundRecord, readMatch } from "./raceHistory";
 import { boundaryHint, openRace, raceLink } from "./raceLink";
 import { raceRoom } from "./raceRoom";
-import { bank, courseBounds, describe, gap, type Point, type Prop, river } from "./river";
+import { bank, courseBounds, crossingPiece, describe, gap, type Point, type Prop, river } from "./river";
 import { communityAdjectives, communityObjects, courseNames, coursePiece } from "./words";
 import "@fontsource/bangers/latin-400.css";
 import "./party.css";
@@ -151,11 +151,11 @@ function animalHint(idea: ReturnType<typeof describe>) {
   if (idea.hungry) return "Follows " + (idea.meal || "food") + ". Each runner still gets a boost.";
   switch (idea.mood) {
     case "shy":
-      return "Runs away from the nearest runner. Try attaching the flag.";
+      return "Runs away from the nearest runner.";
     case "angry":
       return "Charges the nearest runner. Jump to get past.";
     case "loyal":
-      return "Follows the nearest runner. Try attaching the flag.";
+      return "Follows the nearest runner.";
     case "curious":
       return "Follows moving objects. Try rolling a ball past it.";
     case "playful":
@@ -169,7 +169,7 @@ function animalHint(idea: ReturnType<typeof describe>) {
     fish: "fish fillet",
   };
   return idea.seeks
-    ? "Try " + bait[idea.seeks] + " to lead it. Attach the flag for a moving finish."
+    ? "Try " + bait[idea.seeks] + " to lead it."
     : "Try playful or hungry to make it follow a lure.";
 }
 export async function play() {
@@ -184,7 +184,11 @@ export async function play() {
  <aside id="roster"><button id="resumeMatch" hidden></button><span id="count"></span><button id="first" hidden>P1 gamepad</button><button id="second">Add arrows</button></aside>
  <span id="padHelp" hidden></span>
  <nav><div class="word-entry"><input maxlength="64" role="combobox" autocomplete="off" aria-controls="pieces" aria-autocomplete="list" aria-expanded="false" aria-label="Course piece" value="tiny crate"><div id="pieces" role="listbox" aria-label="Race words" hidden></div></div>
- <button id="route">Set route</button><button id="parcel">Add parcel</button><button id="snackRule" hidden>Require snacks</button><button id="switchRule" hidden>Require switch</button><button id="removePiece" hidden>Remove</button><button id="undo">Undo</button><div id="review" hidden><button id="prior" aria-label="Previous course">&#9664;</button> <span id="courseName" aria-live="polite"></span> <button id="later" aria-label="Next course">&#9654;</button></div><button id="remix" hidden>Remix</button><button id="copyCourse">Copy course</button><input id="manualCourse" aria-label="Course link" readonly hidden><button id="go">Start race</button></nav>
+ <button id="parcel">Add parcel</button><button id="snackRule" hidden>Require snacks</button><button id="switchRule" hidden>Require switch</button><button id="removePiece" hidden>Remove</button><button id="undo">Undo</button><div id="review" hidden><button id="prior" aria-label="Previous course">&#9664;</button> <span id="courseName" aria-live="polite"></span> <button id="later" aria-label="Next course">&#9654;</button></div><button id="remix" hidden>Remix</button><button id="copyCourse">Copy course</button><input id="manualCourse" aria-label="Course link" readonly hidden><button id="go">Start race</button></nav>
+ <form id="crossing" hidden>
+   <label>Build or tap terrain <input aria-label="Your crossing" maxlength="64" autocomplete="off" placeholder="plank, loose crate…"></label>
+   <button>Build</button><button type="button" data-piece="plank">Plank</button><button type="button" data-piece="ice bridge">Ice bridge</button>
+ </form>
  <p role="status"></p>
  </main>`;
   document.body.hidden = false;
@@ -225,7 +229,6 @@ export async function play() {
     count = get("#count"),
     firstPad = get<HTMLButtonElement>("#first"),
     second = get<HTMLButtonElement>("#second"),
-    routeButton = get<HTMLButtonElement>("#route"),
     parcel = get<HTMLButtonElement>("#parcel"),
     undo = get<HTMLButtonElement>("#undo");
   const status = get("p"),
@@ -265,9 +268,9 @@ export async function play() {
       down: false,
     };
   });
-  const courseRiver = () => river(undefined, undefined, undefined, courseBounds);
+  let maker = 0;
+  const courseRiver = (profile = maker) => river(undefined, undefined, undefined, courseBounds, profile);
   let scene = courseRiver(),
-    maker = 0,
     dual = false,
     padFirst = false,
     phase: "build" | "ready" | "race" | "result" = "build",
@@ -276,57 +279,6 @@ export async function play() {
     lag = 0;
   let pos: Point | undefined;
   let aiming = false;
-  let route: { start?: Point } | undefined;
-  function endRoute() {
-    route = undefined;
-    routeButton.textContent = "Set route";
-    routeButton.setAttribute("aria-pressed", "false");
-  }
-  routeButton.onclick = () => {
-    deselect();
-    parcelMode(false);
-    if (route) {
-      endRoute();
-      status.textContent = "Kept the current route.";
-      return;
-    }
-    route = {};
-    routeButton.textContent = "Cancel route";
-    routeButton.setAttribute("aria-pressed", "true");
-    status.textContent = "Choose the shared start above either bank. Everyone respawns there.";
-  };
-  function routePoint(at: Point) {
-    if (!route) return;
-    const from = route.start;
-    const carrier = from ? scene.carrierAt(at) : undefined;
-    const marker = carrier ? scene.flagSpot(carrier) : at;
-    const error = scene.routeError(marker, from, carrier);
-    if (error) {
-      status.textContent = error;
-      return;
-    }
-    if (!from) {
-      route.start = at;
-      status.textContent = "Choose a high or distant finish. Tap a piece to attach the flag.";
-      return;
-    }
-    const prevStart = scene.startPoint,
-      prevEnd = scene.flagAnchor,
-      prevCarrier = scene.flagCarrier;
-    edits.push(() => scene.setRoute(prevStart, prevEnd, prevCarrier));
-    scene.setRoute(from, marker, carrier);
-    remaining ||= 35;
-    endRoute();
-    status.textContent = carrier
-      ? carrier.fixed
-        ? "Reach the flag above " + carrier.name + ". Everyone can finish."
-        : "The flag follows " + carrier.name + ". Everyone can finish."
-      : (Math.abs(marker.x - from.x) < from.y - marker.y
-          ? "Race up"
-          : marker.x < from.x
-            ? "Race left"
-            : "Race right") + " to the flag. All six start together.";
-  }
   const removePiece = get<HTMLButtonElement>("#removePiece");
   let selected: Prop | undefined;
   const words = courseWordMenu(input, get("#pieces"), status, () => selected);
@@ -359,7 +311,6 @@ export async function play() {
     parcel.setAttribute("aria-pressed", String(active));
   }
   parcel.onclick = () => {
-    endRoute();
     deselect();
     if (scene.parcel) {
       const at = scene.parcel,
@@ -558,6 +509,7 @@ export async function play() {
     const racing = phase === "race";
     const runner = scene.racers[seat];
     const tasks: string[] = [];
+    if ((racing || phase === "ready") && !scene.crossings[seat].length) tasks.push("Build your crossing");
     if (scene.snackGoal) {
       const count = racing ? scene.snackCount(runner) : 0;
       if (count < scene.snackGoal) {
@@ -568,10 +520,15 @@ export async function play() {
     if (scene.requireSwitch && !(racing && runner.switched)) tasks.push("Use a switch");
     if (scene.parcel && !(racing && runner.collected)) tasks.push("Touch the parcel");
     const label = tasks.length ? tasks.join(" + ") + " → Flag" : "Reach the red flag";
+    const location = scene.terrain.biome.layers[runner.layer].name;
+    const dx = scene.flag.x - runner.body.translation().x;
+    const hint = runner.body.translation().y > bank + 30 ? "Jump left to the quay" :
+      Math.abs(dx) <= 26 ? "↑ Jump" : (dx > 0 ? "→ " : "← ") + Math.round(Math.abs(dx));
+    if (racing && runner.finished) crossingForm.hidden = true;
     const text =
       racing && !demo
         ? seats[seat].finish === null
-          ? "P" + (seat + 1) + " · " + label
+          ? "P" + (seat + 1) + " · " + location + " · " + hint + " · " + label
           : "You finished " + placing(seat)
         : "Each player · " + label;
     if (goalText.textContent !== text) goalText.textContent = text;
@@ -788,14 +745,12 @@ export async function play() {
     if (!saved || resume.hidden || phase !== "build") return;
     resume.hidden = true;
     cancelAim();
-    endRoute();
     deselect();
     closeEditor();
     parcelMode(false);
     pos = undefined;
     input.hidden =
       roster.hidden =
-      routeButton.hidden =
       parcel.hidden =
       undo.hidden =
       snackRule.hidden =
@@ -855,7 +810,7 @@ export async function play() {
     review.hidden = false;
     prior.hidden = later.hidden = rounds.length === 1;
     display?.dispose();
-    display = courseRiver();
+    display = courseRiver(viewed);
     display.lineUp();
     if (!openRace(display, new URL(rounds[viewed].url).hash)) {
       display.dispose();
@@ -1144,6 +1099,30 @@ export async function play() {
     pending = true;
     room.send(["start", turn(), hash]);
   }
+  const crossingForm = get<HTMLFormElement>("#crossing");
+  const crossingInput = get<HTMLInputElement>("#crossing input");
+  crossingInput.onfocus = () => releaseInputs();
+  crossingInput.oninput = () => crossingInput.setCustomValidity("");
+  crossingForm.onsubmit = (event) => {
+    event.preventDefault();
+    requestCrossing(crossingInput.value.trim());
+  };
+  for (const button of crossingForm.querySelectorAll<HTMLButtonElement>("[data-piece]"))
+    button.onclick = () => requestCrossing(button.dataset.piece!);
+
+  function requestCrossing(phrase: string, at?: Point) {
+    if (!room || crossingForm.hidden) return;
+    if (!crossingPiece(phrase)) {
+      crossingInput.setCustomValidity("Try a solid platform such as a plank or short bridge.");
+      crossingInput.reportValidity();
+      return;
+    }
+    crossingInput.blur();
+    const packet = ["buildCrossing", turn(), phrase, at?.x ?? null, at?.y ?? null];
+    if (room.seat) room.send(packet);
+    else receive(0, packet);
+  }
+
   function updateControls() {
     if (!room || demo) return;
     const mask = onlineKeys.reduce(
@@ -1169,6 +1148,31 @@ export async function play() {
     const [kind, round, value, ...values] = packet;
     if (round !== turn()) return;
     const host = room.seat === 0;
+    // Only the host assigns the owner. Ordered delivery puts each construction
+    // between the same two step packets on all six devices.
+    if (!host && kind === "rejectCrossing" && value === room.seat)
+      status.textContent = "Place the whole object above the ground.";
+    if (kind === "buildCrossing" && (phase === "ready" || phase === "race")) {
+      const seat = host ? from : values[2];
+      const [x, y] = values;
+      const at = typeof x === "number" && typeof y === "number" ? {x,y} : undefined;
+      if (typeof seat !== "number" || !Number.isInteger(seat) || seat < 0 || seat >= 6 ||
+          typeof value !== "string" || value.length > 64 || !scene.buildCrossing(seat, value, at)) {
+        if (seat === room.seat) status.textContent = "Place the whole object above the ground.";
+        else if (host) room.send(["rejectCrossing", turn(), seat]);
+        return;
+      }
+      if (host) room.send(["buildCrossing", turn(), value, x, y, seat]);
+      if (seat === room.seat && !demo) {
+        const pieces = scene.crossings[seat];
+        crossingForm.hidden = pieces.length >= 3;
+        crossingInput.value = "";
+        const layer = scene.objectLayer(pieces[pieces.length - 1]);
+        status.textContent = value + " · " + scene.terrain.biome.layers[layer].name +
+          " · " + (3 - pieces.length) + " builds left · Up jumps back, Down drops forward";
+      }
+      return;
+    }
     if (phase === "ready" && typeof value === "number" && Number.isFinite(value)) {
       if (!host && kind === "sync") {
         room.send(["echo", turn(), value, performance.now(), performance.timeOrigin]);
@@ -1272,7 +1276,7 @@ export async function play() {
     phase = "race";
     remaining = 20;
     title.textContent = "Reach the red flag!";
-    scene.startRace();
+    scene.startRace(!!room);
     for (const prop of scene.props) playInstrument(prop);
   }
 
@@ -1325,7 +1329,7 @@ export async function play() {
       }
     }
     second.textContent = dual ? "Remove arrows" : "Add arrows";
-    routeButton.hidden = parcel.hidden = input.hidden = undo.hidden = false;
+    parcel.hidden = input.hidden = undo.hidden = false;
     copy.hidden = false;
     const source = reuse
       ? new URL(reuse).hash
@@ -1333,19 +1337,9 @@ export async function play() {
         ? location.hash
         : "";
     if (source) {
-      const from = scene.startPoint,
-        to = scene.flagAnchor;
       if (openRace(scene, source)) {
         view.fit(scene);
         for (const p of scene.props) edits.push(() => scene.remove(p));
-        if (
-          scene.flagCarrier ||
-          from.x !== scene.startPoint.x ||
-          from.y !== scene.startPoint.y ||
-          to.x !== scene.flag.x ||
-          to.y !== scene.flag.y
-        )
-          edits.push(() => scene.setRoute(from, to));
         if (scene.snackGoal) edits.push(() => (scene.snackGoal = 0));
         if (scene.requireSwitch) edits.push(() => (scene.requireSwitch = false));
         if (scene.parcel) edits.push(() => scene.setParcel());
@@ -1374,7 +1368,7 @@ export async function play() {
     }
     if (seats[maker].control === "CPU") {
       const course = cpuCourse(maker, rematches);
-      routeButton.hidden = parcel.hidden = input.hidden = undo.hidden = true;
+      parcel.hidden = input.hidden = undo.hidden = true;
       if (openRace(scene, course.hash)) {
         title.textContent = `Round ${maker + 1}/6 · P${maker + 1} ready`;
         cpuBriefing = course.briefing;
@@ -1385,20 +1379,15 @@ export async function play() {
       scene.dispose();
       scene = courseRiver();
       scene.lineUp();
-      status.textContent = "Race across the bridge to the red flag.";
+      status.textContent = "Build across the river to the red flag.";
     } else if (source)
-      status.textContent = "Could not open this course. Starting with the default bridge.";
+      status.textContent = "Could not open this course. Starting with an open river.";
     else
       status.textContent = touchScreen
         ? "Tap to place. Drag empty space to pan. Pinch to zoom."
         : "Click to place. Drag empty space to pan or a piece to move it. Scroll to zoom.";
     if (room)
-      status.textContent =
-        "First edit starts 35s. Drag empty space to pan. " +
-        (touchScreen ? "Pinch to zoom." : "Scroll to zoom. 0 resets the view.");
-    scene.drop(describe("fixed plank"), { x: 500, y: 312 });
-    const bridge = scene.props[0];
-    edits.push(() => scene.remove(bridge));
+      status.textContent = "Place obstacles between the banks. Each racer builds a crossing. First edit starts 35s.";
     hud();
   }
   second.onclick = () => {
@@ -1409,13 +1398,12 @@ export async function play() {
   removePiece.onclick = () => {
     if (!selected || phase !== "build" || input.hidden || drag) return;
     const item = selected;
-    const flag = scene.flagCarrier === item;
     const parcelAttached = scene.parcelCarrier === item;
     const required = scene.requireSwitch;
     const goal = scene.snackGoal;
     const restore = scene.removeRacePiece(item);
     if (!restore) {
-      status.textContent = "The flag needs open space. Cancel and set a new finish first.";
+      status.textContent = "The flag needs open space. Keep the landing clear.";
       return;
     }
     edits.push(restore);
@@ -1429,17 +1417,12 @@ export async function play() {
       "Removed " +
       item.name +
       "." +
-      (flag ? " Flag stays here." : "") +
       (parcelAttached ? " Parcel stays here." : "") +
       (required && !scene.requireSwitch ? " Switch requirement cleared." : "") +
       (goal !== scene.snackGoal ? " Updated snack goal " + scene.snackGoal + "." : "") +
       " Undo to restore.";
   };
   undo.onclick = () => {
-    if (route) {
-      routeButton.click();
-      return;
-    }
     if (selected) {
       deselect();
       status.textContent = "Kept the original piece.";
@@ -1466,7 +1449,6 @@ export async function play() {
     }
   };
   input.onfocus = () => {
-    endRoute();
     if (aiming) parcelMode(false);
     if (writing) closeEditor();
     input.select();
@@ -1523,7 +1505,7 @@ export async function play() {
       aim.hidden = true;
       pos = destination(at);
     }
-    const item = !route && !aiming && !selected ? scene.carrierAt(at) : undefined;
+    const item = !aiming && !selected ? scene.carrierAt(at) : undefined;
     if (!item) return;
     selectPiece(item);
     const center = item.body.translation();
@@ -1537,6 +1519,10 @@ export async function play() {
   };
   canvas.onpointerup = (e) => {
     if (view.up(e)) return;
+    if (!crossingForm.hidden && crossingInput.value.trim() && e.isPrimary && e.button === 0) {
+      requestCrossing(crossingInput.value.trim(), locate(e));
+      return;
+    }
     if (input.hidden || !e.isPrimary || e.button !== 0) return;
     // A canceled drag must not place the previous draft on release.
     if (placementPointer !== e.pointerId) return;
@@ -1580,10 +1566,6 @@ export async function play() {
     );
   }
   function aimAllowed(at: Point) {
-    if (route) {
-      const carrier = route.start ? scene.carrierAt(at) : undefined;
-      return !scene.routeError(carrier ? scene.flagSpot(carrier) : at, route.start, carrier);
-    }
     if (aiming) return parcelAllowed(at);
     return !!fits(at) && (!!selected || scene.props.length < 8);
   }
@@ -1593,10 +1575,6 @@ export async function play() {
   }
   function place(at: Point) {
     pos = at;
-    if (route) {
-      routePoint(at);
-      return;
-    }
     if (aiming) {
       const carrier = scene.carrierAt(pos);
       if (!parcelAllowed(pos)) {
@@ -1807,7 +1785,7 @@ export async function play() {
     }
     help.textContent =
       seat.control +
-      " · Left aim / right pan / D-pad up-down zoom · LB/RB piece · A edit/place · B undo · X parcel · Y type · Back route · Start race" +
+      " · Left aim / right pan / D-pad up-down zoom · LB/RB piece · A edit/place · B undo · X parcel · Y type · Start race" +
       (snackRule.hidden ? "" : " · R3 snack goal") +
       (switchRule.hidden ? "" : " · RT switch rule") +
       (selected ? " · LT remove" : "");
@@ -1824,7 +1802,6 @@ export async function play() {
     }
     if (edge[3]) {
       input.blur();
-      endRoute();
       writing = true;
       aim.hidden = true;
       parcelMode(false);
@@ -1841,9 +1818,7 @@ export async function play() {
     if (edge[2]) parcel.click();
     if (edge[11]) snackRule.click();
     if (edge[7]) switchRule.click();
-    if (edge[8]) routeButton.click();
     if (edge[4] || edge[5]) {
-      endRoute();
       const i = pieces.indexOf(input.value);
       input.value = pieces[(Math.max(0, i) + (edge[5] ? 1 : -1) + pieces.length) % pieces.length];
       parcelMode(false);
@@ -1861,7 +1836,7 @@ export async function play() {
     aim.style.left = cursor.x / 10 + "%";
     aim.style.top = cursor.y / 4.8 + "%";
     if (edge[0]) {
-      const item = !route && !aiming && !selected ? scene.carrierAt(pos) : undefined;
+      const item = !aiming && !selected ? scene.carrierAt(pos) : undefined;
       if (item) {
         selectPiece(item);
         cursor = view.project(item.body.translation());
@@ -1876,12 +1851,16 @@ export async function play() {
     }
     opening = raceLink(scene);
     copy.hidden = manual.hidden = true;
-    endRoute();
     deselect();
     closeEditor();
     view.clear();
     view.startRace();
     phase = "ready";
+    crossingInput.value = "";
+    crossingInput.setCustomValidity("");
+    crossingForm.hidden = !room || demo;
+    for (const seat of seats)
+      if (!room || seat.control === "CPU") scene.buildCrossing(seat.i, "plank");
     input.blur();
     const onScreen = touchScreen && seats[room?.seat ?? 0].control === "WASD";
     const cargoCount = scene.props.filter((p) => p.handling === "carry").length;
@@ -1897,7 +1876,6 @@ export async function play() {
     const first = scene.openingGoal();
     title.textContent = first.x < scene.startPoint.x ? "← Start left!" : "Start right! →";
     parcelMode(false);
-    routeButton.hidden =
       parcel.hidden =
       input.hidden =
       undo.hidden =
@@ -1966,6 +1944,10 @@ export async function play() {
     }
   };
   window.onkeydown = (e) => {
+    if (e.target === crossingInput) {
+      if (e.key === "Escape") crossingInput.blur();
+      return;
+    }
     if (portrait() || view.key(e)) return;
     if (e.key === "Delete" && selected && e.target !== input && !e.repeat && !writing) {
       e.preventDefault();
@@ -1974,7 +1956,7 @@ export async function play() {
     }
     if (phase === "build" && e.key === "Escape" && !input.hidden && !e.isComposing) {
       placementPointer = undefined;
-      if (route || aiming || selected) undo.click();
+      if (aiming || selected) undo.click();
       else if (room) {
         input.value = "";
         input.placeholder = "Type an object";
@@ -2023,8 +2005,9 @@ export async function play() {
     window.addEventListener("pagehide", releaseInputs);
   }
   function finish() {
-    const missed = scene.racers.map((r) => {
+    const missed = scene.racers.map((r, seat) => {
       const pending = [];
+      if (room && !scene.crossings[seat].length) pending.push("crossing");
       if (scene.requireSwitch && !r.switched) pending.push("switch");
       if (scene.parcel && !r.collected) pending.push("parcel");
       const collected = scene.snackCount(r);
@@ -2043,6 +2026,7 @@ export async function play() {
   }
   function resultsScreen() {
     phase = "result";
+    crossingForm.hidden = true;
     goalBar.hidden = true;
     touch.show(false);
     remaining = 0;
@@ -2111,14 +2095,13 @@ export async function play() {
           const device = needsSwitch ? scene.nearestDevice(p) : undefined;
           const goal = device ?? target ?? scene.flag;
           const forward = goal.x < p.x ? 1000 - p.x : p.x;
-          if (started) direction = Math.sign(goal.x - p.x);
+          if (started) direction = Math.abs(goal.x - p.x) < 8 && !device && !target ? 0 : Math.sign(goal.x - p.x);
           take = !!r.nearby && Math.abs(r.body.linvel().x) < 10 && forward > 270;
           use = needsSwitch
             ? r.target?.trigger === "device" && started
             : !!r.target?.switchedOff && Math.abs(r.body.linvel().x) < 10;
           up =
             r.grace > 0 &&
-            direction !== 0 &&
             ((goal.y < p.y - (target ? 30 : 48) &&
               Math.abs(goal.x - p.x) < 98 &&
               Math.abs(r.body.linvel().y) < 10) ||
@@ -2323,13 +2306,13 @@ export async function play() {
     draw(
       display ?? scene,
       now,
-      !route && !aiming && !input.hidden && pos ? fits(pos) : undefined,
+      !aiming && !input.hidden && pos ? fits(pos) : undefined,
       pos,
       selected,
-      route ?? (aiming ? { parcel: true } : undefined),
+      aiming ? { parcel: true } : undefined,
       undefined,
       0,
-      { maker: display ? viewed : maker, reduced: reduced.matches, tagTop },
+      { seat: demo ? maker : room?.seat, maker: display ? viewed : maker, reduced: reduced.matches, tagTop },
     );
     context.restore();
     context.save();
