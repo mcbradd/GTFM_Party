@@ -2,10 +2,12 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+299.1** · [7ad1e8d](https://github.com/mcbradd/GTFM_Party/commit/7ad1e8d7fbe14754b0badf490fffeb52d1652c01) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50564946674) · Built 2026-12-20T01:27:46.067Z
+Verified **v0.1.2+301.1** · [ac06d11](https://github.com/mcbradd/GTFM_Party/commit/ac06d11b5c8a84597c1c765208c3a5dcedb0d8a4) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50565407527) · Built 2026-12-20T01:32:31.570Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [ac06d11](https://github.com/mcbradd/GTFM_Party/commit/ac06d11b5c8a84597c1c765208c3a5dcedb0d8a4) | Resolve explicit noun phrases when makers replace shared objectives (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-20 | [351b77e](https://github.com/mcbradd/GTFM_Party/commit/351b77e7bb7bb88eba2e61f40e674e52916aa33c) | Keep the six-seat maker indicator on the full gold border (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [7ad1e8d](https://github.com/mcbradd/GTFM_Party/commit/7ad1e8d7fbe14754b0badf490fffeb52d1652c01) | Preserve object properties when makers move pieces with dual-use names (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [d5e7d9d](https://github.com/mcbradd/GTFM_Party/commit/d5e7d9dcde760083e723670510b8e8314d89606c) | Show six Millwater couriers, truthful course cues and maker score breakdowns (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [f9478d9](https://github.com/mcbradd/GTFM_Party/commit/f9478d98541d6380c684fcd2df5c6d759aa868a1) | Keep nearby racers and pass-through pickups from blocking shared grabs (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
