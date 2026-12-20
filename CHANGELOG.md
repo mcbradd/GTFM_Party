@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+380.1** · [256b656](https://github.com/mcbradd/GTFM_Party/commit/256b656bb4d4f0fb864e0dcf8d13a25d05eb0a18) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50600724087) · Built 2026-12-20T08:15:55.997Z
+Verified **v0.1.2+381.1** · [932170a](https://github.com/mcbradd/GTFM_Party/commit/932170af158ea0793f91e6a613eea259583aaf1d) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50601579892) · Built 2026-12-20T08:24:41.399Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [932170a](https://github.com/mcbradd/GTFM_Party/commit/932170af158ea0793f91e6a613eea259583aaf1d) | Let racers pilot submarines beneath floating obstacles and hold depth independently (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [256b656](https://github.com/mcbradd/GTFM_Party/commit/256b656bb4d4f0fb864e0dcf8d13a25d05eb0a18) | Keep the driver at the speedboat helm through direction changes (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [7363c66](https://github.com/mcbradd/GTFM_Party/commit/7363c667d40b9e600f418f80f36f8b6326bed0b8) | Keep aircraft and powered hulls boardable for shared races and seat pilots in the cockpit (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [60db9ef](https://github.com/mcbradd/GTFM_Party/commit/60db9ef3ebb332fd89a55093454c2b61dcda5961) | Keep shared road vehicles in reach until a racer drives or the maker requests traffic (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
