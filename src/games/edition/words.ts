@@ -317,9 +317,11 @@ refine("piano", {
   flammable: true,
 });
 refine("bat", { art: "bat", color: "#72587c" });
-// Sports equipment and its variants can be played directly in a shared race.
+// A ball that outgrows the grab limit is still loose cargo. Keep surface
+// rules too, so material changes and anchored landings work as before.
 refine("ball|basketball|football|soccer ball|tennis ball|beach ball|bowling ball|marble", {
   courseSurface: true,
+  courseCargo: true,
 });
 refine("basketball", { ballStyle: "hoops" });
 refine("football|soccer ball", {
@@ -1764,10 +1766,8 @@ export function coursePiece(
       return;
     const flight = modifiers.includes("flying") || modifiers.includes("winged");
     if (flight && !piece.flying) return;
-    // Loose cargo and hand-sized balls never need an automatic anchor.
-    // Their maker's pin must survive changes of material and weight.
-    const normallyLoose =
-      base.courseCargo || (base.noun === "ball" && !base.heavy && base.courseSurface);
+    // Cargo pins are deliberate and survive changes of material and weight.
+    const normallyLoose = base.courseCargo;
     const anchor = modifiers.indexOf("stationary");
     const mobile =
       anchor < 0 ||
