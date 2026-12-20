@@ -8,6 +8,7 @@ export function courseWordMenu(
   status: HTMLElement,
   target: () => Prop | undefined,
   crossing?: (name: string) => ReturnType<typeof coursePiece>,
+  repeat?: (key: string) => boolean,
 ) {
   let active = -1;
   const options: HTMLButtonElement[] = [];
@@ -30,15 +31,20 @@ export function courseWordMenu(
     input.removeAttribute("aria-activedescendant");
     input.removeAttribute("aria-invalid");
   }
+  function ready() {
+    const idea = crossing ? crossing(input.value) : coursePiece(input.value, target());
+    if (!idea) return "Press Enter to check this phrase.";
+    if (repeat?.(idea.useKey))
+      return "Same item · You can build it again, but it only counts once.";
+    return "Ready to place " + input.value + ".";
+  }
   function choose() {
     const option = options[active];
     if (!option) return;
     input.value = option.value;
     input.setSelectionRange(input.value.length, input.value.length);
     clear();
-    status.textContent = target()
-      ? "Press Enter to apply or choose a new position."
-      : "Ready to place " + input.value + ".";
+    status.textContent = target() ? "Press Enter to apply or choose a new position." : ready();
   }
   function highlight(index: number) {
     if (!options.length) return;
@@ -138,11 +144,7 @@ export function courseWordMenu(
   }
   input.addEventListener("input", () => {
     show();
-    status.textContent = options.length
-      ? "Choose a match or keep typing."
-      : (crossing ? crossing(input.value) : coursePiece(input.value, target()))
-        ? "Ready to place " + input.value + "."
-        : "Press Enter to check this phrase.";
+    status.textContent = options.length ? "Choose a match or keep typing." : ready();
   });
   input.addEventListener("blur", clear);
   return {

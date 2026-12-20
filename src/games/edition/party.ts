@@ -1181,6 +1181,10 @@ export async function play() {
     status,
     () => undefined,
     crossingPiece,
+    (key) =>
+      !!room &&
+      scene.racers[room.seat].assists.size < required &&
+      scene.crossings[room.seat].some((item) => item.useKey === key),
   );
   crossingInput.onkeydown = (event) => {
     if (event.isComposing) return;

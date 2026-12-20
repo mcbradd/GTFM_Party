@@ -588,6 +588,20 @@ for (const word of nouns.keys()) {
   const key = compact(word);
   if (!useNames.has(key)) useNames.set(key, word);
 }
+// Some menu entries are also ordinary variants of another item. Keep
+// their appearance and placement, but give the racer one credit. Named
+// species (red panda) and different materials (black ice) stay distinct.
+for (const [noun, ...variants] of [
+  ["apple", "red apple", "green apple"],
+  ["pepper", "red pepper", "green pepper"],
+  ["cab", "yellow cab"],
+  ["wagon", "red wagon"],
+  ["wing", "pair of wings"],
+  ["parachute", "parachutes"],
+  ["gray whale", "grey whale"],
+]) {
+  for (const variant of variants) useNames.set(compact(variant), noun);
+}
 function useName(word: string) {
   const singular = forms.get(word) ?? forms.get(word.replaceAll("-", " ")) ?? word;
   // Some pairs also have an explicit singular entry in the menu.
