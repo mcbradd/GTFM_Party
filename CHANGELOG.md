@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+321.1** · [ccd4c74](https://github.com/mcbradd/GTFM_Party/commit/ccd4c74d7e792ea6690e50e3dda22714791df746) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50572925919) · Built 2026-12-20T02:56:42.786Z
+Verified **v0.1.2+322.1** · [c4e1726](https://github.com/mcbradd/GTFM_Party/commit/c4e1726810386550da6f411a7883f79494fa375a) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50573502284) · Built 2026-12-20T03:03:24.193Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [c4e1726](https://github.com/mcbradd/GTFM_Party/commit/c4e1726810386550da6f411a7883f79494fa375a) | Let six racers pilot personal flying creations and land on the flag deck (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [ccd4c74](https://github.com/mcbradd/GTFM_Party/commit/ccd4c74d7e792ea6690e50e3dda22714791df746) | Give racers control of personal vehicles on their bridges and at the quay (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [ba8f155](https://github.com/mcbradd/GTFM_Party/commit/ba8f155e5b09350425da03f045f2f811d83b4314) | Retry one missed automated jump while the personal snack is still outstanding (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [d3b357c](https://github.com/mcbradd/GTFM_Party/commit/d3b357c1c4b9cd268bed6c9cf61f07e428f695f8) | Build Millwater from distinct tiles and make CPU crossings and touch jumps readable (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
