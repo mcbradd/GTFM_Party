@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+293.1** · [4e68d89](https://github.com/mcbradd/GTFM_Party/commit/4e68d89211821cf3507f2f73df7173ed188067e7) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50563011894) · Built 2026-12-20T01:06:37.497Z
+Verified **v0.1.2+294.1** · [3ba765a](https://github.com/mcbradd/GTFM_Party/commit/3ba765a51ed41b7da272b3d52848dbb1aa1615d7) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50563138862) · Built 2026-12-20T01:08:09.923Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [3ba765a](https://github.com/mcbradd/GTFM_Party/commit/3ba765a51ed41b7da272b3d52848dbb1aa1615d7) | Keep compound nouns and independent modifiers intact for all six makers (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [4e68d89](https://github.com/mcbradd/GTFM_Party/commit/4e68d89211821cf3507f2f73df7173ed188067e7) | Ignore superseded release events before starting an online match (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [82c96c1](https://github.com/mcbradd/GTFM_Party/commit/82c96c14062d5aaf037028c52632149f66122238) | Require unattended project delivery and exercise six online makers after publication (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [9cc0c19](https://github.com/mcbradd/GTFM_Party/commit/9cc0c1940e60bd39532fa26be1cfa59852bf72f8) | Share collision impulses for identical racers pushing the same object (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
