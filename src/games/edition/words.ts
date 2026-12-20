@@ -2128,6 +2128,13 @@ export function raceSuggestions(text: string, selected?: Existing) {
   }
   // A correction can restore a compound whose only playable reading is the second one.
   function alternatives(name: string) {
+    // The same correction can paint a bell or replace it with fruit.
+    // Keep the bare edit first and make the noun explicit for placement.
+    if (selected && name.split(" ").every((word) => word === "and" || category(word))) {
+      const noun = coursePiece(name);
+      if (noun && noun.word !== selected.word && coursePiece(name, selected)?.word !== noun.word)
+        return [name, "the " + name];
+    }
     const senses = meanings(name, selected);
     if (senses.length) return senses.map(({ idea }) => idea.name);
     const split = splitReading(name, selected);
