@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+352.1** · [7948ad1](https://github.com/mcbradd/GTFM_Party/commit/7948ad1def5cae96605a5ea6b5b9d693dc3aa547) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50584946991) · Built 2026-12-20T05:15:38.484Z
+Verified **v0.1.2+353.1** · [254b755](https://github.com/mcbradd/GTFM_Party/commit/254b75585cd2d1cba97555a0fa59ed38dd4b3d32) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50585248410) · Built 2026-12-20T05:19:03.093Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [254b755](https://github.com/mcbradd/GTFM_Party/commit/254b75585cd2d1cba97555a0fa59ed38dd4b3d32) | Fit automatically equipped gear against banks and neighboring obstacles (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [7948ad1](https://github.com/mcbradd/GTFM_Party/commit/7948ad1def5cae96605a5ea6b5b9d693dc3aa547) | Recover submerged builders and let CPU rivals climb toward high maker objectives (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [86b72d8](https://github.com/mcbradd/GTFM_Party/commit/86b72d8ac81229b7dc8807e71a054b373fab34e8) | Format the shared procedural map and online race changes (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [2ba3c44](https://github.com/mcbradd/GTFM_Party/commit/2ba3c44619377dcf5e368bf4e62c4820185c9ac7) | Credit distinct used builds, keep shelf drops independent and verify both takeoff choices (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
