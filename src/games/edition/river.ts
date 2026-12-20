@@ -2184,7 +2184,9 @@ export function river(
     world.contactPairsWith(chassis, (road) => {
       const hit = chassis.contactCollider(road, 0.6);
       if (!hit || hit.normal1.y <= 0.65) return;
-      if (road.friction()) {
+      // Racers have zero friction to slide along walls. Let a driver
+      // roll off their heads when a wide car lands on the starting pack.
+      if (road.friction() || (seat !== undefined && racers.some((r) => r.body === road.parent()))) {
         grip = Math.max(grip, Math.min(0.85, prop.friction * 0.55));
       } else if (prop.iceGrip) {
         // Blades grip uncoated ice. Only the rider's own builds and
