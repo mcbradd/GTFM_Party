@@ -1728,7 +1728,17 @@ export function describe(text: string, selected?: Existing, course = false) {
     : heavy || flying || w > 100 || h > 96 || w * h > 6500 || spin || flame
       ? ("push" as const)
       : ("carry" as const);
-  const bouncy = has("bouncy") || (base.bouncy && !has("firm"));
+  // A soft food inherits bounce in the kitchen. In a race its default
+  // action is Eat. Keep explicit mechanisms and saved fixed platforms.
+  const snack =
+    course &&
+    edible &&
+    courseFood(base) &&
+    !fixed &&
+    !has("activated") &&
+    !has("triggered") &&
+    !has("spring-loaded");
+  const bouncy = has("bouncy") || (base.bouncy && !has("firm") && !snack);
   const device = Object.values(outputs).some(Boolean) || !!sensor || bouncy;
   const switchable = base.electrical === "switch" && !has("insulated") && !stopped;
   const trigger = switchable
