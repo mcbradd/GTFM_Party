@@ -30,6 +30,8 @@ export type Traits = {
   thrust?: number;
   jumpSpeed?: number;
   riderJumpSpeed?: number;
+  waitForDriver?: boolean;
+  driverSpeed?: number;
   launchSpeed?: number;
   pinned?: boolean;
   liftRate?: number;
@@ -445,6 +447,7 @@ refine("mattress", {
 });
 refine("jetpack|jet pack", { art: "jetpack", w: 64, h: 58, color: "#ea644d" });
 refine("car", { art: "car" });
+refine("car|bus|truck", { waitForDriver: true });
 refine("raft", { art: "raft", color: "#ba8245" });
 refine("speedboat|motorboat", { art: "speedboat", color: "#e95243" });
 refine("dolphin|shark|whale", { mountAction: "Ride" });
@@ -2358,9 +2361,15 @@ export function coursePiece(
         !(onRoad || airborne || afloat))
     )
       return;
-    // An explicit request for controls waits at the start unless the maker
-    // supplied a speed or direction. Steering supplies power once boarded.
-    const waiting = driving && !modifiers.some((m) => m && beltTraits.has(m));
+    // Keep shared vehicles within reach at GO unless the maker asks
+    // for motion. Preserve the driver's speed and jump when parked.
+    const needsDriver = onRoad && base.waitForDriver && !piece.unrideable;
+    const waiting =
+      (driving || needsDriver) &&
+      !(onRoad && piece.propelled) &&
+      !modifiers.some((m) => m && beltTraits.has(m));
+    piece.driverSpeed = onRoad && waiting ? piece.speed : undefined;
+    if (onRoad && waiting) piece.jumpSpeed = 0;
     if (waiting) piece.speed = 0;
     // A saddle grants steering. The noun or another modifier supplies locomotion.
     if (driving || modifiers.includes("rideable") || modifiers.includes("unrideable")) {
@@ -2433,6 +2442,7 @@ export function coursePiece(
       if ((trait === "stone" || trait === "ice") && (base.courseSurface || base.courseCargo))
         continue;
       if (trait === "sinking" && (movableLoad || base.noun === "boat")) continue;
+      if (trait === "self-propelled" && onRoad) continue;
       if (trait === "wheeled" || trait === "wheel-less") continue;
       if (
         trait === "heavy" &&

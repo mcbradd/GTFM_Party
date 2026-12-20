@@ -2986,7 +2986,7 @@ export function river(
   const approachY = terrain.ledges[terrain.ledges.length - 1].y - 12;
   function steer(item: Prop, horizontal: number, vertical: number, seat: number) {
     const v = item.body.linvel();
-    const pace = Math.abs(item.speed) * 1.6;
+    const pace = Math.abs(item.driverSpeed ?? item.speed) * 1.6;
     const speed = item.round && item.roadRide && pace ? pace : Math.max(230, pace);
     const grip = item.roadRide ? traction(item, seat, !horizontal) : 0.18;
     if (item.round && item.roadRide && grip) {

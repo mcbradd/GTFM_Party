@@ -82,9 +82,10 @@ export function transport(inherit: Inherit) {
 
   inherit(
     "car",
-    "automobile|auto|sedan|saloon|compact|compact car|hatchback|coupe|convertible|station wagon|estate car|family car|minivan|van|suv|sport utility vehicle|roadster|crossover|rental car|electric car|hybrid car|self driving car|driverless car",
+    "automobile|auto|sedan|saloon|compact|compact car|hatchback|coupe|convertible|station wagon|estate car|family car|minivan|van|suv|sport utility vehicle|roadster|crossover|rental car|electric car|hybrid car",
     { w: 145, h: 59 },
   );
+  inherit("auto", "self driving car|driverless car", { waitForDriver: false });
   inherit("auto", "taxi|taxicab|cab|yellow cab|taxi cab|courtesy car|shuttle|airport shuttle", {
     color: "#ffcf43",
     pattern: "checked",
@@ -157,6 +158,7 @@ export function transport(inherit: Inherit) {
     {
       wheels: true,
       art: "bike",
+      waitForDriver: true,
       w: 108,
       h: 62,
       metal: true,
