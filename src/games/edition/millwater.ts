@@ -62,11 +62,11 @@ export function millwater(
     const { left: l, right: r, floor } = path.creek;
     quay(c, r, bank, right - r, bottom, false);
     quay(c, l, floor, r - l, bottom, true);
-    rect(l, bank + 19, r - l, floor - bank - 19, "#206e93");
-    rect(l, bank + 19, r - l, 5, "#32aec5");
+    rect(l, water, r - l, floor - water, "#206e93");
+    rect(l, water, r - l, 5, "#32aec5");
     for (let i = 0; i < 32; i++) {
       const at = l + ((i * 31 + t * 0.06) % (r - l - 26));
-      rect(at, bank + 19 + (i % 5) * 6, 8 + (i % 4) * 5, 3, i % 5 ? "#32aec5" : "#bcfff4");
+      rect(at, water + (i % 5) * 6, 8 + (i % 4) * 5, 3, i % 5 ? "#32aec5" : "#bcfff4");
     }
     for (const block of path.solids) obstacle(c, block);
   }
@@ -76,6 +76,13 @@ export function millwater(
   rect(stepOut.x, stepOut.y, stepOut.width, 4, paper);
   for (let i = 0; i < 5; i++)
     rect(stepOut.x + 9 + i * 3, stepOut.y - 14 - i * 2, 3, 4 + i * 4, palette.y);
+  const high=-f/a,low=(c.canvas.height-f)/a;
+  for(const p of terrain.shelves){
+    if(p.y>low||p.y+64<high||p.x+p.width< -e/a||p.x>(c.canvas.width-e)/a)continue;
+    if(p.kind==="left")millwaterTiles().road(c,p.x,p.y,p.width);
+    else obstacle(c,{...p,kind:p.kind==="pine"?"log":p.kind==="stones"?"stone":"rock",
+      bottom:p.y+(p.kind==="stones"?28:p.kind==="pine"?38:48)});
+  }
   const [gates, deck, channel] = terrain.ledges;
   const frame = Math.floor(t / 80);
   const axle = channel.x + 44;
@@ -84,6 +91,6 @@ export function millwater(
   supports(c, deck, gates.y, drift * planes[deck.layer].parallax);
   flume(c, channel, deck.y, frame);
   wheelDeck(c, deck, axle, t);
-  sluice(c, gates, bank, frame);
+  sluice(c, gates, terrain.base, frame);
   c.restore();
 }

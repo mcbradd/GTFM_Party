@@ -109,7 +109,9 @@ export function raceRoom(receive: Receive, begin: (humans: number[]) => void) {
     dialog.close();
     begin(humans);
   }
+  let seed=0;
   function local(humans: number[]) {
+    seed=Math.floor(Math.random()*65536);
     seat = 0;
     launch(humans);
   }
@@ -122,6 +124,7 @@ export function raceRoom(receive: Receive, begin: (humans: number[]) => void) {
     launch(humans);
   };
   function connect(code: string, host: boolean) {
+    seed=parseInt(code,36)%65536;
     form.hidden = true;
     leave.textContent = "Leave room";
     leave.href = lobbyUrl;
@@ -237,6 +240,7 @@ export function raceRoom(receive: Receive, begin: (humans: number[]) => void) {
     connect(input.value.toUpperCase(), false);
   };
   return {
+    get seed(){return seed;},
     get seat() {
       return seat;
     },

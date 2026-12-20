@@ -1,3 +1,4 @@
+import {builds,ceiling,required} from "./collapse";
 import R from "@dimforge/rapier2d-deterministic-compat";
 import { type Mode, modeFor, modePosition, stairLift } from "./actions";
 import { accepts } from "./food";
@@ -259,11 +260,13 @@ export function river(
   round = 0,
 ) {
   const terrain = generateTerrain(round, bank, gap, undefined, bounds.right >= courseBounds.right);
+  const skyTop=terrain.path?ceiling:0;
   let world = new R.World({ x: 0, y: gravity });
   world.lengthUnit = 40;
   world.timestep = physicsStep;
   const props: Prop[] = [];
   const creek = terrain.path?.creek;
+  const channel=(x:number)=>creek&&x>creek.left-140?creek:{left:terrain.near,right:terrain.far};
   const banks = [
     [bounds.left, terrain.near],
     [terrain.far, creek?.left ?? bounds.right],
@@ -289,7 +292,10 @@ export function river(
       R.ColliderDesc.cuboid((b - a) / 2, 120).setTranslation((a + b) / 2, bank + 120),
     );
   for (const x of [bounds.left - 10, bounds.right + 10])
-    world.createCollider(R.ColliderDesc.cuboid(10, 600).setTranslation(x, 0));
+    world.createCollider(R.ColliderDesc.cuboid(10, 600-skyTop/2).setTranslation(x,skyTop/2));
+  const shelves=terrain.shelves.map(p=>world.createCollider(
+    R.ColliderDesc.cuboid(p.width/2,6).setTranslation(p.x+p.width/2,p.y+6)
+    .setCollisionGroups(0x007f0001)));
   function courierShape() {
     // Steering handles traction. Averaging in bank friction pins falling runners against walls.
     return R.ColliderDesc.capsule(10, 14)
@@ -325,6 +331,7 @@ export function river(
       collected: false,
       switched: false,
       snacks: new Set<Prop>(),
+      assists:new Set<Prop>(),
       usedPickups: new Set<Prop>(),
       fuel: [] as number[],
       exhaust: 0,
@@ -356,7 +363,7 @@ export function river(
   const crossings = Array.from({ length: 6 }, () => [] as Prop[]);
   function buildCrossing(seat: number, phrase: string, at?: Point) {
     const racer = racers[seat];
-    if (!racer || racer.finished || crossings[seat].length >= 3) return false;
+    if (!racer || racer.finished || crossings[seat].length >= builds) return false;
     const idea = crossingPiece(phrase);
     if (!idea) return false;
     // A land vehicle waits beside its owner. A boat launches at the
@@ -366,10 +373,13 @@ export function river(
     const feet = Math.min(bank, Math.round(pos.y + 24));
     let spot = at;
     if (!spot) {
-      if (idea.pickupOnly) {
+      if(terrain.path && idea.pickupOnly && !staging){
+        // Equip gear at the runner when no world position was selected.
+        spot={x:pos.x,y:Math.min(pos.y,feet-idea.h/2)};
+      } else if (idea.pickupOnly) {
         spot = {
           x: pos.x + racer.facing * (idea.w / 2 + 24),
-          y: Math.max(idea.h / 2, feet - idea.h / 2),
+          y: Math.max(skyTop+idea.h / 2, feet - idea.h / 2),
         };
       } else if (
         idea.hasWind &&
@@ -382,11 +392,11 @@ export function river(
           const side = idea.outlet === "left" ? 1 : -1;
           spot = {
             x: pos.x + side * (idea.w / 2 + 22),
-            y: Math.max(idea.h / 2, feet - idea.h / 2),
+            y: Math.max(skyTop+idea.h / 2, feet - idea.h / 2),
           };
         }
       } else if (ride && idea.waterRide) {
-        spot = { x: terrain.near + idea.w / 2 + 1, y: bank - idea.h / 2 };
+        spot = { x: channel(pos.x).left + idea.w / 2 + 1, y: bank - idea.h / 2 };
       } else if (ride) {
         spot = { x: pos.x + racer.facing * (idea.w / 2 + 22), y: feet - idea.h / 2 - 18 };
       } else if (idea.climbPath) {
@@ -399,11 +409,11 @@ export function river(
               : 32 * racer.facing);
         spot = {
           x: Math.max(bounds.left + idea.w / 2, Math.min(bounds.right - idea.w / 2, x)),
-          y: Math.max(idea.h / 2, feet - idea.h / 2),
+          y: Math.max(skyTop+idea.h / 2, feet - idea.h / 2),
         };
       } else {
-        const onTrail = creek && pos.x > terrain.far + 128;
-        const atCreek = onTrail && pos.x > creek.left - 180 && pos.x < creek.right + 100;
+        const onTrail = creek && (feet<bank-140 || pos.x > terrain.far + 128);
+        const atCreek = onTrail && feet>=bank-140 && pos.x > creek.left - 180 && pos.x < creek.right + 100;
         const x = atCreek
           ? (creek.left + creek.right) / 2
           : onTrail
@@ -415,17 +425,19 @@ export function river(
             .filter((s) => x + idea.w / 2 > s.x && x - idea.w / 2 < s.x + s.width)
             .map((s) => s.y),
         );
-        let y = onTrail ? surface - idea.h / 2 : idea.fixed ? bank - 16 + idea.h / 2 : bank - 90;
+        const landing=terrain.shelves.find(p=>Math.abs(p.y-feet)<3 && pos.x>=p.x-14&&pos.x<=p.x+p.width+14);
+        const placement=landing&& (idea.bouncy||idea.launchSpeed)?Math.min(landing.x+landing.width-idea.w/2,Math.max(landing.x+idea.w/2,pos.x)):x;
+        let y = onTrail ? Math.min(surface,feet) - idea.h / 2 : idea.fixed ? bank - 16 + idea.h / 2 : bank - 90;
         // Before GO several loads can spawn without a physics step between them.
         if (!idea.fixed)
           for (const base of crossings[seat]) {
             const p = base.body.translation();
             // Leave space below a raised magnet so material determines what lifts.
             if (base.hasMagnet && p.y + base.h / 2 <= y - idea.h / 2) continue;
-            if (!base.pickupOnly && Math.abs(x - p.x) < (base.w + idea.w) / 2)
+            if (!base.pickupOnly && Math.abs(placement - p.x) < (base.w + idea.w) / 2)
               y = Math.min(y, p.y - (base.h + idea.h) / 2 - 2);
           }
-        spot = { x, y };
+        spot = { x:placement, y };
       }
     }
     if (
@@ -433,7 +445,7 @@ export function river(
       !Number.isFinite(spot.y) ||
       spot.x < bounds.left + idea.w / 2 ||
       spot.x > bounds.right - idea.w / 2 ||
-      spot.y < idea.h / 2 ||
+      spot.y < skyTop+idea.h / 2 ||
       spot.y + idea.h / 2 > riverbed ||
       ((spot.x - idea.w / 2 < terrain.near || spot.x + idea.w / 2 > terrain.far) &&
         spot.y + idea.h / 2 > bank &&
@@ -490,6 +502,18 @@ export function river(
     return terrain.layerBelow(p.x, settling ? prior.y : bottom - travel, w);
   }
   function updateDecks() {
+    // Shelf undersides admit ascending racers. Each seat independently
+    // passes through just its current tread on Down.
+    terrain.shelves.forEach((p,i)=>{
+      let mask=1;
+      for(const r of racers){
+        if(r.finished||r.mode||r.body.linvel().y< -1)continue;
+        const feet=r.body.translation().y+24;
+        if(feet<=p.y+1 && !(r.descending&&feet>p.y-4)) mask|=r.bit;
+      }
+      const groups=0x007f0000|mask;
+      if(shelves[i].collisionGroups()!==groups)shelves[i].setCollisionGroups(groups);
+    });
     terrain.ledges.forEach((p, i) => {
       let filter = layerBit(p.layer);
       for (const r of racers) {
@@ -545,7 +569,10 @@ export function river(
       r.body.setTranslation({ x, y: floor.y - 24 }, true);
       r.body.setLinvel({ x: r.body.linvel().x, y: 0 }, true);
     }
-    if (!floor && y + 24 < bank - 1) return;
+    if (!floor && y + 24 < bank - 1){
+      if((r.layer||r.descending)&&terrain.shelves.some(p=>Math.abs(y+24-p.y)<1 && x>=p.x-2 && x<=p.x+p.width+2 && !r.body.linvel().y))landOn(r,0);
+      return;
+    }
     landOn(r, floor?.layer ?? 0);
   }
   function platforms() {
@@ -702,7 +729,7 @@ export function river(
       : Math.abs(Math.sin(angle)) * carrier.w + Math.abs(Math.cos(angle)) * carrier.h;
     return {
       x: Math.max(bounds.left + 20, Math.min(bounds.right - 20, x)),
-      y: Math.max(28, Math.min(296, y - height / 2 - 26)),
+      y: Math.max(skyTop+28, Math.min(296, y - height / 2 - 26)),
     };
   }
   function pickup() {
@@ -981,7 +1008,7 @@ export function river(
     if (
       pos.x < bounds.left + halfWidth ||
       pos.x > bounds.right - halfWidth ||
-      pos.y < halfHeight ||
+      pos.y < skyTop+halfHeight ||
       pos.y + halfHeight > 470
     )
       return false;
@@ -1587,9 +1614,10 @@ export function river(
   function turnAtBank(prop: Prop) {
     const x = prop.body.translation().x,
       edge = Math.min(gap / 2 - 10, prop.w / 2 + 6);
+    const {left,right}=channel(x);
     if (
-      (prop.speed < 0 && x < 500 - gap / 2 + edge) ||
-      (prop.speed > 0 && x > 500 + gap / 2 - edge)
+      (prop.speed < 0 && x < left + edge) ||
+      (prop.speed > 0 && x > right - edge)
     )
       prop.speed *= -1;
   }
@@ -2135,7 +2163,7 @@ export function river(
         vy = 160;
       }
     } else if (pad && launchCooldown <= 0 && landing) {
-      vy = -785 * Math.cos(padAngle);
+      vy = -(terrain.path?1100:785) * Math.cos(padAngle);
       launchDrift = 785 * Math.sin(padAngle);
       launchCooldown = 30;
       grace = 0;
@@ -2553,9 +2581,9 @@ export function river(
       }));
       const dock = dockedBank(item);
       if (dock !== undefined)
-        exits.unshift({ x: dock + (dock === terrain.far ? 17 : -17), y: bank - 25 });
+        exits.unshift({ x: dock + (dock === terrain.far || dock===creek?.right ? 17 : -17), y: bank - 25 });
       for (const pos of exits) {
-        if (pos.x < bounds.left + 14 || pos.x > bounds.right - 14 || pos.y < 24) continue;
+        if (pos.x < bounds.left + 14 || pos.x > bounds.right - 14 || pos.y < skyTop+24) continue;
         if (
           !world.intersectionWithShape(
             pos,
@@ -2667,9 +2695,10 @@ export function river(
   function dockedBank(item: Prop) {
     if (!item.waterRide) return;
     const { x, y } = item.body.translation();
-    if (y < bank || x <= terrain.near || x >= terrain.far) return;
-    if (Math.abs(x + item.w / 2 - terrain.far) <= 12) return terrain.far;
-    if (Math.abs(x - item.w / 2 - terrain.near) <= 12) return terrain.near;
+    const {left,right}=channel(x);
+    if (y < bank || x <= left || x >= right) return;
+    if (Math.abs(x + item.w / 2 - right) <= 12) return right;
+    if (Math.abs(x - item.w / 2 - left) <= 12) return left;
   }
   // Preserve the normal flight ceiling for small craft, but always let the
   // feet of a tall mount clear the highest deck before the pilot descends.
@@ -2692,7 +2721,7 @@ export function river(
         x: v.x + (horizontal * speed - v.x) * grip,
         y: item.flying
           ? Math.max(
-              (Math.min(item.h / 2 + 34, approachY - item.h / 2) - y) * 8,
+              (Math.min(skyTop+item.h / 2 + 34, approachY - item.h / 2) - y) * 8,
               Math.min((water - item.h / 2 - y) * 8, vertical * 210),
             )
           : vy,
@@ -2765,7 +2794,7 @@ export function river(
     racers.forEach((r, i) => {
       if (r.finished) return;
       const m = inputs[i];
-      if (m.dropPressed && r.layer && r.grace) {
+      if (m.dropPressed && (r.layer || terrain.shelves.some(p=>Math.abs(p.y-r.body.translation().y-24)<2)) && r.grace) {
         r.descending = true;
         r.ascending = false;
         r.grace = 0;
@@ -2824,7 +2853,7 @@ export function river(
       Object.assign(r, motion);
       if (r.liftTicks) {
         const v = r.body.linvel();
-        const room = r.body.translation().y - 42;
+        const room = r.body.translation().y - skyTop - 42;
         if (m.down || room <= 0) r.liftTicks = 0;
         else {
           // Preserve stronger jumps and taper the balloon near the top of the shared view.
@@ -2965,7 +2994,8 @@ export function river(
         if (fuel) {
           if (!item.thrust) {
             r.liftSpeed = Math.max(r.liftTicks ? r.liftSpeed : 0, item.balloonLift);
-            r.liftTicks = Math.round(1.2 / world.timestep);
+            if(terrain.path && personal)r.liftSpeed=item.balloonLift*1.5;
+            r.liftTicks = Math.round((terrain.path&&personal?3.7:1.2) / world.timestep);
           } else {
             // Strongest first regardless of simultaneous contact order.
             r.fuel.push(item.thrust);
@@ -2983,6 +3013,11 @@ export function river(
           );
         }
       }
+      // Only a used personal object counts, once. Shared props and
+      // another player's creations never satisfy this requirement.
+      for(const item of own){
+        if(item===r.standing||item===r.mode?.item||item===r.cargo?.item||r.usedPickups.has(item)||activated[seat]===item)r.assists.add(item);
+      }
       if (goal && !r.collected) {
         if (
           r.layer !==
@@ -2993,7 +3028,7 @@ export function river(
         r.collected = true;
       }
       if (r.layer !== terrain.ledges.length) continue;
-      if (!own.length) continue;
+      if (terrain.path?r.assists.size<required:!own.length) continue;
       if (requireSwitch && !r.switched) continue;
       if (snackGoal && snackCount(r) < snackGoal) continue;
       const tagged =
@@ -3119,7 +3154,7 @@ export function river(
         const heading = body.rotation() + outlet(prop).angle;
         const v = body.linvel();
         const vx = Math.cos(heading) * prop.thrust;
-        const vy = Math.max((prop.h / 2 + 4 - y) * 8, Math.sin(heading) * prop.thrust);
+        const vy = Math.max((skyTop+prop.h / 2 + 4 - y) * 8, Math.sin(heading) * prop.thrust);
         body.setLinvel(
           { x: v.x + (vx - v.x) * 0.08, y: v.y + (vy - v.y) * 0.08 - 1300 * world.timestep },
           true,

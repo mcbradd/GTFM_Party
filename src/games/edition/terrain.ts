@@ -1,3 +1,4 @@
+import {field,rise} from "./collapse";
 export type Biome = {
   name: string;
   layers: readonly { name: string; color: string; parallax: number }[];
@@ -47,47 +48,27 @@ export const millwaterTerrain: Biome = {
   ],
 };
 
-export const raceSeconds = 30;
+export const raceSeconds = 45;
 export const reachWidth = 700;
 export const trailLength = 3 * reachWidth;
 
-// The six maker turns use all permutations. Every stop gets a clear run-up
-// on either side, including the return trip for a missed pickup.
-const routes = [
-  ["log", "creek", "bluff"],
-  ["creek", "bluff", "log"],
-  ["bluff", "log", "creek"],
-  ["log", "bluff", "creek"],
-  ["bluff", "creek", "log"],
-  ["creek", "log", "bluff"],
-] as const;
-
-function trail(far: number, bank: number, index: number) {
-  const sections = routes[index % routes.length].map((kind, i) => ({
-    kind,
-    x: far + reachWidth * (i + 0.5) + (((index * 29 + i * 19) % 81) - 40),
-  }));
-  const center = (kind: (typeof sections)[number]["kind"]) =>
-    sections.find((s) => s.kind === kind)!.x;
-  const creek = { left: center("creek") - 224, right: center("creek") + 224, floor: bank + 54 };
-  const bluff = center("bluff");
-  const logWidth = 108 + (index % 3) * 24;
-  const rise = 51 + (index % 3) * 5;
-  // Each solid is both a drawing footprint and a Rapier collider. The
-  // outer shelves let couriers approach the high crag from either side.
-  const solids = [
-    { kind: "log", x: center("log") - logWidth / 2, width: logWidth, y: bank - 46, bottom: bank },
-    { kind: "rock", x: bluff - 215, width: 430, y: bank - rise, bottom: bank },
-    { kind: "rock", x: bluff - 75, width: 150, y: bank - rise - 56, bottom: bank - rise },
-    ...[-1, 1].map((side) => ({
-      kind: "stone",
-      x: center("creek") + side * 87 - 40,
-      width: 80,
-      y: bank - (side === 1 ? 9 : 0),
-      bottom: creek.floor,
-    })),
-  ] as const;
-  return { sections, solids, creek };
+// The bed remains continuous. Vary the order of the deep basin,
+// the dry bluff and the timber, reserving a long run-out on one bank.
+function trail(far:number,bank:number,index:number){
+ const upstream=index%2===0;
+ const left=far+(upstream?330:1280)+(index%3)*38;
+ const creek={left,right:left+790,floor:bank+96};
+ const land=upstream?creek.right:far;
+ const bluff=land+(upstream?240:1010);
+ const log=upstream?left-144:creek.right+176;
+ const height=50+index*2;
+ const sections=[{kind:"creek",x:left+395},{kind:"log",x:log},{kind:"bluff",x:bluff}] as const;
+ const solids=[
+  {kind:"log",x:log-66,width:132,y:bank-46,bottom:bank},
+  {kind:"rock",x:bluff-186,width:372,y:bank-height,bottom:bank},
+  {kind:"rock",x:bluff-65,width:130,y:bank-height-56,bottom:bank-height},
+ ] as const;
+ return {sections,creek,solids};
 }
 
 export function generateTerrain(
@@ -102,9 +83,11 @@ export function generateTerrain(
     far = 500 + gap / 2;
   const path = extended ? trail(far, bank, index) : undefined;
   const mill = far + (path ? trailLength : 0);
+  const shelves=path?field(round,bank,mill):[];
+  const base=path?bank-rise:bank;
   const ledges = biome.profiles[index].map(([offset, height, width], i) => ({
     x: mill + offset,
-    y: bank - height,
+    y: base - height,
     width,
     layer: i + 1,
   }));
@@ -126,28 +109,27 @@ export function generateTerrain(
       const d = (edge - x) * direction;
       return d >= 0 && d <= distance;
     };
+    if(feet<bank-140)return false;
     for (const rock of path.solids) {
       if (feet > rock.y + 17 && ahead(rock.x + (direction < 0 ? rock.width : 0), 82)) return true;
     }
     const { left, right } = path.creek;
-    if (feet > bank + 20) return ahead(direction > 0 ? right : left, 80);
-    // Take off just before each edge to reach the next stone.
+    if (feet > bank + 20) return false;
+    // Deep water requires a creation.
     return (
       feet >= bank - 12 &&
       [
         left,
         right,
-        ...path.solids
-          .filter((s) => s.kind === "stone")
-          .map((s) => s.x + (direction > 0 ? s.width : 0)),
+        
       ].some((edge) => ahead(edge, 49) && edge !== (direction > 0 ? right : left))
     );
   }
   return {
-    path,
+    path, shelves,base,
     mill,
     jumpAhead,
-    index,
+    seed:round,index,
     biome,
     near,
     far,

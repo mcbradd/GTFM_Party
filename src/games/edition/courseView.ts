@@ -1,9 +1,10 @@
+import {ceiling} from "./collapse";
 import { courseBounds, type Point, type river } from "./river";
 
 const center = { x: 500, y: 240 };
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
-const minimum = 1000 / (courseBounds.right - courseBounds.left);
-const strip = { top: 6, height: 24 };
+const minimum=480/(480-ceiling);
+const strip={left:766,top:8,width:112,height:94};
 
 export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel: () => void) {
   let x = 500,
@@ -20,8 +21,8 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
   const project = (p: Point) => ({ x: 500 + (p.x - x) * zoom, y: 240 + (p.y - y) * zoom });
   function constrain() {
     x = clamp(x, courseBounds.left + 500 / zoom, courseBounds.right - 500 / zoom);
-    const half = Math.min(240, 240 / zoom);
-    y = clamp(y, half, 480 - half);
+    if(1000/zoom>courseBounds.right-courseBounds.left)x=(courseBounds.left+courseBounds.right)/2;
+    y=clamp(y,ceiling+240/zoom,480-240/zoom);
   }
   function move(from: Point, to: Point, factor = 1) {
     const anchor = world(from);
@@ -44,7 +45,8 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
     }
     const left = Math.max(courseBounds.left, Math.min(0, Math.min(...points) - 36));
     const right = Math.min(courseBounds.right, Math.max(1000, Math.max(...points) + 36));
-    zoom = 1000 / (right - left);
+    zoom = Math.min(minimum,1000 / (right - left));
+    y=(ceiling+480)/2;
     x = (left + right) / 2;
   }
   let raceScale = 1;
@@ -62,67 +64,42 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
   }
   function navigate(e: PointerEvent, hudBottom: number) {
     const scale = Math.min(1.25, canvas.clientWidth / 800);
-    const fraction =
-      0.5 +
-      (e.clientX - canvas.getBoundingClientRect().left - canvas.clientWidth / 2) / (300 * scale);
-    const py = (e.clientY - hudBottom) / scale;
-    if (
-      zoom === minimum ||
-      fraction < 0 ||
-      fraction > 1 ||
-      py < strip.top ||
-      py > strip.top + strip.height
-    )
-      return false;
-    x = courseBounds.left + fraction * (courseBounds.right - courseBounds.left);
+    const u=(500+(e.clientX-canvas.getBoundingClientRect().left-canvas.clientWidth/2)/scale-strip.left)/strip.width;
+    const v=((e.clientY-hudBottom)/scale-strip.top)/strip.height;
+    if(u<0||u>1||v<0||v>1)return false;
+    x=courseBounds.left+u*(courseBounds.right-courseBounds.left);
+    y=ceiling+v*(480-ceiling);
+    zoom=Math.max(1,zoom);
     constrain();
     cancel();
     return true;
   }
-  // Show the visible stretch of the course and the direction of distant objectives.
-  function overview(ctx: CanvasRenderingContext2D, scene: ReturnType<typeof river>) {
-    if (zoom === minimum) return;
-    const map = (v: number) =>
-      350 + (300 * (v - courseBounds.left)) / (courseBounds.right - courseBounds.left);
-    const halfWidth = ((canvas.clientWidth / arena.getBoundingClientRect().width) * 500) / zoom;
-    const a = map(Math.max(courseBounds.left, x - halfWidth)),
-      b = map(Math.min(courseBounds.right, x + halfWidth));
+  function overview(ctx:CanvasRenderingContext2D,scene:ReturnType<typeof river>){
+    const {left,top,width,height}=strip;
+    const sx=width/(courseBounds.right-courseBounds.left),sy=height/(480-ceiling);
+    const mx=(v:number)=>left+(v-courseBounds.left)*sx;
+    const my=(v:number)=>top+(v-ceiling)*sy;
     ctx.save();
-    ctx.fillStyle = "#102636cc";
-    ctx.beginPath();
-    ctx.roundRect(340, strip.top, 320, strip.height, 12);
-    ctx.fill();
-    ctx.fillStyle = "#fff8df50";
-    ctx.fillRect(350, 16, 300, 4);
-    ctx.fillStyle = "#fff8df";
-    ctx.fillRect(a, 15, b - a, 6);
-    const { near, far, path } = scene.terrain;
-    ctx.fillStyle = "#4bcceb";
-    ctx.fillRect(map(near), 17, map(far) - map(near), 7);
-    if (path) {
-      ctx.fillRect(map(path.creek.left), 17, map(path.creek.right) - map(path.creek.left), 7);
-      for (const block of path.solids) {
-        ctx.fillStyle =
-          block.kind === "log" ? "#dc8543" : block.kind === "stone" ? "#fff3ce" : "#8aab75";
-        const top =
-          block.kind === "log" ? 12 : block.kind === "stone" ? 15 : block.bottom < 320 ? 9 : 13;
-        ctx.fillRect(map(block.x), top, map(block.x + block.width) - map(block.x), 20 - top);
-      }
+    ctx.fillStyle="#112636da";
+    ctx.fillRect(left-3,top-3,width+6,height+6);
+    ctx.beginPath();ctx.rect(left,top,width,height);ctx.clip();
+    const {path,near,far,shelves,ledges}=scene.terrain;
+    ctx.fillStyle="#89ad69";ctx.fillRect(left,my(320),width,5);
+    ctx.fillStyle="#4bcceb";ctx.fillRect(mx(near),my(320),sx*(far-near),5);
+    if(path)ctx.fillRect(mx(path.creek.left),my(320),sx*(path.creek.right-path.creek.left),5);
+    for(const p of shelves){
+     ctx.fillStyle=p.kind==="left"?"#ecb368":"#9abcb4";ctx.fillRect(mx(p.x),my(p.y),p.width*sx,2);
     }
-    ctx.fillStyle = "#8affcc";
-    ctx.fillRect(map(scene.startPoint.x) - 3, 11, 6, 14);
-    if (scene.parcel && !scene.collected) {
-      ctx.fillStyle = "#ffbd39";
-      ctx.fillRect(map(scene.parcel.x) - 5, 13, 10, 10);
-    }
-    const flag = map(scene.flag.x);
-    ctx.fillStyle = "#ff5261";
-    ctx.beginPath();
-    ctx.moveTo(flag, 10);
-    ctx.lineTo(flag + 11, 15);
-    ctx.lineTo(flag, 20);
-    ctx.fill();
-    ctx.fillRect(flag - 1, 10, 2, 16);
+    ctx.fillStyle="#bdd6ff";
+    for(const p of ledges)ctx.fillRect(mx(p.x),my(p.y),p.width*sx,1);
+    const mark=(p:Point,color:string)=>{ctx.fillStyle=color;ctx.fillRect(mx(p.x)-2,my(p.y)-2,4,4)};
+    mark(scene.startPoint,"#71ffb8");
+    if(scene.parcel&&!scene.collected)mark(scene.parcel,"#ffcc46");
+    mark(scene.flag,"#ff5261");
+    ctx.strokeStyle="#fff1cd";ctx.lineWidth=1;
+    const w=canvas.clientWidth/arena.getBoundingClientRect().width*1000/zoom;
+    const h=canvas.clientHeight/arena.getBoundingClientRect().height*480/zoom;
+    ctx.strokeRect(mx(x-w/2),my(y-h/2),w*sx,h*sy);
     ctx.restore();
   }
   function apply(ctx: CanvasRenderingContext2D) {
@@ -246,7 +223,7 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
     follow,
     apply,
     get overviewBottom() {
-      return zoom === minimum ? 0 : strip.top + strip.height;
+      return 0;
     },
     overview,
     navigate,

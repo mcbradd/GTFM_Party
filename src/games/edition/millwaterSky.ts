@@ -167,7 +167,9 @@ export function sky(
   const { a, e, f } = c.getTransform();
   const left = Math.floor(-e / a),
     right = Math.ceil((c.canvas.width - e) / a);
-  const top = Math.floor(-f / a);
+  const shiftY=Math.min(0,Math.round(((c.canvas.height/2-f)/a-240)*0.91));
+  c.save();c.translate(0,shiftY);
+  const top = Math.floor(-f / a)-shiftY;
   const { pine, house, cloud, wheel, moons, ridges } = (cache ??= scenery());
   c.imageSmoothingEnabled = false;
   const bands = [
@@ -182,7 +184,8 @@ export function sky(
     c.fillStyle = color;
     c.fillRect(x, y, w, h);
   };
-  rect(left, top, right - left, Math.max(0, bank - top), bands[0]);
+  rect(left, top, right-left, Math.max(0,bank-top-shiftY),bands[0]);
+  rect(left,bank,right-left,-shiftY,"#394861");
   for (let j = 1; j < bands.length; j++) {
     const y = 14 + j * 44;
     rect(left, y, right - left, bank - y, bands[j]);
@@ -239,5 +242,6 @@ export function sky(
   c.translate(origin + 192, bank - 76);
   c.rotate((Math.floor(t / 96) * Math.PI) / 144);
   c.drawImage(wheel, -80, -80, 160, 160);
+  c.restore();
   c.restore();
 }

@@ -216,14 +216,22 @@ try {
           console.log("P6 recovered from water, kept switch credit and built a crossing");
         }
         let key = "d";
-        const until = Date.now() + 23000;
-        const sections = new Set();
+        const until = Date.now() + 36500;
+        let launches=0;
+        let lastBuild=0;
         let lastJump = 0;
         while (Date.now() < until) {
           const goal = await hud.innerText();
           const distance = Number(goal.match(/[→←] (\d+)/)?.[1]);
-          const section = goal.match(/Fallen tree|Rock bluff|Creek/)?.[0];
-          if (section) sections.add(section);
+          const height=Number(goal.match(/↑ (\d+)/)?.[1]??0);
+          // Use visible range and actual lift state. Half the seats take
+          // off early, the others stay on the ground until the next bank.
+          if(height>20 && distance<(j%2?2050:2480) && !goal.includes("Lift ") &&
+            Date.now()-lastBuild>800 && launches<6){
+            await p.locator('[data-piece="hot air balloon"]').click({timeout:2500});
+            lastBuild=Date.now();
+            launches++;
+          }
           if (goal.includes("↑ Leap") && Date.now() - lastJump > 300) {
             lastJump = Date.now();
             await p.keyboard.press("w", { delay: 80 });
@@ -236,18 +244,18 @@ try {
             if ((await hud.innerText()).includes("↑ Jump")) break;
             key = "";
           } else {
-            const next = goal.includes("←") ? "a" : "d";
+            const next = distance<=24?"":goal.includes("←") ? "a" : "d";
             if (next !== key) {
               if (key) await p.keyboard.up(key);
-              await p.keyboard.down(next);
+              if(next)await p.keyboard.down(next);
               key = next;
             }
           }
           await p.waitForTimeout(25);
         }
         assert.match(await hud.innerText(), /↑ Jump/);
-        assert.equal(sections.size, 3);
-        if (j === 0) console.log("Route", ...sections);
+        assert.doesNotMatch(await hud.innerText(),/Use builds/);
+        if(j<2)console.log("P"+(j+1),"reached the upper mill with",launches,"lift requests");
         for (const layer of ["Sluice", "Wheel deck"]) {
           await p.keyboard.press("w", { delay: 90 });
           await waitForLayer(layer);
@@ -265,7 +273,7 @@ try {
       }
     });
     await all(async (p, j) => {
-      await p.locator("#courseName").waitFor({ state: "visible", timeout: 45000 });
+      await p.locator("#courseName").waitFor({ state: "visible", timeout: 65000 });
       await p.keyboard.up("d");
 
       const title = await p.innerText("header strong");
@@ -283,7 +291,7 @@ try {
     const link = agree(await all((p) => copy(p, "Copy course")), "Course disagreement");
     const layout = JSON.parse(decodeURIComponent(new URL(link).hash.split(".").slice(1).join(".")));
     assert.ok(
-      layout[0] === i && layout[2].length === 1 && layout[2].some(([name]) => name === phrase),
+      layout[0] === (parseInt(code,36)%65536)*6+i && layout[2].length === 1 && layout[2].some(([name]) => name === phrase),
       "Missing maker object: " + phrase + JSON.stringify(layout[3]),
     );
     const cards = agree(
@@ -293,7 +301,7 @@ try {
     assert.equal(cards.length, 6);
     const times = cards.map((card) => Number(card.match(/#\d+ ([\d.]+)s/)?.[1] ?? Infinity));
     assert.equal(times.filter(Number.isFinite).length, i === 5 ? 5 : 6, cards.join(" "));
-    if (i === 5) assert.match(cards[i], /Missed drink 0\/1/);
+    if (i === 5) assert.match(cards[i], /Missed .*drink 0\/1/);
     const points = times.map((t, j) => {
       const won = times.filter((other) => other > t).length;
       const delta = won + (i === j ? (Number.isFinite(t) ? 1 : -5) : 0);
@@ -330,7 +338,7 @@ try {
         "\n\n" +
         report +
         "\n\nP1, P3 and P5 activated the raised apple from the ground. P2, P4 and P6 still needed it, then jumped to collect it. All six created crossings, climbed two layers, dropped one, climbed again and finished." +
-        "\n\nP6 missed the unaided jump, climbed out of the water, kept switch credit, built a crossing and finished. Finishers crossed the fallen tree, rock bluff and creek in all six orders. All six courses, scores, maker handoffs and rematch agreed.\n",
+        "\n\nP6 missed the unaided jump, climbed out of the water, kept switch credit, built a crossing and finished. Finishers used at least three creations on each generated field. All six courses, scores, maker handoffs and rematch agreed.\n",
     );
 } finally {
   await browser.close();

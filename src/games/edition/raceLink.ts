@@ -1,3 +1,4 @@
+import {ceiling} from "./collapse";
 import { courseBounds, type Point, type Prop, type river } from "./river";
 import { millwaterTerrain } from "./terrain";
 import { coursePiece } from "./words";
@@ -23,11 +24,11 @@ export function boundaryHint(at: Point, piece: { w: number; h: number }) {
   if (at.x + piece.w / 2 > courseBounds.right - margin)
     return "Move left until the whole piece is inside the build area.";
   if (at.y + piece.h / 2 > 365) return "Move the piece higher, above the bottom of the build area.";
-  if (at.y < piece.h / 2) return "Move the piece down until it fits inside the course.";
+  if (at.y < ceiling+piece.h / 2) return "Move the piece down until it fits inside the course.";
 }
 
 export function parcelClear(scene: Scene, at: Point) {
-  return !scene.terrain.path?.solids.some(
+  return !scene.terrain.shelves.some(p=>at.x+14>p.x&&at.x-14<p.x+p.width&&at.y+14>p.y&&at.y-14<p.y+12)&& !scene.terrain.path?.solids.some(
     ({ x, y, width, bottom }) =>
       at.x + 14 > x && at.x - 14 < x + width && at.y + 14 > y && at.y - 14 < bottom,
   );
@@ -41,7 +42,7 @@ export function raceLink(scene: Scene) {
   const marker = (at: Point | undefined, carrier?: Prop) =>
     carrier ? scene.props.indexOf(carrier) : at ? pair(at) : null;
   const layout: RaceLayout = [
-    scene.terrain.index,
+    scene.terrain.seed,
     marker(scene.parcel, scene.parcelCarrier),
     scene.props.map((p) => [p.name, ...pair(p.body.translation())]),
   ];
@@ -61,7 +62,7 @@ export function replayProfile(hash: string) {
   if (!hash.startsWith(prefix) || hash.length > 8192) return;
   try {
     const [index] = JSON.parse(decodeURIComponent(hash.slice(prefix.length)));
-    if (Number.isInteger(index) && index >= 0 && index < millwaterTerrain.profiles.length)
+    if (Number.isInteger(index) && index >= 0 && index < 65536*millwaterTerrain.profiles.length)
       return index;
   } catch {
     return;
@@ -76,7 +77,7 @@ export function openRace(scene: Scene, hash: string) {
     if (!Array.isArray(layout) || layout.length !== 5) return false;
     const [profile, parcel, rows, switches, count] = layout;
     if (
-      profile !== scene.terrain.index ||
+      profile !== scene.terrain.seed ||
       typeof switches !== "boolean" ||
       !Number.isInteger(count) ||
       count < 0 ||
@@ -101,7 +102,7 @@ export function openRace(scene: Scene, hash: string) {
       if (
         at.x < scene.bounds.left + 20 ||
         at.x > scene.bounds.right - 20 ||
-        at.y < 28 ||
+        at.y < ceiling+28 ||
         at.y > 296 ||
         (!item && !parcelClear(scene, at))
       )

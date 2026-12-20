@@ -3346,8 +3346,8 @@ export function painter(c: CanvasRenderingContext2D) {
         const top = below
           ? y + item.h / 2 + 12
           : counts
-            ? Math.max(12, y - item.h / 2 - 12)
-            : Math.max(8, y - item.h / 2 - 9);
+            ? y - item.h / 2 - 12
+            : y - item.h / 2 - 9;
         if (counts) {
           markers.push({ x, y: top, left: 38, right: 38, height: 12 });
           box(x - 38, top - 8, 76, 16, ink, 8);
