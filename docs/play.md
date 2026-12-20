@@ -36,6 +36,8 @@ Use WASD, choose **Add arrows** for a second keyboard player and press a button 
 
 As maker, place a `switch`, `lever` or `red push button` and choose **Require switch**. Each racer must get close and tap **Flip** or **Press** (E). Players who act on the same tick all get credit and the signal changes once. It starts off unless you type something like `activated green lever`. These controls act as checkpoints. They do not power other objects.
 
+For a checkpoint that responds to weight, place a `pressure plate`, `pressure pad` or `floor switch` and choose **Require switch**. Jump onto it or drive across a `flat pressure plate` set low over a road. Each racer earns credit on contact, even if someone else is already on it. A shared crate can hold the plate down without earning credit for anyone. If the course also has a manual switch, either route counts.
+
 The start arrow points toward the first objective. Hold an action through **GO!** to grab or switch an object already in reach. Releasing it before the race cancels the input. All six players have 45 seconds to reach the flag. Up jumps, Down drops through. Each rival you beat earns you a point. The maker also earns one for finishing or loses five for missing, even when nobody finishes. Everyone builds once.
 
 If the page reloads, choose **Resume after round** in the same tab to recover completed races, scores and seats. On a controller, claim P1 and press the left stick. An interrupted turn restarts from the last results screen. Starting a fresh race replaces the saved match. Browser history must be available.

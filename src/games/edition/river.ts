@@ -2420,22 +2420,23 @@ export function river(
   }
   function nextSnack(at: Point, r?: Racer) {
     if (!snackGoal || (r && snackCount(r) >= snackGoal)) return;
-    return nearestPoint(
+    return nearestItem(
       at,
       props.filter((item) => isSnack(item) && !r?.snacks.has(item)),
-    );
+    )?.body.translation();
   }
   function nearestDevice(at: Point) {
-    return nearestPoint(at, raceDevices());
+    const item = nearestItem(at, raceDevices());
+    if (item) return { ...item.body.translation(), plate: item.courseControl === "plate" };
   }
-  function nearestPoint(at: Point, items: Prop[]) {
-    let nearest: Point | undefined;
+  function nearestItem(at: Point, items: Prop[]) {
+    let nearest: Prop | undefined;
     let best = Infinity;
     for (const device of items) {
       const pos = device.body.translation();
       const distance = Math.hypot(pos.x - at.x, pos.y - at.y);
       if (distance < best) {
-        nearest = pos;
+        nearest = device;
         best = distance;
       }
     }
@@ -2481,6 +2482,36 @@ export function river(
       events.push({ device, users });
     }
     return events;
+  }
+  // Resolve actual top contacts after the physics step, including the
+  // landing tick. A new arrival earns credit even on an occupied plate.
+  function weighPlates() {
+    for (const plate of props) {
+      if (plate.courseControl !== "plate") continue;
+      const surface = plate.body.collider(0);
+      const layer = objectLayer(plate);
+      let loads = 0;
+      world.contactPairsWith(surface, (other) => {
+        const hit = surface.contactCollider(other, 0.8);
+        if (!hit || hit.normal1.y > -0.75) return;
+        const body = other.parent();
+        if (!body || body.isFixed() || body.linvel().y < -10) return;
+        const racer = racers.find((r) =>
+          r.mode ? r.mode.kind !== "Climb" && r.mode.item.body === body : r.body === body,
+        );
+        if (racer) {
+          if (racer.finished || racer.layer !== layer) return;
+          racer.switched = true;
+        } else if (!props.some((item) => item.body === body && objectLayer(item) === layer)) {
+          // Private cargo cannot hold a shared checkpoint on for rivals.
+          return;
+        }
+        loads++;
+      });
+      plate.readingCount = loads;
+      plate.switchedOff = !loads;
+      plate.powerSource = loads > 0;
+    }
   }
   type Racer = ReturnType<typeof runner>;
   // A free hull needs enough displacement for the whole group. A runner
@@ -3072,6 +3103,7 @@ export function river(
       if (source.conveyor && source.friction) convey(source);
     }
     integrateRace();
+    weighPlates();
     let landedPilots = 0;
     for (const r of racers) if (land(r)) landedPilots |= r.bit;
     let attached = false;
@@ -3224,7 +3256,7 @@ export function river(
     const availableCargo = free.filter((p) => !racers.some((r) => r.mode?.item === p));
     const actions = props.filter(
       (item) =>
-        devices.includes(item) ||
+        (devices.includes(item) && item.courseControl !== "plate") ||
         item.pickupOnly ||
         (modeFor(item) &&
           !racers.some(

@@ -91,7 +91,7 @@ export type Traits = {
   waterDrop?: boolean;
   drinkable?: boolean;
   courseSurface?: boolean;
-  courseControl?: "lever" | "button";
+  courseControl?: "lever" | "button" | "plate";
   courseCargo?: boolean;
   ballStyle?: "hoops" | "football" | "tennis" | "panels" | "bowling" | "pool" | "tire" | "shell";
   repairs?: boolean;
@@ -577,6 +577,10 @@ refine(
 refine(
   "steel block|anvil|cannonball|metal|steel|iron|scrap|scrap metal|sheet metal|sheet of metal|metal plate|ingot|iron ingot|steel ingot|iron bar|rebar|girder|crowbar|chain|pipe|tube|rod",
   { courseCargo: true },
+);
+refine(
+  "pressure plate|pressure pad|floor switch|pressure switch|weight sensor|pressure sensor|foot switch|foot pedal|trigger plate|trip switch|floor button",
+  { courseControl: "plate" },
 );
 refine("button|push button|pushbutton", { courseControl: "button", w: 58, h: 34 });
 // A plural still names one placement. Keep these forms out of prefix suggestions.
@@ -2031,11 +2035,16 @@ export function coursePiece(
     const base = lookup(piece.word);
     if (!base || !raceNoun(base)) return;
     const modifiers = piece.modifiers.map((m) => traits.get(m));
-    // Manual controls are shared checkpoints. A press changes the signal
+    // Shared controls are checkpoints. A press changes the signal
     // for everyone, while each racer still needs their own activation.
     if (base.courseControl) {
       if (piece.modifiers.some((m) => !colors.has(m) && !controlTraits.has(traits.get(m) ?? "")))
         return;
+      if (base.courseControl === "plate") {
+        // A pad follows its load. It cannot be latched on by the maker.
+        if (modifiers.includes("activated")) return;
+        return piece.switchedOff ? piece : describe("triggered", piece);
+      }
       const fixed = piece.fixed ? piece : describe("fixed", piece);
       const off = fixed.switchedOff ? fixed : describe("triggered", fixed);
       const on = describe("activated", off);

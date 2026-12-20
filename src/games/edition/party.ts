@@ -477,10 +477,16 @@ export async function play() {
       collectionName(world)
     );
   }
+  function switchTask(devices = scene.raceDevices()) {
+    if (!devices.some((item) => item.courseControl === "plate")) return "Use a switch";
+    return devices.every((item) => item.courseControl === "plate")
+      ? "Land on a pressure plate"
+      : "Land on a plate or use a switch";
+  }
   function snackBriefing() {
     return (
       collectionGoal(scene) +
-      (scene.requireSwitch ? ", use a switch" : "") +
+      (scene.requireSwitch ? ", " + switchTask().toLowerCase() : "") +
       (scene.parcel ? ", touch the parcel" : "") +
       " then reach the flag. Each runner collects separately."
     );
@@ -504,9 +510,10 @@ export async function play() {
     remaining ||= 35;
     status.textContent = scene.requireSwitch
       ? "Each runner must " +
-        (room && touchScreen ? "tap " : "press ") +
-        switchControl +
-        " near a device before finishing."
+        (scene.raceDevices().some((item) => item.courseControl === "plate")
+          ? switchTask().toLowerCase()
+          : (room && touchScreen ? "tap " : "press ") + switchControl + " near a device") +
+        " before finishing."
       : "Switches are optional again.";
   };
   function placing(i: number, times = seats.map((s) => s.finish)) {
@@ -540,7 +547,7 @@ export async function play() {
         tasks.push("◆ " + progress);
       }
     }
-    if (scene.requireSwitch && !(racing && runner.switched)) tasks.push("Use a switch");
+    if (scene.requireSwitch && !(racing && runner.switched)) tasks.push(switchTask(devices));
     if (scene.parcel && !(racing && runner.collected)) tasks.push("Touch the parcel");
     const label = tasks.length ? tasks.join(" + ") + " → Flag" : "Reach the red flag";
     const dx = scene.flag.x - runner.body.translation().x;
@@ -1515,7 +1522,8 @@ export async function play() {
               (scene.requireSwitch ? " Switch required." : "") +
               (scene.parcel ? " Collect the parcel." : "")
             : scene.requireSwitch
-              ? "Shared course. Each runner must use a switch" +
+              ? "Shared course. Each runner must " +
+                switchTask().toLowerCase() +
                 (scene.parcel ? " and collect the parcel" : "") +
                 " before the flag."
               : scene.parcel
@@ -1603,7 +1611,7 @@ export async function play() {
       status.textContent = scene.snackGoal
         ? snackBriefing()
         : scene.requireSwitch
-          ? "Use a switch before finishing."
+          ? switchTask() + " before finishing."
           : scene.parcel
             ? "Touch the parcel, then reach the flag."
             : "Reach the red flag.";
@@ -1882,6 +1890,8 @@ export async function play() {
       status.textContent = touchScreen
         ? "Tap Grab near this item. Closest wins a contested grab."
         : "Grab or drop with " + grabControl + ". Closest wins a contested grab.";
+    else if (idea.courseControl === "plate")
+      status.textContent = "Jump onto this plate. Choose Require switch to make it a checkpoint.";
     else if (idea.courseControl)
       status.textContent = "Choose Require switch to make each racer operate a switch in reach.";
     else if (idea.soundRange && idea.switchedOff)
@@ -2052,7 +2062,8 @@ export async function play() {
     input.blur();
     const onScreen = (portraitTest || touchScreen) && seats[room?.seat ?? 0].control === "WASD";
     const cargoCount = scene.props.filter((p) => p.handling === "carry").length;
-    const deviceCount = scene.raceDevices().length;
+    const controls = scene.raceDevices();
+    const deviceCount = controls.filter((item) => item.courseControl !== "plate").length;
     touch.show(onScreen);
     pressed.clear();
     taps.clear();
@@ -2066,13 +2077,14 @@ export async function play() {
     parcelMode(false);
     parcel.hidden = input.hidden = undo.hidden = go.hidden = roster.hidden = true;
     status.textContent = scene.requireSwitch
-      ? "Each runner must start or stop a device with E / Enter / gamepad X" +
+      ? "Each runner must " +
+        switchTask(controls).toLowerCase() +
         (scene.parcel ? " and collect the parcel" : "") +
         " before the flag."
       : scene.props.some((p) => p.handling === "carry")
         ? "Grab / drop with F, right Shift or LT. Switch with E, Enter or X. Up jumps, Down drops through."
-        : scene.raceDevices().length
-          ? "Up jumps, Down drops through. Switch nearby devices for everyone with E / Enter / gamepad X."
+        : controls.length
+          ? switchTask(controls) + ". Up jumps, Down drops through."
           : scene.props.some((p) => p.pickupOnly && p.thrust)
             ? "Collect a jet, then tap Jump again in midair. W, Up or gamepad A."
             : scene.props.some((p) => p.pickupOnly && p.balloonLift)
@@ -2335,7 +2347,8 @@ export async function play() {
             started &&
             !down &&
             r.grace > 0 &&
-            (scene.terrain.jumpAhead(p.x, p.y + 24, direction) ||
+            ((device?.plate && device.y < p.y + 24 && Math.abs(device.x - p.x) < 100) ||
+              scene.terrain.jumpAhead(p.x, p.y + 24, direction) ||
               (goal.y < p.y - (target ? 30 : 48) &&
                 Math.abs(goal.x - p.x) < 98 &&
                 Math.abs(r.body.linvel().y) < 10) ||
