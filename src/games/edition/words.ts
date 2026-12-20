@@ -2339,6 +2339,7 @@ export function coursePiece(
       modifiers.includes("floating") ||
       modifiers.includes("swimming") ||
       modifiers.includes("amphibious") ||
+      (piece.diving && piece.mountAction === "Drive") ||
       (piece.wheels && (piece.diving || base.swimming)) ||
       buoyantLoad;
     const sub =

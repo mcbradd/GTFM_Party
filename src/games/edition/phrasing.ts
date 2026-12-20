@@ -13,6 +13,31 @@ const materials =
   "wood metal steel iron glass ice stone granite concrete marble fabric cloth wool canvas cotton crystal porcelain ceramic rubber".split(
     " ",
   );
+// Read the surface as part of the verb. "Drive on land and water"
+// describes a single capability, even though "on" and "and" can also
+// introduce independent clauses such as "on wheels and with wings".
+const routes: Record<string, string> = {
+  dive: "diving drivable",
+  "go underwater": "diving drivable",
+  "swim underwater": "diving drivable",
+  "drive on land": "wheeled drivable",
+};
+for (const verb of ["drive", "ride", "travel"]) {
+  for (const where of [
+    "on water",
+    "on the water",
+    "across water",
+    "across the water",
+    "in water",
+    "on land and water",
+    "on land and in water",
+    "on land and on water",
+    "on water and land",
+  ])
+    routes[verb + " " + where] = "amphibious";
+  routes[verb + " underwater"] = "diving drivable";
+  routes[verb + " under water"] = "diving drivable";
+}
 const actions = {
   fly: "flying",
   float: "floating",
@@ -25,10 +50,17 @@ const actions = {
   glide: "gliding",
   hover: "hovering",
   roll: "wheeled",
+  drive: "wheeled drivable",
+  "float on water": "floating",
+  "float on the water": "floating",
+  ...routes,
 };
 const verbs: Record<string, string> = {};
 for (const [verb, trait] of Object.entries(actions)) {
-  verbs[verb === "fly" ? "flies" : verb + "s"] = trait;
+  const conjugated = verb.replace(/^\w+/, (word) =>
+    word === "fly" ? "flies" : word === "go" ? "goes" : word + "s",
+  );
+  verbs[conjugated] = trait;
   verbs["can " + verb] = trait;
 }
 const canContinue = {
@@ -50,6 +82,7 @@ const clauses: Record<string, Record<string, string>> = {
     steer: "drivable",
     pilot: "drivable",
     fly: "flying drivable",
+    ...routes,
   },
 };
 
@@ -68,22 +101,55 @@ export function trailingTraits(phrase: string, nounStart: (head: string[]) => nu
     if (start === undefined) continue;
     const traits: string[] = [];
     let options: Record<string, string> = {};
+    let previous: { value: string; options: Record<string, string> } | undefined;
     for (let j = i; j < markers.length; j++) {
       const marker = markers[j],
         connector = marker[1];
       if (connector !== "and")
         options = clauses[connector.endsWith("i can") ? "player" : connector.split(" ")[0]];
       const offset = marker.index! + marker[0].length;
-      const value = phrase.slice(offset, markers[j + 1]?.index).trim();
+      // Consume the longest known clause ending at a connector boundary.
+      // A later "and jump" or "with wheels" is still parsed separately.
+      let end = markers.length;
+      let value = phrase.slice(offset).trim();
+      while (end > j + 1 && !Object.hasOwn(options, value)) {
+        end--;
+        value = phrase.slice(offset, markers[end].index).trim();
+      }
+      j = end - 1;
       if (!Object.hasOwn(options, value)) {
+        // A partial route may have split at "on" or "and". Suggest
+        // only its missing ending, preserving the noun and later clauses.
+        let from = offset;
+        let choices = Object.keys(options);
+        const next = markers[j + 1];
+        if (next) {
+          const split = next.index! + next[0].length;
+          const prefix = phrase.slice(offset, split).trim() + " ";
+          const endings = choices.filter((key) => key.startsWith(prefix));
+          if (endings.length) {
+            from = split;
+            choices = endings.map((key) => key.slice(prefix.length));
+            j++;
+            value = phrase.slice(from, markers[j + 1]?.index).trim();
+          }
+        }
+        if (previous && from === offset) {
+          const prefix = previous.value + marker[0] + " ";
+          const endings = Object.keys(previous.options)
+            .filter((key) => key.startsWith(prefix))
+            .map((key) => key.slice(prefix.length));
+          choices.unshift(...endings);
+        }
         const rest = phrase.slice(markers[j + 1]?.index ?? phrase.length);
         return {
-          error: phrase.slice(value ? offset + 1 : marker.index! + 1),
+          error: phrase.slice(value ? from + 1 : marker.index! + 1),
           value,
-          options: Object.keys(options),
-          replace: (choice: string) => phrase.slice(0, offset) + " " + choice + rest,
+          options: choices,
+          replace: (choice: string) => phrase.slice(0, from) + " " + choice + rest,
         };
       }
+      previous = { value, options };
       traits.push(...options[value].split(" "));
       if (value.startsWith("can ")) options = canContinue;
     }

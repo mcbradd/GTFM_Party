@@ -74,6 +74,8 @@ Try `a couch I can drive`, `a floating log I can steer` or `a bed I can fly`. A 
 
 Place a `helicopter` beside the start. Tap **Drive**, drag diagonally to climb and fly forward, then tap **Exit** to drop. Planes and helicopters hover until boarded. A `speedboat` waits with its motor off but still drifts with the current. For moving obstacles try a `moving plane` or `self-propelled speedboat`.
 
+Describe the route in **Course piece** or **Your crossing**. Try `a car that drives on water`, `a boat I can drive on land` or `a truck that can dive`. Combine actions with `a red crate that can drive on land and water and jump`.
+
 Build an `amphibious car`, a `duck boat` or a `boat with wheels` beside you. Tap **Drive** and keep steering across the river to climb the opposite bank. Try `amphibious crate` to give an ordinary crate wheels and buoyancy. An `underwater car` can also dive. Surface before driving ashore.
 
 Build a `submarine`, `submersible` or `diving speedboat` over the water beyond the quay step. Tap **Drive**. Push down to dive, release to hold depth and push up to surface. Tap **Exit** at the bank. Try a `tiny submarine` to slip beneath a `tiny floating crate`. A full-size hull needs more clearance. Each racer can build and pilot a separate sub. A shared sub has one seat.
