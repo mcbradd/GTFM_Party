@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+419.1** · [038f5f5](https://github.com/mcbradd/GTFM_Party/commit/038f5f540742b8a9d674269ae45926792dad4790) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50625663635) · Built 2026-12-20T12:33:52.715Z
+Verified **v0.1.2+420.1** · [dd8c0f5](https://github.com/mcbradd/GTFM_Party/commit/dd8c0f5cea3bfb7ffc27cb05e1e3c74fc9503d85) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50626027046) · Built 2026-12-20T12:37:11.415Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [dd8c0f5](https://github.com/mcbradd/GTFM_Party/commit/dd8c0f5cea3bfb7ffc27cb05e1e3c74fc9503d85) | Keep classified drinks and their serving modifiers in shared lunches (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [038f5f5](https://github.com/mcbradd/GTFM_Party/commit/038f5f540742b8a9d674269ae45926792dad4790) | Carry expanded drink classifications and race credit across serving containers (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [1d532da](https://github.com/mcbradd/GTFM_Party/commit/1d532da4c8de7e26f510c5e4abbb8d237ad5f81f) | Extend shared maker words through 90&#37; of noun and adjective usage, including cutoff ties (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [edb54f3](https://github.com/mcbradd/GTFM_Party/commit/edb54f34fc256d35b084e5c57039cf106f0bfc84) | Inherit drink effects and personal credit across serving containers (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
