@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+335.1** · [f798a68](https://github.com/mcbradd/GTFM_Party/commit/f798a68a6e48c7f2dc128e92d87c90a14cbc4bc5) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50576848281) · Built 2026-12-20T03:41:13.860Z
+Verified **v0.1.2+336.1** · [d9ac079](https://github.com/mcbradd/GTFM_Party/commit/d9ac07973736d5bbd1f4371927c4835d64be238e) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50577043435) · Built 2026-12-20T03:43:29.928Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [d9ac079](https://github.com/mcbradd/GTFM_Party/commit/d9ac07973736d5bbd1f4371927c4835d64be238e) | Unify six-player racers, word art, objectives and Millwater scenery on the tile pixel scale (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [f798a68](https://github.com/mcbradd/GTFM_Party/commit/f798a68a6e48c7f2dc128e92d87c90a14cbc4bc5) | Identify Chibinauts as the visual extension of GTFM&#95;Party (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [7647627](https://github.com/mcbradd/GTFM_Party/commit/764762714abb314d72bd49483f5d8a714b82a68b) | Carry racers and their own cargo on independently switchable walkways (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [a1a4b94](https://github.com/mcbradd/GTFM_Party/commit/a1a4b9451bbb905ec56341205a5831ae919958d8) | Dock item selections above the keys and size the level to the bar (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
