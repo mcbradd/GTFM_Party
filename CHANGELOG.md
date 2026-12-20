@@ -2,10 +2,12 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+353.1** · [254b755](https://github.com/mcbradd/GTFM_Party/commit/254b75585cd2d1cba97555a0fa59ed38dd4b3d32) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50585248410) · Built 2026-12-20T05:19:03.093Z
+Verified **v0.1.2+355.1** · [85db5a2](https://github.com/mcbradd/GTFM_Party/commit/85db5a2fc37314c01900264191aee13f69f3ca4c) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50585382271) · Built 2026-12-20T05:20:45.000Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [85db5a2](https://github.com/mcbradd/GTFM_Party/commit/85db5a2fc37314c01900264191aee13f69f3ca4c) | Count plural and alternate spellings once toward each racer's three creations (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-20 | [9abdeee](https://github.com/mcbradd/GTFM_Party/commit/9abdeee8a21b5014d32b55be6b444c9b760dcf68) | Confirm personal builds from accepted input instead of transient messages (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [254b755](https://github.com/mcbradd/GTFM_Party/commit/254b75585cd2d1cba97555a0fa59ed38dd4b3d32) | Fit automatically equipped gear against banks and neighboring obstacles (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [7948ad1](https://github.com/mcbradd/GTFM_Party/commit/7948ad1def5cae96605a5ea6b5b9d693dc3aa547) | Recover submerged builders and let CPU rivals climb toward high maker objectives (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [86b72d8](https://github.com/mcbradd/GTFM_Party/commit/86b72d8ac81229b7dc8807e71a054b373fab34e8) | Format the shared procedural map and online race changes (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
