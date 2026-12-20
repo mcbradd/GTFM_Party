@@ -13,10 +13,11 @@
 
 **[Try the courier edition](https://mcbradd.github.io/Chibinauts/)** — This separate build turns the six-player race into a newspaper delivery run before dawn. Choose **Try a log** for a quick introduction. It updates separately, so everyone in a room should open the same link.
 
-### Other playable modes
+### Other ways to play
 
 | Mode | What to expect |
 | --- | --- |
+| [Portrait phone test](https://mcbradd.github.io/GTFM_Party/?portrait) | Try the six-player race with your phone upright. This experimental layout adds an on-screen keyboard for typing objects. |
 | [Classic](https://mcbradd.github.io/GTFM_Party/?classic) | The earlier grid-based game. Place obstacles tile by tile and race through the maze online or against bots. |
 | [One-screen race](https://mcbradd.github.io/GTFM_Party/?party) | A local prototype of the six-racer crossing. CPU racers fill empty seats. |
 | [Two-player challenge](https://mcbradd.github.io/GTFM_Party/?handoff) | An earlier crossing prototype. Share one keyboard and run the course one at a time. |
