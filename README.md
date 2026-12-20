@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+325.1** · [e704b45](https://github.com/mcbradd/GTFM_Party/commit/e704b45741736acb4416c8d302b1d8f912e83d00) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50575450942) · Built 2026-12-20T03:25:13.573Z
+Verified **v0.1.2+331.1** · [27b58f1](https://github.com/mcbradd/GTFM_Party/commit/27b58f1e586dbf2a57a25693661fe78a5a259f3d) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50576025748) · Built 2026-12-20T03:31:42.570Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -39,11 +39,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
-| 2026-12-20 | [e704b45](https://github.com/mcbradd/GTFM_Party/commit/e704b45741736acb4416c8d302b1d8f912e83d00) | Stack personal builds and propel swimming objects across the channel (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [0f703ca](https://github.com/mcbradd/GTFM_Party/commit/0f703caab876ec86ee70a4fef97ead4faadc5eb0) | Suggest playable personal builds and let racers bounce across on their own pads (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [9e7e9e5](https://github.com/mcbradd/GTFM_Party/commit/9e7e9e5d56660f90daa6b71cdbde46537e3bac3f) | Equip personal jump gear, wings and balloons without sharing pickup credit (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [c4e1726](https://github.com/mcbradd/GTFM_Party/commit/c4e1726810386550da6f411a7883f79494fa375a) | Let six racers pilot personal flying creations and land on the flag deck (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [ccd4c74](https://github.com/mcbradd/GTFM_Party/commit/ccd4c74d7e792ea6690e50e3dda22714791df746) | Give racers control of personal vehicles on their bridges and at the quay (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-20 | [27b58f1](https://github.com/mcbradd/GTFM_Party/commit/27b58f1e586dbf2a57a25693661fe78a5a259f3d) | Link the new portrait phone test from the live versions list | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-20 | [a4a876e](https://github.com/mcbradd/GTFM_Party/commit/a4a876e6837d4710881b495993e532e2973db850) | Offer a portrait mobile controls test at ?portrait for all six seats (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-20 | [d8c42f9](https://github.com/mcbradd/GTFM_Party/commit/d8c42f94cdedcd915197059fd0838dee724c2ab2) | Let racers ride hopping builds and launch their own cargo from pads (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-20 | [41dcca1](https://github.com/mcbradd/GTFM_Party/commit/41dcca16c60d3bf0b25d843110e1a07c8a416f73) | Encode landing page punctuation as UTF-8 | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-20 | [6d19771](https://github.com/mcbradd/GTFM_Party/commit/6d19771a2ae6625c7c2a2375c5bc8ef19f8d0c13) | Guide visitors to the live GTFM&#95;Party builds and explain each mode | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
