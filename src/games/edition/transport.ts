@@ -277,9 +277,31 @@ export function transport(inherit: Inherit) {
     color: "#e04c3b",
   });
 
+  // Piloted spacecraft share flight controls. Loose engines, models and
+  // fireworks retain the rocket pickup's single boost.
+  inherit(
+    "plane",
+    "spacecraft|space craft|spaceship|space ship|rocketship|rocket ship|starship|star ship|space transport|space vehicle|space rocket|moon rocket|space cruiser|star cruiser|space freighter",
+    { art: "shuttle", rocketMotor: true, w: 132, h: 48, color: "#e6edf6" },
+  );
+  inherit(
+    "spacecraft",
+    "space shuttle|orbital shuttle|shuttlecraft|shuttle craft|orbiter|spaceplane|space plane|rocket plane|launch vehicle",
+    { w: 154, h: 54, color: "#f7bd64" },
+  );
+  inherit("spacecraft", "interceptor|space fighter|star fighter|starfighter|space fighter jet", {
+    w: 112,
+    h: 42,
+    color: "#72c5f2",
+  });
+  inherit(
+    "spacecraft",
+    "space capsule|space pod|lunar module|lunar lander|moon lander|lander|escape pod",
+    { w: 86, h: 54, color: "#f2a676" },
+  );
   inherit(
     "rocket",
-    "spacecraft|space craft|space shuttle|spaceplane|space plane|space capsule|rocketship|space ship|orbiter|lunar module|lunar lander|moon lander|starship|star ship|space transport|interceptor|orbital shuttle|satellite|artificial satellite|space station|space vehicle|rocket booster|booster rocket|launch vehicle|booster|rocket engine|thruster|jet thruster|turbofan|afterburner|ion engine|warp drive|model rocket|bottle rocket|skyrocket|firework|fireworks|roman candle|flare|signal flare",
+    "satellite|artificial satellite|space station|rocket booster|booster rocket|booster|rocket engine|thruster|jet thruster|turbofan|afterburner|ion engine|warp drive|model rocket|bottle rocket|skyrocket|firework|fireworks|roman candle|flare|signal flare",
     {
       thrust: 278,
       speed: 0,
@@ -306,7 +328,7 @@ export function transport(inherit: Inherit) {
   inherit("wagon", "rocket wagon", booster);
   inherit("speedboat", "rocket boat", booster);
   inherit("sled", "rocket sled", booster);
-  inherit("spacecraft", "rocket ship toy", {
+  inherit("model rocket", "rocket ship toy|toy rocket ship|toy rocket", {
     thrust: 350,
     w: 129,
     h: 46,

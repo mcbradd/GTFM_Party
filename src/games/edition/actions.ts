@@ -79,7 +79,8 @@ export function modePosition({ kind, item, progress, side, loadSide }: Mode): Po
       return { x: at.x, y: at.y + (0.5 - item.saddleHeight) * item.h - 16 };
     if (item.aquatic === "sub") return { x: at.x + side * item.w * 0.22, y: at.y + item.h * 0.1 };
     if (item.art === "speedboat") return { x: at.x - side * item.w * 0.1, y: at.y - item.h * 0.24 };
-    if (item.art === "helicopter" || item.art === "plane")
+    if (item.art === "saucer") return { x: at.x, y: at.y - item.h * 0.12 };
+    if (item.art === "helicopter" || item.art === "plane" || item.art === "shuttle")
       return { x: at.x + side * item.w * 0.25, y: at.y - item.h * 0.02 };
     // Match the saddle and cab in the 120 × 70 vehicle drawings.
     if (item.art === "bike")

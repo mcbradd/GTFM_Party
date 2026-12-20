@@ -229,6 +229,7 @@ export type Traits = {
     | "saucer"
     | "helicopter"
     | "plane"
+    | "shuttle"
     | "stone"
     | "ramp"
     | "spiral"
@@ -310,7 +311,7 @@ family(
   "cloud",
   "magic carpet|flying carpet|hoverboard|ufo|flying saucer|airship|blimp|helicopter|plane|airplane|jet|drone",
 );
-family("rocket", "missile|rocket ship|spaceship|jetpack|jet pack");
+family("rocket", "missile|jetpack|jet pack");
 family(
   "fish",
   "shark|whale|dolphin|salmon|tuna|goldfish|octopus|sea monster|crocodile|alligator|turtle|frog",
@@ -1282,7 +1283,9 @@ export function describe(text: string, selected?: Existing, course = false) {
   const age = modifiers.get(category("young")!);
   const word =
     age && traits.get(age) === "grown" ? (lookup(requested)?.maturesTo ?? requested) : requested;
-  const base = lookup(word);
+  // Preserve the saved noun when a driver turns jump fuel into a vehicle.
+  const pilot = course && traits.get(modifiers.get(category("drivable")!) ?? "") === "drivable";
+  const base = lookup(pilot && useName(word) === "rocket" ? "rocket ship" : word);
   if (!base) throw new UnknownWord(text, words);
   // Restoring an ice floe's original material removes the previous override.
   const materialKey = category("ice")!;

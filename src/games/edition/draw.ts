@@ -2919,6 +2919,25 @@ export function painter(c: CanvasRenderingContext2D) {
       c.restore();
       return;
     }
+    if (o.art === "shuttle") {
+      c.scale(((riderFacing ?? o.speed) < 0 ? -w : w) / 132, h / 48);
+      // Swept tail, heat shield and a forward canopy centered over the pilot.
+      path(ink, -60, 3, -65, -24, -48, -24, -25, -5, -12, 2, -32, 24, -57, 24);
+      path("#ed6747", -56, 0, -60, -20, -50, -20, -29, -2, -18, 2, -34, 20, -54, 20);
+      box(11, -23, 41, 31, ink, 14);
+      box(15, -19, 33, 22, "#7dccec", 11);
+      box(20, -16, 10, 3, cream, 2);
+      path(ink, -64, -12, 3, -12, 15, -4, 49, -4, 66, 7, 57, 17, -58, 17);
+      path(color, -60, -8, 2, -8, 14, 0, 48, 0, 60, 7, 54, 12, -55, 12);
+      for (const x of [-32, -18, -4]) {
+        disk(x, 0, 6, ink);
+        disk(x, 0, 3, "#90e9ff");
+      }
+      path(ink, 23, 5, -2, 24, -26, 24, -11, 5);
+      path("#ed6747", 13, 8, -3, 20, -19, 20, -9, 8);
+      c.restore();
+      return;
+    }
     if (o.art === "plane") {
       c.scale(((riderFacing ?? o.speed) < 0 ? -w : w) / 122, h / 32);
       path(ink, -61, -16, -45, -16, -30, -4, 47, -4, 61, 11, 51, 16, -53, 16);
@@ -3705,6 +3724,7 @@ export function painter(c: CanvasRenderingContext2D) {
         item.aquatic === "sub" ||
         item.art === "speedboat" ||
         item.art === "plane" ||
+        item.art === "shuttle" ||
         item.art === "helicopter"
       )
         return scene.racers.find((r) => r.mode?.item === item)?.mode?.side;
@@ -4060,6 +4080,8 @@ export function painter(c: CanvasRenderingContext2D) {
             craft.aquatic === "sub" ||
             craft.art === "speedboat" ||
             craft.art === "helicopter" ||
+            craft.art === "shuttle" ||
+            craft.art === "saucer" ||
             craft.art === "plane"
               ? Math.min(0.72, craft.w / 125, craft.h / 69)
               : Math.min(1, craft.w / 54, craft.h / 48 + 0.25);

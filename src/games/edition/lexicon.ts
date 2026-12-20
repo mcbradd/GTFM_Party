@@ -1029,7 +1029,7 @@ export function extendLibrary(nouns: Map<string, Traits>) {
   inherit("t rex", "t. rex|t.rex|t. rex dinosaur|tyrannosaurus-rex");
   inherit(
     "ufo",
-    "u.f.o.|u.f.o|unidentified flying craft|unidentified flying object|alien ship|alien spacecraft",
+    "u.f.o.|u.f.o|unidentified flying craft|unidentified flying object|alien ship|alien spacecraft|alien spaceship|alien space ship|alien saucer",
   );
   inherit(
     "airship",

@@ -78,6 +78,8 @@ Build a rooftop route with a `brick wall`, `castle`, `clock tower` or `skyscrape
 
 Try `a couch I can drive`, `a floating log I can steer` or `a bed I can fly`. A drivable land object gets wheels. These creations wait for a driver unless you add a speed or direction. A plain `hot air balloon` gives a short lift. With `a hot air balloon I can pilot`, tap **Drive** and steer the basket in both directions. Tap **Exit** to drop from it. A `bed that flies` moves on its own.
 
+Build a `spaceship`, `space shuttle`, `lunar lander` or `a rocket I can fly`. Tap **Drive** near the cockpit and drag diagonally to take off. Release the stick to hover. Tap **Exit** to drop onto a platform. A plain `rocket` or `model rocket` gives you one midair boost.
+
 Place a `helicopter` beside the start. Tap **Drive**, drag diagonally to climb and fly forward, then tap **Exit** to drop. Planes and helicopters hover until boarded. A `speedboat` waits with its motor off but still drifts with the current. For moving obstacles try a `moving plane` or `self-propelled speedboat`.
 
 Describe the route in **Course piece** or **Your crossing**. Try `a car that drives on water`, `a boat I can drive on land` or `a truck that can dive`. Combine actions with `a red crate that can drive on land and water and jump`.
