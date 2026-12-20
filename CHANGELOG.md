@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+390.1** · [0281dd9](https://github.com/mcbradd/GTFM_Party/commit/0281dd99e75acdd947d6bb68d48ceb862ef33e46) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50605656705) · Built 2026-12-20T09:08:23.119Z
+Verified **v0.1.2+391.1** · [dc7c0a2](https://github.com/mcbradd/GTFM_Party/commit/dc7c0a208adf29d59eb69545de4e3125c993b9c4) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50606109117) · Built 2026-12-20T09:12:50.174Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [dc7c0a2](https://github.com/mcbradd/GTFM_Party/commit/dc7c0a208adf29d59eb69545de4e3125c993b9c4) | Steer rocket-powered race vehicles instead of consuming them as jump fuel (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [0281dd9](https://github.com/mcbradd/GTFM_Party/commit/0281dd99e75acdd947d6bb68d48ceb862ef33e46) | Keep printed pickups and controls functional and verify independent collection for every word (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [02458b5](https://github.com/mcbradd/GTFM_Party/commit/02458b5c227bfecd3dbac7e0999570884b32cd6e) | Classify race subjects independently of colliders and keep plank selectable after plan (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [61543c0](https://github.com/mcbradd/GTFM_Party/commit/61543c06b48ef3297cc3e6411f21308049a9fead) | Seat bike and tractor drivers at the saddle and cab as they turn (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
