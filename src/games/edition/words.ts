@@ -1993,6 +1993,7 @@ export function describe(text: string, selected?: Existing, course = false) {
         : 0,
 
     speed: speed * (has("left") ? -1 : 1),
+    speedAdjusted: has("slow") || has("fast"),
     fixed,
     // Printed designs add a raised tread. Explicit surface coatings take priority.
     friction:

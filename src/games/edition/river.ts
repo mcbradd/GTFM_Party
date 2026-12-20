@@ -3028,7 +3028,10 @@ export function river(
   function steer(item: Prop, horizontal: number, vertical: number, seat: number) {
     const v = item.body.linvel();
     const pace = Math.abs(item.driverSpeed ?? item.speed) * 1.6;
-    const speed = item.round && item.roadRide && pace ? pace : Math.max(230, pace);
+    // Keep ordinary mounts responsive, but respect a chosen pace on both
+    // steering axes. The default speed floor would erase "slow" after boarding.
+    const adjusted = item.speedAdjusted && pace > 0;
+    const speed = adjusted || (item.round && item.roadRide && pace) ? pace : Math.max(230, pace);
     const at = item.body.translation();
     const keel = at.y + item.h / 2;
     const { left, right } = channel(at.x);
@@ -3070,7 +3073,7 @@ export function river(
         y: item.flying
           ? Math.max(
               (Math.min(skyTop + item.h / 2 + 34, approachY - item.h / 2) - y) * 8,
-              Math.min((water - item.h / 2 - y) * 8, vertical * 210),
+              Math.min((water - item.h / 2 - y) * 8, vertical * (adjusted ? speed : 210)),
             )
           : vy,
       },
