@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+347.1** · [375c784](https://github.com/mcbradd/GTFM_Party/commit/375c784a5d7b501eaa03e430fab9373b9712e7ff) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50582191630) · Built 2026-12-20T04:43:48.468Z
+Verified **v0.1.2+348.1** · [a8ce287](https://github.com/mcbradd/GTFM_Party/commit/a8ce287dc83230c6c3ba93454190cc917bf5adfe) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50582858720) · Built 2026-12-20T04:51:28.950Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [a8ce287](https://github.com/mcbradd/GTFM_Party/commit/a8ce287dc83230c6c3ba93454190cc917bf5adfe) | Ride flying animals and credit tall mounts on summit touchdown (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [375c784](https://github.com/mcbradd/GTFM_Party/commit/375c784a5d7b501eaa03e430fab9373b9712e7ff) | Let racers steer dolphins, whales, sharks and rays from the quay (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [c8e068a](https://github.com/mcbradd/GTFM_Party/commit/c8e068aa0878956149dde1159870f7ad6988d188) | Ride tall animals from their saddles across all six personal courses (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [2efa145](https://github.com/mcbradd/GTFM_Party/commit/2efa145bedab2759e1680ca2006dcc4e5e1cbb55) | Ride surfboards across the six-player river and show when to dismount (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
