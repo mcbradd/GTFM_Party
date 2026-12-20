@@ -114,17 +114,16 @@ export function touchControls(
   }
   function update(
     label: string,
-    canGrab: boolean,
-    carrying: boolean,
+    secondary: string,
     items: number,
     actions: number,
     inMode: boolean,
   ) {
     if (action.textContent !== (label || "Activate")) action.textContent = label || "Activate";
     action.disabled = !label;
-    grab.disabled = !canGrab && !carrying;
-    const cargoLabel = carrying ? "Drop" : "Grab";
-    if (grab.textContent !== cargoLabel) grab.textContent = cargoLabel;
+    grab.disabled = !secondary;
+    const secondaryLabel = secondary || "Grab";
+    if (grab.textContent !== secondaryLabel) grab.textContent = secondaryLabel;
     nextCargo.hidden = items < 2;
     nextAction.hidden = actions < 2;
     jump.disabled = inMode;
@@ -145,7 +144,7 @@ export function touchControls(
       clear();
       field.classList.toggle("touching", active);
       zone.hidden = panel.hidden = !active;
-      update("", false, false, 0, 0, false);
+      update("", "", 0, 0, false);
     },
   };
 }

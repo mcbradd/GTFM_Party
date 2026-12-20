@@ -636,10 +636,11 @@ export async function play() {
     if (touchScreen) {
       const r = scene.racers[room?.seat ?? 0];
       const active = phase === "race" && !r.finished;
+      const action = active && r.target ? actionLabel(r.target) : "";
+      const cargo = r.cargo ? "Drop" : r.nearby ? "Grab" : "";
       touch.update(
-        active && r.target ? (r.mode ? "Exit" : actionLabel(r.target)) : "",
-        active && !!r.nearby,
-        active && !!r.cargo,
+        active && r.mode ? "Exit" : action,
+        r.mode ? action : active ? cargo : "",
         r.cargoOptions.length,
         r.deviceOptions.length,
         !!r.mode,
@@ -659,7 +660,7 @@ export async function play() {
               : control === "CPU"
                 ? "CPU"
                 : "X";
-      const { cargo, nearby, cargoOptions, deviceOptions } = scene.racers[i];
+      const { cargo, nearby, cargoOptions, deviceOptions, mode } = scene.racers[i];
       const cycleHint = (count: number, letter: string, arrowKey: string, pad: string) =>
         count > 1 && control !== "CPU" && control !== "Touch"
           ? " (" + (control === "WASD" ? letter : control === "Arrows" ? arrowKey : pad) + " next)"
@@ -691,14 +692,15 @@ export async function play() {
         (support?.flying || support?.waterRide || support?.roadRide) &&
         !support.fixed &&
         support.friction;
+      const actionKey = mode && control !== "Touch" ? grabKey : key;
       const prompt =
         phase === "race" && target
-          ? key +
+          ? actionKey +
             " " +
-            (scene.racers[i].mode ? "Exit" : actionLabel(target)) +
+            actionLabel(target) +
             (device ? " " + device : "") +
             cycleHint(deviceOptions.length, "R", ".", "RB")
-          : grab
+          : grab || mode
             ? ""
             : riding
               ? control + " · Riding"
@@ -721,7 +723,7 @@ export async function play() {
             ? remote || (phase === "race" ? "Racing" : "Online")
             : seats[i].offline
               ? "Reconnect · Start"
-              : [grab, prompt].filter(Boolean).join(" / ");
+              : [grab, prompt, mode && key + " Exit"].filter(Boolean).join(" / ");
       const task =
         (scene.snackGoal || scene.requireSwitch || scene.parcel) &&
         phase !== "build" &&
@@ -979,7 +981,8 @@ export async function play() {
   const staleTicks = 60;
   // Keep the host's view of each seat for every tick still accepting input.
   // A course has at most eight pieces. Two four-bit slots above the button
-  // byte identify the original device and item even if another piece sinks.
+  // byte bind E and F to the objects shown on that frame, even if another
+  // piece sinks. In a mode E is Exit and F is the nearby action.
   const targets = Array.from({ length: staleTicks }, () => new Uint16Array(6));
   let openingPieces: Prop[] = [];
   function pieceId(item?: Prop) {
@@ -1931,6 +1934,9 @@ export async function play() {
       status.textContent = [
         "WASD or arrows · Up jumps · Down drops through",
         "E activate / exit",
+        scene.props.some(modeFor) && (deviceCount || scene.props.some((p) => p.pickupOnly))
+          ? "F use while climbing or riding"
+          : "",
         cargoCount && "F grab / drop",
         cargoCount > 1 && "Q next item",
         (deviceCount > 1 || scene.props.some(modeFor)) && "R next action",
@@ -2211,7 +2217,8 @@ export async function play() {
     scene.racers.forEach((r, i) => {
       if (room?.seat === 0)
         targets[ticks % staleTicks][i] =
-          (pieceId(r.target) << 8) | (pieceId(r.cargo?.item ?? r.nearby) << 12);
+          (pieceId(r.mode?.item ?? r.target) << 8) |
+          (pieceId(r.mode ? r.target : (r.cargo?.item ?? r.nearby)) << 12);
       if (r.finished) seats[i].finish ??= ticks;
     });
   }
