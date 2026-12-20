@@ -682,6 +682,77 @@ export function painter(c: CanvasRenderingContext2D) {
       o,
       o.color ?? (o.bouncy ? "#fb6590" : o.heavy ? "#89929c" : o.floating ? "#59dce5" : "#e99b49"),
     );
+    if (o.art === "rope" || o.art === "vine" || o.art === "pole") {
+      const vine = o.art === "vine";
+      const shaft = vine ? w * 0.28 : o.art === "rope" ? w * 0.7 : w;
+      box(-shaft / 2, -h / 2, shaft, h, ink, 4);
+      box(-shaft / 2 + 2, -h / 2 + 2, shaft - 4, h - 4, color, 3);
+      const n = Math.max(1, Math.floor(h / (vine ? 21 : 30)));
+      for (let i = 0; i < n; i++) {
+        const y = -h / 2 + ((i + 0.5) * h) / n;
+        if (vine) {
+          c.save();
+          c.translate(0, y);
+          c.scale(((i % 2 ? 1 : -1) * w) / 46, Math.min(1, h / n / 21));
+          path(ink, 0, 5, 6, -6, 23, -10, 19, 3, 10, 8);
+          path(color, 4, 3, 9, -4, 20, -7, 16, 1, 10, 5);
+          c.restore();
+        } else if (o.art === "rope") {
+          disk(0, y, w / 2, ink);
+          disk(0, y, w / 2 - 2, color);
+          path(cream, -w / 4, y, w / 4, y - 3, w / 4, y, -w / 4, y + 3);
+        } else {
+          box(-w / 2, y - 2, w, 4, ink);
+          box(-w / 2 + 2, y - 1, w - 4, 2, cream);
+        }
+      }
+      c.restore();
+      return;
+    }
+    if (o.art === "net" || o.art === "scaffold") {
+      const frame = o.art === "scaffold";
+      const nx = frame ? 1 : Math.max(2, Math.round(w / 22));
+      const ny = Math.max(2, Math.round(h / (frame ? 44 : 22)));
+      c.translate(-w / 2, -h / 2);
+      for (let i = 0; i <= nx; i++) {
+        const x = ((w - 7) * i) / nx;
+        box(x, 0, 7, h, ink, 3);
+        box(x + 2, 2, 3, h - 4, color);
+      }
+      for (let i = 0; i <= ny; i++) {
+        const y = ((h - 7) * i) / ny;
+        if (frame && i < ny) {
+          const bottom = y + (h - 7) / ny;
+          for (const flip of [1, -1]) {
+            c.save();
+            if (flip < 0) {
+              c.translate(w, 0);
+              c.scale(-1, 1);
+            }
+            path(ink, 3, y, w - 3, bottom - 1, w - 3, bottom + 6, 3, y + 7);
+            path(color, 5, y + 2, w - 5, bottom + 1, w - 5, bottom + 4, 5, y + 5);
+            c.restore();
+          }
+        }
+        box(0, y, w, 7, ink, 3);
+        box(2, y + 2, w - 4, 3, frame ? "#ffc665" : color);
+      }
+      c.restore();
+      return;
+    }
+    if (o.art === "holds") {
+      box(-w / 2, -h / 2, w, h, ink, 9);
+      box(3 - w / 2, 3 - h / 2, w - 6, h - 6, color, 6);
+      const rows = Math.max(1, Math.floor(h / 22));
+      for (let i = 0; i < rows; i++) {
+        const x = w * (i % 2 ? 0.2 : -0.2);
+        const y = h * ((i + 0.5) / rows - 0.5);
+        box(x - 10, y - 5, 20, 11, ink, 5);
+        box(x - 8, y - 3, 16, 6, i % 2 ? "#ffc451" : "#8de4dd", 3);
+      }
+      c.restore();
+      return;
+    }
     if (o.art === "ladder") {
       const inset = Math.min(6, w / 6);
       const n = Math.max(3, Math.floor(h / 18));

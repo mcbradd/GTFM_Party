@@ -670,6 +670,7 @@ export function extendLibrary(nouns: Map<string, Traits>) {
     "tree|oak|oak tree|elm|elm tree|ash tree|beech|birch|birch tree|aspen|chestnut tree|hickory|sycamore|poplar|walnut tree|magnolia|olive tree|eucalyptus|acacia|baobab",
     {
       art: "tree",
+      climbPath: "vertical",
       w: 130,
       h: 144,
       color: "#439953",
@@ -707,9 +708,22 @@ export function extendLibrary(nouns: Map<string, Traits>) {
   );
   inherit(
     "plant",
-    "vine|creeper|grapevine|grape vine|bean plant|beanstalk|bean stalk|magic beanstalk|bamboo|bamboo stalk|reed|rush|sugar cane|sugarcane|corn stalk|cornstalk",
-    { w: 46, h: 178, color: "#87b934" },
+    "vine|creeper|grapevine|grape vine|beanstalk|bean stalk|magic beanstalk|magic bean stalk|jungle vine|hanging vine|climbing vine|climbing ivy|liana|wisteria",
+    { courseSurface: true, climbPath: "vertical", art: "vine", w: 46, h: 178, color: "#87b934" },
   );
+  inherit("plant", "bamboo|bamboo stalk|bamboo pole", {
+    courseSurface: true,
+    climbPath: "vertical",
+    art: "pole",
+    w: 21,
+    h: 178,
+    color: "#87b934",
+  });
+  inherit("plant", "bean plant|reed|rush|sugar cane|sugarcane|corn stalk|cornstalk", {
+    w: 46,
+    h: 178,
+    color: "#87b934",
+  });
   inherit("plant", "cactus|prickly pear|saguaro|barrel cactus|agave", {
     art: "cactus",
     w: 66,

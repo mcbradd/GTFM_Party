@@ -3,6 +3,32 @@ import type { Inherit } from "./lexicon";
 export type Coating = "oily" | "gluey" | "muddy";
 
 export function surfaces(inherit: Inherit) {
+  // All racers can share these paths. Use a plain plank for a horizontal deck.
+  inherit(
+    "ladder",
+    "climbing rope|knotted rope|hanging rope|gym rope|rope climb|mountaineering rope|rope with knots|climbing cord|hemp rope|braided rope|climbing line",
+    { art: "rope", material: "fabric", w: 16, h: 180, color: "#e0b875" },
+  );
+  inherit(
+    "ladder",
+    "cargo net|climbing net|rope net|scramble net|net ladder|rope mesh|cargo net ladder",
+    { art: "net", material: "fabric", w: 104, h: 148, color: "#e6ae57" },
+  );
+  inherit(
+    "ladder",
+    "scaffolding|scaffold|scaffolding tower|scaffold tower|climbing frame|jungle gym|monkey bars|trellis|fire escape",
+    { art: "scaffold", w: 115, h: 152, material: "metal", metal: true, color: "#aabac7" },
+  );
+  inherit(
+    "ladder",
+    "fire pole|fireman's pole|fireman pole|firefighter pole|flagpole|flag pole|climbing pole|metal pole|mast|ship mast",
+    { art: "pole", material: "metal", metal: true, w: 16, h: 178, color: "#91b5c7" },
+  );
+  inherit(
+    "wall",
+    "climbing wall|rock wall|rock climbing wall|climbing tower|bouldering wall|cliff face|rock face|cliffside|rocky cliff|climbing rock",
+    { courseSurface: true, climbPath: "face", art: "holds", w: 112, h: 159, color: "#8697aa" },
+  );
   // Anchored scenery has no owner. Thin decks use each runner's own
   // drop-through mask. A thick pier or causeway blocks ascent from below.
   inherit(
@@ -18,7 +44,7 @@ export function surfaces(inherit: Inherit) {
   );
   inherit(
     "boardwalk",
-    "gangplank|gang plank|gangway|boarding plank|scaffold plank|scaffolding plank|scaffolding|scaffold|runway plank|wooden platform|treetop platform|tree platform|observation deck|deck|patio deck|balcony|porch|veranda",
+    "gangplank|gang plank|gangway|boarding plank|scaffold plank|scaffolding plank|runway plank|wooden platform|treetop platform|tree platform|observation deck|deck|patio deck|balcony|porch|veranda",
     { w: 151, h: 14, color: "#db9956" },
   );
   inherit(

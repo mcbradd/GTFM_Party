@@ -75,6 +75,7 @@ export type Traits = {
   cuts?: Material[];
   conveyor?: number;
   wheels?: boolean;
+  climbPath?: "vertical" | "steps" | "face";
   mountAction?: "Drive" | "Ride";
   tool?: "saw" | "axe" | "hammer" | "pick" | "drill" | "shears" | "blade" | "shovel";
   pattern?: "striped" | "spotted" | "checked" | "rainbow";
@@ -184,7 +185,13 @@ export type Traits = {
     | "plane"
     | "stone"
     | "stairs"
-    | "ladder";
+    | "ladder"
+    | "rope"
+    | "vine"
+    | "net"
+    | "scaffold"
+    | "pole"
+    | "holds";
 };
 const defaults = {
   speed: 0,
@@ -311,8 +318,8 @@ refine("car|truck|bus|train", { wheels: true, art: "vehicle", speed: 110, color:
 refine("plane|airplane|jet|drone|helicopter", { art: "plane", color: "#a9ebff" });
 refine("boulder|stone|rock", { art: "stone", color: "#8d9698" });
 refine("magnet|lodestone|electromagnet|horseshoe magnet", { art: "magnet" });
-refine("ladder", { art: "ladder", w: 42, h: 164, courseSurface: true });
-refine("stairs", { art: "stairs", w: 154, h: 105, courseSurface: true });
+refine("ladder", { art: "ladder", climbPath: "vertical", w: 42, h: 164, courseSurface: true });
+refine("stairs", { art: "stairs", climbPath: "steps", w: 154, h: 105, courseSurface: true });
 for (const alias of ["staircase", "stairway", "steps", "flight of stairs", "stair steps"])
   nouns.set(alias, nouns.get("stairs")!);
 for (const alias of [
@@ -478,6 +485,18 @@ refine(
 );
 refine("firefly|lightning bug|light bulb|lightbulb|moon", { glow: 138 });
 nursery(nouns);
+refine("net|safety net", {
+  courseSurface: true,
+  climbPath: "vertical",
+  art: "net",
+  w: 104,
+  h: 148,
+});
+refine("rope", { courseSurface: true, climbPath: "vertical", art: "rope", w: 16, h: 180 });
+refine("pole", { courseSurface: true, climbPath: "vertical", art: "pole", w: 16, h: 170 });
+refine("ivy", { courseSurface: true, climbPath: "vertical", art: "vine", w: 40, h: 170 });
+refine("tower", { courseSurface: true, climbPath: "face", art: "holds", h: 190 });
+refine("cliff|mountain|crag|mesa|hill", { courseSurface: true, climbPath: "face", art: "holds" });
 refine("wood", { courseSurface: true, floating: true });
 // Opt in after inheritance so moving descendants of e.g. plank stay out.
 refine(
@@ -718,6 +737,8 @@ for (const group of [
   "unlocking key-shaped",
   "sleeping sleepy asleep resting",
   "awake alert",
+  "climbable scalable",
+  "unclimbable unscalable",
   "tall high",
   "flat thin",
 ]) {
@@ -941,6 +962,7 @@ for (const group of [
   "waterproof absorbent",
   "round square",
   "long short",
+  "climbable unclimbable",
   "flat tall",
 ]) {
   for (const key of group.split(" ")) categories.set(key, group);
@@ -1116,11 +1138,17 @@ export function describe(text: string, selected?: Existing) {
   const has = (key: string) => mods.has(key);
   const young = has("young") && !base.maturesTo;
   const size = (has("giant") ? 1.65 : has("tiny") ? 0.55 : 1) * (young ? 0.6 : 1);
-  const width = Math.min(960, base.w * size * (has("long") ? 1.5 : has("short") ? 0.6 : 1));
+  // Extend vertical routes upward and horizontal decks lengthwise.
+  const upright = base.climbPath === "vertical" && base.h > base.w;
+  const length = has("long") ? 1.5 : has("short") ? 0.6 : 1;
+  const width = Math.min(960, base.w * size * (upright ? 1 : length));
   const height =
     base.noun === "ball"
       ? width
-      : Math.max(10, base.h * size * (has("tall") ? 2 : has("flat") ? 0.5 : 1));
+      : Math.max(
+          10,
+          base.h * size * (upright ? length : 1) * (has("tall") ? 2 : has("flat") ? 0.5 : 1),
+        );
   const round = has("round") || (base.noun === "ball" && !has("square"));
   const shaped = has("square") || (has("round") && base.noun !== "ball");
   // Keep the footprint comparable for long thin objects such as planks.
@@ -1391,6 +1419,12 @@ export function describe(text: string, selected?: Existing) {
       (trigger === "source" && has("activated") && connected && !needsPower && !stopped));
   return {
     ...base,
+    climbPath: has("unclimbable")
+      ? undefined
+      : (base.climbPath ??
+        (has("climbable") || (base.art === "stone" && w >= 46 && h >= 40)
+          ? ("face" as const)
+          : undefined)),
     handling,
     trigger: broken ? undefined : trigger,
     switchedOff,
@@ -1646,6 +1680,8 @@ const courseTraits = new Set([
   "stationary",
   "tiny",
   "giant",
+  "climbable",
+  "unclimbable",
   "long",
   "short",
   "flat",
@@ -1811,8 +1847,17 @@ export function coursePiece(
     const piece = describe(text, selected);
     const base = lookup(piece.word);
     if (!base || !raceNoun(base)) return;
-    const animal = courseAnimal(base) || base.noun === "fish";
     const modifiers = piece.modifiers.map((m) => traits.get(m));
+    if (
+      (modifiers.includes("climbable") || modifiers.includes("unclimbable")) &&
+      ((!base.courseSurface && !base.climbPath) ||
+        piece.trigger === "device" ||
+        piece.wheels ||
+        piece.thrust ||
+        piece.fallSpeed)
+    )
+      return;
+    const animal = courseAnimal(base) || base.noun === "fish";
     if (base.drinkable && !piece.drinkable && !modifiers.includes("edible")) piece.edible = false;
     if (
       (modifiers.includes("caffeinated") || modifiers.includes("decaf")) &&

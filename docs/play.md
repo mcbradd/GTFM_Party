@@ -40,6 +40,8 @@ Touch the lower left to center the stick under your thumb. Drag a little to walk
 
 Move close to an object to light up its action on the lower right. Tap **Drive** beside a parked car and steer left or right. Tap **Climb** beside a ladder, tree, boulder or stairs and drag up or down. Release the stick to hold your place. Tap **Exit** to let go, even halfway up a ladder. On a keyboard, E enters and exits. Several players can climb together. A vehicle has one driver. If several players activate it on the same tick, the closest gets the seat. An equal closest tie leaves it open.
 
+Try a **long rope**, **magic beanstalk**, **cargo net**, **scaffolding** or **climbing wall** for a vertical route. A **scaffold plank** is a horizontal deck. Add **climbable** to a wall or crate to make a way up, or **unclimbable** to a ladder to block that route.
+
 On touchscreens, hold on the course to magnify your aim. A check means the placement fits. Slide outside the course and release to cancel.
 
 Drag a piece to reposition it, or select it and click a destination. To change the starter bridge, select it, type `slippery` and press **Enter**. Use **Cancel** to keep the original or **Undo** to reverse the last edit. An attached parcel follows the edited piece.

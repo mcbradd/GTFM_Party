@@ -2249,7 +2249,7 @@ export function river(
         const { kind, item } = r.mode;
         if (kind === "Climb") {
           const vertical = m.vertical ?? (m.down ? 1 : m.jump ? -1 : 0);
-          const ascend = -vertical || (item.art === "stairs" ? m.direction : 0);
+          const ascend = -vertical || (item.climbPath === "steps" ? m.direction : 0);
           r.mode.progress = Math.min(
             1,
             Math.max(0, r.mode.progress + (ascend * world.timestep * 158) / item.h),

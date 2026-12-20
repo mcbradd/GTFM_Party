@@ -11,15 +11,7 @@ export function modeFor(item: Idea) {
     )
       return "Drive";
   }
-  if (
-    item.art === "ladder" ||
-    item.art === "stairs" ||
-    item.art === "tree" ||
-    item.art === "fruit" ||
-    item.art === "pine" ||
-    (item.art === "stone" && item.w >= 46 && item.h >= 40)
-  )
-    return "Climb";
+  if (item.climbPath) return "Climb";
 }
 
 export type Mode = {
@@ -59,10 +51,10 @@ export function modePosition({ kind, item, progress, side }: Mode): Point {
     };
   }
   const x =
-    item.art === "stairs"
+    item.climbPath === "steps"
       ? (progress - 0.5) * (item.w - 20)
-      : item.art === "stone"
-        ? side * item.w * 0.48 * (1 - progress)
+      : item.climbPath === "face"
+        ? side * Math.max(0, item.w * 0.48 - Math.min(54, item.w * 0.48) * progress)
         : 0;
   return { x: at.x + x, y: at.y + item.h * (0.5 - progress) - 24 };
 }
