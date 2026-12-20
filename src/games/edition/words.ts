@@ -2820,8 +2820,12 @@ const circuitPair = new RegExp(
 
 // An invalid color pairing must not fall through to ordinary placements.
 // Otherwise only the last color may survive as a single disconnected device.
-function circuitBuild(text: string, split = true): CoursePiece | null | undefined {
-  const phrase = text
+function circuitBuild(
+  text: string,
+  split = true,
+  distributed?: string,
+): CoursePiece | null | undefined {
+  const phrase = (distributed ?? text)
     .toLowerCase()
     .trim()
     .replace(/\s+/g, " ")
@@ -2853,8 +2857,10 @@ function circuitBuild(text: string, split = true): CoursePiece | null | undefine
       const secondCircuit = circuitBuild(after, false);
       if (firstCircuit === null || secondCircuit === null || (!firstCircuit && !secondCircuit))
         continue;
-      const a = firstCircuit ?? placementList(before);
-      const b = secondCircuit ?? placementList(after);
+      // The machines stay shared. Give each racer their own equipment
+      // even when the distribution request surrounds the entire list.
+      const a = firstCircuit ?? placementList(before, !!distributed);
+      const b = secondCircuit ?? placementList(after, !!distributed);
       if (!a || !b) continue;
       const nextBuilds = [...(a.nextBuilds ?? []), b.name, ...(b.nextBuilds ?? [])];
       if (nextBuilds.length >= 8) return null;
@@ -2869,6 +2875,9 @@ function circuitBuild(text: string, split = true): CoursePiece | null | undefine
       };
     }
   }
+  // In a circuit alone "each" can mean one gate per color. Let the
+  // original wording resolve those pairings before stripping it.
+  if (distributed && / each$/i.test(text)) return;
   if (!left || !right || !!left[0].piece.courseControl === !!right[0].piece.courseControl) return;
   const hue = (part: { piece: CoursePiece }) => circuitColor(part.piece)?.replace("grey", "gray");
   const colors = [...new Set([...left, ...right].map(hue).filter(Boolean))];
@@ -3025,6 +3034,15 @@ function matchingKeys(text: string): CoursePiece | undefined {
   };
 }
 
+// Before list-wide distribution, a trailing "each" applied only to
+// the machines. Accept shared equipment only if the old parse placed it.
+export function legacySharedPiece(source: string, index: number, name: string) {
+  if (!/ each$/i.test(source.trim())) return false;
+  const group = circuitBuild(source);
+  if (!group) return false;
+  return (index === 0 ? group.name : group.nextBuilds?.[index - 1]) === name;
+}
+
 export function coursePiece(
   text: string,
   target?: Existing & { name?: string; perRacer?: CoursePiece },
@@ -3045,6 +3063,8 @@ export function coursePiece(
       } else {
         const group = placementList(expanded, true);
         if (group) return group;
+        const circuit = circuitBuild(text, true, list);
+        if (circuit !== undefined) return circuit ?? undefined;
       }
     } else if (target && (noun || target.perRacer)) {
       const base = singlePiece(noun ?? phrase, text === target.name ? undefined : target, "issued");
@@ -3061,7 +3081,14 @@ export function coursePiece(
   if (!piece) {
     const paired = matchingKeys(text.trim());
     if (paired) return paired;
-    const circuit = circuitBuild(text);
+    // "A car and a plate for each racer to open a gate" puts the
+    // distribution just before the purpose of the plate.
+    const purpose = text
+      .trim()
+      .replace(/\s+/g, " ")
+      .match(/^(.+?) (to .+)$/i);
+    const issued = purpose && issuedNoun(purpose[1]);
+    const circuit = circuitBuild(text, true, issued ? issued + " " + purpose[2] : undefined);
     if (circuit !== undefined) return circuit ?? undefined;
   }
   if (piece?.doorway || piece?.lootContainer) {

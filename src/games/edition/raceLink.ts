@@ -1,7 +1,7 @@
 import { ceiling } from "./collapse";
 import { courseBounds, type Point, type Prop, type river } from "./river";
 import { millwaterTerrain } from "./terrain";
-import { coursePiece, legacyPlaceName } from "./words";
+import { coursePiece, legacyPlaceName, legacySharedPiece } from "./words";
 
 type Scene = ReturnType<typeof river>;
 const prefix = "#race=6.";
@@ -125,8 +125,13 @@ export function openRace(scene: Scene, hash: string) {
         const group = coursePiece(source);
         if (!group?.placementGroup || index < 0 || index >= group.placementGroup.inputs.length) return false;
         const expected = index === 0 ? group : coursePiece(group.nextBuilds![index - 1]);
-        if (expected?.name !== idea.name) return false;
-        idea.placementGroup = { ...group.placementGroup, index };
+        if (expected?.name === idea.name) {
+          idea.placementGroup = { ...group.placementGroup, index };
+        } else {
+          // A legacy shared item pays its own word cost on replay.
+          if (expected?.perRacer?.name !== idea.name || !legacySharedPiece(source, index, idea.name))
+            return false;
+        }
       }
       scene.drop(idea, at);
     }
