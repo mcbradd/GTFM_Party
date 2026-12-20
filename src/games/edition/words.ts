@@ -561,6 +561,20 @@ refine(
 );
 // A plural still names one placement. Keep these forms out of prefix suggestions.
 const { forms, pluralsOnly } = nounForms(nouns);
+
+// A race credits one use per noun. Keep the first registered spelling for
+// compounds such as "hot air balloon", "hot-air balloon" and "hotair balloon".
+const useNames = new Map<string, string>();
+const compact = (word: string) => word.replace(/[ -]/g, "");
+for (const word of nouns.keys()) {
+  const key = compact(word);
+  if (!useNames.has(key)) useNames.set(key, word);
+}
+function useName(word: string) {
+  const singular = forms.get(word) ?? forms.get(word.replaceAll("-", " ")) ?? word;
+  return useNames.get(compact(singular)) ?? singular;
+}
+
 // Parentheses distinguish a painted panda from the species "red panda".
 // Completion and error recovery need the same noun boundary as placement.
 function nounText(word: string) {
@@ -1680,6 +1694,7 @@ export function describe(text: string, selected?: Existing) {
     unlocks: !broken && !locked && !has("sleeping") && (!!base.keyType || has("unlocking")),
     sleeping: has("sleeping"),
     word,
+    useKey: useName(word),
     objectSpec: base.objectSpec,
     reacting: false,
     w,

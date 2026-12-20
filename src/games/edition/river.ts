@@ -1980,7 +1980,7 @@ export function river(
       const limit = (v: number, delta: number) =>
         delta > 0 ? Math.min(delta, Math.max(0, 490 - v)) : Math.max(delta, Math.min(0, -490 - v));
       if (seat !== undefined && (limit(v.x, x) || limit(v.y, y)))
-        racers[seat].assists.add(source.word);
+        racers[seat].assists.add(source.useKey);
       target.setLinvel({ x: v.x + limit(v.x, x), y: v.y + limit(v.y, y) }, true);
     }
   }
@@ -2007,7 +2007,7 @@ export function river(
       source,
       personal,
     )) {
-      if (seat !== undefined) racers[seat].assists.add(source.word);
+      if (seat !== undefined) racers[seat].assists.add(source.useKey);
       const force = ((1 - distance / 300) * 3800 * world.timestep) / distance;
       const v = target.body.linvel();
       target.body.setLinvel({ x: v.x + dx * force, y: v.y + dy * force }, true);
@@ -3098,7 +3098,7 @@ export function river(
           r.usedPickups.has(item) ||
           activated[seat] === item
         )
-          r.assists.add(item.word);
+          r.assists.add(item.useKey);
       }
       if (goal && !r.collected) {
         if (
