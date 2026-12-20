@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+490.1** · [61e0a21](https://github.com/mcbradd/GTFM_Party/commit/61e0a21beaa97657d973918b63f4fe30ed7c3ae1) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50679812513) · Built 2026-12-20T21:05:53.644Z
+Verified **v0.1.2+491.1** · [a7354e0](https://github.com/mcbradd/GTFM_Party/commit/a7354e0cd85b87202d57e3107c9074084dd8784b) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50680766217) · Built 2026-12-20T21:14:24.277Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [a7354e0](https://github.com/mcbradd/GTFM_Party/commit/a7354e0cd85b87202d57e3107c9074084dd8784b) | Let six racers choose the order of separately hidden matching keys (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [61e0a21](https://github.com/mcbradd/GTFM_Party/commit/61e0a21beaa97657d973918b63f4fe30ed7c3ae1) | Hide matching keys in shared treasure containers for six-player challenges (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [201db13](https://github.com/mcbradd/GTFM_Party/commit/201db13ffbf2d14aeadbba21d6aca80bf12dbfa5) | Keep treasure contents and matching keys intact for all six racers (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [b39d6f8](https://github.com/mcbradd/GTFM_Party/commit/b39d6f8dc958fe2c809f0488148b1403d1041a6f) | Give six racers independent lift and escalator motors with individual switch credit (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
