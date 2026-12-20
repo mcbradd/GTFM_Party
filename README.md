@@ -9,9 +9,9 @@
 
 ## Live versions
 
-**[Play GTFM_Party online](https://mcbradd.github.io/GTFM_Party/)** — Start here for the current six-player proof of concept. Take turns building a course with words, then race all six players at once. Choose **Demo** to watch or **Solo** to race five CPU players.
+**[Play GTFM_Party online](https://mcbradd.github.io/GTFM_Party/)** â€” Start here for the current six-player proof of concept. Take turns building a course with words, then race all six players at once. Choose **Demo** to watch or **Solo** to race five CPU players.
 
-**[Try the courier edition](https://mcbradd.github.io/Chibinauts/)** — This separate build turns the six-player race into a newspaper delivery run before dawn. Choose **Try a log** for a quick introduction. It updates separately, so everyone in a room should open the same link.
+**[Try the courier edition](https://mcbradd.github.io/Chibinauts/)** â€” This separate build turns the six-player race into a newspaper delivery run before dawn. Choose **Try a log** for a quick introduction. It updates separately, so everyone in a room should open the same link.
 
 ### Other playable modes
 
@@ -24,7 +24,7 @@
 
 ## How to play
 
-Host a match for 1–6 players. Start early to fill open slots with CPU racers.
+Host a match for 1â€“6 players. Start early to fill open slots with CPU racers.
 
 1. Open [GTFM_Party](https://mcbradd.github.io/GTFM_Party/) on six devices. One player chooses **Host a match**. The other five enter the six-letter room code and choose **Join**.
 2. Each player builds once. Type a phrase like `tiny crate` and place it on the course. Your first edit starts a 35-second clock. Choose **Start race** to start early.
