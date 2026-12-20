@@ -173,22 +173,51 @@ export function extendLibrary(nouns: Map<string, Traits>) {
   inherit("trout", "swordfish|marlin|sailfish|barracuda|pike|gar", { w: 146, speed: 162 });
   inherit(
     "shark",
-    "great white|great white shark|hammerhead|hammerhead shark|tiger shark|bull shark|mako",
+    "great white|great white shark|white shark|tiger shark|bull shark|mako|mako shark",
     { w: 160, h: 62, speed: 126, color: "#73859a" },
   );
-  inherit("whale", "blue whale|humpback whale|sperm whale|whale shark|humpback|leviathan", {
-    w: 236,
-    h: 86,
-    speed: 54,
-    color: "#396da8",
+  inherit(
+    "great white shark",
+    "hammerhead|hammerhead shark|great hammerhead|great hammerhead shark",
+    { art: "hammerhead" },
+  );
+  inherit(
+    "whale",
+    "blue whale|humpback whale|sperm whale|fin whale|gray whale|grey whale|right whale|bowhead whale|humpback|leviathan",
+    {
+      w: 236,
+      h: 86,
+      speed: 54,
+      color: "#396da8",
+    },
+  );
+  inherit("shark", "whale shark", { w: 236, h: 86, speed: 54, color: "#396da8" });
+  inherit("whale", "orca|killer whale|blackfish|orca whale", {
+    art: "orca",
+    h: 69,
+    color: "#383541",
   });
-  inherit("whale", "orca|killer whale|blackfish", { h: 69, color: "#383541" });
-  inherit("whale", "beluga|beluga whale|narwhal", { w: 159, h: 56, color: "#ece5dd" });
-  inherit("dolphin", "porpoise|bottlenose dolphin|seal|sea lion|otter|sea otter", {
+  inherit("whale", "beluga|beluga whale|white whale", { w: 159, h: 56, color: "#ece5dd" });
+  inherit("beluga", "narwhal|narwhale|narwhal whale", { art: "narwhal" });
+  inherit(
+    "dolphin",
+    "porpoise|harbor porpoise|bottlenose dolphin|bottle nose dolphin|common dolphin|spinner dolphin|river dolphin",
+    { speed: 123, color: "#688c9d" },
+  );
+  inherit("dolphin", "seal|sea lion|otter|sea otter", {
+    mountAction: undefined,
     speed: 123,
     color: "#688c9d",
   });
-  inherit("fish", "ray|stingray|manta|manta ray|skate|skate fish|flounder|halibut", {
+  inherit("fish", "ray|stingray|sting ray|manta|manta ray|eagle ray|devil ray", {
+    art: "ray",
+    mountAction: "Ride",
+    w: 137,
+    h: 24,
+    speed: 68,
+    color: "#527ca3",
+  });
+  inherit("fish", "skate|skate fish|flounder|halibut", {
     w: 137,
     h: 24,
     speed: 68,

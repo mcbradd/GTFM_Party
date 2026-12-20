@@ -117,6 +117,7 @@ export function aquatic(inherit: Inherit) {
     "mermaid|merman|merfolk|merperson|sea princess|sea fairy|water nymph|selkie|water spirit|sea spirit|nereid|naiad",
     {
       aquatic: "mermaid",
+      mountAction: undefined,
       swimming: true,
       glow: 98,
       w: 84,

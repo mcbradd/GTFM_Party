@@ -2574,7 +2574,7 @@ export function painter(c: CanvasRenderingContext2D) {
       c.restore();
       return;
     }
-    c.scale(o.speed < 0 ? -1 : 1, 1);
+    c.scale((riderFacing ?? o.speed) < 0 ? -1 : 1, 1);
     if (o.art === "pogo") {
       c.scale(w / 34, h / 74);
       box(-6, -36, 12, 73, ink, 4);
@@ -2635,6 +2635,51 @@ export function painter(c: CanvasRenderingContext2D) {
       path("#99e8fa", -29, -4, -21, -15, 4, -15, 18, -4);
       path(color, -66, -1, 15, -1, 68, -5, 50, 15, -61, 15);
       path(cream, -62, 4, 59, 2, 54, 7, -61, 9);
+      c.restore();
+      return;
+    }
+    if (o.art === "ray") {
+      c.scale(w / 100, h / 48);
+      path(ink, -50, 2, -18, -7, -24, -24, 28, -17, 49, -8, 50, 8, 26, 17, -24, 24, -18, 7, -50, 9);
+      path(color, -15, -4, -19, -19, 26, -13, 47, -5, 47, 6, 24, 13, -19, 19, -15, 4);
+      path(cream, -11, 2, 31, -1, 43, 3, 25, 7);
+      for (const y of [-7, 7]) disk(32, y, 3, ink);
+      c.restore();
+      return;
+    }
+    const shark = o.art === "shark" || o.art === "hammerhead";
+    if (shark || o.art === "whale" || o.art === "orca" || o.art === "narwhal") {
+      c.scale(w / 100, h / 48);
+      const tusk = o.art === "narwhal";
+      const end = tusk ? 27 : 50;
+      path(ink, -50, -22, -31, -6, -16, -9, -17, 11, -34, 8, -49, 21, -43, 2);
+      path(color, -45, -15, -30, -3, -20, -5, -20, 8, -35, 5, -44, 14, -40, 2);
+      if (shark || o.art === "orca") path(ink, -12, -9, -16, -24, -7, -22, 6, -9);
+      if (tusk) {
+        path(ink, 19, -12, 50, -23, 22, -3);
+        path(cream, 21, -10, 41, -18, 21, -6);
+      }
+      box(-29, -15, end + 29, 34, ink, shark ? 14 : 17);
+      box(-26, -12, end + 23, 28, color, shark ? 11 : 14);
+      box(-12, 7, end + 6, 9, cream, 5);
+      path(ink, -4, 5, -15, 24, -4, 21, 6, 7);
+      if (o.art === "orca") box(12, -10, 15, 8, cream, 4);
+      if (shark) {
+        for (const x of [6, 10, 14]) box(x, -5, 1.7, 9, ink, 1);
+        path(ink, 22, 6, 48, 4, 40, 13, 28, 11);
+        for (const x of [29, 35, 41]) path(cream, x - 2, 6, x + 1, 10, x + 3, 6);
+      }
+      if (o.art === "hammerhead") {
+        box(36, -24, 13, 46, ink, 5);
+        box(39, -21, 7, 40, color, 3);
+      }
+      const eye = o.art === "hammerhead" ? 42 : end - 15;
+      const y = o.art === "hammerhead" ? -16 : -3;
+      if (o.sleeping) box(eye - 4, y, 8, 2, ink);
+      else {
+        disk(eye, y, 4, ink);
+        disk(eye + 1, y - 1, 1.5, cream);
+      }
       c.restore();
       return;
     }
@@ -3051,7 +3096,8 @@ export function painter(c: CanvasRenderingContext2D) {
       c.restore();
     }
     function riderFacing(item: Prop) {
-      if (item.animal) return scene.racers.find((r) => r.mode?.item === item)?.mode?.side;
+      if (item.animal || item.noun === "fish")
+        return scene.racers.find((r) => r.mode?.item === item)?.mode?.side;
     }
     for (const crossing of scene.crossings[viewer]) {
       if (scene.racers[viewer].usedPickups.has(crossing)) continue;

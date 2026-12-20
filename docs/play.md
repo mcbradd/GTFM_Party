@@ -46,6 +46,8 @@ Move close to an object to light up its action on the lower right. Tap **Drive**
 
 Try a **parked flying broom** or a **parked dragon** beside the start. Tap **Ride** and steer up and sideways, then tap **Exit** to dismount. Add **saddled** or **rideable** to an animal or a moving surface, such as a **rideable floating log**. **Unrideable** removes steering and leaves the object's own movement intact. The same one-seat tie rule applies.
 
+Build a **dolphin**, **blue whale**, **hammerhead shark**, **orca**, **narwhal** or **manta ray**. Walk to the quay, tap **Ride** and steer across. When the hint says **Exit onto the bank**, tap **Exit**. Try an **unrideable dolphin** for a moving platform that swims on its own.
+
 Place a **parked horse** before a low obstacle. Tap **Ride**, then drag up and forward in one motion to jump. Return the stick to horizontal before the next jump. You can also tap **Jump** or press Up. A **parked pogo stick** or **parked jumping car** works too. A **hopping crate** jumps on its own. Add **rideable** to take control of its jumps.
 
 While climbing, riding or driving, **Exit** stays available. The **Grab** button changes to the nearby action, such as **Play** beside a bell or **Eat** beside an apple. Press **F** on a keyboard. Use **Next action** or **R** to choose between targets. Only players who use a switch get credit, even when everyone can hear it.

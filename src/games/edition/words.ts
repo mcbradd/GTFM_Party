@@ -156,6 +156,12 @@ export type Traits = {
     | "surfboard"
     | "raft"
     | "speedboat"
+    | "shark"
+    | "hammerhead"
+    | "whale"
+    | "orca"
+    | "narwhal"
+    | "ray"
     | "dolphin"
     | "broom"
     | "pogo"
@@ -401,7 +407,10 @@ refine("jetpack|jet pack", { art: "jetpack", w: 64, h: 58, color: "#ea644d" });
 refine("car", { art: "car" });
 refine("raft", { art: "raft", color: "#ba8245" });
 refine("speedboat|motorboat", { art: "speedboat", color: "#e95243" });
+refine("dolphin|shark|whale", { mountAction: "Ride" });
 refine("dolphin", { art: "dolphin", color: "#55adce" });
+refine("shark", { art: "shark", color: "#728da2" });
+refine("whale", { art: "whale", color: "#43779e" });
 extendLibrary(nouns);
 refine("wheel|tire|tyre", {
   courseSurface: true,
