@@ -217,24 +217,29 @@ try {
         }
         let key = "d";
         const until = Date.now() + 36500;
-        let launches=0;
-        let lastBuild=0;
+        let launches = 0;
+        let lastBuild = 0;
         let lastJump = 0;
         while (Date.now() < until) {
           const goal = await hud.innerText();
           const distance = Number(goal.match(/[→←] (\d+)/)?.[1]);
-          const height=Number(goal.match(/↑ (\d+)/)?.[1]??0);
+          const height = Number(goal.match(/↑ (\d+)/)?.[1] ?? 0);
           // Use visible range and actual lift state. Half the seats take
           // off early, the others stay on the ground until the next bank.
-          if(height>20 && distance<(j%2?2050:2480) && !goal.includes("Lift ") &&
-            Date.now()-lastBuild>800 && launches<6){
-            if(launches===(j%2?0:1)){
-              if(key)await p.keyboard.up(key);
-              await buildCrossing(p,"balloon");
+          if (
+            height > 20 &&
+            distance < (j % 2 ? 2050 : 2480) &&
+            !goal.includes("Lift ") &&
+            Date.now() - lastBuild > 800 &&
+            launches < 6
+          ) {
+            if (launches === (j % 2 ? 0 : 1)) {
+              if (key) await p.keyboard.up(key);
+              await buildCrossing(p, "balloon");
               await waitForLayer("Lift ");
-              if(key)await p.keyboard.down(key);
-            }else await p.locator('[data-piece="hot air balloon"]').click({timeout:2500});
-            lastBuild=Date.now();
+              if (key) await p.keyboard.down(key);
+            } else await p.locator('[data-piece="hot air balloon"]').click({ timeout: 2500 });
+            lastBuild = Date.now();
             launches++;
           }
           if (goal.includes("↑ Leap") && Date.now() - lastJump > 300) {
@@ -249,18 +254,19 @@ try {
             if ((await hud.innerText()).includes("↑ Jump")) break;
             key = "";
           } else {
-            const next = distance<=24?"":goal.includes("←") ? "a" : "d";
+            const next = distance <= 24 ? "" : goal.includes("←") ? "a" : "d";
             if (next !== key) {
               if (key) await p.keyboard.up(key);
-              if(next)await p.keyboard.down(next);
+              if (next) await p.keyboard.down(next);
               key = next;
             }
           }
           await p.waitForTimeout(25);
         }
         assert.match(await hud.innerText(), /↑ Jump/);
-        assert.doesNotMatch(await hud.innerText(),/Use different items/);
-        if(j<2)console.log("P"+(j+1),"reached the upper mill with",launches,"lift requests");
+        assert.doesNotMatch(await hud.innerText(), /Use different items/);
+        if (j < 2)
+          console.log("P" + (j + 1), "reached the upper mill with", launches, "lift requests");
         for (const layer of ["Sluice", "Wheel deck"]) {
           await p.keyboard.press("w", { delay: 90 });
           await waitForLayer(layer);
@@ -296,7 +302,9 @@ try {
     const link = agree(await all((p) => copy(p, "Copy course")), "Course disagreement");
     const layout = JSON.parse(decodeURIComponent(new URL(link).hash.split(".").slice(1).join(".")));
     assert.ok(
-      layout[0] === (parseInt(code,36)%65536)*6+i && layout[2].length === 1 && layout[2].some(([name]) => name === phrase),
+      layout[0] === (parseInt(code, 36) % 65536) * 6 + i &&
+        layout[2].length === 1 &&
+        layout[2].some(([name]) => name === phrase),
       "Missing maker object: " + phrase + JSON.stringify(layout[3]),
     );
     const cards = agree(

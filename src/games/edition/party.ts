@@ -1,4 +1,4 @@
-import {ceiling,builds,required} from "./collapse";
+import { ceiling, builds, required } from "./collapse";
 import { raceSeconds } from "./terrain";
 import R from "@dimforge/rapier2d-deterministic-compat";
 import { instruments } from "../../audio/instruments";
@@ -285,8 +285,9 @@ export async function play() {
     };
   });
   let maker = 0;
-  let rematches=0,roomSeed=0;
-  const courseRiver = (profile = ((roomSeed+rematches)%65536)*6+maker) =>
+  let rematches = 0,
+    roomSeed = 0;
+  const courseRiver = (profile = ((roomSeed + rematches) % 65536) * 6 + maker) =>
     river(undefined, undefined, undefined, courseBounds, profile);
   let scene = courseRiver(),
     dual = false,
@@ -547,27 +548,32 @@ export async function play() {
     const summit = scene.terrain.ledges.at(-1)!;
     const position = runner.body.translation();
     const path = scene.terrain.path;
-    const section = position.y>bank-180 && path?.sections.find((s) => Math.abs(position.x - s.x) < 350);
-    const height=Math.round(position.y+24-scene.terrain.base);
-    const location = runner.layer?scene.terrain.biome.layers[runner.layer].name:section
-      ? { log: "Fallen tree", bluff: "Rock bluff", creek: "Creek" }[section.kind]
-      :position.y<0?"Heights":"Quay";
+    const section =
+      position.y > bank - 180 && path?.sections.find((s) => Math.abs(position.x - s.x) < 350);
+    const height = Math.round(position.y + 24 - scene.terrain.base);
+    const location = runner.layer
+      ? scene.terrain.biome.layers[runner.layer].name
+      : section
+        ? { log: "Fallen tree", bluff: "Rock bluff", creek: "Creek" }[section.kind]
+        : position.y < 0
+          ? "Heights"
+          : "Quay";
     let hint = (dx > 0 ? "→ " : "← ") + Math.round(Math.abs(dx));
-    if (height>3)hint+=" · ↑ "+height;
+    if (height > 3) hint += " · ↑ " + height;
     if (craft?.flying && Math.abs(dx) <= 26) {
       if (runner.layer === summit.layer && tasks.length) hint = "";
       else
         hint = craft.body.translation().y + craft.h / 2 > summit.y + 1 ? "↑ Fly higher" : "↓ Land";
     } else if (craft?.waterRide) {
-      hint =
-        scene.dockedBank(craft) !== undefined ? "Exit onto the bank" : "→ Steer across";
+      hint = scene.dockedBank(craft) !== undefined ? "Exit onto the bank" : "→ Steer across";
     } else if (!craft && position.x < scene.terrain.far && position.y > bank + 30)
       hint = "Jump left to the quay";
     else if (!craft && runner.grace && scene.terrain.jumpAhead(position.x, position.y + 24, 1))
       hint += " · ↑ Leap";
-    else if (Math.abs(dx)<=26 && height<=3 && runner.grace)hint="↑ Jump";
-    if(runner.liftTicks)hint+=" · Lift "+Math.ceil(runner.liftTicks/120)+"s";
-    if(runner.assists.size<required)hint+=" · Use different items "+runner.assists.size+"/"+required;
+    else if (Math.abs(dx) <= 26 && height <= 3 && runner.grace) hint = "↑ Jump";
+    if (runner.liftTicks) hint += " · Lift " + Math.ceil(runner.liftTicks / 120) + "s";
+    if (runner.assists.size < required)
+      hint += " · Use different items " + runner.assists.size + "/" + required;
     if (racing && runner.finished) crossingForm.hidden = true;
     const text =
       racing && !demo
@@ -948,7 +954,7 @@ export async function play() {
   let demo = false;
   const room = online
     ? raceRoom(receive, (humans) => {
-        roomSeed=room!.seed;
+        roomSeed = room!.seed;
         demo = humans.length === 0;
         if (demo) get(".modes").insertAdjacentHTML("beforeend", '<a href="?online">Exit demo</a>');
         get("h1").textContent = demo ? "GTFM_Party · Demo" : "GTFM_Party · P" + (room!.seat + 1);
@@ -1464,7 +1470,7 @@ export async function play() {
         get("nav").hidden = true;
         input.hidden = true;
         if (!room.seat && seats[maker].control === "CPU")
-          startSharedCourse(cpuCourse(maker, rematches,scene.terrain.seed).hash);
+          startSharedCourse(cpuCourse(maker, rematches, scene.terrain.seed).hash);
         else
           status.textContent = touchScreen
             ? "Move with the arrows. Jump or drop through platforms."
@@ -1517,7 +1523,7 @@ export async function play() {
       scene.lineUp();
     }
     if (seats[maker].control === "CPU") {
-      const course = cpuCourse(maker, rematches,scene.terrain.seed);
+      const course = cpuCourse(maker, rematches, scene.terrain.seed);
       parcel.hidden = input.hidden = undo.hidden = true;
       if (openRace(scene, course.hash)) {
         title.textContent = `Round ${maker + 1}/6 · P${maker + 1} ready`;
@@ -1537,7 +1543,8 @@ export async function play() {
         ? "Tap to place. Tap the map to travel. Pinch to zoom."
         : "Click to place. Click the map to travel. Drag to pan or move a piece. Scroll to zoom.";
     if (room)
-      status.textContent = "Map or drag to explore · Use 3 different items to reach the high flag · 35s on edit";
+      status.textContent =
+        "Map or drag to explore · Use 3 different items to reach the high flag · 35s on edit";
     hud();
   }
   second.onclick = () => {
@@ -1720,7 +1727,7 @@ export async function play() {
       !!scene.carrierAt(at) ||
       (at.x >= courseBounds.left + 20 &&
         at.x <= courseBounds.right - 20 &&
-        at.y >= ceiling+28 &&
+        at.y >= ceiling + 28 &&
         at.y <= 296 &&
         parcelClear(scene, at))
     );
@@ -2181,7 +2188,8 @@ export async function play() {
       const collected = scene.snackCount(r);
       if (collected < scene.snackGoal)
         pending.push(room ? collectionProgress(collected) : "snacks");
-      if(room && r.assists.size<required)pending.push("items "+r.assists.size+"/"+required);
+      if (room && r.assists.size < required)
+        pending.push("items " + r.assists.size + "/" + required);
       return pending.join(" + ") || "flag";
     });
     rounds.push({ url: opening, finishes: seats.map((s) => s.finish), missed });
@@ -2238,14 +2246,30 @@ export async function play() {
   // this, between step packets, using the same limit and validation as P1.
   function buildForCPUs() {
     for (const s of seats) {
-      if(s.control!=="CPU")continue;
-      const runner=scene.racers[s.i];
-      const p=runner.body.translation();
-      if(scene.crossings[s.i].length){
-        if(!runner.finished && !runner.liftTicks && p.x>690+30*s.i && p.y>scene.terrain.base-28 &&
-          ticks%12===0 && scene.crossings[s.i].length<builds &&
-          !scene.nextSnack(p,runner) && (!scene.parcel||runner.collected)&&(!scene.requireSwitch||runner.switched))
-          receive(s.i,["buildCrossing",turn(),runner.assists.has("hot air balloon")&&!runner.assists.has("balloon")?"balloon":"hot air balloon",null,null]);
+      if (s.control !== "CPU") continue;
+      const runner = scene.racers[s.i];
+      const p = runner.body.translation();
+      if (scene.crossings[s.i].length) {
+        if (
+          !runner.finished &&
+          !runner.liftTicks &&
+          p.x > 690 + 30 * s.i &&
+          p.y > scene.terrain.base - 28 &&
+          ticks % 12 === 0 &&
+          scene.crossings[s.i].length < builds &&
+          !scene.nextSnack(p, runner) &&
+          (!scene.parcel || runner.collected) &&
+          (!scene.requireSwitch || runner.switched)
+        )
+          receive(s.i, [
+            "buildCrossing",
+            turn(),
+            runner.assists.has("hot air balloon") && !runner.assists.has("balloon")
+              ? "balloon"
+              : "hot air balloon",
+            null,
+            null,
+          ]);
         continue;
       }
       const delay = 42 + ((s.i - maker + 6) % 6) * 12;

@@ -76,12 +76,18 @@ export function millwater(
   rect(stepOut.x, stepOut.y, stepOut.width, 4, paper);
   for (let i = 0; i < 5; i++)
     rect(stepOut.x + 9 + i * 3, stepOut.y - 14 - i * 2, 3, 4 + i * 4, palette.y);
-  const high=-f/a,low=(c.canvas.height-f)/a;
-  for(const p of terrain.shelves){
-    if(p.y>low||p.y+64<high||p.x+p.width< -e/a||p.x>(c.canvas.width-e)/a)continue;
-    if(p.kind==="left")millwaterTiles().road(c,p.x,p.y,p.width);
-    else obstacle(c,{...p,kind:p.kind==="pine"?"log":p.kind==="stones"?"stone":"rock",
-      bottom:p.y+(p.kind==="stones"?28:p.kind==="pine"?38:48)});
+  const high = -f / a,
+    low = (c.canvas.height - f) / a;
+  for (const p of terrain.shelves) {
+    if (p.y > low || p.y + 64 < high || p.x + p.width < -e / a || p.x > (c.canvas.width - e) / a)
+      continue;
+    if (p.kind === "left") millwaterTiles().road(c, p.x, p.y, p.width);
+    else
+      obstacle(c, {
+        ...p,
+        kind: p.kind === "pine" ? "log" : p.kind === "stones" ? "stone" : "rock",
+        bottom: p.y + (p.kind === "stones" ? 28 : p.kind === "pine" ? 38 : 48),
+      });
   }
   const [gates, deck, channel] = terrain.ledges;
   const frame = Math.floor(t / 80);

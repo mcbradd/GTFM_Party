@@ -27,7 +27,7 @@ const courses: { briefing: string; layout: [RaceLayout[1], RaceLayout[2]]; switc
     },
   ];
 
-export function cpuCourse(maker: number, rematches: number,seed=maker) {
+export function cpuCourse(maker: number, rematches: number, seed = maker) {
   const course = courses[(maker - 1 + rematches + courses.length) % courses.length];
   return {
     hash: courseHash([seed, ...course.layout], course.switches),

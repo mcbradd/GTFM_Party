@@ -1,4 +1,4 @@
-import {field,rise} from "./collapse";
+import { field, rise } from "./collapse";
 export type Biome = {
   name: string;
   layers: readonly { name: string; color: string; parallax: number }[];
@@ -54,21 +54,25 @@ export const trailLength = 3 * reachWidth;
 
 // The bed remains continuous. Vary the order of the deep basin,
 // the dry bluff and the timber, reserving a long run-out on one bank.
-function trail(far:number,bank:number,index:number){
- const upstream=index%2===0;
- const left=far+(upstream?330:1280)+(index%3)*38;
- const creek={left,right:left+790,floor:bank+96};
- const land=upstream?creek.right:far;
- const bluff=land+(upstream?240:1010);
- const log=upstream?left-144:creek.right+176;
- const height=50+index*2;
- const sections=[{kind:"creek",x:left+395},{kind:"log",x:log},{kind:"bluff",x:bluff}] as const;
- const solids=[
-  {kind:"log",x:log-66,width:132,y:bank-46,bottom:bank},
-  {kind:"rock",x:bluff-186,width:372,y:bank-height,bottom:bank},
-  {kind:"rock",x:bluff-65,width:130,y:bank-height-56,bottom:bank-height},
- ] as const;
- return {sections,creek,solids};
+function trail(far: number, bank: number, index: number) {
+  const upstream = index % 2 === 0;
+  const left = far + (upstream ? 330 : 1280) + (index % 3) * 38;
+  const creek = { left, right: left + 790, floor: bank + 96 };
+  const land = upstream ? creek.right : far;
+  const bluff = land + (upstream ? 240 : 1010);
+  const log = upstream ? left - 144 : creek.right + 176;
+  const height = 50 + index * 2;
+  const sections = [
+    { kind: "creek", x: left + 395 },
+    { kind: "log", x: log },
+    { kind: "bluff", x: bluff },
+  ] as const;
+  const solids = [
+    { kind: "log", x: log - 66, width: 132, y: bank - 46, bottom: bank },
+    { kind: "rock", x: bluff - 186, width: 372, y: bank - height, bottom: bank },
+    { kind: "rock", x: bluff - 65, width: 130, y: bank - height - 56, bottom: bank - height },
+  ] as const;
+  return { sections, creek, solids };
 }
 
 export function generateTerrain(
@@ -83,8 +87,8 @@ export function generateTerrain(
     far = 500 + gap / 2;
   const path = extended ? trail(far, bank, index) : undefined;
   const mill = far + (path ? trailLength : 0);
-  const shelves=path?field(round,bank,mill):[];
-  const base=path?bank-rise:bank;
+  const shelves = path ? field(round, bank, mill) : [];
+  const base = path ? bank - rise : bank;
   const ledges = biome.profiles[index].map(([offset, height, width], i) => ({
     x: mill + offset,
     y: base - height,
@@ -109,17 +113,20 @@ export function generateTerrain(
       const d = (edge - x) * direction;
       return d >= 0 && d <= distance;
     };
-    if(feet<bank-140)return false;
+    if (feet < bank - 140) return false;
     for (const rock of path.solids) {
       if (feet > rock.y + 17 && ahead(rock.x + (direction < 0 ? rock.width : 0), 82)) return true;
     }
     return false;
   }
   return {
-    path, shelves,base,
+    path,
+    shelves,
+    base,
     mill,
     jumpAhead,
-    seed:round,index,
+    seed: round,
+    index,
     biome,
     near,
     far,

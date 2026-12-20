@@ -363,12 +363,13 @@ function makeTiles() {
       for (let i = 10; i < width - 32; i += 103) c.drawImage(root, x + i, y + 8, 32, 20);
     } else c.drawImage(shoal, x, y, width, h);
   }
-  function road(c:Pen,x:number,y:number,width:number){
-    row(c,brace,x,y+10,width,50,20);
-    row(c,boards,x,y,width);
-    for(let i=20;i<width-20;i+=48){
-      c.fillStyle=palette.Y;c.fillRect(x+i,y+4,20,3);
+  function road(c: Pen, x: number, y: number, width: number) {
+    row(c, brace, x, y + 10, width, 50, 20);
+    row(c, boards, x, y, width);
+    for (let i = 20; i < width - 20; i += 48) {
+      c.fillStyle = palette.Y;
+      c.fillRect(x + i, y + 4, 20, 3);
     }
   }
-  return { road,obstacle, quay, sluice, wheelDeck, flume, supports };
+  return { road, obstacle, quay, sluice, wheelDeck, flume, supports };
 }

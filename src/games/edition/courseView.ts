@@ -1,10 +1,10 @@
-import {ceiling} from "./collapse";
+import { ceiling } from "./collapse";
 import { courseBounds, type Point, type river } from "./river";
 
 const center = { x: 500, y: 240 };
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
-const minimum=480/(480-ceiling);
-const strip={left:766,top:8,width:112,height:94};
+const minimum = 480 / (480 - ceiling);
+const strip = { left: 766, top: 8, width: 112, height: 94 };
 
 export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel: () => void) {
   let x = 500,
@@ -21,8 +21,9 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
   const project = (p: Point) => ({ x: 500 + (p.x - x) * zoom, y: 240 + (p.y - y) * zoom });
   function constrain() {
     x = clamp(x, courseBounds.left + 500 / zoom, courseBounds.right - 500 / zoom);
-    if(1000/zoom>courseBounds.right-courseBounds.left)x=(courseBounds.left+courseBounds.right)/2;
-    y=clamp(y,ceiling+240/zoom,480-240/zoom);
+    if (1000 / zoom > courseBounds.right - courseBounds.left)
+      x = (courseBounds.left + courseBounds.right) / 2;
+    y = clamp(y, ceiling + 240 / zoom, 480 - 240 / zoom);
   }
   function move(from: Point, to: Point, factor = 1) {
     const anchor = world(from);
@@ -45,8 +46,8 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
     }
     const left = Math.max(courseBounds.left, Math.min(0, Math.min(...points) - 36));
     const right = Math.min(courseBounds.right, Math.max(1000, Math.max(...points) + 36));
-    zoom = Math.min(minimum,1000 / (right - left));
-    y=(ceiling+480)/2;
+    zoom = Math.min(minimum, 1000 / (right - left));
+    y = (ceiling + 480) / 2;
     x = (left + right) / 2;
   }
   let raceScale = 1;
@@ -64,42 +65,57 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
   }
   function navigate(e: PointerEvent, hudBottom: number) {
     const scale = Math.min(1.25, canvas.clientWidth / 800);
-    const u=(500+(e.clientX-canvas.getBoundingClientRect().left-canvas.clientWidth/2)/scale-strip.left)/strip.width;
-    const v=((e.clientY-hudBottom)/scale-strip.top)/strip.height;
-    if(u<0||u>1||v<0||v>1)return false;
-    x=courseBounds.left+u*(courseBounds.right-courseBounds.left);
-    y=ceiling+v*(480-ceiling);
-    zoom=Math.max(1,zoom);
+    const u =
+      (500 +
+        (e.clientX - canvas.getBoundingClientRect().left - canvas.clientWidth / 2) / scale -
+        strip.left) /
+      strip.width;
+    const v = ((e.clientY - hudBottom) / scale - strip.top) / strip.height;
+    if (u < 0 || u > 1 || v < 0 || v > 1) return false;
+    x = courseBounds.left + u * (courseBounds.right - courseBounds.left);
+    y = ceiling + v * (480 - ceiling);
+    zoom = Math.max(1, zoom);
     constrain();
     cancel();
     return true;
   }
-  function overview(ctx:CanvasRenderingContext2D,scene:ReturnType<typeof river>){
-    const {left,top,width,height}=strip;
-    const sx=width/(courseBounds.right-courseBounds.left),sy=height/(480-ceiling);
-    const mx=(v:number)=>left+(v-courseBounds.left)*sx;
-    const my=(v:number)=>top+(v-ceiling)*sy;
+  function overview(ctx: CanvasRenderingContext2D, scene: ReturnType<typeof river>) {
+    const { left, top, width, height } = strip;
+    const sx = width / (courseBounds.right - courseBounds.left),
+      sy = height / (480 - ceiling);
+    const mx = (v: number) => left + (v - courseBounds.left) * sx;
+    const my = (v: number) => top + (v - ceiling) * sy;
     ctx.save();
-    ctx.fillStyle="#112636da";
-    ctx.fillRect(left-3,top-3,width+6,height+6);
-    ctx.beginPath();ctx.rect(left,top,width,height);ctx.clip();
-    const {path,near,far,shelves,ledges}=scene.terrain;
-    ctx.fillStyle="#89ad69";ctx.fillRect(left,my(320),width,5);
-    ctx.fillStyle="#4bcceb";ctx.fillRect(mx(near),my(320),sx*(far-near),5);
-    if(path)ctx.fillRect(mx(path.creek.left),my(320),sx*(path.creek.right-path.creek.left),5);
-    for(const p of shelves){
-     ctx.fillStyle=p.kind==="left"?"#ecb368":"#9abcb4";ctx.fillRect(mx(p.x),my(p.y),p.width*sx,2);
+    ctx.fillStyle = "#112636da";
+    ctx.fillRect(left - 3, top - 3, width + 6, height + 6);
+    ctx.beginPath();
+    ctx.rect(left, top, width, height);
+    ctx.clip();
+    const { path, near, far, shelves, ledges } = scene.terrain;
+    ctx.fillStyle = "#89ad69";
+    ctx.fillRect(left, my(320), width, 5);
+    ctx.fillStyle = "#4bcceb";
+    ctx.fillRect(mx(near), my(320), sx * (far - near), 5);
+    if (path)
+      ctx.fillRect(mx(path.creek.left), my(320), sx * (path.creek.right - path.creek.left), 5);
+    for (const p of shelves) {
+      ctx.fillStyle = p.kind === "left" ? "#ecb368" : "#9abcb4";
+      ctx.fillRect(mx(p.x), my(p.y), p.width * sx, 2);
     }
-    ctx.fillStyle="#bdd6ff";
-    for(const p of ledges)ctx.fillRect(mx(p.x),my(p.y),p.width*sx,1);
-    const mark=(p:Point,color:string)=>{ctx.fillStyle=color;ctx.fillRect(mx(p.x)-2,my(p.y)-2,4,4)};
-    mark(scene.startPoint,"#71ffb8");
-    if(scene.parcel&&!scene.collected)mark(scene.parcel,"#ffcc46");
-    mark(scene.flag,"#ff5261");
-    ctx.strokeStyle="#fff1cd";ctx.lineWidth=1;
-    const w=canvas.clientWidth/arena.getBoundingClientRect().width*1000/zoom;
-    const h=canvas.clientHeight/arena.getBoundingClientRect().height*480/zoom;
-    ctx.strokeRect(mx(x-w/2),my(y-h/2),w*sx,h*sy);
+    ctx.fillStyle = "#bdd6ff";
+    for (const p of ledges) ctx.fillRect(mx(p.x), my(p.y), p.width * sx, 1);
+    const mark = (p: Point, color: string) => {
+      ctx.fillStyle = color;
+      ctx.fillRect(mx(p.x) - 2, my(p.y) - 2, 4, 4);
+    };
+    mark(scene.startPoint, "#71ffb8");
+    if (scene.parcel && !scene.collected) mark(scene.parcel, "#ffcc46");
+    mark(scene.flag, "#ff5261");
+    ctx.strokeStyle = "#fff1cd";
+    ctx.lineWidth = 1;
+    const w = ((canvas.clientWidth / arena.getBoundingClientRect().width) * 1000) / zoom;
+    const h = ((canvas.clientHeight / arena.getBoundingClientRect().height) * 480) / zoom;
+    ctx.strokeRect(mx(x - w / 2), my(y - h / 2), w * sx, h * sy);
     ctx.restore();
   }
   function apply(ctx: CanvasRenderingContext2D) {

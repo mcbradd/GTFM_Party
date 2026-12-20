@@ -3343,11 +3343,7 @@ export function painter(c: CanvasRenderingContext2D) {
         // A solid edible prop grants speed but cannot satisfy a collection goal.
         const counts = scene.snackGoal > 0 && scene.isSnack(item);
         const below = counts && (item === scene.flagCarrier || item === scene.parcelCarrier);
-        const top = below
-          ? y + item.h / 2 + 12
-          : counts
-            ? y - item.h / 2 - 12
-            : y - item.h / 2 - 9;
+        const top = below ? y + item.h / 2 + 12 : counts ? y - item.h / 2 - 12 : y - item.h / 2 - 9;
         if (counts) {
           markers.push({ x, y: top, left: 38, right: 38, height: 12 });
           box(x - 38, top - 8, 76, 16, ink, 8);
