@@ -3050,7 +3050,7 @@ export function river(
       }
       const item = r.target;
       // An Open press cannot also board the lift it just exposed.
-      if (!item || (item.doorway && switches[i] === item)) return;
+      if (!item || item === r.cargo?.item || (item.doorway && switches[i] === item)) return;
       const kind = modeFor(item);
       if (!kind) return;
       const distance = reachDistance(item, r.shape, r.body);
@@ -3733,7 +3733,7 @@ export function river(
         } else if (
           support.trigger === "device" ||
           (!r.mode &&
-            (modeFor(support) ||
+            ((support !== held && modeFor(support)) ||
               (manualSprayer(support) && reachableFire(support, crossings[seat]))))
         )
           available.push(support);

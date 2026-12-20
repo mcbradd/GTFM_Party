@@ -2005,6 +2005,7 @@ export async function play() {
       const action = modeFor(idea);
       status.textContent = "Each racer gets their own " + idea.word + " here. " +
         (idea.freight ? "Grab cargo before boarding. Exit to unload." :
+          action === "Climb" ? "Grab to carry it. Drop it before climbing." :
           action ? "Tap " + action + " nearby to board." : "Tap Grab nearby to carry it.");
     } else if (idea.doorway && idea.climbPath && !scene.remotelyControlled(placed)) {
       const entry = idea.locked ? "Use " + lockHint(idea) : "Open the door";
