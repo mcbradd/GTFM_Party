@@ -412,6 +412,11 @@ export function river(
   // Issued vehicles share personal physics but never spend a build slot
   // or satisfy the requirement to use a player's own creations.
   const buildsBySeat = Array.from({ length: 6 }, () => [] as Prop[]);
+  // Watercraft launch at the shore. Other mounts and vehicles start
+  // beside the racer, where they can be boarded immediately.
+  function shoreLaunch(idea: Idea) {
+    return idea.waterRide && !idea.roadRide;
+  }
   // All peers start from the same item-specific target. Use the common start
   // during countdown rather than the individual positions in the lineup.
   function crossingTarget(idea: Idea, racer: Racer, pos: Point): Point {
@@ -432,7 +437,7 @@ export function river(
       return { x: pos.x + side * (idea.w / 2 + 22), y: feet - idea.h / 2 };
     }
     if (transport(idea)) {
-      if (idea.waterRide && !idea.roadRide) {
+      if (shoreLaunch(idea)) {
         const shore = channel(pos.x).left;
         const edge = idea.diving && shore === stepOut.x ? shore + stepOut.width : shore;
         return { x: edge + idea.w / 2 + 1, y: bank - idea.h / 2 };
@@ -555,8 +560,8 @@ export function river(
     const pos = staging ? start : racer.body.translation();
     const target = crossingTarget(idea, racer, pos);
     let spot = nearestCrossing(idea, target, pos, crossings[seat]);
-    if (spot && !staging && idea.flying && transport(idea)) {
-      // A log can push the aircraft above its far corner and block
+    if (spot && !staging && transport(idea) && !shoreLaunch(idea)) {
+      // A log can push the ride above its far corner and block
       // boarding. Prefer the other side only when it is within reach.
       const hull = geometry(idea);
       const reachableFromHere = (at: Point) => {
