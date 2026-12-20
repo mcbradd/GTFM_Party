@@ -62,6 +62,12 @@ export function equipmentFor(
       : routes[base.art];
     if (!route) continue;
     options[name] ??= route;
+    if (base.liftRate) {
+      for (const pace of ["fast", "speedy", "slow", "sluggish"]) {
+        const lift = pace + " " + name;
+        options[lift] = options["a " + lift] = pace + " " + route;
+      }
+    }
     if (
       !/(?:stairs|steps|bars)$/.test(name.split(" of ", 1)[0]) &&
       !["scaffolding", "ivy", "bamboo"].includes(name)

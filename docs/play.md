@@ -84,6 +84,8 @@ Move close to an object to light up its action on the lower right. Tap **Drive**
 
 Place an `elevator` and attach a parcel to it. Tap **Ride lift** near the bottom to go up automatically or near the top to go down. Push Up or Down to change direction. Tap **Exit** at a landing to step off, or midair to fall. Each racer controls a separate platform inside the same shaft. Try a slower, wider `freight lift` or a taller, faster `express elevator`. On a freight or cargo lift, **Grab** a light crate before boarding. Keep the side carrying the load clear. At the roof, tap **Exit**, then **Drop** to set the crate on a pressure plate beside the shaft. The crate holds the plate down, but each racer must still land on it to earn checkpoint credit. Passenger and express lifts release cargo on boarding.
 
+Try `a hotel with a gate and a fast elevator`. Tap **Open**, then **Ride lift**. Push Down to return to the lobby while other racers continue up. For a slower trip with cargo, try `a tower with a slow freight lift`.
+
 Type `a hotel with an elevator`, `a skyscraper with an express lift` or `an office building with a freight lift`. The lift runs from the ground to the roof and counts as part of the same build. Attach a parcel to the building and tap **Ride lift**. Reversing your platform leaves the other racers moving in their own directions.
 
 Try `a castle with a spiral staircase`. Climb around the central post to the parcel on the roof. A `tower with a fire escape` gives everyone a straight climb. A `hotel with a service elevator` lets each player call a lift.

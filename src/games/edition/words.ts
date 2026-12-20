@@ -2336,6 +2336,12 @@ export function coursePiece(
     const entrance =
       base.entrance === "gate" ||
       (base.entrance === "optional" && (modifiers.includes("gated") || piece.locked || piece.open));
+    // Apply the speed to the rider's platform, even behind a gate.
+    // The shaft and any building around it stay in place.
+    if (piece.liftRate) {
+      piece.liftRate *= modifiers.includes("fast") ? 1.5 : modifiers.includes("slow") ? 0.6 : 1;
+      piece.speed = 0;
+    }
     if (piece.liftRate && !entrance) {
       // An attached shaft uses the support's footprint. Keep standalone
       // lifts, moving machinery and narrow climbing gear separate.
@@ -2376,8 +2382,7 @@ export function coursePiece(
         )
       )
         return;
-      const pace = modifiers.includes("fast") ? 1.5 : modifiers.includes("slow") ? 0.6 : 1;
-      return { ...piece, liftRate: piece.liftRate * pace, speed: 0 };
+      return piece;
     }
     // Shared treasure can be collected once by each racer. Explicit loose
     // pieces and personal builds keep their ordinary cargo physics.
@@ -2471,6 +2476,7 @@ export function coursePiece(
           return (
             !finishModifier(m) &&
             !controlTraits.has(trait) &&
+            !(piece.attachedLift && (trait === "fast" || trait === "slow")) &&
             !(route && ["laddered", "stepped", "ramped", "lift-equipped"].includes(trait)) &&
             !["locked", "open", "linked", "gated"].includes(trait)
           );
