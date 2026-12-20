@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+281.1** · [6aef0cb](https://github.com/mcbradd/GTFM_Party/commit/6aef0cb5feca3b3c98a4e62c4b9bc4b63346c6e2) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50560189279) · Built 2026-12-20T00:36:25.390Z
+Verified **v0.1.2+282.1** · [d55065f](https://github.com/mcbradd/GTFM_Party/commit/d55065f745a49d4277cd0a5ce68f908351d2459e) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50560639070) · Built 2026-12-20T00:41:14.740Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -39,11 +39,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [d55065f](https://github.com/mcbradd/GTFM_Party/commit/d55065f745a49d4277cd0a5ce68f908351d2459e) | Release anchored decks and rafts for shared river crossings (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [6aef0cb](https://github.com/mcbradd/GTFM_Party/commit/6aef0cb5feca3b3c98a4e62c4b9bc4b63346c6e2) | Schedule shared cargo grabs against host frame times across six browsers (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [1ec3735](https://github.com/mcbradd/GTFM_Party/commit/1ec37356349b1df2d2690440efbeb2f98e3b68cf) | Float released wooden terrain using its inherited material (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [1c63328](https://github.com/mcbradd/GTFM_Party/commit/1c63328a35053a73709f4977b4ebf9170f406019) | Preserve buoyancy when shared cargo becomes too large or heavy to grab (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [4f7d83f](https://github.com/mcbradd/GTFM_Party/commit/4f7d83fcb30a309f403b3fdf7e48688004ef3437) | Let oversized sports balls and bowling balls roll as shared cargo (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [7dc1540](https://github.com/mcbradd/GTFM_Party/commit/7dc1540ddb7c3d8aeec9c3a06dc9fd3f9d988e5a) | Keep shared cargo pinned through material and weight edits and release it with loose (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
