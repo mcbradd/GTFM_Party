@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+394.1** · [1eb151d](https://github.com/mcbradd/GTFM_Party/commit/1eb151d44dd3e150870fe7897b80af27fdcd1796) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50608128566) · Built 2026-12-20T09:33:43.444Z
+Verified **v0.1.2+395.1** · [e21df97](https://github.com/mcbradd/GTFM_Party/commit/e21df9743f94edce51c89fa81947faf8c628f4cf) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50608806375) · Built 2026-12-20T09:40:47.092Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [e21df97](https://github.com/mcbradd/GTFM_Party/commit/e21df9743f94edce51c89fa81947faf8c628f4cf) | Let racers fit passenger, express and freight lifts to rooftop challenges (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [1eb151d](https://github.com/mcbradd/GTFM_Party/commit/1eb151d44dd3e150870fe7897b80af27fdcd1796) | Fit stairs and ramps to shared and personal climbs with a parcel at the landing (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [d7691dc](https://github.com/mcbradd/GTFM_Party/commit/d7691dceb186be5f2664b8ec878daf5475819c64) | Let racers describe boarding, steering and jumping in one phrase (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [e55839a](https://github.com/mcbradd/GTFM_Party/commit/e55839a8bfca150cd5f883d2306eedc3bdd812dd) | Pilot spacecraft in shared races while keeping plain rockets as jump fuel (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
