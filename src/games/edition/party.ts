@@ -1874,10 +1874,15 @@ export async function play() {
     }
   };
   const locate = (event: PointerEvent) => view.world(view.screen(event));
+  let inspectPoint: Point | undefined;
+  function inspectAt(event: PointerEvent) {
+    if (event.isPrimary) inspectPoint = locate(event);
+  }
   function destination(at: Point) {
     return drag ? { x: at.x + drag.offset.x, y: at.y + drag.offset.y } : at;
   }
   canvas.onpointermove = (e) => {
+    inspectAt(e);
     if (view.drag(e)) return;
     if (input.hidden || !e.isPrimary || (drag && drag.id !== e.pointerId)) return;
     if (e.pointerType === "touch" && touchAim !== e.pointerId) return;
@@ -1892,6 +1897,7 @@ export async function play() {
       : goalBar
     ).getBoundingClientRect().bottom;
   canvas.onpointerdown = (e) => {
+    inspectAt(e);
     if (!input.hidden && e.isPrimary && e.button === 0 && view.navigate(e, hudEdge())) return;
     if (view.down(e, !!input.hidden || !scene.carrierAt(locate(e)))) return;
     if (input.hidden || !e.isPrimary || e.button !== 0 || drag) return;
@@ -1947,6 +1953,7 @@ export async function play() {
     place(destination(at));
   };
   canvas.onpointerleave = () => {
+    inspectPoint = undefined;
     pos = undefined;
   };
   function freeParcelAllowed(at: Point) {
@@ -3004,6 +3011,7 @@ export async function play() {
         maker: display ? viewed : maker,
         reduced: reduced.matches,
         tagTop,
+        identify: inspectPoint,
       },
     );
     context.restore();

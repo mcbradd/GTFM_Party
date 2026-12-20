@@ -51,6 +51,7 @@ function trial(g, row, p) {
       "modifiers",
       "pattern",
       "color",
+      "opacity",
       "airflow",
       "magnetic",
       "locked",

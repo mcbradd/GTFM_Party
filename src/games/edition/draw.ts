@@ -7,9 +7,11 @@ import {
   stepOffset,
 } from "./actions";
 import { markings } from "./english";
+import { focusedTag } from "./itemIdentity";
 import { courier as expedition, millwater, pressColors } from "./millwater";
 import { objectiveTiles, palette, pixelLayer } from "./pixelArt";
 import { type RaceMarker, raceTags } from "./raceTags";
+import { recognitionArt } from "./recognitionArt";
 import {
   bank,
   gap,
@@ -300,6 +302,73 @@ export function painter(c: CanvasRenderingContext2D) {
   function object(...args: Parameters<typeof paintObject>) {
     renderObject(...args);
     const [o, p, angle, time] = args;
+    if (
+      /^(sand ?storm|hiking trail|salt marsh|patio deck|pavement|freight lift|cargo lift)$/.test(
+        o.word,
+      )
+    ) {
+      // Retain the support surface and the direction indicators.
+      c.save();
+      c.translate(p.x, p.y);
+      c.rotate(angle);
+      if (o.art === "gust") {
+        for (let i = 0; i < 24; i++) {
+          const t = (time / 1100 + i * 0.47) % 1;
+          disk(
+            o.w / 2 + 4 + 90 * t,
+            (((i * 23) % 97) / 97 - 0.5) * o.h,
+            2 + (i % 3),
+            i % 2 ? "#976935" : "#eebe62",
+          );
+        }
+      } else if (o.liftRate) {
+        const y = o.h * 0.29;
+        box(-14, y - 13, 28, 25, ink, 3);
+        box(-11, y - 10, 22, 19, "#d59c51", 1);
+        path(ink, -11, y - 9, 10, y + 6, 10, y + 9, -11, y - 6);
+      } else if (o.word === "salt marsh") {
+        for (let i = 0; i < 9; i++) {
+          const x = -o.w * 0.44 + i * o.w * 0.11;
+          box(x, -o.h / 2 - 12, 3, 13, "#35614b", 1);
+          path("#66a351", x, -o.h / 2, x - 7, -o.h / 2 - 14, x, -o.h / 2 - 6, x + 9, -o.h / 2 - 17);
+          box(x - 1, -o.h / 2 - 19, 5, 10, "#945328", 2);
+        }
+      } else if (o.word === "hiking trail") {
+        const x = -o.w * 0.32,
+          y = -o.h / 2;
+        box(x, y - 37, 5, 37, "#724420", 1);
+        path(ink, x - 14, y - 36, x + 16, y - 36, x + 27, y - 27, x + 16, y - 18, x - 14, y - 18);
+        path(
+          cream,
+          x - 9,
+          y - 29,
+          x + 10,
+          y - 29,
+          x + 10,
+          y - 33,
+          x + 19,
+          y - 27,
+          x + 10,
+          y - 21,
+          x + 10,
+          y - 25,
+          x - 9,
+          y - 25,
+        );
+      } else {
+        const paving = o.word === "pavement";
+        for (let i = 1; i < (paving ? 4 : 10); i++)
+          box(
+            o.w * (i / (paving ? 4 : 10) - 0.5),
+            -o.h / 2 + 1,
+            2,
+            o.h - 2,
+            paving ? "#606670" : "#835233",
+            0,
+          );
+      }
+      c.restore();
+    }
     if (!o.icon && !o.emblem) return;
     // Keep the collision outline, device lights and pickup caption clear.
     const label = [o.emblem, o.icon && o.word].filter(Boolean).join(" ");
@@ -1154,6 +1223,10 @@ export function painter(c: CanvasRenderingContext2D) {
           "#ffffffe0",
         );
       }
+    }
+    if (!o.pattern && recognitionArt(c, o.word, w, h, time, o.sampleColor ? o.color : undefined)) {
+      c.restore();
+      return;
     }
     if (o.dish) {
       c.scale(w / 60, h / 40);
@@ -2482,6 +2555,32 @@ export function painter(c: CanvasRenderingContext2D) {
           box(x, -9, 10, 10, "#a2eaff", 2);
           box(x + 1, -8, 6, 3, cream, 1);
         }
+      }
+      // A small ingredient emblem distinguishes similarly colored drinks.
+      if (
+        !pot &&
+        /juice|smoothie|tea|nectar|lemon|lime|shake|soda|milk|coconut|infusion/.test(o.word)
+      ) {
+        c.save();
+        c.translate(o.vessel === "mug" ? -6 : 0, 6);
+        disk(0, 0, 10, cream);
+        if (/milk|coconut/.test(o.word)) {
+          disk(0, 0, 8, "#774632");
+          disk(0, -1, 6, "#fffdf1");
+          if (o.word.includes("strawberry")) disk(0, 0, 4, "#cc2546");
+        } else if (/tea|infusion/.test(o.word)) {
+          path("#327154", -7, 6, -6, -2, 7, -7, 5, 4);
+          path(cream, -6, 6, 4, -4, -3, 6);
+        } else if (/lemon|lime|soda/.test(o.word)) {
+          disk(0, 0, 8, "#7bb143");
+          disk(0, 0, 6, "#ffdd62");
+          box(-1, -6, 2, 12, cream, 0);
+          box(-6, -1, 12, 2, cream, 0);
+        } else {
+          disk(0, 2, 6, /pear/.test(o.word) ? "#76ae46" : "#db4157");
+          path("#266849", 0, -3, 1, -8, 7, -7, 5, -4);
+        }
+        c.restore();
       }
       if (o.caffeinated) path("#ffeb76", 2, -4, -9, 7, -3, 7, -6, 17, 7, 3, 0, 3);
       c.restore();
@@ -3940,7 +4039,7 @@ export function painter(c: CanvasRenderingContext2D) {
     route?: { start?: Point; parcel?: boolean; zone?: boolean },
     inspected?: Prop,
     angle = 0,
-    edition?: { seat?: number; maker: number; reduced: boolean; tagTop?: number },
+    edition?: { seat?: number; maker: number; reduced: boolean; tagTop?: number; identify?: Point },
   ) => {
     pixelWorld = !!edition;
     if (edition) {
@@ -4689,6 +4788,17 @@ export function painter(c: CanvasRenderingContext2D) {
         c.restore();
       }
       c.globalAlpha = 1;
+    }
+    if (edition && !preview) {
+      const racer = scene.racers[viewer];
+      const point = edition.identify;
+      const underPointer =
+        point &&
+        (scene.crossings[viewer]?.findLast((item) => item.body.collider(0).containsPoint(point)) ??
+          scene.carrierAt(point));
+      const focus = underPointer ?? selected ?? racer?.target ?? racer?.nearby;
+      if (focus && focus.body.isValid() && focus.opacity >= 1)
+        focusedTag(c, focus, edition.tagTop ?? 0);
     }
   };
   return Object.assign(drawScene, {

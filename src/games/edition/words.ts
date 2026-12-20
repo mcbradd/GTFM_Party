@@ -1,13 +1,13 @@
+import { isEscalator, transport } from "./actions.ts";
 import {
   addEnglish,
   addQualities,
   cardSubjects,
+  markings,
   type Subject,
   subject,
-  markings,
 } from "./english.ts";
 import { type Diet, diets, type Flavor, flavors, mealNames } from "./food.ts";
-import { isEscalator, transport } from "./actions.ts";
 import { addPortions } from "./kitchen.ts";
 import { extendLibrary } from "./lexicon.ts";
 import { readings } from "./meanings.ts";
@@ -836,7 +836,9 @@ function nounText(word: string) {
 }
 function lookup(text: string) {
   const word = nounText(text);
-  return nouns.get(word) ?? nouns.get(forms.get(word.replaceAll("-", " ")) ?? "");
+  return (
+    nouns.get(word) ?? nouns.get(forms.get(word) ?? forms.get(word.replaceAll("-", " ")) ?? "")
+  );
 }
 
 const sharpEdges: Material[] = ["wood", "fabric"];
@@ -1197,7 +1199,9 @@ export function meanings(text: string, selected?: Existing) {
   while (words.length) {
     const tail = words.join(" ");
     if (lookup(tail)) {
-      const key = nouns.has(tail) ? tail : forms.get(tail.replaceAll("-", " "));
+      const key = nouns.has(tail)
+        ? tail
+        : (forms.get(tail) ?? forms.get(tail.replaceAll("-", " ")));
       const entry = key && readings.get(key);
       if (!entry || (selected && selected.word === tail)) break;
       const [label, other, alternative] = entry;
@@ -3203,6 +3207,11 @@ export function coursePiece(
   const piece = singlePiece(text, target, personal ? "personal" : "shared");
   if (personal || target || invalidDraft(text) || piece?.keyRing) return piece;
   if (!piece) {
+    // A compact registered compound must expand like its spaced form, including
+    // the placement list when it has no standalone shared definition.
+    const parent = forms.get(searchKey(text));
+    if (parent?.includes(" and ") && !searchKey(text).includes(" and "))
+      return placementList(parent);
     // "A car and a plate for each racer to open a gate" puts the
     // distribution just before the purpose of the plate.
     const purpose = text
@@ -3671,7 +3680,7 @@ function resolvePiece(
         )
       )
         return;
-      const fixed = piece.fixed ? piece : describe("fixed", piece);
+      const fixed = piece.fixed ? piece : describe("fixed", piece, true);
       const flame = !piece.switchedOff && !modifiers.includes("unlit");
       return {
         ...fixed,
@@ -3688,8 +3697,8 @@ function resolvePiece(
       if (!piece.switchedOff) local.push("triggered");
       const device = coursePiece(objectPhrase(local, piece.word), undefined, personal);
       if (!device?.fixed || device.courseControl || device.trigger !== "device") return;
-      const linked = describe(piece.normallyOn ? "normally-on" : "linked", device);
-      const active = describe("activated", linked);
+      const linked = describe(piece.normallyOn ? "normally-on" : "linked", device, true);
+      const active = describe("activated", linked, true);
       return piece.normallyOn ? active : linked;
     }
     // Shared controls are checkpoints. A press changes the signal
@@ -3702,11 +3711,11 @@ function resolvePiece(
       if (base.courseControl === "plate") {
         // A pad follows its load. It cannot be latched on by the maker.
         if (modifiers.includes("activated")) return;
-        return piece.switchedOff ? piece : describe("triggered", piece);
+        return piece.switchedOff ? piece : describe("triggered", piece, true);
       }
-      const fixed = piece.fixed ? piece : describe("fixed", piece);
-      const off = fixed.switchedOff ? fixed : describe("triggered", fixed);
-      const on = describe("activated", off);
+      const fixed = piece.fixed ? piece : describe("fixed", piece, true);
+      const off = fixed.switchedOff ? fixed : describe("triggered", fixed, true);
+      const on = describe("activated", off, true);
       return modifiers.includes("activated") ? on : off;
     }
     const escalatorRoute = piece.attachedSteps === "escalator";
@@ -3970,7 +3979,7 @@ function resolvePiece(
       !mechanism &&
       piece.spray
     ) {
-      const nozzle = piece.fixed || modifiers.includes("light") ? piece : describe("fixed", piece);
+      const nozzle = piece.fixed || modifiers.includes("light") ? piece : describe("fixed", piece, true);
       return { ...nozzle, trigger: undefined };
     }
     // Animals and balls can bounce without being switchable devices.
@@ -4139,11 +4148,11 @@ function resolvePiece(
       !piece.launchSpeed
     )
       return piece;
-    const resolved = loose || piece.fixed ? piece : describe("fixed", piece);
+    const resolved = loose || piece.fixed ? piece : describe("fixed", piece, true);
     if (resolved.trigger) {
       // Both switch states must fit the phrase budget before the race starts.
-      const off = resolved.switchedOff ? resolved : describe("triggered", resolved);
-      const active = describe("activated", off);
+      const off = resolved.switchedOff ? resolved : describe("triggered", resolved, true);
+      const active = describe("activated", off, true);
       if (
         !active.noise &&
         !active.bouncy &&

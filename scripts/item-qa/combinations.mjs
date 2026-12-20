@@ -1,7 +1,10 @@
 import { raceScores } from "../../src/core/raceScores.ts";
 import { idle } from "./simulation.mjs";
 
-const required = { shirt: { wind: "lift" }, building: { charge: "lift", sound: "drop" } };
+const required = {
+  shirt: { wind: "lift", near: "glide", heat: "drop" },
+  building: { charge: "lift", sound: "drop", near: "brake", heat: "lift" },
+};
 const velocity = {
   lift: [100, -350],
   drop: [100, 280],

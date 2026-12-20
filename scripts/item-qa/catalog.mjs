@@ -47,6 +47,7 @@ function raw(g, text) {
   }
 }
 export function resolve(g, r) {
+  if (r.library && r.edit) return g.describe(r.word, g.describe(r.host));
   if (r.library) return raw(g, r.input);
   if (r.edit) return g.coursePiece(r.word, g.coursePiece(r.host));
   return g.coursePiece(r.input);
@@ -113,7 +114,30 @@ export function inventory(g) {
       }
   }
   for (const word of new Set([...requiredAdj, ...g.modifierNames])) {
-    const edit = Object.hasOwn(edits, word) ? edits[word] : null;
+    // Inverse modifiers need a positive starting state. A clean block cannot prove cleaning.
+    const trait = g.traits.get(word);
+    const inverse = new Map(
+      Object.entries({
+        plain: "zebra",
+        visible: "invisible block",
+        decaf: "coffee",
+        matte: "sparkly block",
+        grown: "puppy",
+        blunt: "sharp block",
+        grounded: "jumping dog",
+        nonspinning: "spinning wheel",
+        smokeless: "smoky block",
+        colorfast: "color-changing block",
+        clean: "muddy block",
+        absorbent: "waterproof block",
+        omnivorous: "picky dog",
+        independent: "curious dog",
+        gentle: "scary dog",
+        repaired: "broken block",
+        awake: "sleeping dog",
+      }),
+    );
+    const edit = Object.hasOwn(edits, word) ? edits[word] : inverse.get(trait);
     const hosts = new Set([
       edit ?? (Object.hasOwn(examples, word) ? examples[word] : "block"),
       "block",
@@ -178,10 +202,22 @@ export function inventory(g) {
         "steel ball",
         "balloon",
       ]) {
-        const p = raw(g, word + " " + host),
-          base = raw(g, host);
+        const base = raw(g, host);
+        let p;
+        try {
+          p = host === edit && base ? g.describe(word, base) : raw(g, word + " " + host);
+        } catch {
+          continue;
+        }
         if (p?.modifiers.includes(word) && base) {
-          found = { host, input: word + " " + host, p, delta: changes(base, p), library: true };
+          found = {
+            host,
+            input: host === edit ? p.name : word + " " + host,
+            edit: host === edit,
+            p,
+            delta: changes(base, p),
+            library: true,
+          };
           if (found.delta.length) break;
         }
       }

@@ -1,4 +1,4 @@
-import { objectSpec, type Definition } from "./objects.ts";
+import { type Definition, objectSpec } from "./objects.ts";
 
 // Reviewed vocabulary only. These dependencies are shared by the scheduler and
 // parser. A child inherits its parent's reactions and its adjective defaults.
@@ -26,17 +26,18 @@ briefs.set("adjective-greased", {
   goal: "Reduce traction and apply an oily coating.",
   checks: ["slide", "oil"],
 });
-noun("shirt", "Catch wind to lift nearby racers.", "updraft", [
-  "jersey",
-  "blouse",
-  "tank-top",
-  "sweatshirt",
-]);
-noun("building", "Raise the lift on charge and lower it on sound.", "elevator", [
-  "house",
-  "garage",
-  "store",
-]);
+noun(
+  "shirt",
+  "Cloth slows nearby falls and creates wind. Catch wind to lift racers. Scorching heat collapses the canopy and drops them.",
+  "updraft",
+  ["jersey", "blouse", "tank-top", "sweatshirt"],
+);
+noun(
+  "building",
+  "Slow approaching runners at the doors. The shaft lifts on charge or rising heat and lowers on sound. The doors and hot shaft vent wind.",
+  "elevator",
+  ["house", "garage", "store"],
+);
 noun("sign", "Slow approaching racers with a warning.", "warning", [
   "street-sign",
   "billboard",

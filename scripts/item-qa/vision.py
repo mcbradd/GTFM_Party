@@ -69,10 +69,12 @@ def encode(mode, keys):
     prefix = namespace + mode
     values = {}
     # Quantization can depend on the other inputs in a batch.
-    # Cache an entire batch or recompute the entire batch.
+    # Never make an unchanged sprite's decision depend on unrelated artwork.
+    # Keep tokenization batched; image embeddings are independently reusable.
+    batch_size = 1 if mode == "vision" else 32
     cache_keys, todo = {}, []
-    for i in range(0, len(keys), 32):
-        chunk = keys[i:i+32]
+    for i in range(0, len(keys), batch_size):
+        chunk = keys[i:i+batch_size]
         digest = hashlib.sha256(json.dumps(chunk).encode()).hexdigest()
         hits = {}
         for key in chunk:
@@ -91,8 +93,8 @@ def encode(mode, keys):
         if mode == "text":
             tokens = dict(zip(todo, tok.encode_batch(["a game sprite of " + k for k in todo])))
 
-        for start in range(0, len(todo), 32):
-            batch = todo[start:start+32]
+        for start in range(0, len(todo), batch_size):
+            batch = todo[start:start+batch_size]
             if mode == "text":
                 ids = [tokens[k].ids for k in batch]
                 size = max(map(len, ids))

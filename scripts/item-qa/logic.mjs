@@ -247,9 +247,14 @@ export function inspect(g, rows) {
         evidence.intent = brief?.goal;
         evidence.rules = p.objectSpec.rules.map(([trigger, signal, effect]) => {
           const supported =
-            (p.word === "shirt" && trigger === "wind" && effect === "lift") ||
+            (p.word === "shirt" &&
+              ((trigger === "wind" && effect === "lift") ||
+                (trigger === "near" && effect === "glide" && signal === "wind") ||
+                (trigger === "heat" && effect === "drop" && signal === "heat"))) ||
             (p.word === "building" &&
               ((trigger === "charge" && effect === "lift") ||
+                (trigger === "near" && effect === "brake" && signal === "wind") ||
+                (trigger === "heat" && effect === "lift" && signal === "wind") ||
                 (trigger === "sound" && effect === "drop")));
           if (!supported && !brief?.parent)
             evidence.questions.push(

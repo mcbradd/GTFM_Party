@@ -8,10 +8,34 @@ function paint(items) {
   canvas.width = canvas.height = 128;
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
   const draw = window.painter(ctx);
+  const plate = document.createElement("canvas");
+  plate.width = 304;
+  plate.height = 52;
+  const caption = plate.getContext("2d", { willReadFrequently: true });
+  function tag(p) {
+    caption.reset();
+    const labels = [];
+    const fill = caption.fillText.bind(caption);
+    caption.fillText = (text, ...args) => {
+      labels.push(text);
+      fill(text, ...args);
+    };
+    const info = window.itemTag(caption, p, { x: 152, y: 49 });
+    delete caption.fillText;
+    const data = caption.getImageData(0, 0, 304, 52).data;
+    let area = 0,
+      ink = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3]) area++;
+      if (data[i] > 210 && data[i + 2] > 175 && data[i + 3] > 220) ink++;
+    }
+    return { ...info, area, ink, labels, png: plate.toDataURL().split(",")[1] };
+  }
   draw.racePixels();
   function frame(p, time, label) {
     ctx.reset();
     ctx.save();
+    if (p.opacity < 1) ctx.globalAlpha *= p.opacity;
     const labels = [];
     if (!label) ctx.strokeText = () => {};
     const fill = ctx.fillText.bind(ctx);
@@ -72,6 +96,7 @@ function paint(items) {
     try {
       const result = {
         shown: frame(p, 0, true),
+        identity: tag(p),
         idle: frame(p, 0, false),
         later: frame({ ...p, reacting: !!p.objectSpec }, 142, false),
       };
@@ -104,6 +129,7 @@ export async function render(g, rows, root) {
     await page.goto(origin);
     await page.evaluate(async () => {
       window.painter = (await import("/src/games/edition/draw.ts")).painter;
+      window.itemTag = (await import("/src/games/edition/itemIdentity.ts")).itemTag;
     });
     const views = await page.evaluate(async () => {
       const { river, R } = await import("/src/games/edition/river.ts");
@@ -139,6 +165,7 @@ export async function render(g, rows, root) {
               seat,
               maker: 0,
               reduced: false,
+              identify: { x: 500, y: 190 },
             });
             output.push({
               word,
