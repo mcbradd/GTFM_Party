@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+485.1** · [4c97890](https://github.com/mcbradd/GTFM_Party/commit/4c9789040cb3d9bd44425d57588fdd77dc82459e) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50675276644) · Built 2026-12-20T20:22:09.435Z
+Verified **v0.1.2+486.1** · [3ff4f8f](https://github.com/mcbradd/GTFM_Party/commit/3ff4f8f75bc7b52b7facb4b5d716c053025d6b64) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50676005176) · Built 2026-12-20T20:29:10.956Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [3ff4f8f](https://github.com/mcbradd/GTFM_Party/commit/3ff4f8f75bc7b52b7facb4b5d716c053025d6b64) | Give all six racers winged choices with inherited flight and steering (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [4c97890](https://github.com/mcbradd/GTFM_Party/commit/4c9789040cb3d9bd44425d57588fdd77dc82459e) | Equip each racer's choice of rides from one shared fitting request (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [adf663c](https://github.com/mcbradd/GTFM_Party/commit/adf663c2fbda91d7e367d4c721d71626d78763b4) | Issue carryable solids at natural weight to every racer in either list order (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [4a7d9dc](https://github.com/mcbradd/GTFM_Party/commit/4a7d9dcaff3a75bc62624aba8a1a7c74ccd4cd43) | Keep automatic ladder portability out of six-player word claims (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
