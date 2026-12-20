@@ -198,7 +198,7 @@ export function crossingPiece(text: string) {
   const piece = coursePiece(text);
   if (
     !piece ||
-    piece.flying ||
+    (piece.flying && !transport(piece)) ||
     (piece.animal && modeFor(piece) !== "Ride") ||
     piece.passage ||
     piece.round ||
@@ -388,8 +388,30 @@ export function river(
       decks[i].setCollisionGroups(((0x7f | layerBit(p.layer)) << 16) | filter);
     });
   }
+  function landOn(r: Racer, layer: number) {
+    r.layer = layer;
+    r.ascending = r.descending = false;
+    r.groups = (r.bit << 16) | layerBit(layer);
+    if (!r.mode) r.shape.setCollisionGroups(r.groups);
+  }
   function land(r: Racer) {
-    if (r.mode || r.finished || r.body.linvel().y < -1) return;
+    if (r.finished) return;
+    if (r.mode) {
+      const craft = r.mode.item;
+      if (r.mode.kind === "Climb" || !craft.flying || craft.body.linvel().y < -1) return;
+      // A pilot changes layer on touchdown, never on a flyover. Keep
+      // the pilot collision-free until Exit restores the new layer mask.
+      const hull = craft.body.collider(0);
+      const bottom = craft.body.translation().y + craft.h / 2;
+      const deck = decks.findIndex((surface, i) => {
+        if (bottom > terrain.ledges[i].y + 1) return false;
+        const hit = hull.contactCollider(surface, 0.5);
+        return hit && hit.normal1.y > 0.65;
+      });
+      if (deck >= 0 || bottom >= bank - 1) landOn(r, deck + 1);
+      return;
+    }
+    if (r.body.linvel().y < -1) return;
     const { x, y } = r.body.translation();
     const floor = terrain.ledges.find(
       (p, i) =>
@@ -406,10 +428,7 @@ export function river(
       r.body.setLinvel({ x: r.body.linvel().x, y: 0 }, true);
     }
     if (!floor && y + 24 < bank - 1) return;
-    r.layer = floor?.layer ?? 0;
-    r.ascending = r.descending = false;
-    r.groups = (r.bit << 16) | layerBit(r.layer);
-    r.shape.setCollisionGroups(r.groups);
+    landOn(r, floor?.layer ?? 0);
   }
   function platforms() {
     for (const [i, pieces] of crossings.entries()) {
@@ -2323,6 +2342,9 @@ export function river(
     if (kind !== "Climb") {
       const center = item.body.translation();
       if (item.flying) {
+        // A translation lock prevents new acceleration but preserves
+        // velocity. Stop the last steering input before resuming hover.
+        item.body.setLinvel({ x: 0, y: 0 }, true);
         item.body.setEnabledTranslations(true, false, true);
         item.body.setGravityScale(1, true);
       }
@@ -2460,7 +2482,7 @@ export function river(
         x: v.x + (horizontal * speed - v.x) * grip,
         y: item.flying
           ? Math.max(
-              (item.h / 2 + 12 - y) * 8,
+              (item.h / 2 + 34 - y) * 8,
               Math.min((water - item.h / 2 - y) * 8, vertical * 210),
             )
           : vy,
@@ -2613,7 +2635,7 @@ export function river(
         if (mount.fixed) continue;
         if (racers[seat].mode?.item === mount) {
           controlMount(mount, seat);
-          if (!mount.waterRide) stepOntoRoad(mount, pieces);
+          if (!mount.waterRide && !mount.flying) stepOntoRoad(mount, pieces);
         } else if (mount.waterRide && mount.body.translation().y + mount.h / 2 > water) {
           floatBody(mount, mount.body.translation().y);
         }

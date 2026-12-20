@@ -533,19 +533,22 @@ export async function play() {
     if (scene.requireSwitch && !(racing && runner.switched)) tasks.push("Use a switch");
     if (scene.parcel && !(racing && runner.collected)) tasks.push("Touch the parcel");
     const label = tasks.length ? tasks.join(" + ") + " → Flag" : "Reach the red flag";
-    const location = scene.terrain.biome.layers[runner.layer].name;
     const dx = scene.flag.x - runner.body.translation().x;
-    const hint =
-      runner.body.translation().y > bank + 30
-        ? "Jump left to the quay"
-        : Math.abs(dx) <= 26
-          ? "↑ Jump"
-          : (dx > 0 ? "→ " : "← ") + Math.round(Math.abs(dx));
+    const craft = runner.mode?.item;
+    const summit = scene.terrain.ledges.at(-1)!;
+    const location = scene.terrain.biome.layers[runner.layer].name;
+    let hint = (dx > 0 ? "→ " : "← ") + Math.round(Math.abs(dx));
+    if (craft?.flying && Math.abs(dx) <= 26) {
+      if (runner.layer === summit.layer && tasks.length) hint = "";
+      else
+        hint = craft.body.translation().y + craft.h / 2 > summit.y + 1 ? "↑ Fly higher" : "↓ Land";
+    } else if (runner.body.translation().y > bank + 30) hint = "Jump left to the quay";
+    else if (Math.abs(dx) <= 26) hint = "↑ Jump";
     if (racing && runner.finished) crossingForm.hidden = true;
     const text =
       racing && !demo
         ? seats[seat].finish === null
-          ? "P" + (seat + 1) + " · " + location + " · " + hint + " · " + label
+          ? "P" + (seat + 1) + " · " + location + " · " + (hint ? hint + " · " : "") + label
           : "You finished " + placing(seat)
         : "Each player · " + label;
     if (goalText.textContent !== text) goalText.textContent = text;
@@ -1146,7 +1149,7 @@ export async function play() {
   function requestCrossing(phrase: string, at?: Point) {
     if (!room || crossingForm.hidden) return;
     if (!crossingPiece(phrase)) {
-      crossingInput.setCustomValidity("Try a plank, bridge, ladder or stairs.");
+      crossingInput.setCustomValidity("Try a plank, kayak, ladder or helicopter.");
       crossingInput.reportValidity();
       return;
     }
@@ -1220,11 +1223,13 @@ export async function play() {
           " builds left · " +
           (mode === "Climb"
             ? "Activate to climb, Exit to let go"
-            : mode
-              ? (built.waterRide && !at ? "At the quay · " : "") +
-                mode +
-                " to steer, Exit to get off"
-              : "Up jumps back, Down drops forward");
+            : mode && built.flying
+              ? mode + " · Fly above the flag, then steer down to land"
+              : mode
+                ? (built.waterRide && !at ? "At the quay · " : "") +
+                  mode +
+                  " to steer, Exit to get off"
+                : "Up jumps back, Down drops forward");
       }
       return;
     }
