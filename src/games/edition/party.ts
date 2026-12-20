@@ -1208,16 +1208,23 @@ export async function play() {
         const pieces = scene.crossings[seat];
         crossingForm.hidden = pieces.length >= 3;
         crossingInput.value = "";
-        const layer = scene.objectLayer(pieces[pieces.length - 1]);
+        const built = pieces[pieces.length - 1];
+        const layer = scene.objectLayer(built);
+        const mode = modeFor(built);
         status.textContent =
           value +
           " · " +
           scene.terrain.biome.layers[layer].name +
           " · " +
           (3 - pieces.length) +
-          (pieces[pieces.length - 1].climbPath
-            ? " builds left · Activate to climb, Exit to let go"
-            : " builds left · Up jumps back, Down drops forward");
+          " builds left · " +
+          (mode === "Climb"
+            ? "Activate to climb, Exit to let go"
+            : mode
+              ? (built.waterRide && !at ? "At the quay · " : "") +
+                mode +
+                " to steer, Exit to get off"
+              : "Up jumps back, Down drops forward");
       }
       return;
     }

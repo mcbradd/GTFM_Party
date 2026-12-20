@@ -189,12 +189,17 @@ const physicsStep = 1 / 120;
 const jumpReach = walkSpeed * ((2 * jumpSpeed) / gravity + 10 * physicsStep) + 2 * 14;
 if (gap <= jumpReach) throw new Error("River must exceed unaided jump range");
 
+function transport(piece: Idea) {
+  const mode = modeFor(piece);
+  return mode === "Drive" || mode === "Ride";
+}
+
 export function crossingPiece(text: string) {
   const piece = coursePiece(text);
   if (
     !piece ||
     piece.flying ||
-    piece.animal ||
+    (piece.animal && modeFor(piece) !== "Ride") ||
     piece.passage ||
     piece.round ||
     piece.pickupOnly ||
@@ -293,30 +298,40 @@ export function river(
   }
   const racers: ReturnType<typeof runner>[] = [];
   // A personal support occupies the same world coordinates on all peers.
-  // Its filter admits exactly one courier, never another prop or cargo.
+  // A support admits only its owner and that seat’s personal transport.
   const crossings = Array.from({ length: 6 }, () => [] as Prop[]);
   function buildCrossing(seat: number, phrase: string, at?: Point) {
     const racer = racers[seat];
     if (!racer || racer.finished || crossings[seat].length >= 3) return false;
     const idea = crossingPiece(phrase);
     if (!idea) return false;
-    // Start a climb within reach on the runner's current surface. Stairs
-    // start at their left edge, ladders at their center.
+    // A land vehicle waits beside its owner. A boat launches at the
+    // near lip where the runner can board it from the quay.
+    const ride = transport(idea);
     const pos = staging ? start : racer.body.translation();
     const spot =
       at ??
-      (idea.climbPath
+      (ride
         ? {
-            x: Math.max(
-              bounds.left + idea.w / 2,
-              Math.min(
-                bounds.right - idea.w / 2,
-                pos.x + (idea.climbPath === "steps" ? idea.w / 2 - 10 : 32 * racer.facing),
-              ),
-            ),
-            y: Math.max(idea.h / 2, Math.min(bank, Math.round(pos.y + 24)) - idea.h / 2),
+            x: idea.waterRide
+              ? terrain.near + idea.w / 2 + 1
+              : pos.x + racer.facing * (idea.w / 2 + 22),
+            y: idea.waterRide
+              ? bank - idea.h / 2
+              : Math.min(bank, Math.round(pos.y + 24)) - idea.h / 2 - 18,
           }
-        : { x: midstream, y: idea.fixed ? bank - 16 + idea.h / 2 : bank - 90 });
+        : idea.climbPath
+          ? {
+              x: Math.max(
+                bounds.left + idea.w / 2,
+                Math.min(
+                  bounds.right - idea.w / 2,
+                  pos.x + (idea.climbPath === "steps" ? idea.w / 2 - 10 : 32 * racer.facing),
+                ),
+              ),
+              y: Math.max(idea.h / 2, Math.min(bank, Math.round(pos.y + 24)) - idea.h / 2),
+            }
+          : { x: midstream, y: idea.fixed ? bank - 16 + idea.h / 2 : bank - 90 });
     if (
       !Number.isFinite(spot.x) ||
       !Number.isFinite(spot.y) ||
@@ -406,7 +421,22 @@ export function river(
         // Fixed platforms allow passage from below. Falling solids always
         // need their gravity contacts. No other seat or cargo shares the bit.
         const active = !piece.fixed || (!below && r.dropping !== piece.body.handle);
-        piece.body.collider(0).setCollisionGroups(active ? (layerBit(layer) << 16) | r.bit : 0);
+        // Reuse the owner bit in both halves for private ride-to-road
+        // contacts. Keep the road solid for a vehicle even after its
+        // driver steps below it, without catching the runner from below.
+        const ride = transport(piece);
+        const road =
+          piece.fixed &&
+          pieces.some((vehicle) => {
+            return (
+              transport(vehicle) &&
+              objectLayer(vehicle) === layer &&
+              vehicle.body.translation().y + vehicle.h / 2 <=
+                piece.body.translation().y - piece.h / 2 + 18
+            );
+          });
+        const membership = (active ? layerBit(layer) : 0) | (ride || road ? r.bit : 0);
+        piece.body.collider(0).setCollisionGroups((membership << 16) | r.bit);
         if (below && r.dropping === piece.body.handle) r.dropping = undefined;
       }
     }
@@ -2296,13 +2326,19 @@ export function river(
         item.body.setEnabledTranslations(true, false, true);
         item.body.setGravityScale(1, true);
       }
-      // Try the trailing door, then the far door and roof. Never eject
-      // through another solid object or over the boundary of the course.
-      for (const exit of [-side, side, 0]) {
-        const pos = {
-          x: center.x + exit * (item.w / 2 + 17),
-          y: center.y + (exit ? item.h / 2 - 25 : -item.h / 2 - 25),
-        };
+      // Prefer dry land alongside a docked hull. Otherwise try the
+      // trailing door, far door and roof, checking clearance at each.
+      const exits = [-side, side, 0].map((exit) => ({
+        x: center.x + exit * (item.w / 2 + 17),
+        y: center.y + (exit ? item.h / 2 - 25 : -item.h / 2 - 25),
+      }));
+      if (item.waterRide && center.y >= bank && center.x > terrain.near && center.x < terrain.far) {
+        if (Math.abs(center.x + item.w / 2 - terrain.far) <= 12)
+          exits.unshift({ x: terrain.far + 17, y: bank - 25 });
+        else if (Math.abs(center.x - item.w / 2 - terrain.near) <= 12)
+          exits.unshift({ x: terrain.near - 17, y: bank - 25 });
+      }
+      for (const pos of exits) {
         if (pos.x < bounds.left + 14 || pos.x > bounds.right - 14 || pos.y < 24) continue;
         if (
           !world.intersectionWithShape(
@@ -2389,6 +2425,28 @@ export function river(
     }
   }
 
+  // Small wheels meet the 16-unit bridge lip after starting on the
+  // quay. Use the same step height as a walking runner.
+  function stepOntoRoad(mount: Prop, pieces: Prop[]) {
+    const v = mount.body.linvel();
+    if (!v.x || Math.abs(v.y) > 10) return;
+    const at = mount.body.translation();
+    for (const road of pieces) {
+      if (!road.fixed || objectLayer(road) !== objectLayer(mount)) continue;
+      const p = road.body.translation();
+      const rise = at.y + mount.h / 2 - (p.y - road.h / 2);
+      const distance = (p.x - at.x) * Math.sign(v.x) - (road.w + mount.w) / 2;
+      if (
+        rise > 0.8 &&
+        rise <= 17 &&
+        distance >= -0.5 &&
+        distance <= Math.abs(v.x) * physicsStep + 0.5
+      ) {
+        mount.body.setTranslation({ x: at.x, y: at.y - rise - 0.5 }, true);
+        break;
+      }
+    }
+  }
   function steer(item: Prop, horizontal: number, vertical: number) {
     const v = item.body.linvel();
     const speed = Math.max(230, Math.abs(item.speed) * 1.6);
@@ -2545,13 +2603,27 @@ export function river(
     });
     updateDecks();
     platforms();
+    function controlMount(mount: Prop, seat: number) {
+      const m = inputs[seat];
+      steer(mount, m.direction, m.vertical ?? (m.down ? 1 : m.jump ? -1 : 0));
+      if (m.jump && mount.riderJumpSpeed) jumpFromSupport(mount, mount.riderJumpSpeed);
+    }
+    for (const [seat, pieces] of crossings.entries()) {
+      for (const mount of pieces) {
+        if (mount.fixed) continue;
+        if (racers[seat].mode?.item === mount) {
+          controlMount(mount, seat);
+          if (!mount.waterRide) stepOntoRoad(mount, pieces);
+        } else if (mount.waterRide && mount.body.translation().y + mount.h / 2 > water) {
+          floatBody(mount, mount.body.translation().y);
+        }
+      }
+    }
     for (const mount of props) {
       if (mount.fixed) continue;
       const driver = racers.findIndex((r) => r.mode?.item === mount && r.mode.kind !== "Climb");
       if (driver >= 0) {
-        const m = inputs[driver];
-        steer(mount, m.direction, m.vertical ?? (m.down ? 1 : m.jump ? -1 : 0));
-        if (m.jump && mount.riderJumpSpeed) jumpFromSupport(mount, mount.riderJumpSpeed);
+        controlMount(mount, driver);
         continue;
       }
       if (mount.jumpSpeed && !racers.some((r) => r.cargo?.item === mount)) jumpFromSupport(mount);
@@ -2741,7 +2813,7 @@ export function river(
           (!p.pickupOnly || (!r.snacks.has(p) && !r.refueled.has(p) && !(p.fallSpeed && r.glide))),
       );
       if (!r.mode) {
-        for (const support of crossings[seat]) if (support.climbPath) available.push(support);
+        for (const support of crossings[seat]) if (modeFor(support)) available.push(support);
       }
       r.target = findTargets(r, r.finished ? [] : available, r.deviceOptions, r.chosenDevice);
       if (r.nearby !== r.chosenCargo) r.chosenCargo = undefined;
