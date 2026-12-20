@@ -2,7 +2,7 @@
 
 [Issue #3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Build order](production.md)
 
-**Six players see the same playfield. They take turns designing the minigames they all compete in.** A maker uses nouns, adjectives and placement to set a short challenge. The maker and five opponents then play at the same time. The fun comes from surprising other people, improvising under pressure and sometimes losing to your own invention.
+**Six players compete on the same playfield. They take turns designing the minigames they all compete in.** A maker uses nouns, adjectives and placement to set a short challenge. The maker and five opponents then play at the same time. The fun comes from surprising other people, improvising under pressure and sometimes losing to your own invention.
 
 Mario Party is the reference for party structure and short competitive minigames. Scribblenauts is a reference for creating and interacting with objects and moving through the scene. Every mechanic must serve the six-player round. The proof of concept remains open.
 
@@ -10,14 +10,14 @@ Follow the [critical path](production.md#critical-path). Two-player mode and loc
 
 ## Shared playfield requirements
 
-* Keep six identifiable players, the objective and the clock in one view. Players can tell who is carrying an object, which device they are targeting and who has finished.
+* Fill the viewport with the world and overlay the controls, objective and clock. Follow the local racer during play. Rivals may leave the screen. Players can tell who is carrying an object, which device they are targeting and who has finished.
 * During the build turn the maker can use the shared editor. During play each seat controls its own movement, targeting and actions. A word entry, selection, failure or retry by one player must leave the other five in control.
 * Decide how contested items work before adding a rule. A single bell can be passed between players. A personal delivery needs an attainable opportunity for every seat. An exclusive prize needs a clear winner and round ending. Never give all six credit simply because one player changed a shared object.
 * Keep objective progress and results per player. Preserve the round state for the remaining players when someone finishes. A shared clock ends the round. Resolve simultaneous actions consistently and explain the result on screen.
 
 ## One crossing
 
-A courier stands on a riverbank with a visible delivery flag on the far ledge. The maker can move the start above either bank and put the goal up high or across the river. All six runners use the same start, respawn and finish. The maker can place a gold parcel above ground or attach it to a creation. An attached parcel follows the carrier and stays at its last marker position if the carrier disappears. On those routes the courier must touch it before finishing. A splash keeps each runner’s pickup credit until the round ends. The gap defeats an ordinary jump. The water carries loose objects downstream. Falling in returns the courier to the bank quickly. Keep the whole problem in view.
+A courier stands on a riverbank with a visible delivery flag on the far ledge. The maker can move the start above either bank and put the goal up high or across the river. All six runners use the same start, respawn and finish. The maker can place a gold parcel above ground or attach it to a creation. An attached parcel follows the carrier and stays at its last marker position if the carrier disappears. On those routes the courier must touch it before finishing. A splash keeps each runner’s pickup credit until the round ends. The gap defeats an ordinary jump. The water carries loose objects downstream. Falling in returns the courier to the bank quickly. Allow a course overview while building.
 
 * Open the six-player room. Start Player 1’s build turn when the sixth player joins. Show the objective and word field. Start the clock on the first placement.
 * Walk with A/D or Left/Right. Up or W steps onto low ledges or jumps. Space also jumps. Jump through thin platforms from below and land on top. Down or S steps off a ledge or drops through the current support when there is room underneath. Type a phrase, press Enter and click to place its preview anywhere it fits. While typing, letters and Space edit the phrase. Escape cancels. Use continuous coordinates for movement, aiming and collisions. No tiles, snapping, lanes or placement sockets.

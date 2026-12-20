@@ -14,7 +14,7 @@ For the six-player proof, run the [automated online match](docs/production2/veri
 
 The current milestone is proving the [six-player maker loop](docs/production2/production.md#critical-path). Six players take turns creating short word-built minigames. All six compete simultaneously in the same playfield, score independently and rotate the maker through a full match.
 
-**Two-player mode and local multiplayer are extras and are off the critical path.** This includes handoff, couch play, shared-keyboard layouts and local controller or seat setup. Six players visible in one view is a gameplay requirement. It does not require them to share a device. Leave existing extras in place. Do not develop, maintain, test, polish or remove them as separate tasks.
+**Two-player mode and local multiplayer are extras and are off the critical path.** This includes handoff, couch play, shared-keyboard layouts and local controller or seat setup. Each device follows its own racer. Rivals may move off screen. Leave existing extras in place. Do not develop, maintain, test, polish or remove them as separate tasks.
 
 Before researching, claiming, delegating or starting work, name the specific milestone outcome that would be blocked without it. If the outcome can still be achieved and verified without the task, skip it. If work in progress fails this check, stop it and return to the blocker. Do not bundle incidental improvements with required changes. Reject out-of-scope work at review and before merge or release. Only an explicit change in user direction can change the scope.
 
@@ -30,11 +30,11 @@ Send the receiving thread the blocked outcome, evidence, attempts already made, 
 
 Continue without waiting for a reply. If no independent task is known, investigate the six-player loop for the next demonstrated blocker. If the handoff cannot be delivered, report that explicitly and continue any available critical-path work.
 
-## Design for six players in one shared view
+## Design for six players in one shared world
 
 GTFM_Party is a party game. Players take turns creating short minigames for their opponents. During play the maker and five rivals compete simultaneously in one shared playfield. Word creation and movement are tools for that competition. The concept is still being tested before a vertical slice.
 
-Before proposing or implementing any feature, explain how it works with six active players. If it depends on a private camera, exclusive control of a shared cursor, pausing everyone to type, or taking six separate attempts, redesign it or leave it out. Check what each player sees and controls, who owns a contested object, whose action earns credit, and what happens when actions coincide. Keep the objective readable, the round short and the maker's score understandable.
+Before proposing or implementing any feature, explain how it works with six active players. If it depends on exclusive control of a shared cursor, pausing everyone to type, or taking six separate attempts, redesign it or leave it out. Check what each player sees and controls, who owns a contested object, whose action earns credit, and what happens when actions coincide. Keep the objective readable, the round short and the maker's score understandable.
 
 Use [six-player scoring](docs/production2/scoring.md) and `src/core/raceScores.ts` for simultaneous races. Capture each seat's first valid finish tick on the shared clock, including the last legal tick. Pass null for misses. Each finisher scores one per later or unfinished opponent. Ties give neither player credit against the other. The maker adds one for finishing or takes −5 for missing, even when everyone misses. Accumulate all six totals and rotate maker once per seat. Changes to terrain, words, movement, spawns, clocks, bots and input can change who scores. Keep a common start, independent credit, a nonexclusive exit and equal access to the course. Check whether the maker can actually finish and whether a seat, device or update order gets a head start.
 

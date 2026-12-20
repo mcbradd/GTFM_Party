@@ -8,7 +8,7 @@ const root = document.documentElement as HTMLElement & {
 };
 const canFullscreen = document.fullscreenEnabled || !!root.webkitRequestFullscreen;
 
-async function enterFullscreen() {
+async function enterFullscreen(lockLandscape: boolean) {
   if (canFullscreen && !document.fullscreenElement) {
     try {
       if (document.fullscreenEnabled) await root.requestFullscreen({ navigationUI: "hide" });
@@ -17,6 +17,7 @@ async function enterFullscreen() {
       // The viewport layout and rotation gate work without fullscreen permission.
     }
   }
+  if (!lockLandscape) return;
   try {
     const orientation = screen.orientation as ScreenOrientation & {
       lock(mode: "landscape"): Promise<void>;
@@ -31,6 +32,7 @@ export function landscapePrompt(
   clear: () => void,
   playSelector = "main",
   startSelector = "button, canvas",
+  lockLandscape = true,
 ) {
   root.classList.toggle("viewport-only", !canFullscreen);
   document.addEventListener(
@@ -42,7 +44,7 @@ export function landscapePrompt(
         target.closest("[data-fullscreen]") ||
         (!document.fullscreenElement && target.closest(startSelector))
       )
-        void enterFullscreen();
+        void enterFullscreen(lockLandscape);
     },
     true,
   );
@@ -68,13 +70,17 @@ export function landscapePrompt(
       { passive: false },
     );
   }
+  const portrait = matchMedia("(orientation: portrait)");
+  if (!lockLandscape) {
+    portrait.addEventListener("change", clear);
+    return () => false;
+  }
   const prompt = document.createElement("dialog");
   prompt.id = "rotateDevice";
   prompt.setAttribute("aria-label", "Rotate your device");
   prompt.innerHTML = `<div aria-hidden="true">↻</div><b>Rotate your device</b><span>Turn your screen sideways to play.</span><button data-fullscreen>Fullscreen</button>`;
   document.body.append(prompt);
   prompt.oncancel = (e) => e.preventDefault();
-  const portrait = matchMedia("(orientation: portrait)");
   const sync = () => {
     clear();
     if (portrait.matches) {

@@ -87,9 +87,11 @@ try {
     const maker = seats[i];
     const device = phrase.includes("triggered");
     await maker.getByLabel("Course piece", { exact: true }).fill(phrase);
-    const canvas = maker.locator(".arena canvas");
-    const box = await canvas.boundingBox();
-    await canvas.click({ position: { x: (box.width * x) / 1000, y: (box.height * y) / 480 } });
+    const canvas = maker.locator("#worldView");
+    const box = await maker.locator(".arena").boundingBox();
+    await canvas.click({
+      position: { x: box.x + (box.width * x) / 1000, y: box.y + (box.height * y) / 480 },
+    });
     await maker.click(device ? "#switchRule" : "#snackRule", { timeout: 4000 });
     await all((p) =>
       p.waitForFunction(

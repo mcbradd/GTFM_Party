@@ -4,7 +4,7 @@
 
 ## Critical path
 
-[Critical-path work only](../../AGENTS.md#critical-path-only) is mandatory. **Two-player mode and local multiplayer are excluded.** Do not allocate time to them, even in parallel. A shared view means all six players can see the same action. Sharing a device is optional and outside this milestone.
+[Critical-path work only](../../AGENTS.md#critical-path-only) is mandatory. **Two-player mode and local multiplayer are excluded.** Do not allocate time to them, even in parallel. Each player has an independent camera in the shared world. Sharing a device is optional and outside this milestone.
 
 The proof requires six independent online clients to join the same match, take turns creating challenges with words and objects, compete simultaneously on the same course and clock, and agree on individual results and the next maker through six rounds. Verify this unattended against the public build. CPU fill and single-browser demonstrations cannot establish online agreement.
 
@@ -14,9 +14,9 @@ Before selecting a task, identify what currently prevents the group from complet
 
 | Cut | Ship on the same public URL | What to learn from play |
 | --- | --- | --- |
-| 1. Cross | One fixed camera, run and jump, gravity, solid plank, free placement, flag and instant reset. Start with crude shapes. | Can someone make the first crossing without being told where to click? |
+| 1. Cross | Player camera, run and jump, gravity, solid plank, free placement, flag and instant reset. Start with crude shapes. | Can someone make the first crossing without being told where to click? |
 | 2. Improvise | Add a crate and change one property at a time. Add water motion, bounce, word combinations and editing in place. Try players’ own phrases beyond the examples. Use shared properties and specific exceptions from [the language research](language.md). Ship each necessary change separately. | Does someone try a second route by choice? What did they expect a word to do? |
-| 3. Interfere | Six players share one camera, course and clock. Give each player independent control and finish credit. Rotate the maker and score against five rivals. | Can everyone read the race and act at once? Can the maker's invention backfire? Does the group want another round? |
+| 3. Interfere | Six players share one course and clock with individual cameras. Give each player independent control and finish credit. Rotate the maker and score against five rivals. | Can everyone read the race and act at once? Can the maker's invention backfire? Does the group want another round? |
 
 Build on the six couriers and individual finishes in the shared crossing. Reuse Classic's match and seat systems where applicable. Consult the [scoring baseline and timing evidence](scoring.md) when changing movement, input, objects or the clock. Bring objects into the shared round with clear ownership and attribution. Avoid dependencies on the handoff mode's single courier, target or global win state.
 

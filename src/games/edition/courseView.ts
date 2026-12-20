@@ -4,12 +4,12 @@ const center = { x: 500, y: 240 };
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const minimum = 1000 / (courseBounds.right - courseBounds.left);
 
-export function courseView(canvas: HTMLCanvasElement, cancel: () => void) {
+export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel: () => void) {
   let x = 500,
     y = 240,
     zoom = 1;
   function screen(e: MouseEvent) {
-    const b = canvas.getBoundingClientRect();
+    const b = arena.getBoundingClientRect();
     return {
       x: ((e.clientX - b.left) * 1000) / b.width,
       y: ((e.clientY - b.top) * 480) / b.height,
@@ -46,28 +46,27 @@ export function courseView(canvas: HTMLCanvasElement, cancel: () => void) {
     zoom = 1000 / (right - left);
     x = (left + right) / 2;
   }
-  // Everyone still racing must fit, including when someone respawns behind the pack.
-  function follow(scene: ReturnType<typeof river>) {
-    const active = scene.racers.filter((r) => !r.finished).map((r) => r.body.translation());
-    if (!active.length) return;
-    const xs = active.map((p) => p.x),
-      ys = active.map((p) => clamp(p.y, 0, 480));
-    const left = Math.min(...xs) - 60,
-      right = Math.max(...xs) + 60;
-    const top = Math.min(...ys) - 80,
-      bottom = Math.max(...ys) + 80;
-    zoom = Math.max(minimum, Math.min(zoom, 1000 / (right - left), 480 / (bottom - top)));
-    x = clamp(x, right - 500 / zoom, left + 500 / zoom);
-    y = clamp(y, bottom - 240 / zoom, top + 240 / zoom);
-    constrain();
+  let raceScale = 1;
+  function startRace() {
+    reset();
+    raceScale = 1;
+  }
+  // Follow only this seat. A small dead zone absorbs steps and landing jitter.
+  function follow(player: Point) {
+    const scale = clamp((1.5 * canvas.clientHeight) / canvas.clientWidth, 1.35, 2.6);
+    zoom = clamp(zoom * (scale / raceScale), minimum, 3);
+    raceScale = scale;
+    x = clamp(x, player.x - 85 / zoom, player.x + 85 / zoom);
+    y = clamp(y, player.y - 42 / zoom, player.y + 42 / zoom);
   }
   // Show the visible stretch of the course and the direction of distant objectives.
   function overview(ctx: CanvasRenderingContext2D, scene: ReturnType<typeof river>) {
     if (zoom === minimum) return;
     const map = (v: number) =>
       350 + (300 * (v - courseBounds.left)) / (courseBounds.right - courseBounds.left);
-    const a = map(x - 500 / zoom),
-      b = map(x + 500 / zoom);
+    const halfWidth = ((canvas.clientWidth / arena.getBoundingClientRect().width) * 500) / zoom;
+    const a = map(Math.max(courseBounds.left, x - halfWidth)),
+      b = map(Math.min(courseBounds.right, x + halfWidth));
     ctx.save();
     ctx.fillStyle = "#102636cc";
     ctx.beginPath();
@@ -210,6 +209,7 @@ export function courseView(canvas: HTMLCanvasElement, cancel: () => void) {
     screen,
     fit,
     reset,
+    startRace,
     follow,
     apply,
     overview,

@@ -2,7 +2,7 @@ import type { Point } from "./river";
 
 // Sample the live course in backing pixels, keeping the aim point centered
 // even when the finger is near a bank or the edge of the viewport.
-export function placementLens(field: HTMLElement, source: HTMLCanvasElement) {
+export function placementLens(field: HTMLElement, source: CanvasRenderingContext2D) {
   const lens = document.createElement("canvas");
   lens.width = 320;
   lens.height = 200;
@@ -15,13 +15,13 @@ export function placementLens(field: HTMLElement, source: HTMLCanvasElement) {
     lens.hidden = !point;
     if (!point) return;
     lens.classList.toggle("right", point.x < 500);
-    const scale = source.width / 1000;
+    const { a: scale, e: left, f: top } = source.getTransform();
     ctx.fillStyle = "#102636";
     ctx.fillRect(0, 0, 320, 200);
     ctx.drawImage(
-      source,
-      (point.x - 66) * scale,
-      (point.y - 41.25) * scale,
+      source.canvas,
+      left + (point.x - 66) * scale,
+      top + (point.y - 41.25) * scale,
       132 * scale,
       82.5 * scale,
       0,

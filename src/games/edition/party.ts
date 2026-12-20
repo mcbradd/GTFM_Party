@@ -176,7 +176,8 @@ export async function play() {
  <section></section>
  <div id="dispatch" hidden></div>
  <div id="raceGoal" hidden></div>
- <div class="field"><div class="stage"><div class="arena"><canvas width="1000" height="480" aria-label="Six couriers race across the river to the red flag"></canvas><div id="aim" hidden></div></div></div></div>
+ <div class="field"><canvas id="worldView" width="1000" height="480" aria-label="Six couriers race across the river to the red flag"></canvas><div class="stage"><div class="arena"><div id="aim" hidden></div></div></div></div>
+ <div class="hud-space"></div>
  <aside id="roster"><button id="resumeMatch" hidden></button><span id="count"></span><button id="first" hidden>P1 gamepad</button><button id="second">Add arrows</button></aside>
  <span id="padHelp" hidden></span>
  <nav><div class="word-entry"><input maxlength="64" role="combobox" autocomplete="off" aria-controls="pieces" aria-autocomplete="list" aria-expanded="false" aria-label="Course piece" value="tiny crate"><div id="pieces" role="listbox" aria-label="Race words" hidden></div></div>
@@ -192,17 +193,29 @@ export async function play() {
   const canvas = get<HTMLCanvasElement>("canvas"),
     context = canvas.getContext("2d")!,
     draw = painter(context);
-  // Preserve world coordinates and the full course on high-density displays.
-  new ResizeObserver(([entry]) => {
-    const scale = Math.max(
-      1,
-      Math.min(2, Math.ceil((entry.contentRect.width * devicePixelRatio) / 1000)),
+  const arena = get(".arena");
+  // Use the same logical frame for placement, the controller cursor and the overview.
+  function frameWorld() {
+    const rect = canvas.getBoundingClientRect();
+    const box = arena.getBoundingClientRect();
+    const density = Math.min(devicePixelRatio, 2);
+    const width = Math.round(rect.width * density),
+      height = Math.round(rect.height * density);
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+    const scale = (box.width * density) / 1000;
+    context.setTransform(
+      scale,
+      0,
+      0,
+      scale,
+      (box.left - rect.left) * density,
+      (box.top - rect.top) * density,
     );
-    if (canvas.width === 1000 * scale) return;
-    canvas.width = 1000 * scale;
-    canvas.height = 480 * scale;
-    context.setTransform(scale, 0, 0, scale, 0, 0);
-  }).observe(canvas);
+    return density;
+  }
   const input = get<HTMLInputElement>("input"),
     go = get<HTMLButtonElement>("#go"),
     roster = get("#roster"),
@@ -215,7 +228,7 @@ export async function play() {
   const status = get("p"),
     title = get("header strong"),
     clock = get("time");
-  const makerPad = controller(get(".arena"), input);
+  const makerPad = controller(arena, input);
   const aim = get("#aim"),
     help = get("#padHelp");
   let writing = false,
@@ -367,7 +380,7 @@ export async function play() {
     },
     controlChanged,
   );
-  const lens = placementLens(get(".field"), canvas);
+  const lens = placementLens(get(".field"), context);
   let touchAim: number | undefined;
   let placementPointer: number | undefined;
   function cancelAim() {
@@ -377,7 +390,7 @@ export async function play() {
     pos = undefined;
     lens();
   }
-  const view = courseView(canvas, () => {
+  const view = courseView(canvas, arena, () => {
     placementPointer = undefined;
     cancelAim();
     if (drag) deselect();
@@ -923,6 +936,7 @@ export async function play() {
     },
     ".play-surface, #raceRoom",
     "#raceRoom button, #go, canvas",
+    !room,
   );
   // Each online player uses their own keyboard or touch controls.
   const switchControl = room ? (touchScreen ? "Switch" : "E") : "E, Enter or gamepad X";
@@ -1501,8 +1515,13 @@ export async function play() {
     const at = locate(e);
     if (e.pointerType === "touch") {
       if (touchAim !== e.pointerId) return;
-      const p = view.screen(e);
-      if (p.x < 0 || p.x > 1000 || p.y < 0 || p.y > 480) {
+      const bounds = canvas.getBoundingClientRect();
+      if (
+        e.clientX < bounds.left ||
+        e.clientX > bounds.right ||
+        e.clientY < bounds.top ||
+        e.clientY > bounds.bottom
+      ) {
         cancelAim();
         return;
       }
@@ -1831,7 +1850,7 @@ export async function play() {
     deselect();
     closeEditor();
     view.clear();
-    view.fit(scene);
+    view.startRace();
     phase = "ready";
     input.blur();
     const onScreen = touchScreen && seats[room?.seat ?? 0].control === "WASD";
@@ -2272,7 +2291,9 @@ export async function play() {
     }
     displayedTick = ticks;
     hud();
-    if (phase === "race") view.follow(scene);
+    const density = frameWorld();
+    if (phase === "ready" || phase === "race")
+      view.follow(scene.racers[demo ? maker : (room?.seat ?? 0)].body.translation());
     context.save();
     view.apply(context);
     draw(
@@ -2287,12 +2308,36 @@ export async function play() {
       { maker: display ? viewed : maker, reduced: reduced.matches },
     );
     context.restore();
+    context.save();
+    const hudBottom = (
+      goalBar.hidden ? (dispatch.hidden ? get("section") : dispatch) : goalBar
+    ).getBoundingClientRect().bottom;
+    const mapScale = Math.min(1.25, canvas.clientWidth / 800) * density;
+    context.setTransform(
+      mapScale,
+      0,
+      0,
+      mapScale,
+      canvas.width / 2 - 500 * mapScale,
+      hudBottom * density,
+    );
     view.overview(context, display ?? scene);
+    context.restore();
     if (touchAim !== undefined && pos && phase === "build")
       lens(view.project(pos), aimAllowed(pos));
     requestAnimationFrame(frame);
   }
   if (room) {
+    // Paint the lobby backdrop until the match starts its animation loop.
+    const lobby = new ResizeObserver(() => {
+      if (room.live) return;
+      frameWorld();
+      draw(scene, 0, undefined, undefined, undefined, undefined, undefined, 0, {
+        maker: 0,
+        reduced: true,
+      });
+    });
+    lobby.observe(canvas);
     get(".modes")
       .querySelectorAll("a")
       .forEach((a) => a.remove());

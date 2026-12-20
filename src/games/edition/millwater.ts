@@ -151,6 +151,12 @@ export function portrait(i: number) {
 
 export function millwater(c: Pen, round: number, left: number, right: number, t: number) {
   c.save();
+  // Continue the backdrop through the edges of tall and ultrawide viewports.
+  const { a, e, f } = c.getTransform();
+  left = Math.min(left, Math.floor(-e / a));
+  right = Math.max(right, Math.ceil((c.canvas.width - e) / a));
+  const horizon = Math.floor(-f / a);
+  const bottom = Math.max(720, Math.ceil((c.canvas.height - f) / a));
   const { rect, disc, shape } = tools(c),
     width = right - left;
   const sky = c.createLinearGradient(0, 0, 0, bank);
@@ -159,7 +165,7 @@ export function millwater(c: Pen, round: number, left: number, right: number, t:
   sky.addColorStop(0.72, ["#938aa3", "#bd96a1", "#dca192", "#ffb388", "#ffc489", "#ffdc97"][round]);
   sky.addColorStop(1, paper);
   c.fillStyle = sky;
-  c.fillRect(left, -240, width, 960);
+  c.fillRect(left, horizon, width, bottom - horizon);
   for (let x = left; x < right; x += 43)
     disc(x, 18 + 65 * Math.abs(Math.sin(x)), x % 3 ? 1 : 2, paper);
   disc(708, 72 - round * 6, 24, paper);
@@ -211,7 +217,7 @@ export function millwater(c: Pen, round: number, left: number, right: number, t:
   disc(0, 0, 6, brass);
   c.restore();
   rect(left, bank - 28, width, water - bank + 28, 0, "#394861");
-  rect(left, water, width, 720 - water, 0, "#294876");
+  rect(left, water, width, bottom - water, 0, "#294876");
   for (let j = 0; j < 48; j++)
     rect(
       500 - gap / 2 + ((j * 67 + t * 0.034) % gap),
@@ -223,10 +229,10 @@ export function millwater(c: Pen, round: number, left: number, right: number, t:
     );
   for (const x of [left, 500 + gap / 2]) {
     const w = x === left ? 500 - gap / 2 - left : right - x;
-    rect(x, bank, w, 720 - bank, 0, "#402f39");
+    rect(x, bank, w, bottom - bank, 0, "#402f39");
     c.save();
     c.beginPath();
-    c.rect(x, bank, w, 720 - bank);
+    c.rect(x, bank, w, bottom - bank);
     c.clip();
     for (let row = 0; row < 9; row++)
       for (let a = x - (row % 2) * 60; a < x + w; a += 124) {
