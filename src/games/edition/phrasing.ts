@@ -287,6 +287,18 @@ export function equipmentFor(
       if (fittings.length > 2) return;
       const words = body.replace(/\blocked\b ?/, "").split(" ");
       let hue = palette.has(words[0]) ? words.shift()! : "";
+      // Commas in "keycards for red, blue and green safes" have
+      // already become spaces. Each leading color still names a lock.
+      while (
+        hue &&
+        words.length &&
+        palette.has(words[0]) &&
+        (words.length === 1 || !lookup(words.join(" ")))
+      ) {
+        if (paint && paint !== hue) return;
+        keys.push(type === "master" ? "master key" : hue + (type === "card" ? " keycard" : " key"));
+        hue = words.shift()!;
+      }
       const name = words.join(" ");
       const base = lookup(name);
       if (
@@ -328,15 +340,20 @@ export function equipmentFor(
   // reduces "red and blue" to the final paint on a single object.
   function keyList(text: string, contents = false) {
     text = keyPurpose(text) ?? text;
-    if (!/(?:keys?|cards?)$/.test(text) && !(text.includes(" and ") && /key|card/.test(text)))
+    if (
+      !/(?:keys?|cards?|passes|fobs?)$/.test(text) &&
+      !(text.includes(" and ") && /key|card|pass|fob/.test(text))
+    )
       return;
     const list = text.replace(/^(?:a |the )?(?:ring|set|bunch) of /, "");
     if (list === "keys") return;
-    const shared =
-      list.match(/ (keys|keycards|key cards)$/)?.[1] ??
-      (list.includes(" and a ") ? list.match(/ (key|keycard|key card)$/)?.[1] : undefined);
     const parts = list.split(" and ");
     if (list === text && parts.length === 1) return;
+    // Reuse registered key variants, including "access cards" and "room keys".
+    const last = parts.at(-1)!.replace(/^(?:an? |the )/, "");
+    const noun = last.slice(last.indexOf(" ") + 1);
+    const shared =
+      (noun.endsWith("s") || list.includes(" and a ")) && lookup(noun)?.keyType ? noun : undefined;
     // In a chest, an emerald and a blue key are separate rewards.
     // An explicit "set of emerald and blue keys" still names two keys.
     if (contents && list === text && parts.some((p) => bareReward(p) && !keyInside(p))) return;

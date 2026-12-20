@@ -78,6 +78,8 @@ Name the lock when building a key. Try `a key for the red safe`, `a keycard that
 
 Try `a ring of red and blue keys` beside a `red locked chest` and a `blue locked chest`. Choose **Require treasures** twice. Each racer can tap **Take keys** once and unlock both chests. A `yellow keychain with a red key and a blue keycard` opens red and blue locks. Painting the ring yellow does not add a yellow key.
 
+For three locks, type `red, blue and green safes, red, blue and green access cards`. Place the three safes and one set of cards. Choose **Require treasures** three times. Each racer can take all three cards together. You can also ask for `keycards for red, blue and green safes` or put them in `a chest with red, blue and green keycards`.
+
 For a chain of locks, place a `red locked chest`, `a blue safe containing a red key` and `a blue key`. The race hint follows the keys each player has. If the only keys are locked inside each other’s safes, build a matching key to get started.
 
 Make a key hunt with `a safe with a red lock and a blue key` and a `blue locked gate`. Give racers a `red key` to start. Choose **Require treasure** and **Require switch** to require both actions. Each racer opens the safe separately and keeps both keys. Plurals work here too. `A safe with a red lock and blue keys` gives each opener one reusable blue key. For two rewards in one treasure, try `a chest containing a blue key and a yellow keycard`. A `master key in a box` opens any color after you collect it.

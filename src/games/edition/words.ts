@@ -1530,7 +1530,24 @@ export function describe(text: string, selected?: Existing, course = false) {
     if (alternative && traits.get(last) && traits.get(last) === traits.get(alternative[0]))
       applied[applied.length - 1] = alternative[0];
   }
-  const resolved = objectPhrase(applied, word);
+  let resolved = objectPhrase(applied, word);
+  // Three keycard modifiers can exceed the saved name limit even when
+  // the maker's phrase is short. Use a readable, replayable list instead.
+  if (resolved.length > 64 && (base.keyRing || base.lootContainer || base.pack)) {
+    const contents = applied.filter(fixtures.rewardName);
+    const keys = contents.map((m) => fixtures.rewardName(m)!);
+    if (keys.length > 1 && fixtures.keyList(keys.join(" and "))?.join(" ") === contents.join(" ")) {
+      const type = keys[0].split(" ").slice(1).join(" ");
+      const hues = keys.map((key) => key.split(" ")[0]);
+      const list =
+        type && keys.every((key, i) => colors.has(hues[i]) && key === hues[i] + " " + type)
+          ? hues.slice(0, -1).join(", ") + " and " + hues.at(-1) + " " + type + "s"
+          : keys.join(" and ");
+      const outer = applied.filter((m) => !contents.includes(m));
+      resolved =
+        base.keyRing && !outer.length ? list : objectPhrase(outer, word) + " with a set of " + list;
+    }
+  }
   if (base.hatchesTo && [...applied, base.hatchesTo].join(" ").length > 64)
     throw Error("Remove a word to leave room for the hatchling.");
   if (base.cooksTo && [...applied, base.cooksTo].join(" ").length > 64)
@@ -2592,7 +2609,7 @@ function circuitBuild(text: string): CoursePiece | undefined {
 
 // In "red and blue safes" each color describes a separate placement.
 // Preserve separators so a later comma can still end a container's contents.
-function sharedNouns(text: string) {
+function sharedNouns(text: string, single?: CoursePiece) {
   const parts = text.split(/(\s+and\s+|\s*,\s*(?:and\s+)?)/i);
   if (parts.length < 3) return text;
   const entries = parts.map((part, i) => {
@@ -2604,9 +2621,21 @@ function sharedNouns(text: string) {
   });
   for (let i = 2; i < parts.length; i += 2) {
     const end = entries[i];
-    if (!end?.group || !end.suffix || entries[i - 2]?.group !== end.group) continue;
+    if (!end?.group || !end.suffix) continue;
     const item = singlePiece(end.bare);
-    if (!item || item.keyType) continue;
+    if (!item) continue;
+    if (item.keyType) {
+      if (single?.rewards?.length) continue;
+      // Commas within a key list belong to the ring, even after a
+      // separate placement such as "two safes, red, green and blue keys".
+      for (let j = i - 2; j >= 0; j -= 2) {
+        const head = entries[j];
+        if (!head || !colors.has(head.bare.replace(/^(?:set|ring|bunch) of /, ""))) break;
+        parts[j + 1] = " and ";
+        if (head.suffix) break;
+      }
+      continue;
+    }
     const singular = forms.get(item.word);
     const suffix =
       singular && end.suffix.endsWith(item.word) && lookup(item.word) === lookup(singular)
@@ -2632,7 +2661,7 @@ export function coursePiece(
 ): CoursePiece | undefined {
   const piece = singlePiece(text, target, personal);
   if (personal || target || invalidDraft(text) || piece?.keyRing) return piece;
-  const expanded = sharedNouns(text);
+  const expanded = sharedNouns(text, piece);
   if (piece && expanded === text) return piece;
   text = expanded;
   const circuit = circuitBuild(text);
