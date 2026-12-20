@@ -56,7 +56,7 @@ Place a **parked horse** before a low obstacle. Tap **Ride**, then drag up and f
 
 While climbing, riding or driving, **Exit** stays available. The **Grab** button changes to the nearby action, such as **Play** beside a bell or **Eat** beside an apple. Press **F** on a keyboard. Use **Next action** or **R** to choose between targets. Only players who use a switch get credit, even when everyone can hear it.
 
-Try a **long rope**, **magic beanstalk**, **cargo net**, **scaffolding** or **climbing wall** for a vertical route. A **scaffold plank** is a horizontal deck. Add **climbable** to a wall or crate to make a way up, or **unclimbable** to a ladder to block that route.
+Try a **long rope**, **magic beanstalk**, **cargo net**, **scaffolding** or **climbing wall** for a vertical route. As maker, place a fixed ladder, rope or vine through a one-way ledge. Everyone can climb it and step off at different heights. Shared climbs leave each racer’s three personal item credits unchanged. A **scaffold plank** is a horizontal deck. Add **climbable** to a wall or crate to make a way up, or **unclimbable** to a ladder to block that route.
 
 On touchscreens, hold on the course to magnify your aim. A check means the placement fits. Slide outside the course and release to cancel.
 

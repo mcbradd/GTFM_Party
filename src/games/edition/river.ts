@@ -1055,6 +1055,8 @@ export function river(
       pos.y + halfHeight > 470
     )
       return false;
+    // A fixed vertical route can cross one-way shelves so racers can step off at different heights.
+    const throughShelves = staging && idea.fixed && idea.climbPath === "vertical" && angle === 0;
     // While the maker pauses motion, the broad phase still reflects the last step.
     // Check the small set of live colliders at their current transforms instead.
     const ignored = selected?.body.collider(0).handle;
@@ -1069,6 +1071,7 @@ export function river(
         !(staging && racers.some((r) => r.shape.handle === collider.handle)) &&
         collider.handle !== ignored &&
         collider.handle !== meal &&
+        !(throughShelves && shelves.includes(collider)) &&
         collider.intersectsShape(shape, pos, angle)
       )
         open = false;
