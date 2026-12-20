@@ -1939,6 +1939,7 @@ export function describe(text: string, selected?: Existing, course = false) {
     edible,
     pickupOnly: false,
     waterRide: false,
+    placeOnWater: false,
     roadRide: false,
     flavor,
     diet,
@@ -2402,7 +2403,7 @@ export function coursePiece(
       // A shared motor can pause all platforms without changing the
       // individual direction, height or cargo of a rider.
       if (piece.linked || motorSwitch) {
-        if (personal || !piece.fixed) return;
+        if ((personal && piece.linked) || !piece.fixed) return;
         piece.trigger = "device";
         if (piece.linked) piece.switchedOff = true;
       }
@@ -2893,6 +2894,9 @@ export function coursePiece(
         h: sub ? (piece.h / base.h) * 30 : piece.h,
         roadRide: !!piece.wheels,
         waterRide: true,
+        // Wooden cargo can float after a drop. Only an explicit flotation
+        // request or an actual watercraft should start it out in the channel.
+        placeOnWater: !carry || riverCraft(base) || modifiers.includes("floating"),
         floating: true,
         swimming: powered,
         speed: resting || !powered ? 0 : piece.speed || (piece.outlet === "left" ? -95 : 95),

@@ -1283,6 +1283,9 @@ export async function play() {
       if (built.switchedOff) return "Move close and tap Start for wind";
       if (built.airflow) return "Blows " + built.outlet + " · Carries you and your loose builds";
     }
+    if (built.liftRate && built.trigger)
+      return (built.freight ? "Grab cargo first · " : "") + "Ride lift · " +
+        (built.switchedOff ? "Start to move" : "Stop to pause") + " · Exit to step off";
     if (built.freight) return "Grab cargo before boarding · Exit to carry it off";
     if (built.liftRate) return "Ride lift · Up or Down changes direction · Exit to step off";
     if (isEscalator(built))
@@ -1318,6 +1321,7 @@ export async function play() {
     if (mode)
       return (built.waterRide ? "At the quay · " : "") + mode + " to steer, Exit to get off";
     if (built.jumpSpeed && !built.fixed) return "Jumps on landing · Land on top to ride";
+    if (built.handling === "carry" && built.placeOnWater) return "Floats on water. Move close to grab it.";
     if (built.handling === "carry") return "Grab nearby · Drop to release";
     if (built.round && !built.fixed && !built.waterRide)
       return built.metal ? "Rolls on contact · Magnets pull it" : "Push it to roll";

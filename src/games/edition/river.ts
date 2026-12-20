@@ -230,6 +230,9 @@ function transport(piece: Idea) {
 
 export function crossingPiece(text: string) {
   const piece = personalPiece(text);
+  const motor =
+    piece &&
+    (piece.hasBelt || piece.hasWind || piece.hasMagnet || (piece.liftRate && !piece.doorway));
   if (
     !piece ||
     piece.lootContainer ||
@@ -241,7 +244,7 @@ export function crossingPiece(text: string) {
       !(
         piece.fixed &&
         piece.trigger === "device" &&
-        (piece.bouncy || piece.launchSpeed || piece.hasBelt || piece.hasWind || piece.hasMagnet) &&
+        (piece.bouncy || piece.launchSpeed || motor) &&
         !piece.needsPower &&
         !piece.instrument
       )) ||
@@ -262,7 +265,7 @@ export function crossingPiece(text: string) {
   )
     return;
   // Personal devices remain switchable but never enter the shared device list.
-  if (piece.hasBelt || piece.hasWind || piece.hasMagnet) return piece;
+  if (motor) return piece;
   // A personal pad launches its owner on contact. It cannot be used
   // as one of the maker's shared switches.
   return piece.trigger ? { ...piece, trigger: undefined } : piece;
@@ -426,7 +429,7 @@ export function river(
 
     // Keep bridges spanning the gap and floating builds over water.
     // Ordinary solids and cargo should appear beside their owner.
-    if (idea.oneWay || idea.waterRide || idea.hasMagnet) {
+    if (idea.oneWay || idea.placeOnWater || idea.hasMagnet) {
       if (feet >= bank - 140 && pos.x <= terrain.far + 128)
         return { x: midstream, y: idea.fixed ? bank - 16 + idea.h / 2 : bank - 90 };
       if (creek && feet >= bank - 140 && pos.x > creek.left - 180 && pos.x < creek.right + 100)
