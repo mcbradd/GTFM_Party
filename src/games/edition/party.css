@@ -724,3 +724,35 @@ nav[hidden] {
 #crossing input {
   width: min(32vw, 15em);
 }
+/* Leave both thumb zones clear while the personal crossing tools are open. */
+main:has(.touching):has(#crossing:not([hidden])) {
+  --thumb-edge: max(30vw, calc(env(safe-area-inset-right) + 164px));
+}
+main:has(#crossing:not([hidden])) .touch-move {
+  width: 30vw;
+}
+.field.touching ~ #crossing:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  width: min(520px, calc(100vw - 2 * var(--thumb-edge)));
+  gap: 4px;
+  padding: 4px;
+}
+.field.touching ~ #crossing label {
+  font-size: 0;
+  min-width: 0;
+}
+.field.touching ~ #crossing input {
+  width: 100%;
+  min-width: 0;
+  font-size: 16px;
+}
+.field.touching ~ #crossing :is(button, input) {
+  min-height: 40px;
+  padding: 3px 5px;
+}
+@media (max-width: 780px) {
+  .field.touching ~ #crossing:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
