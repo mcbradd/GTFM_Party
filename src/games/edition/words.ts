@@ -32,6 +32,7 @@ export type Traits = {
   riderJumpSpeed?: number;
   launchSpeed?: number;
   pinned?: boolean;
+  liftRate?: number;
   returns?: boolean;
   role?: Costume;
   interest?: Interest;
@@ -2118,6 +2119,32 @@ export function coursePiece(
       };
     }
     if (!raceNoun(base)) return;
+    if (base.liftRate) {
+      if (
+        piece.modifiers.some(
+          (m) =>
+            !colors.has(m) &&
+            ![
+              "rideable",
+              "climbable",
+              "stationary",
+              "tiny",
+              "giant",
+              "tall",
+              "flat",
+              "long",
+              "short",
+              "fast",
+              "slow",
+              "metal",
+              "glass",
+            ].includes(traits.get(m) ?? ""),
+        )
+      )
+        return;
+      const pace = modifiers.includes("fast") ? 1.5 : modifiers.includes("slow") ? 0.6 : 1;
+      return { ...piece, liftRate: base.liftRate * pace, speed: 0 };
+    }
     // Shared treasure can be collected once by each racer. Explicit loose
     // pieces and personal builds keep their ordinary cargo physics.
     if (

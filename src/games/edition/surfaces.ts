@@ -17,6 +17,34 @@ export function surfaces(inherit: Inherit) {
     "fire ladder|fire escape ladder|firefighter ladder|fireman's ladder|rescue ladder|hook ladder|chain ladder|hanging ladder|cable ladder|ship ladder|boarding ladder",
     { w: 46, h: 192, color: "#b3c9db", metal: true, material: "metal" },
   );
+  // Each rider calls their own platform along the shared shaft.
+  inherit(
+    "ladder",
+    "elevator|lift|passenger elevator|passenger lift|service elevator|service lift|vertical lift|platform lift|hydraulic lift|elevator shaft|lift shaft|paternoster|paternoster elevator|paternoster lift",
+    {
+      liftRate: 210,
+      pinned: true,
+      w: 76,
+      h: 214,
+      color: "#4e99ba",
+      material: "metal",
+      metal: true,
+    },
+  );
+  inherit(
+    "elevator",
+    "freight elevator|freight lift|cargo elevator|cargo lift|industrial elevator|construction elevator|construction lift",
+    {
+      liftRate: 140,
+      w: 120,
+      color: "#efa63c",
+    },
+  );
+  inherit("elevator", "express elevator|express lift|high speed elevator|high speed lift", {
+    liftRate: 330,
+    h: 300,
+    color: "#8d7ce6",
+  });
   // All racers can share these paths. Use a plain plank for a horizontal deck.
   inherit(
     "ladder",

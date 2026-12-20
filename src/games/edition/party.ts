@@ -763,7 +763,7 @@ export async function play() {
         binding === "Online" && phase === "race"
           ? [
               cargo ? "Holding " + itemLabel : nearby ? "Near " + itemLabel : "",
-              scene.racers[i].mode?.kind ?? (device && "Target " + device),
+              mode?.item.liftRate ? "Lift" : mode?.kind ?? (device && "Target " + device),
               riding && "Riding",
             ]
               .filter(Boolean)
@@ -1263,6 +1263,7 @@ export async function play() {
       if (built.switchedOff) return "Move close and tap Start for wind";
       if (built.airflow) return "Blows " + built.outlet + " · Carries you and your loose builds";
     }
+    if (built.liftRate) return "Ride lift · Up or Down changes direction · Exit to step off";
     if (built.art === "escalator")
       return "Climb to board · " + (built.switchedOff ? "Start to move" : "Exit to step off");
     if (built.hasBelt) {
@@ -1912,6 +1913,8 @@ export async function play() {
       status.textContent =
         (idea.courseControl === "plate" ? "Land on the plate" : "Use this switch") +
         " to run matching linked machines for everyone.";
+    else if (idea.liftRate)
+      status.textContent = "Ride lift to travel automatically. Up or Down changes your direction. Exit to step off.";
     else if (idea.art === "escalator")
       status.textContent =
         "Climb to board. Use Start or Stop while riding to switch the motor. Exit to step off.";

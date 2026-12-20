@@ -2872,6 +2872,7 @@ export function river(
           kind !== "Climb" ? Math.sign(item.speed) || r.facing : Math.sign(pos.x - center.x) || -1;
         const progress = Math.min(1, Math.max(0, (center.y + item.h / 2 - pos.y - 24) / item.h));
         r.mode = { item, kind, progress, side };
+        if (item.liftRate) r.mode.liftDirection = progress >= 0.5 ? -1 : 1;
         r.jumpBuffer = 0;
         r.standing = undefined;
         r.grace = r.stride = r.launchCooldown = r.liftTicks = 0;
@@ -2884,7 +2885,11 @@ export function river(
         notices.push(
           "P" +
             (racers.indexOf(r) + 1) +
-            (kind === "Drive" ? " driving " : kind === "Ride" ? " riding " : " climbing ") +
+            (kind === "Drive"
+              ? " driving "
+              : kind === "Ride" || item.liftRate
+                ? " riding "
+                : " climbing ") +
             item.name,
         );
       }
@@ -3048,7 +3053,12 @@ export function river(
         if (kind === "Climb") {
           const vertical = m.vertical ?? (m.down ? 1 : m.jump ? -1 : 0);
           const walk = -vertical || (item.climbPath === "steps" ? m.direction : 0);
-          const ascend = walk * 158 + stairLift(item);
+          // The direction belongs to this rider. Another runner can board
+          // or reverse on the same tick without changing this platform.
+          if (item.liftRate && vertical) r.mode.liftDirection = -Math.sign(vertical);
+          const ascend = item.liftRate
+            ? (r.mode.liftDirection ?? 1) * item.liftRate
+            : walk * 158 + stairLift(item);
           if (ascend > 0) {
             r.ascending = true;
             r.descending = false;

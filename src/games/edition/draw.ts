@@ -953,6 +953,32 @@ export function painter(c: CanvasRenderingContext2D) {
       c.restore();
       return;
     }
+    if (o.liftRate) {
+      const left = -w / 2,
+        top = -h / 2;
+      box(left, top, w, h, "#13294188", 5);
+      for (const side of [-1, 1]) {
+        const x = side * (w / 2 - 6);
+        box(x - 6, top, 12, h, ink, 3);
+        box(x - 3, top + 3, 6, h - 6, color, 2);
+        box(side * w * 0.19 - 1, top, 2, h, "#b6cfda");
+      }
+      for (const y of [top, -top - 9]) {
+        box(left, y, w, 9, ink, 3);
+        box(left + 3, y + 2, w - 6, 4, color, 1);
+      }
+      for (const side of [-1, 1]) {
+        const y = side * Math.min(24, h * 0.17);
+        c.save();
+        c.translate(0, y);
+        c.scale(Math.min(1, w / 58), side);
+        path(ink, -13, -6, 0, 7, 13, -6, 13, 1, 0, 14, -13, 1);
+        path(cream, -10, -3, 0, 6, 10, -3, 10, 1, 0, 10, -10, 1);
+        c.restore();
+      }
+      c.restore();
+      return;
+    }
     if (o.art === "ladder") {
       const inset = Math.min(6, w / 6);
       const n = Math.max(3, Math.floor(h / 18));
@@ -3873,11 +3899,18 @@ export function painter(c: CanvasRenderingContext2D) {
           expedition(c, i, { x: 0, y: 0 }, r.facing, 0, wet, true);
           c.restore();
         } else {
-          const stride = r.mode
-            ? Math.sin((r.mode.progress * r.mode.item.h) / 5) * 4
-            : moving
-              ? Math.sin(time / 60) * 4
-              : 0;
+          if (r.mode?.item.liftRate) {
+            const width = r.mode.item.w - 10;
+            box(p.x - width / 2, p.y + 19, width, 10, ink, 3);
+            box(p.x - width / 2 + 2, p.y + 21, width - 4, 6, seatColors[i], 2);
+            box(p.x - width / 2 + 2, p.y + 21, width - 4, 2, cream);
+          }
+          const stride =
+            r.mode && !r.mode.item.liftRate
+              ? Math.sin((r.mode.progress * r.mode.item.h) / 5) * 4
+              : moving
+                ? Math.sin(time / 60) * 4
+                : 0;
           expedition(c, i, p, r.facing, stride, wet, !!r.cargo);
         }
       };
