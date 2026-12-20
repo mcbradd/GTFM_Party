@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+492.1** · [2c2a3a8](https://github.com/mcbradd/GTFM_Party/commit/2c2a3a841637e96d54ac1315f304f752b669e0a8) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50681932734) · Built 2026-12-20T21:25:08.420Z
+Verified **v0.1.2+493.1** · [7d34388](https://github.com/mcbradd/GTFM_Party/commit/7d343880473c35f3d673e18b0bd0ecc6082d03b8) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50683126261) · Built 2026-12-20T21:36:33.505Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [7d34388](https://github.com/mcbradd/GTFM_Party/commit/7d343880473c35f3d673e18b0bd0ecc6082d03b8) | Carry six racers independently on zip lines with braking, reversal and parcel stops (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [2c2a3a8](https://github.com/mcbradd/GTFM_Party/commit/2c2a3a841637e96d54ac1315f304f752b669e0a8) | Give six racers independent climbs and gravity-driven descents on playground, water and ice slides (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [a7354e0](https://github.com/mcbradd/GTFM_Party/commit/a7354e0cd85b87202d57e3107c9074084dd8784b) | Let six racers choose the order of separately hidden matching keys (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [61e0a21](https://github.com/mcbradd/GTFM_Party/commit/61e0a21beaa97657d973918b63f4fe30ed7c3ae1) | Hide matching keys in shared treasure containers for six-player challenges (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
