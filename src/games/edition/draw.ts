@@ -2742,6 +2742,22 @@ export function painter(c: CanvasRenderingContext2D) {
       c.restore();
       return;
     }
+    if (o.art === "pterosaur") {
+      c.scale(w / 100, h / 48);
+      path(ink, -23, -1, -50, -7, -35, 5, -45, 17, -19, 10);
+      box(-30, -7, 56, 24, ink, 11);
+      box(-27, -4, 50, 18, color, 8);
+      path(ink, 2, 1, 15, -13, -1, -24, 28, -17, 50, -3, 25, 2, 17, 11);
+      path(color, 6, 1, 19, -13, 9, -19, 26, -14, 29, -5, 17, 8);
+      path("#ffbf57", 28, -11, 44, -4, 26, -2);
+      disk(21, -9, 5, cream);
+      disk(22, -9, 3, ink);
+      c.rotate(o.sleeping ? -0.45 : Math.sin(time / 118) * 0.36);
+      path(ink, 4, 10, -10, -18, -46, -19, -26, -7, -28, 2, -11, 0, -9, 12);
+      path(color, -1, 7, -12, -15, -36, -16, -22, -8, -24, -2, -9, -4, -7, 8);
+      c.restore();
+      return;
+    }
     if (o.art === "dragon" || o.art === "eagle") {
       const dragon = o.art === "dragon";
       c.scale(w / 100, h / 48);
@@ -3096,7 +3112,7 @@ export function painter(c: CanvasRenderingContext2D) {
       c.restore();
     }
     function riderFacing(item: Prop) {
-      if (item.animal || item.noun === "fish")
+      if (item.animal || item.noun === "fish" || item.noun === "bird")
         return scene.racers.find((r) => r.mode?.item === item)?.mode?.side;
     }
     for (const crossing of scene.crossings[viewer]) {

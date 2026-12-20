@@ -148,6 +148,7 @@ export type Traits = {
     | "tractor"
     | "robot"
     | "eagle"
+    | "pterosaur"
     | "giraffe"
     | "okapi"
     | "camel"
@@ -329,7 +330,8 @@ refine(
 );
 refine("airship|blimp", { art: "airship", color: "#fac755" });
 refine("ufo|flying saucer", { art: "saucer", color: "#ad95eb" });
-refine("dragon", { mountAction: "Ride" });
+refine("dragon|eagle|pterodactyl", { mountAction: "Ride" });
+refine("pterodactyl", { art: "pterosaur", w: 128, h: 52, color: "#c36e42" });
 refine("pegasus", { art: "pegasus", mountAction: "Ride", color: "#ffedfa" });
 refine("skateboard", { wheels: true, speed: 120 });
 refine("car|truck|bus|train", { wheels: true, art: "vehicle", speed: 110, color: "#f8ae40" });
@@ -1245,6 +1247,12 @@ export function describe(text: string, selected?: Existing) {
   const flying =
     has("flying") ||
     (!has("wingless") && !has("parachuting") && !swimming && !heavy && (winged || base.flying));
+  // A giant bird or an animal given flight can carry its creator. Leave
+  // ordinary small birds free to roam unless the player supplies a saddle.
+  const flyingMount =
+    flying &&
+    (base.noun === "bird" || base.animal) &&
+    (has("giant") || has("winged") || has("flying"));
   const descent = !flying && !has("sleeping") && (base.canopy || has("parachuting"));
   // Ice supplies its own chill. A separately applied icy coating survives a material swap.
   const naturallyCold = material === "ice" || (base.cold && base.material !== "ice");
@@ -1477,7 +1485,9 @@ export function describe(text: string, selected?: Existing) {
       (trigger === "source" && has("activated") && connected && !needsPower && !stopped));
   return {
     ...base,
-    mountAction: base.mountAction ?? (has("rideable") && !wheels ? ("Ride" as const) : undefined),
+    mountAction:
+      base.mountAction ??
+      ((has("rideable") || flyingMount) && !wheels ? ("Ride" as const) : undefined),
     unrideable: has("unrideable"),
     riderJumpSpeed:
       jumpSpeed || (base.animal === "horse" || base.ballStyle === "shell" ? 455 * leap : 0),

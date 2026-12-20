@@ -224,7 +224,11 @@ export function crossingPiece(text: string) {
     // Tall mounts need the same headroom as ladders. Placement still checks
     // the full footprint against the banks, terrain and world ceiling.
     piece.h >
-      (piece.climbPath || piece.animal || piece.art === "gust" || piece.ballStyle === "shell"
+      (piece.climbPath ||
+      piece.animal ||
+      (piece.noun === "bird" && modeFor(piece) === "Ride") ||
+      piece.art === "gust" ||
+      piece.ballStyle === "shell"
         ? 240
         : 120)
   )
@@ -508,7 +512,7 @@ export function river(
         return hit && hit.normal1.y > 0.65;
       });
       if (deck >= 0 || bottom >= bank - 1) landOn(r, deck + 1);
-      return;
+      return deck === decks.length - 1;
     }
     if (r.body.linvel().y < -1) return;
     const { x, y } = r.body.translation();
@@ -2635,6 +2639,9 @@ export function river(
     if (Math.abs(x + item.w / 2 - terrain.far) <= 12) return terrain.far;
     if (Math.abs(x - item.w / 2 - terrain.near) <= 12) return terrain.near;
   }
+  // Preserve the normal flight ceiling for small craft, but always let the
+  // feet of a tall mount clear the highest deck before the pilot descends.
+  const approachY = terrain.ledges[terrain.ledges.length - 1].y - 12;
   function steer(item: Prop, horizontal: number, vertical: number) {
     const v = item.body.linvel();
     const pace = Math.abs(item.speed) * 1.6;
@@ -2653,7 +2660,7 @@ export function river(
         x: v.x + (horizontal * speed - v.x) * grip,
         y: item.flying
           ? Math.max(
-              (item.h / 2 + 34 - y) * 8,
+              (Math.min(item.h / 2 + 34, approachY - item.h / 2) - y) * 8,
               Math.min((water - item.h / 2 - y) * 8, vertical * 210),
             )
           : vy,
@@ -2872,7 +2879,8 @@ export function river(
       if (source.conveyor && source.friction) convey(source);
     }
     integrateRace();
-    for (const r of racers) land(r);
+    let landedPilots = 0;
+    for (const r of racers) if (land(r)) landedPilots |= r.bit;
     let attached = false;
     for (const r of racers) {
       if (!r.mode) continue;
@@ -2953,7 +2961,12 @@ export function river(
         flagCarrier &&
         !flagCarrier.fixed &&
         r.shape.contactCollider(flagCarrier.body.collider(0), 1);
-      if (tagged || (Math.abs(x - finish.x) < 30 && Math.abs(y - finish.y) < 54)) {
+      // A tall animal's saddle can sit above the flag. Only count a pilot
+      // on the actual summit this tick, never on a later flyover of it.
+      const flying = r.mode?.item.flying;
+      if (flying && !(landedPilots & r.bit)) continue;
+      const atHeight = Math.abs(y - finish.y) < 54 || (flying && finish === terrain.flag);
+      if (tagged || (Math.abs(x - finish.x) < 30 && atHeight)) {
         leaveMode(r);
         releaseCargo(r);
         r.finished = true;

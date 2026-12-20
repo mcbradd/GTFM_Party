@@ -82,6 +82,8 @@ Try a `trampoline` in the middle of the river. Run to the edge and jump onto it.
 
 Build a `jetpack` or `rocket boots` and tap **Equip**. Run toward the edge, jump and tap **Jump** again in midair for one boost. With `wings`, a `parachute` or even a `parachuting crate`, tap **Pack** and jump from the edge to glide until landing. Hold Down to dive. A `balloon` lifts you briefly. Steer toward the far bank as you tap **Lift**. You can also run into these items to use them. Each personal pickup is single-use and takes one build. Your own food gives you speed. Only the maker’s snacks count toward a collection goal.
 
+Try an `eagle`, `pterodactyl`, `giant owl` or `a pig with wings`. Tap **Ride**, fly over the flag and steer down until your mount lands on the top deck. A flyover alone earns no credit.
+
 Build a `helicopter`, `flying car`, `magic carpet`, `dragon` or `rideable flying crate`. Tap **Drive** or **Ride**, then drag up and forward. Once you are above the flag, steer down to land on the top deck. You can finish aboard your creation. Complete the maker’s objectives too, including any switches or pickups.
 
 Build a `kayak`, `raft` or `jet ski`, run to the edge of the quay and tap **Drive**. Steer across the water. Tap **Exit** against the far bank to step ashore. To cross by road, build a `plank` and a `car`, `bicycle` or `horse`. Tap **Drive** or **Ride** beside it. Your own bridge supports your vehicle. The dotted bridges belong to other racers.
