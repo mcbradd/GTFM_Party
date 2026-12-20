@@ -2612,7 +2612,7 @@ export function river(
   }
   // An explicit paint color selects a circuit. Unpainted controls share
   // the default circuit regardless of the artwork's built-in color.
-  function controls(control: Prop, machine: Prop) {
+  function controls(control: Idea, machine: Idea) {
     return (
       machine.linked &&
       !!control.courseControl &&

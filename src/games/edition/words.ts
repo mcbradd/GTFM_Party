@@ -2488,7 +2488,7 @@ export function legacyPlaceName(name: string, version: number) {
 
 export type CoursePiece = ReturnType<typeof describe> & {
   // Maker suggestion only. Each placed endpoint has its own saved name.
-  pairedBuild?: string;
+  nextBuilds?: string[];
   miniature?: ReturnType<typeof describe>;
   rewards?: ReturnType<typeof describe>[];
 };
@@ -2498,44 +2498,82 @@ function finishModifier(word: string) {
   return colors.has(word) || markings.has(word);
 }
 
-// A circuit needs two positions. Resolve the requested endpoint first,
-// then offer the other one using the same words as an ordinary build.
-function circuitPair(text: string): CoursePiece | undefined {
+function circuitColor(piece: CoursePiece) {
+  return (piece.doorway ? piece.lockTint : piece.motorTint)?.name ?? piece.sampleColor;
+}
+
+// Try the longest complete object first. The "and" in a hotel with a
+// gate and stairs belongs to the hotel, even in a list of machines.
+function circuitSide(text: string) {
+  const parts = text.split(" and ");
+  const result: { name: string; piece: CoursePiece }[] = [];
+  while (parts.length) {
+    if (result.length === 8) return;
+    let count = parts.length;
+    for (; count; count--) {
+      let name = parts.slice(0, count).join(" and ");
+      if (result.length)
+        name = name.replace(
+          /^(?:(?:open|unlock|start|power|control|activate)s?|turns? on|switch(?:es)? on) /,
+          "",
+        );
+      name = name.replace(/^(?:an?|the) /, "");
+      const quantity = name.match(/^([1-7]|one|two|three|four|five|six|seven) /);
+      let copies = 1;
+      if (quantity) {
+        copies =
+          Number(quantity[1]) ||
+          "zero one two three four five six seven".split(" ").indexOf(quantity[1]);
+        name = name.slice(quantity[0].length);
+        if (forms.has(name)) name = useName(name);
+      }
+      let piece = singlePiece(name);
+      if (!piece?.courseControl && !piece?.linked) {
+        name = "linked " + name;
+        piece = singlePiece(name);
+      }
+      if (!piece?.courseControl && !piece?.linked) continue;
+      if (result.length && !!result[0].piece.courseControl !== !!piece.courseControl) return;
+      if (result.length + copies > 8) return;
+      for (let i = 0; i < copies; i++) result.push({ name, piece });
+      break;
+    }
+    if (!count) return;
+    parts.splice(0, count);
+  }
+  return result;
+}
+
+function circuitBuild(text: string): CoursePiece | undefined {
   const phrase = searchKey(text);
   const pair = phrase.match(
-    /^(.+?) (?:(?:that|which) )?(?:(?:is )?(?:controlled|powered|operated|activated|opened|triggered) by|(?:opens|starts|runs|turns on) with|(?:linked|connected|wired) to|for|to (?:open|unlock|start|power|control|activate|turn on)|opens|unlocks|starts|powers|controls|activates|turns on) (.+)$/,
+    /^(.+?) (?:(?:that|which) )?(?:(?:(?:is|are) )?(?:controlled|powered|operated|activated|opened|triggered) by|(?:opens?|starts?|runs?|turns? on) with|(?:linked|connected|wired) to|for|(?:to |that |which )(?:open|unlock|start|power|control|activate|turn on)|opens|unlocks|starts|powers|controls|activates|turns on) (.+)$/,
   );
   if (!pair) return;
-  const first = pair[1].replace(/^(?:an?|the) /, "");
-  const second = pair[2].replace(/^(?:an?|the) /, "");
-  const initial = singlePiece(first);
-  const controlFirst = !!initial?.courseControl;
-  let controlName = controlFirst ? first : second;
-  let machineName = controlFirst ? second : first;
-  let control = controlFirst ? initial : singlePiece(second);
-  if (!control?.courseControl) return;
-  let machine = controlFirst ? singlePiece(second) : initial;
-  if (!machine?.linked) {
-    machineName = "linked " + machineName;
-    machine = singlePiece(machineName);
+  const left = circuitSide(pair[1]);
+  if (!left) return;
+  const right = circuitSide(pair[2]);
+  if (!right || !!left[0].piece.courseControl === !!right[0].piece.courseControl) return;
+  const group = [...left, ...right];
+  if (group.length > 8) return;
+  const hue = group.map(({ piece }) => circuitColor(piece)).find(Boolean);
+  if (hue) {
+    for (const part of group) {
+      if (!circuitColor(part.piece)) {
+        part.name = hue + " " + part.name;
+        const painted = singlePiece(part.name);
+        if (
+          !painted ||
+          !!painted.courseControl !== !!part.piece.courseControl ||
+          (!painted.courseControl && !painted.linked)
+        )
+          return;
+        part.piece = painted;
+      }
+      if (circuitColor(part.piece)?.replace("grey", "gray") !== hue.replace("grey", "gray")) return;
+    }
   }
-  if (!machine?.linked) return;
-  const tint =
-    (machine.doorway ? machine.lockTint : machine.motorTint)?.name ?? machine.sampleColor;
-  if (tint && !control.sampleColor) {
-    controlName = tint + " " + controlName;
-    control = singlePiece(controlName);
-  } else if (!tint && control.sampleColor) {
-    machineName = control.sampleColor + " " + machineName;
-    machine = singlePiece(machineName);
-  }
-  if (!control?.courseControl || !machine?.linked) return;
-  const color =
-    (machine.doorway ? machine.lockTint : machine.motorTint)?.name ?? machine.sampleColor;
-  if (color?.replace("grey", "gray") !== control.sampleColor?.replace("grey", "gray")) return;
-  return controlFirst
-    ? { ...control, pairedBuild: machineName }
-    : { ...machine, pairedBuild: controlName };
+  return { ...group[0].piece, nextBuilds: group.slice(1).map(({ name }) => name) };
 }
 
 export function coursePiece(
@@ -2543,7 +2581,7 @@ export function coursePiece(
   target?: Existing & { name?: string },
   personal = false,
 ): CoursePiece | undefined {
-  return singlePiece(text, target, personal) ?? (personal ? undefined : circuitPair(text));
+  return singlePiece(text, target, personal) ?? (personal ? undefined : circuitBuild(text));
 }
 
 function singlePiece(

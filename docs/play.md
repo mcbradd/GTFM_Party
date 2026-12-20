@@ -36,7 +36,9 @@ Use WASD, choose **Add arrows** for a second keyboard player and press a button 
 
 As maker, place a `switch`, `lever` or `red push button` and choose **Require switch**. Each racer must get close and tap **Flip** or **Press** (E). Players who act on the same tick all get credit and the signal changes once. It starts off unless you type something like `activated green lever`.
 
-Type `a tower with a gate and stairs controlled by a red lever`. Place the tower, then tap again where you want the lever. You can start with the control too. Try `a blue button that opens a hotel with a door and an elevator`. Each connection uses two pieces. The game fills in the second name and matches the color. All linked machines on that color respond together. Choose **Require switch** for individual credit.
+Type `a tower with a gate and stairs controlled by a red lever`. Place the tower, then tap again where you want the lever. You can start with the control too. Try `a blue button that opens a hotel with a door and an elevator`. Each object takes one course slot. The game fills in the second name and matches the color. All linked machines on that color respond together. Choose **Require switch** for individual credit.
+
+Try `a red lever that opens a gate and starts a fan`. Tap once for the lever, once for the gate and once for the fan. **Undo** takes you back one placement. Type a new phrase to stop placing the remaining pieces. For two ways to open the same gate, try `a lever and a pressure plate connected to a gate`. Either control can keep it open. You can also name quantities, as in `two switches for a gate`.
 
 Place a `red lever` near the start and a `red linked moving walkway` across the gap. Flip the lever to start the belt for everyone. Add a `blue pressure plate` and a `blue linked fan` for a second route. A machine runs while any switch or plate of its color is on. Omit the color on both to link them together. The letters after ← show which controls run a machine. Without a matching control, operate it up close. Only the racers who use the controls earn switch credit.
 
