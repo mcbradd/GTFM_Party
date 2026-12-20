@@ -743,7 +743,7 @@ const colors = new Map(
     "dark-green": "#126743",
   }),
 );
-const fixtures = equipmentFor(nouns, forms, colors.keys(), courseFood);
+const fixtures = equipmentFor(nouns, forms, lookup, colors.keys(), courseFood);
 const traits = new Map<string, string>();
 for (const group of [
   "striped stripy stripey banded tiger-striped",

@@ -56,7 +56,7 @@ Open `a lunchbox with a sandwich and coffee`, `a picnic basket with an apple and
 
 Place `a chest containing a jetpack and wings`. Tap **Open**, jump, then jump again in midair for a boost. The wings open as you descend. Each racer gets the contents once. Try `rocket boots in a box`, `a safe with a red lock and a jetpack and a blue key` or `a crate containing a parachute`. With `a crate with a parachute`, the crate itself floats down.
 
-Make a key hunt with `a safe with a red lock and a blue key` and a `blue locked gate`. Give racers a `red key` to start. Choose **Require treasure** and **Require switch** to require both actions. Each racer opens the safe separately and keeps both keys. For two rewards in one treasure, try `a chest containing a blue key and a yellow keycard`. A `master key in a box` opens any color after you collect it.
+Make a key hunt with `a safe with a red lock and a blue key` and a `blue locked gate`. Give racers a `red key` to start. Choose **Require treasure** and **Require switch** to require both actions. Each racer opens the safe separately and keeps both keys. Plurals work here too. `A safe with a red lock and blue keys` gives each opener one reusable blue key. For two rewards in one treasure, try `a chest containing a blue key and a yellow keycard`. A `master key in a box` opens any color after you collect it.
 
 For a treasure hunt, place a `blue locked treasure chest` and a `blue keycard`. Choose **Require treasure**. Take the card and tap **Unlock** beside the chest. Each racer opens it separately. Colored dots show who still needs it. A plain `treasure chest` opens without a key. A `safe` or `lockbox` needs a key by default. Mix treasure with food or drinks and choose **Require items** to set a combined goal.
 

@@ -32,6 +32,7 @@ const equipment = {
 export function equipmentFor(
   nouns: ReadonlyMap<string, Traits>,
   forms: ReadonlyMap<string, string>,
+  lookup: (name: string) => Traits | undefined,
   colors: Iterable<string>,
   courseFood: (base: Traits) => boolean,
 ) {
@@ -82,7 +83,7 @@ export function equipmentFor(
     const name = text.replace(/^(?:a|an|the) /, "").replace(/ inside$/, "");
     const first = name.split(" ")[0];
     const hue = palette.has(first) ? first : "";
-    const type = nouns.get(hue ? name.slice(hue.length + 1) : name)?.keyType;
+    const type = lookup(hue ? name.slice(hue.length + 1) : name)?.keyType;
     if (!type) return;
     const key = type === "master" ? "master key" : type === "card" ? "keycard" : "key";
     const reward = hue ? hue + " " + key : key;
@@ -147,8 +148,8 @@ export function equipmentFor(
     contents,
     rewards,
     rewardInside,
-    isChest: (word: string) => !!nouns.get(word)?.lootContainer,
-    holdsItems: (word: string) => !!(nouns.get(word)?.lootContainer || nouns.get(word)?.pack),
+    isChest: (word: string) => !!lookup(word)?.lootContainer,
+    holdsItems: (word: string) => !!(lookup(word)?.lootContainer || lookup(word)?.pack),
   };
 }
 const materials =
