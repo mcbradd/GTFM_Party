@@ -191,7 +191,7 @@ function animalHint(idea: ReturnType<typeof describe>) {
 export async function play() {
   await R.init();
   document.body.innerHTML = `<main class="play-surface">
- <header><h1>GTFM_Party</h1><strong></strong><time></time><button id="endRace" hidden popovertarget="scoreNow">End race</button><div popover id="scoreNow">Unfinished racers will miss this round. <button>Score now</button><button popovertarget="scoreNow" popovertargetaction="hide">Cancel</button></div><div class="modes"><button data-fullscreen>Fullscreen</button><button id="sound" aria-pressed="false">Sound off</button><a href="?online">Online</a><a href="?handoff">2-player handoff</a><a href="?solo">Solo</a><a href="?classic">Classic</a></div></header>
+ <header><h1>GTFM_Party</h1><strong></strong><time></time><button id="endRace" hidden>End race</button><dialog id="scoreNow" aria-label="End race">Unfinished racers will miss this round. <button>Score now</button><button>Cancel</button></dialog><div class="modes"><button data-fullscreen>Fullscreen</button><button id="sound" aria-pressed="false">Sound off</button><a href="?online">Online</a><a href="?handoff">2-player handoff</a><a href="?solo">Solo</a><a href="?classic">Classic</a></div></header>
  <section></section>
  <div id="dispatch" hidden></div>
  <div id="raceGoal" hidden></div>
@@ -2277,7 +2277,9 @@ export async function play() {
     window.addEventListener("pagehide", releaseInputs);
   }
   const endRace = get<HTMLButtonElement>("#endRace");
-  const scoreNow = get("#scoreNow");
+  const scoreNow = get<HTMLDialogElement>("#scoreNow");
+  endRace.onclick = () => scoreNow.showModal();
+  get<HTMLButtonElement>("#scoreNow button:last-child").onclick = () => scoreNow.close();
   get<HTMLButtonElement>("#scoreNow button").onclick = () => {
     if (phase === "race" && room?.seat === 0 && raceSeconds === Infinity) endRound();
   };
@@ -2287,7 +2289,7 @@ export async function play() {
   }
   function finish() {
     endRace.hidden = true;
-    if (scoreNow.matches(":popover-open")) scoreNow.hidePopover();
+    scoreNow.close();
 
     const missed = scene.racers.map((r, seat) => {
       const pending = [];
