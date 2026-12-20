@@ -1,0 +1,32 @@
+# English frequency targets for the shared maker course
+
+The ranked list in [english-frequency.json](english-frequency.json) uses the
+[Universal Dependencies English Web Treebank r2.16](https://github.com/UniversalDependencies/UD_English-EWT/tree/4c89b5833a70aa5ed3a00bad2f23f57992cc7df8).
+Zipf describes rank and frequency. It does not specify a corpus or a fixed
+dictionary. We use observed counts, accumulated separately for common nouns
+and adjectives until each reaches 80% of its token count. All words tied at
+that rank are included. This is a sample of web English with some specialist
+terms, particularly from email.
+
+Count lowercased lemmas from integer token rows across train, dev and test.
+Keep NOUN and ADJ, including a spelling in both when appropriate. Count words
+made of English letters with optional internal hyphens or apostrophes.
+Proper names tagged PROPN, numeric forms, file paths and punctuation are
+outside this definition.
+
+| Part of speech | Lemmas | Selected tokens | Eligible tokens | Cutoff |
+| --- | ---: | ---: | ---: | ---: |
+| NOUN | 1,646 | 34,901 | 42,248 | 5 |
+| ADJ | 498 | 13,587 | 16,743 | 6 |
+
+Run `node scripts/recount-english.mjs path/to/UD_English-EWT` on that checkout.
+Run `node scripts/check-english.mjs` to load every entry through Vite, check
+a modifier on a compatible noun or edit, reload the shared course and run
+twelve simulation ticks with six racers. Set RELEASE_SHA to also place each
+entry in Chromium and check the public editor's copied course. The published
+online match checks scoring and maker rotation separately.
+
+The frequency table derives from Universal Dependencies English Web Treebank
+annotations © 2013–2021 by The Board of Trustees of The Leland Stanford Junior
+University. The aggregated and filtered frequency table is distributed under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

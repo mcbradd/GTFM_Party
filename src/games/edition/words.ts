@@ -1,14 +1,15 @@
-import { trailingTraits } from "./phrasing.ts";
-import { adjectiveSpec, briefs, definition, orderOf } from "./vocabulary.ts";
-import { type Definition } from "./objects.ts";
-import { diets, flavors, mealNames, type Diet, type Flavor } from "./food.ts";
-import type { Costume, Interest } from "./roles";
-import type { Coating } from "./surfaces";
-import { nursery } from "./nursery.ts";
-import { offline } from "./power.ts";
-import { invalidDraft, nounForms, searchKey } from "./spellings.ts";
-import { readings } from "./meanings.ts";
+import { addEnglish, addQualities, cardSubjects, type concepts, markings } from "./english.ts";
+import { type Diet, diets, type Flavor, flavors, mealNames } from "./food.ts";
 import { extendLibrary } from "./lexicon.ts";
+import { readings } from "./meanings.ts";
+import { nursery } from "./nursery.ts";
+import type { Definition } from "./objects.ts";
+import { trailingTraits } from "./phrasing.ts";
+import { offline } from "./power.ts";
+import type { Costume, Interest } from "./roles";
+import { invalidDraft, nounForms, searchKey } from "./spellings.ts";
+import type { Coating } from "./surfaces";
+import { adjectiveSpec, briefs, definition, orderOf } from "./vocabulary.ts";
 
 type Kind = "plank" | "crate" | "spring" | "ball" | "boat" | "cloud" | "rocket" | "fish" | "bird";
 type Lure = "toy" | "fish" | "produce" | "meat" | "cheese";
@@ -17,6 +18,8 @@ export type Mood = "loyal" | "shy" | "angry" | "curious" | "hungry" | "thirsty" 
 export type Instrument =
   "bell" | "gong" | "drum" | "keys" | "strings" | "horn" | "flute" | "speaker" | "alarm";
 export type Traits = {
+  concept?: keyof typeof concepts;
+  icon?: string;
   objectSpec?: Definition;
   sensor?: "plate" | "abacus" | "sundial" | "wind";
   optic?: "scope" | "camera" | "giant" | "eye";
@@ -617,6 +620,7 @@ refine(
   { courseControl: "plate" },
 );
 refine("button|push button|pushbutton", { courseControl: "button", w: 58, h: 34 });
+addEnglish(nouns);
 // A plural still names one placement. Keep these forms out of prefix suggestions.
 const { forms, pluralsOnly } = nounForms(nouns);
 
@@ -892,6 +896,7 @@ for (const group of [
   const names = group.split(" ");
   for (const name of names) traits.set(name, names[0]);
 }
+addQualities(traits);
 // One substitution, missing/extra letter or adjacent transposition.
 function near(a: string, b: string) {
   if (Math.abs(a.length - b.length) > 1 || a === b) return false;
@@ -1116,6 +1121,8 @@ for (const group of [
   for (const key of group.split(" ")) categories.set(key, group);
 }
 function category(word: string) {
+  const print = markings.get(word);
+  if (print) return "emblem-" + print.group;
   if (colors.has(word) || traits.get(word) === "unpainted") return "color";
   const key = traits.get(word);
   return key && (categories.get(key) ?? key);
@@ -1759,7 +1766,7 @@ export function describe(text: string, selected?: Existing, course = false) {
                 : base.pattern,
 
     sparkle: has("sparkly"),
-    opacity: has("invisible") ? 0 : has("translucent") ? 0.42 : 1,
+    opacity: has("invisible") ? (course ? 0.22 : 0) : has("translucent") ? 0.42 : 1,
     grows: base.grows,
     waterDrop: !!base.waterDrop,
     respondsToFire: !!base.respondsToFire || has("firefighting"),
@@ -1791,6 +1798,7 @@ export function describe(text: string, selected?: Existing, course = false) {
           ? 0
           : undefined,
     modifiers: applied,
+    emblem: applied.filter((w) => markings.has(w)).join(" "),
     fragile:
       !has("sturdy") &&
       (has("fragile") ||
@@ -1838,6 +1846,7 @@ export function describe(text: string, selected?: Existing, course = false) {
 
     speed: speed * (has("left") ? -1 : 1),
     fixed,
+    // Printed designs add a raised tread. Explicit surface coatings take priority.
     friction:
       coating === "oily"
         ? 0
@@ -1849,7 +1858,9 @@ export function describe(text: string, selected?: Existing, course = false) {
               ? 3
               : has("slippery") || cold
                 ? 0
-                : (base.gripFactor ?? 0.85),
+                : has("dry")
+                  ? 1.1
+                  : (base.gripFactor ?? (applied.some((w) => markings.has(w)) ? 1.25 : 0.85)),
     density: heavy ? 5 : has("light") ? 0.2 : 1,
     floating:
       !has("sinking") &&
@@ -1880,6 +1891,18 @@ const controlTraits = new Set([
   "wooden",
 ]);
 const courseTraits = new Set([
+  "emblem",
+  "young",
+  "burning",
+  "warm",
+  "invisible",
+  "unlit",
+  "dry",
+  "electric",
+  "glowing",
+  "sturdy",
+  "visible",
+  "unpainted",
   "noisy",
   "silent",
   "drinkable",
@@ -2072,7 +2095,12 @@ for (const key of orderOf(briefs)) {
   communityObjects.set(name, spec);
 }
 if (files.size) throw Error("Unreviewed vocabulary: " + [...files.keys()].join(", "));
-export const courseNames = [...nouns].filter(([, base]) => raceNoun(base)).map(([name]) => name);
+function cardSubject(word: string, base: Traits) {
+  return base.concept === "person" || cardSubjects.has(forms.get(word) ?? word);
+}
+export const courseNames = [...nouns]
+  .filter(([word, base]) => raceNoun(base) || cardSubject(word, base))
+  .map(([name]) => name);
 // A material can release shared scenery for cargo puzzles. Personal climbs
 // need an anchor, so supply it unless the player specified movement or weight.
 export function personalPiece(text: string) {
@@ -2114,13 +2142,13 @@ export function coursePiece(
     const base = lookup(piece.word);
     if (!base) return;
     const modifiers = piece.modifiers.map((m) => traits.get(m));
-    if (modifiers.includes("collectible")) {
+    if (modifiers.includes("collectible") || (!raceNoun(base) && cardSubject(piece.word, base))) {
       if (
         personal ||
         piece.modifiers.some(
           (m) =>
             !colors.has(m) &&
-            !["collectible", "tiny", "giant", "stationary", "locked", "open"].includes(
+            !["collectible", "emblem", "tiny", "giant", "stationary", "locked", "open"].includes(
               traits.get(m) ?? "",
             ),
         )
@@ -2132,6 +2160,9 @@ export function coursePiece(
       return {
         ...describe("crate"),
         name: piece.name,
+        useKey: piece.useKey,
+        emblem: piece.emblem,
+        concept: piece.concept,
         word: piece.word,
         modifiers: piece.modifiers,
         w: 72 * scale,
@@ -2675,7 +2706,10 @@ export function coursePiece(
         !active.bouncy &&
         !active.launchSpeed &&
         !active.airflow &&
-        !active.magnetic
+        !active.magnetic &&
+        !active.glow &&
+        !active.broodRange &&
+        !active.powerSource
       ) {
         if (!active.conveyor) return;
         // A slick belt is usable terrain, but switching it would have no effect.

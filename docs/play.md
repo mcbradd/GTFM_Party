@@ -40,6 +40,8 @@ Place a `red lever` near the start and a `red linked moving walkway` across the 
 
 Place a `gate`, `sliding door` or `portcullis` across a route. Tap **Open** or **Close** nearby (E on foot, F while driving). Choose **Require switch** to count operating a gate. A gate marked **WAIT** closes once the opening is clear. For a remote entrance, place a `blue locked gate` with a `blue lever` or `blue pressure plate`. A matching control takes priority over keys. A `linked gate` also accepts manual operation when it has no matching control.
 
+Try `time` for a conveyor, `idea` for a spring, `problem` for a slippery obstacle or `price` for a coin that each racer can collect. Words for concepts show a sign on their course piece. Descriptive words like `excellent` print a raised label for more grip. Combine categories with `excellent old bridge`. A physical adjective changes its matching trait, as in `quick car` or `strong crate`.
+
 Make a scavenger hunt with `a soccer ball I can collect`, `collectible sunflower` and `collectable toy car`. Choose **Require cards** and tap again to increase the number needed. Each racer can run through a card or tap **Collect** in reach. Only the maker places cards. The card you get from `collectible key` shows a picture of a key. Use `key` or `keycard` for a working key.
 
 Place a `gold coin` and a `ruby` and choose **Require treasures** twice to require both. Run through each one or tap **Collect** in reach. Each pickup fades for you and stays available to your rivals. A course of only coins or gems shows **Require coins** or **Require gems**. Use `loose coin` for cargo. Personal creations never count toward the maker’s collection goal.

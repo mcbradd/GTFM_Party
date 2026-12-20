@@ -1,6 +1,7 @@
 import { faceOffset, spiralOffset, stairLift } from "./actions";
-import { pixelLayer, objectiveTiles, palette } from "./pixelArt";
+import { markings } from "./english";
 import { courier as expedition, millwater, pressColors } from "./millwater";
+import { objectiveTiles, palette, pixelLayer } from "./pixelArt";
 import { type RaceMarker, raceTags } from "./raceTags";
 import {
   bank,
@@ -290,6 +291,29 @@ export function painter(c: CanvasRenderingContext2D) {
   }
   const raster = pixelLayer();
   function object(...args: Parameters<typeof paintObject>) {
+    renderObject(...args);
+    const [o, p, angle, time] = args;
+    if (!o.icon && !o.emblem) return;
+    // Keep the collision outline, device lights and pickup caption clear.
+    const label = [o.emblem, o.icon && o.word].filter(Boolean).join(" ");
+    const icon = o.emblem ? markings.get(o.emblem.split(" ")[0])?.icon : o.icon;
+    const width = Math.min(140, Math.max(44, o.w - 6));
+    const height = Math.min(20, Math.max(12, o.h - 4));
+    c.save();
+    c.translate(p.x, p.y);
+    c.rotate(angle);
+    if (o.miniature || !o.icon) c.translate(0, -o.h / 2 - 6);
+    box(-width / 2, -height / 2, width, height, ink, 5);
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.fillStyle = cream;
+    c.font = "bold " + Math.floor(height * 0.78) + "px system-ui";
+    c.fillText(label, 8, 1, width - 21);
+    c.fillStyle = o.color ?? "#ffd372";
+    c.fillText(icon ?? "", -width / 2 + 10, 1 + Math.sin(time / 230), 14);
+    c.restore();
+  }
+  function renderObject(...args: Parameters<typeof paintObject>) {
     if (!pixelWorld || args[0].miniature) return paintObject(...args);
     const target = c;
     raster(target, args[1], (pen) => {
