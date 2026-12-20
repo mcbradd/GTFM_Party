@@ -1793,12 +1793,17 @@ export function coursePiece(
     // Keep naturally heavy scenery (rocks, pillars) anchored by default.
     const denseLoad =
       movableLoad && !piece.launchSpeed && (piece.metal || modifiers.includes("stone"));
-    // Material swaps must not turn loose cargo into anchored terrain.
-    // Hand-sized cargo keeps its grab action and floats when released.
+    // Inherited wood floats like explicitly wooden cargo once released.
+    // Plain terrain still starts anchored, including the opening plank.
+    const sinking = modifiers.includes("sinking");
+    const released = modifiers.includes("loose");
+    const looseLoad =
+      normallyLoose || released || modifiers.includes("light") || modifiers.includes("heavy");
     const woodenLoad =
       movableLoad &&
       piece.material === "wood" &&
-      piece.floating &&
+      !sinking &&
+      (piece.floating || looseLoad) &&
       !piece.launchSpeed &&
       !piece.wheels &&
       !piece.thrust &&
@@ -1811,10 +1816,8 @@ export function coursePiece(
       modifiers.includes("floating") ||
       modifiers.includes("swimming") ||
       woodenLoad;
-    const sinking = modifiers.includes("sinking");
     const afloat = !sinking && !piece.flying && mobile && !piece.diving && watercraft;
     const rolling = mobile && piece.wheels && !airborne && !afloat;
-    const released = modifiers.includes("loose");
     // A material edit releases ordinary terrain. Preserve explicit anchors in
     // typed phrases and saved courses, including old "fixed metal" layouts.
     const materialWord = (word: string) => category(word) === category("metal");
