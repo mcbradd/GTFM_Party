@@ -1945,7 +1945,7 @@ export async function play() {
       status.textContent = scene.remotelyControlled(placed)
         ? "Linked. Any matching switch or plate can run this machine."
         : "Add a " +
-          (idea.stepTint ? idea.stepTint.name + " " : idea.sampleColor ? idea.sampleColor + " " : "") +
+          (idea.motorTint ? idea.motorTint.name + " " : idea.sampleColor ? idea.sampleColor + " " : "") +
           "lever or pressure plate to control it from afar. Until then, use it up close.";
     else if (idea.courseControl && scene.props.some((machine) => scene.controls(placed, machine)))
       status.textContent =
@@ -1955,6 +1955,8 @@ export async function play() {
       status.textContent = "Drive on land and water. Steer into the bank at the surface to climb ashore.";
     else if (idea.waterRide && idea.diving && modeFor(idea))
       status.textContent = "Place over water. Drive to dive with Down and surface with Up. Exit at the bank.";
+    else if (idea.liftRate && idea.trigger)
+      status.textContent = "Ride lift to board. Start or Stop controls all platforms. Up or Down changes your direction.";
     else if (idea.freight)
       status.textContent = "Grab a load, then ride with it beside the shaft. Exit before dropping it.";
     else if (idea.liftRate)

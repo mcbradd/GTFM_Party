@@ -951,9 +951,9 @@ export function river(
       for (const source of pieces) if (source.hasWind) source.streams = undefined;
   }
   function toggleDevice(item: Prop) {
-    if (item.doorway && racers.length) {
+    if ((item.doorway || item.liftRate) && racers.length) {
       item.switchedOff = !item.switchedOff;
-      moveGate(item);
+      if (item.doorway) moveGate(item);
       return true;
     }
     return edit(item, describe(item.switchedOff ? "activated" : "triggered", item));
@@ -2546,7 +2546,7 @@ export function river(
     return (
       machine.linked &&
       !!control.courseControl &&
-      matchingColor(machine, control, machine.doorway ? machine.lockTint : machine.stepTint)
+      matchingColor(machine, control, machine.doorway ? machine.lockTint : machine.motorTint)
     );
   }
   function remotelyControlled(machine: Prop) {
@@ -2571,6 +2571,7 @@ export function river(
           !remotelyControlled(p) &&
           (p.doorway ||
             p.switchedOff ||
+            p.liftRate ||
             p.noise ||
             p.bouncy ||
             p.launchSpeed ||
@@ -3145,7 +3146,7 @@ export function river(
     const activated = racers.map((r, i) =>
       !r.finished && (r.mode ? inputs[i].take : inputs[i].use) ? r.target : undefined,
     );
-    // Boarding an escalator or entering an open stairwell is independent
+    // Boarding a lift, escalator or open stairwell is independent
     // for each rider. Only an explicit switch press earns switch credit.
     const switches = activated.map((item, i) =>
       item?.trigger === "device" && !racers[i].mode && modeFor(item) ? undefined : item,
@@ -3202,7 +3203,9 @@ export function river(
           const wasMoving = r.mode.liftDirection;
           if (item.liftRate && vertical) r.mode.liftDirection = -Math.sign(vertical);
           const ascend = item.liftRate
-            ? (r.mode.liftDirection ?? 1) * item.liftRate
+            ? item.switchedOff && !item.doorway
+              ? 0
+              : (r.mode.liftDirection ?? 1) * item.liftRate
             : walk * 158 + stairLift(item);
           if (ascend > 0) {
             r.ascending = true;

@@ -5,7 +5,8 @@ export function isEscalator(item: Idea) {
 }
 
 export function modeFor(item: Idea) {
-  if (item.climbPath && (item.doorway ? item.passage : isEscalator(item))) return "Climb";
+  if (item.climbPath && (item.doorway ? item.passage : item.liftRate || isEscalator(item)))
+    return "Climb";
   // An explicit switch must remain usable for each player's objective.
   if (item.trigger === "device" || item.pickupOnly) return;
   if (!item.fixed && !item.sleeping && !item.unrideable) {

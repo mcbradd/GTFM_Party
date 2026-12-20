@@ -1003,6 +1003,9 @@ for (const [name, color] of colors) {
     ["-gated", "gated"],
     ["-keyed", "locked"],
     ["-escalator", "stepped"],
+    ["-lift", "lift-equipped"],
+    ["-express-lift", "lift-equipped"],
+    ["-freight-lift", "lift-equipped"],
   ]) {
     traits.set(name + suffix, trait);
     fixturesByColor.set(name + suffix, { name, color });
@@ -1566,8 +1569,8 @@ export function describe(text: string, selected?: Existing, course = false) {
   const pace =
     (base.wheels && !wheels ? 0 : base.speed) ||
     (mood || wheels || swimming || (winged && flying) || has("self-propelled") ? 105 : 0);
-  const stepTint = fixturesByColor.get(modifiers.get(category("stepped")!) ?? "");
-  const escalator = !!stepTint || applied.includes("escalator-equipped");
+  const routeTint = fixturesByColor.get(modifiers.get(category("stepped")!) ?? "");
+  const escalator = (has("stepped") && !!routeTint) || applied.includes("escalator-equipped");
   const belt =
     base.conveyor ?? (escalator ? lookup("escalator")!.conveyor! : has("conveying") ? 160 : 0);
   const reverseSteps = (base.art === "escalator" || escalator) && has("down");
@@ -1707,12 +1710,13 @@ export function describe(text: string, selected?: Existing, course = false) {
   // Use the standalone climb's width, material color and drawing on the host.
   const fixture = climbFixtures.get(modifiers.get(category("laddered")!) ?? "");
   const fittedClimb = fixture ? lookup(fixture) : undefined;
+  const liftName = modifiers.get(category("lift-equipped")!) ?? "";
   const fittedLift =
     course && has("lift-equipped")
       ? lookup(
-          applied.includes("express-lift-equipped")
+          liftName === "express-lift-equipped" || liftName.endsWith("-express-lift")
             ? "express lift"
-            : applied.includes("freight-lift-equipped")
+            : liftName === "freight-lift-equipped" || liftName.endsWith("-freight-lift")
               ? "freight lift"
               : "lift",
         )
@@ -1757,12 +1761,12 @@ export function describe(text: string, selected?: Existing, course = false) {
     attachedLift: fittedLift
       ? {
           w: fittedLift.freight ? w : Math.min(58, w),
-          color: fittedLift.color,
+          color: routeTint?.color ?? fittedLift.color,
         }
       : undefined,
     liftRate: fittedLift?.liftRate ?? base.liftRate,
     freight: fittedLift?.freight ?? base.freight,
-    stepTint,
+    motorTint: routeTint,
     attachedSteps: escalator
       ? ("escalator" as const)
       : applied.includes("spiral-stepped")
@@ -2352,6 +2356,7 @@ export function coursePiece(
       piece.speed = 0;
     }
     if (piece.liftRate && !entrance) {
+      const motorSwitch = modifiers.includes("triggered") || modifiers.includes("activated");
       // An attached shaft uses the support's footprint. Keep standalone
       // lifts, moving machinery and narrow climbing gear separate.
       if (
@@ -2360,7 +2365,7 @@ export function coursePiece(
           base.liftRate ||
           base.climbPath === "steps" ||
           (base.climbPath === "vertical" && base.art !== "treehouse") ||
-          piece.trigger ||
+          (piece.trigger && !(motorSwitch && piece.trigger === "source" && !base.powerSource)) ||
           piece.wheels ||
           piece.flying ||
           piece.swimming ||
@@ -2376,6 +2381,9 @@ export function coursePiece(
               "rideable",
               "climbable",
               "lift-equipped",
+              "linked",
+              "triggered",
+              "activated",
               "stationary",
               "tiny",
               "giant",
@@ -2391,6 +2399,13 @@ export function coursePiece(
         )
       )
         return;
+      // A shared motor can pause all platforms without changing the
+      // individual direction, height or cargo of a rider.
+      if (piece.linked || motorSwitch) {
+        if (personal || !piece.fixed) return;
+        piece.trigger = "device";
+        if (piece.linked) piece.switchedOff = true;
+      }
       return piece;
     }
     // Shared treasure can be collected once by each racer. Explicit loose

@@ -604,7 +604,7 @@ export function painter(c: CanvasRenderingContext2D) {
         bottom,
       );
       path(
-        o.stepTint?.color ?? "#d08343",
+        o.motorTint?.color ?? "#d08343",
         left - 5,
         bottom - 4,
         right - 6,

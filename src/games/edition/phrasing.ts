@@ -98,15 +98,20 @@ export function equipmentFor(
   const contents: Record<string, string> = {};
   const rewards = new Map<string, string>();
   const palette = new Set(colors);
-  // Parse modifiers separately so every moving-stair alias can share the
+  // Parse modifiers separately so lifts and moving stairs can share the
   // palette without multiplying the completion list by every combination.
-  function escalatorInside(value: string) {
+  function motorInside(value: string) {
     const words = value.replace(/^(?:an?|the) /, "").split(" ");
     const extra: string[] = [];
     let paint = "";
     while (words.length) {
-      if (options[words.join(" ")] === "escalator-equipped")
+      const route = options[words.join(" ")];
+      if (route === "escalator-equipped")
         return [...extra, paint ? paint + "-escalator" : "escalator-equipped"];
+      if (typeof route === "string" && /^(express-|freight-)?lift-equipped$/.test(route)) {
+        if (extra.includes("up") || extra.includes("down")) return;
+        return [...extra, paint ? paint + "-" + route.replace("-equipped", "") : route];
+      }
       const word = words.shift()!;
       if (!paint && palette.has(word)) paint = word;
       else if (["linked", "triggered", "fast", "slow", "up", "down"].includes(word))
@@ -201,7 +206,7 @@ export function equipmentFor(
     contents,
     rewardName,
     rewardInside,
-    escalatorInside,
+    motorInside,
     isChest: (word: string) => !!lookup(word)?.lootContainer,
     holdsItems: (word: string) => !!(lookup(word)?.lootContainer || lookup(word)?.pack),
   };
@@ -369,19 +374,19 @@ export function trailingTraits(
       while (
         end > j + 1 &&
         !Object.hasOwn(options, value) &&
-        !(options === fixtures.options && fixtures.escalatorInside(value)) &&
+        !(options === fixtures.options && fixtures.motorInside(value)) &&
         !(acceptsContents && fixtures.rewardInside(value))
       ) {
         end--;
         value = phrase.slice(offset, markers[end].index).trim();
       }
       j = end - 1;
-      const escalator =
+      const motor =
         options === fixtures.options &&
         !Object.hasOwn(options, value) &&
-        fixtures.escalatorInside(value);
-      if (escalator) {
-        traits.push(...escalator);
+        fixtures.motorInside(value);
+      if (motor) {
+        traits.push(...motor);
         previous = undefined;
         continue;
       }
