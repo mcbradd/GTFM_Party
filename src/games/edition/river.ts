@@ -885,8 +885,9 @@ export function river(
   let parcelCarrier: Prop | undefined;
   function parcelSpot(carrier: Prop) {
     const center = carrier.body.translation();
-    // Put the parcel over the actual landing, including wide façades.
-    const x = center.x + (carrier.attachedSteps ? stairOffset(carrier, 1) : 0);
+    // Follow the climber to the upper landing on both freestanding
+    // slopes and stairs attached to buildings.
+    const x = center.x + (carrier.climbPath === "steps" ? stairOffset(carrier, 1) : 0);
     return markerAbove(carrier, { x, y: center.y }, carrier.body.rotation());
   }
   function markerAbove(carrier: Idea, { x, y }: Point, angle: number) {

@@ -242,6 +242,8 @@ Try `a red hotel with a blue linked escalator` and a `blue lever`. Flip the leve
 
 Build `a hotel with a slow escalator`. Tap **Climb** and release the stick to ride. **Stop** pauses the steps for everyone. **Start** restarts them. Try `a tower with a down escalator` and walk up against the steps. In `a hotel with a gate and an escalator`, tap **Open** before **Climb**. The second button controls the gate while you ride.
 
+For a checkpoint at the upper landing, place `wide stairs`, a `ramp` or an `escalator`. Choose **Add parcel** and tap the slope. Each racer can collect the parcel by climbing to the top. Tap **Exit** there to stand on the landing.
+
 Tap **Climb** (E) to board an `escalator`. Release the stick to ride, walk against the steps to reverse direction or tap **Exit** (E) to step off. Use **Start** or **Stop** (F) while aboard. Try a `down escalator` or `fast moving stairs`. For a switch challenge, place a `triggered escalator` and select **Require switch**. One press moves everyone aboard, but each racer must operate the motor for their own credit.
 
 Build a `moving walkway` and walk onto it. Lift your thumb to let the belt carry you. Tap **Stop** or **Start** nearby, or press **E**. A `triggered moving walkway` waits for you to start it. Try a `fast moving sidewalk` or a `left conveying plank` with a `loose crate`. Your belt moves your own builds and never counts toward the maker’s switch objective.
