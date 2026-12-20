@@ -126,6 +126,8 @@ Place a `fire extinguisher` below a `burning crate`. Stand near the extinguisher
 
 Place a `fire truck` near a `burning crate`. Tap **Drive** and steer within range. The hose sprays automatically when the path is clear. A `rescue boat` or `fire helicopter` works on water or in the air. A shared vehicle puts out fires on the course. A personal vehicle only puts out fires on your own builds. Tap **Exit** to stop driving.
 
+Give a `couch` a steering wheel by typing `a couch with a steering wheel`. Tap **Drive** and drag the stick, then tap **Exit**. Try `a crate with an engine and a steering wheel` for extra speed. It waits for you to board. Handlebars, a helm and a steering yoke also give you control. A `boat with a helm` waits at the water’s edge.
+
 Try `a couch I can drive`, `a floating log I can steer` or `a bed I can fly`. A drivable land object gets wheels. These creations wait for a driver unless you add a speed or direction. A plain `hot air balloon` gives a short lift. With `a hot air balloon I can pilot`, tap **Drive** and steer the basket in both directions. Tap **Exit** to drop from it. A `bed that flies` moves on its own.
 
 Build a `spaceship`, `space shuttle`, `lunar lander` or `a rocket I can fly`. Tap **Drive** near the cockpit and drag diagonally to take off. Release the stick to hover. Tap **Exit** to drop onto a platform. A plain `rocket` or `model rocket` gives you one midair boost.

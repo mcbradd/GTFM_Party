@@ -1435,6 +1435,9 @@ export function describe(text: string, selected?: Existing, course = false) {
     // Map.set alone leaves a repeated motion word before a later "fixed".
     // Preserve the order of the last pin and movement commands.
     const trait = traits.get(word);
+    // An attached engine supplies a default pace, preserving a maker's
+    // explicit speed or parking instruction on the vehicle.
+    if (tail && key && word === "motorized" && modifiers.has(key)) return;
     // "A blue lock I can unlock" confirms the lock without repainting it.
     if (
       key &&
@@ -2919,7 +2922,11 @@ export function coursePiece(
       (driving || riding || needsDriver) &&
       !piece.propelled &&
       !modifiers.includes("swimming") &&
-      !modifiers.some((m) => m && beltTraits.has(m));
+      // A motor with steering sets the driver's pace. Explicit movement
+      // words and unpiloted traffic still start moving on their own.
+      !modifiers.some(
+        (m, i) => m && beltTraits.has(m) && !(driving && piece.modifiers[i] === "motorized"),
+      );
     piece.driverSpeed = vehicle && waiting ? piece.speed : undefined;
     if (waiting && (onRoad || riding)) piece.jumpSpeed = 0;
     if (waiting) piece.speed = 0;
