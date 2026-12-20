@@ -741,7 +741,7 @@ export function painter(c: CanvasRenderingContext2D) {
         y + 2,
       );
     }
-    if (o.locked || (o.open && !o.rewardKeys)) {
+    if (o.locked || (o.open && !o.rewards)) {
       const x = p.x,
         height = o.gateHeight || o.h,
         y = p.y + (o.h - height) / 2 + (o.passage ? -height / 2 + 4 : 2);
@@ -1463,14 +1463,17 @@ export function painter(c: CanvasRenderingContext2D) {
         if (o.open) box(-32, -18, 64, 19, ink, 5);
         else box(-8, -10, 16, 14, trim, 2);
       }
-      if (o.rewardKeys && o.open) {
-        const count = o.rewardKeys.length;
-        const scale = Math.min(0.86, 1.25 / count);
-        c.translate(0, safe ? 0 : -8);
-        c.scale(scale, scale);
-        o.rewardKeys.forEach((key, i) =>
-          drawBody(key, { x: 0, y: (i - (count - 1) / 2) * 26 }, 0, time),
-        );
+      if (o.rewards && o.open) {
+        const count = o.rewards.length;
+        const slot = count === 1 ? 32 : 54 / count;
+        o.rewards.forEach((reward, i) => {
+          c.save();
+          c.translate(0, (safe ? 0 : -6) + (i - (count - 1) / 2) * slot);
+          const scale = Math.min(0.9, 50 / reward.w, (slot - 1) / reward.h);
+          c.scale(scale, scale);
+          drawBody(reward, { x: 0, y: 0 }, 0, time);
+          c.restore();
+        });
       } else if (o.open) {
         for (const x of [-17, -6, 5, 16]) {
           const y = (safe ? 9 : -5) - (Math.abs(x) % 5);

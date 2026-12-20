@@ -620,7 +620,7 @@ export async function play() {
       hint += " · ↑ Leap";
     else if (Math.abs(dx) <= 26 && height <= 3 && runner.grace) hint = "↑ Jump";
     const keys = Array.from(runner.usedPickups).flatMap(
-      (item) => item.rewardKeys ?? (item.keyType ? [item] : []),
+      (item) => item.rewards?.filter((reward) => reward.keyType) ?? (item.keyType ? [item] : []),
     );
     if (keys.length) {
       const names = keys.slice(-3).map((key) =>
@@ -1920,11 +1920,11 @@ export async function play() {
     else if (idea.lootKind)
       status.textContent =
         "Run through it or tap Collect. Each racer gets one. Add “loose” to make cargo.";
-    else if (idea.rewardKeys)
+    else if (idea.rewards)
       status.textContent =
         (idea.locked ? "Use " + lockHint(idea) : "Open it") +
         " to collect " +
-        idea.rewardKeys.map((key) => key.name).join(" + ") +
+        idea.rewards.map((reward) => reward.name).join(" + ") +
         ". Each racer gets their own.";
     else if (idea.lootContainer)
       status.textContent = idea.locked

@@ -2488,7 +2488,7 @@ export function river(
   }
   function hasKey(r: Racer, gate: Prop) {
     for (const item of r.usedPickups)
-      if (keyFits(gate, item) || item.rewardKeys?.some((key) => keyFits(gate, key))) return true;
+      if (keyFits(gate, item) || item.rewards?.some((key) => keyFits(gate, key))) return true;
     return false;
   }
   function nearestDevice(at: Point, r?: Racer) {
@@ -2504,7 +2504,7 @@ export function river(
         props.filter(
           (p) =>
             keyFits(item, p) ||
-            ((!p.locked || (r && hasKey(r, p))) && p.rewardKeys?.some((key) => keyFits(item, key))),
+            ((!p.locked || (r && hasKey(r, p))) && p.rewards?.some((key) => keyFits(item, key))),
         ),
       );
     return {
@@ -3071,6 +3071,19 @@ export function river(
       true,
     );
   }
+  function equip(r: Racer, item: Idea, personal: boolean) {
+    if (item.thrust) {
+      r.fuel.push(item.thrust);
+      // Spend the strongest boost first regardless of pickup order.
+      r.fuel.sort((a, b) => a - b);
+    } else if (item.balloonLift) {
+      r.liftSpeed = Math.max(r.liftTicks ? r.liftSpeed : 0, item.balloonLift);
+      if (terrain.path && personal) r.liftSpeed = item.balloonLift * 1.5;
+      r.liftTicks = Math.round((terrain.path && personal ? 3.7 : 1.2) / world.timestep);
+    }
+    if (item.fallSpeed && (!r.glide || item.fallSpeed < r.glide.limit))
+      r.glide = { limit: item.fallSpeed, airborne: r.glide?.airborne ?? false, open: false };
+  }
   function race(
     inputs: readonly {
       direction: number;
@@ -3381,7 +3394,10 @@ export function river(
               (item.lootKind && r.shape.contactCollider(item.body.collider(0), 1)))
           ) {
             r.snacks.add(item);
-            if (item.rewardKeys) r.usedPickups.add(item);
+            if (item.rewards) {
+              r.usedPickups.add(item);
+              for (const reward of item.rewards) equip(r, reward, false);
+            }
           }
           continue;
         }
@@ -3399,19 +3415,7 @@ export function river(
         )
           continue;
         if (personal || fuel || key) r.usedPickups.add(item);
-        if (fuel) {
-          if (!item.thrust) {
-            r.liftSpeed = Math.max(r.liftTicks ? r.liftSpeed : 0, item.balloonLift);
-            if (terrain.path && personal) r.liftSpeed = item.balloonLift * 1.5;
-            r.liftTicks = Math.round((terrain.path && personal ? 3.7 : 1.2) / world.timestep);
-          } else {
-            // Strongest first regardless of simultaneous contact order.
-            r.fuel.push(item.thrust);
-            r.fuel.sort((a, b) => a - b);
-          }
-        }
-        if (canopy)
-          r.glide = { limit: item.fallSpeed, airborne: r.glide?.airborne ?? false, open: false };
+        if (fuel || canopy) equip(r, item, personal);
         if (snack) {
           r.snacks.add(item);
           // Overlapping pickups grant the longer duration in either placement order.

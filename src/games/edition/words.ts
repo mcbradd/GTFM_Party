@@ -956,7 +956,7 @@ for (const pigment of [...colors.keys(), "rainbow"]) {
   traits.set(layer, "painted");
   layers.set(layer, pigment);
 }
-// A container can grant several different keys on one open.
+// A container can grant several distinct items on one open.
 for (const modifier of fixtures.rewards.keys()) traits.set(modifier, modifier);
 // Keep the paint of an attached door and its lock independent on replay.
 const fixturesByColor = new Map<string, { name: string; color: string }>();
@@ -2237,7 +2237,7 @@ export function personalPiece(text: string) {
 
 export type CoursePiece = ReturnType<typeof describe> & {
   miniature?: ReturnType<typeof describe>;
-  rewardKeys?: ReturnType<typeof describe>[];
+  rewards?: ReturnType<typeof describe>[];
 };
 
 // A printed or painted finish keeps a key, control or pickup in its original role.
@@ -2372,13 +2372,22 @@ export function coursePiece(
         )
       )
         return;
+      // Only standalone pickups registered by the vocabulary can be rewards.
+      const items: CoursePiece[] = [];
+      for (const modifier of rewards) {
+        const item = coursePiece(fixtures.rewards.get(modifier)!);
+        if (
+          !item?.pickupOnly ||
+          !(item.keyType || item.thrust || item.fallSpeed || item.balloonLift)
+        )
+          return;
+        items.push(item);
+      }
       const safe = base.lootContainer === "safe";
       return {
         ...piece,
         lootContainer: base.lootContainer ?? "chest",
-        rewardKeys: rewards.length
-          ? rewards.map((m) => describe(fixtures.rewards.get(m)!, undefined, true))
-          : undefined,
+        rewards: items.length ? items : undefined,
         w: (piece.w / base.w) * (safe ? 64 : 74),
         h: (piece.h / base.h) * (safe ? 66 : 54),
         locked: piece.locked && !piece.modifiers.includes("closed"),

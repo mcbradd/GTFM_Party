@@ -97,6 +97,40 @@ export function equipmentFor(
     }
   }
   Object.assign(options, contents);
+  const gear = new Map<string, string>();
+  for (const [name, base] of nouns) {
+    if (
+      base.concept ||
+      !(
+        base.thrust ||
+        base.canopy ||
+        base.winged ||
+        base.balloon ||
+        base.art === "jetpack" ||
+        base.art === "jetBoots"
+      )
+    )
+      continue;
+    const modifier = name.replaceAll(" ", "-") + "-inside";
+    gear.set(name.replaceAll("-", " "), modifier);
+    rewards.set(modifier, name);
+    const label = /(?:wings|shoes|boots|skates|sneakers|sandals|jets)$/.test(name)
+      ? name
+      : (/^[aeiou]/.test(name) ? "an " : "a ") + name;
+    contents[label] = modifier;
+    options[label] ??= modifier;
+  }
+  function rewardInside(text: string) {
+    return (
+      keyInside(text) ??
+      gear.get(
+        text
+          .replace(/^(?:a|an|the) /, "")
+          .replace(/ inside$/, "")
+          .replaceAll("-", " "),
+      )
+    );
+  }
   for (const hue of palette) {
     const article = /^[aeiou]/.test(hue) ? "an " : "a ";
     for (const entry of ["gate", "door", "entrance", "portcullis"]) {
@@ -108,7 +142,13 @@ export function equipmentFor(
     }
     options[article + hue + " lock"] = options[article + hue + " padlock"] = hue + "-keyed";
   }
-  return { options, contents, rewards, keyInside };
+  return {
+    options,
+    contents,
+    rewards,
+    rewardInside,
+    isChest: (word: string) => !!nouns.get(word)?.lootContainer,
+  };
 }
 const materials =
   "wood metal steel iron glass ice stone granite concrete marble fabric cloth wool canvas cotton crystal porcelain ceramic rubber".split(
@@ -232,7 +272,7 @@ export function trailingTraits(
 ) {
   // A key in a chest and a chest containing a key share a saved phrase.
   const inside = phrase.match(/^(.+?) (?:in|inside) (?:an? |the )?(.+)$/);
-  if (inside && fixtures.keyInside(inside[1])) phrase = inside[2] + " containing " + inside[1];
+  if (inside && fixtures.rewardInside(inside[1])) phrase = inside[2] + " containing " + inside[1];
   // A connector may itself belong to a compound noun. Keep the longest head.
   const markers = [
     ...phrase.matchAll(
@@ -268,13 +308,26 @@ export function trailingTraits(
       // A later "and jump" or "with wheels" is still parsed separately.
       let end = markers.length;
       let value = phrase.slice(offset).trim();
-      while (end > j + 1 && !Object.hasOwn(options, value)) {
+      const acceptsContents = options === fixtures.options || options === fixtures.contents;
+      while (
+        end > j + 1 &&
+        !Object.hasOwn(options, value) &&
+        !(acceptsContents && fixtures.rewardInside(value))
+      ) {
         end--;
         value = phrase.slice(offset, markers[end].index).trim();
       }
       j = end - 1;
-      if (options === fixtures.options || options === fixtures.contents) {
-        const reward = fixtures.keyInside(value);
+      if (acceptsContents) {
+        // A crate with a parachute descends slowly. A chest containing
+        // one equips its opener. Preserve the other existing attachments.
+        const attachment =
+          options === fixtures.options &&
+          Object.hasOwn(options, value) &&
+          !fixtures.rewards.has(options[value]) &&
+          !traits.some((trait) => fixtures.rewards.has(trait)) &&
+          !fixtures.isChest(head.slice(start).join(" "));
+        const reward = !attachment && fixtures.rewardInside(value);
         if (reward) {
           traits.push(reward);
           options = fixtures.options;
