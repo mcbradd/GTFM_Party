@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+361.1** · [85382f9](https://github.com/mcbradd/GTFM_Party/commit/85382f90156827692eb2ce386835bd74b4088f1d) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50588885211) · Built 2026-12-20T06:01:54.494Z
+Verified **v0.1.2+362.1** · [a229357](https://github.com/mcbradd/GTFM_Party/commit/a229357245fbb896eb388be6094e7fd61f11793a) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50589583929) · Built 2026-12-20T06:09:54.850Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [a229357](https://github.com/mcbradd/GTFM_Party/commit/a229357245fbb896eb388be6094e7fd61f11793a) | Count repeated color and spelling variants once and flag repeats before building (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [85382f9](https://github.com/mcbradd/GTFM_Party/commit/85382f90156827692eb2ce386835bd74b4088f1d) | Steer skates, skis and sleds across shared and personal ice bridges (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [fe73059](https://github.com/mcbradd/GTFM_Party/commit/fe730591e53c2959ad070b734f25ba5e98ac0fcd) | Ride skateboards and skates standing up and jump across bridge edges (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [1178d30](https://github.com/mcbradd/GTFM_Party/commit/1178d30bce1a70c505387968b2780fa5d0dcf923) | Let makers connect one-way ledges with shared vertical climbs (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
