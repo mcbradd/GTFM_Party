@@ -2487,6 +2487,8 @@ export function legacyPlaceName(name: string, version: number) {
 }
 
 export type CoursePiece = ReturnType<typeof describe> & {
+  // Maker suggestion only. Each placed endpoint has its own saved name.
+  pairedBuild?: string;
   miniature?: ReturnType<typeof describe>;
   rewards?: ReturnType<typeof describe>[];
 };
@@ -2496,7 +2498,55 @@ function finishModifier(word: string) {
   return colors.has(word) || markings.has(word);
 }
 
+// A circuit needs two positions. Resolve the requested endpoint first,
+// then offer the other one using the same words as an ordinary build.
+function circuitPair(text: string): CoursePiece | undefined {
+  const phrase = searchKey(text);
+  const pair = phrase.match(
+    /^(.+?) (?:(?:that|which) )?(?:(?:is )?(?:controlled|powered|operated|activated|opened|triggered) by|(?:opens|starts|runs|turns on) with|(?:linked|connected|wired) to|for|to (?:open|unlock|start|power|control|activate|turn on)|opens|unlocks|starts|powers|controls|activates|turns on) (.+)$/,
+  );
+  if (!pair) return;
+  const first = pair[1].replace(/^(?:an?|the) /, "");
+  const second = pair[2].replace(/^(?:an?|the) /, "");
+  const initial = singlePiece(first);
+  const controlFirst = !!initial?.courseControl;
+  let controlName = controlFirst ? first : second;
+  let machineName = controlFirst ? second : first;
+  let control = controlFirst ? initial : singlePiece(second);
+  if (!control?.courseControl) return;
+  let machine = controlFirst ? singlePiece(second) : initial;
+  if (!machine?.linked) {
+    machineName = "linked " + machineName;
+    machine = singlePiece(machineName);
+  }
+  if (!machine?.linked) return;
+  const tint =
+    (machine.doorway ? machine.lockTint : machine.motorTint)?.name ?? machine.sampleColor;
+  if (tint && !control.sampleColor) {
+    controlName = tint + " " + controlName;
+    control = singlePiece(controlName);
+  } else if (!tint && control.sampleColor) {
+    machineName = control.sampleColor + " " + machineName;
+    machine = singlePiece(machineName);
+  }
+  if (!control?.courseControl || !machine?.linked) return;
+  const color =
+    (machine.doorway ? machine.lockTint : machine.motorTint)?.name ?? machine.sampleColor;
+  if (color?.replace("grey", "gray") !== control.sampleColor?.replace("grey", "gray")) return;
+  return controlFirst
+    ? { ...control, pairedBuild: machineName }
+    : { ...machine, pairedBuild: controlName };
+}
+
 export function coursePiece(
+  text: string,
+  target?: Existing & { name?: string },
+  personal = false,
+): CoursePiece | undefined {
+  return singlePiece(text, target, personal) ?? (personal ? undefined : circuitPair(text));
+}
+
+function singlePiece(
   text: string,
   target?: Existing & { name?: string },
   personal = false,

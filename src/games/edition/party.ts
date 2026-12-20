@@ -1946,7 +1946,22 @@ export async function play() {
     edits.push(() => scene.remove(placed));
     scene.refreshRaceWind();
     remaining ||= buildSeconds;
-    if (idea.doorway && idea.climbPath && !scene.remotelyControlled(placed)) {
+    const next = idea.pairedBuild;
+    const partner = next && coursePiece(next);
+    if (
+      next &&
+      partner &&
+      !scene.props.some(
+        (other) =>
+          other.word === partner.word &&
+          (idea.courseControl ? scene.controls(placed, other) : scene.controls(other, placed)),
+      )
+    ) {
+      if (scene.props.length < 8) {
+        input.value = next;
+        status.textContent = "Choose where to place the " + next + ".";
+      } else status.textContent = "No room for the " + next + ". Undo or remove a piece.";
+    } else if (idea.doorway && idea.climbPath && !scene.remotelyControlled(placed)) {
       const entry = idea.locked ? "Use " + lockHint(idea) : "Open the door";
       status.textContent =
         (idea.passage ? "Tap " : entry + ", then tap ") +
