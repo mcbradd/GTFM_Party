@@ -2098,6 +2098,11 @@ const controlTraits = new Set([
   "wooden",
 ]);
 const courseTraits = new Set([
+  "painted",
+  "sparkly",
+  "matte",
+  "glass",
+  "fabric",
   "broken",
   "repaired",
   "calm",

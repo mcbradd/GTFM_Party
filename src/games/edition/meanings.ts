@@ -3,6 +3,7 @@ import type { Inherit } from "./lexicon";
 // The first reading keeps the original phrase (including its number).
 // Alternatives are ordinary playable phrases so old challenge links stay valid.
 export const readings = new Map<string, [string, string, string]>([
+  ["filibuster", ["political delay", "pirate", "sea robber"]],
   ["bat", ["flying animal", "baseball bat", "launches a load"]],
   ["bass", ["fish", "bass guitar", "plays music"]],
   ["crane", ["vehicle", "crane bird", "bird"]],

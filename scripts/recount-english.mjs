@@ -25,7 +25,7 @@ for (const [pos, words] of Object.entries(counts)) {
   let mass = 0,
     cutoff = 0;
   for (const [word, count] of [...words].sort((a, b) => b[1] - a[1])) {
-    if (mass * 10 >= total * 9 && count < cutoff) break;
+    if (mass * 100 >= total * 99 && count < cutoff) break;
     cutoff = count;
     selected[word] = count;
     mass += count;

@@ -4,7 +4,7 @@ The ranked list in [english-frequency.json](english-frequency.json) uses the
 [Universal Dependencies English Web Treebank r2.16](https://github.com/UniversalDependencies/UD_English-EWT/tree/4c89b5833a70aa5ed3a00bad2f23f57992cc7df8).
 Zipf describes rank and frequency. It does not specify a corpus or a fixed
 dictionary. We use observed counts, accumulated separately for common nouns
-and adjectives until each reaches 90% of its token count. All words tied at
+and adjectives until each reaches 99% of its token count. All words tied at
 that rank are included. This is a sample of web English with some specialist
 terms, particularly from email.
 
@@ -16,8 +16,10 @@ outside this definition.
 
 | Part of speech | Lemmas | Selected tokens | Eligible tokens | Cutoff |
 | --- | ---: | ---: | ---: | ---: |
-| NOUN | 3,465 | 39,788 | 42,248 | 2 |
-| ADJ | 1,242 | 15,745 | 16,743 | 2 |
+| NOUN | 5,925 | 42,248 | 42,248 | 1 |
+| ADJ | 2,240 | 16,743 | 16,743 | 1 |
+
+The 99% cutoff includes singletons in both lists. This covers all eligible tokens in this particular corpus, including unusual names tagged as common nouns, abbreviations and spelling variants.
 
 Run `node scripts/recount-english.mjs path/to/UD_English-EWT` on that checkout.
 Run `node scripts/check-english.mjs` to load every entry through Vite, check

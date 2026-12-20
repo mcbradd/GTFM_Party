@@ -94,7 +94,7 @@ export function roles(inherit: Inherit) {
     traits: Partial<Omit<Traits, "noun">> = {},
   ) => inherit("person", words, { role, interest, color, mood: undefined, ...traits });
   job(
-    "pirate|pirate captain|buccaneer|corsair|privateer|swashbuckler|sea robber|filibuster|sea dog|deckhand|first mate|treasure hunter|treasure seeker|prospector|gold miner|gold digger|adventurer|explorer|archaeologist|archeologist",
+    "pirate|pirate captain|buccaneer|corsair|privateer|swashbuckler|sea robber|sea dog|deckhand|first mate|treasure hunter|treasure seeker|prospector|gold miner|gold digger|adventurer|explorer|archaeologist|archeologist",
     "pirate",
     "treasure",
     "#b83c48",

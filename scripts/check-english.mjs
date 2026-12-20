@@ -23,13 +23,22 @@ try {
       "dog",
       "quick mobile tired dead afraid worried friendly helpful full interested fast warm slow live mad bright satisfied loving cozy hungry nervous electric angry electrical scared",
     ],
-    ["ball", "set permanent stuck"],
+    ["ball", "set permanent stuck fixed frozen"],
+    ["puppy", "adult"],
+    [
+      "dog",
+      "anxious automated cowardly energetic furious greedy idle inquisitive motionless rideable selective shy skittish slowed supersonic timid vicious",
+    ],
+    ["car", "autonomous"],
+    ["plank", "ice concrete"],
+    ["fan", "inactive"],
+    ["wall", "gated"],
     ["cat", "wild"],
     ["mudflat", "clean"],
     ["car", "right"],
     ["door", "open"],
     ["firefly", "dark"],
-    ["bell", "quiet silent"],
+    ["bell", "quiet silent noiseless"],
     ["conveyor", "left"],
     [
       "dog",
@@ -42,6 +51,8 @@ try {
   ])
     for (const word of words.split(" ")) examples[word] = noun;
   const edits = {
+    awake: "sleeping dog",
+    dull: "sparkly block",
     independent: "loyal dog",
     gentle: "scary dog",
     visible: "hidden block",
@@ -105,6 +116,26 @@ try {
   assert.equal(resolve("sharp block").cuts.includes("wood"), true);
   assert.equal(resolve("solar block").sensor, "sundial");
   assert(resolve("transparent block").opacity < 1);
+  for (const name of ["meadowlark", "cuckoo", "redwing", "phoebe"])
+    assert(resolve(name).flying, name);
+  assert.equal(resolve("daphnia").animal, "shell");
+  assert.equal(resolve("saithe").noun, "fish");
+  assert.equal(resolve("whiting").noun, "fish");
+  assert.equal(resolve("filibuster").concept, "law");
+  assert.equal(resolve("pirate").miniature.role, "pirate");
+  assert.equal(resolve("buster").concept, "risk");
+  assert.equal(resolve("fives").concept, "sport");
+  assert(resolve("skidoo").roadRide && resolve("skidoo").iceGrip);
+  assert(resolve("wheeler").wheels);
+  assert.equal(resolve("mesh").art, "net");
+  assert.equal(resolve("balsa").material, "wood");
+  assert.equal(resolve("chromium").material, "metal");
+  assert.equal(resolve("wildflower").miniature.art, "flower");
+  assert.equal(resolve("cloak").canopy, resolve("parachute").canopy);
+  assert.equal(resolve("silk block").material, "fabric");
+  assert.equal(resolve("ceramic block").material, "glass");
+  assert(resolve("coloured block").painted);
+  assert.equal(resolve("gated wall").doorway, true);
   const cases = [];
   const inputs = [];
   assert.equal(resolve("pet").animal, resolve("dog").animal);
@@ -131,7 +162,14 @@ try {
     if (piece.concept === "drink") assert(piece.drinkable, word);
     if (piece.concept === "food") assert(piece.edible || piece.drinkable, word);
     if (piece.concept === "vehicle")
-      assert(piece.wheels || piece.flying || piece.floating || piece.thrust, word);
+      assert(
+        piece.wheels ||
+          piece.flying ||
+          piece.floating ||
+          piece.thrust ||
+          (piece.iceGrip && piece.roadRide),
+        word,
+      );
     if (piece.concept === "time") assert(piece.conveyor > 0, word);
     if (piece.concept === "risk") assert.equal(piece.friction, 0, word);
     if (piece.concept === "result") assert.equal(piece.lootKind, "gem", word);
