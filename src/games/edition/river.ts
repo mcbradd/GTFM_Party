@@ -194,6 +194,10 @@ function configure(body: R.RigidBody, idea: Idea) {
     !driven &&
       (!!idea.outputs.thrust ||
         !!idea.fallSpeed ||
+        // Climbing paths stay aligned to the world axes. Six approaching
+        // racers can push a loose ladder along the bank, but tipping it
+        // would leave them climbing in midair. Round rocks can still roll.
+        (!!idea.climbPath && !idea.round) ||
         (idea.art === "ladder" && idea.handling === "carry") ||
         !!idea.interest ||
         !!idea.role ||

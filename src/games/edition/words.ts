@@ -2611,8 +2611,12 @@ export const courseNames = [...nouns]
 // need an anchor, so supply it unless the player specified movement or weight.
 export function personalPiece(text: string) {
   const piece = coursePiece(text, undefined, true);
+  return piece && anchorMaterialClimb(piece);
+}
+
+function anchorMaterialClimb(piece: CoursePiece) {
   if (
-    !piece?.climbPath ||
+    !piece.climbPath ||
     piece.fixed ||
     !piece.modifiers.some((m) => category(m) === category("metal"))
   )
@@ -2673,10 +2677,7 @@ function issuedNoun(phrase: string) {
   return request?.[1].replace(/^(?:one|1) /i, "");
 }
 
-function issueToRacers(base: CoursePiece) {
-  // Pickups and pressure plates already track each racer separately.
-  // Keep one physical plate so its weight can control the shared course.
-  if ((base.pickupOnly && !base.lootContainer) || base.courseControl === "plate") return base;
+function canIssue(base: CoursePiece) {
   // A load on a floating support displaces only that racer's copy.
   // Keep powered obstacles and their switches on the shared course.
   const support =
@@ -2688,8 +2689,21 @@ function issueToRacers(base: CoursePiece) {
     ((base.fixed && base.oneWay && base.courseSurface) ||
       (base.fixed && base.climbPath && !base.doorway && !base.liftRate) ||
       (base.floating && base.waterRide && (base.oneWay || base.courseSurface)));
-  if (!transport(base) && !support && !(base.handling === "carry" && !base.trigger && !base.fixed))
-    return;
+  return transport(base) || support || (base.handling === "carry" && !base.trigger && !base.fixed);
+}
+
+function issueToRacers(piece: CoursePiece) {
+  // Pickups and pressure plates already track each racer separately.
+  // Keep one physical plate so its weight can control the shared course.
+  if ((piece.pickupOnly && !piece.lootContainer) || piece.courseControl === "plate") return piece;
+  // Match personal builds for dense climbs such as stone stairs. Keep
+  // portable ladders and floating supports in their original state.
+  let base = piece;
+  if (!canIssue(base)) {
+    const anchored = anchorMaterialClimb(base);
+    if (!anchored || anchored === base || !canIssue(anchored)) return;
+    base = anchored;
+  }
   const name = base.name + " each";
   if (name.length <= 64) return { ...base, name, perRacer: base };
 }
