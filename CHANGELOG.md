@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+324.1** · [0f703ca](https://github.com/mcbradd/GTFM_Party/commit/0f703caab876ec86ee70a4fef97ead4faadc5eb0) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50574807809) · Built 2026-12-20T03:17:55.310Z
+Verified **v0.1.2+325.1** · [e704b45](https://github.com/mcbradd/GTFM_Party/commit/e704b45741736acb4416c8d302b1d8f912e83d00) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50575450942) · Built 2026-12-20T03:25:13.573Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [e704b45](https://github.com/mcbradd/GTFM_Party/commit/e704b45741736acb4416c8d302b1d8f912e83d00) | Stack personal builds and propel swimming objects across the channel (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [0f703ca](https://github.com/mcbradd/GTFM_Party/commit/0f703caab876ec86ee70a4fef97ead4faadc5eb0) | Suggest playable personal builds and let racers bounce across on their own pads (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [9e7e9e5](https://github.com/mcbradd/GTFM_Party/commit/9e7e9e5d56660f90daa6b71cdbde46537e3bac3f) | Equip personal jump gear, wings and balloons without sharing pickup credit (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [c4e1726](https://github.com/mcbradd/GTFM_Party/commit/c4e1726810386550da6f411a7883f79494fa375a) | Let six racers pilot personal flying creations and land on the flag deck (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
