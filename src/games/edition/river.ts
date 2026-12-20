@@ -1,17 +1,17 @@
-import {airspace, anchor, ascent, rigs} from "./airspace";
-import { builds, ceiling, required } from "./collapse";
 import R from "@dimforge/rapier2d-deterministic-compat";
 import {
   cablePoint,
   isEscalator,
-  manualSprayer,
   type Mode,
+  manualSprayer,
   modeFor,
   modePosition,
   stairLift,
   stairOffset,
   transport,
 } from "./actions";
+import { airspace, anchor, ascent, rigs } from "./airspace";
+import { builds, ceiling, required } from "./collapse";
 import { accepts } from "./food";
 import { react } from "./objects";
 import { distributePower } from "./power";
@@ -27,13 +27,13 @@ export type Point = { x: number; y: number };
 export type Idea = CoursePiece;
 
 import {
-  creationWords,
-  levelWords,
-  clearState,
   type CoursePiece,
+  clearState,
   coursePiece,
+  creationWords,
   describe,
   feedPhrase,
+  levelWords,
   personalPiece,
   recoat,
   repaint,
@@ -41,6 +41,7 @@ import {
 } from "./words";
 
 export { describe };
+
 function lockColor(lock: Idea) {
   return lock.lockTint?.name ?? lock.sampleColor;
 }
@@ -253,11 +254,21 @@ const jumpReach = walkSpeed * ((2 * jumpSpeed) / gravity + 10 * physicsStep) + 2
 if (gap <= jumpReach) throw new Error("River must exceed unaided jump range");
 
 export function crossingPiece(text: string) {
-  const name=text.trim().toLowerCase();
-  if(rigs.includes(name)){
-    const gear=personalPiece("jetpack");
-    if(!gear)return;
-    return {...gear, name,word:name,useKey:name,w:18,h:18,thrust:0,outputs:{...gear.outputs,thrust:0},flying:false} as Idea;
+  const name = text.trim().toLowerCase();
+  if (rigs.includes(name)) {
+    const gear = personalPiece("jetpack");
+    if (!gear) return;
+    return {
+      ...gear,
+      name,
+      word: name,
+      useKey: name,
+      w: 18,
+      h: 18,
+      thrust: 0,
+      outputs: { ...gear.outputs, thrust: 0 },
+      flying: false,
+    } as Idea;
   }
   const piece = personalPiece(text);
   const personalDevice =
@@ -315,7 +326,7 @@ export function river(
   round = 0,
 ) {
   const terrain = generateTerrain(round, bank, gap, undefined, bounds.right >= courseBounds.right);
-  const sweep = terrain.path ? airspace(terrain,bounds,bank,water,stepOut):undefined;
+  const sweep = terrain.path ? airspace(terrain, bounds, bank, water, stepOut) : undefined;
   const skyTop = terrain.path ? ceiling : 0;
   let world = new R.World({ x: 0, y: gravity });
   world.lengthUnit = 40;
@@ -400,11 +411,11 @@ export function river(
       exhaust: 0,
       liftTicks: 0,
       rested: bank,
-      powered:false,
-      tether:undefined as Point|undefined,
-      rig:undefined as Prop|undefined,
-      impact:"",
-      impactTicks:0,
+      powered: false,
+      tether: undefined as Point | undefined,
+      rig: undefined as Prop | undefined,
+      impact: "",
+      impactTicks: 0,
 
       liftSpeed: 0,
       sprint: 0,
@@ -739,15 +750,15 @@ export function river(
       (surface.collisionGroups() & r.bit) !== 0;
     const floor = terrain.ledges.find((p, i) => crosses(p, decks[i]));
     const landing = floor ?? terrain.shelves.find((p, i) => crosses(p, shelves[i]));
-    if(terrain.path && landing && r.rested-landing.y>ascent)return;
+    if (terrain.path && landing && r.rested - landing.y > ascent) return;
     if (landing && velocity.y > 1) {
       r.body.setTranslation({ x, y: landing.y - 24 }, true);
       r.body.setLinvel({ x: velocity.x, y: 0 }, true);
     }
     if (!landing && y + 24 < bank - 1) return;
-    if(landing || y+24>=bank-1){
-      r.rested=landing?.y??bank;
-      r.powered=false;
+    if (landing || y + 24 >= bank - 1) {
+      r.rested = landing?.y ?? bank;
+      r.powered = false;
     }
     landOn(r, floor?.layer ?? 0);
   }
@@ -3136,6 +3147,7 @@ export function river(
         });
       let clear = false;
       for (const pos of exits) {
+        if (sweep && r.rested - (pos.y + 24) > ascent) continue;
         if (pos.x < bounds.left + 14 || pos.x > bounds.right - 14 || pos.y < skyTop + 24) continue;
         if (
           !world.intersectionWithShape(
@@ -3251,7 +3263,8 @@ export function river(
       }
       const item = r.target;
       // An Open press cannot also board the lift it just exposed.
-      if (!item || item.stalled || item === r.cargo?.item || (item.doorway && switches[i] === item)) return;
+      if (!item || item.stalled || item === r.cargo?.item || (item.doorway && switches[i] === item))
+        return;
       const kind = modeFor(item);
       if (!kind) return;
       const distance = reachDistance(item, r.shape, r.body);
@@ -3368,8 +3381,9 @@ export function river(
     // Keep ordinary mounts responsive, but respect a chosen pace on both
     // steering axes. The default speed floor would erase "slow" after boarding.
     const adjusted = item.speedAdjusted && pace > 0;
-    const requested = adjusted || (item.round && item.roadRide && pace) ? pace : Math.max(230, pace);
-    const speed = terrain.path && item.flying ? Math.min(walkSpeed,requested) : requested;
+    const requested =
+      adjusted || (item.round && item.roadRide && pace) ? pace : Math.max(230, pace);
+    const speed = terrain.path && item.flying ? Math.min(walkSpeed, requested) : requested;
     const at = item.body.translation();
     const keel = at.y + item.h / 2;
     const { left, right } = channel(at.x);
@@ -3529,35 +3543,50 @@ export function river(
     racers.forEach((r, i) => {
       if (r.finished) return;
       const m = inputs[i];
-      if(r.impactTicks)r.impactTicks--;
-      if (r.tether && (m.down || r.mode || r.cargo)) r.tether=undefined;
-      const pos=r.body.translation();
-      if (r.rig && !r.tether && !r.mode && !r.cargo && !r.layer && !m.down && m.jump && r.grace && pos.y+24>terrain.base+5){
+      if (r.impactTicks) r.impactTicks--;
+      if (r.tether && (m.down || r.mode || r.cargo)) r.tether = undefined;
+      const pos = r.body.translation();
+      if (
+        r.rig &&
+        !r.tether &&
+        !r.mode &&
+        !r.cargo &&
+        !r.layer &&
+        !m.down &&
+        m.jump &&
+        r.grace &&
+        pos.y + 24 > terrain.base + 5
+      ) {
         // Only attach from a real foothold. Reaching a cap demands a
         // fresh action before another climb. Aim sideways for a transfer.
-        const edge=creek && pos.x>terrain.far ? creek.right : terrain.far;
-        const exit=pos.y>bank && Math.abs(pos.x-edge)<130;
-        const next=exit?{x:edge+24,y:bank-24}:!m.direction || pos.y<bank-140 ? anchor(terrain,pos,m.direction):undefined;
-        if(next && next.y+24 >= r.rested-ascent){
-          r.tether=next;
-          if(r.rig.creator===i)r.assists.add(r.rig.useKey);
-          r.liftTicks=r.jumpBuffer=r.grace=0;
-          r.powered=false;
+        const edge = creek && pos.x > terrain.far ? creek.right : terrain.far;
+        const exit = pos.y > bank && Math.abs(pos.x - edge) < 130;
+        const next = exit
+          ? { x: edge + 24, y: bank - 24 }
+          : !m.direction || pos.y < bank - 140
+            ? anchor(terrain, pos, m.direction)
+            : undefined;
+        if (next && next.y + 24 >= r.rested - ascent) {
+          r.tether = next;
+          if (r.rig.creator === i) r.assists.add(r.rig.useKey);
+          r.liftTicks = r.jumpBuffer = r.grace = 0;
+          r.powered = false;
         }
       }
-      if(r.tether){
-        const exiting=pos.y>bank-25 && r.tether.y===bank-24;
-        const dx=exiting?0:r.tether.x-pos.x,dy=r.tether.y-pos.y-(r.tether.y===bank-24?6:0);
-        const d=Math.hypot(dx,dy);
-        if(d<2){
+      if (r.tether) {
+        const exiting = pos.y > bank - 25 && r.tether.y === bank - 24;
+        const dx = exiting ? 0 : r.tether.x - pos.x,
+          dy = r.tether.y - pos.y - (r.tether.y === bank - 24 ? 6 : 0);
+        const d = Math.hypot(dx, dy);
+        if (d < 2) {
           // Finish the final sub-step flush with the lip so the one-way
           // surface catches even the slowest approach on this tick.
-          if(r.tether.y!==bank-24)r.body.setTranslation(r.tether,true);
-          r.tether=undefined;
-          r.body.setLinvel({x:0,y:0},true);
-        }else{
-          const speed=Math.min(235,d/world.timestep);
-          r.body.setLinvel({x:speed*dx/d,y:speed*dy/d-6},true);
+          if (r.tether.y !== bank - 24) r.body.setTranslation(r.tether, true);
+          r.tether = undefined;
+          r.body.setLinvel({ x: 0, y: 0 }, true);
+        } else {
+          const speed = Math.min(235, d / world.timestep);
+          r.body.setLinvel({ x: (speed * dx) / d, y: (speed * dy) / d - 6 }, true);
         }
         return;
       }
@@ -3670,7 +3699,7 @@ export function river(
       if (r.exhaust) r.exhaust--;
       if (m.jump && !grounded && !r.grace && !r.stride && r.fuel.length) {
         const thrust = r.fuel.pop()!;
- r.powered=true;
+        r.powered = true;
         const v = r.body.linvel();
         r.body.setLinvel({ x: v.x, y: Math.min(v.y, -Math.min(1200, 820 + thrust * 0.8)) }, true);
         r.exhaust = Math.round(0.2 / world.timestep);
@@ -3684,7 +3713,8 @@ export function river(
           // Preserve stronger jumps and taper the balloon near the top of the shared view.
           const speed = Math.min(r.liftSpeed, room * 6);
           if (v.y > -speed) r.body.setLinvel({ x: v.x, y: -speed }, true);
-          r.liftTicks--; r.powered=true;
+          r.liftTicks--;
+          r.powered = true;
         }
       }
       if (r.glide) {
@@ -3722,6 +3752,7 @@ export function river(
     }
     for (const [seat, pieces] of crossings.entries()) {
       for (const mount of pieces) {
+        if (mount.stalled) continue;
         if (mount.sprayTime) mount.sprayTime = Math.max(0, mount.sprayTime - world.timestep);
         if (mount.fixed || mount.pickupOnly || racers[seat].cargo?.item === mount) continue;
         if (racers[seat].mode?.item === mount) {
@@ -3746,6 +3777,7 @@ export function river(
       }
     }
     for (const mount of props) {
+      if (mount.stalled) continue;
       if (mount.sprayTime) mount.sprayTime = Math.max(0, mount.sprayTime - world.timestep);
       if (mount.fixed) continue;
       const driver = racers.findIndex((r) => r.mode?.item === mount && r.mode.kind !== "Climb");
@@ -3795,77 +3827,121 @@ export function river(
       if (source.launchSpeed) launchCargo(source);
       if (source.conveyor && source.friction) convey(source);
     }
-    if(sweep){
+    if (sweep) {
       // Air impacts are evaluated against the same pre-step world on
       // every peer. A private build never obstructs an opponent.
-      function feedback(r:Racer,label:string){
-        r.impact=label;r.impactTicks=144;
+      function feedback(r: Racer, label: string) {
+        r.impact = label;
+        r.impactTicks = 144;
       }
-      for(const [i,r] of racers.entries()){
-        if(r.finished || r.mode || r.tether)continue;
-        const v=r.body.linvel(),pos=r.body.translation();
-        const exhausted=r.rested-(pos.y+24+v.y*physicsStep)>ascent;
-        const gliding=r.glide?.open;
-        if(!exhausted && !r.powered && !gliding)continue;
-        if(exhausted && v.y>=0 && !r.powered && !gliding)continue;
-        const normal=sweep(r.body,physicsStep,[...props,...crossings[i]].filter(p=>p!==r.cargo?.item && objectLayer(p)===r.layer));
-        if(exhausted || normal){
-          feedback(r,exhausted?"Land on terrain to climb higher":r.liftTicks?"Balloon popped":gliding?"Canopy folded":"Boost stopped");
-          r.powered=false;r.liftTicks=r.exhaust=0;
-          if(gliding)r.glide=undefined;
-          r.body.setLinvel({x:normal && Math.abs(normal.x)>.5?-v.x*.28:v.x,y:normal && normal.y>.5?0:Math.max(30,v.y)},true);
+      for (const [i, r] of racers.entries()) {
+        if (r.finished || r.mode || r.tether) continue;
+        const v = r.body.linvel(),
+          pos = r.body.translation();
+        const exhausted = r.rested - (pos.y + 24 + v.y * physicsStep) > ascent;
+        const gliding = r.glide?.open;
+        if (!exhausted && !r.powered && !gliding) continue;
+        if (exhausted && v.y >= 0 && !r.powered && !gliding) continue;
+        const normal = sweep(
+          r.body,
+          physicsStep,
+          [...props, ...crossings[i]].filter(
+            (p) => p !== r.cargo?.item && objectLayer(p) === r.layer,
+          ),
+        );
+        if (exhausted || normal) {
+          feedback(
+            r,
+            exhausted
+              ? "Land on terrain to climb higher"
+              : r.liftTicks
+                ? "Balloon popped"
+                : gliding
+                  ? "Canopy folded"
+                  : "Boost stopped",
+          );
+          r.powered = false;
+          r.liftTicks = r.exhaust = 0;
+          if (gliding) r.glide = undefined;
+          r.body.setLinvel(
+            {
+              x: normal && Math.abs(normal.x) > 0.5 ? -v.x * 0.28 : v.x,
+              y: normal && normal.y > 0.5 ? 0 : Math.max(30, v.y),
+            },
+            true,
+          );
         }
       }
-      const flyers=[...props,...crossings.flat()].filter(p=>!p.fixed && !p.pickupOnly && (p.flying || p.floating || p.outputs.thrust));
-      for(const p of flyers){
-        if(p.blast)p.blast--;
-        const i=racers.findIndex(r=>r.mode?.item===p);
-        const pilot=racers[i];
-        const owner=pilot?i:crossings.findIndex(list=>list.includes(p));
-        if(racers.some(r=>r.cargo?.item===p))continue;
-        const v=p.body.linvel(),pos=p.body.translation();
-        const contacts=[...props,...(crossings[owner]??[])].filter(q=>q!==pilot?.cargo?.item && objectLayer(q)===objectLayer(p));
-        if(p.stalled){
+      const flyers = [...props, ...crossings.flat()].filter(
+        (p) => !p.fixed && !p.pickupOnly && (p.flying || p.floating || p.outputs.thrust),
+      );
+      const impacts = flyers.map((p) => {
+        if (p.blast) p.blast--;
+        const i = racers.findIndex((r) => r.mode?.item === p);
+        const pilot = racers[i];
+        const owner = pilot ? i : crossings.findIndex((list) => list.includes(p));
+        if (racers.some((r) => r.cargo?.item === p)) return;
+        const v = p.body.linvel(),
+          pos = p.body.translation();
+        const contacts = [...props, ...(crossings[owner] ?? [])].filter(
+          (q) => q !== pilot?.cargo?.item && objectLayer(q) === objectLayer(p),
+        );
+        if (!p.stalled && !p.flying && !p.outputs.thrust && pos.y + p.h / 2 >= bank - 2) return;
+        const limit = pilot && pilot.rested - (pos.y + p.h / 2 + v.y * physicsStep) > ascent;
+        const n = sweep(p.body, physicsStep, contacts, p);
+        return { p, pilot, pos, v, limit, n };
+      });
+      // Resolve only after both sides of a head-on collision have cast.
+      for (const hit of impacts) {
+        if (!hit) continue;
+        const { p, pilot, pos, v, limit, n } = hit;
+        if (p.stalled) {
           p.stalled--;
-          if(p.recoil && p.stalled>0){
-             p.body.setLinvel(p.recoil,true);
-             if(sweep(p.body,physicsStep,contacts,p)){
-                p.recoil=undefined;
-                p.body.setLinvel({x:0,y:0},true);
-                p.body.setGravityScale(1,true);
-             }
-          }
-          if(!p.stalled && p.flying){
-             p.body.setEnabledTranslations(true,false,true);
-             p.body.setLinvel({x:0,y:0},true);
+          if (n) {
+            p.recoil = undefined;
+            p.body.setLinvel({ x: 0, y: 0 }, true);
+            p.body.setGravityScale(1, true);
+          } else if (p.recoil && p.stalled) p.body.setLinvel(p.recoil, true);
+          if (!p.stalled && p.flying) {
+            p.body.setEnabledTranslations(true, false, true);
+            p.body.setLinvel({ x: 0, y: 0 }, true);
           }
           continue;
         }
-        if(!p.flying && !p.outputs.thrust && pos.y+p.h/2>=bank-2)continue;
-        const limit=pilot && pilot.rested-(pos.y+p.h/2+v.y*physicsStep)>ascent;
-        const n=sweep(p.body,physicsStep,contacts,p);
-        if(!limit && !n)continue;
-        if(!limit && n && n.y>.7 && v.y>0 && v.y<245 && pos.y+p.h/2<water-2){
-          p.body.setTranslation({x:pos.x,y:pos.y+v.y*n.time},true);
-          p.body.setLinvel({x:v.x,y:0},true);
+        if (!limit && !n) continue;
+        if (!limit && n && n.y > 0.7 && v.y > 0 && v.y < 245 && pos.y + p.h / 2 < water - 2) {
+          p.body.setTranslation({ x: pos.x, y: pos.y + v.y * n.time }, true);
+          p.body.setLinvel({ x: v.x, y: 0 }, true);
           continue;
         }
-        const burst=!!p.outputs.thrust || p.noun==="rocket" || p.word==="jet";
-        const bounce=!limit && !burst && (p.bouncy ||p.winged || p.animal || p.noun==="bird" || p.round || p.art==="airship");
-        if(pilot){
-          feedback(pilot,limit?"Lift spent · find a ledge":burst?"Engine blew":bounce?"Bounced off":"Crash landing");
+        const burst = !!p.outputs.thrust || p.noun === "rocket" || p.word === "jet";
+        const bounce =
+          !limit &&
+          !burst &&
+          (p.bouncy || p.winged || p.animal || p.noun === "bird" || p.round || p.art === "airship");
+        if (pilot) {
+          feedback(
+            pilot,
+            limit
+              ? "Lift spent · find a ledge"
+              : burst
+                ? "Engine blew"
+                : bounce
+                  ? "Bounced off"
+                  : "Crash landing",
+          );
           leaveMode(pilot);
         }
-        if(burst)p.blast=40;
-        p.body.setEnabledTranslations(true,true,true);
-        p.body.setGravityScale(bounce?0:1,true);
-        p.stalled=bounce?22:144;
-        p.recoil=undefined;
-        if(bounce && n){
-          const dot=Math.max(55,v.x*n.x+v.y*n.y);
-          p.recoil={x:v.x-1.65*dot*n.x,y:v.y-1.65*dot*n.y};
+        if (burst) p.blast = 40;
+        p.body.setEnabledTranslations(true, true, true);
+        p.body.setGravityScale(bounce ? 0 : 1, true);
+        p.stalled = bounce ? 22 : 144;
+        p.recoil = undefined;
+        if (bounce && n) {
+          const dot = Math.max(55, v.x * n.x + v.y * n.y);
+          p.recoil = { x: v.x - 1.65 * dot * n.x, y: v.y - 1.65 * dot * n.y };
         }
-        p.body.setLinvel(p.recoil??{x:0,y:35},true);
+        p.body.setLinvel(p.recoil ?? { x: 0, y: 35 }, true);
       }
     }
     integrateRace();
@@ -3878,9 +3954,10 @@ export function river(
       const at = modePosition(r.mode);
       // Giant climbs and chained mounts cannot evade the same landing
       // rule by detaching and immediately boarding again in midair.
-      if(sweep && r.rested-(at.y+24)>ascent && !r.mode.item.flying){
+      if (sweep && r.rested - (at.y + 24) > ascent && !r.mode.item.flying) {
         leaveMode(r);
-        r.impact="Rest on a ledge";r.impactTicks=144;
+        r.impact = "Rest on a ledge";
+        r.impactTicks = 144;
         continue;
       }
       r.body.setTranslation(at, true);
@@ -3943,8 +4020,13 @@ export function river(
         const snack = (item.edible || item.drinkable) && !r.snacks.has(item);
         // Each runner can reuse the station. Overlaps choose the slowest descent.
         const canopy = item.pickupOnly && improvesGlide(r, item);
-        if(item.pickupOnly && rigs.includes(item.name) && !r.usedPickups.has(item) && r.shape.contactCollider(item.body.collider(0),1)){
-          if(!r.rig || item.creator===seat)r.rig=item;
+        if (
+          item.pickupOnly &&
+          rigs.includes(item.name) &&
+          !r.usedPickups.has(item) &&
+          (activated[seat] === item || r.shape.contactCollider(item.body.collider(0), 1))
+        ) {
+          if (!r.rig || item.creator === seat) r.rig = item;
           r.usedPickups.add(item);
           continue;
         }
@@ -3973,7 +4055,7 @@ export function river(
           item === r.mode?.item ||
           item === r.cargo?.item ||
           (r.usedPickups.has(item) && !rigs.includes(item.name)) ||
-          activated[seat] === item
+          (activated[seat] === item && !item.stalled && !rigs.includes(item.name))
         )
           r.assists.add(item.useKey);
       }
@@ -3988,7 +4070,8 @@ export function river(
         if (!touchesParcel({ x, y }, goal)) continue;
         r.collected = true;
       }
-      if (r.layer !== terrain.ledges.length || (terrain.path && r.rested-terrain.base>ascent)) continue;
+      if (r.layer !== terrain.ledges.length || (terrain.path && r.rested - terrain.base > ascent))
+        continue;
       if (terrain.path ? r.assists.size < required : !buildsBySeat[seat].length) continue;
       if (requireSwitch && !r.switched) continue;
       if (snackGoal && snackCount(r) < snackGoal) continue;

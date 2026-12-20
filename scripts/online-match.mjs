@@ -68,7 +68,14 @@ async function buildCrossing(p, phrase, selection) {
 
 const spans = ["plank", "bridge", "walkway", "beam", "platform", "footbridge"];
 const gear = ["jetpack", "parachute", "rocket pack", "wings", "jet belt", "kite"];
-const kits=["grappling hook","climbing harness","ascender","climbing claws","ice axe","rope gun"];
+const kits = [
+  "grappling hook",
+  "climbing harness",
+  "ascender",
+  "climbing claws",
+  "ice axe",
+  "rope gun",
+];
 
 async function blocked(p, phrase, messages) {
   const input = p.getByLabel("Your crossing");
@@ -314,40 +321,50 @@ try {
         }
         // Get clear of the first channel, then follow the same obstacle
         // and foothold prompts as a player. No air corridor over the map.
-        await p.waitForFunction(() =>
-            Number(document.querySelector("#raceGoal").innerText.match(/→ (\d+)/)?.[1]) < 2240);
+        await p.waitForFunction(
+          () => Number(document.querySelector("#raceGoal").innerText.match(/→ (\d+)/)?.[1]) < 2240,
+        );
         await p.keyboard.up("d");
         await p.waitForTimeout(200);
         await buildCrossing(p, gear[j]);
         await waitForLayer("2/3");
         await buildCrossing(p, kits[j]);
         let key = "";
-        const until = Date.now()+50000;
-        let lastJump=0, climbs=0;
-        while(Date.now()<until){
-          const goal=await hud.innerText();
-          const distance=Number(goal.match(/[→←] (\d+)/)?.[1]);
-          const climbing=goal.includes("Climbing");
-          const next=climbing || goal.includes("↑ Jump") || distance<=24 ? "" : goal.includes("←")?"a":"d";
-          if(next!==key){
-            if(key)await p.keyboard.up(key);
-            if(next)await p.keyboard.down(next);
-            key=next;
+        const until = Date.now() + 50000;
+        let lastJump = 0,
+          climbs = 0;
+        while (Date.now() < until) {
+          const goal = await hud.innerText();
+          const distance = Number(goal.match(/[→←] (\d+)/)?.[1]);
+          const climbing = goal.includes("Climbing");
+          const next =
+            climbing || goal.includes("↑ Jump") || distance <= 24
+              ? ""
+              : goal.includes("←")
+                ? "a"
+                : "d";
+          if (next !== key) {
+            if (key) await p.keyboard.up(key);
+            if (next) await p.keyboard.down(next);
+            key = next;
           }
-          if(goal.includes("↑ Jump"))break;
-          const climb=!key && goal.includes("↑ Hook");
-          if(!climbing && (climb || goal.includes("↑ Bank") || goal.includes("↑ Leap")) && Date.now()-lastJump>400){
-            if(climb)climbs++;
-            await p.keyboard.press("w",{delay:80});
-            lastJump=Date.now();
+          if (goal.includes("↑ Jump")) break;
+          const climb = !key && goal.includes("↑ Hook");
+          if (
+            !climbing &&
+            (climb || goal.includes("↑ Bank") || goal.includes("↑ Leap")) &&
+            Date.now() - lastJump > 400
+          ) {
+            if (climb) climbs++;
+            await p.keyboard.press("w", { delay: 80 });
+            lastJump = Date.now();
           }
           await p.waitForTimeout(30);
         }
-        assert.ok(climbs>=6,"Missing terrain climbs: "+climbs+" "+await hud.innerText());
+        assert.ok(climbs >= 6, "Missing terrain climbs: " + climbs + " " + (await hud.innerText()));
         assert.match(await hud.innerText(), /↑ Jump/);
         assert.doesNotMatch(await hud.innerText(), /Use different items/);
-        if (j < 2)
-          console.log("P" + (j + 1), "reached the upper mill with", kits[j]);
+        if (j < 2) console.log("P" + (j + 1), "reached the upper mill with", kits[j]);
         for (const layer of ["Sluice", "Wheel deck"]) {
           await p.keyboard.press("w", { delay: 90 });
           await waitForLayer(layer);

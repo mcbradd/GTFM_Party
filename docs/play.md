@@ -24,6 +24,10 @@ Millwater starts at the lower left. Find the red flag at the upper right. Tap an
 
 Choose your own approach. A raft or dolphin can use the long basin. Cars and rolling objects have room on the straightaways. Try stairs between shelves, a spring under a high landing, or flying gear in the open sky. A balloon lifts you until it runs out or you press Down. Use three different personal creations, meet the maker’s requirements and land on the flag deck. You can jump through a shelf from below or drop through it with Down.
 
+Launch in open sky. Beams, trestles, rock, water and builds in your layer can stop you. A balloon pops, a winged animal rebounds, a plane falls and a jet blows its engine. Stand on a terrain ledge to refresh your 600 units of lift. Switching vehicles or stacking boosts keeps the same limit.
+
+For a ground route, build a Climb kit. Stop on solid footing and jump to hook a higher ledge. Hold a direction to reach across. Down releases the line. In water, move to the far bank and press Up to climb out.
+
 
 
 ### Moving around the course
