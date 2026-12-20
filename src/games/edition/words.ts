@@ -637,6 +637,22 @@ refine(
   { courseControl: "plate" },
 );
 refine("button|push button|pushbutton", { courseControl: "button", w: 58, h: 34 });
+// A species can stand alone or qualify "tree". Keep a fruit (apple)
+// distinct from its tree, and preserve "red maple tree" as painted maple.
+const treeNames = new Map<string, string>();
+for (const [name, base] of nouns) {
+  if (
+    base.climbPath !== "vertical" ||
+    (base.art !== "tree" && base.art !== "pine" && base.art !== "fruit") ||
+    name === "tree" ||
+    name.endsWith(" tree") ||
+    name === "red maple"
+  )
+    continue;
+  const full = name + " tree";
+  if (!nouns.has(full)) nouns.set(full, base);
+  if (nouns.get(full) === base) treeNames.set(full, name);
+}
 addEnglish(nouns);
 // A plural still names one placement. Keep these forms out of prefix suggestions.
 const { forms, pluralsOnly } = nounForms(nouns);
@@ -647,7 +663,7 @@ const useNames = new Map<string, string>();
 const compact = (word: string) => word.replace(/[ -]/g, "");
 for (const word of nouns.keys()) {
   const key = compact(word);
-  if (!useNames.has(key)) useNames.set(key, word);
+  if (!useNames.has(key)) useNames.set(key, treeNames.get(word) ?? word);
 }
 // Some menu entries are also ordinary variants of another item. Keep
 // their appearance and placement, but give the racer one credit. Named
