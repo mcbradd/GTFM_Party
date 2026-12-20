@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+283.1** · [b12ca45](https://github.com/mcbradd/GTFM_Party/commit/b12ca45e97d41f5b5dde6b64d694ae092035bd71) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50561000355) · Built 2026-12-20T00:45:18.161Z
+Verified **v0.1.2+284.1** · [0e8ef7e](https://github.com/mcbradd/GTFM_Party/commit/0e8ef7e16d794fcc50efcd3556cb6ea4bf2ffa41) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50561413818) · Built 2026-12-20T00:49:24.164Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [0e8ef7e](https://github.com/mcbradd/GTFM_Party/commit/0e8ef7e16d794fcc50efcd3556cb6ea4bf2ffa41) | Make ice material reversible without replacing shared course pieces (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [b12ca45](https://github.com/mcbradd/GTFM_Party/commit/b12ca45e97d41f5b5dde6b64d694ae092035bd71) | Float loose ice and give drifting floes shared passenger support (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [d55065f](https://github.com/mcbradd/GTFM_Party/commit/d55065f745a49d4277cd0a5ce68f908351d2459e) | Release anchored decks and rafts for shared river crossings (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [6aef0cb](https://github.com/mcbradd/GTFM_Party/commit/6aef0cb5feca3b3c98a4e62c4b9bc4b63346c6e2) | Schedule shared cargo grabs against host frame times across six browsers (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
