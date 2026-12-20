@@ -460,6 +460,7 @@ export async function play() {
   const snackRule = get<HTMLButtonElement>("#snackRule");
   function collectionName(world: ReturnType<typeof river>) {
     let total = 0,
+      cards = 0,
       coins = 0,
       gems = 0,
       treasures = 0,
@@ -467,11 +468,13 @@ export async function play() {
     for (const item of world.props) {
       if (!world.isCollectible(item)) continue;
       total++;
+      if (item.lootKind === "card") cards++;
       if (item.lootKind === "coin") coins++;
       if (item.lootKind === "gem") gems++;
       if (item.lootContainer || item.lootKind) treasures++;
       if (item.drinkable) drinks++;
     }
+    if (cards) return cards < total ? "items" : total === 1 ? "card" : "cards";
     if (coins === total && coins) return total === 1 ? "coin" : "coins";
     if (gems === total && gems) return total === 1 ? "gem" : "gems";
     if (treasures) return treasures < total ? "items" : total === 1 ? "treasure" : "treasures";
@@ -1881,6 +1884,8 @@ export async function play() {
     remaining ||= buildSeconds;
     if (idea.doorway && idea.locked && !scene.remotelyControlled(placed))
       status.textContent = "Use " + lockHint(idea) + " at the gate, or add a matching control.";
+    else if (idea.lootKind === "card")
+      status.textContent = "Run through the card or tap Collect. Each racer gets one copy.";
     else if (idea.lootKind)
       status.textContent =
         "Run through it or tap Collect. Each racer gets one. Add “loose” to make cargo.";

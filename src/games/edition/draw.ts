@@ -290,7 +290,7 @@ export function painter(c: CanvasRenderingContext2D) {
   }
   const raster = pixelLayer();
   function object(...args: Parameters<typeof paintObject>) {
-    if (!pixelWorld) return paintObject(...args);
+    if (!pixelWorld || args[0].miniature) return paintObject(...args);
     const target = c;
     raster(target, args[1], (pen) => {
       c = pen;
@@ -300,6 +300,38 @@ export function painter(c: CanvasRenderingContext2D) {
         c = target;
       }
     });
+  }
+  function cardArt(model: Idea, time: number) {
+    const gold = model.sampleColor ? (model.color ?? "#ffbf32") : "#ffbf32";
+    if (model.word === "star") {
+      path(ink, 0, -20, 6, -7, 20, -6, 10, 4, 12, 18, 0, 11, -12, 18, -10, 4, -20, -6, -6, -7);
+      path(gold, 0, -14, 4, -5, 14, -4, 7, 3, 8, 13, 0, 8, -8, 13, -7, 3, -14, -4, -4, -5);
+    } else if (model.word === "crown" || model.word === "royal crown") {
+      path(ink, -19, 14, -24, -13, -11, -5, 0, -17, 11, -5, 24, -13, 19, 14);
+      path(gold, -16, 11, -20, -7, -10, 0, 0, -12, 10, 0, 20, -7, 16, 11);
+      disk(0, 3, 4, red);
+      box(-18, 7, 36, 2, ink);
+    } else if (model.word === "trophy") {
+      for (const x of [-13, 13]) {
+        disk(x, -7, 8, ink);
+        disk(x, -7, 5, cream);
+      }
+      box(-3, 0, 6, 14, ink);
+      box(-12, 11, 24, 6, ink, 2);
+      path(ink, -15, -18, 15, -18, 11, 0, 0, 7, -11, 0);
+      path(gold, -12, -15, 12, -15, 8, -2, 0, 4, -8, -2);
+      box(-7, -13, 3, 8, cream, 1);
+    } else if (model.reading) {
+      box(-17, -19, 34, 38, ink, 4);
+      box(-14, -16, 28, 32, model.color ?? "#4990c6", 2);
+      box(-13, 10, 27, 5, cream, 1);
+      box(-10, -16, 2, 26, ink);
+      box(-4, -9, 14, 4, cream);
+    } else {
+      const scale = Math.min(55 / model.w, 35 / model.h);
+      c.scale(scale, scale);
+      paintObject(model, { x: 0, y: 0 }, 0, time);
+    }
   }
   function paintObject(
     o: Idea,
@@ -311,6 +343,29 @@ export function painter(c: CanvasRenderingContext2D) {
     rainDistance?: (source: Prop, x: number) => number,
     riderFacing?: number,
   ) {
+    if (o.miniature) {
+      const model = o.miniature;
+      c.save();
+      c.translate(p.x, p.y);
+      c.scale(o.w / 72, o.h / 60);
+      if (selected) box(-40, -34, 80, 68, "#ffce50", 11);
+      box(-36, -30, 72, 60, ink, 8);
+      box(-33, -27, 66, 41, cream, 6);
+      c.save();
+      c.beginPath();
+      c.rect(-33, -27, 66, 41);
+      c.clip();
+      c.translate(0, -6);
+      cardArt(model, time);
+      c.restore();
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      c.fillStyle = cream;
+      c.font = "bold 13px system-ui";
+      c.fillText(o.word, 0, 21, 65);
+      c.restore();
+      return;
+    }
     if (o.smoky) {
       const { x, y, radius: r } = plume(o, p, angle);
       c.save();

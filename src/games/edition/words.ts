@@ -98,7 +98,7 @@ export type Traits = {
   repairTool?: "kit" | "driver" | "wrench";
   hasLock?: boolean;
   doorway?: boolean;
-  lootKind?: "coin" | "gem";
+  lootKind?: "coin" | "gem" | "card";
   lootContainer?: "chest" | "safe";
   keyType?: "regular" | "master" | "card";
   airflow?: number;
@@ -868,6 +868,7 @@ for (const group of [
   "drivable driveable steerable",
   "unrideable unridable unmountable",
   "climbable scalable",
+  "collectible collectable",
   "unclimbable unscalable",
   "tall high",
   "flat thin",
@@ -2066,19 +2067,53 @@ export function personalPiece(text: string) {
   return coursePiece(objectPhrase([...piece.modifiers, "fixed"], piece.word), undefined, true);
 }
 
+export type CoursePiece = ReturnType<typeof describe> & {
+  miniature?: ReturnType<typeof describe>;
+};
+
 export function coursePiece(
   text: string,
   target?: Existing & { name?: string },
   personal = false,
-): ReturnType<typeof describe> | undefined {
+): CoursePiece | undefined {
   // Moving a piece resubmits its saved name. Parse it like a course link
   // so a noun like "wood" cannot overwrite the material in "metal wood".
   const selected = text === target?.name ? undefined : target;
   try {
     const piece = describe(text, selected, true);
     const base = lookup(piece.word);
-    if (!base || !raceNoun(base)) return;
+    if (!base) return;
     const modifiers = piece.modifiers.map((m) => traits.get(m));
+    if (modifiers.includes("collectible")) {
+      if (
+        personal ||
+        piece.modifiers.some(
+          (m) =>
+            !colors.has(m) &&
+            !["collectible", "tiny", "giant", "stationary", "locked", "open"].includes(
+              traits.get(m) ?? "",
+            ),
+        )
+      )
+        return;
+      // Only the illustration inherits the subject. A pictured key must
+      // never unlock a door, nor a pictured fan blow a racer off the map.
+      const scale = modifiers.includes("tiny") ? 0.7 : modifiers.includes("giant") ? 1.5 : 1;
+      return {
+        ...describe("crate"),
+        name: piece.name,
+        word: piece.word,
+        modifiers: piece.modifiers,
+        w: 72 * scale,
+        h: 60 * scale,
+        fixed: true,
+        handling: "anchored",
+        pickupOnly: true,
+        lootKind: "card",
+        miniature: base.lootKind ? { ...piece, lootKind: base.lootKind } : piece,
+      };
+    }
+    if (!raceNoun(base)) return;
     // Shared treasure can be collected once by each racer. Explicit loose
     // pieces and personal builds keep their ordinary cargo physics.
     if (
@@ -2634,10 +2669,16 @@ export function raceSuggestions(
     if (candidates.size) return [...candidates];
   }
   for (const name of alternatives(draft.trimEnd())) add(name);
-  const matches = phraseSuggestions(draft, !!selected, courseNames, (name) => {
-    const choices = alternatives(name);
-    return (choices.length ? choices : [name]).filter(accepts);
-  });
+  const pictured = !crossing && draft.split(" ").some((m) => traits.get(m) === "collectible");
+  const matches = phraseSuggestions(
+    draft,
+    !!selected,
+    pictured ? undefined : courseNames,
+    (name) => {
+      const choices = alternatives(name);
+      return (choices.length ? choices : [name]).filter(accepts);
+    },
+  );
   for (const name of matches) if (candidates.size < 4) candidates.add(name);
   for (const name of modifierSuggestions(draft, !!selected)) {
     if (name.endsWith(" ")) {

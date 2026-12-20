@@ -45,6 +45,7 @@ const clauses: Record<string, Record<string, string>> = {
   player: {
     ride: "rideable",
     climb: "climbable",
+    collect: "collectible",
     drive: "drivable",
     steer: "drivable",
     pilot: "drivable",

@@ -13,10 +13,11 @@ export const bank = 320,
   stepOut = { x: 340, y: 370, width: 64 },
   gap = 320;
 export type Point = { x: number; y: number };
-export type Idea = ReturnType<typeof describe>;
+export type Idea = CoursePiece;
 
 import {
   clearState,
+  type CoursePiece,
   coursePiece,
   describe,
   feedPhrase,
