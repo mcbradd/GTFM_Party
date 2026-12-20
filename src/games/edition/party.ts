@@ -957,7 +957,7 @@ export async function play() {
     },
     ".play-surface, #raceRoom",
     "#raceRoom button, #go, canvas",
-    !room,
+    !room || touchScreen,
   );
   // Each online player uses their own keyboard or touch controls.
   const switchControl = room ? (touchScreen ? "Switch" : "E") : "E, Enter or gamepad X";
