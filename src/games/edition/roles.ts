@@ -56,7 +56,7 @@ export function roles(inherit: Inherit) {
   );
   inherit(
     "treasure chest",
-    "pirate chest|pirate treasure|chest of gold|pot of gold|money bag|coin purse|wallet|piggy bank|jewelry box|cash box|treasure box|strongbox|strong box",
+    "pirate chest|pirate treasure|chest of gold|pot of gold|money bag|coin purse|coin bag|coin pouch|gem bag|treasure bag|treasure sack|wallet|piggy bank|jewelry box|jewellery box|jewel box|cash box|treasure box|strongbox|strong box",
     {
       treasure: true,
       w: 75,

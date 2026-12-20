@@ -50,6 +50,8 @@ Try `time` for a conveyor, `idea` for a spring, `problem` for a slippery obstacl
 
 Make a scavenger hunt with `a soccer ball I can collect`, `collectible sunflower` and `collectable toy car`. Choose **Require cards** and tap again to increase the number needed. Each racer can run through a card or tap **Collect** in reach. Only the maker places cards. The card you get from `collectible key` shows a picture of a key. Use `key` or `keycard` for a working key.
 
+Place `a safe with a red lock and a diamond` and a `red key`. Choose **Require gem**. Each racer can take the key and tap **Unlock** to collect the diamond. Try `a bag of coins`, `a chest full of rubies` or `a box containing a ruby and a blue key`. Each container counts once per racer, even with several rewards. Mixed contents count as treasure. The blue key also opens blue locks.
+
 Place a `gold coin` and a `ruby` and choose **Require treasures** twice to require both. Run through each one or tap **Collect** in reach. Each pickup fades for you and stays available to your rivals. A course of only coins or gems shows **Require coins** or **Require gems**. Use `loose coin` for cargo. Personal creations never count toward the maker’s collection goal.
 
 Open `a lunchbox with a sandwich and coffee`, `a picnic basket with an apple and a soda` or `a crate of energy drinks` for a speed boost. Each racer can open the container once. It counts as one treasure. Caffeinated drinks give a longer boost. A lunchbox or picnic basket comes with a sandwich unless you specify its contents.

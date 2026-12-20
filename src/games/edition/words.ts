@@ -120,7 +120,8 @@ export type Traits = {
   entrance?: "optional" | "gate";
   lootKind?: "coin" | "gem" | "card";
   lootContainer?: "chest" | "safe";
-  pack?: "lunch" | "basket" | "box";
+  defaultLoot?: "gold coin" | "gem";
+  pack?: "lunch" | "basket" | "box" | "purse";
   keyType?: "regular" | "master" | "card";
   airflow?: number;
   outlet?: "up" | "down" | "left" | "right";
@@ -633,9 +634,16 @@ refine(
   { lootKind: "gem", courseCargo: true, treasure: true },
 );
 refine(
-  "chest|treasure chest|pirate chest|treasure box|chest of gold|jewelry box|cash box|strongbox|strong box|lockbox|lock box|security box|safe deposit box|safety deposit box",
+  "chest|treasure chest|pirate chest|treasure box|chest of gold|pot of gold|pirate treasure|piggy bank|jewelry box|jewellery box|jewel box|cash box|strongbox|strong box|lockbox|lock box|security box|safe deposit box|safety deposit box",
   { lootContainer: "chest" },
 );
+refine("money bag|coin purse|coin bag|coin pouch|gem bag|treasure bag|treasure sack", {
+  lootContainer: "chest",
+  pack: "purse",
+  defaultLoot: "gold coin",
+});
+refine("gem bag", { defaultLoot: "gem" });
+refine("chest of gold|pot of gold|piggy bank|pirate treasure", { defaultLoot: "gold coin" });
 refine("safe|vault|bank vault|bank safe|floor safe|wall safe|gun safe|hotel safe|money safe", {
   lootContainer: "safe",
 });
@@ -2630,7 +2638,8 @@ export function coursePiece(
       // eating effect applies. Other rewards must be standalone pickups.
       const items: CoursePiece[] = [];
       const names = rewards.map((modifier) => fixtures.rewardName(modifier)!);
-      if (!names.length && base.pack) names.push("sandwich");
+      if (!names.length && base.defaultLoot) names.push(base.defaultLoot);
+      else if (!names.length && base.pack) names.push("sandwich");
       for (const name of names) {
         const item = coursePiece(name);
         if (
@@ -2639,7 +2648,7 @@ export function coursePiece(
             !item.drinkable &&
             !(
               item.pickupOnly &&
-              (item.keyType || item.thrust || item.fallSpeed || item.balloonLift)
+              (item.lootKind || item.keyType || item.thrust || item.fallSpeed || item.balloonLift)
             ))
         )
           return;

@@ -470,8 +470,13 @@ export async function play() {
       if (!world.isCollectible(item)) continue;
       total++;
       if (item.lootKind === "card") cards++;
-      if (item.lootKind === "coin") coins++;
-      if (item.lootKind === "gem") gems++;
+      // A container is one collection, even with several rewards.
+      const contents = item.rewards;
+      const first = contents?.[0]?.lootKind;
+      const kind =
+        item.lootKind ?? (first && contents?.every((r) => r.lootKind === first) ? first : undefined);
+      if (kind === "coin") coins++;
+      if (kind === "gem") gems++;
       if (item.lootContainer || item.lootKind) treasures++;
       if (item.drinkable) drinks++;
     }

@@ -164,6 +164,7 @@ export function equipmentFor(
       // abstract subjects that merely borrow a pickup's underlying shape.
       (base.concept && base.concept !== "food" && base.concept !== "drink") ||
       !(
+        base.lootKind ||
         courseFood(base) ||
         (base.drinkable && !base.needsPower) ||
         base.thrust ||
@@ -182,9 +183,14 @@ export function equipmentFor(
       ? name
       : (/^[aeiou]/.test(name) ? "an " : "a ") + name;
     contents[label] = modifier;
-    if (courseFood(base) || base.drinkable) contents[name] = modifier;
+    if (courseFood(base) || base.drinkable || base.lootKind) contents[name] = modifier;
     options[label] ??= modifier;
   }
+  // A material on its own in a treasure list denotes coins. Keep the
+  // normal material and color readings outside a container.
+  for (const name of ["gold", "money", "cash"]) pickups.set(name, "gold-coin-inside");
+  pickups.set("silver", "silver-coin-inside");
+  for (const name of ["jewelry", "jewellery"]) pickups.set(name, "jewel-inside");
   function bareReward(text: string) {
     const name = text
       .replace(/^(?:a|an|the) /, "")
@@ -383,7 +389,7 @@ export function trailingTraits(
   // A connector may itself belong to a compound noun. Keep the longest head.
   const markers = [
     ...phrase.matchAll(
-      / (?:and )?((?:that |which )?i can|made (?:out of|from|of)|with|containing|holding|of|without|that|which|on|and)(?= |$)/g,
+      / (?:and )?((?:that |which )?i can|made (?:out of|from|of)|with|containing|holding|full of|filled with|of|without|that|which|on|and)(?= |$)/g,
     ),
   ];
   if (!markers.length || nounStart(phrase.split(" ")) !== undefined) return;
@@ -392,7 +398,9 @@ export function trailingTraits(
     const head = phrase.slice(0, markers[i].index).split(" ");
     const start = nounStart(head);
     if (start === undefined) continue;
-    if (markers[i][1] === "of" && !fixtures.holdsItems(head.slice(start).join(" "))) continue;
+    const container = head.slice(start).join(" ");
+    const pouch = /^(?:bags?|pouch(?:es)?|sacks?|purses?|wallets?)$/.test(container);
+    if (markers[i][1] === "of" && !pouch && !fixtures.holdsItems(container)) continue;
     const traits: string[] = [];
     let options: Record<string, string> = {};
     let previous: { value: string; options: Record<string, string> } | undefined;
@@ -403,7 +411,7 @@ export function trailingTraits(
         options =
           connector === "with"
             ? fixtures.options
-            : connector === "holding" || connector === "containing" || connector === "of"
+            : ["holding", "containing", "of", "full of", "filled with"].includes(connector)
               ? fixtures.contents
               : clauses[connector.endsWith("i can") ? "player" : connector.split(" ")[0]];
       if (
@@ -489,6 +497,8 @@ export function trailingTraits(
       traits.push(...options[value].split(" "));
       if (value.startsWith("can ")) options = canContinue;
     }
+    // A bare bag keeps its old collectible-card meaning on saved courses.
+    if (pouch && traits.some(fixtures.rewardName)) head.splice(start, head.length, "money", "bag");
     head.splice(start, 0, ...traits);
     return { words: head };
   }

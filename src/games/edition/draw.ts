@@ -1605,8 +1605,23 @@ export function painter(c: CanvasRenderingContext2D) {
         box(-18, -35, 36, 14, ink, 6);
         box(-13, -30, 26, 8, cream, 3);
       }
-      box(-37, -27, 74, 54, ink, safe ? 4 : 10);
-      box(-34, -24, 68, 48, color, 6);
+      if (o.pack === "purse") {
+        path(ink, -21, -27, 21, -27, 14, -14, 31, 4, -31, 4, -14, -14);
+        box(-32, -3, 64, 30, ink, 12);
+        path(color, -15, -24, 15, -24, 10, -13, 27, 5, -27, 5, -10, -13);
+        box(-28, 1, 56, 22, color, 9);
+        if (o.open) box(-27, -23, 54, 42, ink, 12);
+        else {
+          box(-18, -17, 36, 8, ink, 4);
+          box(-15, -15, 30, 3, cream, 2);
+          disk(0, 8, 12, ink);
+          disk(0, 8, 9, trim);
+          path(cream, 0, 1, 4, 8, 0, 15, -4, 8);
+        }
+      } else {
+        box(-37, -27, 74, 54, ink, safe ? 4 : 10);
+        box(-34, -24, 68, 48, color, 6);
+      }
       if (safe) {
         box(-29, -20, 58, 40, ink, 3);
         if (!o.open) {
@@ -1626,7 +1641,7 @@ export function painter(c: CanvasRenderingContext2D) {
         for (let x = -32; x < 30; x += 12) box(x, -18, 6, 6, "#f35545");
         if (o.open) box(-32, -22, 64, 38, ink, 5);
         else box(-7, -14, 14, 12, trim, 2);
-      } else {
+      } else if (o.pack !== "purse") {
         for (const x of [-26, 18]) box(x, -24, 8, 48, trim, 2);
         box(-36, -7, 72, 5, ink);
         if (o.open) box(-32, -18, 64, 19, ink, 5);
