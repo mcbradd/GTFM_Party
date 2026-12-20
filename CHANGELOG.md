@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+373.1** · [9d63a42](https://github.com/mcbradd/GTFM_Party/commit/9d63a427ff93ed3a9ddab2c5cd1ebe5f850be3e9) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50597152979) · Built 2026-12-20T07:35:30.422Z
+Verified **v0.1.2+374.1** · [57205f2](https://github.com/mcbradd/GTFM_Party/commit/57205f2cb67b0f01882dcad65dbac5827e86403d) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50597396874) · Built 2026-12-20T07:38:17.361Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [57205f2](https://github.com/mcbradd/GTFM_Party/commit/57205f2cb67b0f01882dcad65dbac5827e86403d) | Share climbable castle, masonry and high-rise rooftops across all six racers (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [9d63a42](https://github.com/mcbradd/GTFM_Party/commit/9d63a427ff93ed3a9ddab2c5cd1ebe5f850be3e9) | Let each racer steer from first touch on the left half of the field (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [5f8717d](https://github.com/mcbradd/GTFM_Party/commit/5f8717d3c73b5b9e0bf72c02fd0bb93f41318c8d) | Let makers turn named objects into individually collectible race cards (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [f610bc0](https://github.com/mcbradd/GTFM_Party/commit/f610bc0d97220c6ca958574ec6c4dc05b6f69107) | Turn player requests to drive, steer and fly into controllable race creations (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
