@@ -15,7 +15,11 @@
     "design": "impeccable detect --github README.md docs/welcome index.html src",
     "worker": "node scripts/edition/run/worker.ts",
     "qa:items": "node scripts/item-qa/run.mjs",
-    "qa:setup": "python scripts/item-qa/vision.py --setup"
+    "qa:setup": "python scripts/item-qa/vision.py --setup",
+    "qa:repair": "node scripts/item-resolution/run.mjs --codex",
+    "qa:resolve": "node scripts/item-resolution/run.mjs",
+    "qa:tickets": "node scripts/item-resolution/run.mjs --import",
+    "qa:test-resolution": "node --test scripts/item-resolution/test.mjs"
   },
   "repository": {
     "type": "git",

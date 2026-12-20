@@ -46,3 +46,23 @@ Open [report/item-qa/index.html](../report/item-qa/index.html) locally. The page
 | vision.json | Per-view ranks, margins, swaps and embedding cache counts |
 
 The report is diagnostic. It cannot prove all possible sequences, infer every intended exception or certify that a sprite makes sense to a person. No release depends on a person resolving a candidate.
+
+## Resolve a report
+
+Run these commands in the same checkout as the sweep. Use a separate checkout for concurrent work. Each checkout keeps its own cumulative ledger.
+
+```sh
+npm run qa:tickets -- --report report/item-qa/report.json
+npm run qa:resolve
+npm run qa:repair
+npm run qa:test-resolution
+```
+
+- `qa:tickets` imports a report without running the suite. Each observed issue gets a stable ticket, the original observation, its current case and a bug or task assignment. Reimporting updates tickets. Regressions reopen them.
+- `qa:resolve` retests and applies evidence-based rules offline. It exits unsuccessfully with the queue intact when a repair needs a source editor. Supply `-- --worker path/to/trusted.mjs` to run a local Node worker with the absolute queue filename and pass number. The worker edits the checkout and exits zero to request a retest.
+- `qa:repair` uses the same loop with the signed-in Codex CLI as source editor. It needs service access and can incur usage charges. Run it on trusted code. The agent receives workspace write access. On Windows use the npm installation in the default user prefix. The command does not publish changes.
+- All three accept `-- --report path/to/report.json`. To preserve a snapshot outside the usual output, copy it before retesting. The loop counts intake toward `--limit` (default 8). It first retests to avoid stale work, then resolves open findings and reruns the entire suite with fresh captures. Unchanged open work stops the loop with an error. Confirmation requires two consecutive matching, complete fresh runs with zero open tickets. Failed scans and exhausted attempts cannot confirm a run.
+
+Open `report/resolution/index.html` to search tickets. The same directory contains `queue.json` with open work grouped by symptom, `tickets.json` with history and evidence, `runs.jsonl` with pass counts and `result.json` with the confirmation flag. Check the command exit code as well as the flag. Keep the raw report beside it.
+
+The raw image model never sees the focus label. Many nouns intentionally share a base sprite. Hover, tap or approach an item to read its name, interaction and owner locally while six players continue racing. Shared images require distinct rendered labels across credit keys. Recognition alerts also require an agent-reviewed image fingerprint and a description in `scripts/item-resolution/reviewed-art.json`. A changed fingerprint requires fresh review. Peer exceptions require positive evidence of another mechanic. These decisions document how the game identifies items. They cannot establish how often people recognize a sprite unaided.
