@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+378.1** · [60db9ef](https://github.com/mcbradd/GTFM_Party/commit/60db9ef3ebb332fd89a55093454c2b61dcda5961) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50599599567) · Built 2026-12-20T08:03:47.600Z
+Verified **v0.1.2+379.1** · [7363c66](https://github.com/mcbradd/GTFM_Party/commit/7363c667d40b9e600f418f80f36f8b6326bed0b8) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50600337598) · Built 2026-12-20T08:11:38.363Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -39,11 +39,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [7363c66](https://github.com/mcbradd/GTFM_Party/commit/7363c667d40b9e600f418f80f36f8b6326bed0b8) | Keep aircraft and powered hulls boardable for shared races and seat pilots in the cockpit (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [60db9ef](https://github.com/mcbradd/GTFM_Party/commit/60db9ef3ebb332fd89a55093454c2b61dcda5961) | Keep shared road vehicles in reach until a racer drives or the maker requests traffic (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [6f91bc4](https://github.com/mcbradd/GTFM_Party/commit/6f91bc494fec675fba11f63ac26b78bc690dc3a4) | Activate reachable balloons and verify actual lift on all six racers (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [993a633](https://github.com/mcbradd/GTFM_Party/commit/993a63314df7f0d2a4520b40c9c1b90da529d819) | Carry gripped loads up freight lifts without sharing pressure plate credit (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [5fd49ec](https://github.com/mcbradd/GTFM_Party/commit/5fd49ec6ca81b291490bd35d46dc40b1642b3f42) | Let racers call and reverse independent elevator platforms for shared objectives (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [57205f2](https://github.com/mcbradd/GTFM_Party/commit/57205f2cb67b0f01882dcad65dbac5827e86403d) | Share climbable castle, masonry and high-rise rooftops across all six racers (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
