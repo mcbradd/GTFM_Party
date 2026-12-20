@@ -592,36 +592,25 @@ export function river(
       if (deck >= 0 || bottom >= bank - 1) landOn(r, deck + 1);
       return deck === decks.length - 1;
     }
-    if (r.body.linvel().y < -1) return;
+    const velocity = r.body.linvel();
+    if (velocity.y < -1) return;
     const { x, y } = r.body.translation();
-    const floor = terrain.ledges.find(
-      (p, i) =>
-        decks[i].collisionGroups() & r.bit &&
-        x >= p.x - 2 &&
-        x <= p.x + p.width + 2 &&
-        y + 24 >= p.y - 0.1 &&
-        y + 24 <= p.y + 1 + r.body.linvel().y * physicsStep,
-    );
     // A descending foot can travel several pixels in one step. Resolve
     // that first crossing before the one-way filter tests the next tick.
-    if (floor && r.body.linvel().y > 1) {
-      r.body.setTranslation({ x, y: floor.y - 24 }, true);
-      r.body.setLinvel({ x: r.body.linvel().x, y: 0 }, true);
+    // The per-seat collision mask excludes a deliberate drop through.
+    const crosses = (p: { x: number; y: number; width: number }, surface: R.Collider) =>
+      x >= p.x - 2 &&
+      x <= p.x + p.width + 2 &&
+      y + 24 >= p.y - 0.1 &&
+      y + 24 <= p.y + 1 + velocity.y * physicsStep &&
+      (surface.collisionGroups() & r.bit) !== 0;
+    const floor = terrain.ledges.find((p, i) => crosses(p, decks[i]));
+    const landing = floor ?? terrain.shelves.find((p, i) => crosses(p, shelves[i]));
+    if (landing && velocity.y > 1) {
+      r.body.setTranslation({ x, y: landing.y - 24 }, true);
+      r.body.setLinvel({ x: velocity.x, y: 0 }, true);
     }
-    if (!floor && y + 24 < bank - 1) {
-      if (
-        r.layer &&
-        terrain.shelves.some(
-          (p) =>
-            Math.abs(y + 24 - p.y) < 1 &&
-            x >= p.x - 2 &&
-            x <= p.x + p.width + 2 &&
-            Math.abs(r.body.linvel().y) < 1,
-        )
-      )
-        landOn(r, 0);
-      return;
-    }
+    if (!landing && y + 24 < bank - 1) return;
     landOn(r, floor?.layer ?? 0);
   }
   function platforms() {
