@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+296.1** · [7bb8626](https://github.com/mcbradd/GTFM_Party/commit/7bb862603a706b7514a2fccb72c5d29ccee98135) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50564002100) · Built 2026-12-20T01:17:23.104Z
+Verified **v0.1.2+297.1** · [f9478d9](https://github.com/mcbradd/GTFM_Party/commit/f9478d98541d6380c684fcd2df5c6d759aa868a1) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50564552970) · Built 2026-12-20T01:22:58.473Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [f9478d9](https://github.com/mcbradd/GTFM_Party/commit/f9478d98541d6380c684fcd2df5c6d759aa868a1) | Keep nearby racers and pass-through pickups from blocking shared grabs (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [7bb8626](https://github.com/mcbradd/GTFM_Party/commit/7bb862603a706b7514a2fccb72c5d29ccee98135) | Recover sunken required instruments beside the shared start when the bank is crowded (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [1a4b1a2](https://github.com/mcbradd/GTFM_Party/commit/1a4b1a2243bfe61272afa9bfc364190e9de3588c) | Accept the maker's legal object contacts at race markers on every peer (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [3ba765a](https://github.com/mcbradd/GTFM_Party/commit/3ba765a51ed41b7da272b3d52848dbb1aa1615d7) | Keep compound nouns and independent modifiers intact for all six makers (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
