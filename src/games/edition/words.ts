@@ -970,7 +970,7 @@ for (const group of [
   "wheeled rolling wheely wheeling four-wheeled motor-driven",
   "wheel-less wheelless",
   "conveying conveyor-powered",
-  "linked remote-controlled switch-controlled",
+  "linked remote-controlled switch-controlled normally-on",
   "triggered manual switched-off",
   "activated switched-on",
   "stopped halted motionless parked braked",
@@ -1535,6 +1535,7 @@ export function describe(text: string, selected?: Existing, course = false) {
     // Map.set alone leaves a repeated motion word before a later "fixed".
     // Preserve the order of the last pin and movement commands.
     const trait = traits.get(word);
+    if (trait === "linked" && key && modifiers.get(key) === "normally-on") return;
     // An attached engine supplies a default pace, preserving a maker's
     // explicit speed or parking instruction on the vehicle.
     if (tail && key && word === "motorized" && modifiers.has(key)) return;
@@ -2091,6 +2092,7 @@ export function describe(text: string, selected?: Existing, course = false) {
     handling,
     linked: has("linked"),
     normallyOpen: applied.includes("normally-open"),
+    normallyOn: applied.includes("normally-on"),
     trigger: broken ? undefined : trigger,
     switchedOff,
     broken,
@@ -2673,7 +2675,7 @@ function buildParts(text: string, mode: "circuit" | "issued" | "list", effect = 
       let name = parts.slice(0, count).join(" and ");
       if (circuit && result.length) {
         const verb = name.match(
-          /^(?:(?:open|close|raise|lower|unlock|start|power|control|activate)s?|turns? on|switch(?:es)? on) /,
+          /^(?:(?:open|close|raise|lower|unlock|start|stop|pause|power|control|activate|deactivate)s?|(?:turns?|switch(?:es)?) (?:on|off)) /,
         );
         if (verb) {
           effect = verb[0];
@@ -2726,6 +2728,12 @@ function buildParts(text: string, mode: "circuit" | "issued" | "list", effect = 
         if (!piece?.linked || !piece.passage) continue;
         name = piece.name;
       }
+      if (circuit && !piece.courseControl && /\b(?:stop|pause|deactivate)| off\b/.test(effect)) {
+        if (piece.doorway) continue;
+        piece = singlePiece("normally-on", piece);
+        if (!piece?.normallyOn || piece.switchedOff) continue;
+        name = piece.name;
+      }
       // A count belongs to the named keys, not to an implicit ring
       // made by combining them with the next item in the list.
       if (
@@ -2765,13 +2773,30 @@ function circuitSide(text: string, effect: string) {
     return parts;
 }
 
+// Both "turn off the fan" and "turn the fan off" use the same link.
+const circuitPair = new RegExp(
+  "^(.+?) (?:(?:that|which) )?(" +
+    "(?:(?:is|are) )?(?:controlled|powered|operated|activated|opened|closed|raised|lowered|triggered|stopped|paused|deactivated|(?:turned|switched) off) by|" +
+    "(?:opens?|closes?|raises?|lowers?|starts?|stops?|pauses?|runs?|(?:turns?|switch(?:es)?) (?:on|off)) with|" +
+    "(?:linked|connected|wired) to|for|with(?= (?:a matching|matching|their own|its own) )|" +
+    "(?:to |that |which )(?:open|close|raise|lower|unlock|start|stop|pause|power|control|activate|deactivate|(?:turn|switch) (?:on|off))|" +
+    "opens|closes|raises|lowers|unlocks|starts|stops|pauses|powers|controls|activates|deactivates|(?:turns|switches) (?:on|off)" +
+    ") (.+)$",
+);
+
 // An invalid color pairing must not fall through to ordinary placements.
 // Otherwise only the last color may survive as a single disconnected device.
 function circuitBuild(text: string, split = true): CoursePiece | null | undefined {
-  const phrase = text.toLowerCase().trim().replace(/\s+/g, " ");
-  const pair = phrase.match(
-    /^(.+?) (?:(?:that|which) )?((?:(?:is|are) )?(?:controlled|powered|operated|activated|opened|closed|raised|lowered|triggered) by|(?:opens?|closes?|raises?|lowers?|starts?|runs?|turns? on) with|(?:linked|connected|wired) to|for|with(?= (?:a matching|matching|their own|its own) )|(?:to |that |which )(?:open|close|raise|lower|unlock|start|power|control|activate|turn on)|opens|closes|raises|lowers|unlocks|starts|powers|controls|activates|turns on) (.+)$/,
-  );
+  const phrase = text
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, " ")
+    .replace(
+      /\b(turns?|switches|(?:to|and|that|which) switch) (?!on |off )([^,]+?) (on|off)(?= and |,|$)/g,
+      (original, verb, noun, state) =>
+        noun.includes(" and ") ? original : verb + " " + state + " " + noun,
+    );
+  const pair = phrase.match(circuitPair);
   if (!pair) return;
   const [, first, effect, second] = pair;
   const left = circuitSide(first, effect);
@@ -3041,6 +3066,16 @@ function resolvePiece(
     ) {
       piece = describe(objectPhrase(["portable", ...piece.modifiers], piece.word), undefined, true);
     }
+    // Infer the default from the maker's initial state only. Runtime
+    // toggles also use "activated" but must never reverse their wiring.
+    if (
+      piece.linked &&
+      !piece.normallyOn &&
+      !base.doorway &&
+      !base.entrance &&
+      piece.modifiers.some((m) => traits.get(m) === "activated")
+    )
+      piece = describe("normally-on", piece, true);
     const modifiers = piece.modifiers.map((m) => traits.get(m));
     if (modifiers.includes("collectible") || (!raceNoun(base) && cardSubject(piece.word, base))) {
       if (
@@ -3133,7 +3168,7 @@ function resolvePiece(
       if (piece.linked || motorSwitch) {
         if ((personal && piece.linked) || !piece.fixed) return;
         piece.trigger = "device";
-        if (piece.linked) piece.switchedOff = true;
+        if (piece.linked) piece.switchedOff = !piece.normallyOn;
       }
       return piece;
     }
@@ -3226,6 +3261,7 @@ function resolvePiece(
     }
     if (piece.normallyOpen && !(base.doorway || entrance)) return;
     if (base.doorway || entrance) {
+      if (piece.normallyOn) return;
       if (entrance && (piece.h < 88 || piece.w < 44)) return;
       // An explicit route is behind the door. A plain gate stays a gate,
       // even if its building normally offers an exterior climb.
@@ -3303,9 +3339,9 @@ function resolvePiece(
       if (!piece.switchedOff) local.push("triggered");
       const device = coursePiece(objectPhrase(local, piece.word), undefined, personal);
       if (!device?.fixed || device.courseControl || device.trigger !== "device") return;
-      const linked = describe("linked", device);
-      describe("activated", linked);
-      return linked;
+      const linked = describe(piece.normallyOn ? "normally-on" : "linked", device);
+      const active = describe("activated", linked);
+      return piece.normallyOn ? active : linked;
     }
     // Shared controls are checkpoints. A press changes the signal
     // for everyone, while each racer still needs their own activation.

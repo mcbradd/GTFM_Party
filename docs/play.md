@@ -48,11 +48,13 @@ Try `a blue lever to raise a drawbridge`. Place the lever near the start, then t
 
 Try `a red lever that lowers a bridge and opens a gate`. Place the lever beside the start, the bridge over the channel and the gate between them. The crossing starts raised. Flip once to clear the route for everyone. Flip again to block it. For a crossing that stays down under weight, use `a pressure plate to lower a drawbridge`. With several matching controls, the bridge stays down until all are off. You can also reverse a gate with `a switch that closes a gate`.
 
+Try `a red lever to start a moving walkway and stop a fan`. Place the lever near the start, the walkway over the water and the fan above the approach. Flip the lever to start the belt and cut the wind. Flip again to reverse both. You can also say `a button to turn a fan off` or `a pressure plate to pause a lift`. A `normally on` machine restarts when the last matching control turns off.
+
 Try `a red lever that opens a gate and starts a fan`. Tap once for the lever, once for the gate and once for the fan. **Undo** takes you back one placement. Type a new phrase to stop placing the remaining pieces. For two ways to open the same gate, try `a lever and a pressure plate connected to a gate`. Either control can keep it open. You can also name quantities, as in `two switches for a gate`.
 
 For two independent gates, type `red and blue gates with matching levers`. Place both gates, then both levers. Each lever operates only its own color. If both levers are in reach, tap **Next action** to change targets and **Flip** to use the selected lever. You can also mix devices, as in `a red lever for a gate and a blue button for a fan`.
 
-Place a `red lever` near the start and a `red linked moving walkway` across the gap. Flip the lever to start the belt for everyone. Add a `blue pressure plate` and a `blue linked fan` for a second route. A machine runs while any switch or plate of its color is on. Omit the color on both to link them together. The letters after ← show which controls run a machine. Without a matching control, operate it up close. Only the racers who use the controls earn switch credit.
+Place a `red lever` near the start and a `red linked moving walkway` across the gap. Flip the lever to start the belt for everyone. Add a `blue pressure plate` and a `blue linked fan` for a second route. By default, a machine runs while any switch or plate of its color is on. Omit the color on both to link them together. The letters after ← show which controls run a machine. Without a matching control, operate it up close. Only the racers who use the controls earn switch credit.
 
 Build `a red castle with a blue gate and a yellow lock`. The yellow lock accepts a yellow key or master key. A yellow lever can control it remotely. Without a separate lock color, `a red castle with a locked blue gate` takes a blue key. Try `a green treasure chest with a blue padlock` for an individual reward.
 
