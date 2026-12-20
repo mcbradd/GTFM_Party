@@ -224,6 +224,10 @@ export type Traits = {
     | "net"
     | "scaffold"
     | "pole"
+    | "masonry"
+    | "keep"
+    | "clockTower"
+    | "highrise"
     | "holds";
 };
 const defaults = {

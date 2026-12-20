@@ -303,7 +303,7 @@ export function workshop(inherit: Inherit) {
   );
   inherit(
     "wall",
-    "fort|castle|fortress|turret|chimney|column|obelisk|monument|statue|sculpture|tombstone|gravestone|headstone|ruins|mountain|cliff|crag|mesa|hill|pyramid|arch|dam|levee|breakwater",
+    "chimney|column|obelisk|monument|statue|sculpture|tombstone|gravestone|headstone|ruins|mountain|cliff|crag|mesa|hill|pyramid|arch|dam|levee|breakwater",
     { w: 132, h: 143, heavy: true, art: "stone", color: "#89989e" },
   );
   inherit(

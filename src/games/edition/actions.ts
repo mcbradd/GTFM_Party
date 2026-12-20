@@ -57,6 +57,12 @@ export function spiralOffset(width: number, progress: number) {
   return -Math.sin(progress * 2 * Math.PI) * width * 0.32;
 }
 
+// The handholds and racer follow the same route from either edge to the roof.
+export function faceOffset(width: number, progress: number) {
+  const edge = width * 0.48;
+  return Math.max(0, edge - Math.min(54, edge) * progress);
+}
+
 // Keep the seat and climbing path relative to the moving body's center.
 export function modePosition({ kind, item, progress, side }: Mode): Point {
   const at = item.body.translation();
@@ -79,7 +85,7 @@ export function modePosition({ kind, item, progress, side }: Mode): Point {
       : item.climbPath === "steps"
         ? (progress - 0.5) * (item.w - 20)
         : item.climbPath === "face"
-          ? side * Math.max(0, item.w * 0.48 - Math.min(54, item.w * 0.48) * progress)
+          ? side * faceOffset(item.w, progress)
           : 0;
   return { x: at.x + x, y: at.y + item.h * (0.5 - progress) - 24 };
 }

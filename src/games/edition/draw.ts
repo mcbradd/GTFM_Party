@@ -1,4 +1,4 @@
-import { spiralOffset, stairLift } from "./actions";
+import { faceOffset, spiralOffset, stairLift } from "./actions";
 import { pixelLayer, objectiveTiles, palette } from "./pixelArt";
 import { courier as expedition, millwater, pressColors } from "./millwater";
 import { type RaceMarker, raceTags } from "./raceTags";
@@ -870,6 +870,72 @@ export function painter(c: CanvasRenderingContext2D) {
         }
         box(0, y, w, 7, ink, 3);
         box(2, y + 2, w - 4, 3, frame ? "#ffc665" : color);
+      }
+      c.restore();
+      return;
+    }
+    if (o.art === "masonry" || o.art === "keep" || o.art === "clockTower" || o.art === "highrise") {
+      c.translate(-w / 2, -h / 2);
+      const city = o.art === "highrise",
+        clock = o.art === "clockTower",
+        castle = o.art === "keep";
+      const cap = castle ? Math.min(13, h * 0.1) : 0;
+      box(0, cap, w, h - cap, ink, 3);
+      box(3, cap + 3, w - 6, h - cap - 6, color, 1);
+      const cols = Math.max(2, Math.round(w / (city ? 24 : 31)));
+      const rows = Math.max(2, Math.round((h - cap) / (city ? 29 : 18)));
+      const dx = (w - 8) / cols,
+        dy = (h - cap - 8) / rows;
+      for (let i = 0; i < rows; i++) {
+        const y = cap + 4 + i * dy;
+        if (!city) box(3, y, w - 6, 2, "#162a4044");
+        for (let j = 0; j < cols; j++) {
+          const x = 4 + j * dx;
+          if (city) {
+            box(x + 2, y + 3, dx - 4, dy - 6, ink, 2);
+            box(x + 4, y + 5, dx - 8, dy - 11, (i * 3 + j * 7) % 5 < 2 ? "#ffd673" : "#91d3e9", 1);
+            box(x, y + dy - 4, dx, 3, "#15335299");
+          } else box(x + ((i % 2) * dx) / 2, y, 2, dy, "#162a4044");
+        }
+      }
+      if (castle) {
+        const n = Math.max(3, Math.round(w / 25)),
+          step = w / (n - 0.38);
+        for (let i = 0; i < n; i++) {
+          box(step * i, 0, step * 0.62, cap + 4, ink, 1);
+          box(step * i + 2, 3, step * 0.62 - 4, cap, color, 1);
+        }
+        for (const f of [0.24, 0.76]) {
+          box(w * f - 5, h * 0.29, 10, 22, ink, 5);
+          box(w * f - 2, h * 0.29 + 3, 4, 13, "#ffd673", 2);
+        }
+        const door = Math.min(36, w * 0.36, h * 0.25);
+        box((w - door) / 2, h - door * 1.3, door, door * 1.3, ink, door / 2);
+        box((w - door) / 2, h - door * 0.65, door, door * 0.65, ink);
+        for (let i = 1; i < 5; i++)
+          box((w - door) / 2 + (i * door) / 5 - 1, h - door, 2, door, "#ad835d");
+      }
+      if (clock) {
+        const r = Math.min(w * 0.37, h * 0.23),
+          y = r + 10;
+        disk(w / 2, y, r, ink);
+        disk(w / 2, y, r * 0.87, cream);
+        box(w / 2 - 2, y - r * 0.7, 4, r * 0.7, ink);
+        box(w / 2, y - 2, r * 0.55, 4, ink);
+        disk(w / 2, y, 3, red);
+      }
+      box(0, cap, w, 5, ink, 2);
+      box(2, cap, w - 4, 2, cream);
+      if (o.climbPath) {
+        const steps = Math.max(2, Math.floor(h / 32));
+        for (let i = 0; i < steps; i++) {
+          const y = (h * (i + 0.5)) / steps;
+          for (const side of [-1, 1]) {
+            const x = w / 2 + side * faceOffset(w, 1 - y / h);
+            box(x - 7, y - 4, 14, 8, ink, 3);
+            box(x - 5, y - 3, 10, 4, "#ffc451", 2);
+          }
+        }
       }
       c.restore();
       return;

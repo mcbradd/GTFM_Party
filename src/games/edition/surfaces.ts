@@ -43,6 +43,66 @@ export function surfaces(inherit: Inherit) {
     "climbing wall|rock wall|rock climbing wall|climbing tower|bouldering wall|cliff face|rock face|cliffside|rocky cliff|climbing rock",
     { courseSurface: true, climbPath: "face", art: "holds", w: 112, h: 159, color: "#8697aa" },
   );
+  // Use the same continuous face from either side and the same solid roof
+  // as a climbing wall. Descendants change the route height and width.
+  inherit(
+    "climbing wall",
+    "brick wall|garden wall|retaining wall|city wall|boundary wall|masonry wall|brickwork",
+    {
+      art: "masonry",
+      w: 120,
+      h: 108,
+      color: "#b76149",
+    },
+  );
+  inherit(
+    "brick wall",
+    "castle wall|rampart|ramparts|battlement|battlements|fort wall|fortification",
+    {
+      w: 166,
+      h: 134,
+      color: "#8094ab",
+    },
+  );
+  inherit(
+    "castle wall",
+    "fort|castle|fortress|keep|castle keep|citadel|stronghold|medieval castle|stone castle",
+    {
+      art: "keep",
+      w: 160,
+      h: 164,
+      heavy: true,
+    },
+  );
+  inherit(
+    "castle",
+    "turret|castle turret|castle tower|watchtower|watch tower|lookout tower|guard tower|defense tower|defence tower",
+    {
+      w: 82,
+      h: 212,
+    },
+  );
+  inherit("castle tower", "clock tower|clocktower|town clock tower", {
+    art: "clockTower",
+    w: 92,
+    h: 232,
+    color: "#bc7544",
+  });
+  inherit(
+    "climbing wall",
+    "high rise|highrise|high rise building|tower block|apartment building|apartment block|apartment tower|office building|office block|office tower|condominium|hotel",
+    {
+      art: "highrise",
+      w: 128,
+      h: 188,
+      color: "#5487ad",
+    },
+  );
+  inherit("high rise", "skyscraper|sky scraper|skyrise|sky rise|high rise tower", {
+    w: 104,
+    h: 276,
+    color: "#447596",
+  });
   // Anchored scenery has no owner. Thin decks use each runner's own
   // drop-through mask. A thick pier or causeway blocks ascent from below.
   inherit(
