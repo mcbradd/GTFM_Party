@@ -3454,11 +3454,27 @@ export function river(
           // or reverse on the same tick without changing this platform.
           const wasMoving = r.mode.liftDirection;
           if (item.liftRate && vertical) r.mode.liftDirection = -Math.sign(vertical);
-          const ascend = item.liftRate
+          let ascend = item.liftRate
             ? item.switchedOff && !item.doorway
               ? 0
               : (r.mode.liftDirection ?? 1) * item.liftRate
             : walk * 158 + stairLift(item);
+          if (item.slideRate && item.climbPath === "steps") {
+            // Each rider grips the rail going up. Release to accelerate
+            // along the chute, or push downhill for a faster start.
+            const slope = item.h / Math.hypot(item.w - 20, item.h);
+            const pull = (gravity * slope) / (1 + item.friction);
+            const speed =
+              walk > 0 || !r.mode.progress
+                ? 0
+                : Math.min(
+                    item.slideRate / (1 + item.friction * 0.4),
+                    (r.mode.slideSpeed ?? 0) + pull * (1 - walk) * world.timestep,
+                  );
+            r.mode.slideSpeed = speed;
+            ascend = walk > 0 ? walk * 158 : -speed * slope;
+            if (speed) r.facing = -1;
+          }
           if (ascend > 0) {
             r.ascending = true;
             r.descending = false;

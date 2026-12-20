@@ -239,6 +239,33 @@ export function surfaces(inherit: Inherit) {
     "incline|inclined plane|access ramp|wheelchair ramp|boarding ramp|loading ramp|loading dock ramp|wood ramp|walkway ramp|sloping ramp|skate ramp|skateboard ramp|bike ramp",
   );
   inherit(
+    "ramp",
+    "playground slide|park slide|play slide|sliding board|slippery dip|playground chute|sliding chute",
+    {
+      slideRate: 340,
+      gripFactor: 0.25,
+      w: 192,
+      h: 104,
+      color: "#ed654c",
+      material: "metal",
+      metal: true,
+      flammable: false,
+    },
+  );
+  inherit(
+    "playground slide",
+    "waterslide|water slide|pool slide|swimming pool slide|water park slide|waterpark slide|flume slide|water chute|water flume",
+    { slideRate: 490, gripFactor: 0, w: 224, h: 114, color: "#29badd" },
+  );
+  inherit("playground slide", "ice slide|snow slide|ice chute|snow chute|toboggan slide", {
+    material: "ice",
+    metal: false,
+    cold: true,
+    gripFactor: 0,
+    slideRate: 450,
+    color: "#81d5ff",
+  });
+  inherit(
     "stairs",
     "spiral staircase|spiral stairs|spiral stairway|winding stairs|winding staircase|circular staircase|helical staircase|spiral steps",
     { art: "spiral", w: 112, h: 172, color: "#5086ac" },
@@ -470,7 +497,7 @@ export function surfaces(inherit: Inherit) {
   );
   inherit(
     "boardwalk",
-    "ice bridge|frozen bridge|ice rink|skating rink|ice skating rink|ice track|ice road|ice runway|ice path|ice slide|ice shelf|sheet of ice|ice sheet|ice platform",
+    "ice bridge|frozen bridge|ice rink|skating rink|ice skating rink|ice track|ice road|ice runway|ice path|ice shelf|sheet of ice|ice sheet|ice platform",
     { w: 288, h: 16, material: "ice", cold: true, flammable: false, color: "#81d5ff" },
   );
   inherit(

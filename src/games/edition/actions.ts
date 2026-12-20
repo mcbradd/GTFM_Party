@@ -31,6 +31,7 @@ export type Mode = {
   item: Prop;
   progress: number;
   liftDirection?: number;
+  slideSpeed?: number;
   holdY?: number;
   loadSide?: number;
   side: number;
@@ -49,6 +50,7 @@ export function manualSprayer(item: Idea) {
 // Board first. Once aboard, the secondary control operates the motor.
 export function actionLabel(item: Idea, secondary = false) {
   const mode = !secondary && modeFor(item);
+  if (mode === "Climb" && item.slideRate) return "Slide";
   if (mode && item.liftRate) return "Ride lift";
   if (mode) return mode;
   if (manualSprayer(item)) return "Spray";

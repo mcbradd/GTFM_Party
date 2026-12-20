@@ -48,6 +48,7 @@ export type Traits = {
   launchSpeed?: number;
   pinned?: boolean;
   liftRate?: number;
+  slideRate?: number;
   freight?: boolean;
   returns?: boolean;
   role?: Costume;
@@ -667,6 +668,8 @@ refine("stew|chowder", { dish: "soup", vessel: undefined, w: 50, h: 40, lure: "m
 refine("plate of food", { dish: "plate" });
 refine("gravy", { lure: "meat", flavor: "meat" });
 addEnglish(nouns);
+// Preserve the old motion sign used by courses saved before slides had a slope.
+nouns.set("slide conveyor", nouns.get("movement")!);
 const destinations = addDestinations(nouns);
 // Register servings before plural, completion and container indexes are built.
 // Keep the drink's effects and use the existing vessel drawings and sizes.
@@ -2373,7 +2376,9 @@ export function describe(text: string, selected?: Existing, course = false) {
         ? Math.max(base.lift, winged ? 1.15 : 0) * w * h
         : 0,
 
-    speed: speed * (has("left") ? -1 : 1),
+    // Speed applies to the rider, even when placement anchors the ramp.
+    slideRate: base.slideRate && base.slideRate * (has("slow") ? 0.5 : has("fast") ? 1.5 : 1),
+    speed: base.slideRate ? 0 : speed * (has("left") ? -1 : 1),
     speedAdjusted: has("slow") || has("fast"),
     fixed,
     // Printed designs add a raised tread. Explicit surface coatings take priority.
@@ -3922,6 +3927,7 @@ function resolvePiece(
           piece.fallSpeed)
       )
         continue;
+      if (piece.slideRate && (trait === "fast" || trait === "slow")) continue;
       if (piece.thrust && ["rocket-powered", "fast", "slow"].includes(trait)) continue;
       if (piece.fallSpeed && trait === "parachuting") continue;
       if ((airborne || afloat || onRoad || jumper) && beltTraits.has(trait)) continue;

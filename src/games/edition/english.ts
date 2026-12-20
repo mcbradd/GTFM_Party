@@ -268,6 +268,7 @@ for (const [parent, names] of [
   ["stairs", "upstairs"],
   ["bridge", "corridor passage"],
   ["ramp", "descent"],
+  ["playground slide", "slide"],
   ["ladder", "climb"],
   ["bucket", "bin vat basin"],
   ["trousers", "trouser"],

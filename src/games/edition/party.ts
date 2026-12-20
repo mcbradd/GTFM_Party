@@ -848,7 +848,7 @@ export async function play() {
         binding === "Online" && phase === "race"
           ? [
               cargo ? "Holding " + itemLabel : nearby ? "Near " + itemLabel : "",
-              mode?.item.liftRate ? "Lift" : mode?.kind ?? (device && "Target " + device),
+              mode?.slideSpeed ? "Sliding" : mode?.item.liftRate ? "Lift" : mode?.kind ?? (device && "Target " + device),
               riding && "Riding",
             ]
               .filter(Boolean)
@@ -1357,6 +1357,7 @@ export async function play() {
       if (built.switchedOff) return "Move close and tap Start for wind";
       if (built.airflow) return "Blows " + built.outlet + " · Carries you and your loose builds";
     }
+    if (built.slideRate && built.climbPath) return "Slide · Hold Up to climb · Release to slide down · Exit to step off";
     if (built.liftRate && built.trigger)
       return (built.freight ? "Grab cargo first · " : "") + "Ride lift · " +
         (built.switchedOff ? "Start to move" : "Stop to pause") + " · Exit to step off";
@@ -2100,7 +2101,8 @@ export async function play() {
     } else if (idea.perRacer) {
       const action = modeFor(idea);
       let hint = idea.fixed ? "Jump onto it to cross." : "Jump aboard. Each copy moves independently.";
-      if (idea.liftRate || isEscalator(idea)) {
+      if (idea.slideRate && action === "Climb") hint = "Tap Slide. Hold Up to climb and release to slide down.";
+      else if (idea.liftRate || isEscalator(idea)) {
         hint = (idea.freight ? "Grab cargo first. " : "") +
           (idea.liftRate ? "Tap Ride lift. " : "Tap Climb. ") +
           (idea.trigger ? "Start or Stop controls your motor." : "Up or Down changes direction.");
@@ -2175,6 +2177,8 @@ export async function play() {
       status.textContent = "Drive on land and water. Steer into the bank at the surface to climb ashore.";
     else if (idea.waterRide && idea.diving && modeFor(idea))
       status.textContent = "Place over water. Drive to dive with Down and surface with Up. Exit at the bank.";
+    else if (idea.slideRate && modeFor(idea) === "Climb")
+      status.textContent = "Tap Slide. Hold Up to climb and release to slide down. Tap Exit to step off.";
     else if (idea.liftRate && idea.trigger)
       status.textContent = "Ride lift to board. Start or Stop controls all platforms. Up or Down changes your direction.";
     else if (idea.freight)

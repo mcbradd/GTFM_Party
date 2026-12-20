@@ -1507,6 +1507,28 @@ export function painter(c: CanvasRenderingContext2D) {
       const x = w / 2,
         y = h / 2,
         lip = Math.min(20, x);
+      if (o.slideRate) {
+        // Match the center line followed by each rider's feet.
+        const run = w - 20;
+        const length = Math.hypot(run, h);
+        for (const t of [0.35, 0.7, 1]) {
+          const post = run * (t - 0.5);
+          box(post - 5, y - h * t, 10, h * t, ink, 3);
+          box(post - 2, y - h * t, 4, h * t, "#89a9b4", 2);
+          box(post - 8, y - 5, 16, 5, ink, 2);
+        }
+        box(x - lip, -y, lip, 10, ink, 3);
+        box(x - lip, -y + 2, lip - 2, 5, color, 2);
+        c.translate(-run / 2, y);
+        c.rotate(-Math.atan2(h, run));
+        box(-8, -8, length + 16, 17, ink, 8);
+        box(-6, -6, length + 12, 13, color, 6);
+        box(0, -5, length, 2, cream, 1);
+        for (let d = 16; d < length - 10; d += 30)
+          path(cream, d - 5, 1, d + 2, -2, d + 5, -2, d, 1, d + 5, 4, d + 2, 4);
+        c.restore();
+        return;
+      }
       path(ink, -x, y, x - lip, -y, x, -y, x, y);
       path(color, -x + 10, y - 3, x - lip + 1, -y + 3, x - 3, -y + 3, x - 3, y - 3);
       for (let i = 1; i < 5; i++) {
@@ -4488,7 +4510,13 @@ export function painter(c: CanvasRenderingContext2D) {
               : moving
                 ? Math.sin(time / 60) * 4
                 : 0;
-          expedition(c, i, p, r.facing, stride, wet, !!r.cargo);
+          if (r.mode?.slideSpeed) {
+            c.save();
+            c.translate(p.x, p.y + 24);
+            c.rotate(0.28);
+            expedition(c, i, { x: 0, y: -24 }, -1, 0, wet, true);
+            c.restore();
+          } else expedition(c, i, p, r.facing, stride, wet, !!r.cargo);
         }
       };
       // At the shared start and when racers overlap, keep my movement visible.

@@ -114,6 +114,14 @@ export function openRace(scene: Scene, hash: string) {
       if (typeof name !== "string" || name.length > 256) return false;
       let savedName = layout.version < 6 ? legacyPlaceName(name, layout.version) : name;
       let idea = coursePiece(savedName);
+      // Earlier slides were motion signs or flat ice paths. New slopes
+      // save their fixed anchor explicitly. Keep old footprints on replay.
+      if (idea?.slideRate && idea.name !== savedName && /\bslides?$/.test(savedName)) {
+        savedName = /\bice slides?$/.test(savedName)
+          ? savedName.replace(/ice slides?$/, "ice path")
+          : savedName.replace(/slides?$/, "slide conveyor");
+        idea = coursePiece(savedName);
+      }
       // Earlier fire and torch cards lack a collectible prefix. New
       // physical versions always save their fixed anchor.
       if (
