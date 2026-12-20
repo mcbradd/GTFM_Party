@@ -1,4 +1,4 @@
-import type { Shelf, Bearing } from "./collapse";
+import { pitch, type Shelf, type Bearing } from "./collapse";
 
 // Recessed structural plane. Only the brighter caps project into the
 // runners' plane. Cache in world pixels so scrolling never changes a joint.
@@ -23,7 +23,7 @@ export function foundation(c: CanvasRenderingContext2D, p: Shelf) {
     for (const base of p.bearings) paint(pen, p, base);
     art.set(p, sprite);
   }
-  c.drawImage(sprite, p.x, p.y, p.width, floor - p.y + 1);
+  c.drawImage(sprite, p.x, p.y, p.width, sprite.height * 3);
 }
 function paint(c: CanvasRenderingContext2D, p: Shelf, base: Bearing) {
   const scale = c.canvas.width / p.width;
@@ -157,6 +157,55 @@ function paint(c: CanvasRenderingContext2D, p: Shelf, base: Bearing) {
           rect(x - 1, j + 10, 2, 9, "#bb795c");
           rect(x - 1, j + 10, 2, 5, "#ffcf79");
           rect(x - 2, j + 14, 4, 1, dark);
+        }
+      }
+      // A clock bay interrupts the repeating aqueduct. The arch frame
+      // and spandrels carry its dial, with the masonry still open below.
+      if (p.kind === "viaduct" && Math.round(-p.y / pitch) === 3) {
+        rect(-42, 12, 84, 62, shade);
+        for (const side of [-1, 1]) {
+          beam(side * 39, 18, side * 18, 54, 4, stone, light);
+          beam(side * 18, 54, side * 39, 78, 4, stone, light);
+        }
+        sill(-53, 69, 106);
+        for (let y = -25; y <= 25; y++)
+          for (let x = -25; x <= 25; x++) {
+            const d = x * x + y * y;
+            if (d > 625) continue;
+            rect(
+              x,
+              y + 44,
+              1,
+              1,
+              d > 555 ? dark : d > 470 ? honey : d > 385 ? coal : d > 300 ? "#e7ac67" : "#ffe3a0",
+            );
+          }
+        for (let i = 0; i < 12; i++) {
+          const a = (Math.PI * i) / 6;
+          rect(Math.round(17 * Math.sin(a)) - 1, 43 + Math.round(17 * Math.cos(a)), 2, 3, oak);
+        }
+        beam(8, 31, -1, 44, 3, coal, coal);
+        beam(-10, 38, -1, 44, 3, coal, coal);
+        rect(-2, 42, 5, 5, oak);
+        rect(-1, 43, 3, 3, honey);
+      }
+      if (p.kind === "mill" || (p.kind === "viaduct" && base.foot === "bank")) {
+        for (const side of [-1, 1]) {
+          const x = 44 * side;
+          rect(x - 10, 26, 20, 3, coal);
+          rect(x - 9, 26, 18, 1, honey);
+          for (let dx = -7; dx <= 7; dx++) {
+            const length = 43 - Math.abs(dx);
+            rect(
+              x + dx,
+              29,
+              1,
+              length,
+              Math.abs(dx) === 6 ? honey : dx < 0 ? "#bb5147" : "#933f44",
+            );
+            rect(x + dx, 29 + length - 4, 1, 2, honey);
+            if (Math.abs(dx) < 6) rect(x + dx, 44 + Math.abs(dx), 1, 3, "#ffdc87");
+          }
         }
       }
       if (p.kind === "mill") {

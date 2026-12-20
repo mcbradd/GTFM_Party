@@ -2,7 +2,7 @@ import { palette, tile } from "./pixelArt";
 let cache: ReturnType<typeof makeTiles> | undefined;
 export function millwaterTiles() {
   cache ??= makeTiles();
- return cache;
+  return cache;
 }
 
 // Delay canvas allocation until the first frame. Course checks also import

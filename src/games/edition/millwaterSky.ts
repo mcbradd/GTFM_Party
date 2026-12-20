@@ -193,7 +193,7 @@ let cache: ReturnType<typeof scenery> | undefined;
 // grow directly from turf and share the cap's exact transform.
 export function grove(c: Pen, x: number, y: number, width: number, seed: number) {
   cache ??= scenery();
- const {fir}=cache;
+  const { fir } = cache;
   const edge = seed % 2 === 0 ? x + 26 : x + width - 26;
   for (let i = 0; i < 3; i++) {
     const h = 48 + ((seed + i * 83) % 77);
@@ -218,7 +218,7 @@ export function sky(
   c.translate(0, shiftY);
   const top = Math.floor(-f / a) - shiftY;
   cache ??= scenery();
- const { pine, house, cloud, wheel, moons, ridges } = cache;
+  const { pine, house, cloud, wheel, moons, ridges } = cache;
   c.imageSmoothingEnabled = false;
   const bands = [
     ["#202e56", "#344675", "#535f8e", "#817da4", "#b28ca6", "#f6bda2"],
@@ -276,7 +276,7 @@ export function sky(
   }
   // Keep the peaks near the horizon at play scale. Continue the same
   // ridgeline down to the valley when the whole course is in view.
-  for (const [i,ridge] of ridges.entries()){
+  for (const [i, ridge] of ridges.entries()) {
     repeat(1920, 3 - i, (x) => {
       const y = bank - 300 + Math.round(shiftY * (i === 0 ? 1.25 : 1.15));
       c.drawImage(ridge, x, y, 1920, 300);
