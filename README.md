@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+285.1** · [79e675b](https://github.com/mcbradd/GTFM_Party/commit/79e675ba1ef2d1f69b516f839cbed65dcf474984) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50561563985) · Built 2026-12-20T00:50:54.026Z
+Verified **v0.1.2+287.1** · [68b2917](https://github.com/mcbradd/GTFM_Party/commit/68b2917cabf01cfe841ef81a25002b7c21b85af5) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50561942172) · Built 2026-12-20T00:55:06.626Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -39,11 +39,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [68b2917](https://github.com/mcbradd/GTFM_Party/commit/68b2917cabf01cfe841ef81a25002b7c21b85af5) | Pan and zoom the six-player course beyond one screen (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-20 | [3cabe7b](https://github.com/mcbradd/GTFM_Party/commit/3cabe7b40cdaf23d7bb9c520090fc1f8f8d2ca41) | Tell all six online players who builds next at the round results (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [79e675b](https://github.com/mcbradd/GTFM_Party/commit/79e675ba1ef2d1f69b516f839cbed65dcf474984) | Audit fullscreen play and two-thumb input across phone sizes (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [afe803e](https://github.com/mcbradd/GTFM_Party/commit/afe803ecafd8be73aeb4bd328431ecbc81b90fa5) | Keep six racers active with CPU fill, fullscreen landscape and independent thumb controls (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [0e8ef7e](https://github.com/mcbradd/GTFM_Party/commit/0e8ef7e16d794fcc50efcd3556cb6ea4bf2ffa41) | Make ice material reversible without replacing shared course pieces (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [b12ca45](https://github.com/mcbradd/GTFM_Party/commit/b12ca45e97d41f5b5dde6b64d694ae092035bd71) | Float loose ice and give drifting floes shared passenger support (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [d55065f](https://github.com/mcbradd/GTFM_Party/commit/d55065f745a49d4277cd0a5ce68f908351d2459e) | Release anchored decks and rafts for shared river crossings (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
