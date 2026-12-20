@@ -72,6 +72,10 @@ Try `time` for a conveyor, `idea` for a spring, `problem` for a slippery obstacl
 
 Make a scavenger hunt with `a soccer ball I can collect`, `collectible sunflower` and `collectable toy car`. Choose **Require cards** and tap again to increase the number needed. Each racer can run through a card or tap **Collect** in reach. Only the maker places cards. The card you get from `collectible key` shows a picture of a key. Use `key` or `keycard` for a working key.
 
+Try `a red crate with a blue lock and its own key for each racer`. Place the crate and the blue key separately, then choose **Require treasure**. Each racer must **Take key** and **Unlock** the crate. A plain crate stays solid. A locked box or crate opens like a chest.
+
+With `a red safe with a key`, the matching red key goes outside. Use `a safe containing a key` to put the key inside. Give racers another way to unlock that safe. For equipment, try `a chest with a jetpack and a parachute for each racer`. One placement gives both items to each racer who taps **Open**.
+
 Place `a safe with a red lock and a diamond` and a `red key`. Choose **Require gem**. Each racer can take the key and tap **Unlock** to collect the diamond. Try `a bag of coins`, `a chest full of rubies` or `a box containing a ruby and a blue key`. Each container counts once per racer, even with several rewards. Mixed contents count as treasure. The blue key also opens blue locks.
 
 Place a `gold coin` and a `ruby` and choose **Require treasures** twice to require both. Run through each one or tap **Collect** in reach. Each pickup fades for you and stays available to your rivals. A course of only coins or gems shows **Require coins** or **Require gems**. Use `loose coin` for cargo. Personal creations never count toward the maker’s collection goal.

@@ -310,6 +310,7 @@ export function equipmentFor(
         !base?.entrance &&
         !base?.doorway &&
         !base?.lootContainer &&
+        base?.pack !== "box" &&
         !/^(?:locks?|padlocks?|anything|everything)$/.test(name) &&
         !(hue && !name && i < parts.length - 1)
       )

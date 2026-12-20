@@ -2742,9 +2742,9 @@ function canIssue(base: CoursePiece) {
 }
 
 function issueToRacers(piece: CoursePiece) {
-  // Pickups and pressure plates already track each racer separately.
-  // Keep one physical plate so its weight can control the shared course.
-  if ((piece.pickupOnly && !piece.lootContainer) || piece.courseControl === "plate") return piece;
+  // Each racer already has separate pickup, chest and plate credit.
+  // Keep one placement so the collection goal counts a full chest once.
+  if (piece.pickupOnly || piece.courseControl === "plate") return piece;
   // Match personal builds for dense climbs such as stone stairs. Keep
   // portable ladders and floating supports in their original state.
   let base = piece;
@@ -3038,9 +3038,17 @@ function lockList(text: string, multipleKeys = false) {
 
 // "With its key" describes a playable pair. Reserve a separate
 // pickup so a racer never needs the contents to open the same lock.
-function matchingKeys(text: string): CoursePiece | undefined {
+function matchingKeys(text: string, source = text): CoursePiece | undefined {
+  // A locked container supplied with an unqualified key needs that
+  // key outside. Explicit contents and named keys can start a chain.
+  const simple = text.match(/^(.+) (?:and|with) (?:a )?(key|keycard)$/i);
+  if (simple) {
+    const lock = singlePiece(simple[1]);
+    if (lock?.lootContainer && lock.locked && !lock.rewards)
+      text = simple[1] + " and its " + simple[2];
+  }
   const pair = text.match(
-    /^(.+)\s+(?:and|with)\s+(?:(?:its|their|(?:an? |the )?matching) (.+)|(?:an? |the )?(.+?) for (?:it|them))$/i,
+    /^(.+)\s+(?:and|with)\s+(?:(?:(?:its|their)(?: own)?|(?:an? |the )?matching) (.+)|(?:an? |the )?(.+?) for (?:it|them))$/i,
   );
   if (!pair) return;
   const partner = searchKey(pair[2] ?? pair[3]).trim();
@@ -3056,7 +3064,13 @@ function matchingKeys(text: string): CoursePiece | undefined {
   const inputs = [first.name, ...(first.nextBuilds ?? [])];
   for (const name of inputs) {
     let item = singlePiece(name);
-    if (!item || item.open || item.broken || (!item.doorway && !item.lootContainer)) return;
+    if (
+      !item ||
+      item.open ||
+      item.broken ||
+      (!item.doorway && !item.lootContainer && item.pack !== "box")
+    )
+      return;
     if (key?.sampleColor && !item.lockTint && !item.sampleColor) {
       item = singlePiece(key.sampleColor, item);
       if (!item) return;
@@ -3076,12 +3090,12 @@ function matchingKeys(text: string): CoursePiece | undefined {
   if (key)
     return {
       ...pickup,
-      placementGroup: { source: text, index: 0, inputs: [key.name, ...inputs] },
+      placementGroup: { source, index: 0, inputs: [key.name, ...inputs] },
       nextBuilds: locks.map((lock) => lock.name),
     };
   return {
     ...locks[0],
-    placementGroup: { source: text, index: 0, inputs: [...inputs, pickup.word] },
+    placementGroup: { source, index: 0, inputs: [...inputs, pickup.word] },
     nextBuilds: [
       ...locks.slice(1).map((lock) => lock.name),
       label.length <= 64 ? label : pickup.name,
@@ -3106,6 +3120,10 @@ export function coursePiece(
   if (!personal && !invalidDraft(text)) {
     const phrase = text.trim().replace(/\s+/g, " ");
     const noun = issuedNoun(phrase);
+    if (!target) {
+      const paired = matchingKeys(noun ?? phrase, text);
+      if (paired) return paired;
+    }
     if (noun && !target) {
       // Offer all the listed alternatives at their own positions. Riders
       // can change their choice by exiting and boarding the other mount.
@@ -3136,8 +3154,6 @@ export function coursePiece(
   const piece = singlePiece(text, target, personal ? "personal" : "shared");
   if (personal || target || invalidDraft(text) || piece?.keyRing) return piece;
   if (!piece) {
-    const paired = matchingKeys(text.trim());
-    if (paired) return paired;
     // "A car and a plate for each racer to open a gate" puts the
     // distribution just before the purpose of the plate.
     const purpose = text
@@ -3463,7 +3479,13 @@ function resolvePiece(
       };
     }
     const rewards = piece.modifiers.filter(fixtures.rewardName);
-    if (base.lootContainer || (rewards.length && base.pack)) {
+    // A lock turns ordinary box-shaped cargo into a treasure container.
+    // Plain boxes and crates keep their usual platform and carry rules.
+    if (
+      base.lootContainer ||
+      (rewards.length && base.pack) ||
+      (base.pack === "box" && piece.locked)
+    ) {
       if (
         piece.modifiers.some(
           (m) =>
@@ -3481,7 +3503,7 @@ function resolvePiece(
       const items: CoursePiece[] = [];
       const names = rewards.map((modifier) => fixtures.rewardName(modifier)!);
       if (!names.length && base.defaultLoot) names.push(base.defaultLoot);
-      else if (!names.length && base.pack) names.push("sandwich");
+      else if (!names.length && base.pack && base.pack !== "box") names.push("sandwich");
       for (const name of names) {
         const item = coursePiece(name);
         if (
