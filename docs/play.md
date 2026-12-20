@@ -20,7 +20,7 @@ Choose your own approach. A raft or dolphin can use the long basin. Cars and rol
 
 The banks extend half a screen farther on each side. Millwater generates a common start on the quay and a flag on the high flume. The maker places obstacles and optional objectives. The banks are too far apart for a running jump. The strip at the top shows your view in white, the start in green, a parcel in gold and the flag in red.
 
-- **Touch** - Pinch to zoom or drag empty space to pan. Tap to place. Hold still for a third of a second, then slide to aim precisely. Drag an existing piece to move it.
+- **Touch** - Pinch to zoom or drag empty space to pan. During a race, start camera gestures on the right half of the playfield. The left half steers your racer. While building, tap to place. Hold still for a third of a second, then slide to aim precisely. Drag an existing piece to move it.
 - **Mouse and keyboard** - Scroll to zoom at the pointer. Drag empty space or use the middle mouse button to pan. Outside the word box, use I/J/K/L to pan, + and - to zoom, and 0 to reset.
 - **Gamepad** - Pan with the right stick. Zoom with D-pad up/down while building or Y/B during the race. The left stick still aims in the controller editor.
 
@@ -60,7 +60,9 @@ CPU makers take turns with five courses. Jump for pizza, ring a bell, dodge a dr
 
 Type a few letters to see matching race pieces. For example, type `shy do` and choose `shy dog` with a click or the arrow keys and **Enter**. If a word fails, press **Enter** to highlight it and type a replacement. You can keep the rest of the phrase.
 
-Touch the lower left to center the stick under your thumb. Drag a little to walk or farther to run. Drag diagonally up to jump forward, then slide back to horizontal to keep running. Drag down to drop through a platform. Lift to reset the stick. You can also hold right and tap **Jump** on the lower right. A jump alone cannot clear the channel. Choose **Plank**, run across, then jump from the stone arches to the waterwheel deck and the copper flume.
+During a race, touch anywhere on the left half of the playfield to center the stick under your thumb. Drag a little to walk or farther to run. The gold arc shows full speed. The stick follows long swipes so you can reverse without dragging all the way back. Lift to reset it.
+
+Keep steering while you tap **Jump** with your right thumb, or drag diagonally up to jump and return to horizontal to keep running. Drag down to drop through a platform. With a word ready, tap the terrain without dragging to place it. A jump alone cannot clear the channel. Build a plank, run across, then jump from the stone arches to the waterwheel deck and the copper flume.
 
 Move close to an object to light up its action on the lower right. Tap **Drive** beside a parked car and steer left or right. Tap **Climb** beside a ladder, tree, boulder or stairs and drag up or down. Release the stick to hold your place. Tap **Exit** to let go, even halfway up a ladder. On a keyboard, E enters and exits. Several players can climb together. A vehicle has one driver. If several players activate it on the same tick, the closest gets the seat. An equal closest tie leaves it open.
 

@@ -4,29 +4,22 @@ export function touchControls(
   codes: string[],
   tap: (code: string) => void,
   changed: (event: Event) => void,
+  tapField: (event: PointerEvent) => void,
 ) {
   const held = new Map<number, string[]>();
   const zone = document.createElement("div");
   zone.className = "touch-move";
-  const pad = field.closest(".portrait-test");
-  zone.setAttribute("aria-label", pad ? "Directional pad" : "Movement stick");
+  zone.setAttribute("aria-label", "Movement stick");
   const ring = document.createElement("div"),
     knob = document.createElement("div");
   ring.append(knob);
-  if (pad) {
-    for (let angle = 0; angle < 360; angle += 90) {
-      const arrow = document.createElement("span");
-      arrow.style.setProperty("--angle", angle + "deg");
-      arrow.textContent = "\u25b2";
-      ring.append(arrow);
-    }
-  }
   zone.append(ring);
   const panel = document.createElement("div");
   panel.className = "touch-act";
   zone.hidden = panel.hidden = true;
   field.append(zone, panel);
-  let stick: { id: number; x: number; y: number } | undefined;
+  const deadZone = 5;
+  let stick: { id: number; x: number; y: number; radius: number; moved: boolean } | undefined;
   let horizontal = 0,
     vertical = 0;
 
@@ -35,7 +28,9 @@ export function touchControls(
     return false;
   }
   function press(e: PointerEvent, next: string[]) {
-    const fresh = next.filter((code) => !down(code));
+    // Steering is continuous. Queuing both signs during a fast reversal
+    // would cancel the new direction for the next network sample.
+    const fresh = next.filter((code) => code !== codes[0] && code !== codes[1] && !down(code));
     held.set(e.pointerId, next);
     fresh.forEach(tap);
     changed(e);
@@ -45,10 +40,18 @@ export function touchControls(
     horizontal = vertical = 0;
     ring.removeAttribute("style");
     knob.removeAttribute("style");
-    zone.classList.remove("active");
+    zone.classList.remove("active", "steering", "running");
   }
   function release(e: PointerEvent) {
-    if (stick?.id === e.pointerId) center();
+    if (stick?.id === e.pointerId) {
+      // A tap with a word prepared still places it on the left of the field.
+      const place =
+        e.type === "pointerup" &&
+        !stick.moved &&
+        Math.hypot(e.clientX - stick.x, e.clientY - stick.y) <= deadZone;
+      center();
+      if (place) tapField(e);
+    }
     if (held.delete(e.pointerId)) {
       changed(e);
       highlight();
@@ -59,45 +62,63 @@ export function touchControls(
     el.onpointerup = el.onpointercancel = el.onlostpointercapture = release;
   }
   capture(zone);
+  function position(x: number, y: number) {
+    ring.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+  }
   zone.onpointerdown = (e) => {
-    if (stick) return;
+    if (stick || e.button !== 0) return;
     e.preventDefault();
     zone.setPointerCapture(e.pointerId);
-    stick = { id: e.pointerId, x: e.clientX, y: e.clientY };
-    const rect = zone.getBoundingClientRect();
-    if (pad) {
-      stick.x = rect.left + rect.width / 2;
-      stick.y = rect.top + rect.height / 2;
-      move(e);
-      return;
-    }
-    ring.style.left = e.clientX - rect.left + "px";
-    ring.style.top = e.clientY - rect.top + "px";
+    stick = {
+      id: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      radius: ring.offsetWidth * 0.3,
+      moved: false,
+    };
+    position(stick.x, stick.y);
     zone.classList.add("active");
     held.set(e.pointerId, []);
   };
   zone.onpointermove = move;
   function move(e: PointerEvent) {
     if (!stick || stick.id !== e.pointerId) return;
-    const dx = e.clientX - stick.x,
+    const { radius } = stick;
+    let dx = e.clientX - stick.x,
       dy = e.clientY - stick.y;
-    const radius = ring.clientWidth * 0.4;
-    const scale = Math.min(1, radius / Math.max(1, Math.hypot(dx, dy)));
-    knob.style.transform = "translate(" + dx * scale + "px," + dy * scale + "px)";
-    // Keep full running speed on diagonals. A rolling thumb must cross
-    // a distinct vertical threshold before it can jump or drop a layer.
+    const distance = Math.hypot(dx, dy);
+    if (distance > deadZone) stick.moved = true;
+    // Slide only the excess travel into the base. Reversing after a long
+    // swipe takes the same thumb movement as reversing at the rim.
+    if (distance > radius) {
+      dx *= radius / distance;
+      dy *= radius / distance;
+      stick.x = e.clientX - dx;
+      stick.y = e.clientY - dy;
+      position(stick.x, stick.y);
+    }
+    knob.style.transform = `translate(${dx}px, ${dy}px)`;
+    // Both axes can reach full speed on a diagonal. Require a deliberate
+    // climb/jump/drop angle, then relax it to avoid repeated edges.
     const axis = (v: number) =>
       Math.sign(v) *
       Math.round(
-        15 * Math.min(1, Math.max(0, (Math.abs(v) - 7) / (Math.min(25, radius * 0.6) - 7))),
+        15 * Math.min(1, Math.max(0, (Math.abs(v) - deadZone) / (radius * 0.68 - deadZone))),
       );
-    const x = axis(dx);
+    const x = Math.abs(dx) > Math.abs(dy) * 0.3 ? axis(dx) : 0;
     const engaged = vertical && Math.sign(dy) === Math.sign(vertical);
-    const threshold = radius * (engaged ? 0.26 : x ? 0.5 : 0.38);
+    const threshold = Math.max(
+      radius * (engaged ? 0.25 : 0.4),
+      Math.abs(dx) * (engaged ? 0.4 : 0.65),
+    );
     const y = Math.abs(dy) >= threshold ? axis(dy) : 0;
     if (x === horizontal && y === vertical) return;
     horizontal = x;
     vertical = y;
+    zone.classList.toggle("steering", !!(x || y));
+    zone.classList.toggle("running", Math.abs(x) === 15);
+    if (x || y) ring.style.setProperty("--bearing", `${Math.atan2(y, x)}rad`);
+    else ring.style.removeProperty("--bearing");
     const next: string[] = [];
     if (x) next.push(codes[x < 0 ? 0 : 1]);
     if (y) next.push(codes[y < 0 ? 2 : 3]);

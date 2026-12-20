@@ -1,7 +1,6 @@
 .portrait-test {
   --keys: clamp(156px, 23dvh, 242px);
   --dock: 0px;
-  --pad: min(38vw, 18dvh, 158px);
   padding-bottom: var(--dock);
 }
 .portrait-test:has(nav:not([hidden]) .word-entry input:not([hidden]), #crossing:not([hidden])) {
@@ -151,44 +150,10 @@
   width: 24px;
   height: 24px;
 }
-.portrait-test .field .touch-move:not([hidden]),
 .portrait-test .field .touch-act:not([hidden]) {
   position: absolute;
   bottom: 10px;
-}
-.portrait-test .field .touch-move:not([hidden]) {
-  left: 10px;
-  min-width: var(--pad);
-  max-width: var(--pad);
-  height: var(--pad);
-  --size: var(--pad);
-}
-.portrait-test .touch-move > div {
-  left: 50%;
-  top: 50%;
-  border-radius: 25%;
-  background: #173448db;
-  clip-path: polygon(
-    33% 0,
-    67% 0,
-    67% 33%,
-    100% 33%,
-    100% 67%,
-    67% 67%,
-    67% 100%,
-    33% 100%,
-    33% 67%,
-    0 67%,
-    0 33%,
-    33% 33%
-  );
-}
-.portrait-test .touch-move > div > div {
-  width: 32%;
-  z-index: 1;
-}
-.portrait-test .field .touch-act:not([hidden]) {
-  width: min(48vw, 220px);
+  width: min(calc(50% - 12px - env(safe-area-inset-right)), 220px);
   grid-template-columns: repeat(2, 1fr);
   gap: 5px;
 }
@@ -196,13 +161,6 @@
   min-height: clamp(36px, 5.4dvh, 54px);
 }
 
-.portrait-test .touch-move span {
-  position: absolute;
-  color: #fff1cd;
-  font-size: calc(var(--pad) * 0.16);
-  line-height: 1;
-  transform: rotate(var(--angle)) translateY(calc(var(--pad) * -0.33));
-}
 .portrait-test .touch-act [data-key="KeyW"] {
   max-width: none;
 }

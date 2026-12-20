@@ -364,6 +364,7 @@ export async function play() {
       if (phase === "race") taps.add(code);
     },
     controlChanged,
+    placeCrossing,
   );
   const lens = placementLens(get(".field"), context);
   let touchAim: number | undefined;
@@ -1752,12 +1753,15 @@ export async function play() {
     if (e.pointerId === touchAim) cancelAim();
     if (drag?.id === e.pointerId) deselect();
   };
-  canvas.onpointerup = (e) => {
-    if (view.up(e)) return;
+  function placeCrossing(e: PointerEvent) {
     if (!crossingForm.hidden && crossingInput.value.trim() && e.isPrimary && e.button === 0) {
       requestCrossing(crossingInput.value.trim(), locate(e));
-      return;
+      return true;
     }
+    return false;
+  }
+  canvas.onpointerup = (e) => {
+    if (view.up(e) || placeCrossing(e)) return;
     if (input.hidden || !e.isPrimary || e.button !== 0) return;
     // A canceled drag must not place the previous draft on release.
     if (placementPointer !== e.pointerId) return;
@@ -2183,7 +2187,7 @@ export async function play() {
     if (room && demo) status.textContent = "Demo · Six CPU racers";
     else if (onScreen)
       status.textContent =
-        "Dotted bridges belong to rivals · Build a plank, run across, then tap Jump";
+        "Build a plank · Drag anywhere on the left to move · Tap Jump on the right";
     else if (room || scene.props.some(modeFor))
       status.textContent = [
         "WASD or arrows · Up jumps · Down drops through",
@@ -2550,7 +2554,9 @@ export async function play() {
         return move;
       }),
     );
-    taps.clear();
+    // A guest can replay host steps between a quick tap and the next frame.
+    // Only updateControls consumes that guest's pending input.
+    if (!inputs) taps.clear();
     if (scene.racers.some((r, i) => r.cargo && !priorCargo[i]) && remaining > 3)
       sound("drum", "fabric");
     if (events.length) {

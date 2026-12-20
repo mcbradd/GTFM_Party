@@ -3198,6 +3198,41 @@ export function painter(c: CanvasRenderingContext2D) {
     disk(-4, -24, 3, cream);
     c.restore();
   }
+  // Only the followed racer kicks up dust. Sample actual motion so a blocked
+  // jump or a late packet never shows a takeoff that didn't happen.
+  type Racer = ReturnType<typeof river>["racers"][number];
+  let lastFooting: { runner: Racer; at: Point; velocity: Point; grace: number } | undefined;
+  let dust: { at: Point; start: number; side: number } | undefined;
+  function footwork(runner: Racer, at: Point, velocity: Point, time: number) {
+    const previous = lastFooting;
+    lastFooting = { runner, at, velocity, grace: runner.grace };
+    if (previous?.runner !== runner) {
+      dust = undefined;
+      return;
+    }
+    const before = previous.velocity;
+    if (previous.grace && velocity.y < -200 && before.y >= -50) {
+      dust = { at: previous.at, start: time, side: 0 };
+    } else if (before.y > 140 && Math.abs(velocity.y) < 40) {
+      dust = { at, start: time, side: 0 };
+    } else if (runner.grace && Math.abs(before.x) > 140 && before.x * velocity.x <= 0) {
+      dust = { at, start: time, side: Math.sign(before.x) };
+    }
+    if (!dust) return;
+    const t = (time - dust.start) / 150;
+    if (t >= 1) {
+      dust = undefined;
+      return;
+    }
+    const size = Math.ceil(6 * (1 - t));
+    for (const side of [-1, 1]) {
+      if (dust.side && side !== dust.side) continue;
+      const x = dust.at.x + side * (13 + 18 * t);
+      const y = dust.at.y + 18 - 9 * t;
+      box(x, y, size, size, cream);
+      box(x + 8 * side, y + 4, size * 0.65, size * 0.65, "#ffd66a");
+    }
+  }
   let facing = 1;
   const drawScene = (
     scene: ReturnType<typeof river>,
@@ -3727,9 +3762,11 @@ export function painter(c: CanvasRenderingContext2D) {
         c.fillText(String(i + 1), at.x, at.y);
         c.restore();
       });
-      scene.racers.forEach((r, i) => {
+      const drawRacer = (i: number) => {
+        const r = scene.racers[i];
         if (r.finished) return;
-        const moving = Math.abs(r.body.linvel().x) > 5;
+        const velocity = r.body.linvel();
+        const moving = Math.abs(velocity.x) > 5;
         if (!edition) {
           courier(r.body.translation(), r.facing, time, moving, seatColors[i]);
           return;
@@ -3737,6 +3774,10 @@ export function painter(c: CanvasRenderingContext2D) {
         // Wading retains equipment and progress.
         const wet = edition.reduced ? 0 : Number(r.body.translation().y > water - 8);
         const p = r.body.translation();
+        if (i === edition.seat) {
+          if (edition.reduced || scene.staging || r.mode || wet) lastFooting = undefined;
+          else footwork(r, p, velocity, time);
+        }
         if (r.standing || (Math.abs(p.y + 24 - bank) < 1 && Math.abs(p.x - 500) > gap / 2)) {
           box(p.x - 13, p.y + 23, 26, 3, "#162d3899", 2);
         }
@@ -3773,7 +3814,12 @@ export function painter(c: CanvasRenderingContext2D) {
               : 0;
           expedition(c, i, p, r.facing, stride, wet, !!r.cargo);
         }
-      });
+      };
+      // At the shared start and when racers overlap, keep my movement visible.
+      for (let i = 0; i < scene.racers.length; i++) {
+        if (i !== edition?.seat) drawRacer(i);
+      }
+      if (edition?.seat !== undefined) drawRacer(edition.seat);
       const tags = raceTags(scene, markers, edition?.tagTop);
       // Paint every connector before any badge so lines never cross the digits.
       c.save();
