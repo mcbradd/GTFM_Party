@@ -2685,6 +2685,7 @@ function issueToRacers(base: CoursePiece) {
     !base.linked &&
     !base.needsPower &&
     ((base.fixed && base.oneWay && base.courseSurface) ||
+      (base.fixed && base.climbPath && !base.doorway && !base.liftRate) ||
       (base.floating && base.waterRide && (base.oneWay || base.courseSurface)));
   if (!transport(base) && !support && !(base.handling === "carry" && !base.trigger && !base.fixed))
     return;

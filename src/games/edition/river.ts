@@ -166,13 +166,14 @@ export type Prop = Idea & {
   grip?: { cargo: number; joint: number; length: number };
 };
 
+const rampLip = (halfWidth: number) => Math.min(20, halfWidth);
 function geometry(idea: Idea, inset = 0) {
   if ((idea.art === "ramp" || idea.art === "escalator") && !idea.round) {
     // Match the slope and the short landing. A rectangular hull would
     // let a climber walk on air after turning back from the top.
     const x = idea.w / 2 - inset,
       y = idea.h / 2 - inset,
-      lip = Math.min(20, x);
+      lip = rampLip(x);
     return new R.ConvexPolygon(new Float32Array([-x, y, x - lip, -y, x, -y, x, y]), false);
   }
   return idea.round
@@ -655,7 +656,21 @@ export function river(
     landOn(r, floor?.layer ?? 0);
   }
   function sharedDeck(item: Prop, layer: number) {
-    return layer === 0 && item.fixed && item.oneWay && Math.abs(item.body.rotation()) < 0.001;
+    return (
+      layer === 0 &&
+      item.fixed &&
+      (item.oneWay || item.art === "ramp") &&
+      Math.abs(item.body.rotation()) < 0.001
+    );
+  }
+  // Use the highest point under the chassis. Testing against the landing
+  // alone makes the wheels pass through the low end of the ramp.
+  function roadHeight(road: Prop, at: Point, load: Prop) {
+    const top = at.y - road.h / 2;
+    if (road.art !== "ramp" || road.round || !load.roadRide) return top;
+    const run = road.w - rampLip(road.w / 2);
+    const along = load.body.translation().x + load.w / 2 - (at.x - road.w / 2);
+    return top + road.h * (1 - Math.min(1, Math.max(0, along / run)));
   }
   function platforms() {
     for (const [i, pieces] of crossings.entries()) {
@@ -664,7 +679,8 @@ export function river(
         const r = racers[i];
         const layer = objectLayer(piece);
         landingLayers.set(piece, layer);
-        const below = r.body.translation().y + 24 > piece.body.translation().y - piece.h / 2 + 17;
+        const at = piece.body.translation();
+        const below = r.body.translation().y + 24 > at.y - piece.h / 2 + 17;
         // Fixed platforms allow passage from below. Falling solids always
         // need their gravity contacts. No other seat or cargo shares the bit.
         // A held load keeps its private support contacts but stays out of the
@@ -679,7 +695,6 @@ export function river(
           (piece.fixed ? !below && r.dropping !== piece.body.handle : !steppingOff);
         // The owner bit pairs private loads with each other. Fixed supports
         // stay one-way for falling cargo and allow the wheel step for vehicles.
-        const top = piece.body.translation().y - piece.h / 2;
         const solid =
           !piece.fixed ||
           pieces.some(
@@ -688,7 +703,8 @@ export function river(
               !load.pickupOnly &&
               objectLayer(load) === layer &&
               ((piece.hasMagnet && load.metal) ||
-                load.body.translation().y + load.h / 2 <= top + (transport(load) ? 18 : 5)),
+                load.body.translation().y + load.h / 2 <=
+                  roadHeight(piece, at, load) + (transport(load) ? 18 : 5)),
           );
         // A piloted craft follows the rider's one-way mask. Using the
         // scenery bit here pins every aircraft under the first shelf.
@@ -758,7 +774,7 @@ export function river(
                 !load.flying &&
                 objectLayer(load) === layer &&
                 load.body.translation().y + load.h / 2 <=
-                  at.y - item.h / 2 + (load.roadRide ? 18 : 5),
+                  roadHeight(item, at, load) + (load.roadRide ? 18 : 5),
             )
           )
             membership |= racers[seat].bit;
@@ -3152,7 +3168,7 @@ export function river(
       const layer = objectLayer(road);
       if ((shared && !sharedDeck(road, layer)) || layer !== objectLayer(mount)) continue;
       const p = road.body.translation();
-      const rise = at.y + mount.h / 2 - (p.y - road.h / 2);
+      const rise = at.y + mount.h / 2 - roadHeight(road, p, mount);
       const distance = (p.x - at.x) * Math.sign(v.x) - (road.w + mount.w) / 2;
       if (
         rise > 0.8 &&
