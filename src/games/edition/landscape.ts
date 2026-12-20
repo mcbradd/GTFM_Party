@@ -1,6 +1,7 @@
 import "./landscape.css";
 
-export const portraitTest = new URLSearchParams(location.search).has("portrait");
+// This test branch opens the same layout published at ?portrait.
+export const portraitTest = true;
 if (portraitTest) {
   const manifest = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
   if (manifest) manifest.href = new URL("portrait.webmanifest", manifest.href).href;

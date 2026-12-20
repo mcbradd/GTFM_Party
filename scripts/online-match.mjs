@@ -10,6 +10,7 @@ assert.ok(response.ok, "Unable to read published build");
 const { sha } = await response.json();
 if (process.env.RELEASE_SHA) assert.equal(sha, process.env.RELEASE_SHA, "Unexpected live build");
 site.searchParams.set("rev", sha);
+site.searchParams.set("portrait", "");
 const browser = await chromium.launch({
   args: [
     "--disable-background-timer-throttling",
@@ -29,15 +30,74 @@ const courses = [
 ];
 
 async function buildCrossing(p, phrase) {
-  await p.getByLabel("Your crossing").fill(phrase);
-  await p.getByLabel("Your crossing").press("Enter");
+  await p.waitForFunction(
+    () => {
+      const rect = (selector) => document.querySelector(selector).getBoundingClientRect();
+      const field = rect("#worldView");
+      const bar = rect("#crossing");
+      const keyboard = rect(".item-keys");
+      return (
+        field.top === 0 &&
+        field.width === innerWidth &&
+        field.bottom === bar.top &&
+        bar.bottom === keyboard.top &&
+        keyboard.height > 0 &&
+        [".touch-move", ".touch-act"].every((selector) => {
+          const gap = bar.top - rect(selector).bottom;
+          return gap >= 0 && gap <= 12;
+        })
+      );
+    },
+    undefined,
+    { timeout: 3000 },
+  );
+  for (const key of [...phrase, "Enter"]) await p.tap('[data-letter="' + key + '"]');
   await p.waitForFunction(() =>
     document.querySelector("[role=status]").textContent.includes("builds left"),
   );
 }
 
+// Use distinct fingers so a jump never releases the running direction.
+async function controls(page) {
+  const session = await page.context().newCDPSession(page);
+  const fingers = new Map();
+  async function down(key) {
+    const pad = { a: [0.16, 0.5], d: [0.84, 0.5], s: [0.5, 0.84] }[key];
+    const target = pad ? ".touch-move" : key === "w" ? '[data-key="KeyW"]' : '[data-key="KeyE"]';
+    // GO appears before the first physics step assigns a nearby action.
+    const box = await page
+      .locator(pad ? target : target + ":enabled")
+      .boundingBox({ timeout: 4000 });
+    assert.ok(box, "Missing control " + key);
+    const [x, y] = pad || [0.5, 0.5];
+    fingers.set(key, { id: pad ? 1 : 2, x: box.x + x * box.width, y: box.y + y * box.height });
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [...fingers.values()],
+    });
+  }
+  async function up(key) {
+    if (!fingers.has(key)) return;
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [fingers.get(key)],
+    });
+    fingers.delete(key);
+  }
+  async function press(key, { delay }) {
+    await down(key);
+    await page.waitForTimeout(delay);
+    await up(key);
+  }
+  return { down, up, press };
+}
+
 async function client() {
-  const page = await browser.newPage({ viewport: { width: 1120, height: 680 } });
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
   page.setDefaultTimeout(30000);
   page.on("pageerror", (e) => errors.push(e.message));
   // Isolate clipboard writes so concurrent players cannot read each other's exports.
@@ -50,6 +110,7 @@ async function client() {
       },
     });
   });
+  page.controls = await controls(page);
   await page.goto(site.href);
   return page;
 }
@@ -95,10 +156,12 @@ try {
     const maker = seats[i];
     assert.equal(await maker.locator("#route").count(), 0);
     const device = phrase.includes("triggered");
-    await maker.getByLabel("Course piece", { exact: true }).fill(phrase);
+    for (const key of [...phrase, "Enter"])
+      await maker.tap('[data-letter="' + (key === " " ? "Space" : key) + '"]');
+    assert.equal(await maker.getByLabel("Course piece", { exact: true }).inputValue(), phrase);
     const canvas = maker.locator("#worldView");
     const box = await maker.locator(".arena").boundingBox();
-    await canvas.click({
+    await canvas.tap({
       position: { x: box.x + (box.width * x) / 1000, y: box.y + (box.height * y) / 480 },
     });
     await maker.click(device ? "#switchRule" : "#snackRule", { timeout: 4000 });
@@ -117,14 +180,14 @@ try {
         await p.waitForFunction(() =>
           document.querySelector("#raceGoal").textContent.includes("0/1"),
         );
-        if (j % 2 === 0) await p.keyboard.press("e", { delay: 80 });
+        if (j % 2 === 0) await p.controls.press("e", { delay: 80 });
         return;
       }
       if (device) {
         await p.waitForFunction(() => document.querySelector("time").innerText.includes("GO"));
-        await p.keyboard.press("e", { delay: 80 });
+        await p.controls.press("e", { delay: 80 });
       }
-      await p.keyboard.down("d");
+      await p.controls.down("d");
     });
     if (i === 0) {
       // Verify independent credit while half the field still has no input.
@@ -148,7 +211,7 @@ try {
           if (j % 2) {
             // Jump is edge-triggered. Allow a full flight and confirmation,
             // then release and retry once if the HUD still asks for a snack.
-            await p.keyboard.down("w");
+            await p.controls.down("w");
             try {
               await p.waitForFunction(collected, undefined, { timeout: 1500 });
               return;
@@ -158,9 +221,9 @@ try {
               if (goal.includes("Reach the red flag")) return;
               if (!goal.includes("0/1")) throw error;
               console.log("P" + (j + 1), "retrying jump for pickup", goal);
-              await p.keyboard.up("w");
+              await p.controls.up("w");
               await p.waitForTimeout(150);
-              await p.keyboard.down("w");
+              await p.controls.down("w");
             }
           }
           await p.waitForFunction(collected, undefined, { timeout: j % 2 ? 2200 : 4000 });
@@ -172,17 +235,17 @@ try {
           );
           throw error;
         } finally {
-          if (j % 2) await p.keyboard.up("w");
+          if (j % 2) await p.controls.up("w");
         }
       });
-      await all((p) => p.keyboard.down("d"));
+      await all((p) => p.controls.down("d"));
     }
     // P6's raised bottle defeats a straight run. Rivals jump while the maker
     // uses the same grounded strategy that succeeded in earlier rounds.
     if (i === 5) {
       await host.waitForFunction(() => document.querySelector("time").innerText.includes("GO"));
       await host.waitForTimeout(750);
-      await all((p, j) => (j === i ? undefined : p.keyboard.press("w", { delay: 80 })));
+      await all((p, j) => (j === i ? undefined : p.controls.press("w", { delay: 80 })));
     }
     // Follow the same direction and distance cue that a player sees.
     await all(async (p, j) => {
@@ -200,19 +263,19 @@ try {
           // The other five bridges cannot carry P6. Jump at the near lip,
           // wade back to the step and build without a reset or lost credit.
           await p.waitForTimeout(575);
-          await p.keyboard.press("w", { delay: 90 });
+          await p.controls.press("w", { delay: 90 });
           await waitForLayer("Jump left to the quay");
           assert.match(await hud.innerText(), /Build your crossing/);
-          await p.keyboard.up("d");
-          await p.keyboard.down("a");
+          await p.controls.up("d");
+          await p.controls.down("a");
           await p.waitForTimeout(1000);
-          await p.keyboard.press("w", { delay: 90 });
+          await p.controls.press("w", { delay: 90 });
           await p.waitForTimeout(780);
-          await p.keyboard.up("a");
+          await p.controls.up("a");
           await buildCrossing(p, "plank");
           await waitForLayer("Reach the red flag");
           assert.doesNotMatch(await hud.innerText(), /Jump left/);
-          await p.keyboard.down("d");
+          await p.controls.down("d");
           console.log("P6 recovered from water, kept switch credit and built a crossing");
         }
         let key = "d";
@@ -226,20 +289,20 @@ try {
           if (section) sections.add(section);
           if (goal.includes("↑ Leap") && Date.now() - lastJump > 300) {
             lastJump = Date.now();
-            await p.keyboard.press("w", { delay: 80 });
+            await p.controls.press("w", { delay: 80 });
           }
           // Brake early while moving. If we stop short of the jump cue,
           // take another step toward the flag instead of waiting in place.
           if (goal.includes("↑ Jump") || (key && distance <= 42)) {
-            if (key) await p.keyboard.up(key);
+            if (key) await p.controls.up(key);
             await p.waitForTimeout(260);
             if ((await hud.innerText()).includes("↑ Jump")) break;
             key = "";
           } else {
             const next = goal.includes("←") ? "a" : "d";
             if (next !== key) {
-              if (key) await p.keyboard.up(key);
-              await p.keyboard.down(next);
+              if (key) await p.controls.up(key);
+              await p.controls.down(next);
               key = next;
             }
           }
@@ -249,16 +312,16 @@ try {
         assert.equal(sections.size, 3);
         if (j === 0) console.log("Route", ...sections);
         for (const layer of ["Sluice", "Wheel deck"]) {
-          await p.keyboard.press("w", { delay: 90 });
+          await p.controls.press("w", { delay: 90 });
           await waitForLayer(layer);
         }
         if (!i) {
-          await p.keyboard.press("s", { delay: 90 });
+          await p.controls.press("s", { delay: 90 });
           await waitForLayer("Sluice");
-          await p.keyboard.press("w", { delay: 90 });
+          await p.controls.press("w", { delay: 90 });
           await waitForLayer("Wheel deck");
         }
-        await p.keyboard.press("w", { delay: 90 });
+        await p.controls.press("w", { delay: 90 });
       } catch (error) {
         console.error("P" + (j + 1), await hud.innerText(), await p.innerText("section"));
         throw error;
@@ -266,7 +329,7 @@ try {
     });
     await all(async (p, j) => {
       await p.locator("#courseName").waitFor({ state: "visible", timeout: 45000 });
-      await p.keyboard.up("d");
+      await p.controls.up("d");
 
       const title = await p.innerText("header strong");
       assert.ok(
