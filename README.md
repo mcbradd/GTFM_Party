@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+318.1** · [634bbbf](https://github.com/mcbradd/GTFM_Party/commit/634bbbf4c878186c78cb5bbfb2f8e71228b59b4b) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50571949298) · Built 2026-12-20T02:45:13.560Z
+Verified **v0.1.2+320.1** · [ba8f155](https://github.com/mcbradd/GTFM_Party/commit/ba8f155e5b09350425da03f045f2f811d83b4314) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50572304550) · Built 2026-12-20T02:49:18.152Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -39,11 +39,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [ba8f155](https://github.com/mcbradd/GTFM_Party/commit/ba8f155e5b09350425da03f045f2f811d83b4314) | Retry one missed automated jump while the personal snack is still outstanding (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-20 | [d3b357c](https://github.com/mcbradd/GTFM_Party/commit/d3b357c1c4b9cd268bed6c9cf61f07e428f695f8) | Build Millwater from distinct tiles and make CPU crossings and touch jumps readable (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [634bbbf](https://github.com/mcbradd/GTFM_Party/commit/634bbbf4c878186c78cb5bbfb2f8e71228b59b4b) | Resume approach when the automated racer stops short of the jump cue (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [b429496](https://github.com/mcbradd/GTFM_Party/commit/b4294962ee24c1ac32e31554471a1f89c82f115b) | Let each racer build and climb personal supports to reach higher decks (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [0ae9242](https://github.com/mcbradd/GTFM_Party/commit/0ae92428b16d68dd0ec5835b672d1bffa567be7b) | Keep personal crossing tools clear of the thumbstick and Jump (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [fc215e6](https://github.com/mcbradd/GTFM_Party/commit/fc215e6eeff5b2a0b8303550e590398d9baa87ad) | Let racers jump mounted obstacles and makers create hopping objects (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [75556c0](https://github.com/mcbradd/GTFM_Party/commit/75556c0f773ddb6aebfadeb5235ef683db6c695b) | Keep objects on their landing layer and verify water recovery and personal builds (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
