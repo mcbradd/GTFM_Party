@@ -62,6 +62,8 @@ During countdown or racing, type a support such as `long plank` and tap where yo
 
 If a word misses, select a suggested phrase or edit the highlighted word. Tap a suggestion to keep editing, then tap **Build** or choose a spot. On a keyboard, use the arrow keys and Enter to build the selected match. Only a placed object spends a build.
 
+Build an `updraft` or `vertical wind tunnel`. Run to the river, then jump forward and keep moving through the rising air. Try a `loose crate` above the vent to see the lift. A `triggered fan` waits for **Start**. Your wind moves you and your loose builds. Your walls and the maker’s walls block it.
+
 Build a `moving walkway` and walk onto it. Lift your thumb to let the belt carry you. Tap **Stop** or **Start** nearby, or press **E**. A `triggered moving walkway` waits for you to start it. Try a `fast moving sidewalk` or a `left conveying plank` with a `loose crate`. Your belt moves your own builds and never counts toward the maker’s switch objective.
 
 Build a `short floating plank` and then a `floating crate` during the countdown. Jump diagonally from the bank onto the crate, lift your thumb, then jump again toward the far side. Your pieces support each other. On its own, a `drifting crate` follows the current and a `swimming crate` turns back at the banks.

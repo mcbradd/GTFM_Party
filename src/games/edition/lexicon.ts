@@ -622,7 +622,7 @@ export function extendLibrary(nouns: Map<string, Traits>) {
   inherit("air vent", "ceiling fan|ceiling vent|air curtain", { outlet: "down" });
   inherit(
     "block",
-    "wind|gust|gust of wind|wind gust|draft|draught|tailwind|air current|crosswind|jet stream",
+    "wind|gust|gust of wind|wind gust|draft|draught|tailwind|tail wind|air current|air stream|airstream|crosswind|cross wind|jet stream|blast of air|air blast",
     {
       art: "gust",
       courseSurface: true,
@@ -649,6 +649,20 @@ export function extendLibrary(nouns: Map<string, Traits>) {
       w: 94,
       h: 26,
       outlet: "up",
+      airflow: 1.45,
+    },
+  );
+  inherit("blower", "wind tunnel|horizontal wind tunnel|jet blast|jet wash|jetwash", {
+    w: 42,
+    h: 112,
+    outlet: "right",
+  });
+  inherit(
+    "air vent",
+    "vertical wind tunnel|skydiving tunnel|indoor skydiving tunnel|air column|column of air|updraft fan",
+    {
+      w: 144,
+      h: 32,
       airflow: 1.45,
     },
   );
