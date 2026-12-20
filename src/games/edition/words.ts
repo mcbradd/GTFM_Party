@@ -1888,6 +1888,30 @@ for (const key of orderOf(briefs)) {
 }
 if (files.size) throw Error("Unreviewed vocabulary: " + [...files.keys()].join(", "));
 export const courseNames = [...nouns].filter(([, base]) => raceNoun(base)).map(([name]) => name);
+// A material can release shared scenery for cargo puzzles. Personal climbs
+// need an anchor, so supply it unless the player specified movement or weight.
+export function personalPiece(text: string) {
+  const piece = coursePiece(text);
+  if (
+    !piece?.climbPath ||
+    piece.fixed ||
+    !piece.modifiers.some((m) => category(m) === category("metal"))
+  )
+    return piece;
+  for (const modifier of piece.modifiers) {
+    const trait = traits.get(modifier);
+    if (
+      trait &&
+      (movementTraits.has(trait) ||
+        trait === "loose" ||
+        trait === "light" ||
+        trait === "stationary")
+    )
+      return piece;
+  }
+  return coursePiece(objectPhrase([...piece.modifiers, "fixed"], piece.word));
+}
+
 export function coursePiece(
   text: string,
   target?: Existing & { name?: string },

@@ -14,7 +14,16 @@ export const bank = 320,
 export type Point = { x: number; y: number };
 export type Idea = ReturnType<typeof describe>;
 
-import { clearState, coursePiece, describe, feedPhrase, recoat, repaint, scrub } from "./words";
+import {
+  clearState,
+  coursePiece,
+  describe,
+  feedPhrase,
+  personalPiece,
+  recoat,
+  repaint,
+  scrub,
+} from "./words";
 
 export { describe };
 export function keyFits(lock: Idea, key: Idea) {
@@ -195,7 +204,7 @@ function transport(piece: Idea) {
 }
 
 export function crossingPiece(text: string) {
-  const piece = coursePiece(text);
+  const piece = personalPiece(text);
   if (
     !piece ||
     (piece.flying && !piece.pickupOnly && !transport(piece)) ||
