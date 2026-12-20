@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+392.1** · [e55839a](https://github.com/mcbradd/GTFM_Party/commit/e55839a8bfca150cd5f883d2306eedc3bdd812dd) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50606757998) · Built 2026-12-20T09:19:36.219Z
+Verified **v0.1.2+393.1** · [d7691dc](https://github.com/mcbradd/GTFM_Party/commit/d7691dceb186be5f2664b8ec878daf5475819c64) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50607445773) · Built 2026-12-20T09:26:47.368Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -39,11 +39,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [d7691dc](https://github.com/mcbradd/GTFM_Party/commit/d7691dceb186be5f2664b8ec878daf5475819c64) | Let racers describe boarding, steering and jumping in one phrase (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [e55839a](https://github.com/mcbradd/GTFM_Party/commit/e55839a8bfca150cd5f883d2306eedc3bdd812dd) | Pilot spacecraft in shared races while keeping plain rockets as jump fuel (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [dc7c0a2](https://github.com/mcbradd/GTFM_Party/commit/dc7c0a208adf29d59eb69545de4e3125c993b9c4) | Steer rocket-powered race vehicles instead of consuming them as jump fuel (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [0281dd9](https://github.com/mcbradd/GTFM_Party/commit/0281dd99e75acdd947d6bb68d48ceb862ef33e46) | Keep printed pickups and controls functional and verify independent collection for every word (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [02458b5](https://github.com/mcbradd/GTFM_Party/commit/02458b5c227bfecd3dbac7e0999570884b32cd6e) | Classify race subjects independently of colliders and keep plank selectable after plan (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [61543c0](https://github.com/mcbradd/GTFM_Party/commit/61543c06b48ef3297cc3e6411f21308049a9fead) | Seat bike and tractor drivers at the saddle and cab as they turn (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
