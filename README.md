@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+386.1** · [09e62f3](https://github.com/mcbradd/GTFM_Party/commit/09e62f3c5b128256d138466e88d79781ec55f679) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50604395662) · Built 2026-12-20T08:55:07.564Z
+Verified **v0.1.2+387.1** · [aa20005](https://github.com/mcbradd/GTFM_Party/commit/aa20005c36d188e3547979e9f6bb81107bbd0f19) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50605014264) · Built 2026-12-20T09:01:52.188Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -39,11 +39,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [aa20005](https://github.com/mcbradd/GTFM_Party/commit/aa20005c36d188e3547979e9f6bb81107bbd0f19) | Bring frequent English nouns and adjectives into six-racer maker courses (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [09e62f3](https://github.com/mcbradd/GTFM_Party/commit/09e62f3c5b128256d138466e88d79781ec55f679) | Fit climbable ladders to shared and personal supports in one phrase (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [12fafa4](https://github.com/mcbradd/GTFM_Party/commit/12fafa473f5749468605ada835ab4e3eaf6e3dfa) | Build selected suggestions once in the nearest valid space (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [6665062](https://github.com/mcbradd/GTFM_Party/commit/666506200325923b82f38eb22f1deefc2ab04b89) | Give all six racers independent climbs on fences and treehouse ladders (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [403bfc3](https://github.com/mcbradd/GTFM_Party/commit/403bfc310a62eaa2ac0c1203cb55fdb0b18f1972) | Resolve driving and diving phrases in shared courses and personal builds (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [45dbaf9](https://github.com/mcbradd/GTFM_Party/commit/45dbaf91fdd544794c494d3cf93a5b5f61c78da4) | Drive amphibious builds across both banks without dismounting (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
