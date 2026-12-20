@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+304.1** · [b33773b](https://github.com/mcbradd/GTFM_Party/commit/b33773b77c70a02a016700ffe75abf9d8ad18d79) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50567035331) · Built 2026-12-20T01:50:32.250Z
+Verified **v0.1.2+305.1** · [2058c3b](https://github.com/mcbradd/GTFM_Party/commit/2058c3b2364b4f5d7c9c994babe43347c2ef1a82) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50567278712) · Built 2026-12-20T01:53:17.230Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -39,11 +39,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [2058c3b](https://github.com/mcbradd/GTFM_Party/commit/2058c3b2364b4f5d7c9c994babe43347c2ef1a82) | Restore the rotate prompt for touch players in online rooms (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [b33773b](https://github.com/mcbradd/GTFM_Party/commit/b33773b77c70a02a016700ffe75abf9d8ad18d79) | Drive, climb and jump with a floating thumbstick and contextual actions (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [c0ccb8b](https://github.com/mcbradd/GTFM_Party/commit/c0ccb8b6e625afe61cf4a79300a21ee7de240031) | Fill the viewport beneath floating controls and follow each player's racer (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [724cf1e](https://github.com/mcbradd/GTFM_Party/commit/724cf1e89241177daecc51951f8d3a9b5cbfd74c) | Offer both object and modifier readings when correcting a maker's word (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [ac06d11](https://github.com/mcbradd/GTFM_Party/commit/ac06d11b5c8a84597c1c765208c3a5dcedb0d8a4) | Resolve explicit noun phrases when makers replace shared objectives (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [351b77e](https://github.com/mcbradd/GTFM_Party/commit/351b77e7bb7bb88eba2e61f40e674e52916aa33c) | Keep the six-seat maker indicator on the full gold border (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
