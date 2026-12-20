@@ -54,7 +54,9 @@ function matchingColor(lock: Idea, source: Idea, tint = lock.lockTint) {
       color === source.color)
   );
 }
-export function keyFits(lock: Idea, key: Idea) {
+export function keyFits(lock: Idea, key: Idea): boolean {
+  // The ring's paint is cosmetic. Only the attached keys fit locks.
+  if (key.keyRing && key.rewards) return key.rewards.some((part) => keyFits(lock, part));
   return (
     !lock.broken &&
     lock.locked &&
@@ -2553,18 +2555,34 @@ export function river(
     const item = nearestItem(at, raceDevices());
     return item && approach(at, item, r);
   }
+  // Work backwards through locked containers, one lock at a time. Prefer
+  // the fewest opens, then distance. A key locked inside its own safe
+  // (including a cycle through other safes) is not an available pickup.
+  function keySource(at: Point, item: Prop, r?: Racer) {
+    const seen = new Set([item]);
+    let locks = [item];
+    while (locks.length) {
+      const pending: Prop[] = [];
+      const ready: Prop[] = [];
+      for (const source of props) {
+        if (seen.has(source) || r?.usedPickups.has(source)) continue;
+        if (
+          !locks.some(
+            (lock) => keyFits(lock, source) || source.rewards?.some((key) => keyFits(lock, key)),
+          )
+        )
+          continue;
+        seen.add(source);
+        if (source.locked && !(r && hasKey(r, source))) pending.push(source);
+        else ready.push(source);
+      }
+      if (ready.length) return nearestItem(at, ready);
+      locks = pending;
+    }
+  }
   function approach(at: Point, item: Prop, r?: Racer) {
     const needsKey = item.locked && (!r || !hasKey(r, item));
-    const key =
-      needsKey &&
-      nearestItem(
-        at,
-        props.filter(
-          (p) =>
-            keyFits(item, p) ||
-            ((!p.locked || (r && hasKey(r, p))) && p.rewards?.some((key) => keyFits(item, key))),
-        ),
-      );
+    const key = needsKey && keySource(at, item, r);
     return {
       ...(key || item).body.translation(),
       plate: item.courseControl === "plate",
@@ -3973,6 +3991,7 @@ export function river(
     carryables,
     nearestDevice,
     hasKey,
+    keySource,
     nextCollectible,
     isCollectible,
     snackCount,

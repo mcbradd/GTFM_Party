@@ -50,7 +50,7 @@ export function actionLabel(item: Idea, secondary = false) {
   if (item.pickupOnly) {
     if (item.lootKind) return "Collect";
     if (item.lootContainer) return item.locked ? "Unlock" : "Open";
-    if (item.keyType) return "Take key";
+    if (item.keyType) return item.rewards ? "Take keys" : "Take key";
     if (item.drinkable) return "Drink";
     if (item.edible) return "Eat";
     if (item.thrust) return "Equip";

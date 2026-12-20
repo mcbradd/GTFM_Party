@@ -389,9 +389,12 @@ export function workshop(inherit: Inherit) {
 
   inherit(
     "wire",
-    "key|key ring|keyring|keychain|key chain|bunch of keys|set of keys|door key|house key|room key|hotel key|spare key|car key|ignition key|bike key|garage key|locker key|mailbox key|vault key|safe key|chest key|treasure key|cabinet key|padlock key|brass key|old key|antique key|iron key|clock key|wind-up key|windup key|key fob|keyfob",
+    "key|door key|house key|room key|hotel key|spare key|car key|ignition key|bike key|garage key|locker key|mailbox key|vault key|safe key|chest key|treasure key|cabinet key|padlock key|brass key|old key|antique key|iron key|clock key|wind-up key|windup key|key fob|keyfob",
     { keyType: "regular", w: 54, h: 24, color: "#ffbf35" },
   );
+  inherit("key", "key ring|keyring|keychain|key chain|bunch of keys|set of keys|ring of keys", {
+    keyRing: true,
+  });
   inherit(
     "key",
     "master key|masterkey|skeleton key|passkey|pass key|universal key|magic key|golden master key",

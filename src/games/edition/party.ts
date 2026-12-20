@@ -565,6 +565,14 @@ export async function play() {
     const tasks: string[] = [];
     if ((racing || phase === "ready") && !scene.crossings[seat].length)
       tasks.push("Build your crossing");
+    function keyTask(lock: Prop) {
+      const source = scene.keySource(runner.body.translation(), lock, runner);
+      if (!source)
+        return (scene.crossings[seat].length < builds ? "Build " : "Need ") + lockHint(lock);
+      if (source.keyType) return source.rewards ? "Take key ring" : "Take " + source.name;
+      const color = source.lockTint?.name ?? source.sampleColor;
+      return (source.locked ? "Unlock " : "Open ") + (color ? color + " " : "") + source.word;
+    }
     if (scene.snackGoal) {
       const count = racing ? scene.snackCount(runner) : 0;
       if (count < scene.snackGoal) {
@@ -578,12 +586,13 @@ export async function play() {
               !runner.snacks.has(item) &&
               !scene.hasKey(runner, item),
           );
-        tasks.push("◆ " + progress + (lock ? " · Use " + lockHint(lock) : ""));
+        tasks.push("◆ " + progress + (lock ? " · " + keyTask(lock) : ""));
       }
     }
     if (scene.requireSwitch && !(racing && runner.switched)) {
-      const ready = devices.length === 1 && devices[0].locked && scene.hasKey(runner, devices[0]);
-      tasks.push(ready ? "Use key at gate" : switchTask(devices));
+      const gate = devices.length === 1 && devices[0].locked ? devices[0] : undefined;
+      if (gate) tasks.push(scene.hasKey(runner, gate) ? "Use key at gate" : keyTask(gate));
+      else tasks.push(switchTask(devices));
     }
     if (scene.parcel && !(racing && runner.collected)) tasks.push("Touch the parcel");
     const label = tasks.length ? tasks.join(" + ") + " → Flag" : "Reach the red flag";
@@ -628,11 +637,15 @@ export async function play() {
       (item) => item.rewards?.filter((reward) => reward.keyType) ?? (item.keyType ? [item] : []),
     );
     if (keys.length) {
-      const names = keys.slice(-3).map((key) =>
-        key.keyType === "master" ? "master" : (key.sampleColor ?? "plain"),
-      );
-      hint += " · " + names.join("/") + (keys.length === 1 ? " key" : " keys");
-      if (keys.length > 3) hint += " +" + (keys.length - 3);
+      const held = new Map<string, string>();
+      for (const key of keys) {
+        const name = key.keyType === "master" ? "master" : (key.sampleColor ?? "plain");
+        const pigment = key.sampleColor && name !== "master" && name !== "rainbow";
+        held.set(pigment ? key.color ?? name : name, name);
+      }
+      const names = Array.from(held.values()).slice(-3);
+      hint += " · " + names.join("/") + (held.size === 1 ? " key" : " keys");
+      if (held.size > 3) hint += " +" + (held.size - 3);
     }
     if (runner.liftTicks) hint += " · Lift " + Math.ceil(runner.liftTicks / 120) + "s";
     if (runner.assists.size < required)
@@ -1302,6 +1315,7 @@ export async function play() {
     }
     if (built.fixed && (built.bouncy || built.launchSpeed)) return "Land on top to bounce";
     if (built.pickupOnly) {
+      if (built.keyRing && built.rewards) return "Take the ring to use all its keys";
       if (built.keyType) return "Take the key, then use it at a matching gate, chest or safe";
       if (built.thrust) return actionLabel(built) + ", then jump again in midair";
       if (built.balloonLift) return "Down releases lift · Try a jetpack or spring next";
@@ -1935,6 +1949,9 @@ export async function play() {
     else if (idea.lootKind)
       status.textContent =
         "Run through it or tap Collect. Each racer gets one. Add “loose” to make cargo.";
+    else if (idea.keyRing && idea.rewards)
+      status.textContent =
+        "Each racer can take " + idea.rewards.map((key) => key.name).join(" + ") + " together.";
     else if (idea.rewards)
       status.textContent =
         (idea.locked ? "Use " + lockHint(idea) : "Open it") +

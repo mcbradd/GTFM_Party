@@ -122,6 +122,7 @@ export type Traits = {
   lootContainer?: "chest" | "safe";
   defaultLoot?: "gold coin" | "gem";
   pack?: "lunch" | "basket" | "box" | "purse";
+  keyRing?: boolean;
   keyType?: "regular" | "master" | "card";
   airflow?: number;
   outlet?: "up" | "down" | "left" | "right";
@@ -758,6 +759,7 @@ for (const [noun, ...variants] of [
   ["cocoa", "hot chocolate"],
   ["juice", "juice box", "juice pouch", "juice carton"],
   ["soda", "soda can", "soda pop", "pop"],
+  ["key ring", "keychain", "set of keys", "bunch of keys", "ring of keys"],
   ["gray whale", "grey whale"],
   // These have dedicated artwork, but adding wings to an animal never
   // grants another use of the same noun in a three-item race.
@@ -2674,10 +2676,16 @@ export function coursePiece(
         piece.modifiers.some(
           (m) =>
             !finishModifier(m) &&
+            !(base.keyRing && rewards.includes(m)) &&
             !["tiny", "giant", "metal", "wooden", "stationary"].includes(traits.get(m) ?? ""),
         )
       )
         return;
+      if (rewards.length) {
+        const keys = rewards.map((m) => describe(fixtures.rewardName(m)!));
+        if (!keys.every((key) => key.keyType && key.unlocks)) return;
+        return { ...piece, rewards: keys, fixed: true, handling: "anchored", pickupOnly: true };
+      }
       return { ...piece, fixed: true, handling: "anchored", pickupOnly: true };
     }
     if (base.doorway || entrance) {

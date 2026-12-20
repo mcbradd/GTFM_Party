@@ -147,6 +147,39 @@ export function equipmentFor(
     const reward = hue ? hue + " " + key : key;
     return reward.replaceAll(" ", "-") + "-inside";
   }
+  // Expand a shared plural ending before the ordinary color parser
+  // reduces "red and blue" to the final paint on a single object.
+  function keyList(text: string, contents = false) {
+    if (!/(?:keys?|cards?)$/.test(text)) return;
+    const list = text.replace(/^(?:a |the )?(?:ring|set|bunch) of /, "");
+    if (list === "keys") return;
+    const shared =
+      list.match(/ (keys|keycards|key cards)$/)?.[1] ??
+      (list.includes(" and a ") ? list.match(/ (key|keycard|key card)$/)?.[1] : undefined);
+    const parts = list.split(" and ");
+    if (list === text && parts.length === 1) return;
+    // In a chest, an emerald and a blue key are separate rewards.
+    // An explicit "set of emerald and blue keys" still names two keys.
+    if (contents && list === text && parts.some((p) => bareReward(p) && !keyInside(p))) return;
+    const keys: string[] = [];
+    for (const part of parts) {
+      const word = part.replace(/^(?:an? |the )/, "");
+      // Commas have already been normalized to spaces.
+      const hues = word.split(" ");
+      if (shared && hues.every((hue) => palette.has(hue))) {
+        for (const hue of hues) {
+          const key = keyInside(hue + " " + shared);
+          if (!key) return;
+          keys.push(key);
+        }
+        continue;
+      }
+      const key = keyInside(word);
+      if (!key) return;
+      keys.push(key);
+    }
+    return keys;
+  }
   for (const hue of ["", ...palette]) {
     for (const key of ["key", "keycard", "key card", "master key", "skeleton key"]) {
       const name = hue ? hue + " " + key : key;
@@ -257,8 +290,10 @@ export function equipmentFor(
     contents,
     rewardName,
     rewardInside,
+    keyList,
     servingPhrase,
     fittingInside,
+    isKeyRing: (word: string) => !!lookup(word)?.keyRing,
     isChest: (word: string) => !!lookup(word)?.lootContainer,
     holdsItems: (word: string) => !!(lookup(word)?.lootContainer || lookup(word)?.pack),
   };
@@ -383,9 +418,12 @@ export function trailingTraits(
   nounStart: (head: string[]) => number | undefined,
   fixtures: ReturnType<typeof equipmentFor>,
 ) {
+  const keys = fixtures.keyList(phrase);
+  if (keys) return { words: [...keys, "key", "ring"] };
   // A key in a chest and a chest containing a key share a saved phrase.
   const inside = phrase.match(/^(.+?) (?:in|inside) (?:an? |the )?(.+)$/);
-  if (inside && fixtures.rewardInside(inside[1])) phrase = inside[2] + " containing " + inside[1];
+  if (inside && (fixtures.rewardInside(inside[1]) || fixtures.keyList(inside[1], true)))
+    phrase = inside[2] + " containing " + inside[1];
   // A connector may itself belong to a compound noun. Keep the longest head.
   const markers = [
     ...phrase.matchAll(
@@ -399,6 +437,7 @@ export function trailingTraits(
     const start = nounStart(head);
     if (start === undefined) continue;
     const container = head.slice(start).join(" ");
+    const mixedContents = !fixtures.isKeyRing(container);
     const pouch = /^(?:bags?|pouch(?:es)?|sacks?|purses?|wallets?)$/.test(container);
     if (markers[i][1] === "of" && !pouch && !fixtures.holdsItems(container)) continue;
     const traits: string[] = [];
@@ -429,7 +468,10 @@ export function trailingTraits(
         end > j + 1 &&
         !Object.hasOwn(options, value) &&
         !(options === fixtures.options && fixtures.fittingInside(value)) &&
-        !(acceptsContents && fixtures.rewardInside(value))
+        !(
+          acceptsContents &&
+          (fixtures.rewardInside(value) || fixtures.keyList(value, mixedContents))
+        )
       ) {
         end--;
         value = phrase.slice(offset, markers[end].index).trim();
@@ -445,6 +487,13 @@ export function trailingTraits(
         continue;
       }
       if (acceptsContents) {
+        const list = fixtures.keyList(value, mixedContents);
+        if (list) {
+          traits.push(...list);
+          options = fixtures.options;
+          previous = undefined;
+          continue;
+        }
         // A crate with a parachute descends slowly. A chest containing
         // one equips its opener. Preserve the other existing attachments.
         const attachment =

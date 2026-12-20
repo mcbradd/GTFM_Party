@@ -1669,6 +1669,22 @@ export function painter(c: CanvasRenderingContext2D) {
       c.restore();
       return;
     }
+    if (o.keyRing && o.rewards) {
+      c.scale(w / 54, h / 24);
+      disk(-16, 0, 11, ink);
+      disk(-16, 0, 8, color);
+      disk(-16, 0, 5, ink);
+      const slot = 26 / o.rewards.length;
+      o.rewards.forEach((key, i) => {
+        c.save();
+        c.translate(6, slot * (i + 0.5) - 13);
+        c.scale(40 / key.w, Math.min(18, slot) / key.h);
+        drawBody(key, { x: 0, y: 0 }, 0, time);
+        c.restore();
+      });
+      c.restore();
+      return;
+    }
     if (o.keyType) {
       c.scale(w / 54, h / 24);
       if (o.keyType === "card") {
