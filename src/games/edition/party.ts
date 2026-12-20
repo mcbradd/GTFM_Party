@@ -1968,6 +1968,10 @@ export async function play() {
     else if (isEscalator(idea))
       status.textContent =
         "Climb to board. Use Start or Stop while riding to switch the motor. Exit to step off.";
+    else if (modeFor(idea) === "Climb" && scene.raceDevices().includes(placed))
+      status.textContent = touchScreen
+        ? "Tap Climb, then use the switch beside Exit. Each racer must operate it for switch credit."
+        : "Press E to climb, F to switch the effect for everyone, and E again to let go.";
     else if (idea.riderJumpSpeed && (modeFor(idea) === "Ride" || modeFor(idea) === "Drive"))
       status.textContent =
         "Activate to steer. Tap Jump or press Up to leap. Activate again to exit.";

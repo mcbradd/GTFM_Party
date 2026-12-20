@@ -2642,11 +2642,7 @@ export function coursePiece(
         piece.attachedSteps ||
         modifiers.includes("climbable") ||
         modifiers.includes("unclimbable")) &&
-      ((!base.courseSurface && !base.climbPath) ||
-        (piece.trigger === "device" && !escalatorRoute) ||
-        piece.wheels ||
-        piece.thrust ||
-        piece.fallSpeed)
+      ((!base.courseSurface && !base.climbPath) || piece.wheels || piece.thrust || piece.fallSpeed)
     )
       return;
     const animal = courseAnimal(base) || base.noun === "fish";

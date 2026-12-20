@@ -2250,7 +2250,8 @@ export function river(
     cargo = held(),
     sprint = false,
   ): Motion & { grounded: boolean } {
-    // Sample all terrain, including the lip of a platform still being passed.
+    // Exit marks a support for pass-through before the next collision mask
+    // update. A ray inside its body must not launch a departing climber.
     const queryGroups = racers.length ? playerGroups : undefined;
     const p = hero.translation(),
       v = hero.linvel();
@@ -2262,6 +2263,7 @@ export function river(
       playerGroups,
       undefined,
       hero,
+      dropping === undefined ? undefined : (shape) => shape.parent()?.handle !== dropping,
     );
     const underfoot = hit?.collider.parent()?.handle;
     const support =
@@ -2574,7 +2576,9 @@ export function river(
           !remotelyControlled(p) &&
           (p.doorway ||
             p.switchedOff ||
-            p.liftRate ||
+            // Keep the secondary switch available in both states, including
+            // lights and heaters whose outputs vanish when switched off.
+            p.climbPath ||
             p.noise ||
             p.bouncy ||
             p.launchSpeed ||
@@ -3149,8 +3153,8 @@ export function river(
     const activated = racers.map((r, i) =>
       !r.finished && (r.mode ? inputs[i].take : inputs[i].use) ? r.target : undefined,
     );
-    // Boarding a lift, escalator or open stairwell is independent
-    // for each rider. Only an explicit switch press earns switch credit.
+    // Boarding never toggles the shared effect. Only a separate switch
+    // press earns credit, even when another racer boards on this tick.
     const switches = activated.map((item, i) =>
       item?.trigger === "device" && !racers[i].mode && modeFor(item) ? undefined : item,
     );

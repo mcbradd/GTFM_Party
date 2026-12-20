@@ -5,10 +5,11 @@ export function isEscalator(item: Idea) {
 }
 
 export function modeFor(item: Idea) {
-  if (item.climbPath && (item.doorway ? item.passage : item.liftRate || isEscalator(item)))
-    return "Climb";
-  // An explicit switch must remain usable for each player's objective.
-  if (item.trigger === "device" || item.pickupOnly) return;
+  if (item.pickupOnly) return;
+  // Board first, then operate a shared effect with the secondary action.
+  // A closed entrance still needs to be opened before anyone can climb.
+  if (item.doorway || item.trigger === "device")
+    return item.climbPath && (!item.doorway || item.passage) ? "Climb" : undefined;
   if (!item.fixed && !item.sleeping && !item.unrideable) {
     if (item.mountAction === "Ride") return "Ride";
     if (
