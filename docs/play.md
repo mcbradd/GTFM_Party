@@ -44,6 +44,8 @@ As maker, place a `switch`, `lever` or `red push button` and choose **Require sw
 
 Type `a tower with a gate and stairs controlled by a red lever`. Place the tower, then tap again where you want the lever. You can start with the control too. Try `a blue button that opens a hotel with a door and an elevator`. Each object takes one course slot. The game fills in the second name and matches the color. All linked machines on that color respond together. Choose **Require switch** for individual credit.
 
+Try `a blue lever to raise a drawbridge`. Place the lever near the start, then the bridge across the channel just above the banks. Flip the lever to raise both halves and open a gap. Flip again to restore the crossing. **WAIT** means someone or something is blocking the deck. A standalone `raised drawbridge` starts open. Approach either end and tap **Lower** to cross. **Require switch** gives credit to each racer who operates the control.
+
 Try `a red lever that opens a gate and starts a fan`. Tap once for the lever, once for the gate and once for the fan. **Undo** takes you back one placement. Type a new phrase to stop placing the remaining pieces. For two ways to open the same gate, try `a lever and a pressure plate connected to a gate`. Either control can keep it open. You can also name quantities, as in `two switches for a gate`.
 
 For two independent gates, type `red and blue gates with matching levers`. Place both gates, then both levers. Each lever operates only its own color. If both levers are in reach, tap **Next action** to change targets and **Flip** to use the selected lever. You can also mix devices, as in `a red lever for a gate and a blue button for a fan`.

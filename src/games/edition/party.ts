@@ -2046,6 +2046,8 @@ export async function play() {
     else if (idea.keyType)
       status.textContent =
         "Each racer can take a key here. Use it at a matching gate, chest or safe.";
+    else if (idea.art === "drawbridge" && !scene.remotelyControlled(placed))
+      status.textContent = "Raise opens a gap. Lower restores the crossing once everyone is clear.";
     else if (idea.doorway && !scene.remotelyControlled(placed))
       status.textContent = "Open or close nearby. A gate waits for everyone to clear the opening.";
     else if (idea.linked)

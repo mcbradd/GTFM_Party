@@ -245,6 +245,7 @@ export type Traits = {
     | "spiral"
     | "escalator"
     | "stairs"
+    | "drawbridge"
     | "ladder"
     | "rope"
     | "vine"
@@ -524,6 +525,9 @@ refine("egg", { hatchesTo: "chick", color: "#ffefbb" });
 refine("workbench", { repairs: true });
 refine("bone|dog bone|chew toy|rawhide", { courseCargo: true });
 refine("door|gate|garden gate|wooden gate|locker door|shutter", { doorway: true });
+refine("drawbridge", { doorway: true, art: "drawbridge" });
+for (const alias of ["draw bridge", "bascule bridge", "lifting bridge", "opening bridge"])
+  nouns.set(alias, nouns.get("drawbridge")!);
 refine("cash box|strongbox|strong box", { hasLock: true });
 refine(
   "cotton candy|candy floss|fairy floss|marshmallow|meringue|whipped cream|sugar|honey|caramel|maple syrup|syrup|jam|jelly|jello|french toast|waffle|pancake|crepe|crêpe",
@@ -2612,7 +2616,7 @@ function buildParts(text: string, mode: "circuit" | "issued" | "list") {
       let name = parts.slice(0, count).join(" and ");
       if (circuit && result.length)
         name = name.replace(
-          /^(?:(?:open|unlock|start|power|control|activate)s?|turns? on|switch(?:es)? on) /,
+          /^(?:(?:open|raise|unlock|start|power|control|activate)s?|turns? on|switch(?:es)? on) /,
           "",
         );
       name = name.replace(/^(?:an?|the) /, "");
@@ -2687,7 +2691,7 @@ function circuitSide(text: string) {
 function circuitBuild(text: string, split = true): CoursePiece | null | undefined {
   const phrase = text.toLowerCase().trim().replace(/\s+/g, " ");
   const pair = phrase.match(
-    /^(.+?) (?:(?:that|which) )?(?:(?:(?:is|are) )?(?:controlled|powered|operated|activated|opened|triggered) by|(?:opens?|starts?|runs?|turns? on) with|(?:linked|connected|wired) to|for|with(?= (?:a matching|matching|their own|its own) )|(?:to |that |which )(?:open|unlock|start|power|control|activate|turn on)|opens|unlocks|starts|powers|controls|activates|turns on) (.+)$/,
+    /^(.+?) (?:(?:that|which) )?(?:(?:(?:is|are) )?(?:controlled|powered|operated|activated|opened|triggered) by|(?:opens?|starts?|runs?|turns? on) with|(?:linked|connected|wired) to|for|with(?= (?:a matching|matching|their own|its own) )|(?:to |that |which )(?:open|raise|unlock|start|power|control|activate|turn on)|opens|raises|unlocks|starts|powers|controls|activates|turns on) (.+)$/,
   );
   if (!pair) return;
   const left = circuitSide(pair[1]);
@@ -2922,7 +2926,16 @@ function resolvePiece(
   // so a noun like "wood" cannot overwrite the material in "metal wood".
   const selected = text === target?.name ? undefined : target;
   try {
-    let piece = describe(text, selected, true);
+    // A raised bridge opens the waterway. Keep the ordinary height
+    // meaning of "raised" on all other objects.
+    const request =
+      /\b(?:draw ?bridge|(?:bascule|lifting|opening) bridge)s?$/i.test(text) ||
+      (selected &&
+        lookup(selected.word)?.art === "drawbridge" &&
+        /^(?:raised|lowered)$/i.test(text))
+        ? text.replace(/\braised\b/gi, "open").replace(/\blowered\b/gi, "closed")
+        : text;
+    let piece = describe(request, selected, true);
     // Keep ordinary parcel cards intact. A personal delivery or a loose
     // package needs a body and a stable cargo name for course replay.
     if (
@@ -3161,16 +3174,17 @@ function resolvePiece(
       // upright in a fixed frame, preserving size and shape modifiers.
       const locked = piece.locked && !piece.modifiers.includes("closed");
       const passage = !locked && (piece.open || modifiers.includes("activated"));
+      const keepShape = entrance || base.hasLock || base.art === "drawbridge";
       return {
         ...piece,
-        w: entrance || base.hasLock ? piece.w : (piece.w / base.w) * 34,
-        h: entrance || base.hasLock ? piece.h : (piece.h / base.h) * 132,
+        w: keepShape ? piece.w : (piece.w / base.w) * 34,
+        h: keepShape ? piece.h : (piece.h / base.h) * 132,
         gateHeight: entrance ? Math.min(102, piece.h - 32) : 0,
         climbPath: route ? piece.climbPath : undefined,
         fixed: true,
         handling: "anchored",
         doorway: true,
-        oneWay: false,
+        oneWay: base.art === "drawbridge",
         trigger: "device",
         switchedOff: !passage,
         passage,
