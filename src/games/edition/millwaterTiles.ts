@@ -1,45 +1,4 @@
-// Millwater's original pixel tiles. A dot is transparent. The artwork snaps
-// to texels, but the first and last pixels of a run follow the physical span.
-const palette: Record<string, string> = {
-  "#": "#152937",
-  X: "#21394b",
-  S: "#344c62",
-  s: "#4b6674",
-  m: "#758995",
-  M: "#acbcb7",
-  L: "#fff3ce",
-  g: "#336349",
-  G: "#74aa48",
-  l: "#d8eb74",
-  b: "#4c3034",
-  w: "#884632",
-  W: "#c3743d",
-  y: "#f5ba60",
-  r: "#783636",
-  R: "#c15b39",
-  O: "#ff9150",
-  Y: "#ffdf91",
-  d: "#194565",
-  a: "#206e93",
-  A: "#32aec5",
-  f: "#8de4df",
-};
-
-function tile(rows: string[]) {
-  const sprite = document.createElement("canvas");
-  sprite.width = rows[0].length;
-  sprite.height = rows.length;
-  const pen = sprite.getContext("2d")!;
-  rows.forEach((row, y) => {
-    for (let x = 0; x < row.length; x++) {
-      if (row[x] === ".") continue;
-      pen.fillStyle = palette[row[x]];
-      pen.fillRect(x, y, 1, 1);
-    }
-  });
-  return sprite;
-}
-
+import { palette, tile } from "./pixelArt";
 let cache: ReturnType<typeof makeTiles> | undefined;
 export function millwaterTiles() {
   return (cache ??= makeTiles());

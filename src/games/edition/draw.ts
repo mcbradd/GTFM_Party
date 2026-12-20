@@ -1,3 +1,4 @@
+import { pixelLayer, objectiveTiles, palette } from "./pixelArt";
 import { courier as expedition, millwater, pressColors } from "./millwater";
 import { type RaceMarker, raceTags } from "./raceTags";
 import {
@@ -166,9 +167,18 @@ export function painter(c: CanvasRenderingContext2D) {
       }
     }
   }
+  let objectives: ReturnType<typeof objectiveTiles> | undefined;
+  const stamp = () => (objectives ??= objectiveTiles());
+  let pixelWorld = false;
   function parcel(at: Point, time: number) {
     c.save();
     c.translate(at.x, at.y + 3 * Math.sin(time / 220));
+    if (pixelWorld) {
+      c.imageSmoothingEnabled = false;
+      c.drawImage(stamp().parcel, -17, -15, 34, 26);
+      c.restore();
+      return;
+    }
     disk(0, 0, 21, cream);
     box(-17, -13, 34, 28, ink, 4);
     box(-14, -10, 28, 22, "#ffb629", 2);
@@ -178,6 +188,13 @@ export function painter(c: CanvasRenderingContext2D) {
     c.restore();
   }
   function lockMark(x: number, y: number) {
+    if (pixelWorld) {
+      c.save();
+      c.imageSmoothingEnabled = false;
+      c.drawImage(stamp().lock, x - 14, y - 12, 28, 24);
+      c.restore();
+      return;
+    }
     c.save();
     c.translate(x, y);
     disk(0, 0, 15, ink);
@@ -187,10 +204,40 @@ export function painter(c: CanvasRenderingContext2D) {
     disk(0, 3, 2.5, ink);
     c.restore();
   }
-  function flag(at: Point, time: number) {
+  function flag(at: Point, time: number, hudEdge = 0) {
     c.save();
     c.translate(at.x, at.y);
     if (at.x > 925) c.scale(-1, 1);
+    if (pixelWorld) {
+      c.imageSmoothingEnabled = false;
+      c.fillStyle = palette["#"];
+      // Keep the flag visible below the route map in the maker's view.
+      const top = Math.min(6, Math.max(-38, hudEdge - at.y + 6));
+      c.fillRect(-4, top, 8, 54 - top);
+      c.fillRect(-8, top - 4, 16, 10);
+      c.fillStyle = palette.y;
+      c.fillRect(-2, top, 2, 52 - top);
+      c.fillRect(-6, top - 2, 12, 6);
+      c.fillStyle = palette.L;
+      c.fillRect(-4, top - 2, 4, 2);
+      const cloth = stamp().flag;
+      for (let i = 0; i < cloth.width; i++) {
+        const offset = 2 * Math.round((Math.sin(i * 0.33 - time / 180) * i) / 10);
+        c.drawImage(
+          cloth,
+          i,
+          0,
+          1,
+          cloth.height,
+          4 + i * 3,
+          top + 6 + offset,
+          3,
+          Math.min(48, 44 - top),
+        );
+      }
+      c.restore();
+      return;
+    }
     box(-3, -62, 7, 116, ink, 4);
     disk(0, -63, 8, "#ffb629");
     path(red, 3, -58, 67, -37 + Math.sin(time / 280) * 5, 3, -13);
@@ -240,7 +287,20 @@ export function painter(c: CanvasRenderingContext2D) {
     }
     c.restore();
   }
-  function object(
+  const raster = pixelLayer();
+  function object(...args: Parameters<typeof paintObject>) {
+    if (!pixelWorld) return paintObject(...args);
+    const target = c;
+    raster(target, args[1], (pen) => {
+      c = pen;
+      try {
+        paintObject(...args);
+      } finally {
+        c = target;
+      }
+    });
+  }
+  function paintObject(
     o: Idea,
     p: Point,
     angle: number,
@@ -2644,6 +2704,13 @@ export function painter(c: CanvasRenderingContext2D) {
     box(-w / 2, -h / 2, w, h, ink, 4);
     box(-w / 2 + 3, -h / 2 + 3, w - 6, h - 6, color, 2);
     box(-w / 2 + 4, -h / 2 + 3, w - 8, 3, cream);
+    if (pixelWorld && o.material === "wood" && !o.pattern && h >= 14) {
+      for (let x = -w / 2 + 8; x < w / 2 - 14; x += 26) {
+        box(x, 0, 10, 2, "#4c303462");
+        box(x + 4, -2, 6, 2, "#fff3ce73");
+      }
+      box(-w / 2 + 4, h / 2 - 6, w - 8, 2, "#4c303475");
+    }
     if (o.noun === "rocket") {
       disk(w / 4, 0, h / 3, ink);
       disk(w / 4, 0, h / 4, "#8ee1d8");
@@ -2706,6 +2773,7 @@ export function painter(c: CanvasRenderingContext2D) {
     angle = 0,
     edition?: { seat?: number; maker: number; reduced: boolean; tagTop?: number },
   ) => {
+    pixelWorld = !!edition;
     if (edition) {
       if (edition.reduced) time = 0;
       millwater(
@@ -3100,7 +3168,7 @@ export function painter(c: CanvasRenderingContext2D) {
       (scene.requiredCargo && scene.held() !== scene.requiredCargo)
     )
       c.globalAlpha = 0.45;
-    if (!scene.taskFinish) flag(scene.flag, time);
+    if (!scene.taskFinish) flag(scene.flag, time, edition?.tagTop);
     c.globalAlpha = 1;
     for (const goal of [scene.flagSwitch, scene.secondTask]) {
       if (!goal) continue;
@@ -3331,7 +3399,8 @@ export function painter(c: CanvasRenderingContext2D) {
     }
   };
   return Object.assign(drawScene, {
-    icon(idea: Idea) {
+    icon(idea: Idea, pixel = false) {
+      pixelWorld = pixel;
       const size = c.canvas.width;
       c.save();
       c.translate(size / 2, size / 2);
