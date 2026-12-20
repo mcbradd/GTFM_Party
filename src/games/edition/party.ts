@@ -149,7 +149,7 @@ const pieces = [
 const spans = ["plank", "bridge", "walkway", "beam", "platform", "footbridge", "tree trunk", "boardwalk",
   "timber", "lumber", "floorboard", "plywood", "hardwood", "particle board", "balsa wood", "driftwood"];
 const gear = ["jetpack", "parachute", "rocket boots", "wings", "jet belt", "kite", "glider", "jump jets",
-  "paraglider", "parasol", "umbrella", "wingsuit", "jet shoes", "rocket skates", "boost pack", "jump boots"];
+  "paraglider", "parasol", "umbrella", "wingsuit", "jet shoes", "rocket skates", "boost pack", "jump boots","rocket pack","rocket belt","jet boots","jump pack","rocket shoes","thruster pack","rocket backpack","jet suit","rocket suit","jet harness"];
 // Parse once, since goal text updates every frame. Keep ordinary keys
 // first so a plain lock needn't consume a master key for a colored one.
 const spareKeys = [
@@ -703,7 +703,7 @@ export async function play() {
     }
     if(runner.tether)hint+=" · Climbing";
     else if(path && runner.rig && runner.grace && height>5 && !runner.layer && !craft){
-      if(position.y>bank && Math.abs(position.x-path.creek.right)<130)hint+=" · ↑ Bank";
+      if(position.y>bank && (Math.abs(position.x-path.creek.right)<130 || Math.abs(position.x-scene.terrain.far)<130))hint="↑ Bank";
       else if(anchor(scene.terrain,position,0))hint+=" · Stop + ↑ Hook";
     }
     if (runner.impactTicks)hint+=" · "+runner.impact;
@@ -2707,7 +2707,11 @@ export async function play() {
         }
       }
       if (!own.length) {
-        choose(spans);
+        // In shared play one bridge serves all six. Stacking another
+        // five over it obstructs the bank and wastes the runners' words.
+        const bridge=scene.sharedBuilds.some(p=>p.oneWay && p.w>=scene.terrain.far-scene.terrain.near);
+        if(bridge)choose(gear.filter(name=>crossingPiece(name)?.thrust));
+        else choose(spans);
         continue;
       }
       const { goal, lock } = cpuTarget(s.i);
@@ -2718,11 +2722,17 @@ export async function play() {
         continue;
       }
       if (goal !== scene.flag && p.y-goal.y<=96)continue;
-      if (goal===scene.flag && p.x < 660 + offset * 12) continue;
+      if (goal===scene.flag && p.x < 480 + offset * 12) continue;
       if (!own.some((item) => item.thrust || item.fallSpeed)) {
         choose(gear);
       } else if (!own.some((item) => rigs.includes(item.name))) {
         choose(rigs);
+      } else if(runner.rig?.creator!==s.i){
+        choose(rigs);
+      } else if(p.x>1000 && runner.assists.size+(runner.assists.has(runner.rig.useKey)?0:1)<required){
+        // Shared spans may carry a rival instead. Equip a reserve boost
+        // for the creek rather than relying on credit for their bridge.
+        choose(gear.filter(name=>crossingPiece(name)?.thrust));
       }
     }
   }
@@ -2804,7 +2814,7 @@ export async function play() {
           if(r.rig && !r.mode && (goal===scene.flag || p.y-goal.y>96)) {
             const creek=scene.terrain.path?.creek;
             if(r.tether){up=false; direction=0;}
-            else if(creek && p.y>bank && Math.abs(p.x-creek.right)<120)up=!!r.grace && !s.up;
+            else if(creek && p.y>bank && (Math.abs(p.x-creek.right)<120 || Math.abs(p.x-scene.terrain.far)<120))up=!!r.grace && !s.up;
             else if(Math.abs(goal.x-p.x)<10 && r.grace){
               direction=0;
               up=!s.up;

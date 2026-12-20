@@ -3535,11 +3535,12 @@ export function river(
       if (r.rig && !r.tether && !r.mode && !r.cargo && !r.layer && !m.down && m.jump && r.grace && pos.y+24>terrain.base+5){
         // Only attach from a real foothold. Reaching a cap demands a
         // fresh action before another climb. Aim sideways for a transfer.
-        const exit=creek && pos.y>bank && Math.abs(pos.x-creek.right)<130;
-        const next=exit?{x:creek.right+24,y:bank-24}:!m.direction || pos.y<bank-140 ? anchor(terrain,pos,m.direction):undefined;
+        const edge=creek && pos.x>terrain.far ? creek.right : terrain.far;
+        const exit=pos.y>bank && Math.abs(pos.x-edge)<130;
+        const next=exit?{x:edge+24,y:bank-24}:!m.direction || pos.y<bank-140 ? anchor(terrain,pos,m.direction):undefined;
         if(next && next.y+24 >= r.rested-ascent){
           r.tether=next;
-          r.assists.add(r.rig.useKey);
+          if(r.rig.creator===i)r.assists.add(r.rig.useKey);
           r.liftTicks=r.jumpBuffer=r.grace=0;
           r.powered=false;
         }
@@ -3942,8 +3943,8 @@ export function river(
         const snack = (item.edible || item.drinkable) && !r.snacks.has(item);
         // Each runner can reuse the station. Overlaps choose the slowest descent.
         const canopy = item.pickupOnly && improvesGlide(r, item);
-        if(personal && rigs.includes(item.name) && r.shape.contactCollider(item.body.collider(0),1)){
-          r.rig=item;
+        if(item.pickupOnly && rigs.includes(item.name) && !r.usedPickups.has(item) && r.shape.contactCollider(item.body.collider(0),1)){
+          if(!r.rig || item.creator===seat)r.rig=item;
           r.usedPickups.add(item);
           continue;
         }
