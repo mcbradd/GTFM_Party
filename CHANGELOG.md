@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+474.1** · [4aa54ff](https://github.com/mcbradd/GTFM_Party/commit/4aa54ff784d3825ea899c2f7ac3323fff079e103) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50666818835) · Built 2026-12-20T19:02:09.927Z
+Verified **v0.1.2+475.1** · [02ca6ec](https://github.com/mcbradd/GTFM_Party/commit/02ca6ecbad25f5464ba5336db5abc6bd56b60537) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50667753661) · Built 2026-12-20T19:10:38.192Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [02ca6ec](https://github.com/mcbradd/GTFM_Party/commit/02ca6ecbad25f5464ba5336db5abc6bd56b60537) | Keep six racers aligned with movable climbs and issue stone and metal routes (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [4aa54ff](https://github.com/mcbradd/GTFM_Party/commit/4aa54ff784d3825ea899c2f7ac3323fff079e103) | Distribute equipment across six racers in complete maker sentences (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [1e9f230](https://github.com/mcbradd/GTFM_Party/commit/1e9f230ee467398f5152fc9709a364b4f9b8ac0d) | Combine six-player equipment and wired course requests in either order (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [8680922](https://github.com/mcbradd/GTFM_Party/commit/86809226aa00485216bb3109866285ba01f589cc) | Let six drivers earn individual credit on road-level pressure plates (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
