@@ -14,6 +14,14 @@ Use the exact working title `GTFM_Party` everywhere. Describe scenes and modes w
 
 For every task, research working solutions before designing a new one. Check the project and relevant primary sources, then reuse or adapt proven approaches. Invent a new approach only when a concrete requirement remains unmet. Keep the research proportional to the decision and carry the findings into the work.
 
+## Hand off hard blockers and continue
+
+**When a hard blocker prevents progress on a critical-path task, hand it off to another project thread and immediately continue with the next independent critical-path task.** A hard blocker means the current thread has no viable way to advance that task with the information, access or resources available.
+
+Send the receiving thread the blocked outcome, evidence, attempts already made, affected files and shared interfaces, and what would prove the blocker is resolved. Record which thread owns the blocker. If another thread already owns it, send new evidence there. Avoid overlapping edits and keep the blocked task open until the result is verified.
+
+Continue without waiting for a reply. If no independent task is known, investigate the six-player loop for the next demonstrated blocker. If the handoff cannot be delivered, report that explicitly and continue any available critical-path work.
+
 ## Design for six players in one shared view
 
 GTFM_Party is a party game. Players take turns creating short minigames for their opponents. During play the maker and five rivals compete simultaneously in one shared playfield. Word creation and movement are tools for that competition. The concept is still being tested before a vertical slice.
