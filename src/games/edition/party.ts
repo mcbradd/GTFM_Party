@@ -21,6 +21,7 @@ import {
   describe,
   gap,
   type Idea,
+  keyFits,
   lockHint,
   type Point,
   type Prop,
@@ -150,6 +151,15 @@ const gear = ["jetpack", "parachute", "rocket boots", "wings", "jet belt", "kite
   "paraglider", "parasol", "umbrella", "wingsuit", "jet shoes", "rocket skates", "boost pack", "jump boots"];
 const aircraft = ["plane", "helicopter", "blimp", "drone", "magic carpet", "jet", "airship", "ufo",
   "rocket ship", "hoverboard", "spaceship", "airliner", "biplane", "quadcopter", "seaplane", "rotorcraft"];
+// Parse once, since goal text updates every frame. Keep ordinary keys
+// first so a plain lock needn't consume a master key for a colored one.
+const spareKeys = [
+  "key", "keycard", "spare key", "door key", "house key", "access card",
+  "master key", "skeleton key", "universal key", "passkey", "magic key", "golden master key",
+].flatMap((phrase) => {
+  const key = crossingPiece(phrase);
+  return key ? [{ phrase, key, words: creationWords(key, phrase) }] : [];
+});
 const keys = [
   ["KeyA", "KeyD", "KeyW", "KeyS", "KeyE", "KeyF", "KeyQ", "KeyR"],
   ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Enter", "ShiftRight", "Comma", "Period"],
@@ -573,6 +583,20 @@ export async function play() {
     if (room && phase === "race") taps.add(e.shiftKey ? "PreviousDevice" : "KeyR");
   };
   goalBar.append(goalText, switchName);
+  function availableKey(seat: number, lock: Prop) {
+    if (scene.buildsBySeat[seat].length >= builds) return;
+    const choices = spareKeys.filter(({ key, words }) =>
+      keyFits(lock, key) && !scene.words.conflicts(words).length);
+    if (!choices.length) return;
+    // Pair free words with racers who still need a key in maker order.
+    // Skip anyone who built a fitting key, even if it isn't picked up yet.
+    let index = 0;
+    for (let i = maker; i !== seat; i = (i + 1) % seats.length) {
+      if (!scene.hasKey(scene.racers[i], lock) &&
+          !scene.buildsBySeat[i].some((p) => p.keyType && keyFits(lock, p))) index++;
+    }
+    return choices[index % choices.length].phrase;
+  }
   // Read the same restored layout that determines finish eligibility. Never
   // trust a maker-supplied label or count another runner's progress as ours.
   function onlineGoal(seat: number, devices: ReturnType<typeof scene.raceDevices>) {
@@ -581,10 +605,14 @@ export async function play() {
     const tasks: string[] = [];
     if ((racing || phase === "ready") && !scene.buildsBySeat[seat].length)
       tasks.push("Build your crossing");
+    let keyStep: Prop | string | undefined;
     function keyTask(lock: Prop) {
-      const source = scene.keySource(runner.body.translation(), lock, runner);
-      if (!source)
-        return (scene.buildsBySeat[seat].length < builds ? "Build " : "Need ") + lockHint(lock);
+      const source = scene.keySource(runner.body.translation(), lock, runner) ?? availableKey(seat, lock);
+      if (!source) return "Need " + lockHint(lock);
+      // A ring or a chest can supply both the treasure and the gate.
+      if (source === keyStep) return "";
+      keyStep = source;
+      if (typeof source === "string") return "Build " + source;
       if (source.keyType) return source.rewards ? "Take key ring" : "Take " + source.name;
       const color = source.lockTint?.name ?? source.sampleColor;
       return (source.locked ? "Unlock " : "Open ") + (color ? color + " " : "") + source.word;
@@ -608,7 +636,7 @@ export async function play() {
     if (scene.requireSwitch && !(racing && runner.switched)) {
       const gate = devices.length === 1 && devices[0].locked ? devices[0] : undefined;
       if (!gate) tasks.push(switchTask(devices));
-      else if (!scene.hasKey(runner, gate)) tasks.push(keyTask(gate));
+      else if (!scene.hasKey(runner, gate)) tasks.push(keyTask(gate) || "Use key at gate");
       else if (runner.target !== gate) tasks.push("Use key at gate");
       else {
         // A rival may have opened the entrance since we took the key.
@@ -2614,8 +2642,10 @@ export async function play() {
     const r = scene.racers[seat],
       p = r.body.translation();
     const device = scene.requireSwitch && !r.switched ? scene.nearestDevice(p, r) : undefined;
-    const target = scene.nextCollectible(p, r) ?? (r.collected ? undefined : scene.parcel);
-    return { device, target, goal: device ?? target ?? scene.flag };
+    const collectible = scene.nextCollectible(p, r);
+    const target = collectible ?? (r.collected ? undefined : scene.parcel);
+    const lock = (device ?? collectible)?.buildKey;
+    return { device, target, lock, goal: device ?? target ?? scene.flag };
   }
   const nextBuild = Array(6).fill(0);
   function buildForCPUs() {
@@ -2643,10 +2673,11 @@ export async function play() {
         choose(spans);
         continue;
       }
-      const { goal } = cpuTarget(s.i);
+      const { goal, lock } = cpuTarget(s.i);
       const p = runner.body.translation();
-      if ("buildKey" in goal && goal.buildKey && !own.some((item) => item.keyType)) {
-        choose(["master key", "skeleton key", "universal key", "passkey", "magic key", "key"]);
+      if (lock) {
+        const phrase = availableKey(s.i, lock);
+        if (phrase) receive(s.i, ["buildCrossing", turn(), phrase]);
         continue;
       }
       if (goal !== scene.flag) {

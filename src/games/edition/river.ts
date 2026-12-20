@@ -2581,11 +2581,15 @@ export function river(
   // (including a cycle through other safes) is not an available pickup.
   function keySource(at: Point, item: Prop, r?: Racer) {
     const seen = new Set([item]);
+    // During countdown a personal key can be waiting beside its owner.
+    // Avoid suggesting another build before they collect it.
+    const personal = r && crossings[racers.indexOf(r)].filter((p) => p.keyType);
+    const sources = personal?.length ? [...props, ...personal] : props;
     let locks = [item];
     while (locks.length) {
       const pending: Prop[] = [];
       const ready: Prop[] = [];
-      for (const source of props) {
+      for (const source of sources) {
         if (seen.has(source) || r?.usedPickups.has(source)) continue;
         if (
           !locks.some(
@@ -2607,7 +2611,7 @@ export function river(
     return {
       ...(key || item).body.translation(),
       plate: item.courseControl === "plate",
-      buildKey: needsKey && !key,
+      buildKey: needsKey && !key ? item : undefined,
     };
   }
   function nearestItem(at: Point, items: Prop[]) {

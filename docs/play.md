@@ -86,6 +86,8 @@ Name the lock when building a key. Try `a key for the red safe`, `a keycard that
 
 A `yellow keychain with a red key and a blue keycard` opens red and blue locks. Painting the ring yellow does not add a yellow key.
 
+Try `a blue locked gate` and choose **Require switch**. If the course has no matching key, look above the course for a key to build in **Your crossing**. Each racer gets a suggestion based on the words still available. If another racer takes yours, check the updated hint. A key built during countdown waits beside you. Take it, then activate the gate to earn your own credit.
+
 Ask for `a red safe and its key`, `a blue keycard and a matching door` or `a green gate and a red door with matching keys`. Place the keys separately so racers can reach them first. A `red safe with a blue lock and its key` gives you a blue key. To hide a key inside a safe, use `a red safe containing a blue key`.
 
 For three locks, type `a red safe, blue chest and green gate with matching access cards`. Place the safe, chest, gate and set of cards. Choose **Require treasures** twice and **Require switch** once. Each racer can take all three cards together.
