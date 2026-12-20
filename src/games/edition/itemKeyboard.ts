@@ -13,6 +13,17 @@ export function itemKeyboard(
   board.setAttribute("aria-label", "Item keyboard");
   main.append(board);
 
+  // Keep the canvas flush with the selection bar even when maker actions wrap.
+  const nav = main.querySelector("nav")!;
+  const fit = new ResizeObserver(() => {
+    const height = form.hidden
+      ? nav.getBoundingClientRect().height
+      : form.getBoundingClientRect().height;
+    main.style.setProperty("--bar", height + "px");
+  });
+  fit.observe(nav);
+  fit.observe(form);
+
   function type(key: string) {
     const field = form.hidden ? maker : racer;
     if (!field.getClientRects().length) return;

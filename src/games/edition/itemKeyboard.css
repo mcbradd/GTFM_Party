@@ -10,6 +10,10 @@
 .portrait-test .field {
   bottom: var(--dock);
 }
+.portrait-test:has(nav:not([hidden]) .word-entry input:not([hidden]), #crossing:not([hidden]))
+  .field {
+  bottom: calc(var(--dock) + var(--bar, 0px));
+}
 .portrait-test .item-keys {
   display: none;
   position: absolute;
@@ -86,53 +90,70 @@
   padding: 6px;
   font-size: 12px;
 }
-.portrait-test .word-entry input {
-  max-width: 45vw;
-  padding: 6px;
-}
+/* Both creation modes end with the same input and horizontal selection strip. */
+.portrait-test nav:has(.word-entry input:not([hidden])),
 .portrait-test .field.touching ~ #crossing:not([hidden]) {
+  flex: none;
   order: 2;
   width: 100%;
-  grid-template-columns: 1fr auto;
+  padding: 5px 5px 2px;
+  background: #102636;
   border-radius: 0;
-  padding: 4px 7px 7px;
+}
+.portrait-test .word-entry:has(input:not([hidden])) {
+  display: flex;
+  flex: 1 0 100%;
+  order: 1;
+  gap: 4px;
+}
+.portrait-test .word-entry input,
+.portrait-test .field.touching ~ #crossing input {
+  min-width: 0;
+  max-width: none;
+  width: 100%;
+  flex: 1;
+  height: 42px;
+  padding: 5px 8px;
+}
+.portrait-test .field.touching ~ #crossing:not([hidden]) {
+  grid-template-columns: minmax(0, 1fr) auto;
 }
 .portrait-test #crossing [data-piece] {
   display: none;
 }
-.portrait-test .field.touching ~ #crossing :is(button, input) {
-  max-width: none;
-  min-height: 38px;
-  padding: 5px 10px;
+.portrait-test .field.touching ~ #crossing:has(#crossingWords:not([hidden])) {
+  grid-template-columns: 32% minmax(0, 1fr) auto;
 }
 .portrait-test :is(#pieces, #crossingWords):not([hidden]) {
-  max-height: 14dvh;
-  grid-template-columns: 1fr;
-  max-width: 90vw;
-}
-.portrait-test #crossingWords:not([hidden]) {
-  /* Keep suggestions out of the racer's path and both thumb zones. */
-  position: fixed;
-  inset: calc(env(safe-area-inset-top) + 130px) 4px auto;
   display: flex;
-  width: auto;
+  position: static;
+  width: 100%;
+  min-width: 0;
   max-width: none;
-  overflow-x: auto;
+  height: 42px;
+  overflow: auto hidden;
+  padding: 0;
+  border: none;
+  touch-action: pan-x;
 }
-.portrait-test #crossingWords button {
+.portrait-test #pieces:not([hidden]) {
+  flex: 0 1 64%;
+}
+.portrait-test :is(#pieces, #crossingWords) button {
   flex: none;
-  max-width: 65vw;
+  max-width: 58vw;
+  font-size: 12px;
+  line-height: 1.1;
+  padding: 2px 6px;
 }
-.portrait-test .field {
-  --edge: 10px;
-}
-.portrait-test:has(#crossing:not([hidden])) .field {
-  --edge: 58px;
+.portrait-test :is(#pieces, #crossingWords) canvas {
+  width: 24px;
+  height: 24px;
 }
 .portrait-test .field .touch-move:not([hidden]),
 .portrait-test .field .touch-act:not([hidden]) {
   position: absolute;
-  bottom: var(--edge);
+  bottom: 10px;
 }
 .portrait-test .field .touch-move:not([hidden]) {
   left: 10px;
