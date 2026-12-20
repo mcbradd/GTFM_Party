@@ -41,6 +41,7 @@ export function equipmentFor(
   const routes: Partial<Record<NonNullable<Traits["art"]>, string>> = {
     ladder: "laddered",
     stairs: "stepped",
+    escalator: "escalator-equipped",
     ramp: "ramped",
     spiral: "spiral-stepped",
     net: "net-equipped",
@@ -62,6 +63,17 @@ export function equipmentFor(
       : routes[base.art];
     if (!route) continue;
     options[name] ??= route;
+    if (base.art === "escalator") {
+      for (const pace of ["", "slow ", "fast "]) {
+        for (const direction of ["", "up ", "down "]) {
+          if (!pace && !direction) continue;
+          const label = pace + direction + name;
+          const modifiers = pace + direction + route;
+          options[label] = modifiers;
+          options[(/^[aeiou]/.test(label) ? "an " : "a ") + label] = modifiers;
+        }
+      }
+    }
     if (base.liftRate) {
       for (const pace of ["fast", "speedy", "slow", "sluggish"]) {
         const lift = pace + " " + name;

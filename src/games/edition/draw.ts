@@ -1,4 +1,4 @@
-import { faceOffset, spiralOffset, stairLift, stepOffset } from "./actions";
+import { faceOffset, isEscalator, spiralOffset, stairLift, stepOffset } from "./actions";
 import { markings } from "./english";
 import { courier as expedition, millwater, pressColors } from "./millwater";
 import { objectiveTiles, palette, pixelLayer } from "./pixelArt";
@@ -614,12 +614,15 @@ export function painter(c: CanvasRenderingContext2D) {
         left + 5,
         bottom - 2,
       );
-      const steps = o.attachedSteps === "stairs";
+      const steps = o.attachedSteps !== "ramp";
+      const speed = stairLift(o);
       const count = steps ? Math.max(2, Math.round(o.h / 15)) : 1;
       const span = steps ? Math.max(16, (o.w - 20) / count + 5) : 20;
-      for (let i = 1; i <= count; i++) {
-        const x = stepOffset(o.w, i / count),
-          y = bottom - (o.h * i) / count;
+      const phase = ((((time * speed * count) / (1000 * o.h)) % 1) + 1) % 1;
+      for (let i = speed ? 0 : 1; i <= count; i++) {
+        const progress = i === count ? 1 : (i + phase) / count;
+        const x = stepOffset(o.w, progress),
+          y = bottom - o.h * progress;
         const width = i === count ? 20 : span;
         box(x - width / 2, y, width, 8, ink, 2);
         box(x - width / 2 + 2, y + 2, width - 4, 3, "#ffda6c", 1);
@@ -861,7 +864,7 @@ export function painter(c: CanvasRenderingContext2D) {
       }
       c.restore();
     }
-    if (o.hasBelt && o.art !== "escalator") {
+    if (o.hasBelt && !isEscalator(o)) {
       c.save();
       c.translate(p.x, p.y);
       c.rotate(angle);

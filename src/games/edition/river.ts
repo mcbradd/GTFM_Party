@@ -1,6 +1,6 @@
 import { builds, ceiling, required } from "./collapse";
 import R from "@dimforge/rapier2d-deterministic-compat";
-import { type Mode, modeFor, modePosition, stairLift, stairOffset } from "./actions";
+import { isEscalator, type Mode, modeFor, modePosition, stairLift, stairOffset } from "./actions";
 import { accepts } from "./food";
 import { react } from "./objects";
 import { distributePower } from "./power";
@@ -2099,7 +2099,7 @@ export function river(
     }
   }
   function convey(source: Prop, personal?: readonly Prop[]) {
-    if (source.art === "escalator") return;
+    if (isEscalator(source)) return;
     const belt = source.body.collider(0);
     const angle = source.body.rotation();
     const dx = Math.cos(angle),
@@ -2404,7 +2404,7 @@ export function river(
         : 0;
     const surface =
       support?.conveyor &&
-      support.art !== "escalator" &&
+      !isEscalator(support) &&
       landing &&
       Math.cos(support.body.rotation()) > 0.8
         ? support.conveyor *

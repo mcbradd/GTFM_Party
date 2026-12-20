@@ -922,7 +922,7 @@ for (const group of [
   "unrideable unridable unmountable",
   "climbable scalable",
   "laddered rope-laddered rope-equipped vine-covered pole-equipped net-equipped scaffolded",
-  "stepped stair-stepped spiral-stepped",
+  "stepped stair-stepped spiral-stepped escalator-equipped",
   "ramped",
   "lift-equipped express-lift-equipped freight-lift-equipped",
   "collectible collectable",
@@ -1481,7 +1481,8 @@ export function describe(text: string, selected?: Existing, course = false) {
   const locked = has("locked");
   const doorway = !!base.doorway && (locked || has("open"));
   const broken = has("broken");
-  const stopped = broken || locked || has("sleeping") || has("stopped");
+  const halted = broken || has("sleeping") || has("stopped");
+  const stopped = halted || locked;
   const airflow =
     has("calm") || stopped
       ? 0
@@ -1564,10 +1565,13 @@ export function describe(text: string, selected?: Existing, course = false) {
   const pace =
     (base.wheels && !wheels ? 0 : base.speed) ||
     (mood || wheels || swimming || (winged && flying) || has("self-propelled") ? 105 : 0);
-  const belt = base.conveyor ?? (has("conveying") ? 160 : 0);
-  const reverseSteps = base.art === "escalator" && has("down");
+  const escalator = applied.includes("escalator-equipped");
+  const belt =
+    base.conveyor ?? (escalator ? lookup("escalator")!.conveyor! : has("conveying") ? 160 : 0);
+  const reverseSteps = (base.art === "escalator" || escalator) && has("down");
+  // A lock controls entry. Opening it must leave the escalator motor ready.
   const conveyor =
-    !belt || stopped
+    !belt || halted || (locked && !escalator)
       ? 0
       : (has("left") || reverseSteps ? -1 : has("right") ? 1 : Math.sign(belt)) *
         (has("fast") ? 360 : has("slow") ? 60 : Math.abs(belt));
@@ -1756,13 +1760,15 @@ export function describe(text: string, selected?: Existing, course = false) {
       : undefined,
     liftRate: fittedLift?.liftRate ?? base.liftRate,
     freight: fittedLift?.freight ?? base.freight,
-    attachedSteps: applied.includes("spiral-stepped")
-      ? ("spiral" as const)
-      : has("stepped")
-        ? ("stairs" as const)
-        : has("ramped")
-          ? ("ramp" as const)
-          : undefined,
+    attachedSteps: escalator
+      ? ("escalator" as const)
+      : applied.includes("spiral-stepped")
+        ? ("spiral" as const)
+        : has("stepped")
+          ? ("stairs" as const)
+          : has("ramped")
+            ? ("ramp" as const)
+            : undefined,
     attachedClimb: fittedClimb
       ? {
           art: fittedClimb.art,
@@ -2476,6 +2482,9 @@ export function coursePiece(
           return (
             !finishModifier(m) &&
             !controlTraits.has(trait) &&
+            !(
+              piece.attachedSteps === "escalator" && ["up", "down", "fast", "slow"].includes(trait)
+            ) &&
             !(piece.attachedLift && (trait === "fast" || trait === "slow")) &&
             !(route && ["laddered", "stepped", "ramped", "lift-equipped"].includes(trait)) &&
             !["locked", "open", "linked", "gated"].includes(trait)
@@ -2533,6 +2542,7 @@ export function coursePiece(
       const on = describe("activated", off);
       return modifiers.includes("activated") ? on : off;
     }
+    const escalatorRoute = piece.attachedSteps === "escalator";
     // An attached route shares a solid support and its single build slot.
     if (
       piece.attachedSteps &&
@@ -2546,7 +2556,7 @@ export function coursePiece(
         base.art === "spiral" ||
         piece.flying ||
         piece.swimming ||
-        piece.hasBelt ||
+        (piece.hasBelt && (!escalatorRoute || !!base.conveyor)) ||
         piece.hasWind ||
         piece.hasMagnet ||
         piece.launchSpeed ||
@@ -2559,7 +2569,7 @@ export function coursePiece(
         modifiers.includes("climbable") ||
         modifiers.includes("unclimbable")) &&
       ((!base.courseSurface && !base.climbPath) ||
-        piece.trigger === "device" ||
+        (piece.trigger === "device" && !escalatorRoute) ||
         piece.wheels ||
         piece.thrust ||
         piece.fallSpeed)
@@ -2769,7 +2779,8 @@ export function coursePiece(
       if (piece.fallSpeed && trait === "parachuting") continue;
       if ((airborne || afloat || onRoad || jumper) && beltTraits.has(trait)) continue;
       if ((animal || base.art === "ghost") && animalTraits.has(trait)) continue;
-      if (piece.art === "escalator" && (trait === "up" || trait === "down")) continue;
+      if ((piece.art === "escalator" || escalatorRoute) && (trait === "up" || trait === "down"))
+        continue;
       if ((wind && windTraits.has(trait)) || (piece.hasBelt && beltTraits.has(trait))) continue;
       if (!communityAdjectives.has(mod) && !colors.has(mod) && !courseTraits.has(trait)) return;
     }

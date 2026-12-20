@@ -1,8 +1,11 @@
 import type { Idea, Prop, Point } from "./river";
 
+export function isEscalator(item: Idea) {
+  return item.art === "escalator" || item.attachedSteps === "escalator";
+}
+
 export function modeFor(item: Idea) {
-  if (item.climbPath && (item.art === "escalator" || (item.doorway && item.passage)))
-    return "Climb";
+  if (item.climbPath && (item.doorway ? item.passage : isEscalator(item))) return "Climb";
   // An explicit switch must remain usable for each player's objective.
   if (item.trigger === "device" || item.pickupOnly) return;
   if (!item.fixed && !item.sleeping && !item.unrideable) {
@@ -57,7 +60,7 @@ export function stepOffset(width: number, progress: number) {
 // Motor speed along the incline, projected onto the vertical climbing axis.
 // Keep even a fast escalator slow enough to walk against it.
 export function stairLift(item: Idea) {
-  if (item.art !== "escalator" || !item.friction) return 0;
+  if (!isEscalator(item) || !item.friction || (item.doorway && !item.passage)) return 0;
   const vertical = (item.conveyor * item.h) / Math.hypot(item.w - 20, item.h);
   return Math.max(-125, Math.min(125, vertical));
 }

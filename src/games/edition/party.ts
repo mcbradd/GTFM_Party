@@ -4,7 +4,7 @@ import { raceSeconds as defaultRaceSeconds } from "./terrain";
 import R from "@dimforge/rapier2d-deterministic-compat";
 import { instruments } from "../../audio/instruments";
 import { raceScores } from "../../core/raceScores";
-import { actionLabel, modeFor } from "./actions";
+import { actionLabel, isEscalator, modeFor } from "./actions";
 import { controller, gamepads } from "./controller";
 import { courseView } from "./courseView";
 import { courseWordMenu } from "./courseWordMenu";
@@ -1285,7 +1285,7 @@ export async function play() {
     }
     if (built.freight) return "Grab cargo before boarding · Exit to carry it off";
     if (built.liftRate) return "Ride lift · Up or Down changes direction · Exit to step off";
-    if (built.art === "escalator")
+    if (isEscalator(built))
       return "Climb to board · " + (built.switchedOff ? "Start to move" : "Exit to step off");
     if (built.hasBelt) {
       if (!built.friction) return "Slippery belt · No grip";
@@ -1959,7 +1959,7 @@ export async function play() {
       status.textContent = "Grab a load, then ride with it beside the shaft. Exit before dropping it.";
     else if (idea.liftRate)
       status.textContent = "Ride lift to travel automatically. Up or Down changes your direction. Exit to step off.";
-    else if (idea.art === "escalator")
+    else if (isEscalator(idea))
       status.textContent =
         "Climb to board. Use Start or Stop while riding to switch the motor. Exit to step off.";
     else if (idea.riderJumpSpeed && (modeFor(idea) === "Ride" || modeFor(idea) === "Drive"))
@@ -2516,7 +2516,7 @@ export async function play() {
             scene.snackCount(r) < scene.snackGoal
           )
             use = true;
-          if (r.mode?.item.art === "escalator") {
+          if (r.mode && isEscalator(r.mode.item)) {
             take = needsSwitch && r.target === r.mode.item;
             use = !needsSwitch && r.mode.progress >= 1;
             direction = 1;
