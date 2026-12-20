@@ -575,7 +575,13 @@ export function painter(c: CanvasRenderingContext2D) {
       drawLift(o.attachedLift.w, o.h, o.attachedLift.color ?? ink);
       c.restore();
     }
-    if (o.attachedSteps) {
+    if (o.attachedSteps === "spiral") {
+      c.save();
+      c.translate(p.x, p.y);
+      c.rotate(angle);
+      drawClimb("spiral", o.w, o.h, "#5086ac");
+      c.restore();
+    } else if (o.attachedSteps) {
       c.save();
       c.translate(p.x, p.y);
       c.rotate(angle);
@@ -957,6 +963,26 @@ export function painter(c: CanvasRenderingContext2D) {
     }
   }
   function drawClimb(art: Idea["art"], w: number, h: number, color: string | CanvasPattern) {
+    if (art === "spiral") {
+      const n = Math.max(6, Math.round(h / 13));
+      box(-6, -h / 2, 12, h, ink, 4);
+      box(-3, -h / 2, 5, h, color);
+      for (let i = 0; i <= n; i++) {
+        const t = i / n,
+          x = spiralOffset(w, t),
+          y = (h - 9) * (0.5 - t);
+        const left = Math.min(0, x - w * 0.17),
+          right = Math.max(0, x + w * 0.17);
+        box(left, y - 4.5, right - left, 9, ink, 3);
+        box(left + 2, y - 2.5, right - left - 4, 5, color, 2);
+        box(x - w * 0.13, y - 2.5, w * 0.26, 2, cream);
+      }
+      // The top landing supports the full width when the player exits.
+      box(-w / 2, -h / 2, w, 9, ink, 3);
+      box(-w / 2 + 2, -h / 2 + 2, w - 4, 5, color, 2);
+      box(-w / 2 + 4, -h / 2 + 2, w - 8, 2, cream);
+      return true;
+    }
     if (art === "rope" || art === "vine" || art === "pole") {
       const vine = art === "vine";
       const shaft = vine ? w * 0.28 : art === "rope" ? w * 0.7 : w;
@@ -1282,27 +1308,6 @@ export function painter(c: CanvasRenderingContext2D) {
         x - lip + 2,
         -y + 5,
       );
-      c.restore();
-      return;
-    }
-    if (o.art === "spiral") {
-      const n = Math.max(6, Math.round(h / 13));
-      box(-6, -h / 2, 12, h, ink, 4);
-      box(-3, -h / 2, 5, h, color);
-      for (let i = 0; i <= n; i++) {
-        const t = i / n,
-          x = spiralOffset(w, t),
-          y = (h - 9) * (0.5 - t);
-        const left = Math.min(0, x - w * 0.17),
-          right = Math.max(0, x + w * 0.17);
-        box(left, y - 4.5, right - left, 9, ink, 3);
-        box(left + 2, y - 2.5, right - left - 4, 5, color, 2);
-        box(x - w * 0.13, y - 2.5, w * 0.26, 2, cream);
-      }
-      // The top landing supports the full width when the player exits.
-      box(-w / 2, -h / 2, w, 9, ink, 3);
-      box(-w / 2 + 2, -h / 2 + 2, w - 4, 5, color, 2);
-      box(-w / 2 + 4, -h / 2 + 2, w - 8, 2, cream);
       c.restore();
       return;
     }

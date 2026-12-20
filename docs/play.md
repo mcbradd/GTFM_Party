@@ -74,6 +74,8 @@ Place an `elevator` and attach a parcel to it. Tap **Ride lift** near the bottom
 
 Type `a hotel with an elevator`, `a skyscraper with an express lift` or `an office building with a freight lift`. The lift runs from the ground to the roof and counts as part of the same build. Attach a parcel to the building and tap **Ride lift**. Reversing your platform leaves the other racers moving in their own directions.
 
+Try `a castle with a spiral staircase`. Climb around the central post to the parcel on the roof. A `tower with a fire escape` gives everyone a straight climb. A `hotel with a service elevator` lets each player call a lift.
+
 Build `a castle with stairs`, `a house with steps` or `a building with a ramp`. The route and its support count as one build. Tap **Climb** and move right or up to ascend, left or down to return. Attach a parcel to put it at the upper landing. Each racer can reach it independently.
 
 Try `a castle with a climbing rope`, `a wall with a cargo net`, `a cliff with vines`, `a tower with scaffolding` or `a building with a fire pole`. Everyone can climb at once. Attach a parcel and each racer must reach the top to collect it.

@@ -72,6 +72,13 @@ export function faceOffset(width: number, progress: number) {
   return Math.max(0, edge - Math.min(54, edge) * progress);
 }
 
+// Use the same path for placement, the climber and the parcel at the landing.
+export function stairOffset(item: Idea, progress: number) {
+  return item.art === "spiral" || item.attachedSteps === "spiral"
+    ? spiralOffset(item.w, progress)
+    : stepOffset(item.w, progress);
+}
+
 // Keep the seat and climbing path relative to the moving body's center.
 export function modePosition({ kind, item, progress, side, loadSide }: Mode): Point {
   const at = item.body.translation();
@@ -104,12 +111,10 @@ export function modePosition({ kind, item, progress, side, loadSide }: Mode): Po
   // Keep a freight rider beside the rail with the load clear of the shaft.
   const x = loadSide
     ? loadSide * (item.w / 2 - 14)
-    : item.art === "spiral"
-      ? spiralOffset(item.w, progress)
-      : item.climbPath === "steps"
-        ? stepOffset(item.w, progress)
-        : item.climbPath === "face"
-          ? side * faceOffset(item.w, progress)
-          : 0;
+    : item.climbPath === "steps"
+      ? stairOffset(item, progress)
+      : item.climbPath === "face"
+        ? side * faceOffset(item.w, progress)
+        : 0;
   return { x: at.x + x, y: at.y + item.h * (0.5 - progress) - 24 };
 }

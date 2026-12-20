@@ -11,7 +11,7 @@ import { extendLibrary } from "./lexicon.ts";
 import { readings } from "./meanings.ts";
 import { nursery } from "./nursery.ts";
 import type { Definition } from "./objects.ts";
-import { trailingTraits } from "./phrasing.ts";
+import { equipmentFor, trailingTraits } from "./phrasing.ts";
 import { offline } from "./power.ts";
 import type { Costume, Interest } from "./roles";
 import { invalidDraft, nounForms, searchKey } from "./spellings.ts";
@@ -634,6 +634,7 @@ refine("button|push button|pushbutton", { courseControl: "button", w: 58, h: 34 
 addEnglish(nouns);
 // A plural still names one placement. Keep these forms out of prefix suggestions.
 const { forms, pluralsOnly } = nounForms(nouns);
+const fixtures = equipmentFor(nouns, forms);
 
 // A race credits one use per noun. Keep the first registered spelling for
 // compounds such as "hot air balloon", "hot-air balloon" and "hotair balloon".
@@ -900,7 +901,7 @@ for (const group of [
   "unrideable unridable unmountable",
   "climbable scalable",
   "laddered rope-laddered rope-equipped vine-covered pole-equipped net-equipped scaffolded",
-  "stepped stair-stepped",
+  "stepped stair-stepped spiral-stepped",
   "ramped",
   "lift-equipped express-lift-equipped freight-lift-equipped",
   "collectible collectable",
@@ -1240,7 +1241,7 @@ export function describe(text: string, selected?: Existing, course = false) {
   if (invalid) throw Error(invalid);
   const name = normalize(text).trimEnd();
   const phrase = name.replace(/^(a|an|the) /, "");
-  const tail = trailingTraits(phrase, nounStart);
+  const tail = trailingTraits(phrase, nounStart, fixtures);
   if (tail?.error) throw new UnknownWord(text, tail.error.split(" "));
   const words = tail?.words ?? phrase.split(" ");
   if (!name) throw Error("Name something to create.");
@@ -1693,11 +1694,13 @@ export function describe(text: string, selected?: Existing, course = false) {
       : undefined,
     liftRate: fittedLift?.liftRate ?? base.liftRate,
     freight: fittedLift?.freight ?? base.freight,
-    attachedSteps: has("stepped")
-      ? ("stairs" as const)
-      : has("ramped")
-        ? ("ramp" as const)
-        : undefined,
+    attachedSteps: applied.includes("spiral-stepped")
+      ? ("spiral" as const)
+      : has("stepped")
+        ? ("stairs" as const)
+        : has("ramped")
+          ? ("ramp" as const)
+          : undefined,
     attachedClimb: fittedClimb
       ? {
           art: fittedClimb.art,
@@ -2908,7 +2911,7 @@ export function raceSuggestions(
     }
     return [...candidates];
   }
-  const tail = trailingTraits(draft.trimEnd().replace(/^(a|an|the) /, ""), nounStart);
+  const tail = trailingTraits(draft.trimEnd().replace(/^(a|an|the) /, ""), nounStart, fixtures);
   if (tail?.error) {
     for (const option of tail.options)
       if (option.startsWith(tail.value) || near(tail.value, option)) add(tail.replace(option));

@@ -1,6 +1,6 @@
 import { builds, ceiling, required } from "./collapse";
 import R from "@dimforge/rapier2d-deterministic-compat";
-import { type Mode, modeFor, modePosition, stairLift, stepOffset } from "./actions";
+import { type Mode, modeFor, modePosition, stairLift, stairOffset } from "./actions";
 import { accepts } from "./food";
 import { react } from "./objects";
 import { distributePower } from "./power";
@@ -401,12 +401,7 @@ export function river(
       return { x: pos.x + racer.facing * (idea.w / 2 + 22), y: feet - idea.h / 2 - 18 };
     }
     if (idea.climbPath) {
-      const offset =
-        idea.art === "spiral"
-          ? 0
-          : idea.climbPath === "steps"
-            ? -stepOffset(idea.w, 0)
-            : 32 * racer.facing;
+      const offset = idea.climbPath === "steps" ? -stairOffset(idea, 0) : 32 * racer.facing;
       return { x: pos.x + offset, y: feet - idea.h / 2 };
     }
     if (
@@ -801,7 +796,7 @@ export function river(
   function parcelSpot(carrier: Prop) {
     const center = carrier.body.translation();
     // Put the parcel over the actual landing, including wide façades.
-    const x = center.x + (carrier.attachedSteps ? stepOffset(carrier.w, 1) : 0);
+    const x = center.x + (carrier.attachedSteps ? stairOffset(carrier, 1) : 0);
     return markerAbove(carrier, { x, y: center.y }, carrier.body.rotation());
   }
   function markerAbove(carrier: Idea, { x, y }: Point, angle: number) {

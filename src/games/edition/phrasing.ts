@@ -1,3 +1,5 @@
+import type { Traits } from "./words";
+
 // Translate only complete clauses. The normal noun resolver still decides
 // which traits make sense and how a creation is saved or replicated.
 const equipment = {
@@ -12,41 +14,8 @@ const equipment = {
   "a locked door": "gated locked",
   "an open gate": "gated open",
   "an open door": "gated open",
-  "an elevator": "lift-equipped",
-  "a lift": "lift-equipped",
-  "a passenger lift": "lift-equipped",
-  "a passenger elevator": "lift-equipped",
-  "an express lift": "express-lift-equipped",
-  "an express elevator": "express-lift-equipped",
-  "a freight lift": "freight-lift-equipped",
-  "a freight elevator": "freight-lift-equipped",
-  "a cargo lift": "freight-lift-equipped",
-  "a cargo elevator": "freight-lift-equipped",
-  stairs: "stepped",
-  steps: "stepped",
-  "a staircase": "stepped",
-  "a stairway": "stepped",
-  "a flight of stairs": "stepped",
-  "a ramp": "ramped",
-  "an access ramp": "ramped",
-  "a ladder": "laddered",
-  ladder: "laddered",
   "a rope ladder": "rope-laddered",
-  "a rope": "rope-equipped",
-  "a climbing rope": "rope-equipped",
-  "a knotted rope": "rope-equipped",
-  "a hanging rope": "rope-equipped",
-  "a vine": "vine-covered",
-  vines: "vine-covered",
-  ivy: "vine-covered",
-  "a fire pole": "pole-equipped",
-  "a climbing pole": "pole-equipped",
-  "a cargo net": "net-equipped",
-  "a climbing net": "net-equipped",
-  "a rope net": "net-equipped",
-  scaffolding: "scaffolded",
-  "a scaffold": "scaffolded",
-  "a climbing ladder": "laddered",
+  "rope ladder": "rope-laddered",
   "a ladder on it": "laddered",
   "a parachute": "parachuting",
   springs: "spring-loaded",
@@ -56,6 +25,54 @@ const equipment = {
   "a jet engine": "jet-powered",
   "rocket boosters": "rocket-powered",
 };
+// Reuse the resolved parent traits so a new climb works in a "with"
+// clause and in completion without registering its synonyms twice.
+export function equipmentFor(
+  nouns: ReadonlyMap<string, Traits>,
+  forms: ReadonlyMap<string, string>,
+) {
+  const options: Record<string, string> = { ...equipment };
+  const routes: Partial<Record<NonNullable<Traits["art"]>, string>> = {
+    ladder: "laddered",
+    stairs: "stepped",
+    ramp: "ramped",
+    spiral: "spiral-stepped",
+    net: "net-equipped",
+    scaffold: "scaffolded",
+    rope: "rope-equipped",
+    pole: "pole-equipped",
+    vine: "vine-covered",
+  };
+  const standard = nouns.get("lift")!.liftRate!;
+  for (const [name, base] of nouns) {
+    // Abstract English concepts borrow physics but are not fittings.
+    if (base.concept || !base.climbPath || !base.art) continue;
+    const route = base.liftRate
+      ? base.freight
+        ? "freight-lift-equipped"
+        : base.liftRate > standard
+          ? "express-lift-equipped"
+          : "lift-equipped"
+      : routes[base.art];
+    if (!route) continue;
+    options[name] ??= route;
+    if (
+      !/(?:stairs|steps|bars)$/.test(name.split(" of ", 1)[0]) &&
+      !["scaffolding", "ivy", "bamboo"].includes(name)
+    )
+      options[(/^[aeiou]/.test(name) ? "an " : "a ") + name] ??= route;
+  }
+  for (const [form, name] of forms) {
+    if (
+      form !== name &&
+      (form.includes(" ") || !name.includes(" ")) &&
+      Object.hasOwn(options, name) &&
+      nouns.get(name)?.climbPath
+    )
+      options[form] ??= options[name];
+  }
+  return options;
+}
 const materials =
   "wood metal steel iron glass ice stone granite concrete marble fabric cloth wool canvas cotton crystal porcelain ceramic rubber".split(
     " ",
@@ -115,7 +132,6 @@ const canContinue = {
   ...Object.fromEntries(Object.entries(verbs).filter(([key]) => key.startsWith("can "))),
 };
 const clauses: Record<string, Record<string, string>> = {
-  with: equipment,
   without: { wings: "wingless", wheels: "wheel-less" },
   on: { wheels: "wheeled" },
   made: Object.fromEntries(materials.map((m) => [m, m === "wood" ? "wooden" : m])),
@@ -172,7 +188,11 @@ const clauses: Record<string, Record<string, string>> = {
 // clause's steering trait so a drivable crate keeps its wheels.
 const riderActions = { ...clauses.player, jump: "jumping", hop: "jumping", "jump with": "jumping" };
 
-export function trailingTraits(phrase: string, nounStart: (head: string[]) => number | undefined) {
+export function trailingTraits(
+  phrase: string,
+  nounStart: (head: string[]) => number | undefined,
+  fixtures: Record<string, string>,
+) {
   // A connector may itself belong to a compound noun. Keep the longest head.
   const markers = [
     ...phrase.matchAll(
@@ -192,7 +212,10 @@ export function trailingTraits(phrase: string, nounStart: (head: string[]) => nu
       const marker = markers[j],
         connector = marker[1];
       if (connector !== "and")
-        options = clauses[connector.endsWith("i can") ? "player" : connector.split(" ")[0]];
+        options =
+          connector === "with"
+            ? fixtures
+            : clauses[connector.endsWith("i can") ? "player" : connector.split(" ")[0]];
       if (
         options === clauses.player &&
         (traits.includes("rideable") || traits.includes("drivable"))
