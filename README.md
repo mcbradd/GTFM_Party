@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+292.1** · [82c96c1](https://github.com/mcbradd/GTFM_Party/commit/82c96c14062d5aaf037028c52632149f66122238) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50562673905) · Built 2026-12-20T01:03:43.324Z
+Verified **v0.1.2+293.1** · [4e68d89](https://github.com/mcbradd/GTFM_Party/commit/4e68d89211821cf3507f2f73df7173ed188067e7) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50563011894) · Built 2026-12-20T01:06:37.497Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -39,11 +39,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-20 | [4e68d89](https://github.com/mcbradd/GTFM_Party/commit/4e68d89211821cf3507f2f73df7173ed188067e7) | Ignore superseded release events before starting an online match (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [82c96c1](https://github.com/mcbradd/GTFM_Party/commit/82c96c14062d5aaf037028c52632149f66122238) | Require unattended project delivery and exercise six online makers after publication (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [9cc0c19](https://github.com/mcbradd/GTFM_Party/commit/9cc0c1940e60bd39532fa26be1cfa59852bf72f8) | Share collision impulses for identical racers pushing the same object (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [2954fc5](https://github.com/mcbradd/GTFM_Party/commit/2954fc56268040d109af11cb7a324718bf10b31f) | Schedule six-player inputs on the race clock and bound asymmetric echo bias (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-20 | [76a92a3](https://github.com/mcbradd/GTFM_Party/commit/76a92a3be8070ba38c027e83d792253f4e473913) | Launch landscape from home screens and handle browsers without fullscreen (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-20 | [cca353c](https://github.com/mcbradd/GTFM_Party/commit/cca353c9eae0766fe9ad94aa2b78d388902dad29) | Require a thread handoff and continued critical-path work on hard blockers (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
