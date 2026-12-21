@@ -2,7 +2,7 @@ import { anchorPosition, attachmentLabel } from "./attachments";
 import { typingSpeed, typingTime } from "./typing";
 import { randomRoll, preference, choices, buildPriorities, recoveryChoices, jumpChoices, buildLimit } from "./raceChoices";
 import { advanceMillRoute, chalkCue, millRoute, recoverySite, releaseHint } from "./millRoute";
-import { approachChalk, chalkAdvice, chalkPlacement, chalkSupply, releaseChalk } from "./chalkApproach";
+import { approachChalk, ascentDirection, chalkAdvice, chalkPlacement, chalkSupply, inputDelay, releaseChalk, riseAdvice, sampleAscent } from "./chalkApproach";
 import { hints, highTools } from "./raceTools";
 import R from "@dimforge/rapier2d-deterministic-compat";
 import { instruments } from "../../audio/instruments";
@@ -788,14 +788,15 @@ export async function play() {
     const controls = seats[seat];
     const typing = document.activeElement === crossingInput || runner.typing;
     const recovery = racing && !typing && recoveryHint(seat);
-    const supply = racing && !typing && !tasks.length && chalkAdvice(scene, seat, controls, ascentRoute(runner).x);
+    const supply = racing && !typing && !tasks.length && (riseAdvice(scene, seat) ||
+      chalkAdvice(scene, seat, controls, ascentRoute(runner).x));
     if (typing) {
       hint = "Finish typing";
     } else if (runner.tether || runner.rising) {
       const line = runner.tether;
       const source = line ? (line.tool.creator === seat ? line.tool.word : "Shared rope")
         : runner.rising?.item.word;
-      hint = "Climbing" + (source ? " · " + source : "");
+      hint = supply || "Climbing" + (source ? " · " + source : "");
     } else if (recovery) {
       hint = recovery;
     } else if (supply) {
@@ -1316,10 +1317,6 @@ export async function play() {
   type Controls = [buttons: number, device: number, cargo: number];
   const neutral: Controls = [0,0,0];
   const masks = Array<Controls>(6).fill(neutral);
-  // Allow ten 120 Hz steps for a displayed frame to reach a player and
-  // their response to return. Late input takes the next open step, never
-  // rewinds an awarded finish. Apply the same delay to the host.
-  const inputDelay = 10;
   // Six-player races use 120 ticks per second. Refresh held inputs every
   // eighth of a second, and stop after half a second without a fresh sample.
   const refreshTicks = 15;
@@ -1387,6 +1384,8 @@ export async function play() {
       const when = Math.min(performance.now(), last + 100, stamp + offsets[seat]);
       shared = Math.max(0, Math.floor((when - raceStart) / (scene.dt * 1000)));
     }
+    // Host and guests share the lead used by the first-rise advice.
+    // Late input takes the next open step, never rewinds an awarded finish.
     const at = Math.max(ticks, lastQueued[seat], shared + inputDelay);
     lastQueued[seat] = at;
     let changes = queued.get(at);
@@ -3270,6 +3269,7 @@ export async function play() {
               up = seek.up;
               down = false;
             }
+            direction = ascentDirection(r) ?? direction;
           }
         } else if (s.pad >= 0) {
           const pad = devices[s.pad];
@@ -3332,6 +3332,8 @@ export async function play() {
         return move;
       }),
     );
+    if (room && !sandbox)
+      seats.forEach(s => sampleAscent(scene, s.i, ticks + 1, s.direction));
     // A guest can replay host steps between a quick tap and the next frame.
     // Only updateControls consumes that guest's pending input.
     if (!inputs) taps.clear();
