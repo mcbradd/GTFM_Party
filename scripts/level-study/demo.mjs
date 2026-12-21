@@ -27,6 +27,8 @@ const shift = {
   terrace116: 116,
 }[arm];
 const rotated = arm === "rotation" || arm === "varied";
+const startX = { start75: 75, start105: 105, start165: 165 }[arm];
+const sill = { sill16: 16, sill32: 32 }[arm];
 const terrace = rotated || arm === "landing" || arm === "terrace92" || arm === "terrace116";
 function distance(key) {
   const phase = `(Math.floor(${key} / 6) + ${key})`;
@@ -36,6 +38,8 @@ function distance(key) {
 }
 assert(
   rotated ||
+    Number.isInteger(startX) ||
+    Number.isInteger(sill) ||
     Number.isInteger(shift) ||
     ["control", "center", "mirror", "near", "far", "narrow", "wide", "span730", "span760"].includes(
       arm,
@@ -82,6 +86,17 @@ function transform(source, id) {
     return source;
   }
   if (id.endsWith("/edition/terrain.ts")) {
+    if (startX) patch("x: near - 205,", `x: extended ? ${startX} : near - 205,`);
+    // Append a rock to the shared physical terrain list. It participates in
+    // placement, contacts, drawing, line casts and the usual obstacle check.
+    if (sill)
+      patch(
+        "] as const;\n  return { sections, creek, solids };",
+        `  { kind: "rock", attachmentPoint: "Single" as const, rigidity: 10,
+      x: 290, width: 50, y: bank - ${sill}, bottom: bank },
+      ] as const;
+      return { sections, creek, solids };`,
+      );
     if (shift || rotated) patch("x: mill + offset,", `x: mill + offset + ${distance("round")},`);
     const width = { narrow: 610, wide: 790, span730: 730, span760: 760 }[arm];
     if (width) patch("610 + ((seed * 137 + Math.floor(seed / 6)) % 7) * 30", String(width));
