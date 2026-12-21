@@ -30,7 +30,7 @@ const shift = {
 const rotated = arm === "rotation" || arm === "varied";
 const startX = { start75: 75, start105: 105, start165: 165 }[arm];
 const sill = { sill16: 16, sill32: 32, wide16: 16, wide32: 32 }[arm];
-const cap = { cap1: 1, cap12: 12, lip12: 12 }[arm];
+const cap = { cap1: 1, cap4: 4, cap8: 8, cap12: 12, lip12: 12 }[arm];
 const upstream = arm.startsWith("wide") ? 280 : 290;
 const terrace = rotated || arm === "landing" || arm === "terrace92" || arm === "terrace116";
 function distance(key) {
