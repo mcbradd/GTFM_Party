@@ -3929,6 +3929,13 @@ export function river(
       r.firstAscent = { tick: raceTick, tool, item, supplied: !!r.chalk };
   }
 
+  function finishShot(r: Racer, line: Line, result: "miss" | "closed") {
+    const shot = r.firstAscent;
+    if (shot?.tool !== "line" || shot.item !== line.tool || shot.end) return;
+    shot.end = result;
+    shot.stop = raceTick;
+  }
+
   // The next deck supplies height only.
   // The body must still travel there and land on its one-way collider.
   function ascend(r: Racer, seat: number, direction: number, jump: boolean, down: boolean, up: boolean) {
@@ -4249,7 +4256,10 @@ export function river(
           line.hit = sky.castLine(line.head, end, [...props, ...crossings[i]], wet, physicsStep);
           line.head = line.hit?.point ?? end;
           if (!line.hit) {
-            if (step === 1) r.tether = undefined;
+            if (step === 1) {
+              finishShot(r, line, "miss");
+              r.tether = undefined;
+            }
             r.body.setLinvel({ x: 0, y: 0 }, true);
             return;
           }
@@ -4259,10 +4269,7 @@ export function river(
             // A collision spends the shot. A loose or carried object cannot
             // hold a racer's weight or turn into a new overhead anchor.
             if (!item.body.isFixed() || !item.rigidity || item.attachmentPoint === "Multiple") {
-              if (r.firstAscent?.item === line.tool && !r.firstAscent.end) {
-                r.firstAscent.end = "miss";
-                r.firstAscent.stop = raceTick;
-              }
+              finishShot(r, line, "miss");
               r.tether = undefined;
               return;
             }
@@ -4285,10 +4292,7 @@ export function river(
         line.ticks++;
         if (d < 2 || (item && d < 36) ||
             line.ticks > 4 / physicsStep || pos.y + 24 < r.rested - ascent) {
-          if (r.firstAscent?.item === line.tool && !r.firstAscent.end) {
-            r.firstAscent.end = "closed";
-            r.firstAscent.stop = raceTick;
-          }
+          finishShot(r, line, "closed");
           if (d < 2 && !item && !exiting) r.body.setTranslation({x: top.x, y: top.y - 24}, true);
           r.tether = undefined;
           r.body.setLinvel({ x: 0, y: 0 }, true);

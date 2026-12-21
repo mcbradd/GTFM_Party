@@ -227,11 +227,12 @@ export function chalkPlacement(scene: Scene, edit?: Preview, selecting = false, 
   const floor = path.support(bag);
   let label = "Chalk · Check approach";
   const offset = bag.at.x - center;
+  const idea = moved ? edit!.idea : placed!;
   if (!path.pickup(bag, bag.at.x, 0) && bag.at.y < standing &&
-      Math.abs(offset) <= reach(scene, moved ? edit!.idea : placed!)) {
+      (Math.abs(offset) <= reach(scene, idea) || bag.at.y < standing - jumpHeight - 24 - idea.h / 2)) {
     const side = offset < 0 ? "Chalk left" : offset > 0 ? "Chalk right" : "Chalk";
     const samples = [center - 10, center, center + 10];
-    const clear = samples.every(x => {
+    const clear = onCap(deck, bag.at.x) && samples.every(x => {
       const p = { x, y: standing };
       const hook = anchor(scene.terrain, p, 0);
       return x >= scene.terrain.path!.creek.right + 14 && onCap(deck, x) &&
@@ -342,7 +343,7 @@ export function sampleAscent(scene: Scene, seat: number, tick: number, direction
     return end(a.target === r.chalk.item ? "contact" : "lost");
   }
   const motion = r.rising;
-  if (r.finished || r.mode || r.cargo || r.layer || r.rested !== bank ||
+  if (r.finished || r.mode || r.cargo || r.layer || r.rested !== bank || r.descending ||
       a.item !== (r.tether?.tool ?? motion?.item)) return end("ended");
   const item = chalkSupply(scene, seat);
   if (a.target && a.target !== item) return end("lost");
@@ -352,8 +353,11 @@ export function sampleAscent(scene: Scene, seat: number, tick: number, direction
     a.first = tick;
     a.target = item;
   }
-  if (p.y < at.y - 40 || (p.y < at.y && !r.shape.contactCollider(item.body.collider(0), 1)))
-    return end("past");
+  if (p.y < at.y) {
+    const above = { x: at.x, y: p.y };
+    if (p.y < at.y - 40 || !item.body.collider(0).contactShape(r.shape.shape, above, 0, 1))
+      return end("past");
+  }
   if (!motion || a.tool === "line" || a.tool === "climb" || a.tool === "step") return;
   if (a.direction === undefined) {
     const plan = risePlan(scene, r, p, item, motion);
@@ -369,6 +373,12 @@ export function sampleAscent(scene: Scene, seat: number, tick: number, direction
   const step = scene.dt * walkSpeed;
   const remaining = a.direction * dx;
   if (a.neutral === undefined && (remaining <= band || remaining <= step)) a.neutral = tick;
+  // A new solid, a moved load or deliberate player departure can invalidate
+  // the route. Check the remaining envelope without ever choosing a new side.
+  const cap = firstCap(scene);
+  const x = a.neutral === undefined ? p.x + a.direction * (remaining - band + step) : p.x;
+  if (!cap || !onCap(cap, p.x) || !onCap(cap, x) ||
+      !bankPath(scene, r, p.x, x).clearRise(p, { x, y: motion.hook.y })) return end("unsafe");
   if (a.advice === "steer" && (a.neutral !== undefined || direction &&
       (Math.sign(direction) !== a.direction || remaining <= step * edgeTicks))) a.advice = "release";
 }
@@ -385,7 +395,8 @@ export function riseAdvice(scene: Scene, seat: number) {
   if (r.tether) {
     const name = a.item.creator !== undefined && a.item.creator !== seat ? "Shared rope"
       : r.tether.hit ? "Rope" : "Fire line";
-    return name + " · no steering";
+    return r.tether.hit ? "Climbing · " + name + " · no steering"
+      : "Firing · " + a.item.word + " · no steering";
   }
   if (!r.rising) return;
   if (a.tool === "step") return "Steps · keep straight";
@@ -437,7 +448,8 @@ export function chalkAdvice(scene: Scene, seat: number, controls: Controls, mill
   const launch = normalLaunch(scene, r, p.x);
   const onLine = launch === "Rope";
   const reaches = bag && launch && path.pickup(bag, p.x, 32);
-  if (item && ready && Math.abs(standing - p.y) <= 2 && (reaches || onLine || !path.reachable(bag!))) {
+  if (item && bag && ready && Math.abs(standing - p.y) <= 2 &&
+      (reaches || onLine || !path.reachable(bag))) {
     const advice = launchAdvice(scene, seat, item, controls, where);
     if (advice) return advice;
   }
