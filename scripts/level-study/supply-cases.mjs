@@ -1,5 +1,5 @@
 // Cases specified in the signed loop 02 design, always with five active rivals.
-// Re-run both clocks or extend exactly the lost assignments of a paired panel.
+// Re-run both clocks or extend affected races from a paired panel.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
@@ -11,7 +11,9 @@ import { observePiers } from "./piers.mjs";
 import { verify } from "./analysis.mjs";
 import { startBrowser } from "./instrument.mjs";
 
-const [out, sha, port = "4546", report] = process.argv.slice(2);
+const [out, sha, port = "4546", report, mode = "losses"] = process.argv.slice(2);
+assert(["losses", "misses"].includes(mode));
+if (mode === "misses") assert(report);
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
 const revision = git("rev-parse", sha);
 const source = git("rev-parse", "HEAD:src");
@@ -34,8 +36,10 @@ if (report) {
   const meta = JSON.parse(readFileSync(join(report, "45-supplies.json"), "utf8"));
   assert.equal(meta.to, revision);
   for (const rows of Object.values(Object.groupBy(data, (r) => r.id.slice(0, 2).join("-")))) {
-    const affected = (s) => s.lost || (s.a.received && !s.b.received) ||
-      (s.a.credited >= 3 && s.b.credited < 3);
+    const affected = (s) =>
+      s.lost || (s.a.received && !s.b.received) ||
+      (s.a.credited >= 3 && s.b.credited < 3) ||
+      (mode === "misses" && !s.b.completed);
     if (!rows.some((r) => r.seats.some(affected))) continue;
     const {
       id: [profile, block],
@@ -56,7 +60,21 @@ const save = (name, data) => {
 };
 const host = await startBrowser(Number(port), (s, id) => {
   const pier = observePiers(s, id);
-  return observeSupply(pier ?? s, id) ?? pier;
+  const normal = observeSupply(pier ?? s, id) ?? pier;
+  if (mode !== "misses" || !id.endsWith("/edition/party.ts")) return normal;
+  const key = "const seek = approachChalk(scene, s.i, mill, ticks + 1, s);";
+  assert.equal(normal.split(key).length, 2);
+  return normal.replace(key, key + `
+    if (seek) {
+      const attempt = mill.pursuits.get(mill.pursuing);
+      if (!attempt || attempt.steps > 480 || ticks + 1 - attempt.first >= 1200)
+        throw Error("Out of budget");
+      const seen = r.trace.pursuits ??= {};
+      const count = (seen[attempt.first]?.steps ?? 0) + 1;
+      if (count !== attempt.steps) throw Error("Missing intervention");
+      seen[attempt.first] = {...attempt,last:ticks+1};
+    }
+  `);
 });
 try {
   for (const seconds of report ? [120] : [45, 120]) {
@@ -91,6 +109,7 @@ try {
                 i,
                 bag: p.firstBag,
                 touch: p.touch,
+                pursuits: p.pursuits,
                 launch: p.route[0],
                 funded: p.chalk,
                 top: p.roof,
@@ -146,6 +165,6 @@ if (!report) {
 save("cases.json.gz", gzipSync(JSON.stringify(evidence)));
 save(
   "complete.json",
-  JSON.stringify({ revision, source, report, races: evidence.length, hashes }, null, 2),
+  JSON.stringify({ revision, source, report, mode, races: evidence.length, hashes }, null, 2),
 );
 console.log(revision, source, evidence.length);

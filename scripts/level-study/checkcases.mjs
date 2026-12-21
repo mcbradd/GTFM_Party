@@ -7,7 +7,8 @@ import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
 import { verify } from "./analysis.mjs";
 
-const [before, after, result] = process.argv.slice(2);
+const [before, after, result, study = "mill"] = process.argv.slice(2);
+assert(["mill", "supply"].includes(study));
 const read = (dir, file) => JSON.parse(readFileSync(join(dir, file), "utf8"));
 const arms = [before, after].map((dir) => {
   assert.equal(read(dir, "checks.json").complete, true);
@@ -72,6 +73,8 @@ for (const [key, maker, seat] of [
 }
 for (const timer of [45, 120]) {
   const turns = [0, 1].flatMap((block) => b.checked["103175-base-" + block + "-" + timer]);
-  assert.ok(turns[6].finish.every((t) => t === null));
-  assert.equal(turns.filter((r) => r.finish.some((t) => t !== null)).length, 11);
+  // The signed second study specifically targets the first study's exception.
+  const recovered = study === "supply";
+  assert.ok(turns[6].finish.every((t) => (t !== null) === recovered));
+  assert.equal(turns.filter((r) => r.finish.some((t) => t !== null)).length, recovered ? 12 : 11);
 }
