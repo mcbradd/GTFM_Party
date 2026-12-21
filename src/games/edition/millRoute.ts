@@ -1,6 +1,6 @@
 import { gripTolerance, millGrips, nearerPier, type Pier } from "./airspace";
 import { required } from "./collapse";
-import { groundRoles } from "./raceChoices";
+import { groundRoles, hasLandOption } from "./raceChoices";
 import { highTools } from "./raceTools";
 import { bank, type Point, type Prop, type river } from "./river";
 
@@ -17,7 +17,7 @@ export function millRoute() {
     phase: undefined as Phase | undefined,
     key: undefined as string | undefined,
     attempts: new Map<Prop, number>(),
-    reachedRoof: false,
+    recovering: false,
     jumpedFrom: -1,
     steps: 0,
     direction: 0,
@@ -79,16 +79,17 @@ export function recoverySite(scene: Race, seat: number, route: Route) {
     const space = sign > 0 ? roof.x + roof.width - p.x : p.x - roof.x;
     if (space > margin + maxSpeed * scene.dt * maxSteps) direction = sign;
   }
-  // An ordinary jump to the next ledge can still activate a worn sail,
-  // brake or glider in travel(). None of them can fund a walk or drop.
-  // Stop deferring recovery on a failed jump, a return or the summit.
-  const airborne = !r.descending && r.layer < terrain.ledges.length &&
-    (r.ascending || r.layer > route.jumpedFrom) &&
+  // The final jump in place can still brake or glide on descent. A sail
+  // requires lateral steering on the way to the flag. Never loop a jump.
+  const fresh = !r.descending && (r.ascending || r.layer > route.jumpedFrom);
+  const nextJump = fresh && r.layer < terrain.ledges.length;
+  const airborne = fresh &&
     (["sail", "brake", "glide"] as const).some(role => {
+      if (role === "sail" && !nextJump) return false;
       const tool = r.tools.get(role);
       return tool?.creator === seat && !r.assists.has(tool.useKey);
     });
-  return { stable, safeDrop, item, direction, airborne };
+  return { stable, safeDrop, item, direction, airborne, nextJump };
 }
 
 // Called once per ordered step on every peer, before creating the controls.
@@ -98,8 +99,10 @@ export function advanceMillRoute(scene: Race, seat: number, route: Route, contro
   const prior = route.phase, key = route.key;
   const site = cpu && !r.typing ? recoverySite(scene, seat, route) : undefined;
   if (r.rested <= scene.terrain.base) {
-    route.reachedRoof = true;
     if (r.ascending) route.jumpedFrom = Math.max(route.jumpedFrom, r.layer);
+  } else {
+    route.recovering = false;
+    route.jumpedFrom = -1;
   }
   route.aim = route.phase = route.key = undefined;
   route.direction = 0;
@@ -124,6 +127,12 @@ export function advanceMillRoute(scene: Race, seat: number, route: Route, contro
   }
   if (!site || site.airborne) return;
   const { stable, safeDrop, item, direction } = site;
+  // Let the first ordinary ascent reach its landing and placement windows.
+  // A failed jump, the summit, exhausted options or a usable roof step
+  // ends that attempt. No new ascent while still missing the use.
+  if (!route.recovering && site.nextJump && (r.layer || !item) &&
+      (r.ascending || hasLandOption(scene, seat))) return;
+  route.recovering = true;
   route.key = item?.useKey;
   if (controls.down) route.phase = "release";
   else if (!stable) route.phase = "landing";

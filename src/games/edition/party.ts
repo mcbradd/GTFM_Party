@@ -1,6 +1,6 @@
 import { anchorPosition, attachmentLabel } from "./attachments";
 import { typingSpeed, typingTime } from "./typing";
-import { randomRoll, preference, choices, buildPriorities, recoveryChoices, buildLimit } from "./raceChoices";
+import { randomRoll, preference, choices, buildPriorities, recoveryChoices, jumpChoices, buildLimit } from "./raceChoices";
 import { advanceMillRoute, chalkCue, millRoute, recoverySite, releaseHint } from "./millRoute";
 import { hints, highTools } from "./raceTools";
 import R from "@dimforge/rapier2d-deterministic-compat";
@@ -648,12 +648,15 @@ export async function play() {
     if (release) return release;
     if (!site.item) {
       if (pendingBuilds.length) return "Checking word";
-      const phrase = recoveryChoices(scene, seat).find(phrase => {
+      function available(phrase: string) {
         if (rejected.has(phrase)) return false;
         const item = crossingPiece(phrase);
         return item && !scene.words.conflicts(creationWords(item, phrase)).length;
-      });
-      return phrase ? "Try " + phrase : "Need another item use";
+      }
+      const ground = recoveryChoices(scene, seat).find(available);
+      if (ground) return "Try " + ground;
+      const air = site.nextJump && jumpChoices(scene, seat).find(available);
+      return air ? "For jumps · Try " + air : "Need another item use";
     }
     if (r.layer) return site.safeDrop ? "Tap ↓ · Mill roof" : "No safe drop here";
     if (!site.direction || r.momentum) return "Stop";
@@ -2757,6 +2760,7 @@ export async function play() {
     rejected.clear();
     for (const seat of seats) seat.builtUntil = 0;
     drafts.fill(undefined);
+    summitChecked.fill(false);
     failed.forEach(set => set.clear());
     if (maker === 0 || !speeds.length) {
       const roll = randomRoll((roomSeed + rematches) ^ 0x5495ab);
@@ -3010,6 +3014,7 @@ export async function play() {
   }
   type Draft = {phrase: string; words: Map<string,string>; due: number; recovery?: boolean};
   const drafts: (Draft | undefined)[] = Array(6);
+  const summitChecked = seats.map(() => false);
   const failed = seats.map(() => new Set<string>());
   let speeds: number[] = [];
   const nextBuild = Array(6).fill(0);
@@ -3049,7 +3054,7 @@ export async function play() {
       if (ticks < nextBuild[s.i]) continue;
       nextBuild[s.i] = ticks + 18;
       const p = runner.body.translation();
-      function choose(options: string[], recovery = false) {
+      function choose(options: string[], recovery?: Draft["recovery"]) {
         for (const phrase of options) {
           const idea = crossingPiece(phrase);
           if (!idea || failed[s.i].has(phrase)) continue;
@@ -3058,21 +3063,22 @@ export async function play() {
             drafts.some(other => other && [...words.keys()].some(key => other.words.has(key)))) continue;
           const timing = typingTime(phrase, speeds[s.i], randomRoll(seed*97 + ticks*13 + s.i));
           drafts[s.i] = { phrase, words, due: ticks + Math.ceil(timing.seconds / scene.dt) };
-          if (recovery) drafts[s.i]!.recovery = true;
+          if (recovery) drafts[s.i]!.recovery = recovery;
           masks[s.i] = [typingBit,0,0];
           return true;
         }
       }
       const state = millRoutes[s.i];
       const site = recoverySite(scene, s.i, state);
-      // Preserve the ordinary draft opportunity scheduled on first contact
-      // with the roof. It precedes the first movement decision on that deck.
-      // Once recovery starts, only eligible ground words can be requested.
-      const arrival = site?.stable && !runner.layer && !site.item && !state.reachedRoof;
-      if (site && !arrival) {
-        if (site.airborne) continue;
-        if (site.stable && !site.item && !s.direction && !s.down && !s.up)
-          choose(recoveryChoices(scene, s.i), true);
+      // Keep ordinary land choices and typing schedules on the ascent,
+      // including a first placement at the summit if no worn tool works.
+      // The host tracks that one draft opportunity separately from motion.
+      const summit = site && runner.layer === scene.terrain.ledges.length;
+      const finalDraft = summit && !summitChecked[s.i] && !site.item && !site.airborne;
+      if (summit) summitChecked[s.i] = true;
+      if (site && (state.recovering || summit) && !finalDraft) {
+        if (site.airborne || !site.stable || site.item || s.direction || s.down || s.up) continue;
+        choose(recoveryChoices(scene, s.i), true);
         continue;
       }
       if (own.length && lock) {

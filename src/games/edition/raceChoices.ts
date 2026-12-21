@@ -121,6 +121,18 @@ export function preference(seed: number, phase: Phase) {
 type Race = ReturnType<typeof river>;
 
 export const buildLimit = 7;
+// Movement may see only shared claims. A host's pending requests and
+// refusals never change whether the first ascent is still available.
+let landClaims: Map<string, string>[] | undefined;
+export function hasLandOption(scene: Race, seat: number) {
+  if (scene.buildsBySeat[seat].length >= buildLimit) return false;
+  landClaims ??= choices.land.flatMap(phrase => {
+    const piece = crossingPiece(phrase);
+    return piece ? [creationWords(piece, phrase)] : [];
+  });
+  return landClaims.some(words => !scene.words.conflicts(words).length);
+}
+
 // Only these roles have an effect from a grounded step in travel().
 export const groundRoles = ["skate", "pedal", "stride", "roll", "race"] as const;
 const groundChoices = [...new Set(["equip skis", "equip bicycle", "equip boots", ...equipped(...groundRoles)])];
@@ -128,6 +140,16 @@ export function recoveryChoices(scene: Race, seat: number) {
   if (scene.buildsBySeat[seat].length >= buildLimit) return [];
   const used = scene.racers[seat].assists;
   return groundChoices.filter(phrase => !used.has(phrase.slice(6)));
+}
+
+// These ordinary equipment words can still work on the jumps to the flag
+// when rivals have claimed every ground tool. Never suggest a walk with one.
+const jumpEquipment = new Set(equipped("brake", "sail"));
+export function jumpChoices(scene: Race, seat: number) {
+  if (scene.buildsBySeat[seat].length >= buildLimit) return [];
+  const used = scene.racers[seat].assists;
+  return preference(scene.terrain.seed, "land").filter(phrase =>
+    jumpEquipment.has(phrase) && !used.has(phrase.slice(6)));
 }
 
 // Yield fallbacks in travel order. A placement refusal or a rival's
