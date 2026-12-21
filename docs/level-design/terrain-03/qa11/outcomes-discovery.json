@@ -1,0 +1,150 @@
+{
+  "discovery-control": {
+    "fixed": {
+      "gain": 29,
+      "loss": 15
+    },
+    "own": {
+      "gain": 30,
+      "loss": 9
+    },
+    "ownGainsSurvivingFixed": 25,
+    "turns": [
+      {
+        "gain": 2,
+        "loss": 3
+      },
+      {
+        "gain": 2,
+        "loss": 2
+      },
+      {
+        "gain": 4,
+        "loss": 2
+      },
+      {
+        "gain": 4,
+        "loss": 0
+      },
+      {
+        "gain": 6,
+        "loss": 4
+      },
+      {
+        "gain": 11,
+        "loss": 4
+      }
+    ]
+  },
+  "discovery-original": {
+    "fixed": {
+      "gain": 72,
+      "loss": 11
+    },
+    "own": {
+      "gain": 74,
+      "loss": 9
+    },
+    "ownGainsSurvivingFixed": 67,
+    "turns": [
+      {
+        "gain": 6,
+        "loss": 2
+      },
+      {
+        "gain": 11,
+        "loss": 2
+      },
+      {
+        "gain": 10,
+        "loss": 1
+      },
+      {
+        "gain": 15,
+        "loss": 0
+      },
+      {
+        "gain": 12,
+        "loss": 3
+      },
+      {
+        "gain": 18,
+        "loss": 3
+      }
+    ]
+  },
+  "discovery-prior9": {
+    "fixed": {
+      "gain": 43,
+      "loss": 11
+    },
+    "own": {
+      "gain": 37,
+      "loss": 8
+    },
+    "ownGainsSurvivingFixed": 33,
+    "turns": [
+      {
+        "gain": 6,
+        "loss": 2
+      },
+      {
+        "gain": 3,
+        "loss": 1
+      },
+      {
+        "gain": 7,
+        "loss": 2
+      },
+      {
+        "gain": 6,
+        "loss": 1
+      },
+      {
+        "gain": 10,
+        "loss": 3
+      },
+      {
+        "gain": 11,
+        "loss": 2
+      }
+    ]
+  },
+  "discovery-trial10": {
+    "fixed": {
+      "gain": 7,
+      "loss": 11
+    },
+    "own": {
+      "gain": 6,
+      "loss": 7
+    },
+    "ownGainsSurvivingFixed": 4,
+    "turns": [
+      {
+        "gain": 1,
+        "loss": 4
+      },
+      {
+        "gain": 2,
+        "loss": 0
+      },
+      {
+        "gain": 1,
+        "loss": 0
+      },
+      {
+        "gain": 0,
+        "loss": 0
+      },
+      {
+        "gain": 3,
+        "loss": 4
+      },
+      {
+        "gain": 0,
+        "loss": 3
+      }
+    ]
+  }
+}
