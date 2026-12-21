@@ -4,7 +4,7 @@ export function verifyTerrain(g, seed, arm) {
   const generation=arm==="v6"?6:7;
   check(g.generation===generation,"generation");
   const phase=(Math.floor(seed/6)+seed)%3;
-  const offsets=arm==="mirrorUpper"?[0,-92,-116]:arm==="compactUpper"?[0,68,92]:[0,92,116];
+  const offsets=arm==="rightShift"?[24,104,124]:arm==="mirrorUpper"?[0,-92,-116]:arm==="compactUpper"?[0,68,92]:[0,92,116];
   const offset=generation===6?0:offsets[phase];
   check(g.upperOffset===offset,"upper offset");
   const creek=g.path.creek;

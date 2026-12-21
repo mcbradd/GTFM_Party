@@ -20,7 +20,7 @@ const attribution = process.env.DEMO_CAUSE === "1";
 const measureWindow = process.env.DEMO_WINDOW === "12" ? 12 : 0;
 const rooms = list.split(",").map(Number),
   censor = Number(limit);
-assert(["landing48", "lower24"].includes(arm));
+assert(["landing48", "lower24", "rightShift"].includes(arm));
 assert(rooms.every((n) => Number.isInteger(n) && n >= 0 && n < 65536));
 assert.equal(new Set(rooms).size, rooms.length);
 assert(Number.isInteger(censor) && censor >= 14400 && !(censor % 2));
@@ -114,6 +114,7 @@ function transform(source, id) {
     return source;
   }
   if (id.endsWith("/edition/terrain.ts")) {
+    if (arm === "rightShift") patch("[0, 92, 116]", "[24, 104, 124]");
     if (arm === "mirrorUpper") patch("[0, 92, 116]", "[0, -92, -116]");
     if (arm === "compactUpper") patch("[0, 92, 116]", "[0, 68, 92]");
     if (startX) patch("x: near - 205,", `x: extended ? ${startX} : near - 205,`);
