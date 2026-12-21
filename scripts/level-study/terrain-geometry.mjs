@@ -14,6 +14,9 @@ export function verifyTerrain(g, seed, arm) {
   const shift=arm==="log72"?72:0;
   const logCenter=seed%6%2===0?creek.left-144+shift:creek.right+176-shift;
   check(log && log.x+log.width/2===logCenter,"log center");
+  check(g.path.sections.find(s=>s.kind==="log")?.x===logCenter,"log marker");
+  const summit=g.ledges.at(-1);
+  check(g.flag.x===summit.x+summit.width/2 && g.flag.y===summit.y-54,"finish marker");
   const decks=g.shelves.filter(s=>s.kind==="viaduct").sort((a,b)=>b.y-a.y);
   check(decks.length===6,"deck count");
   for(const [i,deck] of decks.entries()){

@@ -64,6 +64,7 @@ const manifest = {
   src: git("rev-parse", "HEAD:src"),
   observer: sha(readFileSync(new URL(import.meta.url))),
   piers: sha(readFileSync(new URL("./piers.mjs", import.meta.url))),
+  geometryCheck:sha(readFileSync(new URL("./terrain-geometry.mjs", import.meta.url))),
   rooms,
   arm,
   censor,
