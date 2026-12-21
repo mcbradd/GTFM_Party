@@ -1317,9 +1317,6 @@ export async function play() {
   type Controls = [buttons: number, device: number, cargo: number];
   const neutral: Controls = [0,0,0];
   const masks = Array<Controls>(6).fill(neutral);
-  // Allow ten 120 Hz steps for a displayed frame to reach a player and
-  // their response to return. Late input takes the next open step, never
-  // rewinds an awarded finish. Apply the same delay to the host.
   // Six-player races use 120 ticks per second. Refresh held inputs every
   // eighth of a second, and stop after half a second without a fresh sample.
   const refreshTicks = 15;
@@ -1387,6 +1384,8 @@ export async function play() {
       const when = Math.min(performance.now(), last + 100, stamp + offsets[seat]);
       shared = Math.max(0, Math.floor((when - raceStart) / (scene.dt * 1000)));
     }
+    // Host and guests share the lead used by the first-rise advice.
+    // Late input takes the next open step, never rewinds an awarded finish.
     const at = Math.max(ticks, lastQueued[seat], shared + inputDelay);
     lastQueued[seat] = at;
     let changes = queued.get(at);
