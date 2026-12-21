@@ -47,6 +47,8 @@ import {
   creationWords,
   levelWords,
   makerWords,
+  hardCarrySpeed,
+  pickupWeight,
 } from "./words";
 import "@fontsource/bangers/latin-400.css";
 import "./party.css";
@@ -870,6 +872,7 @@ export async function play() {
           ? (control === "Touch" ? "" : grabKey) +
             (cargo ? " Drop" : " Grab") +
             number +
+            (item && pickupWeight(item) === "hard" ? " · Heavy" : "") +
             cycleHint(cargoOptions.length, "Q", ",", "LB")
           : "";
       const support = scene.racers[i].standing;
@@ -1477,6 +1480,7 @@ export async function play() {
       return (built.waterRide ? "At the quay · " : "") + mode + " to steer, Exit to get off";
     if (built.jumpSpeed && !built.fixed) return "Jumps on landing · Land on top to ride";
     if (built.handling === "carry" && built.placeOnWater) return "Floats on water. Move close to grab it.";
+    if (pickupWeight(built) === "hard") return `Heavy · Carry at ${hardCarrySpeed * 100}% speed`;
     if (built.handling === "carry") return "Grab nearby · Drop to release";
     if (built.round && !built.fixed && !built.waterRide)
       return built.metal ? "Rolls on contact · Magnets pull it" : "Push it to roll";
@@ -2266,6 +2270,8 @@ export async function play() {
     else if (idea.pickupOnly && idea.thrust)
       status.textContent =
         "Touch for an extra jump. Press Jump again in midair. Each player gets one charge per rocket.";
+    else if (pickupWeight(idea) === "hard")
+      status.textContent = `Heavy. Grab to carry at ${hardCarrySpeed * 100}% speed. Drop to regain full speed.`;
     else if (idea.waterRide && idea.heavy)
       status.textContent = "Heavy rides sit lower in the water. Everyone can board.";
     else if (idea.waterRide)

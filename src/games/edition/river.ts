@@ -39,6 +39,8 @@ import {
   feedPhrase,
   levelWords,
   personalPiece,
+  hardCarrySpeed,
+  pickupWeight,
   recoat,
   repaint,
   scrub,
@@ -1165,6 +1167,7 @@ export function river(
     return !!hand;
   }
   function attachToRunner(item: Prop, hero: R.RigidBody, courier: R.Collider, facing: number) {
+    if (pickupWeight(item) === "impossible") return;
     const from = hero.translation(),
       body = item.body;
     const side = Math.sign(body.translation().x - from.x) || facing;
@@ -2641,7 +2644,8 @@ export function river(
       : v.y >= -10;
     standing = support && landing ? support : undefined;
     if (direction) facing = Math.sign(direction);
-    const pace = (support?.coating === "muddy" ? 100 : walkSpeed) * (sprint ? 1.5 : 1);
+    const carryScale = cargo && pickupWeight(cargo) === "hard" ? hardCarrySpeed : 1;
+    const pace = (support?.coating === "muddy" ? 100 : walkSpeed) * (sprint ? 1.5 : 1) * carryScale;
     // A step covers a short distance relative to the surface. Mud and
     // sprint change how long that takes, even halfway through a step.
     if (stride > 0) {
@@ -2782,6 +2786,8 @@ export function river(
     const target = direction * pace + ride + surface + boost;
     const vx = support?.friction === 0 ? v.x + (target - v.x) * 0.012 : target;
     hero.setLinvel({ x: vx, y: vy }, true);
+    // Drive both sides of the grip so inertia doesn't add a second speed penalty.
+    if (cargo) cargo.body.setLinvel({ x: vx, y: vy }, true);
     // Snap down short stairs after the leading edge clears the previous tread.
     if (down && !hit && !cargo && v.y >= 0 && dropping === undefined) {
       const floor = world.castShape(
@@ -3046,7 +3052,7 @@ export function river(
   // Shared items retain their numbers. Personal items follow in build order.
   function carryables(seat: number, shared = props) {
     return [...shared, ...crossings[seat]].filter(
-      (item) => item.handling === "carry" && !item.pickupOnly,
+      (item) => pickupWeight(item) !== "impossible",
     );
   }
   function releaseCargo(r: Racer) {
@@ -4545,7 +4551,7 @@ export function river(
     }
     const devices = sharedDevices();
     const free = props.filter(
-      (p) => p.handling === "carry" && !racers.some((r) => r.cargo?.item === p),
+      (p) => pickupWeight(p) !== "impossible" && !racers.some((r) => r.cargo?.item === p),
     );
     for (const item of [...props]) {
       // Once a chassis sinks, its last road velocity must not drag the

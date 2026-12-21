@@ -2191,7 +2191,7 @@ export function describe(text: string, selected?: Existing, course = false) {
     course && base.art === "ladder" && upright && has("light") && w <= 46 && h <= 192;
   const handling = fixed
     ? ("anchored" as const)
-    : heavy || flying || (!handLadder && (w > 100 || h > 96 || w * h > 6500)) || spin || flame
+    : flying || (!handLadder && (w > 100 || h > 96 || w * h > 6500)) || spin || flame
       ? ("push" as const)
       : ("carry" as const);
   // A soft food inherits bounce in the kitchen. In a race its default
@@ -3266,6 +3266,14 @@ export function legacySharedPiece(source: string, index: number, name: string) {
   return (index === 0 ? group.name : group.nextBuilds?.[index - 1]) === name;
 }
 
+export const hardCarrySpeed = 0.6;
+
+// Resolve after all modifiers, since the same noun can be fixed or loose.
+export function pickupWeight(item: CoursePiece): "easy" | "hard" | "impossible" {
+  if (item.fixed || item.pickupOnly || item.handling !== "carry") return "impossible";
+  return item.heavy ? "hard" : "easy";
+}
+
 export function coursePiece(
   text: string,
   target?: Existing & { name?: string; perRacer?: CoursePiece },
@@ -3912,7 +3920,8 @@ function resolvePiece(
       !piece.fallSpeed;
     const portable =
       piece.handling === "carry" &&
-      (base.courseCargo || piece.noun === "ball" || buoyantLoad || modifiers.includes("light"));
+      (base.courseCargo || piece.noun === "ball" || buoyantLoad ||
+        modifiers.includes("light") || (movableLoad && piece.heavy));
     const watercraft =
       riverCraft(base) ||
       modifiers.includes("floating") ||
@@ -4196,6 +4205,8 @@ function resolvePiece(
         returns: !piece.animal,
       };
     }
+    if (weighted && portable && passive && !animal && !jumper && !piece.launchSpeed)
+      return { ...piece, trigger: undefined };
     if ((animal || weighted || jumper) && passive)
       return { ...piece, handling: "push" as const, trigger: undefined };
     // Plain food is a pass-through pickup. Preserve solid supports, mechanisms
