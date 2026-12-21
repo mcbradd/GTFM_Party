@@ -97,6 +97,16 @@ export function generateTerrain(
             : bank,
       )
     : [];
+  // Each gallery has a short, safe climb and a spring on the opposite
+  // pier. Stagger the exits so a runner must traverse each landing.
+  const routes = shelves.filter(p => p.kind === "viaduct" || p.kind === "mill").map((p, i) => {
+    const center = p.x + p.width / 2;
+    const side = (round + i) % 2 ? 1 : -1;
+    // The high-water seed puts the fallen log across the west pier.
+    if (!i) return { ladder: center + 80, spring: center + 156, bottom: bank, top: p.y };
+    return { ladder: center + side * 52, spring: center - side * 126,
+      bottom: p.bearings[0].floor, top: p.y };
+  });
   const base = path ? bank - rise : bank;
   const ledges = biome.profiles[index].map(([offset, height, width], i) => ({
     x: mill + offset,
@@ -131,6 +141,7 @@ export function generateTerrain(
   return {
     path,
     shelves,
+    routes,
     base,
     mill,
     jumpAhead,

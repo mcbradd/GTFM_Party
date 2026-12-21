@@ -78,6 +78,84 @@ try {
     assert.ok(s.impacts.some(m => m.kind === "solid"));
     s.dispose();
   }
+  {
+    const s = start();
+    const { ladder, bottom, top } = s.terrain.routes[0];
+    for (const r of s.racers) r.body.setTranslation({ x: ladder, y: bottom - 24 }, true);
+    const tick = (jump = false) => s.race(s.racers.map(() => ({ ...idle, jump })));
+    assert.ok(s.buildCrossing(5, "grappling gun", true));
+    for (let i = 0; i < 12; i++) tick();
+    assert.deepEqual(s.racers.map(r => !!r.rig), [false,false,false,false,false,true]);
+    s.race(s.racers.map((_, i) => ({ ...idle, jump: i === 5 })));
+    for (let i = 0; i < 240; i++) tick();
+    assert.equal(s.ropes.length, 1);
+    assert.ok(!s.racers[5].rig && !s.racers[5].tether);
+    for (const alias of ["grappling hook", "grapnel", "rope gun", "harpoon gun", "speargun"])
+      assert.equal(s.buildCrossing(0, alias, true), false, alias);
+    tick(true);
+    assert.ok(s.racers.slice(0, 5).every(r => r.tether?.hit === s.ropes[0].hit));
+    assert.ok(!s.racers[5].tether);
+    for (let i = 0; i < 240; i++) tick();
+    assert.equal(s.ropes.length, 1);
+    assert.ok(s.racers.every(r => r.rested === top && !r.tether));
+    assert.deepEqual(s.racers.map(r => r.assists.size), [0,0,0,0,0,1]);
+    s.dispose();
+  }
+  {
+    const s = start();
+    const bell = coursePiece("fixed tiny triggered gong");
+    s.drop(bell, {x:191, y:246});
+    const tick = (use = false) => s.race(s.racers.map(() => ({ ...idle, use })));
+    for (let i = 0; i < 12; i++) tick();
+    const first = tick(true);
+    assert.equal(first.events.length, 1);
+    assert.equal(first.events[0].users.length, 6);
+    assert.equal(tick(true).events.length, 0);
+    for (let i = 0; i < 72; i++) tick();
+    assert.ok(s.busy(s.props[0]));
+    assert.equal(tick(true).events.length, 0, "Wait for the gong to finish");
+    for (let i = 0; i < 5; i++) tick();
+    assert.ok(!s.busy(s.props[0]));
+    assert.equal(tick(true).events.length, 1);
+    s.dispose();
+  }
+  {
+    const s = start();
+    const lift = coursePiece("triggered elevator");
+    s.drop(lift, {x:200, y:bank-lift.h/2});
+    const tick = (action = {}) => s.race(s.racers.map(() => ({ ...idle, ...action })));
+    for (let i=0;i<12;i++) tick();
+    tick({use:true});
+    tick({take:true});
+    const car = s.props[0];
+    for (let i=0;i<45;i++) tick({vertical:1});
+    tick({take:true});
+    assert.ok(!car.switchedOff && car.trip.direction === 1 && car.trip.progress > 0);
+    tick({use:true});
+    tick({use:true});
+    assert.ok(s.racers.every(r=>!r.mode), "A moving car cannot be reboarded");
+    for (let i=0;i<120;i++) tick();
+    assert.equal(car.trip.progress, 1);
+    tick({use:true});
+    assert.equal(car.trip.direction, -1);
+    s.dispose();
+  }
+  {
+    const s = start();
+    const { ladder, bottom } = s.terrain.routes[0];
+    const r = s.racers[0];
+    r.body.setTranslation({ x: ladder, y: bottom - 24 }, true);
+    const tick = (jump = false) => s.race(s.racers.map((_,i) => ({ ...idle, jump: !i && jump })));
+    assert.ok(s.buildCrossing(0, "equip fan", true));
+    for (let i=0;i<12;i++) tick();
+    tick(true);
+    assert.equal(r.rising.tool, "fan");
+    assert.ok(!r.tools.has("fan"));
+    for (let i=0;i<240;i++) tick();
+    tick(true);
+    assert.ok(!r.rising, "No second launch after landing");
+    s.dispose();
+  }
   // Isolate contact at the truss, then clear sky off the starting bank.
   // Use the same public builds, steering and collision masks as the race.
   for (const [name, outcome, x] of [
@@ -161,10 +239,12 @@ try {
             return { ...idle, use: !!r.target?.flying };
           }
           if (pilot && log[i] && own.length === 3) s.buildCrossing(i, kits[i]);
-          if (r.tether || r.rising) return idle;
-          const near = Math.abs(s.flag.x - x) < 10;
+          if (r.tether || r.rising || r.ladder) return idle;
+          const stage = s.towerRoute(r.rested);
+          const aim = stage ? (r.rig || i % 2 ? stage.ladder : stage.spring) : s.flag.x;
+          const near = Math.abs(aim - x) < 10;
           const creek = s.terrain.path.creek;
-          const direction = near ? 0 : Math.sign(s.flag.x - x);
+          const direction = near ? 0 : Math.sign(aim - x);
           const jump =
             (!!r.grace || (y > 330 && v.y >= -1 && Math.abs(x - creek.right) < 120)) &&
             (near ||

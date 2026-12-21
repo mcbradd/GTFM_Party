@@ -6,7 +6,7 @@ import type { generateTerrain } from "./terrain";
 // More than the tallest adjacent rise (including its height variation),
 // less than two full storeys. A fresh craft cannot reset this allowance.
 export const ascent = 600;
-export { hooks as rigs } from "./raceTools";
+export { hooks as rigs, firesLine } from "./raceTools";
 // Motor, hand-over-hand, and planted tools have different cadences.
 export function climbSpeed(kit: string, tick: number) {
   if (kit === "ascender") return Math.min(290, 100 + tick * 4);
@@ -20,6 +20,8 @@ export function climbSpeed(kit: string, tick: number) {
 
 export type LineHit = { point: Point; top: Point; item?: Prop; collider?: R.Collider };
 export type Line = {
+  origin: Point;
+  tool: Prop;
   head: Point;
   aim: Point;
   hit?: LineHit;
