@@ -1,6 +1,3 @@
-import "@fontsource/press-start-2p/latin-400.css";
-import "@fontsource/bangers/latin-400.css";
-import "@fontsource/space-mono/latin-400.css";
 import "./ui/style.css";
 import { toggle } from "./audio/signal";
 import { mount } from "./scenes/title";

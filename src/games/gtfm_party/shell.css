@@ -32,7 +32,7 @@ footer {
 #menu strong,
 #lobby strong {
   font:
-    clamp(19px, 3.7vh, 38px) Bangers,
+    clamp(19px, 3.7vh, 38px) "Lilita One",
     sans-serif;
   letter-spacing: 0.05em;
   text-shadow: 0 3px #24113d;
@@ -61,7 +61,7 @@ footer {
   border-radius: 13px;
   box-shadow: 0 4px #be5b49;
   font:
-    clamp(20px, 4vh, 40px) Bangers,
+    clamp(20px, 4vh, 40px) "Lilita One",
     sans-serif;
   letter-spacing: 0.05em;
   min-width: 14vw;
@@ -92,7 +92,7 @@ footer {
 #letters,
 #code {
   font:
-    clamp(30px, 10vh, 80px) Bangers,
+    clamp(30px, 10vh, 80px) "Lilita One",
     sans-serif;
   letter-spacing: 0.2em;
   text-align: center;
@@ -106,7 +106,7 @@ footer {
   z-index: 20;
   background: #1c103b;
   font:
-    9vw Bangers,
+    9vw "Lilita One",
     sans-serif;
   text-align: center;
   gap: 2vh;
@@ -145,7 +145,7 @@ body:has(#game) header {
 }
 #bar strong {
   font:
-    clamp(15px, 3.7vh, 36px) Bangers,
+    clamp(15px, 3.7vh, 36px) "Lilita One",
     sans-serif;
   letter-spacing: 0.04em;
   color: #ffda72;
@@ -153,7 +153,7 @@ body:has(#game) header {
 #timer {
   margin-left: auto;
   font:
-    bold clamp(14px, 3vh, 28px) "Space Mono",
+    bold clamp(14px, 3vh, 28px) "Nunito Sans", sans-serif,
     monospace;
   color: #73ffcc;
 }
@@ -214,7 +214,7 @@ body:has(#game) header {
 }
 #rail strong {
   font:
-    clamp(20px, 5vh, 48px) Bangers,
+    clamp(20px, 5vh, 48px) "Lilita One",
     sans-serif;
   color: #ffda72;
   letter-spacing: 0.05em;

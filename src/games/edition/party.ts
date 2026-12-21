@@ -54,7 +54,6 @@ import {
   hardCarrySpeed,
   pickupWeight,
 } from "./words";
-import "@fontsource/bangers/latin-400.css";
 import "./party.css";
 import { itemKeyboard } from "./itemKeyboard";
 import { landscapePrompt, portraitTest, touchScreen } from "./landscape";

@@ -9,7 +9,7 @@
   border-radius: 14px;
   background: #271936;
   color: var(--editor-paper);
-  font-family: "Space Mono", monospace;
+  font-family: "Nunito Sans", sans-serif, monospace;
   scrollbar-width: thin;
 }
 
@@ -35,7 +35,7 @@
   margin: 0;
   color: var(--editor-paper);
   font:
-    400 clamp(18px, 3vw, 32px) / 1 Bangers,
+    400 clamp(18px, 3vw, 32px) / 1 "Lilita One",
     sans-serif;
   letter-spacing: 0.035em;
 }
@@ -119,7 +119,7 @@
 #editor .gtfm-editor-go {
   background: var(--editor-mint);
   font:
-    400 23px / 1 Bangers,
+    400 23px / 1 "Lilita One",
     sans-serif;
   letter-spacing: 0.04em;
 }

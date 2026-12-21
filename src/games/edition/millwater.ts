@@ -1,124 +1,87 @@
-import { foundation } from "./foundations";
-import { millwaterTiles } from "./millwaterTiles";
-import { bank, gap, riverbed, water } from "./river";
+import { brass, brush, type Canvas, ink, ivory } from "../../chibinauts/art/brush";
+import { drawItem } from "../../chibinauts/art/items";
+import { drawMachine, drawPlatform, drawSky } from "../../chibinauts/art/world";
+import { bank, riverbed, water } from "./river";
 import type { generateTerrain } from "./terrain";
-
-import { sky, grove } from "./millwaterSky";
 export { names, pressColors, portrait, courier } from "./couriers";
-import { palette } from "./pixelArt";
-type Pen = CanvasRenderingContext2D;
-export function millwater(
-  c: Pen,
-  round: number,
-  left: number,
-  right: number,
-  t: number,
-  terrain: ReturnType<typeof generateTerrain>,
-  reduced: boolean,
-) {
-  c.save();
-  // Continue the backdrop through the edges of tall and ultrawide viewports.
-  const { a, e, f } = c.getTransform();
-  left = Math.min(left, Math.floor(-e / a));
-  right = Math.max(right, Math.ceil((c.canvas.width - e) / a));
-  const travel = reduced ? 0 : (c.canvas.width / 2 - e) / a - 500;
-  const planes = terrain.biome.layers;
-  const bottom = Math.max(720, Math.ceil((c.canvas.height - f) / a));
-  const width = right - left;
-  const ink = palette["#"],
-    paper = palette.L;
-  const rect = (x: number, y: number, w: number, h: number, color: string) => {
-    c.fillStyle = color;
-    c.fillRect(Math.round(x), Math.round(y), w, h);
-  };
-  sky(c, round, travel, planes, terrain.mill, bank, t);
-  c.imageSmoothingEnabled = false;
 
-  rect(left, bank, width, water - bank, "#394861");
-  // Recessed masonry and outflows behind the open channel. Broken
-  // edges and muted colors keep the playable lip brighter than the wall.
-  for (let x = terrain.near; x < terrain.far; x += 40) {
-    rect(x, bank - 4, 38, 8, "#516079");
-    rect(x, bank + 4, 40, 4, "#304158");
-    rect(x + 12, bank + 14, 16, 4, "#293954");
-    rect(x + 8, bank + 18, 24, water - bank - 18, "#293954");
-    rect(x + 12, bank + 26, 16, water - bank - 26, "#305172");
-    rect(x + 14, bank + 28 + Math.floor((t / 55 + x) % 14), 4, 12, "#467492");
-  }
-  rect(left, water, width, bottom - water, "#294876");
-  // Channel walls are behind the bearing plane. Tint submerged piles
-  // below the waterline, and let the front bank obscure the buried toes.
-  for (const p of terrain.shelves) foundation(c, p);
-  rect(terrain.near, water, gap, riverbed - water, "#215686b8");
-  rect(terrain.near, water, gap, 4, palette.f);
-  rect(terrain.near, water + 4, gap, 8, palette.A);
-  for (let j = 0; j < 48; j++)
-    rect(
-      500 - gap / 2 + ((j * 67 + t * 0.034) % gap),
-      water + 4 + ((j * 37) % 34),
-      10 + (j % 6) * 7,
-      3,
-      j % 3 ? "#517fa5" : "#95ccd5",
-    );
-  const { obstacle, quay, sluice, wheelDeck, flume, supports } = millwaterTiles();
-  c.imageSmoothingEnabled = false;
-  quay(c, left, bank, terrain.near - left, bottom, true);
-  const path = terrain.path;
-  quay(c, terrain.far, bank, (path?.creek.left ?? right) - terrain.far, bottom, false);
-  if (path) {
-    const { left: l, right: r, floor } = path.creek;
-    quay(c, r, bank, right - r, bottom, false);
-    quay(c, l, floor, r - l, bottom, true);
-    rect(l, water, r - l, floor - water, "#206e93bb");
-    rect(l, water, r - l, 5, "#32aec5");
-    for (let i = 0; i < 32; i++) {
-      const at = l + ((i * 31 + t * 0.06) % (r - l - 26));
-      rect(at, water + (i % 5) * 6, 8 + (i % 4) * 5, 3, i % 5 ? "#32aec5" : "#bcfff4");
+export function millwater(c: Canvas, terrain: ReturnType<typeof generateTerrain>, time: number, layered: boolean) {
+  c.save();
+  const { a, e, f } = c.getTransform();
+  const left = -e / a, top = -f / a;
+  const width = c.canvas.width / a, height = c.canvas.height / a;
+  const right = left + width, bottom = top + height;
+  // Anchor the distant settlement to the camera even at the full-course zoom.
+  c.save();
+  c.translate(left, top);
+  const span = Math.max(width, height * 2);
+  c.translate((width - span) / 2, 0);
+  drawSky(c, span, height, 0, time / 1000);
+  c.restore();
+
+  const { rect, grad, line, dot } = brush(c);
+  const { near, far, path, shelves, ledges } = terrain;
+  const visible = (x: number, w: number) => x < right && x + w > left;
+  function channel(x: number, end: number, floor: number) {
+    if (!visible(x, end - x)) return;
+    rect(x, bank, end - x, water - bank, "#396274");
+    rect(x, water, end - x, floor - water, grad(water, floor, "#36b4be", "#23647e"));
+    line("#baffef", 4, x, water, end, water);
+    for (let i = 0; i < 38; i++) {
+      const at = x + ((i * 71 + time * 0.034) % (end - x - 26));
+      const y = water + 4 + (i * 17) % 30;
+      line(i % 3 ? "#81e0d9" : ivory, 2, at, y, at + 8 + i % 18, y);
     }
-    for (const block of path.solids) obstacle(c, block);
+    drawPlatform(c, x, floor, end - x, 32, 0);
   }
-  // A weathered line and broken foam at each submerged joint.
-  for (const p of terrain.shelves)
-    for (const b of p.bearings) {
-      if (!path || b.foot !== "bed") continue;
-      const l = b.x < terrain.far ? terrain.near : path.creek.left;
-      const r = b.x < terrain.far ? terrain.far : path.creek.right;
-      for (let k = -2; k <= 2; k++) {
-        const x = b.x + k * Math.floor(b.half * 0.38) + Math.floor(3 * Math.sin(t / 460 + k));
-        if (x >= l && x + 14 <= r) rect(x, water + 3 + ((k * k) % 4), 14, 2, palette.f);
+  if (bottom > bank) {
+    rect(left, bank, width, bottom - bank, ink);
+    channel(near, far, riverbed);
+    if (path) channel(path.creek.left, path.creek.right, path.creek.floor);
+    drawPlatform(c, Math.min(left - 10, near - 10), bank, Math.max(10, near - left + 10), 120, 0);
+    const end = path?.creek.left ?? Math.max(right + 10, far + 10);
+    drawPlatform(c, far, bank, end - far, 120, 0);
+    if (path) {
+      const x = path.creek.right;
+      drawPlatform(c, x, bank, Math.max(10, right + 10 - x), 120, 0);
+      for (const b of path.solids) {
+        if (b.kind === "log") drawItem(c, b.x + b.width / 2, b.bottom, b.width, b.bottom - b.y, "log");
+        else drawPlatform(c, b.x, b.y, b.width, b.bottom - b.y, 0);
       }
     }
-  rect(terrain.near, riverbed, gap, 12, ink);
-  rect(terrain.near, riverbed, gap, 3, "#80bacc");
-  const high = -f / a,
-    low = (c.canvas.height - f) / a;
-  for (const p of terrain.shelves) {
-    if (
-      p.y - 132 > low ||
-      p.y + 64 < high ||
-      p.x + p.width < -e / a ||
-      p.x > (c.canvas.width - e) / a
-    )
-      continue;
-    if (p.kind === "crag" && p.x > 330 && p.y < -120)
-      grove(c, p.x, p.y, p.width, terrain.seed + Math.abs(p.y));
-    if (p.kind === "left") millwaterTiles().road(c, p.x, p.y, p.width);
-    else
-      obstacle(c, {
-        ...p,
-        kind: p.kind === "pine" ? "log" : p.kind === "stones" ? "stone" : "rock",
-        bottom: p.y + (p.kind === "stones" ? 28 : p.kind === "pine" ? 38 : 48),
-      });
   }
-  const [gates, deck, channel] = terrain.ledges;
-  const frame = Math.floor(t / 80);
-  const axle = channel.x + 44;
-  const drift = reduced ? 0 : travel - (terrain.mill - terrain.far);
-  if (path) millwaterTiles().pumpHouse(c, channel, terrain.base);
-  supports(c, channel, deck, drift * planes[channel.layer].parallax);
-  supports(c, deck, gates, drift * planes[deck.layer].parallax);
-  flume(c, channel, deck.y, frame);
-  wheelDeck(c, deck, axle, t);
-  sluice(c, gates, terrain.base, frame);
+  // Recess the non-colliding supports behind the ivory landing edges.
+  function pier(x: number, y: number, floor: number, half: number) {
+    const h = floor - y;
+    if (h <= 0 || floor < top || y > bottom || !visible(x - half, half * 2)) return;
+    c.save();
+    c.globalAlpha *= 0.65;
+    for (const side of [-1, 1]) {
+      const start = x + side * (half - 8);
+      line("#385566", 10, start, y, start, floor);
+      line("#88a49b", 3, start - 2, y, start - 2, floor);
+      for (let at = y; at < floor; at += 114) {
+        line("#385566", 7, start, at, 2*x-start, Math.min(at + 114, floor));
+        dot(start, at + 6, 3, brass, ink, 1);
+      }
+    }
+    c.restore();
+  }
+  for (const shelf of shelves)
+    for (const b of shelf.bearings) pier(b.x, shelf.y, b.floor, b.half);
+  if (layered) {
+    const [, deck, channel] = ledges;
+    if (visible(channel.x - 30, 160))
+      drawMachine(c, channel.x + 44, deck.y + 42, 136, 0, time / 1000);
+    for (const [i, p] of ledges.entries()) {
+      pier(p.x + p.width / 2, p.y, i ? ledges[i-1].y : terrain.base, p.width / 2 - 8);
+      drawPlatform(c, p.x, p.y, p.width, 18, 0, true);
+    }
+  }
+  for (const p of shelves) {
+    if (p.y + 32 < top || p.y > bottom || !visible(p.x, p.width)) continue;
+    if (p.kind === "pine") drawItem(c, p.x + p.width / 2, p.y + 20, p.width, 20, "log");
+    else drawPlatform(c, p.x, p.y, p.width, 22, 0, true);
+  }
   c.restore();
 }

@@ -1,3 +1,4 @@
+import { portrait } from "../../chibinauts/art/crew";
 import { raceScores } from "../../core/raceScores.ts";
 import { maps } from "./maps.ts";
 import type { State } from "./types.ts";
@@ -27,22 +28,13 @@ export function summary(s: Pick<State, "turn" | "scores" | "delta" | "runners">,
   };
 }
 
-const pawn = `<svg class="gtfm-pawn" viewBox="0 0 64 80" aria-hidden="true">
-<g fill="#ffcd49" stroke="#231334" stroke-width="4" stroke-linejoin="round">
-<ellipse cx="32" cy="68" rx="27" ry="9" fill="#fb775d"/>
-<path d="M13 67 Q21 53 20 39 H44 Q43 53 51 67 Q32 73 13 67Z"/>
-<path d="M6 8L22 14Q32 10 42 14L58 8L56 28Q61 50 32 50Q3 50 8 28Z"/>
-</g><rect x="14" y="22" width="36" height="20" rx="10" fill="#231334"/>
-<path stroke="#fff8cd" stroke-width="5" stroke-linecap="round" d="M25 30v4M39 30v4"/>
-</svg>`;
-
 function board(turn: number, seat: number) {
   const stops = maps
     .map(({ name, color, walls }, i) => {
       const cells = walls.map((cell) => `M${cell % 13} ${Math.floor(cell / 13)}h1v1h-1Z`).join("");
       return `<div class="gtfm-stop" style="--paper:${color};grid-column:${i < 3 ? i + 1 : 6 - i};grid-row:${i < 3 ? 1 : 2}" ${i === turn ? 'aria-current="step"' : ""}>
- <svg viewBox="0 0 13 7" aria-hidden="true"><path fill="#352144" d="${cells}"/></svg>
- <span>${i + 1} · ${name}</span>${i === turn ? pawn : ""}
+ <svg viewBox="0 0 13 7" aria-hidden="true"><path fill="#162d38" d="${cells}"/></svg>
+ <span>${i + 1} · ${name}</span>${i === turn ? `<img class="gtfm-pawn" alt="" src="${portrait(turn)}">` : ""}
  </div>`;
     })
     .join("");

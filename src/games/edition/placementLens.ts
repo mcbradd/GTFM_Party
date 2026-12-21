@@ -11,7 +11,6 @@ export function placementLens(field: HTMLElement, source: CanvasRenderingContext
   lens.hidden = true;
   field.append(lens);
   const ctx = lens.getContext("2d")!;
-  ctx.imageSmoothingEnabled = false;
   return (point?: Point, valid = false) => {
     lens.hidden = !point;
     if (!point) return;

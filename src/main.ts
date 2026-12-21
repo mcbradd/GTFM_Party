@@ -1,3 +1,4 @@
+import "./chibinauts/art/fonts.css";
 const params = new URLSearchParams(location.search);
 if (
   params.get("game") === "classic" ||

@@ -80,8 +80,7 @@ export function courseWordMenu(
         const icon = document.createElement("canvas");
         icon.width = icon.height = 72;
         icon.setAttribute("aria-hidden", "true");
-        icon.style.imageRendering = "pixelated";
-        painter(icon.getContext("2d")!).icon(idea, true);
+        painter(icon.getContext("2d")!).icon(idea);
         option.prepend(icon);
       }
       option.onpointerdown = (e) => e.preventDefault();

@@ -14,14 +14,14 @@
     radial-gradient(ellipse at center, #553476, #221438ee 75%);
   border-radius: 3svh;
   font:
-    700 3.75svh / 1.25 "Space Mono",
+    700 3.75svh / 1.25 "Nunito Sans", sans-serif,
     monospace;
 }
 #panel .gtfm-title,
 #panel .gtfm-stop span,
 #panel .gtfm-ticket strong {
   font:
-    400 11cqh / 1.1 Bangers,
+    400 11cqh / 1.1 "Lilita One",
     cursive;
   letter-spacing: 0.045em;
   color: #ffdd71;

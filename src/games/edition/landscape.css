@@ -7,17 +7,17 @@
   padding: 1.5rem;
   color: #fff7da;
   text-align: center;
-  font: 600 1.1rem system-ui;
+  font: 600 1.1rem "Nunito Sans", sans-serif;
 }
 #rotateDevice::backdrop {
   background: #102636;
 }
 #rotateDevice b {
   color: #ffd66a;
-  font: bold clamp(24px, 7vw, 40px) system-ui;
+  font: bold clamp(24px, 7vw, 40px) "Nunito Sans", sans-serif;
 }
 #rotateDevice div {
-  font: 6rem / 1 system-ui;
+  font: 6rem / 1 "Nunito Sans", sans-serif;
   color: #83d4de;
 }
 #rotateDevice span {

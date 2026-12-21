@@ -6,7 +6,7 @@ body {
   background: #152e38;
   color: #fff6dc;
   font:
-    600 16px system-ui,
+    600 16px "Nunito Sans", sans-serif,
     sans-serif;
 }
 body:not([hidden]) {
@@ -31,7 +31,7 @@ header {
 }
 h1 {
   font:
-    900 clamp(18px, 4vw, 42px) / 1.1 system-ui,
+    900 clamp(18px, 4vw, 42px) / 1.1 "Nunito Sans", sans-serif,
     sans-serif;
   letter-spacing: -0.04em;
   color: #ffcf58;
@@ -164,7 +164,7 @@ a {
   top: 28%;
   transform: translate(-50%, -50%);
   font:
-    30px Bangers,
+    30px "Lilita One",
     cursive;
   letter-spacing: 1px;
   width: max-content;
@@ -567,7 +567,7 @@ footer {
   width: 100%;
   display: block;
   margin: 12px 0;
-  font: 500 16px / 1.4 system-ui;
+  font: 500 16px / 1.4 "Nunito Sans", sans-serif;
   color: inherit;
   padding: 10px;
   border: 2px solid;

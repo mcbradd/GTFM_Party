@@ -1,57 +1,7 @@
 import type { State } from "./types.ts";
 
-const colors = ["#ff9ddb", "#91e8ff", "#c7ff8f", "#ffcf79", "#c2adff", "#ffa496"];
-const ink = "#2a1538";
-const mint = "#e6fff0";
-const gold = "#ffe693";
-
-function silhouette(ctx: CanvasRenderingContext2D, index: number) {
-  ctx.beginPath();
-  ctx.moveTo(-12, 5);
-  switch (index) {
-    case 0:
-      ctx.quadraticCurveTo(-17, -7, -12, -16);
-      ctx.lineTo(-5, -10);
-      ctx.quadraticCurveTo(0, -12, 5, -10);
-      ctx.lineTo(12, -16);
-      ctx.quadraticCurveTo(17, -7, 12, 5);
-      break;
-    case 1:
-      ctx.quadraticCurveTo(-19, -4, -12, -9);
-      ctx.quadraticCurveTo(-9, -17, 0, -15);
-      ctx.quadraticCurveTo(9, -17, 12, -9);
-      ctx.quadraticCurveTo(19, -4, 12, 5);
-      break;
-    case 2:
-      ctx.quadraticCurveTo(-14, -9, -7, -11);
-      ctx.quadraticCurveTo(-9, -19, -3, -18);
-      ctx.lineTo(0, -11);
-      ctx.quadraticCurveTo(10, -20, 10, -12);
-      ctx.lineTo(7, -10);
-      ctx.quadraticCurveTo(15, -8, 12, 5);
-      break;
-    case 3:
-      ctx.lineTo(-15, -5);
-      ctx.lineTo(-9, -14);
-      ctx.lineTo(5, -16);
-      ctx.lineTo(15, -7);
-      ctx.lineTo(12, 5);
-      break;
-    case 4:
-      ctx.quadraticCurveTo(-18, -7, -9, -11);
-      ctx.lineTo(0, -17);
-      ctx.lineTo(9, -11);
-      ctx.quadraticCurveTo(18, -7, 12, 5);
-      break;
-    default:
-      ctx.quadraticCurveTo(-15, -7, -8, -12);
-      ctx.quadraticCurveTo(6, -8, 10, -16);
-      ctx.quadraticCurveTo(19, -10, 12, 5);
-  }
-  ctx.quadraticCurveTo(12, 15, 0, 13);
-  ctx.quadraticCurveTo(-12, 15, -12, 5);
-  ctx.closePath();
-}
+import { drawCourier, colors } from "../../chibinauts/art/crew";
+import { ink, ivory as mint, brush } from "../../chibinauts/art/brush";
 
 function label(
   ctx: CanvasRenderingContext2D,
@@ -66,52 +16,6 @@ function label(
   ctx.textBaseline = "middle";
   ctx.fillStyle = color;
   ctx.fillText(value, x, y);
-}
-
-function mascot(
-  ctx: CanvasRenderingContext2D,
-  index: number,
-  local: boolean,
-  done: boolean,
-  motion: number,
-  reduced: boolean,
-) {
-  ctx.lineJoin = "round";
-  if (local) {
-    silhouette(ctx, index);
-    ctx.strokeStyle = mint;
-    ctx.lineWidth = 7;
-    ctx.stroke();
-  }
-  silhouette(ctx, index);
-  ctx.fillStyle = colors[index % colors.length];
-  ctx.fill();
-  ctx.strokeStyle = ink;
-  ctx.lineWidth = 2.6;
-  ctx.stroke();
-  ctx.fillStyle = ink;
-  ctx.beginPath();
-  ctx.ellipse(-5, -4, 1.6, 2.4, -0.12, 0, Math.PI * 2);
-  ctx.moveTo(6.6, -4);
-  ctx.ellipse(5, -4, 1.6, 2.4, 0.12, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.roundRect(-6.5, 0, 13, 12, 3);
-  ctx.fill();
-  label(ctx, String(index + 1), mint, 13, 0, 6.5);
-  if (done) {
-    const reach = reduced ? 3 : 3 + (1 + Math.sin(motion)) * 1.8;
-    ctx.beginPath();
-    ctx.moveTo(13, -7 - reach);
-    ctx.lineTo(13 + reach, -7);
-    ctx.lineTo(13, -7 + reach);
-    ctx.lineTo(13 - reach, -7);
-    ctx.closePath();
-    ctx.fillStyle = gold;
-    ctx.fill();
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-  }
 }
 
 export function drawCast(
@@ -161,7 +65,9 @@ export function drawCast(
         y + (crowded ? 43 : 49) + Math.floor(slot / columns) * 19 + bob,
       );
       ctx.scale(scale, scale);
-      mascot(ctx, index, index === seat, s.runners[index].done, motion, reduced);
+      drawCourier(ctx, 0, 11, 35, index, reduced ? 0 : time / 1000, s.runners[index].done ? "win" : "idle");
+      brush(ctx).dot(9, 7, 6, colors[index], index === seat ? mint : ink, 1);
+      label(ctx, String(index + 1), mint, 10, 9, 7);
       ctx.restore();
     });
     if (crowded) {

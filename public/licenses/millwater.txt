@@ -3,3 +3,5 @@ Original procedural artwork and interface created for GTFM_Party with Codex assi
 Source and runtime drawing instructions are in src/games/edition/millwater.ts.
 Included as part of GTFM_Party. No separate license to redistribute the artwork is granted.
 No archived reference images, third-party game assets or external audio samples are included.
+Includes the Chibinauts visual extension by the Chibinauts team, adapted from revision 72a2f77. Original artwork and code remain the property of the project owner where applicable. No separate redistribution license is granted.
+Lilita One and Nunito Sans are bundled under SIL OFL 1.1. See chibinauts/licenses/LilitaOne.txt and chibinauts/licenses/NunitoSans.txt in the public site.

@@ -15,7 +15,6 @@ import {
   flagTask,
   river,
 } from "./river";
-import "@fontsource/bangers/latin-400.css";
 import "./crossing.css";
 
 declare const __BUILD__: { sha: string };

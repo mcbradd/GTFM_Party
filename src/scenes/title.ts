@@ -32,13 +32,12 @@ class Title extends Scene {
 export function mount() {
   const host = document.getElementById("world") as HTMLElement;
   function start() {
-    const height = 320;
+    const height = 720;
     return new Game({
       type: CANVAS,
       parent: host,
       width: Math.round((height * host.clientWidth) / host.clientHeight),
       height,
-      pixelArt: true,
       scene: Title,
       audio: { noAudio: true },
       banner: false,
@@ -49,7 +48,7 @@ export function mount() {
   const resize = new ResizeObserver(() => {
     window.clearTimeout(timer);
     timer = window.setTimeout(() => {
-      if (game.scale.width === Math.round((320 * host.clientWidth) / host.clientHeight)) return;
+      if (game.scale.width === Math.round((720 * host.clientWidth) / host.clientHeight)) return;
       // Phaser completes destruction on its next frame. Detach before remounting.
       game.canvas.remove();
       game.destroy(true);

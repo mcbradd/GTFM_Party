@@ -1,9 +1,10 @@
+import { drawSky, drawPlatform } from "../../chibinauts/art/world";
 import { maps } from "./maps.ts";
 import type { Effect, State } from "./types.ts";
 import { effect } from "./words.ts";
 
 type Context = CanvasRenderingContext2D;
-const ink = "#20152f",
+const ink = "#162d38",
   cream = "#fff5ce",
   mint = "#68ffd3",
   gold = "#ffd34b";
@@ -49,17 +50,6 @@ const motifs = [
   "M46 21Q47 31 58 33Q47 35 46 45Q44 35 34 33Q44 31 46 21ZM34 40L23 51M42 46L33 55",
   "M48 23A16 16 0 1 0 56 44Q36 46 48 23ZM55 24V34M50 29H60",
 ];
-function wall({ box, shape }: Paper, color: string, turn: number) {
-  box(1, 3, 78, 77, 13, ink);
-  box(4, 4, 72, 71, 10, color);
-  box(4, 11, 72, 64, 10, "#28163477");
-  box(4, 3, 72, 63, 10, color, 3);
-  shape("M9 19V14Q9 8 15 8H56L51 12H16Z", cream);
-  shape("M12 62L67 12V57L61 62Z", "#ffffff22");
-  box(14, 17, 52, 42, 8, "#30183f22");
-  shape(motifs[turn], "", 3.5, "#402142");
-  shape("M11 25V50M69 25V50", "", 3, cream);
-}
 function gate({ box, shape }: Paper, entry: boolean) {
   const color = entry ? mint : gold;
   box(1, 1, 78, 78, 13, color, 2);
@@ -159,14 +149,13 @@ export function drawCourse(c: Context, s: State): void {
   c.save();
   c.lineJoin = "round";
   c.lineCap = "round";
-  c.fillStyle = ink;
-  c.fillRect(0, 0, 1040, 560);
+  drawSky(c, 1040, 560, s.turn % maps.length, 0);
   for (let i = 0; i < 91; i++) {
     const x = i % 13,
       y = Math.floor(i / 13);
     c.save();
     c.translate(x * 80, y * 80);
-    p.box(1, 1, 78, 78, 8, i % 2 ? "#493865" : "#40335d");
+    p.box(1, 1, 78, 78, 8, i % 2 ? "#162d3899" : "#24586a88");
     p.shape("M6 11Q6 6 11 6H69", "", 2, "#ffffff20");
     p.shape("M5 71Q5 75 11 75H70Q75 75 75 69", "", 3, "#170f303f");
     if ((i * 7 + 3) % 11 < 3)
@@ -175,7 +164,7 @@ export function drawCourse(c: Context, s: State): void {
         "#ffffff12",
       );
     if (i % 5 === 1) p.shape("M48 65L65 48M60 65L65 60", "", 3, "#ffffff12");
-    if (map.walls.includes(i)) wall(p, map.color, s.turn % maps.length);
+    if (map.walls.includes(i)) drawPlatform(c, 2, 2, 76, 76, s.turn % maps.length);
     else if (i === s.start || i === s.end) gate(p, i === s.start);
     else {
       const word = s.stamps.find((a) => a.cell === i)?.word;

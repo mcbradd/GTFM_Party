@@ -27,7 +27,8 @@ import { marineArt } from "./illustrations/marine";
 import { finishProp, fullProp } from "./illustrations/finishing";
 import { focusedTag } from "./itemIdentity";
 import { courier as expedition, millwater, pressColors } from "./millwater";
-import { objectiveTiles, palette, pixelLayer } from "./pixelArt";
+import { drawItem } from "../../chibinauts/art/items";
+import { ink, ivory as cream, red } from "../../chibinauts/art/brush";
 import { type RaceMarker, raceTags } from "./raceTags";
 import { recognitionArt } from "./recognitionArt";
 import {
@@ -65,9 +66,6 @@ export function painter(c: CanvasRenderingContext2D) {
     c.closePath();
     c.fill();
   }
-  const ink = "#192e37",
-    cream = "#fff7da",
-    red = "#ef5036";
   const patterns = new Map<string, CanvasPattern>();
   function finish(o: Idea, base: string) {
     if (!o.pattern) return base;
@@ -101,129 +99,10 @@ export function painter(c: CanvasRenderingContext2D) {
     patterns.set(key, result);
     return result;
   }
-  function landscape(time: number, { left, right }: ReturnType<typeof river>["bounds"]) {
-    const sky = c.createLinearGradient(0, 0, 0, 400);
-    sky.addColorStop(0, "#83d4de");
-    sky.addColorStop(1, "#ffedb5");
-    c.fillStyle = sky;
-    c.fillRect(left, -240, right - left, 960);
-    disk(715, 104, 61, "#ffe188");
-    for (const [x, y] of [
-      [105, 104],
-      [595, 150],
-      [865, 66],
-      [360, 62],
-    ]) {
-      disk(x, y, 20, cream);
-      disk(x + 29, y - 10, 30, cream);
-      box(x - 40, y, 136, 20, cream, 14);
-    }
-    for (const [x, y] of [
-      [100, 80],
-      [480, 103],
-      [830, 100],
-      [240, 165],
-      [620, 183],
-    ]) {
-      path("#8eb7af", x - 210, 360, x, y, x + 215, 360);
-      path("#6f9fa0", x, y, x + 215, 360, x + 35, 360);
-      path(
-        "#fff5d6",
-        x - 44,
-        y + 55,
-        x,
-        y,
-        x + 44,
-        y + 55,
-        x + 10,
-        y + 40,
-        x - 7,
-        y + 54,
-        x - 14,
-        y + 39,
-      );
-    }
-    for (let i = Math.floor(left / 45); i < right / 45 + 1; i++)
-      disk(i * 45, 368 + 36 * Math.sin(i), 88, "#508d83");
-    for (let i = Math.floor(left / 29); i < right / 29 + 1; i++) {
-      const x = i * 29,
-        y = 215 + Math.sin(i * 23) * 27 + 100 * Math.sin(x / 320);
-      path("#2f6a63", x - 43, 400, x, y, x + 43, 400);
-    }
-    box(left, water, right - left, 720 - water, "#25a6b6");
-    for (let i = 0; i < 28; i++)
-      box(
-        305 + ((i * 71 + time * 0.036) % 392),
-        water + 6 + ((i * 37) % 96),
-        12 + (i % 5) * 7,
-        4,
-        "#8ee1d8",
-        3,
-      );
-    for (const x of [left, 500 + gap / 2]) {
-      const w = x === left ? 500 - gap / 2 - left : right - x;
-      box(x, bank, w, 720 - bank, "#874e40");
-      box(x, bank + 14, w, 20, "#543b3d");
-      for (let i = 0; i < w / 16 - 1; i++)
-        box(x + 5 + i * 16, bank + 36 + ((i * 31) % 113), 13, 7, "#ac6850", 4);
-      box(x, bank, w, 15, "#83bb46");
-      box(x, bank, w, 6, "#d9e961");
-      for (let i = 0; i < w / 34; i++) {
-        const a = x + 9 + i * 34;
-        path("#83bb46", a, bank, a - 3, bank - 13, a + 5, bank - 5, a + 10, bank - 16, a + 8, bank);
-        if (i % 3 === 0) disk(a + 9, bank - 14, 4, "#ffcf52");
-      }
-    }
-    for (const [x, h] of [
-      [6, 187],
-      [60, 109],
-      [980, 175],
-      [767, 84],
-      [219, 68],
-    ]) {
-      box(x - 6, bank - h / 2, 12, h / 2, "#654039");
-      for (let i = 0; i < 3; i++) {
-        const y = bank - h - i * h * 0.17;
-        path(
-          ["#145347", "#1f7052", "#31935a"][i],
-          x - h * 0.32,
-          y + h * 0.77,
-          x,
-          y,
-          x + h * 0.32,
-          y + h * 0.77,
-        );
-      }
-    }
-  }
-  let objectives: ReturnType<typeof objectiveTiles> | undefined;
-  const stamp = () => (objectives ??= objectiveTiles());
-  let pixelWorld = false;
   function parcel(at: Point, time: number) {
-    c.save();
-    c.translate(at.x, at.y + 3 * Math.sin(time / 220));
-    if (pixelWorld) {
-      c.imageSmoothingEnabled = false;
-      c.drawImage(stamp().parcel, -17, -15, 34, 26);
-      c.restore();
-      return;
-    }
-    disk(0, 0, 21, cream);
-    box(-17, -13, 34, 28, ink, 4);
-    box(-14, -10, 28, 22, "#ffb629", 2);
-    box(-14, -10, 28, 6, "#ffdf63");
-    box(-3, -10, 6, 22, red);
-    path(ink, -6, -23, 6, -23, 0, -16);
-    c.restore();
+    drawItem(c, at.x, at.y + 14 + 3 * Math.sin(time / 220), 34, 28, "parcel");
   }
   function lockMark(x: number, y: number) {
-    if (pixelWorld) {
-      c.save();
-      c.imageSmoothingEnabled = false;
-      c.drawImage(stamp().lock, x - 14, y - 12, 28, 24);
-      c.restore();
-      return;
-    }
     c.save();
     c.translate(x, y);
     disk(0, 0, 15, ink);
@@ -237,40 +116,15 @@ export function painter(c: CanvasRenderingContext2D) {
     c.save();
     c.translate(at.x, at.y);
     if (at.x > 925) c.scale(-1, 1);
-    if (pixelWorld) {
-      c.imageSmoothingEnabled = false;
-      c.fillStyle = palette["#"];
-      // Keep the flag visible below the route map in the maker's view.
-      const top = Math.min(6, Math.max(-38, hudEdge - at.y + 6));
-      c.fillRect(-4, top, 8, 54 - top);
-      c.fillRect(-8, top - 4, 16, 10);
-      c.fillStyle = palette.y;
-      c.fillRect(-2, top, 2, 52 - top);
-      c.fillRect(-6, top - 2, 12, 6);
-      c.fillStyle = palette.L;
-      c.fillRect(-4, top - 2, 4, 2);
-      const cloth = stamp().flag;
-      for (let i = 0; i < cloth.width; i++) {
-        const offset = 2 * Math.round((Math.sin(i * 0.33 - time / 180) * i) / 10);
-        c.drawImage(
-          cloth,
-          i,
-          0,
-          1,
-          cloth.height,
-          4 + i * 3,
-          top + 6 + offset,
-          3,
-          Math.min(48, 44 - top),
-        );
-      }
-      c.restore();
-      return;
-    }
-    box(-3, -62, 7, 116, ink, 4);
-    disk(0, -63, 8, "#ffb629");
-    path(red, 3, -58, 67, -37 + Math.sin(time / 280) * 5, 3, -13);
-    disk(20, -36, 8, cream);
+    const top = Math.min(6, Math.max(-38, hudEdge - at.y + 6));
+    box(-4, top, 8, 54 - top, ink, 4);
+    box(-2, top, 3, 52 - top, "#f5ba4e", 2);
+    disk(0, top, 7, ink);
+    disk(0, top, 5, "#f5ba4e");
+    const tip = top + 22 + Math.sin(time / 280) * 4;
+    path(ink, 2, top + 2, 67, tip, 2, top + 44);
+    path(red, 5, top + 6, 58, tip, 5, top + 40);
+    disk(20, top + 23, 7, cream);
     c.restore();
   }
   function flames(width: number, height: number, time: number) {
@@ -316,16 +170,15 @@ export function painter(c: CanvasRenderingContext2D) {
     }
     c.restore();
   }
-  const raster = pixelLayer();
   function object(...args: Parameters<typeof paintObject>) {
     if (args[0].fieldTool) return paintObject(...args);
     if (args[0].attachmentPoint === "Multiple") {
       // Once both knots are tied, the binding below draws any remaining coil.
       const line: Idea & Pick<Prop, "binding"> = args[0];
-      if (!line.binding?.complete) renderObject(...args);
+      if (!line.binding?.complete) paintObject(...args);
       return;
     }
-    renderObject(...args);
+    paintObject(...args);
     const [o, p, angle, time] = args;
     if (
       /^(sand ?storm|hiking trail|salt marsh|patio deck|pavement|freight lift|cargo lift)$/.test(
@@ -471,18 +324,6 @@ export function painter(c: CanvasRenderingContext2D) {
     c.fillStyle = o.color ?? "#ffd372";
     c.fillText(icon ?? "", -width / 2 + 10, 1 + Math.sin(time / 230), 14);
     c.restore();
-  }
-  function renderObject(...args: Parameters<typeof paintObject>) {
-    if (!pixelWorld || args[0].miniature) return paintObject(...args);
-    const target = c;
-    raster(target, args[1], (pen) => {
-      c = pen;
-      try {
-        paintObject(...args);
-      } finally {
-        c = target;
-      }
-    });
   }
   function cardArt(model: Idea, time: number) {
     const gold = model.sampleColor ? (model.color ?? "#ffbf32") : "#ffbf32";
@@ -1427,6 +1268,11 @@ export function painter(c: CanvasRenderingContext2D) {
       o,
       o.color ?? (o.bouncy ? "#fb6590" : o.heavy ? "#89929c" : o.floating ? "#59dce5" : "#e99b49"),
     );
+    if (!o.modifiers.length && /^(plank|log|crate|barrel|basket|parcel|package|bell|sled|paper|letter|tray|raft|cork|magnet)$/.test(o.word)) {
+      drawItem(c, 0, h / 2, w, h, o.word);
+      c.restore();
+      return;
+    }
     if (o.servingTemperature === "hot" && o.vessel !== "kettle") {
       for (let i = 0; i < 3; i++) {
         const phase = (time / 1050 + i / 3) % 1;
@@ -4180,7 +4026,7 @@ export function painter(c: CanvasRenderingContext2D) {
     box(-w / 2, -h / 2, w, h, ink, 4);
     box(-w / 2 + 3, -h / 2 + 3, w - 6, h - 6, color, 2);
     box(-w / 2 + 4, -h / 2 + 3, w - 8, 3, cream);
-    if (pixelWorld && o.material === "wood" && !o.pattern && h >= 14) {
+    if (o.material === "wood" && !o.pattern && h >= 14) {
       for (let x = -w / 2 + 8; x < w / 2 - 14; x += 26) {
         box(x, 0, 10, 2, "#4c303462");
         box(x + 4, -2, 6, 2, "#fff3ce73");
@@ -4220,26 +4066,6 @@ export function painter(c: CanvasRenderingContext2D) {
       for (let i = -w / 2 + 14; i < w / 2 - 10; i += 22) path(ink, i - 6, 3, i, -4, i + 6, 3);
     if (o.floating) box(-w / 2 + 6, h / 2 - 7, w - 12, 4, "#5ff6ff");
     for (const a of [-1, 1]) disk((w / 2 - 8) * a, 0, 2.5, ink);
-    c.restore();
-  }
-  function courier(p: Point, dir: number, time: number, moving: boolean, red: string = "#ef5036") {
-    c.save();
-    c.translate(p.x, p.y);
-    c.scale(dir, 1);
-    const stride = moving ? Math.sin(time / 60) * 5 : 0;
-    box(-11 - stride, 14, 10, 10, ink, 3);
-    box(3 + stride, 14, 10, 10, ink, 3);
-    box(-17, -5, 13, 20, "#83472d", 4);
-    box(-10, -7, 21, 25, ink, 5);
-    box(-7, -5, 15, 19, "#ffae35", 3);
-    path(red, 2, -4, -28, -10 + stride, -22, 1, -28, 6, 2, 3);
-    box(-15, -23, 32, 24, ink, 10);
-    box(-9, -17, 24, 15, cream, 7);
-    disk(2, -10, 2.5, ink);
-    disk(11, -10, 2.5, ink);
-    box(-15, -28, 28, 11, red, 6);
-    box(-14, -22, 36, 5, red, 3);
-    disk(-4, -24, 3, cream);
     c.restore();
   }
   // Only the followed racer kicks up dust. Sample actual motion so a blocked
@@ -4289,19 +4115,8 @@ export function painter(c: CanvasRenderingContext2D) {
     angle = 0,
     edition?: { seat?: number; maker: number; reduced: boolean; tagTop?: number; identify?: Point },
   ) => {
-    pixelWorld = !!edition;
-    if (edition) {
-      if (edition.reduced) time = 0;
-      millwater(
-        c,
-        edition.maker,
-        scene.bounds.left,
-        scene.bounds.right,
-        time,
-        scene.terrain,
-        edition.reduced,
-      );
-    } else landscape(time, scene.bounds);
+    if (edition?.reduced) time = 0;
+    millwater(c, scene.terrain, time, !!edition);
     const left = route?.zone && pos ? scene.zoneStart(pos.x) : scene.zoneLeft;
     if (left !== undefined) {
       c.save();
@@ -4850,8 +4665,7 @@ export function painter(c: CanvasRenderingContext2D) {
       const first = route.start;
       const startIcon = (point: Point) => {
         const dir = point.x < 500 ? 1 : -1;
-        if (edition) expedition(c, edition.maker, point, dir);
-        else courier(point, dir, time, false);
+        expedition(c, edition?.maker ?? 0, point, dir, time / 1000);
       };
       if (first) startIcon(first);
       if (pos) {
@@ -4926,7 +4740,7 @@ export function painter(c: CanvasRenderingContext2D) {
     const held = scene.held();
     const person = scene.hero.translation();
     if (held) facing = Math.sign(held.body.translation().x - person.x) || facing;
-    if (!scene.racers.length) courier(person, facing, time, Math.abs(vx) > 5);
+    if (!scene.racers.length) expedition(c, 0, person, facing, time / 1000, 0, false, Math.abs(vx) > 5);
     else {
       const loose = scene.carryables(viewer);
       if (loose.length > 1)
@@ -4979,7 +4793,7 @@ export function painter(c: CanvasRenderingContext2D) {
         const velocity = r.body.linvel();
         const moving = Math.abs(velocity.x) > 5;
         if (!edition) {
-          courier(r.body.translation(), r.facing, time, moving, seatColors[i]);
+          expedition(c, i, r.body.translation(), r.facing, time / 1000, 0, !!r.cargo, moving);
           return;
         }
         // Wading retains equipment and progress.
@@ -5016,9 +4830,10 @@ export function painter(c: CanvasRenderingContext2D) {
             i,
             { x: 0, y: 0 },
             r.facing,
-            Math.sin(time / 60) * (moving ? 4 : 0),
+            time / 1000,
             wet,
             false,
+            moving,
           );
           c.restore();
         } else if (r.mode?.kind === "Drive") {
@@ -5048,12 +4863,9 @@ export function painter(c: CanvasRenderingContext2D) {
             disk(p.x, p.y - 32, 2, cream);
             box(p.x - 15, p.y - 14, 30, 5, ink, 2);
           }
-          const stride =
-            r.mode && !r.mode.item.liftRate
-              ? Math.sin((r.mode.progress * r.mode.item.h) / 5) * 4
-              : moving
-                ? Math.sin(time / 60) * 4
-                : 0;
+          const seconds = r.mode && !r.mode.item.liftRate
+            ? (r.mode.progress * r.mode.item.h) / 80
+            : time / 1000;
           if (r.mode?.item.climbPath === "cable") {
             expedition(c, i, p, r.facing, 0, wet, true);
           } else if (r.mode?.slideSpeed) {
@@ -5062,7 +4874,7 @@ export function painter(c: CanvasRenderingContext2D) {
             c.rotate(0.28);
             expedition(c, i, { x: 0, y: -24 }, -1, 0, wet, true);
             c.restore();
-          } else expedition(c, i, p, r.facing, stride, wet, !!r.cargo);
+          } else expedition(c, i, p, r.facing, seconds, wet, !!r.cargo, moving || !!r.mode);
         }
         if (!r.mode && r.activeTool === "swim" && r.tools.get("swim")?.word === "suit") {
           c.save();
@@ -5232,8 +5044,7 @@ export function painter(c: CanvasRenderingContext2D) {
     }
   };
   return Object.assign(drawScene, {
-    icon(idea: Idea, pixel = false) {
-      pixelWorld = pixel;
+    icon(idea: Idea) {
       const size = c.canvas.width;
       c.save();
       c.translate(size / 2, size / 2);
