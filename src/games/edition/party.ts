@@ -1278,11 +1278,28 @@ export async function play() {
   const validMask = (n: unknown): n is number =>
     typeof n === "number" && Number.isInteger(n) && n >= 0 && n <= 0x3fffffff && (n & 0xffe00) === 0;
 
-  function loadLayout(hash: string, previewOnly = false) {
+  // Undo restores an existing piece, but never refunds its words for
+  // another creation. Send canonical names so peers derive their own keys.
+  const retired = new Set<string>();
+  let acceptedHistory: string[] = [];
+  let lastHistorySize = 0;
+  function spentWords(history: Iterable<string>, active: readonly Map<string, string>[]) {
+    const spent = new Map<string, string>();
+    for (const name of history) {
+      const item = coursePiece(name);
+      if (!item || item.name !== name) return;
+      for (const [key, label] of creationWords(item)) spent.set(key, label);
+    }
+    for (const words of active) for (const key of words.keys()) spent.delete(key);
+    return spent;
+  }
+  function loadLayout(hash: string, previewOnly = false, history: string[] = []) {
     const fresh = courseRiver();
     fresh.lineUp();
-    if (!openRace(fresh, hash) ||
-      !makerWords(fresh.props).every((words) => fresh.words.claim(maker, words))) {
+    const layout = openRace(fresh, hash) && makerWords(fresh.props);
+    const spent = layout && spentWords(history, layout);
+    if (!layout || !spent || !fresh.words.claim(maker, spent) ||
+      !layout.every((words) => fresh.words.claim(maker, words))) {
       fresh.dispose();
       return false;
     }
@@ -1301,16 +1318,16 @@ export async function play() {
     get("nav").hidden = false;
     status.textContent = "This layout cannot be shared. Undo your last edit and race again.";
   }
-  function startSharedCourse(hash: string) {
+  function startSharedCourse(hash: string, history: string[] = []) {
     if (!room) return;
-    if (!loadLayout(hash)) {
+    if (!loadLayout(hash, false, history)) {
       if (!room.seat) {
         if (maker === 0) courseRejected();
         else room.send(["edit", turn()]);
       } else room.fail("Unable to open the host's course. Refresh and rejoin.");
       return;
     }
-    if (!room.seat) room.send(["start", turn(), hash]);
+    if (!room.seat) room.send(["start", turn(), hash, history]);
     buildDeadline = 0;
     masks.fill(neutral);
     openingPieces = scene.props.slice();
@@ -1331,7 +1348,7 @@ export async function play() {
   // where the maker's browser stops sending edits. Never restart on undo.
   function expireBuild(now: number) {
     if (!room || room.seat !== 0 || !buildDeadline || now < buildDeadline) return false;
-    startSharedCourse(acceptedPreview);
+    startSharedCourse(acceptedPreview, acceptedHistory);
     return true;
   }
   function publishPreview(now: number) {
@@ -1339,10 +1356,11 @@ export async function play() {
     previewTime = now + 120;
     const hash = new URL(raceLink(scene)).hash;
     const edited = remaining > 0;
-    if (hash === lastPreview && editSent === edited) return;
+    if (hash === lastPreview && editSent === edited && lastHistorySize === retired.size) return;
+    lastHistorySize = retired.size;
     lastPreview = hash;
     editSent = edited;
-    const packet = ["preview", turn(), hash, edited];
+    const packet = ["preview", turn(), hash, edited, [...retired]];
     if (room.seat) room.send(packet);
     else receive(0, packet);
   }
@@ -1351,15 +1369,15 @@ export async function play() {
     if (pending || room.seat !== maker || phase !== "build") return;
     const hash = new URL(raceLink(scene)).hash;
     if (!room.seat) {
-      if (!expireBuild(performance.now())) startSharedCourse(hash);
+      if (!expireBuild(performance.now())) startSharedCourse(hash, [...retired]);
       return;
     }
-    if (!loadLayout(hash, true)) return courseRejected();
+    if (!loadLayout(hash, true, [...retired])) return courseRejected();
     input.blur();
     input.hidden = true;
     get("nav").hidden = true;
     pending = true;
-    room.send(["start", turn(), hash]);
+    room.send(["start", turn(), hash, [...retired]]);
   }
   const crossingForm = get<HTMLFormElement>("#crossing");
   const crossingInput = get<HTMLInputElement>("#crossing input");
@@ -1477,6 +1495,7 @@ export async function play() {
   function wordConflict(claims: ReturnType<typeof levelWords>, requested: Map<string, string>) {
     return claims.conflicts(requested).map(({ seat, word, noun }) => {
       const label = word[0].toUpperCase() + word.slice(1);
+      if (seat === null) return label + " can only be used once in this request.";
       return names[seat] + (noun ? " has already created the " : " has already used ") + label + ".";
     }).join(" ");
   }
@@ -1656,17 +1675,20 @@ export async function play() {
       typeof value === "string"
     ) {
       if (host && expireBuild(performance.now())) return;
-      if (kind === "start") return startSharedCourse(value);
+      const history = values[kind === "start" ? 0 : 1];
+      if (!Array.isArray(history) || !history.every(name => typeof name === "string" && name.length <= 256)) return;
+      if (kind === "start") return startSharedCourse(value, history);
       // Validate P1's own preview without replacing the editor or its undo history.
       const ownPreview = room.seat === maker;
       if (ownPreview && !host) return;
-      if (!loadLayout(value, ownPreview)) return;
+      if (!loadLayout(value, ownPreview, history)) return;
       if (host) {
         const edited = values[0] === true || (acceptedPreview !== "" && acceptedPreview !== value);
         acceptedPreview = value;
         if (buildSeconds && edited && !buildDeadline)
           buildDeadline = performance.now() + buildSeconds * 1000;
-        room.send(["preview", round, value]);
+        acceptedHistory = history;
+        room.send(["preview", round, value, edited, history]);
       }
     } else if (!host && kind === "go" && phase === "ready") {
       launchRace();
@@ -1744,6 +1766,9 @@ export async function play() {
     roster.hidden = !!room || maker !== 0;
     pending = false;
     lastPreview = acceptedPreview = "";
+    retired.clear();
+    acceptedHistory = [];
+    lastHistorySize = 0;
     editSent = false;
     previewTime = buildDeadline = 0;
     go.hidden = false;
@@ -1780,7 +1805,10 @@ export async function play() {
       }
       if (room ? loadLayout(source) : openRace(scene, source)) {
         view.fit(scene);
-        for (const p of scene.props) edits.push(() => scene.remove(p));
+        for (const p of scene.props) edits.push(() => {
+          retired.add(p.name);
+          scene.remove(p);
+        });
         if (scene.snackGoal) edits.push(() => (scene.snackGoal = 0));
         if (scene.requireSwitch) edits.push(() => (scene.requireSwitch = false));
         if (scene.parcel) edits.push(() => scene.setParcel());
@@ -1850,6 +1878,7 @@ export async function play() {
       status.textContent = "The flag needs open space. Keep the landing clear.";
       return;
     }
+    retired.add(item.name);
     edits.push(restore);
     deselect();
     closeEditor();
@@ -1864,7 +1893,7 @@ export async function play() {
       (parcelAttached ? " Parcel stays here." : "") +
       (required && !scene.requireSwitch ? " Switch requirement cleared." : "") +
       (goal !== scene.snackGoal ? " Updated collection goal " + scene.snackGoal + "." : "") +
-      " Undo to restore.";
+      (room ? " Words stay used. Undo to restore." : " Undo to restore.");
   };
   undo.onclick = () => {
     if (selected) {
@@ -2077,6 +2106,14 @@ export async function play() {
     }
     if (room) {
       const claims = levelWords();
+      const spent = spentWords(retired, makerWords(scene.props));
+      if (!spent) return courseRejected();
+      // Moving or modifying a piece keeps its own claims. Replacing it
+      // with a different noun must also respect its original family.
+      if (selected && selected.useKey !== idea.useKey) {
+        for (const [key, label] of creationWords(selected)) spent.set(key, label);
+      }
+      claims.claim(maker, spent);
       const layout: Idea[] = scene.props.map(other => other === selected
         ? (other.name === idea.name ? other : idea)
         : other);
@@ -2102,12 +2139,16 @@ export async function play() {
         status.textContent = "Leave room for the whole piece or cancel to keep the original.";
         return;
       }
-      if (original.name !== idea.name) item.placementGroup = idea.placementGroup;
+      if (original.name !== idea.name) {
+        retired.add(original.name);
+        item.placementGroup = idea.placementGroup;
+      }
       const required = scene.requireSwitch;
       const priorGoal = scene.snackGoal;
       scene.snackGoal = priorGoal;
       if (!scene.raceDevices().length) scene.requireSwitch = false;
       edits.push(() => {
+        retired.add(item.name);
         scene.edit(item, original, from);
         scene.requireSwitch = required;
         scene.snackGoal = priorGoal;
@@ -2148,6 +2189,7 @@ export async function play() {
     const placed = scene.props.at(-1)!;
     placementQueue = remainingParts;
     edits.push(() => {
+      retired.add(placed.name);
       scene.remove(placed);
       if ((pending.length || idea.nextBuilds) && input.value === (remainingParts[0]?.name ?? previous)) {
         input.value = previous;

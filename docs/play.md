@@ -10,11 +10,7 @@ In **Course piece** or **Your crossing**, try `a dog with a saddle`, `a rock I c
 
 As maker, enter `a gold coin and a ruby` or `a car, a ramp and a trampoline` in **Course piece**. Tap once per object. Makers and racers have no creation count limit. **Undo** steps back one placement. Typing a different phrase ends the list. A filled container or key ring still uses one slot.
 
-Type `a red safe and blue chest with matching keys`. Tap once for the safe, once for the chest and once for the key ring. Choose **Require treasures** twice. Each racer can tap **Take keys** once and unlock the two treasures in either order.
-
-To hide the matching keys, type `a red safe and a blue lockbox with their keys inside a chest for everyone`. Place the safe, lockbox and chest. Choose **Require treasures** three times. Each racer taps **Open** on the chest to get both keys, then **Unlock** at each lock. Try `a blue gate and its key in a chest with a jetpack` for a gate challenge. Choose **Require treasure** and **Require switch** so each racer must open the chest and operate the gate.
-
-For two routes, try `a red safe and a blue lockbox with their keys in a chest and a tiny crate`. Place the safe, lockbox, chest and crate. Choose **Require treasures** four times. The chest holds the red key and the crate holds the blue key. Each racer can start on either side. Use **Next action** when both are in reach.
+A single request follows the same rule. A chest can hold a key and a diamond, but it cannot hold an apple and a red apple. Both spend **apple**. For two locks, use distinct tools such as a key and a keycard.
 
 For a fixed order, try `a red locked chest, a safe with a red key, and a keycard`. Place all three pieces and choose **Require treasures** twice. Each racer takes the keycard, opens the safe and uses the red key inside to unlock the chest.
 
@@ -26,7 +22,7 @@ Choose your own approach. A raft or dolphin can use the long basin. Cars and rol
 
 Launch in open sky. Beams, trestles, rock, water and builds in your layer can stop you. A balloon pops, a winged animal rebounds, a plane falls and a jet blows its engine. Stand on a terrain ledge to refresh your 600 units of lift. Switching vehicles or stacking boosts keeps the same limit.
 
-The first accepted build reserves its words and movement families until the next round, even if the item is used up. A cargo bicycle rules out a motorcycle and `equip bike`. A rocket bike also spends the rocket family. A ball and a trampoline compete for the same rebound. A racer keeps their own equipped tools.
+The first accepted placement reserves its words and movement families for all six players, including its creator. One ladder per level means you cannot create another with `ladders`, `blue ladder` or `equip steps`. Undo, removal, replacement and using up an item leave its words spent. You can still move the original or undo a removal to restore it. Rejected builds spend nothing. Each new level starts fresh. A cargo bicycle rules out a motorcycle and `equip bike`. A rocket bike also spends the rocket family. A ball and a trampoline compete for the same rebound. A racer keeps their own equipped tools.
 
 Millwater has no built-in ladders, jump pads or recovery steps. Build your own crossings and climbs. Stop below a ledge and jump with equip fan, equip ball, equip pole or climbing claws. Land before launching again. In water, move to either bank and jump to climb out.
 
@@ -106,7 +102,7 @@ A `yellow keychain with a red key and a blue keycard` opens red and blue locks. 
 
 Try `a blue locked gate` and choose **Require switch**. If the course has no matching key, look above the course for a key to build in **Your crossing**. Each racer gets a suggestion based on the words still available. If another racer takes yours, check the updated hint. A key built during countdown waits beside you. Take it, then activate the gate to earn your own credit.
 
-Ask for `a red safe and its key`, `a blue keycard and a matching door` or `a green gate and a red door with matching keys`. Place the keys separately so racers can reach them first. A `red safe with a blue lock and its key` gives you a blue key. To hide a key inside a safe, use `a red safe containing a blue key`.
+Ask for `a red safe and its key` or `a blue keycard and a matching door`. Place the keys separately so racers can reach them first. A `red safe with a blue lock and its key` gives you a blue key. To hide a key inside a safe, use `a red safe containing a blue key`.
 
 For three locks, type `a red safe, blue chest and green gate with matching access cards`. Place the safe, chest, gate and set of cards. Choose **Require treasures** twice and **Require switch** once. Each racer can take all three cards together.
 

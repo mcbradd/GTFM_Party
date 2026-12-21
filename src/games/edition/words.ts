@@ -1393,6 +1393,10 @@ for (const group of [
 
 // Placement may add defaults (e.g. "fixed" on a plank). Use the actual
 // request for personal builds. Saved courses contain only resolved names.
+class CreationWords extends Map<string, string> {
+  repeated?: string;
+}
+
 export function creationWords(piece: CoursePiece, phrase?: string) {
   let requested = piece.perRacer ?? piece;
   let implicit: string[] = [];
@@ -1421,7 +1425,7 @@ export function creationWords(piece: CoursePiece, phrase?: string) {
     const prefix = spelling.slice(0, -(noun.length + 1));
     if (category(prefix)) modifiers.push(prefix);
   }
-  const words = new Map<string, string>();
+  const words = new CreationWords();
   const claim = (family: string) => words.set("noun:" + family, noun);
   if (piece.thrust || piece.rocketMotor || piece.fieldTool === "thrust" || /(?:^| )(?:jet|rocket)s?(?: |$)|^jetliner$/.test(noun))
     claim("rocket");
@@ -1458,8 +1462,12 @@ export function creationWords(piece: CoursePiece, phrase?: string) {
   // A container cannot be used to smuggle an already claimed noun,
   // adjective or action into the shared field.
   for (const reward of requested.rewards ?? piece.rewards ?? []) {
-    for (const [key, label] of creationWords(reward))
-      if (!words.has(key)) words.set(key, label);
+    const contents = creationWords(reward);
+    words.repeated ??= contents.repeated;
+    for (const [key, label] of contents) {
+      if (words.has(key)) words.repeated ??= words.get(key);
+      else words.set(key, label);
+    }
   }
   return words;
 }
@@ -1511,6 +1519,10 @@ export function makerWords(pieces: readonly CoursePiece[]) {
 export function levelWords() {
   const claims = new Map<string, { seat: number; word: string }>();
   function conflicts(words: Map<string, string>) {
+    // Check before merging into the level. Otherwise a chest containing
+    // an apple and a red apple silently collapses both claims into one.
+    if (words instanceof CreationWords && words.repeated)
+      return [{ seat: null, word: words.repeated, noun: false }];
     const reported = new Set<string>();
     return Array.from(words.keys()).flatMap((key) => {
       const owner = claims.get(key);
