@@ -15,7 +15,7 @@ import {
   stairOffset,
   transport,
 } from "./actions";
-import { airspace, anchor, ascent, firesLine, rigs, climbSpeed, type Line } from "./airspace";
+import { airspace, anchor, hasGrip, ascent, firesLine, rigs, climbSpeed, type Line } from "./airspace";
 import { ceiling, required } from "./collapse";
 import { accepts } from "./food";
 import { react } from "./objects";
@@ -2124,7 +2124,7 @@ export function river(
           !item.flying &&
           !item.waterRide &&
           !item.roadRide &&
-          (item.courseCargo || item.courseSurface)))
+          (!item.animal || item.courseCargo || item.courseSurface)))
     );
   }
   function moveInWater(mount: Prop, autonomous: boolean) {
@@ -3683,16 +3683,17 @@ export function river(
   function ascend(r: Racer, seat: number, direction: number, jump: boolean, down: boolean) {
     const p = r.body.translation();
     let alignment = 0;
-    if (r.rising?.tool === "step") {
+    if (r.rising?.tool === "step" || r.rising?.tool === "climb") {
       const { start, rise, x, hook } = r.rising;
       const axis = x + (hook.x - x) * Math.max(0, Math.min(1, (start - p.y) / rise));
-      if (down || Math.abs(axis - p.x) > 24) {
+      const grip = r.rising.tool === "climb";
+      if (down || (grip ? !hasGrip(terrain, p, hook) : Math.abs(axis - p.x) > 24)) {
         r.rising = undefined;
         r.grace = r.jumpBuffer = 0;
         r.body.setLinvel({ x: direction * walkSpeed, y: Math.max(0, r.body.linvel().y) }, true);
         return true;
       }
-      alignment = Math.max(-walkSpeed, Math.min(walkSpeed, (axis - p.x) * 30));
+      if (!grip) alignment = Math.max(-walkSpeed, Math.min(walkSpeed, (axis - p.x) * 30));
     }
     if (down || r.mode || r.cargo || r.layer) {
       r.rising = undefined;
@@ -3706,12 +3707,11 @@ export function river(
       const tool = r.rig ? "climb" : [...r.tools.keys()].find(k => highTools.has(k));
       if (target && Math.abs(target.x - p.x) < 32 && tool && r.rested - target.y - 24 <= ascent) {
         const rise = p.y - target.y;
-        if (tool === "step" && !planted(r, p)) return;
+        if ((tool === "step" || tool === "climb") && !planted(r, p)) return;
+        if (tool === "climb" && !hasGrip(terrain, p, target)) return;
         r.rising = { tool, tick: 0, rise, start: p.y, x: p.x, hook: target };
         r.grace = r.jumpBuffer = r.liftTicks = 0;
-        if (r.rig) {
-          if (r.rig.creator === seat) r.assists.add(r.rig.useKey);
-        } else applyTool(r, seat, tool);
+        if (!r.rig) applyTool(r, seat, tool);
 
       }
     }
@@ -3744,6 +3744,7 @@ export function river(
         break;
       case "climb":
         vy = r.rig ? -climbSpeed(r.rig.name, t) : -348 - 170 * Math.sin(t / 6);
+        if (vy < 0 && r.rig?.creator === seat) r.assists.add(r.rig.useKey);
         break;
       case "step":
         vy = t % 24 < 16 ? -545 : 0;
@@ -3888,6 +3889,9 @@ export function river(
     notices.push(...missed);
     for (let i = ropes.length - 1; i >= 0; i--)
       if (!followAnchor(ropes[i])) ropes.splice(i, 1);
+    // Publish lines after all six inputs so later seats cannot use a
+    // same-tick shot that earlier seats could not see.
+    const newLines: Line[] = [];
     wakeNearby(notices);
     racers.forEach((r, i) => {
       if (r.finished) return;
@@ -3953,7 +3957,7 @@ export function river(
             const x = line.head.x - center.x, y = line.head.y - center.y;
             line.local = { x: x * Math.cos(a) - y * Math.sin(a), y: x * Math.sin(a) + y * Math.cos(a) };
           }
-          ropes.push(line);
+          newLines.push(line);
           if (line.tool.creator === i) r.assists.add(line.tool.useKey);
         }
         const { item, top } = line.hit;
@@ -4104,6 +4108,7 @@ export function river(
         }
       }
     });
+    ropes.push(...newLines);
     updateDecks();
     platforms();
     // The swept load already has its path resolved. Do not let its grip

@@ -26,3 +26,12 @@ Each reported interaction requires both named vectors. The suite covers resoluti
 6. Regression review — challenged whether rejecting all climbing could pass. Required positive landings, credit and independent controls already exclude that outcome. No change.
 
 With the four material objections incorporated, two further perspectives produced no substantive change. I estimate 95% confidence that another review would leave these acceptance criteria intact. Residual risk includes incomplete game design intent for unusual word combinations and future additions to the interaction families.
+
+## Running and interpreting the checks
+
+- Run `npm run qa:test-interactions` for the regression and fault injection suite.
+- Run `npm run qa:interactions` for the entire catalog or `npm run qa:interactions -- 42` to reproduce seed 42. The unsigned 32-bit seed varies the builder, release height and magnet separation. Set INTERACTION_RUN to a lowercase alphanumeric suffix to retain another run.
+- Read `test-results/interactions/summary.json` first. Only a passed manifest from a clean matching revision qualifies. A running or incomplete manifest invalidates earlier files. Each line of cases.jsonl identifies the word, mode and test. Failures are repeated in failures.jsonl. The zero-based trace field points into traces.json. The end and bare samples contain x, y, horizontal velocity and vertical velocity. Smaller y means higher.
+- The contract vector checks the reviewed placement table, meaning or equipment eligibility. The behavior vector exercises runtime rules under changed conditions and compares outcomes with explicit expectations. Placement rows also require six-seat physics evidence. Rule probes isolate prerequisites using controlled inputs. The physics runner shares release traces only across matching physical properties and mode. The trace input identifies the representative. Every spelling still runs through resolution and rule queries. Tool actions run by exact name.
+- Library tests use direct fixtures. They do not grant maker eligibility. Candidate tags and questions are diagnostic suggestions without a pass verdict. A case establishes only the interactions named by its checks. The audit does not judge artwork, subjective plausibility or every possible combination of modifiers and other objects.
+- To add a role, supply the behavior and controls first, then update the reviewed placement table with the intended results. A missing entry fails the audit.

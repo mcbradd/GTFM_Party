@@ -5,7 +5,7 @@ import R from "@dimforge/rapier2d-deterministic-compat";
 import { instruments } from "../../audio/instruments";
 import { raceScores } from "../../core/raceScores";
 import { actionLabel, isEscalator, manualSprayer, modeFor } from "./actions";
-import { anchor, ascent, firesLine, rigs } from "./airspace";
+import { anchor, hasGrip, ascent, firesLine, rigs } from "./airspace";
 import { ceiling, pitch, required } from "./collapse";
 import { controller, gamepads } from "./controller";
 import { courseView } from "./courseView";
@@ -721,7 +721,11 @@ export async function play() {
       const launchX = scene.terrain.mill + 298;
       const rig = runner.rig;
       const shot = rig && firesLine(rig.name);
-      const action = shot ? " · Stop + ↑ Hook" : rig ? " · Stop + ↑ Climb" : " · Stop + ↑ Launch";
+      const target = anchor(scene.terrain, position, 0);
+      const grip = runner.tools.has("climb") || (rig && !shot);
+      const action = grip && (!target || !hasGrip(scene.terrain, position, target))
+        ? " · Move to a wall or pier"
+        : shot ? " · Stop + ↑ Hook" : rig ? " · Stop + ↑ Climb" : " · Stop + ↑ Launch";
       const launch = [...runner.tools.keys()].some(t => highTools.has(t));
       if ((runner.grace || runner.body.linvel().y >= -1) && position.y > bank &&
           (Math.abs(position.x - path.creek.right) < 110 || Math.abs(position.x - scene.terrain.far) < 110))
@@ -731,10 +735,10 @@ export async function play() {
       else if (!hint.includes("↑ Leap") && position.x > scene.terrain.mill - 50) {
         const delta = launchX - position.x;
         hint = (delta > 0 ? "→ " : "← ") + Math.round(Math.abs(delta)) + " · Mill";
-        const next = runner.grace && anchor(scene.terrain, position, 0);
+        const next = runner.grace && target;
         if (next && Math.abs(next.x - position.x) < 32)
           hint += rig || launch ? action : " · Build climbing gear";
-      } else if ((rig || launch) && runner.grace && anchor(scene.terrain, position, 0))
+      } else if ((rig || launch) && runner.grace && target)
         hint += action;
     }
     if (runner.impactTicks) hint += " · " + runner.impact;

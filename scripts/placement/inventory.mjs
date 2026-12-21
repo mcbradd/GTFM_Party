@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { inventory, runtime } from "../item-qa/catalog.mjs";
 import { idle, sample } from "../item-qa/simulation.mjs";
+import { signature } from "./signature.mjs";
 
 const dir = "test-results/placement";
 mkdirSync(dir, { recursive: true });
@@ -27,66 +28,7 @@ try {
   const grouped = new Map(),
     counts = {},
     cases = [];
-  function sig(p) {
-    if (!p) return "-";
-    const base = p.fieldTool
-      ? "gear-" + p.fieldTool
-      : p.miniature
-        ? "picture"
-        : p.pickupOnly
-          ? "pickup"
-          : p.fixed
-            ? "anchor"
-            : p.flying
-              ? "flight"
-              : p.floating
-                ? "float"
-                : "sink";
-    return [
-      base,
-      p.art,
-      p.material,
-      p.climbPath,
-      p.trigger,
-      p.landform,
-      reactiveCharge(p) ? "charge" : "",
-      p.lootKind,
-      ...[
-        "waterRide",
-        "roadRide",
-        "animal",
-        "flame",
-        "flammable",
-        "bouncy",
-        "launchSpeed",
-        "hasBelt",
-        "hasMagnet",
-        "hasWind",
-        "liftRate",
-        "diving",
-        "lootContainer",
-        "passage",
-        "grows",
-        "hatchesTo",
-        "cooksTo",
-        "round",
-        "oneWay",
-        "edible",
-        "drinkable",
-        "needsPower",
-        "linked",
-        "spray",
-        "instrument",
-        "jumpSpeed",
-        "speed",
-        "thrust",
-        "magnetic",
-        "iceGrip",
-      ].filter((k) => p[k]),
-    ]
-      .filter(Boolean)
-      .join("/");
-  }
+  const sig = (p) => signature(p, reactiveCharge);
   // Keep aliases in the table. Simulate distinct physical variants even
   // when the visible role matches (e.g. short and tall wooden ladders).
   const variants = new Map();

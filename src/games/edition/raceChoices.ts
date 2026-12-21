@@ -30,6 +30,7 @@ export const choices = {
     "kayak",
     "long zip line",
   ],
+  // CPU routes aim at cap centers, which can be open arches.
   height: [
     ...equipped(
       "bounce",
@@ -37,15 +38,12 @@ export const choices = {
       "fan",
       "vault",
       "lift",
-      "climb",
       "thrust",
       "flap",
       "step",
     ),
     "grappling hook",
     "rope gun",
-    "climbing claws",
-    "pitons",
     "harpoon",
   ],
   span: [

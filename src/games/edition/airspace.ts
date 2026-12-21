@@ -30,6 +30,27 @@ export type Line = {
 };
 
 type Terrain = ReturnType<typeof generateTerrain>;
+// Require a continuous grip from the takeoff to this particular cap.
+// Use the solid cores drawn by foundations.ts, excluding arch openings,
+// projecting beams and the eroded edges of the cliff.
+export function hasGrip(t: Terrain, pos: Point, hook: Point) {
+  return t.shelves.some(s => s.y === hook.y + 24 && hook.x >= s.x && hook.x <= s.x + s.width &&
+    s.bearings.some(b => {
+      if (pos.y + 24 > b.floor + 2) return false;
+      const dx = Math.abs(pos.x - b.x);
+      switch (s.kind) {
+        case "crag": return dx <= 63;
+        case "stones": return dx <= 21;
+        case "left":
+        case "pine": return Math.abs(dx - 42) <= 17;
+        default: {
+          const radius = s.width < 180 ? 57 : s.kind === "arch" ? 108 : 147;
+          return Math.abs(dx - (radius - 15)) <= 14;
+        }
+      }
+    }));
+}
+
 export function anchor(t: Terrain, pos: Point, direction: number) {
   let best: Point | undefined,
     score = Infinity;
