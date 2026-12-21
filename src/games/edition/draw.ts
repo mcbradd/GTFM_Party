@@ -319,6 +319,12 @@ export function painter(c: CanvasRenderingContext2D) {
   const raster = pixelLayer();
   function object(...args: Parameters<typeof paintObject>) {
     if (args[0].fieldTool) return paintObject(...args);
+    if (args[0].attachmentPoint === "Multiple") {
+      // Once both knots are tied, the binding below draws any remaining coil.
+      const line: Idea & Pick<Prop, "binding"> = args[0];
+      if (!line.binding?.complete) renderObject(...args);
+      return;
+    }
     renderObject(...args);
     const [o, p, angle, time] = args;
     if (
@@ -607,6 +613,30 @@ export function painter(c: CanvasRenderingContext2D) {
         for(const d of [-1,1]) rod(d*8,0,d*15,4+wave*3,6,water);
     }
   }
+  function coil(o: Idea, p: Point, angle: number, selected = false) {
+    c.save();
+    c.translate(p.x, p.y);
+    c.rotate(angle);
+    c.scale(o.w / 28, o.h / 16);
+    if (selected) box(-17, -11, 34, 22, "#ffce50", 8);
+    c.lineCap = "round";
+    for (const y of [3, 0, -3]) {
+      c.beginPath();
+      c.ellipse(-2, y, 9, 2.8, 0, 0, Math.PI * 2);
+      if (y === 3) c.quadraticCurveTo(9, 7, 12, 5);
+      c.lineWidth = 5;
+      c.strokeStyle = ink;
+      c.stroke();
+      c.lineWidth = 2.5;
+      c.strokeStyle = o.color ?? "#ffcf72";
+      c.stroke();
+    }
+    if (/^(grappling hook|grapnel|harpoon)$/.test(o.useKey)) {
+      path(ink, 8, 6, 12, -6, 17, 1, 14, 1, 13, 7);
+      path(cream, 11, 5, 12, -2, 14, 0, 13, 0, 12, 5);
+    }
+    c.restore();
+  }
   function paintObject(
     o: Idea,
     p: Point,
@@ -617,6 +647,7 @@ export function painter(c: CanvasRenderingContext2D) {
     rainDistance?: (source: Prop, x: number) => number,
     riderFacing?: number,
   ) {
+    if (o.attachmentPoint === "Multiple") return coil(o, p, angle, selected);
     if (o.fieldTool) {
       c.save();
       c.translate(p.x,p.y);
@@ -4477,6 +4508,13 @@ export function painter(c: CanvasRenderingContext2D) {
         return scene.racers.find((r) => r.mode?.item === item)?.mode?.side;
     }
     for (const item of [...scene.props, ...scene.crossings[viewer] ?? []]) {
+      if (item.climbPath === "cable") {
+        const at = item.body.translation();
+        for (const foot of scene.cablePosts(item, at, scene.objectLayer(item)) ?? []) {
+          box(foot.x - 5, at.y, 10, foot.y - at.y, ink, 2);
+          box(foot.x - 2, at.y, 4, foot.y - at.y, "#ce9656", 1);
+        }
+      }
       if (!item.trip) continue;
       const at = item.body.translation();
       const y = at.y + item.h * (0.5 - item.trip.progress);
@@ -4647,9 +4685,10 @@ export function painter(c: CanvasRenderingContext2D) {
       const a = anchorPosition(binding.first);
       const b = binding.second ? anchorPosition(binding.second) : source.body.translation();
       const target = binding.first.item;
+      const color = source.color ?? "#ffcf72";
       c.save();
       c.beginPath();
-      if (target.bound === source) {
+      if (target?.bound === source) {
         const p = target.body.translation();
         c.translate(p.x, p.y);
         c.rotate(target.body.rotation());
@@ -4659,20 +4698,25 @@ export function painter(c: CanvasRenderingContext2D) {
         }
         c.roundRect(-target.w / 2, -target.h / 4, target.w, target.h / 2, 5);
       } else {
-        const slack = Math.max(0, binding.length - Math.hypot(b.x - a.x, b.y - a.y));
+        // The unspent length stays in the hand or on the ground. Drawing it
+        // as sag would run hundreds of pixels below the bank on a short tie.
         c.moveTo(a.x, a.y);
-        c.quadraticCurveTo((a.x + b.x) / 2, (a.y + b.y) / 2 + slack * 0.65, b.x, b.y);
+        c.lineTo(b.x, b.y);
       }
       c.strokeStyle = ink;
       c.lineWidth = 6;
       c.stroke();
-      c.strokeStyle = "#ffcf72";
+      c.strokeStyle = color;
       c.lineWidth = 3;
       c.stroke();
       c.restore();
+      if (binding.second && binding.length - Math.hypot(b.x - a.x, b.y - a.y) > source.w) {
+        const low = a.y > b.y ? a : b;
+        coil(source, { x: low.x, y: low.y - source.h / 2 }, 0);
+      }
       for (const p of [a, b]) {
         disk(p.x, p.y, 6, ink);
-        disk(p.x, p.y, 3, "#ffcf72");
+        disk(p.x, p.y, 3, color);
       }
     }
     const markers: RaceMarker[] = [];

@@ -69,7 +69,7 @@ async function buildCrossing(p, phrase, selection) {
 
 const starts = ["plank", "wings", "key", "jetpack", "equip shoe", "equip bike"];
 const gear = ["equip paddle", "equip swimsuit", "equip boat", "equip pump", "equip mask", "equip tube"];
-const kits = ["grappling hook", "equip ball", "equip fan", "equip steps", "equip pole", "equip balloon"];
+const kits = ["grappling gun", "equip ball", "equip fan", "equip steps", "equip pole", "equip balloon"];
 
 async function blocked(p, phrase, messages) {
   const input = p.getByLabel("Your crossing");
@@ -206,7 +206,7 @@ try {
     await blocked(p, "fire hose", ["Pip has already created the Pump"]);
     await blocked(p, "amphibious crate", ["Pearl has already created the Speedboat"]);
   });
-  for (const alias of ["rope gun", "grappling gun", "grapnel", "harpoon gun", "equip gloves"])
+  for (const alias of ["rope gun", "grappling gun", "grapnel", "harpoon gun", "equip gloves", "climbing rope", "fixed rope ladder"])
     await blocked(shared.seats[3], alias, ["Snip has already created the Zip line"]);
   await buildCrossing(shared.seats[0], "equip bike");
   for (const alias of ["cargo bicycle", "motorized scooter", "equip cycle"])
@@ -401,14 +401,16 @@ try {
         await buildCrossing(p, kits[j]);
         let key = "";
         const until = Date.now() + 50000;
-        let lastJump = 0,
-          climbs = 0;
+        let lastJump = 0, launches = 0, climbedPier = false, rodeLine = false;
         while (Date.now() < until) {
           const goal = await hud.innerText();
           const distance = Number(goal.match(/[→←] (\d+)/)?.[1]);
           const climbing = goal.includes("Climbing");
-          if (goal.includes("Heights") && !goal.includes("Mill") && !climbing &&
-              distance > 14 && distance < 80) {
+          const pier = goal.includes("Hold ↑ Climb");
+          const mill = goal.includes("Mill");
+          const tolerance = mill ? 9 : 14;
+          if ((mill || goal.includes("Heights")) && !climbing && !pier &&
+              distance > tolerance && distance < 80) {
             if (key) {
               await p.keyboard.up(key);
               key = "";
@@ -421,7 +423,7 @@ try {
             continue;
           }
           const next =
-            climbing || goal.includes("↑ Rope") || goal.includes("↑ Jump") || distance <= 14
+            climbing || pier || goal.includes("↑ Rope") || goal.includes("↑ Jump") || distance <= tolerance
               ? ""
               : goal.includes("←")
                 ? "a"
@@ -430,6 +432,10 @@ try {
             if (key) await p.keyboard.up(key);
             if (next) await p.keyboard.down(next);
             key = next;
+            if (!key && (mill || goal.includes("↑ Rope"))) {
+              await p.waitForTimeout(210);
+              continue;
+            }
           }
           if (goal.includes("↑ Jump")) {
             // Fast footwear can coast past the target before the host
@@ -440,33 +446,52 @@ try {
           }
           // Wait at the first ledge for P1's shot. P2 keeps the ball
           // for a later landing and climbs the existing line without a gun.
-          if (i === 0 && j === 1 && !climbs && !key && goal.includes("↑ Launch")) {
+          const follow = i === 0 && j === 1 && !rodeLine;
+          if (follow && !key && goal.includes("↑ Launch")) {
             await p.waitForFunction(() => document.querySelector("#raceGoal").innerText.includes("↑ Rope"),
               undefined, { timeout: 12000 });
             continue;
           }
-          const climb = !key && /↑ (Hook|Launch|Rope)/.test(goal);
+          const climb = !key && (pier || /↑ (Fire|Launch|Rope)/.test(goal));
           if (
             !climbing &&
             (climb || goal.includes("↑ Bank") || goal.includes("↑ Leap")) &&
             Date.now() - lastJump > 400
           ) {
-            const follow = i === 0 && j === 1 && !climbs && climb;
-            if (follow) assert.match(goal, /↑ Rope/);
-            if (climb) climbs++;
-            await p.keyboard.press("w", { delay: 80 });
-            if (follow) {
-              await waitForLayer("Climbing");
-              console.log("P2 climbed the rope fired by P1");
-            }
+            if (climb) {
+              await p.keyboard.down("w");
+              try {
+                await waitForLayer("Climbing");
+                // A rival's line can arrive between the prompt and the
+                // input. Check the actual movement on the shared clock.
+                const moving = await hud.innerText();
+                if (follow) assert.match(moving, /Climbing · Shared rope/);
+                if (moving.includes("Climbing · Shared rope")) {
+                  rodeLine = true;
+                  if (follow) console.log("P2 climbed the rope fired by P1");
+                } else if (moving.includes("Climbing · Hold ↑")) {
+                  climbedPier = true;
+                  await p.waitForFunction(
+                    () => !document.querySelector("#raceGoal").innerText.includes("Climbing"),
+                    undefined, { timeout: 20000 },
+                  );
+                } else {
+                  assert.ok(moving.includes("Climbing · " + kits[j].replace(/^equip /, "")), moving);
+                  launches++;
+                }
+              } finally {
+                await p.keyboard.up("w");
+              }
+            } else await p.keyboard.press("w", { delay: 80 });
             lastJump = Date.now();
           }
           await p.waitForTimeout(30);
         }
-        assert.ok(climbs >= 6, "Missing terrain climbs: " + climbs + " " + (await hud.innerText()));
         assert.match(await hud.innerText(), /↑ Jump/);
+        assert.equal(launches, 1, "Expected one launch with " + kits[j]);
+        assert.ok(climbedPier, "Missing manual climb");
         assert.doesNotMatch(await hud.innerText(), /Use different items/);
-        if (j < 2) console.log("P" + (j + 1), "reached the upper mill with", kits[j]);
+        if (j < 2) console.log("P" + (j + 1), "reached the upper mill with one", kits[j], "and manual climbing");
         for (const layer of ["Sluice", "Wheel deck"]) {
           await p.keyboard.press("w", { delay: 90 });
           await waitForLayer(layer);
@@ -560,6 +585,32 @@ try {
       document.querySelector("header strong").innerText.includes("P1 builds"),
     ),
   );
+  // The quay has a climbable rock behind it. Walk the end up by hand on
+  // the new course, using only the actual action prompts on the client.
+  await host.click("#go");
+  await all((p) => p.waitForFunction(() => document.querySelector("time").innerText.includes("GO")));
+  const carrier = seats[1];
+  const prompt = text => carrier.locator("article.mine small").filter({ hasText: text })
+    .waitFor({ timeout: 5000 });
+  await buildCrossing(carrier, "climbing rope");
+  await prompt("Grab");
+  await carrier.keyboard.press("f", { delay: 90 });
+  await prompt("Tie here");
+  await carrier.keyboard.press("e", { delay: 90 });
+  await prompt("Grab");
+  assert.doesNotMatch(await carrier.innerText("#raceGoal"), /↑ Rope|Climbing/);
+  await carrier.keyboard.press("f", { delay: 90 });
+  await prompt("Drop");
+  await carrier.keyboard.down("w");
+  try {
+    await carrier.locator("#raceGoal").filter({ hasText: "Climbing · Hold ↑" }).waitFor({ timeout: 3500 });
+    await prompt("Tie end");
+  } finally {
+    await carrier.keyboard.up("w");
+  }
+  await carrier.keyboard.press("e", { delay: 90 });
+  await carrier.locator("[role=status]").filter({ hasText: "tied the free end here" }).waitFor({ timeout: 3500 });
+  console.log("P2 tied a climbing rope on the quay, picked up the coil and carried the free end up the rock");
   assert.deepEqual(errors, []);
   console.log(report);
   if (process.env.GITHUB_STEP_SUMMARY)
@@ -570,6 +621,7 @@ try {
         "\n\n" +
         report +
         "\n\nP1–3 rode P5’s zip line and P4–6 crossed P3’s plank with All players selected by default. With Creator only selected, P1, P3 and P5 activated the raised apple from the ground. P2, P4 and P6 still needed it, then jumped to collect it. All six created crossings, climbed two layers, dropped one, climbed again and finished." +
+        "\n\nEach finisher used one ascent kit and climbed the mill by hand. P2 rode P1’s launched line in the first race. In the rematch P2 tied one end of a climbing rope on the quay, picked up the coil, climbed the rock and tied the free end at the top." +
         "\n\nVerified named noun and adjective conflicts, rejected build recovery and reuse in later rounds. P6 missed the unaided jump, climbed out of the water, kept switch credit, built a crossing and finished. Finishers used at least three different creations on each generated field. All six courses, scores, maker handoffs and rematch agreed.\n",
     );
 } finally {

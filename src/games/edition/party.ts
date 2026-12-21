@@ -622,6 +622,16 @@ export async function play() {
     }
     return choices[index % choices.length].phrase;
   }
+  // A launch can start under the arch. Hand climbing needs the solid
+  // pier to its right, all the way up to the next deck.
+  function ascentRoute(runner: (typeof scene.racers)[number]) {
+    const shot = runner.rig && firesLine(runner.rig.name);
+    const tool = [...runner.tools.keys()].find(t => highTools.has(t));
+    const manual = (!runner.rig && !tool) || !!runner.cargo;
+    const grip = manual || tool === "climb" || (!!runner.rig && !shot);
+    const x = scene.terrain.mill + (grip ? 350 : 298);
+    return { shot, manual, grip, x };
+  }
   // Read the same restored layout that determines finish eligibility. Never
   // trust a maker-supplied label or count another runner's progress as ours.
   function onlineGoal(seat: number, devices: ReturnType<typeof scene.raceDevices>) {
@@ -727,29 +737,32 @@ export async function play() {
       hint += " · " + names.join("/") + (held.size === 1 ? " key" : " keys");
       if (held.size > 3) hint += " +" + (held.size - 3);
     }
-    if (runner.tether || runner.rising) hint += " · Climbing";
-    else if (path && height > 5 && !runner.layer && !craft) {
-      const launchX = scene.terrain.mill + 298;
-      const rig = runner.rig;
-      const shot = rig && firesLine(rig.name);
+    if (runner.tether || runner.rising) {
+      const line = runner.tether;
+      const source = line ? (line.tool.creator === seat ? line.tool.word : "Shared rope")
+        : runner.rising?.manual ? "Hold ↑" : runner.rising?.item?.word;
+      hint += " · Climbing" + (source ? " · " + source : "");
+    } else if (path && height > 5 && !runner.layer && !craft) {
+      const { shot, manual, grip, x } = ascentRoute(runner);
       const target = anchor(scene.terrain, position, 0);
-      const grip = runner.tools.has("climb") || (rig && !shot);
-      const action = grip && (!target || !hasGrip(scene.terrain, position, target))
+      const action = runner.cargo && runner.cargo.item.attachmentPoint !== "Multiple"
+        ? " · Drop cargo to climb"
+        : grip && (!target || !hasGrip(scene.terrain, position, target))
         ? " · Move to a wall or pier"
-        : shot ? " · Stop + ↑ Hook" : rig ? " · Stop + ↑ Climb" : " · Stop + ↑ Launch";
-      const launch = [...runner.tools.keys()].some(t => highTools.has(t));
+        : manual ? " · Hold ↑ Climb" : shot ? " · Stop + ↑ Fire" : grip ? " · Stop + ↑ Climb" : " · Stop + ↑ Launch";
       if ((runner.grace || runner.body.linvel().y >= -1) && position.y > bank &&
           (Math.abs(position.x - path.creek.right) < 110 || Math.abs(position.x - scene.terrain.far) < 110))
         hint = "↑ Bank";
-      else if (scene.launchReady(runner, position) && scene.ropeAt(position) && ((!launch && !rig) || shot || position.y >= bank - 140))
+      else if (!runner.cargo && scene.launchReady(runner, position) && scene.ropeAt(position, runner) &&
+          (manual || shot || position.y >= bank - 140))
         hint = "Stop + ↑ Rope";
       else if (!hint.includes("↑ Leap") && position.x > scene.terrain.mill - 50) {
-        const delta = launchX - position.x;
+        const delta = x - position.x;
         hint = (delta > 0 ? "→ " : "← ") + Math.round(Math.abs(delta)) + " · Mill";
         const next = scene.launchReady(runner, position) && target;
-        if (next && Math.abs(next.x - position.x) < 32)
-          hint += rig || launch ? action : " · Build climbing gear";
-      } else if ((rig || launch) && scene.launchReady(runner, position) && target)
+        if (next && Math.abs(next.x - position.x) < 32) hint += action;
+      } else if ((!manual || runner.cargo?.item.attachmentPoint === "Multiple") &&
+          scene.launchReady(runner, position) && target)
         hint += action;
     }
     if (runner.impactTicks) hint += " · " + runner.impact;
@@ -793,8 +806,10 @@ export async function play() {
       if (switchName.textContent !== name) switchName.textContent = name;
     }
   }
-  function raceAction(item: Prop, aboard: boolean, seat: number) {
-    const source = scene.fastener(scene.racers[seat]);
+  function raceAction(item: Prop | undefined, aboard: boolean, seat: number) {
+    const runner = scene.racers[seat];
+    if (!item) return runner.tieGround ? (runner.cargo?.item.binding ? "Tie end" : "Tie here") : "";
+    const source = scene.fastener(runner);
     if (source) return attachmentLabel(source, item);
     if (scene.busy(item) && (aboard || !modeFor(item) || item.liftRate)) return "Wait";
     return actionLabel(item, aboard);
@@ -805,8 +820,9 @@ export async function play() {
     if (last && ticks < seats[i].builtUntil) return "Built " + last.word;
     if (runner.typing) return "Typing…";
     if (runner.tether) return runner.tether.hit ? "Climbing rope" : "Firing " + runner.tether.tool.word;
+    if (runner.rising?.manual) return "Climbing";
     if (runner.activeTool) {
-      const item = runner.tools.get(runner.activeTool) ?? (runner.activeTool === "climb" ? runner.rig : undefined);
+      const item = runner.rising?.item ?? runner.tools.get(runner.activeTool) ?? (runner.activeTool === "climb" ? runner.rig : undefined);
       return "Using " + (item?.word ?? runner.activeTool);
     }
     return last ? "Racing" : "Building…";
@@ -856,7 +872,7 @@ export async function play() {
     if (touchScreen) {
       const r = scene.racers[room?.seat ?? 0];
       const active = phase === "race" && !r.finished;
-      const action = active && r.target ? raceAction(r.target, !!r.mode, room?.seat ?? 0) : "";
+      const action = active ? raceAction(r.target, !!r.mode, room?.seat ?? 0) : "";
       const cargo = r.cargo ? "Drop" : r.nearby ? "Grab" : "";
       touch.update(
         active && r.mode ? "Exit" : action,
@@ -916,11 +932,11 @@ export async function play() {
         support.friction;
       const actionKey = mode && control !== "Touch" ? grabKey : key;
       const prompt =
-        phase === "race" && target
+        phase === "race" && (target || scene.racers[i].tieGround)
           ? actionKey +
             " " +
             raceAction(target, !!mode, i) +
-            (scene.fastener(scene.racers[i]) ? " " + target.word : "") +
+            (target && scene.fastener(scene.racers[i]) ? " " + target.word : "") +
             (device ? " " + device : "") +
             cycleHint(deviceOptions.length, "R", ".", "RB")
           : grab || mode
@@ -1523,20 +1539,27 @@ export async function play() {
 
   get<HTMLButtonElement>("#rig").onclick = () => {
     if (!room) return;
-    if (sandbox) return requestCrossing("grappling hook");
-    const available = ["grappling hook", ...preference(scene.terrain.seed, "height")]
+    if (sandbox) return requestCrossing("grappling gun");
+    const available = ["grappling gun", ...preference(scene.terrain.seed, "height")]
       .find((name) => !scene.words.conflicts(creationWords(crossingPiece(name)!, name)).length);
     if (available) requestCrossing(available);
     else showConflict("All climbing kits have been claimed");
   };
+  const tieHint = "Grab and tie here. Grab the free end from the pile, carry it up and tie again.";
   function buildHint(built: Prop) {
     if (built.handling === "carry" && built.attachmentPoint === "Multiple")
-      return "Grab, then Activate to tie. Drag or swing. Tie again to link or wrap.";
+      return tieHint;
     if (built.handling === "carry" && built.attachmentPoint === "Single")
       return "Grab, then Activate near a solid object to attach.";
-    if (built.fieldTool) return hints[built.fieldTool] + (highTools.has(built.fieldTool) ? " · Stop and jump from each ledge" : built.fieldTool === "waterjet" ? " · One use" : " · Passive");
-    if (firesLine(built.name)) return "Stop + Jump to hook · Everyone can climb the rope";
-    if (rigs.includes(built.name)) return "Stop and jump below a ledge to climb";
+    if (built.fieldTool) {
+      const usage = highTools.has(built.fieldTool)
+        ? sandbox ? "Stop first" : "Stop first · One use"
+        : built.fieldTool === "waterjet" ? "One use" : "Passive";
+      return hints[built.fieldTool] + " · " + usage;
+    }
+    if (firesLine(built.name))
+      return "Stop + Jump to fire" + (sandbox ? " · Shared rope" : " · One shot · Each racer can climb once");
+    if (rigs.includes(built.name)) return "Stop and jump at a wall or pier to climb" + (sandbox ? "" : " once");
 
     if (built.hasMagnet)
       return built.switchedOff
@@ -2250,7 +2273,7 @@ export async function play() {
       }
       status.textContent =
         boundaryHint(at, surface) ??
-        (surface.climbPath === "cable" ? "Leave room under the wire for riders. Try moving it higher." :
+        (surface.climbPath === "cable" ? "Place both zip line posts over solid ground with room for riders." :
         !surface.round &&
         at.y + surface.h / 2 > bank &&
         Math.abs(at.x - 500) + surface.w / 2 > gap / 2
@@ -2440,7 +2463,7 @@ export async function play() {
     else if (idea.handling === "carry" && idea.attachmentPoint !== "Held")
       status.textContent = idea.attachmentPoint === "Single"
         ? "Grab, then Activate to attach to a solid surface."
-        : "Grab, then Activate to tie. Drag or swing. Tie again to link two objects or wrap one.";
+        : tieHint;
     else if (pickupWeight(idea) === "hard")
       status.textContent = `Heavy. Grab to carry at ${hardCarrySpeed * 100}% speed. Drop to regain full speed.`;
     else if (idea.waterRide && idea.heavy)
@@ -2898,8 +2921,11 @@ export async function play() {
     const lock = (device ?? collectible)?.buildKey;
     const route = (seat + scene.terrain.seed + Math.floor(scene.terrain.seed / 6)) % 6;
     const goal = device ?? target ?? scene.flag;
-    const aim = goal === scene.flag && r.rested > scene.terrain.base + 5
-      ? scene.terrain.mill + 298 + (route - 2) * 12 : goal.x;
+    let aim = goal.x;
+    if (goal === scene.flag && r.rested > scene.terrain.base + 5) {
+      const { grip, x } = ascentRoute(r);
+      aim = grip ? x : x + (route - 2) * 12;
+    }
     return { device, target, lock, goal, aim, route };
   }
   type Draft = {phrase: string; words: Map<string,string>; due: number};
@@ -3043,13 +3069,13 @@ export async function play() {
             const creek = scene.terrain.path?.creek;
             // Once above the river, walk to the next launch point before
             // casting. A premature leap would pull every racer to one cap.
-            if (goal === scene.flag && p.y < bank - 140 && p.y + 24 > scene.terrain.base + 5) up = false;
+            if (goal === scene.flag && p.y < bank - 140 && r.rested > scene.terrain.base + 5) up = false;
             if (r.target?.creator === s.i && !r.assists.has(r.target.useKey) &&
                 (r.target.climbPath === "cable" || r.target.waterRide)) {
               use = true;
               up = take = false;
             } else if (r.tether || r.rising) {
-              up = false;
+              up = !!r.rising?.manual;
               direction = 0;
               if (r.rising && ["flap","lift","vault","fan"].includes(r.rising.tool)) {
                 // Steer toward the next takeoff in the air. Wall tools
@@ -3062,6 +3088,10 @@ export async function play() {
                   if (Math.abs(dx) > 12) direction = Math.sign(dx);
                 }
               }
+            } else if (p.y < scene.terrain.base && r.rested > scene.terrain.base + 5) {
+              // Wait for the final cap to catch us before turning toward the flag.
+              up = false;
+              direction = 0;
             } else if (
               creek &&
               p.y > bank &&
