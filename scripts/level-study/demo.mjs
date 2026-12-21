@@ -1,0 +1,190 @@
+// Observe fresh Demo launches. Each page uses the real untimed room, six CPU
+// choices and successive course rotation. Only the generator receives a probe.
+import assert from "node:assert/strict";
+import {execFileSync} from "node:child_process";
+import {createHash} from "node:crypto";
+import {mkdirSync,writeFileSync,appendFileSync} from "node:fs";
+import {join} from "node:path";
+import {gzipSync} from "node:zlib";
+import {build,preview} from "vite";
+import {chromium} from "playwright";
+import {observePiers} from "./piers.mjs";
+
+const [out,port,list,arm="control",limit="14400",pool="7"]=process.argv.slice(2);
+const rooms=list.split(",").map(Number),censor=Number(limit);
+assert(rooms.every(n=>Number.isInteger(n)&&n>=0&&n<65536));
+assert.equal(new Set(rooms).size,rooms.length);
+assert(Number.isInteger(censor)&&censor>=14400&&!(censor%2));
+assert(["control","center","mirror","near","far","narrow","wide","span730","span760"].includes(arm));
+const git=(...args)=>execFileSync("git",args,{encoding:"utf8"}).trim();
+const sha=b=>createHash("sha256").update(b).digest("hex");
+assert.equal(git("status","--porcelain","--","src","package-lock.json","vite.config.ts"),"");
+const manifest={revision:git("rev-parse","HEAD"),src:git("rev-parse","HEAD:src"),rooms,arm,censor,started:new Date().toISOString()};
+mkdirSync(out);
+writeFileSync(join(out,"manifest.json"),JSON.stringify(manifest,null,2));
+function transform(source,id){
+  const patch=(needle,value)=>{
+    const parts=source.split(needle);
+    assert.equal(parts.length,2,needle);
+    source=parts[0]+value+parts[1];
+  };
+  const after=(needle,value)=>patch(needle,needle+"\n"+value);
+  if(id.endsWith("/edition/raceRoom.ts")){
+    patch("Math.floor(Math.random() * 65536)","globalThis.demoRoom");
+    return source;
+  }
+  if(id.endsWith("/edition/terrain.ts")){
+    const width={narrow:610,wide:790,span730:730,span760:760}[arm];
+    if(width)patch("610 + ((seed * 137 + Math.floor(seed / 6)) % 7) * 30",String(width));
+    if(arm==="near"||arm==="far")
+      patch("upstream ? left - 144 : creek.right + 176",arm==="near"?"upstream ? left - 112 : creek.right + 142":"upstream ? left - 176 : creek.right + 210");
+    if(arm==="center"||arm==="mirror")
+      patch("x: mill + offset,",arm==="mirror"?"x: mill + 436 - width - offset,":`
+        x: mill + offset + 218 - biome.profiles[index].at(-1)![0] - biome.profiles[index].at(-1)![2] / 2,`);
+    return source;
+  }
+  if(!id.endsWith("/edition/party.ts"))return observePiers(source,id);
+  after("const chalkClaim = creationWords(crossingPiece(\"climbing chalk\")!);",`
+    function traceDemo(){
+      const {terrain}=scene, {near,far,mill,base,path}=terrain;
+      const {left,right}=path.creek;
+      scene.racers.forEach((r,i)=>{
+        if(seats[i].finish!==null)return;
+        const p=r.body.translation();
+        const t = r.trace ??= {route:[], actions:{}, waterTicks:[0,0], typing:0, chalk:0};
+        if(r.typing)t.typing++;
+        if(r.sprint)t.sprint=(t.sprint??0)+1;
+        if(p.x>=near)t.nearTick??=ticks;
+        if(p.x>=far)t.farTick??=ticks;
+        if(p.x>=left)t.creekTick??=ticks;
+        if(p.x>=right)t.bankTick??=ticks;
+        if(p.x>=mill+270)t.millTick??=ticks;
+        if(p.x>=far && !t.firstDry && r.rested===bank && scene.launchReady(r,p))
+          t.firstDry=[ticks,p.x];
+        if(p.x>=right && !t.secondDry && r.rested===bank && scene.launchReady(r,p))
+          t.secondDry=[ticks,p.x];
+        for(const piece of [r.standing,r.mode?.item]){
+          if(!piece)continue;
+          const used=t.supports??=[];
+          let link=used.find(a=>a[0]===piece.name && a[1]===(piece.creator??null));
+          if(!link){link=[piece.name,piece.creator??null,ticks,0,p.x,p.x];used.push(link);}
+          link[3]++;link[5]=p.x;
+        }
+        if(p.y+24>=water){
+          if(p.x>=near&&p.x<=far)t.waterTicks[0]++;
+          if(p.x>=left&&p.x<=right)t.waterTicks[1]++;
+        }
+        if(r.assists.size>=3)t.third??=ticks;
+        if(r.chalk&&!t.touch){
+          const b=r.chalk.item.body.translation();
+          t.touch=[ticks,p.x,p.y,b.x,b.y,r.chalk.item.creator??null,r.chalk.doses,r.layer];
+        }
+        const active=r.tether??r.rising;
+        if(active&&active!==r.observedActive){
+          const item=r.tether?.tool??r.rising?.item;
+          if(item.climbingChalk){
+            if(!r.usedPickups.has(item)||(r.chalk?.doses??0)!==5-t.chalk)throw Error("unfunded");
+            t.chalk++;
+          }
+          t.route.push([ticks,p.x,p.y,item.name,item.creator??null,item.climbingChalk?"chalk":r.tether?"line":r.rising.tool]);
+        }
+        r.observedActive=active;
+        for(const key of [r.mode?.item?.name,r.activeTool,r.standing?.name])
+          if(key)t.actions[key]=(t.actions[key]??0)+1;
+        if(ticks%600===0)(t.samples??=[]).push([ticks,p.x,p.y,r.layer,r.assists.size,t.chalk]);
+      });
+    }
+    function reportDemo(censored){
+      if(!demo || raceSeconds!==Infinity || !shareItems || rematches || seats.some(s=>s.control!=="CPU"))throw Error("wrong room");
+      const {terrain}=scene;
+      const finishes=seats.map(s=>s.finish);
+      globalThis.emitRace({
+        room:roomSeed,profile:terrain.seed,hash:new URL(opening).hash,maker,wpm:speeds,ticks,
+        draws:scene.draws,censored,
+        scores:censored?null:raceScores(maker,finishes),
+        totals:censored?null:seats.map(s=>s.score),
+        racers:scene.racers.map((r,i)=>({
+          ...r.trace, finish:seats[i].finish,
+          built:scene.buildsBySeat[i].map(p=>p.name),
+          used:scene.buildsBySeat[i].filter(p=>r.assists.has(p.useKey)).map(p=>p.name),
+          assists:r.assists.size,at:r.finished?null:[r.body.translation().x,r.body.translation().y],
+        })),
+      });
+    }
+  `);
+  after("scene.startRace();\n    for (const prop of scene.props) playInstrument(prop);","scene.draws=[];");
+  after("receive(s.i, [\"buildCrossing\", turn(), draft.phrase]);",
+    "Object.assign(draft.observation,{submitted:ticks,accepted:own.length>count});");
+  after("drafts[s.i] = { phrase, words, due: ticks + Math.ceil(timing.seconds / scene.dt) };",`
+    const entry={seat:s.i,phrase,tick:ticks,x:p.x,y:p.y,layer:runner.layer,due:drafts[s.i].due,corrections:timing.corrections};
+    drafts[s.i].observation=entry;scene.draws.push(entry);
+  `);
+  patch("\n    ticks++;\n    scene.racers.forEach","\n    ticks++;\n    traceDemo();\n    scene.racers.forEach");
+  after("showCourse(maker);","reportDemo(false);");
+  patch("const dt = Math.max(0, Math.min(0.1, (now - last) / 1000));","const dt = 1/60;");
+  patch("}, 4000);","}, 1);");
+  patch("const density = frameWorld();",`
+    if(demo){
+      if(phase==="race"&&ticks>=${censor}){reportDemo(true);return;}
+      if(phase==="race"||phase==="ready")queueMicrotask(()=>frame(performance.now()));
+      else if(!(phase==="result"&&maker===5))setTimeout(()=>frame(performance.now()),1);
+      return;
+    }
+    const density = frameWorld();`);
+  return observePiers(source,id);
+}
+function verify(rows,room){
+  assert(rows.length&&rows.length<=6);
+  const totals=Array(6).fill(0);
+  for(const [m,r] of rows.entries()){
+    assert.equal(r.room,room);assert.equal(r.maker,m);assert.equal(r.profile,room*6+m);
+    assert.deepEqual(r.wpm,rows[0].wpm);assert.equal(r.racers.length,6);
+    if(r.censored){assert.equal(r.ticks,censor);assert.equal(r.scores,null);assert.equal(r.totals,null);assert.equal(m+1,rows.length);}
+    for(const [i,p] of r.racers.entries()){
+      assert.equal(p.assists,p.credits.at(-1)[1].length);
+      assert.equal(p.built.length,r.draws.filter(d=>d.seat===i&&d.accepted).length);
+      if(p.finish===null){assert(r.censored);continue;}
+      assert(p.finish<=r.ticks&&p.assists>=3);
+      if(r.censored)continue;
+      const earned=r.racers.filter(q=>q.finish>p.finish).length+Number(i===m);
+      assert.equal(earned,r.scores[i]);totals[i]+=earned;
+    }
+    if(!r.censored)assert.deepEqual(r.totals,totals);
+  }
+  assert(rows.length===6||rows.at(-1).censored);
+}
+const config={build:{outDir:"test-results/initial/"+port,emptyOutDir:true},logLevel:"error"};
+await build({...config,plugins:[{name:"observe-initial",enforce:"pre",transform}]});
+const server=await preview({...config,preview:{host:"127.0.0.1",port:Number(port),strictPort:true}});
+const browser=await chromium.launch();
+const record=data=>appendFileSync(join(out,"events.jsonl"),JSON.stringify({at:new Date().toISOString(),...data})+"\n",{flush:true});
+async function run(room){
+  const page=await browser.newPage();
+  const rows=[];let timer;
+  try{
+    let finish, fail;
+    const done=new Promise((resolve,reject)=>{finish=resolve;fail=reject;});
+    page.on("pageerror",fail);page.on("crash",()=>fail(Error("crash")));
+    await page.exposeFunction("emitRace",row=>{
+      rows.push(row);
+      if(row.censored||rows.length===6)finish();
+    });
+    await page.addInitScript(seed=>globalThis.demoRoom=seed,room);
+    await page.goto(server.resolvedUrls.local[0]);
+    await page.click("#demo");
+    timer=setTimeout(()=>fail(Error("observer timeout "+room)),120000);
+    await done;
+    verify(rows,room);
+    const bytes=gzipSync(JSON.stringify({room,arm,rows}));
+    writeFileSync(join(out,room+".json.gz"),bytes,{flag:"wx"});
+    const trace={room,sha256:sha(bytes),races:rows.length,censored:rows.at(-1).censored};
+    record(trace);console.log(JSON.stringify(trace));
+  } finally{clearTimeout(timer);await page.close();}
+}
+try{
+  let index=0;
+  await Promise.all(Array.from({length:Math.min(rooms.length,Number(pool))},async()=>{
+    while(index<rooms.length)await run(rooms[index++]);
+  }));
+  record({complete:true,rooms:rooms.length});
+}finally{await browser.close();await server.close();}
