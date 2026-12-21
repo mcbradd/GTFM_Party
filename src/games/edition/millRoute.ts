@@ -82,13 +82,14 @@ export function recoverySite(scene: Race, seat: number, route: Route) {
   // An ordinary jump to the next ledge can still activate a worn sail,
   // brake or glider in travel(). None of them can fund a walk or drop.
   // Stop deferring recovery on a failed jump, a return or the summit.
-  const airborne = !r.descending && r.layer < terrain.ledges.length &&
-    (r.ascending || r.layer > route.jumpedFrom) &&
+  const nextJump = !r.descending && r.layer < terrain.ledges.length &&
+    (r.ascending || r.layer > route.jumpedFrom);
+  const airborne = nextJump &&
     (["sail", "brake", "glide"] as const).some(role => {
       const tool = r.tools.get(role);
       return tool?.creator === seat && !r.assists.has(tool.useKey);
     });
-  return { stable, safeDrop, item, direction, airborne };
+  return { stable, safeDrop, item, direction, airborne, nextJump };
 }
 
 // Called once per ordered step on every peer, before creating the controls.
