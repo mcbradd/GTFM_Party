@@ -1,0 +1,113 @@
+{
+  "tree": "9153133e2164e919a8401a205e56f808baf36a3d",
+  "profile": 344513,
+  "maker": 0,
+  "frames": [
+    {
+      "ticks": 3900,
+      "goal": "P1 · Flume · 2/3 · For jumps · Try equip anchor · Reach the red flag",
+      "info": "",
+      "hidden": false
+    },
+    {
+      "ticks": 4140,
+      "goal": "P1 · Flume · Finish typing · Use different items 2/3 before flag · Reach the red flag",
+      "info": "",
+      "hidden": false
+    },
+    {
+      "ticks": 4345,
+      "goal": "P1 · Flume · 2/3 · Jump with anchor · Reach the red flag",
+      "info": "",
+      "hidden": false
+    },
+    {
+      "ticks": 4370,
+      "goal": "P1 · Flume · ← 7 · Use different items 2/3 before flag · Reach the red flag",
+      "info": "",
+      "hidden": false
+    }
+  ],
+  "hash": "#race=6.%5B344513%2C%5B728%2C268%5D%2C%5B%5B%22fixed%20tiny%20crate%22%2C242%2C300.75%5D%5D%2Cfalse%2C0%5D",
+  "goals": [
+    [
+      3898,
+      "P1 · Flume · 2/3 · Landing · Reach the red flag"
+    ],
+    [
+      3899,
+      "P1 · Flume · 2/3 · For jumps · Try equip anchor · Reach the red flag"
+    ],
+    [
+      3901,
+      "P1 · Flume · Finish typing · Use different items 2/3 before flag · Reach the red flag"
+    ],
+    [
+      4344,
+      "P1 · Flume · 2/3 · Jump with anchor · Reach the red flag"
+    ],
+    [
+      4354,
+      "P1 · Flume · ← 7 · Use different items 2/3 before flag · Reach the red flag"
+    ],
+    [
+      4412,
+      "You finished #3 36.767s"
+    ]
+  ],
+  "controls": [
+    [
+      3900,
+      256
+    ],
+    [
+      4332,
+      0
+    ],
+    [
+      4332,
+      "equip anchor",
+      "equip anchor · Flume · 3 created · All players · Brake your fall and sprint on landing · Passive"
+    ],
+    [
+      4344,
+      4
+    ],
+    [
+      4345,
+      0
+    ]
+  ],
+  "accepted": 4333,
+  "jump": 4354,
+  "credit": 4412,
+  "finish": [
+    4412,
+    5338,
+    4975,
+    3916,
+    5134,
+    4202
+  ],
+  "totals": [
+    4,
+    0,
+    2,
+    5,
+    1,
+    4
+  ],
+  "layer": 3,
+  "before": [
+    "fins",
+    "stick"
+  ],
+  "after": [
+    "fins",
+    "stick",
+    "anchor"
+  ],
+  "active": "brake",
+  "air": true,
+  "wrongMove": false
+}
