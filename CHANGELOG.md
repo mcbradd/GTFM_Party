@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+522.1** · [c7915ee](https://github.com/mcbradd/GTFM_Party/commit/c7915ee23586ab4c95b95f5515432e34df7d2400) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50755297308) · Built 2026-12-21T07:55:24.836Z
+Verified **v0.1.2+523.1** · [ea3c9b2](https://github.com/mcbradd/GTFM_Party/commit/ea3c9b204d735c65e3e32480fd9e7937ed120be9) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50756153458) · Built 2026-12-21T08:01:29.140Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-21 | [ea3c9b2](https://github.com/mcbradd/GTFM_Party/commit/ea3c9b204d735c65e3e32480fd9e7937ed120be9) | Reopen sandbox seats after an abrupt tab disconnect (&#35;42) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [c7915ee](https://github.com/mcbradd/GTFM_Party/commit/c7915ee23586ab4c95b95f5515432e34df7d2400) | Support direct shared placement, long item lists and returning guests (&#35;42) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [b96ea94](https://github.com/mcbradd/GTFM_Party/commit/b96ea9472ccdd5cbc6746bc412f29fa2784136a2) | Format sandbox history batching (&#35;42) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [72e0c2d](https://github.com/mcbradd/GTFM_Party/commit/72e0c2d22ba56a6628ff0366c70ba6b488e1abf3) | Spawn physical sandbox objects unless a collectible is requested (&#35;42) | [@mcbradd](https://github.com/mcbradd) | +1 |
