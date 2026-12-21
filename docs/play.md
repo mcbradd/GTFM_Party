@@ -32,9 +32,11 @@ While editing, the maker can undo or remove a placement to free its words and mo
 
 A modified item keeps its original class and reserves any new movement it gains. An amphibious car counts as both a road vehicle and a boat. A pump and a hose share a class. A fan provides a different action, so the same racer can build a fan and a pump. In Demo, **Built** marks a new creation. **Using** means the racer is operating an existing tool. Reusing it earns no extra build credit.
 
-Millwater has no built-in ladders, jump pads or recovery steps. Build your own crossings and climbs. Stop below a ledge and jump with equip fan, equip ball, equip pole or climbing claws. Land on the ledge before launching again. In water, move to either bank and jump to climb out.
+Millwater has no built-in ladders, jump pads or recovery steps. Stop below a ledge and jump with `equip fan`, `equip ball`, `equip pole` or climbing claws. Each ascent kit gives you one launch per race. Landing leaves it spent. Stand against solid rock or a mill pier and hold Up to climb by hand. You need a continuous grip all the way to the next ledge. In water, move to either bank and jump to climb out.
 
-Grappling guns, hooks, harpoons, climbing gloves and zip lines all spend the same claim. Stop and jump to fire a line at the first solid surface. A gold rope stays for everyone while the anchor holds. Jump at its lower end to climb. Down releases your grip. At higher ledges your own equipped launch tool takes priority.
+Ropes, hooks, harpoons, climbing gloves, grappling guns and zip lines share one claim. A loose line lands in a coil. **Grab** it with F, then press E to tie it to something within reach or choose **Tie here** on solid ground. Grab the free end again, hold Up to climb a rock or pier and press E at the ledge to **Tie end**. Two fixed knots at different heights make a climbable route. A rope tied to a moving object can tow it.
+
+Only a launcher such as a `rope gun` can fire a line. Stop and jump to fire. A miss spends the shot. Jump at the bottom of a completed line to climb it. Each racer gets one ascent on that line. Down releases your grip and ends your turn on the line. At higher ledges your own equipped launch tool takes priority.
 
 Watch for three dots next to a racer’s number. Computer players release their controls while typing. Each has a new typing speed every match, and correcting mistakes takes extra time. Gravity and moving platforms still affect them.
 
@@ -154,11 +156,11 @@ For an airborne route, try `a rug I can fly for each player` or `a bike and a fl
 
 Try `a tiny car and a ramp for each racer`. Place the car just left of the start and the ramp on the quay to the right, with its low end at ground level. Tap **Drive** and steer right up the slope. On foot, tap **Climb** beside the ramp. If both actions are in reach, use **Next action** to choose.
 
-Try `a zip line across the river` or `a long zip wire for each racer`. Place the left end just above the start, leaving room to hang underneath. Choose **Add parcel** and tap the wire to put the checkpoint at the right end. Tap **Zip** to travel right. Hold Right to speed up, Down to brake or Left to return. Tap **Exit** to drop, even over water. Each racer has a separate handle. Try `fast zipline` or `slow aerial runway` in **Your crossing**.
+Try `a zip line across the river` or `a long zip wire for each racer`. Place the left end just above the start. Both posts need solid ground and riders need room to hang underneath. Choose **Add parcel** and tap the wire to put the checkpoint at the right end. Tap **Zip** to travel right. Hold Right to speed up, Down to brake or Left to return. Tap **Exit** to drop, even over water. Each racer has a separate handle. Try `fast zipline` or `slow aerial runway` in **Your crossing**.
 
 For a downhill challenge, place a `playground slide`, `water slide` or `ice slide` and tap **Add parcel**, then tap the slide. Tap **Slide**, hold Up to climb to the parcel and release to slide back down. Hold Down to accelerate or tap **Exit** to step off. Try `a slow slide for each racer` or build a `fast slide` in **Your crossing**. Each racer controls their own descent.
 
-For a climbing challenge, try `a climbing rope and stairs for each racer`, `a tree for each player` or `a boulder for everyone`. Each racer can climb, pause and step off independently. These routes stay fixed. Choose **Add parcel** and tap the route to put one checkpoint at the top. Each racer must reach it. Try `stone stairs for each racer` or `a fixed ladder each`. For separate portable ladders, place the parcel on a shared ledge instead. Tap **Exit** partway up to let go.
+For a climbing challenge, try `stairs for each racer`, `a tree for each player` or `a boulder for everyone`. Each racer can climb, pause and step off independently. These routes stay fixed. Choose **Add parcel** and tap the route to put one checkpoint at the top. Each racer must reach it. Try `stone stairs for each racer` or `a fixed ladder each`. For separate portable ladders, place the parcel on a shared ledge instead. Tap **Exit** partway up to let go.
 
 Try `a short floating plank for each racer`. Place it above the middle of the channel. Run and jump onto it, then jump again to reach the far bank. Each copy drifts under its own load. Try `a log for each racer` for a shorter landing or `a bridge for each racer` for a fixed crossing. Maker placements don’t count toward the three different items each racer must build and use.
 
@@ -258,7 +260,7 @@ Place a **parked horse** before a low obstacle. Tap **Ride**, then drag up and f
 
 While climbing, riding or driving, **Exit** stays available. The **Grab** button changes to the nearby action, such as **Play** beside a bell or **Eat** beside an apple. Press **F** on a keyboard. Use **Next action** or **R** to choose between targets. Only players who use a switch get credit, even when everyone can hear it.
 
-Try a **long rope**, **magic beanstalk**, **cargo net**, **scaffolding** or **climbing wall** for a vertical route. As maker, place a fixed ladder, rope or vine through a one-way ledge. Everyone can climb it and step off at different heights. Shared climbs leave each racer’s three personal item credits unchanged. A **scaffold plank** is a horizontal deck. Add **climbable** to a wall or crate to make a way up, or **unclimbable** to a ladder to block that route.
+Try a **magic beanstalk**, **scaffolding** or **climbing wall** for a vertical route. As maker, place a fixed ladder through a one-way ledge. Everyone can climb it and step off at different heights. Shared climbs leave each racer’s three personal item credits unchanged. A **scaffold plank** is a horizontal deck. Add **climbable** to a wall or crate to make a way up, or **unclimbable** to a ladder to block that route.
 
 On touchscreens, hold on the course to magnify your aim. A check means the placement fits. Slide outside the course and release to cancel.
 
@@ -310,7 +312,7 @@ Build a `kayak`, `raft` or `jet ski`, run to the edge of the quay and tap **Driv
 
 Try a `rocket car`, `rocket bike`, `rocket boat` or `rocket-powered truck`. Tap **Drive** and steer to accelerate. A `rocket skateboard` keeps its **Ride** action and jump. Tap **Exit** to step off. A `jetpack` or a `rocket` gives you a midair jump.
 
-Build a `ramp` or `spiral staircase` and tap **Climb**. Drag up or right to climb and down or left to descend. Let go of the stick to pause. Tap **Exit** to step off. Try a `tall ladder` or `tall beanstalk`. To reach the arch above the starting quay, build a `giant tall long climbing rope`. Climb until your feet clear the lower ledge, then tap **Exit** to drop onto it.
+Build a `ramp` or `spiral staircase` and tap **Climb**. Drag up or right to climb and down or left to descend. Let go of the stick to pause. Tap **Exit** to step off. Try a `tall ladder` or `tall beanstalk`. To rig a rope at the starting quay, tie one end at your feet and carry the other up the rock behind you.
 
 Try a `tall cedar tree` beside the starting bank. Climb to the top, tap **Exit**, then jump diagonally toward the nearest ledge. For personal builds, `cedar` and `cedar tree` count once together. A `spruce tree` earns a separate credit when you use it.
 

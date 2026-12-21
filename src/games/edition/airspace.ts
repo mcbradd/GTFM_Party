@@ -1,6 +1,7 @@
 import R from "@dimforge/rapier2d-deterministic-compat";
 import { ceiling, pitch } from "./collapse";
 import type { Point, Prop } from "./river";
+import type { Binding } from "./attachments";
 import type { generateTerrain } from "./terrain";
 
 // More than the tallest adjacent rise (including its height variation),
@@ -27,6 +28,7 @@ export type Line = {
   head: Point;
   aim: Point;
   hit?: LineHit;
+  binding?: Binding;
   local?: Point;
   ticks: number;
 };

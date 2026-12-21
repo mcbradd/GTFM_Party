@@ -622,8 +622,6 @@ export async function play() {
     }
     return choices[index % choices.length].phrase;
   }
-  // Read the same restored layout that determines finish eligibility. Never
-  // trust a maker-supplied label or count another runner's progress as ours.
   // A launch can start under the arch. Hand climbing needs the solid
   // pier to its right, all the way up to the next deck.
   function ascentRoute(runner: (typeof scene.racers)[number]) {
@@ -634,6 +632,8 @@ export async function play() {
     const x = scene.terrain.mill + (grip ? 350 : 298);
     return { shot, manual, grip, x };
   }
+  // Read the same restored layout that determines finish eligibility. Never
+  // trust a maker-supplied label or count another runner's progress as ours.
   function onlineGoal(seat: number, devices: ReturnType<typeof scene.raceDevices>) {
     const racing = phase === "race";
     const runner = scene.racers[seat];
@@ -761,7 +761,8 @@ export async function play() {
         hint = (delta > 0 ? "→ " : "← ") + Math.round(Math.abs(delta)) + " · Mill";
         const next = scene.launchReady(runner, position) && target;
         if (next && Math.abs(next.x - position.x) < 32) hint += action;
-      } else if (!manual && scene.launchReady(runner, position) && target)
+      } else if ((!manual || runner.cargo?.item.attachmentPoint === "Multiple") &&
+          scene.launchReady(runner, position) && target)
         hint += action;
     }
     if (runner.impactTicks) hint += " · " + runner.impact;
@@ -2272,7 +2273,7 @@ export async function play() {
       }
       status.textContent =
         boundaryHint(at, surface) ??
-        (surface.climbPath === "cable" ? "Leave room under the wire for riders. Try moving it higher." :
+        (surface.climbPath === "cable" ? "Place both zip line posts over solid ground with room for riders." :
         !surface.round &&
         at.y + surface.h / 2 > bank &&
         Math.abs(at.x - 500) + surface.w / 2 > gap / 2

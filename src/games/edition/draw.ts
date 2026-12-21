@@ -4508,6 +4508,13 @@ export function painter(c: CanvasRenderingContext2D) {
         return scene.racers.find((r) => r.mode?.item === item)?.mode?.side;
     }
     for (const item of [...scene.props, ...scene.crossings[viewer] ?? []]) {
+      if (item.climbPath === "cable") {
+        const at = item.body.translation();
+        for (const foot of scene.cablePosts(item, at, scene.objectLayer(item)) ?? []) {
+          box(foot.x - 5, at.y, 10, foot.y - at.y, ink, 2);
+          box(foot.x - 2, at.y, 4, foot.y - at.y, "#ce9656", 1);
+        }
+      }
       if (!item.trip) continue;
       const at = item.body.translation();
       const y = at.y + item.h * (0.5 - item.trip.progress);

@@ -94,8 +94,19 @@ await build({
         );
         return inject(
           s,
-          "    ticks++;",
-          `    for(const r of scene.racers) {
+          "\n    ticks++;\n    scene.racers.forEach",
+          `
+      for(const r of scene.racers) {
+        const ascent = r.tether ?? r.rising;
+        if (ascent && ascent !== r.lastAscent) {
+          const tool = r.tether?.tool ?? r.rising.item;
+          if (tool) {
+            r.launched ??= new Set();
+            if (r.launched.has(tool)) throw Error("Reused " + tool.name + " at " + ticks);
+            r.launched.add(tool);
+          }
+        }
+        r.lastAscent = ascent;
         r.history ??= new Set();
         r.pathTaken ??= [];
         const pos = r.body.translation();
@@ -105,7 +116,8 @@ await build({
         for(const item of [r.mode?.item,r.standing,r.cargo?.item,r.tether?.hit && r.tether.tool,r.tools?.get(r.activeTool) ?? Array.from(r.usedPickups).find(o=>r.activeTool && o.fieldTool===r.activeTool),...Array.from(r.usedPickups).filter(o=>!o.fieldTool && !rigs.includes(o.name))])
           if(item?.name) r.history.add(item.name);
       }
-      ticks++;`,
+      ticks++;
+      scene.racers.forEach`,
         );
       },
     },

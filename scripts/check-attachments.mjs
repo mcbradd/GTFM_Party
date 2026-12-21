@@ -8,8 +8,30 @@ const server = await createServer({
   appType: "custom",
 });
 try {
-  const { coursePiece } = await server.ssrLoadModule("/src/games/edition/words.ts");
-  const { river, courseBounds } = await server.ssrLoadModule("/src/games/edition/river.ts");
+  const load = name => server.ssrLoadModule("/src/games/edition/" + name + ".ts");
+  const { coursePiece, creationWords } = await load("words");
+  const { river, courseBounds, crossingPiece, bank } = await load("river");
+  const { firesLine, hooks } = await load("raceTools");
+  for (const name of [
+    "rope", "ropes", "climbing rope", "fixed climbing ropes", "giant tall long climbing rope",
+    "rope with knots", "rope ladder", "chain ladder", "rope net", "climbing cord", "hemp rope",
+    "grappling hook", "tether", "grappling line", "grapnel", "harpoon", "string", "wire",
+    "rigid rope", "flying rope", "rope with wings", "rope with a ladder", "triggered climbing line",
+  ]) {
+    for (const piece of [crossingPiece(name), coursePiece(name)]) {
+      assert.equal(piece?.attachmentPoint, "Multiple", name);
+      assert.equal(piece.handling, "carry", name);
+      assert.ok(!piece.fixed && !piece.pickupOnly && !piece.climbPath && !piece.thrust &&
+        !piece.flying && !piece.launchSpeed && !piece.bouncy && piece.h <= 24, name);
+      assert.ok(piece.rigidity <= 3 && creationWords(piece, name).has("noun:effect/tether"), name);
+    }
+    assert.ok(!firesLine(name), name);
+  }
+  for (const kit of hooks) assert.equal(firesLine(kit), kit.endsWith("gun"), kit);
+  const issued = coursePiece("climbing rope for everyone").perRacer;
+  assert.ok(issued.attachmentPoint === "Multiple" && !issued.fixed && !issued.climbPath);
+  const mounted = coursePiece("a tower with a climbing rope");
+  assert.ok(mounted.fixed && mounted.attachedClimb && mounted.climbPath);
   for (const [name, mode] of Object.entries({
     ball: "Held",
     hook: "Single",
@@ -22,7 +44,7 @@ try {
     assert.equal(coursePiece(name)?.attachmentPoint, mode, name);
   for (const mode of [
     "drag",
-    "swing",
+    "reach",
     "wrap",
     "bridge",
     "pin",
@@ -45,7 +67,7 @@ try {
         mode === "held" ? -5 : 10,
       );
       const a =
-        mode === "swing"
+        mode === "reach"
           ? put("platform", 0, -130)
           : mode === "switch"
             ? put("fixed tiny triggered bell", -42, 0)
@@ -78,6 +100,18 @@ try {
         continue;
       }
       const activate = { use: true, requestedDevice: a };
+      if (mode === "reach") {
+        tick(activate);
+        assert.ok(!tool.binding && !r.tether, "A loose line cannot be cast to an overhead platform");
+        tick({ jump: true });
+        tick({}, 20);
+        assert.ok(r.deviceOptions.includes(a), "Jump within reach before tying");
+        tick(activate);
+        assert.ok(tool.binding?.first.item === a && !tool.binding.complete && !r.cargo);
+        tick({}, 140);
+        assert.ok(tool.body.translation().y > y && !r.tether, "The loose end falls under gravity");
+        continue;
+      }
       tick(activate, 1, mode === "contest" ? { take: true, requestedItem: a } : {});
       if (mode === "contest") {
         assert.ok(s.racers[5].cargo?.item === a && !tool.binding);
@@ -89,11 +123,12 @@ try {
         assert.equal(a.bound === tool, mode === "lasso");
         continue;
       }
-      assert.ok(r.cargo?.item === tool);
       if (mode === "switch") {
+        assert.ok(!r.cargo && !tool.binding.complete);
         tick(activate, 1, activate);
         assert.ok(!a.bound && s.racers[5].switched);
       } else if (mode === "bridge" || mode === "wrap") {
+        assert.ok(r.cargo?.item === tool);
         tick({ use: true, requestedDevice: b ?? a });
         assert.ok(!r.cargo && tool.binding?.second.item === (b ?? a));
         if (b) {
@@ -110,16 +145,61 @@ try {
         const before = a.body.translation().x;
         tick({ direction: 1 }, 45, { take: true, requestedItem: a });
         assert.ok(!s.racers[5].cargo);
-        if (mode === "drag") assert.ok(a.body.translation().x > before + 15);
-        else {
-          const top = r.body.translation();
-          assert.ok(top.y < y - 35 && top.x > x + 50);
-          tick({}, 180);
-          assert.ok(r.body.translation().x < top.x, "gravity swings back");
-        }
+        assert.ok(a.body.translation().x > before + 15);
         tick({ take: true });
         assert.ok(!r.cargo && !tool.binding);
       }
+    } finally {
+      s.dispose();
+    }
+  }
+  for (const shared of [true, false]) {
+    const s = river(undefined, undefined, undefined, courseBounds, 1);
+    try {
+      s.lineUp();
+      s.startRace();
+      const x = s.terrain.mill + 350;
+      const [r, other] = s.racers;
+      for (const p of s.racers) p.body.setTranslation({ x, y: bank - 24 }, true);
+      const tick = (input = {}, n = 1) => {
+        while (n--) s.race(s.racers.map((_, i) => ({ direction: 0, ...(i === 0 ? input : {}) })));
+      };
+      tick({}, 12);
+      assert.ok(s.buildCrossing(0, "climbing rope", shared));
+      assert.equal(s.buildCrossing(3, "rope gun", shared), false);
+      const coil = s.buildsBySeat[0][0];
+      tick({}, 40);
+      const grab = { take: true, requestedItem: coil };
+      tick(grab);
+      assert.ok(r.tieGround && r.cargo?.item === coil);
+      tick({ use: true });
+      tick({}, 50);
+      assert.ok(!r.cargo && coil.binding && !coil.binding.complete);
+      assert.ok(coil.body.translation().y > r.body.translation().y && !s.ropes.length);
+      assert.equal(s.ropeAt(r.body.translation(), r), undefined);
+      tick(grab);
+      assert.ok(r.cargo?.item === coil, "The tied coil still has a free end");
+      const start = r.body.translation();
+      const up = { vertical: -1 };
+      tick({ ...up, jump: true });
+      assert.ok(r.rising?.manual && !r.tether);
+      for (let n = 0; n < 315 && r.rising; n++) tick(up);
+      tick({}, 60);
+      assert.ok(r.cargo?.item === coil && r.tieGround && r.body.translation().y < start.y - 300,
+        "Carry the free end up a real pier");
+      tick({ use: true });
+      assert.ok(!r.cargo && coil.binding?.complete);
+      assert.equal(s.buildCrossing(1, "grappling hook", shared), false);
+      assert.ok(s.ropeAt(start, r));
+      assert.equal(!!s.ropeAt(start, other), shared);
+      if (shared) {
+        s.race(s.racers.map((_, i) => ({ direction: 0, jump: i !== 0 })));
+        assert.ok(s.racers.slice(1).every(p => p.tether?.tool === coil));
+        tick({}, 220);
+        assert.ok(s.racers.every(p => p.rested === r.rested));
+        assert.ok(s.racers.slice(1).every(p => !s.ropeAt(start, p) && !p.assists.size));
+      }
+      assert.equal(r.assists.size, 1);
     } finally {
       s.dispose();
     }

@@ -206,7 +206,7 @@ try {
     await blocked(p, "fire hose", ["Pip has already created the Pump"]);
     await blocked(p, "amphibious crate", ["Pearl has already created the Speedboat"]);
   });
-  for (const alias of ["rope gun", "grappling gun", "grapnel", "harpoon gun", "equip gloves"])
+  for (const alias of ["rope gun", "grappling gun", "grapnel", "harpoon gun", "equip gloves", "climbing rope", "fixed rope ladder"])
     await blocked(shared.seats[3], alias, ["Snip has already created the Zip line"]);
   await buildCrossing(shared.seats[0], "equip bike");
   for (const alias of ["cargo bicycle", "motorized scooter", "equip cycle"])
@@ -585,6 +585,32 @@ try {
       document.querySelector("header strong").innerText.includes("P1 builds"),
     ),
   );
+  // The quay has a climbable rock behind it. Walk the end up by hand on
+  // the new course, using only the actual action prompts on the client.
+  await host.click("#go");
+  await all((p) => p.waitForFunction(() => document.querySelector("time").innerText.includes("GO")));
+  const carrier = seats[1];
+  const prompt = text => carrier.locator("article.mine small").filter({ hasText: text })
+    .waitFor({ timeout: 5000 });
+  await buildCrossing(carrier, "climbing rope");
+  await prompt("Grab");
+  await carrier.keyboard.press("f", { delay: 90 });
+  await prompt("Tie here");
+  await carrier.keyboard.press("e", { delay: 90 });
+  await prompt("Grab");
+  assert.doesNotMatch(await carrier.innerText("#raceGoal"), /↑ Rope|Climbing/);
+  await carrier.keyboard.press("f", { delay: 90 });
+  await prompt("Drop");
+  await carrier.keyboard.down("w");
+  try {
+    await carrier.locator("#raceGoal").filter({ hasText: "Climbing · Hold ↑" }).waitFor({ timeout: 3500 });
+    await prompt("Tie end");
+  } finally {
+    await carrier.keyboard.up("w");
+  }
+  await carrier.keyboard.press("e", { delay: 90 });
+  await carrier.locator("[role=status]").filter({ hasText: "tied the free end here" }).waitFor({ timeout: 3500 });
+  console.log("P2 tied a climbing rope on the quay, picked up the coil and carried the free end up the rock");
   assert.deepEqual(errors, []);
   console.log(report);
   if (process.env.GITHUB_STEP_SUMMARY)
@@ -595,6 +621,7 @@ try {
         "\n\n" +
         report +
         "\n\nP1–3 rode P5’s zip line and P4–6 crossed P3’s plank with All players selected by default. With Creator only selected, P1, P3 and P5 activated the raised apple from the ground. P2, P4 and P6 still needed it, then jumped to collect it. All six created crossings, climbed two layers, dropped one, climbed again and finished." +
+        "\n\nEach finisher used one ascent kit and climbed the mill by hand. P2 rode P1’s launched line in the first race. In the rematch P2 tied one end of a climbing rope on the quay, picked up the coil, climbed the rock and tied the free end at the top." +
         "\n\nVerified named noun and adjective conflicts, rejected build recovery and reuse in later rounds. P6 missed the unaided jump, climbed out of the water, kept switch credit, built a crossing and finished. Finishers used at least three different creations on each generated field. All six courses, scores, maker handoffs and rematch agreed.\n",
     );
 } finally {
