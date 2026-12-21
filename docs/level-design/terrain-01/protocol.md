@@ -39,3 +39,9 @@ A distinct hypothesis is that the log's approach distance affects whether stock 
 ## Smaller upper alignment probe
 
 Before the bank-log probe, test a smaller directional change to the live upper tower. Use offsets 0, 68, 92 in place of 0, 92, 116. All upper ledges and the flag follow the existing offset. Preserve the 608 first landing, 368 upper viaduct, bearing dimensions, first landing position and all lower geometry. This shifts the upper grip 24 units west on two alignments without reversing direction. Both bearings remain within the first landing. Predict less lateral reach from a common landing and fewer inaccessible climbs while retaining two usable sides. Check real grip and landing contact, pace and finish access on each alignment. Reject a change that transfers stalls, eliminates a route or merely reverses the imbalance. Test against live on the same 21 rooms. Preserve the previous hypotheses and outcomes.
+
+## Compact verdict and wider second-deck hypothesis
+
+The compact offsets completed 19/21, with the same two stalled rooms as live. Close opposite-pier races fell from 68 to 62. Reject the change. The bank-log hypothesis above remains registered for a separate paired test.
+
+A further physical hypothesis concerns the second-deck catch after a vertical launch. Widen the upper viaduct decks after the first landing from 368 to 440 units, centered on the same tower axis. Keep the first 608-unit landing, bearing positions and all y coordinates. Verify the extended surfaces do not collide with other shelves and that all bearings retain real support. Predict more valid landings after imperfect lateral alignment, fewer repeated failed climbs and fewer unfinished paths. Record actual landings and movement, not merely predicted targets. Reject any new obstruction, shortcut, stall or loss of competitive alternatives. Compare the same 21 rooms with live and do not change AI or inputs.
