@@ -1,5 +1,13 @@
 # Game art check · Rendered mill approaches
 
+**Signed off for the corrected render on `2bcd64d`.** The conflicting tool instruction documented below is resolved. I compared native 390 × 844 and 1440 × 900 composites at the same ticks. All 70 records in `qa/mill-2bcd64d/frames/frames.json` and the three in `empty.json` match the revision's source tree `10868a37115076a7aa55df5f6b87208fd71665cc`. None carried a stale status message.
+
+- **One action.** Both viewport sizes show “Hold ↑ Chalk ×6” at 187409 tick 2355 and 11551 tick 2270, and “Try equip skis” at 11551 tick 4031. The former pole and ladder instructions are gone. The overview remains clear. A tiny empty status background remains visible without covering a cue.
+- **Independent views.** At 11551-empty tick 3800 the two racers overlap at the same grip. P1 sees “Need climbing gear” and 2/3. P2 sees both piers and one chalk dose. At 3815 only P2 is climbing. Both local numbers stay readable.
+- **Transitions.** I rechecked the portrait rope handoff, stop and release, crowded return, open draft, all three tap and release pairs, roof walk and 3/3 jump. Each current instruction remains readable with the goal. This sign-off covers the supplied corrected frames. The earlier preview below records the original defect.
+
+## Original review
+
 **Changes required on `cfca820`.** The [signed v2 guidance](../spec-v2.md#what-each-racer-sees) calls for one current action. The goal bar passes the sampled transitions. A second, persistent instruction contradicts it.
 
 ## Blocking observation
