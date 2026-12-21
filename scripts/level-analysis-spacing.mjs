@@ -24,7 +24,7 @@ function gaps(racers) {
   ];
 }
 
-function interval(changes) {
+export function interval(changes) {
   if (!changes.length) return null;
   let seed = 0x3210dcba;
   const means = Array.from({ length: 2500 }, () =>

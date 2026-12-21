@@ -415,6 +415,27 @@ function verifyReplay(out, run) {
   print({ matched: run.levels.length, archived: Object.keys(index.replays).length });
 }
 
+// A larger fresh panel is collected as successive independent 96-room blocks.
+// Re-read every raw profile and bootstrap once across the complete room set.
+function pairedBlocks(firstDir, secondDir) {
+  const a = load(firstDir),
+    b = load(secondDir);
+  for (const k of ["revision", "sourceTree", "seconds", "scripts", "openings", "scope"])
+    assert.deepEqual(a.manifest[k], b.manifest[k], k);
+  assert.equal(b.manifest.offset, a.manifest.offset + 96);
+  for (const { manifest, levels } of [a, b]) {
+    const expected = panel(manifest.offset, manifest.seconds === 45 ? 96 : 12);
+    assert.deepEqual(manifest.profiles, expected);
+    assert.deepEqual(
+      levels.map((l) => l.profile),
+      expected.toSorted((x, y) => x - y),
+    );
+  }
+  const levels = [...a.levels, ...b.levels].sort((x, y) => x.profile - y.profile);
+  assert.equal(new Set(levels.map((l) => Math.floor(l.profile / 6))).size, levels.length);
+  return { manifest: a.manifest, levels };
+}
+
 if (mode === "panel") print(panel(Number(first), Number(second)));
 else if (mode === "steps" || mode === "sample-steps") {
   const study = stepStudy();
@@ -426,7 +447,9 @@ else if (mode === "records") records(first, second);
 else if (mode === "replay") verifyReplay(first, load(second));
 else if (mode === "summary") print(summary(load(first)));
 else if (mode === "compare") print(compare(load(first), load(second)));
+else if (mode === "compare-blocks")
+  print(compare(pairedBlocks(first, second), pairedBlocks(process.argv[5], process.argv[6])));
 else
   throw Error(
-    "Expected panel, sample, archive, records, replay, summary, compare, steps or sample-steps. See docs/level-design.",
+    "Expected panel, sample, archive, records, replay, summary, compare, compare-blocks, steps or sample-steps. See docs/level-design.",
   );
