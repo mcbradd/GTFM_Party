@@ -1,3 +1,4 @@
+import { brace, rails, response } from "./placementArt";
 import type { Tool } from "./raceTools";
 import {
   cablePoint,
@@ -4474,18 +4475,6 @@ export function painter(c: CanvasRenderingContext2D) {
       )
         return scene.racers.find((r) => r.mode?.item === item)?.mode?.side;
     }
-    for (const mark of scene.impacts) {
-      const radius = 3 + (18 - mark.life) * 0.86;
-      const color = mark.kind === "splash" ? "#78ecff" : mark.kind === "bump" ? "#ff9753" :
-        mark.kind === "pickup" ? "#9cffb0" : "#ffe69d";
-      c.save();
-      c.globalAlpha = mark.life / 18;
-      for (let i = 0; i < 5; i++) {
-        const angle = i * Math.PI / 4;
-        disk(mark.x + radius * Math.cos(angle), mark.y - radius * Math.sin(angle), 2.2, color);
-      }
-      c.restore();
-    }
     for (const item of [...scene.props, ...scene.crossings[viewer] ?? []]) {
       if (!item.trip) continue;
       const at = item.body.translation();
@@ -4535,6 +4524,12 @@ export function painter(c: CanvasRenderingContext2D) {
       disk(head.x, head.y, 3, cream);
       c.restore();
     }
+    if (edition) {
+      for (const item of [...scene.props, ...scene.crossings[viewer] ?? []]) {
+        if (item.opacity >= 1) brace(c,scene,item);
+      }
+      scene.racers.forEach((r,i) => rails(c,r,seatColors[i],edition.reduced));
+    }
     const driver = scene.racers[viewer];
     const stowed =
       driver?.mode?.loadSide && driver.mode.kind !== "Climb" ? driver.cargo?.item : undefined;
@@ -4553,6 +4548,7 @@ export function painter(c: CanvasRenderingContext2D) {
         scene.rainDistance,
         riderFacing(crossing),
       );
+      if (edition && crossing.opacity >= 1) response(c,crossing,time,edition.reduced);
       c.restore();
     }
     for (const prop of scene.props) {
@@ -4582,6 +4578,7 @@ export function painter(c: CanvasRenderingContext2D) {
         scene.rainDistance,
         riderFacing(prop),
       );
+      if (edition) response(c,prop,time,edition.reduced);
       if (
         edition &&
         !prop.pickupOnly &&
@@ -4782,6 +4779,18 @@ export function painter(c: CanvasRenderingContext2D) {
       (scene.requiredCargo && scene.held() !== scene.requiredCargo)
     )
       c.globalAlpha = 0.45;
+    for (const mark of scene.impacts) {
+      const radius = edition?.reduced ? 12 : 3 + (18 - mark.life) * 0.86;
+      const color = mark.kind === "splash" ? "#78ecff" : mark.kind === "bump" ? "#ff9753" :
+        mark.kind === "pickup" ? "#9cffb0" : "#ffe69d";
+      c.save();
+      c.globalAlpha = edition?.reduced ? 1 : mark.life / 18;
+      for (let i = 0; i < 5; i++) {
+        const angle = i * Math.PI / 4;
+        disk(mark.x + radius * Math.cos(angle), mark.y - radius * Math.sin(angle), 2.2, color);
+      }
+      c.restore();
+    }
     if (!scene.taskFinish) flag(scene.flag, time, edition?.tagTop);
     c.globalAlpha = 1;
     for (const goal of [scene.flagSwitch, scene.secondTask]) {
@@ -4884,7 +4893,7 @@ export function painter(c: CanvasRenderingContext2D) {
         // Wading retains equipment and progress.
         const wet = edition.reduced ? 0 : Number(r.body.translation().y > water - 8);
         const p = r.body.translation();
-        if (r.activeTool && !r.mode) {
+        if (r.activeTool && r.activeTool !== "step" && !r.mode) {
           const role = r.activeTool;
           const side = ["vault","step","paddle","thrust","waterjet"].includes(role);
           const y = role === "lift" ? -39 : side || role === "climb" || role === "flap" ? 0 : 21;
