@@ -1,0 +1,272 @@
+{
+  "records": [
+    {
+      "room": 18536,
+      "turn": 1,
+      "seat": 4,
+      "owner": 4,
+      "tick": 782,
+      "center": [
+        1234,
+        240
+      ],
+      "creek": [
+        990,
+        1480
+      ],
+      "posts": [
+        [
+          944,
+          [
+            [
+              "bank",
+              320
+            ]
+          ]
+        ],
+        [
+          1524,
+          [
+            [
+              "bank",
+              320
+            ]
+          ]
+        ]
+      ],
+      "within": 490,
+      "finish": 4083,
+      "first": 4083,
+      "closeNonRiders": [
+        1,
+        5,
+        6
+      ],
+      "forward": 147,
+      "reverse": 0
+    },
+    {
+      "room": 20535,
+      "turn": 4,
+      "seat": 4,
+      "owner": 4,
+      "tick": 1436,
+      "center": [
+        2156,
+        210
+      ],
+      "creek": [
+        1940,
+        2430
+      ],
+      "posts": [
+        [
+          1866,
+          [
+            [
+              "bank",
+              320
+            ]
+          ]
+        ],
+        [
+          2446,
+          [
+            [
+              "bank",
+              320
+            ]
+          ]
+        ]
+      ],
+      "within": 490,
+      "finish": 4074,
+      "first": 4032,
+      "closeNonRiders": [
+        3
+      ],
+      "forward": 155,
+      "reverse": 0
+    },
+    {
+      "room": 34262,
+      "turn": 4,
+      "seat": 1,
+      "owner": 1,
+      "tick": 2078,
+      "center": [
+        2156,
+        210
+      ],
+      "creek": [
+        1940,
+        2430
+      ],
+      "posts": [
+        [
+          1866,
+          [
+            [
+              "bank",
+              320
+            ]
+          ]
+        ],
+        [
+          2446,
+          [
+            [
+              "bank",
+              320
+            ]
+          ]
+        ]
+      ],
+      "within": 490,
+      "finish": 4381,
+      "first": 4018,
+      "closeNonRiders": [
+        2,
+        5,
+        6
+      ],
+      "forward": 155,
+      "reverse": 0
+    },
+    {
+      "room": 36353,
+      "turn": 1,
+      "seat": 5,
+      "owner": 5,
+      "tick": 1046,
+      "center": [
+        1220,
+        210
+      ],
+      "creek": [
+        990,
+        1510
+      ],
+      "posts": [
+        [
+          930,
+          [
+            [
+              "bank",
+              320
+            ]
+          ]
+        ],
+        [
+          1510,
+          [
+            [
+              "bank",
+              320
+            ]
+          ]
+        ]
+      ],
+      "within": 510,
+      "finish": 4409,
+      "first": 4381,
+      "closeNonRiders": [
+        1,
+        6
+      ],
+      "forward": 155,
+      "reverse": 0
+    },
+    {
+      "room": 40194,
+      "turn": 1,
+      "seat": 3,
+      "owner": 3,
+      "tick": 824,
+      "center": [
+        1198.241943359375,
+        210
+      ],
+      "creek": [
+        990,
+        1480
+      ],
+      "posts": [
+        [
+          908.241943359375,
+          [
+            [
+              "log",
+              274
+            ],
+            [
+              "bank",
+              320
+            ]
+          ]
+        ],
+        [
+          1488.241943359375,
+          [
+            [
+              "bank",
+              320
+            ]
+          ]
+        ]
+      ],
+      "within": 488.241943359375,
+      "finish": 3804,
+      "first": 3767,
+      "closeNonRiders": [
+        6
+      ],
+      "forward": 155,
+      "reverse": 0
+    },
+    {
+      "room": 47611,
+      "turn": 4,
+      "seat": 6,
+      "owner": 6,
+      "tick": 1376,
+      "center": [
+        2156,
+        210
+      ],
+      "creek": [
+        1940,
+        2430
+      ],
+      "posts": [
+        [
+          1866,
+          [
+            [
+              "bank",
+              320
+            ]
+          ]
+        ],
+        [
+          2446,
+          [
+            [
+              "bank",
+              320
+            ]
+          ]
+        ]
+      ],
+      "within": 490,
+      "finish": 4042,
+      "first": 4042,
+      "closeNonRiders": [
+        3,
+        4
+      ],
+      "forward": 155,
+      "reverse": 0
+    }
+  ]
+}

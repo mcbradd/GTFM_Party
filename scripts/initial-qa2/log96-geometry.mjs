@@ -25,4 +25,6 @@ for(const file of readdirSync(join(root,'log96support')).filter(f=>f.endsWith('.
  }
  summary.rooms.push(room);
 }
-writeFileSync(out,JSON.stringify(summary,null,2)+'\n');
+for(const room of summary.rooms) room.contacts=room.contacts.map(c=>[c.turn,c.seat,c.first,c.last,c.ticks,c.startX,c.endX,c.credits,c.finish,c.third??null]);
+const rooms=summary.rooms;delete summary.rooms;
+writeFileSync(out,JSON.stringify({...summary,contactColumns:['turn','seat','first','last','ticks','startX','endX','credits','finish','third']},null,2).slice(0,-2)+',\n  "rooms": [\n'+rooms.map(r=>`    {"room":${r.room},"completed":${r.completed},"controlCompleted":${r.controlCompleted},"contacts":[\n${r.contacts.map(c=>'      '+JSON.stringify(c)).join(',\n')}\n    ]}`).join(',\n')+'\n  ]\n}\n');
