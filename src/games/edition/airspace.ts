@@ -1,6 +1,6 @@
-import { foundation } from "./foundations";
+import { archRadius, foundation } from "./foundations";
 import R from "@dimforge/rapier2d-deterministic-compat";
-import { ceiling, pitch } from "./collapse";
+import { ceiling, pitch, rise, type Shelf } from "./collapse";
 import type { Point, Prop } from "./river";
 import type { Binding } from "./attachments";
 import type { generateTerrain } from "./terrain";
@@ -35,6 +35,8 @@ export type Line = {
 };
 
 type Terrain = ReturnType<typeof generateTerrain>;
+export const gripTolerance = 14;
+const pierOffset = (s: Shelf) => archRadius(s) - 15;
 // Require a continuous grip from the takeoff to this particular cap.
 // Use the solid cores drawn by foundations.ts, excluding arch openings,
 // projecting beams and the eroded edges of the cliff.
@@ -49,8 +51,7 @@ export function hasGrip(t: Terrain, pos: Point, hook: Point) {
         case "left":
         case "pine": return Math.abs(dx - 42) <= 17;
         default: {
-          const radius = s.width < 180 ? 57 : s.kind === "arch" ? 108 : 147;
-          return Math.abs(dx - (radius - 15)) <= 14;
+          return Math.abs(dx - pierOffset(s)) <= gripTolerance;
         }
       }
     }));
@@ -72,6 +73,52 @@ export function anchor(t: Terrain, pos: Point, direction: number) {
     }
   }
   return best;
+}
+
+export type Pier = "left" | "right";
+type Grips = Partial<Record<Pier, number>>;
+
+// A neutral launch must resolve to this particular cap from a real floor.
+// A wall in the background can extend below the walkable bank into a gap.
+export function millGrips(t: Terrain, floorY: number, contact?: Point): Grips {
+  const grips: Grips = {};
+  for (const cap of t.shelves) {
+    if (cap.kind !== "mill" && cap.kind !== "viaduct") continue;
+    for (const b of cap.bearings) {
+      const ground = b.foot === "bank" || b.foot === "bed";
+      if ((ground ? t.base + rise : b.floor) !== floorY || floorY - cap.y > ascent) continue;
+      for (const side of ["left", "right"] as const) {
+        const center = b.x + (side === "left" ? -1 : 1) * pierOffset(cap);
+        const at = contact ?? { x: center, y: floorY - 24 };
+        const x = at.x;
+        if (Math.abs(x - center) > gripTolerance || Math.abs(at.y + 24 - floorY) > 2) continue;
+        if (ground) {
+          const path = t.path;
+          if (!path || x < path.creek.right ||
+            path.solids.some(s => x >= s.x && x <= s.x + s.width)) continue;
+        } else if (b.foot !== "viaduct" || !t.shelves.some(p =>
+          p.kind === b.foot && p.y === floorY && x >= p.x && x <= p.x + p.width)) continue;
+        const hook = anchor(t, at, 0);
+        if (hook && hook.y + 24 === cap.y && hook.x >= cap.x && hook.x <= cap.x + cap.width &&
+          Math.abs(hook.x - x) < 32 && hasGrip(t, at, hook)) grips[side] = center;
+      }
+    }
+  }
+  return grips;
+}
+
+// Both faces are usable without a reservation. An existing local preference
+// survives a small change at the midpoint but never a step into either band.
+export function nearerPier(grips: Grips, x: number, preferred?: Pier): Pier | undefined {
+  const { left, right } = grips;
+  if (left === undefined) return right === undefined ? undefined : "right";
+  if (right === undefined) return "left";
+  const l = Math.max(0, Math.abs(x - left) - gripTolerance);
+  const r = Math.max(0, Math.abs(x - right) - gripTolerance);
+  if (!l) return "left";
+  if (!r) return "right";
+  if (preferred && Math.abs(l - r) <= gripTolerance) return preferred;
+  return l === r ? undefined : l < r ? "left" : "right";
 }
 
 // Aircraft occupy the structural plane too. Keep the opening inside

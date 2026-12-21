@@ -120,6 +120,16 @@ export function preference(seed: number, phase: Phase) {
 
 type Race = ReturnType<typeof river>;
 
+export const buildLimit = 7;
+// Only these roles have an effect from a grounded step in travel().
+export const groundRoles = ["skate", "pedal", "stride", "roll", "race"] as const;
+const groundChoices = [...new Set(["equip skis", "equip bicycle", "equip boots", ...equipped(...groundRoles)])];
+export function recoveryChoices(scene: Race, seat: number) {
+  if (scene.buildsBySeat[seat].length >= buildLimit) return [];
+  const used = scene.racers[seat].assists;
+  return groundChoices.filter(phrase => !used.has(phrase.slice(6)));
+}
+
 // Yield fallbacks in travel order. A placement refusal or a rival's
 // earlier claim can exhaust a whole phase without spending a build.
 export function* buildPriorities(scene: Race, seat: number, lane: number, opening: boolean) {

@@ -1,6 +1,7 @@
-import { attachmentLabel } from "./attachments";
+import { anchorPosition, attachmentLabel } from "./attachments";
 import { typingSpeed, typingTime } from "./typing";
-import { randomRoll, preference, choices, buildPriorities } from "./raceChoices";
+import { randomRoll, preference, choices, buildPriorities, recoveryChoices, buildLimit } from "./raceChoices";
+import { advanceMillRoute, chalkCue, millRoute, recoverySite, releaseHint } from "./millRoute";
 import { hints, highTools } from "./raceTools";
 import R from "@dimforge/rapier2d-deterministic-compat";
 import { instruments } from "../../audio/instruments";
@@ -323,8 +324,11 @@ export async function play() {
       jumpButton: false,
       up: false,
       down: false,
+      direction: 0,
     };
   });
+  let millRoutes = seats.map(millRoute);
+  const rejected = new Set<string>();
   let maker = 0;
   let rematches = 0,
     roomSeed = 0;
@@ -599,6 +603,7 @@ export async function play() {
   }
   const goalBar = get("#raceGoal");
   const goalText = document.createElement("span");
+  let pierDirection = 0;
   const switchName = document.createElement("button");
   switchName.hidden = true;
   switchName.title = "Next action (R) · Previous action (Shift+R)";
@@ -621,8 +626,8 @@ export async function play() {
     }
     return choices[index % choices.length].phrase;
   }
-  // A launch can start under the arch. Grip equipment needs the solid
-  // pier to its right, all the way up to the next deck.
+  // Keep the bank rendezvous and non-chalk equipment approaches.
+  // Elevated chalk choices use the actual bearings in millRoute.
   function ascentRoute(runner: (typeof scene.racers)[number]) {
     const shot = runner.rig && firesLine(runner.rig.name);
     const tool = [...runner.tools.keys()].find(t => highTools.has(t));
@@ -630,6 +635,28 @@ export async function play() {
     const grip = (noKit && !!runner.chalk) || tool === "climb" || (!!runner.rig && !shot);
     const x = scene.terrain.mill + (grip ? 350 : 298);
     return { shot, noKit, grip, x };
+  }
+  function recoveryHint(seat: number) {
+    const site = recoverySite(scene, seat, millRoutes[seat]);
+    if (!site) return;
+    const r = scene.racers[seat];
+    const controls = seats[seat];
+    if (controls.down) return "Release ↓";
+    if (!site.stable) return "Landing";
+    const release = releaseHint(controls);
+    if (release) return release;
+    if (!site.item) {
+      if (pendingBuilds.length) return "Checking word";
+      const phrase = recoveryChoices(scene, seat).find(phrase => {
+        if (rejected.has(phrase)) return false;
+        const item = crossingPiece(phrase);
+        return item && !scene.words.conflicts(creationWords(item, phrase)).length;
+      });
+      return phrase ? "Try " + phrase : "Need another item use";
+    }
+    if (r.layer) return site.safeDrop ? "Tap ↓ · Mill roof" : "No safe drop here";
+    if (!site.direction || r.momentum) return "Stop";
+    return "Walk with " + site.item.word + (site.direction > 0 ? " →" : " ←");
   }
   // Read the same restored layout that determines finish eligibility. Never
   // trust a maker-supplied label or count another runner's progress as ours.
@@ -683,7 +710,7 @@ export async function play() {
       }
     }
     if (scene.parcel && !(racing && runner.collected)) tasks.push("Touch the parcel");
-    const label = tasks.length ? tasks.join(" + ") + " → Flag" : "Reach the red flag";
+    const label = tasks.length ? tasks.join(" + ") + " · then flag" : "Reach the red flag";
     const dx = scene.flag.x - runner.body.translation().x;
     const craft = runner.mode?.item;
     const summit = scene.terrain.ledges.at(-1)!;
@@ -692,7 +719,10 @@ export async function play() {
     const section =
       position.y > bank - 180 && path?.sections.find((s) => Math.abs(position.x - s.x) < 350);
     const height = Math.round(position.y + 24 - scene.terrain.base);
-    const location = runner.layer
+    const onRoof = !runner.layer && scene.launchReady(runner, position) &&
+      scene.terrain.shelves.some(s => s.kind === "mill" && s.y === runner.rested &&
+        Math.abs(position.y + 24 - s.y) <= 2 && position.x >= s.x && position.x <= s.x + s.width);
+    const location = onRoof ? "Mill roof" : runner.layer
       ? scene.terrain.biome.layers[runner.layer].name
       : section
         ? { log: "Fallen tree", bluff: "Rock bluff", creek: "Creek" }[section.kind]
@@ -736,34 +766,61 @@ export async function play() {
       hint += " · " + names.join("/") + (held.size === 1 ? " key" : " keys");
       if (held.size > 3) hint += " +" + (held.size - 3);
     }
-    if (runner.tether || runner.rising) {
+    pierDirection = 0;
+    const controls = seats[seat];
+    const typing = document.activeElement === crossingInput || runner.typing;
+    const recovery = racing && !typing && recoveryHint(seat);
+    if (typing) {
+      hint = "Finish typing";
+    } else if (runner.tether || runner.rising) {
       const line = runner.tether;
       const source = line ? (line.tool.creator === seat ? line.tool.word : "Shared rope")
         : runner.rising?.item.word;
-      hint += " · Climbing" + (source ? " · " + source : "");
+      hint = "Climbing" + (source ? " · " + source : "");
+    } else if (recovery) {
+      hint = recovery;
+    } else if (runner.cargo && (runner.layer || onRoof) && runner.assists.size < required) {
+      hint = "Drop cargo";
     } else if (path && height > 5 && !runner.layer && !craft) {
       const { shot, noKit, grip, x } = ascentRoute(runner);
       const target = anchor(scene.terrain, position, 0);
-      const action = runner.cargo && runner.cargo.item.attachmentPoint !== "Multiple"
-        ? " · Drop cargo to climb"
-        : noKit && !runner.chalk ? " · Need climbing gear"
-        : grip && (!target || !hasGrip(scene.terrain, position, target))
-        ? " · Move to a wall or pier"
-        : noKit ? " · Hold ↑ Chalk ×" + runner.chalk?.doses : shot ? " · Stop + ↑ Fire" : grip ? " · Stop + ↑ Climb" : " · Stop + ↑ Launch";
+      const ready = scene.launchReady(runner, position);
+      const aligned = ready && target && Math.abs(target.x - position.x) < 32 &&
+        runner.rested - target.y - 24 <= ascent;
+      const link = runner.cargo?.item.binding;
+      const knot = link?.first.body.isFixed() && anchorPosition(link.first);
+      const tooShort = knot && target &&
+        Math.hypot(position.x - knot.x, target.y + 24 - knot.y) > link!.length;
+      const action = runner.cargo && (runner.cargo.item.attachmentPoint !== "Multiple" || tooShort)
+        ? "Drop cargo to climb"
+        : noKit && !runner.chalk ? "Need climbing gear"
+        : grip && (!target || !hasGrip(scene.terrain, position, target)) ? "Move to a wall or pier"
+        : noKit ? releaseHint(controls) || (runner.jumpBuffer || runner.liftTicks || runner.stride
+          ? "Wait for footing" : "Hold ↑ Chalk ×" + runner.chalk?.doses)
+        : shot ? "Stop + ↑ Fire" : grip ? "Stop + ↑ Climb" : "Stop + ↑ Launch";
+      const cue = chalkCue(scene, seat, millRoutes[seat], controls);
       if ((runner.grace || runner.body.linvel().y >= -1) && position.y > bank &&
           (Math.abs(position.x - path.creek.right) < 110 || Math.abs(position.x - scene.terrain.far) < 110))
         hint = "↑ Bank";
-      else if (!runner.cargo && scene.launchReady(runner, position) && scene.ropeAt(position, runner) &&
+      else if (!runner.cargo && ready && scene.ropeAt(position, runner) &&
           (noKit || shot || position.y >= bank - 140))
-        hint = "Stop + ↑ Rope";
-      else if (!hint.includes("↑ Leap") && position.x > scene.terrain.mill - 50) {
+        hint = releaseHint(controls) ? "Rope · " + releaseHint(controls) : "↑ Rope";
+      else if (cue) {
+        hint = cue.hint;
+        pierDirection = cue.direction ?? 0;
+      } else if (!hint.includes("↑ Leap") && position.x > scene.terrain.mill - 50) {
         const delta = x - position.x;
-        hint = (delta > 0 ? "→ " : "← ") + Math.round(Math.abs(delta)) + " · Mill";
-        const next = scene.launchReady(runner, position) && target;
-        if (next && Math.abs(next.x - position.x) < 32) hint += action;
-      } else if ((!noKit || runner.cargo?.item.attachmentPoint === "Multiple") &&
-          scene.launchReady(runner, position) && target)
-        hint += action;
+        if (runner.liftTicks) hint = "Lifting";
+        else if (position.y < bank - 140 && (!ready || Math.abs(position.y + 24 - runner.rested) > 2)) hint = "Landing";
+        else if (position.y < bank - 140 && noKit && !runner.chalk) hint = "Need climbing gear";
+        else if (noKit && aligned && (!runner.chalk || hasGrip(scene.terrain, position, target)))
+          hint = action;
+        else {
+          hint = (delta > 0 ? "→ " : "← ") + Math.round(Math.abs(delta)) + " · Mill";
+          if (aligned) hint += " · " + action;
+        }
+      } else if ((!noKit || runner.cargo?.item.attachmentPoint === "Multiple") && aligned)
+        hint = noKit ? action : hint + " · " + action;
     }
     if (runner.chalk && !hint.includes("Hold ↑ Chalk")) hint += " · Chalk ×" + runner.chalk.doses;
     if (runner.impactTicks) hint += " · " + runner.impact;
@@ -772,8 +829,10 @@ export async function play() {
       hint += left < 100 ? " · Stand on a ledge to recharge" : " · Lift left " + left;
     }
     if (runner.liftTicks) hint += " · Lift " + Math.ceil(runner.liftTicks / 120) + "s";
-    if (runner.assists.size < required)
-      hint += " · Use different items " + runner.assists.size + "/" + required;
+    const count = runner.assists.size + "/" + required;
+    if (runner.assists.size < required && !recovery)
+      hint += " · Use different items " + count + (position.y < bank - 140 ? " before flag" : "");
+    else hint = count + " · " + hint;
     if (racing && runner.finished) crossingForm.hidden = true;
     const text =
       racing && !demo
@@ -1661,6 +1720,7 @@ export async function play() {
       // The word menu explains unknown words and offers corrections.
     }
     if (blocked) {
+      rejected.add(phrase.trim().toLowerCase());
       showConflict(blocked);
       return;
     }
@@ -1683,6 +1743,7 @@ export async function play() {
   }
   function buildReply(accepted: boolean) {
     const request = pendingBuilds.shift();
+    if (request && !accepted) rejected.add(request.phrase.trim().toLowerCase());
     if (request?.draft !== undefined) {
       if (request.draft !== draftId) return false;
       crossingInput.value = accepted ? "" : request.phrase;
@@ -2683,6 +2744,8 @@ export async function play() {
     pendingBuilds.length = 0;
     blockedUntil = 0;
     nextBuild.fill(0);
+    millRoutes = seats.map(millRoute);
+    rejected.clear();
     for (const seat of seats) seat.builtUntil = 0;
     drafts.fill(undefined);
     failed.forEach(set => set.clear());
@@ -2704,6 +2767,7 @@ export async function play() {
     ticks = lag = 0;
     seats.forEach((s) => {
       s.nextCargo = s.nextDevice = s.take = s.use = s.up = s.jumpButton = s.down = false;
+      s.direction = 0;
     });
     const first = scene.openingGoal();
     title.textContent = first.x < scene.startPoint.x ? "← Start left!" : "Start right! →";
@@ -2931,10 +2995,11 @@ export async function play() {
       aim = grip ? x : !r.chalk ? scene.terrain.mill + 320 : x + (route - 2) * 12;
       const log = scene.terrain.path?.solids.find(p => p.kind === "log");
       if (log) aim = Math.max(aim, log.x + log.width + 22);
+      if (grip) aim = millRoutes[seat].aim ?? aim;
     }
     return { device, target, lock, goal, aim, route };
   }
-  type Draft = {phrase: string; words: Map<string,string>; due: number};
+  type Draft = {phrase: string; words: Map<string,string>; due: number; recovery?: boolean};
   const drafts: (Draft | undefined)[] = Array(6);
   const failed = seats.map(() => new Set<string>());
   let speeds: number[] = [];
@@ -2954,7 +3019,11 @@ export async function play() {
         if (ticks < draft.due && !runner.finished) continue;
         drafts[s.i] = undefined;
         masks[s.i] = neutral;
-        if (!runner.finished) {
+        if (!runner.finished && own.length < buildLimit) {
+          if (draft.recovery) {
+            const site = recoverySite(scene, s.i, millRoutes[s.i]);
+            if (!site?.stable || site.item || !recoveryChoices(scene, s.i).includes(draft.phrase)) continue;
+          }
           const count = own.length;
           receive(s.i, ["buildCrossing", turn(), draft.phrase]);
           if (own.length === count) failed[s.i].add(draft.phrase);
@@ -2962,14 +3031,15 @@ export async function play() {
         }
         continue;
       }
-      if (runner.finished || runner.mode || runner.rising || runner.tether || runner.liftTicks) continue;
+      if (runner.finished || runner.mode || runner.rising || runner.tether || runner.liftTicks ||
+        own.length >= buildLimit) continue;
       // Finish the jump or fall before starting a new word.
       if (!runner.grace || Math.abs(runner.body.linvel().y) > 16) continue;
       const { goal, lock, route } = cpuTarget(s.i);
       if (ticks < nextBuild[s.i]) continue;
       nextBuild[s.i] = ticks + 18;
       const p = runner.body.translation();
-      function choose(options: string[]) {
+      function choose(options: string[], recovery = false) {
         for (const phrase of options) {
           const idea = crossingPiece(phrase);
           if (!idea || failed[s.i].has(phrase)) continue;
@@ -2978,9 +3048,16 @@ export async function play() {
             drafts.some(other => other && [...words.keys()].some(key => other.words.has(key)))) continue;
           const timing = typingTime(phrase, speeds[s.i], randomRoll(seed*97 + ticks*13 + s.i));
           drafts[s.i] = { phrase, words, due: ticks + Math.ceil(timing.seconds / scene.dt) };
+          if (recovery) drafts[s.i]!.recovery = true;
           masks[s.i] = [typingBit,0,0];
           return true;
         }
+      }
+      const site = recoverySite(scene, s.i, millRoutes[s.i]);
+      if (site) {
+        if (site.stable && !site.item && !s.direction && !s.down && !s.up)
+          choose(recoveryChoices(scene, s.i), true);
+        continue;
       }
       if (own.length && lock) {
         const phrase = availableKey(s.i, lock);
@@ -3006,6 +3083,8 @@ export async function play() {
           down = false;
         const racer = scene.racers[s.i];
         racer.typing = !!(inputs && inputs[s.i][0] & typingBit);
+        const mill = millRoutes[s.i];
+        if (room && !sandbox) advanceMillRoute(scene, s.i, mill, s, s.control === "CPU");
         const cpuTyping = s.control === "CPU" && racer.typing;
         if (inputs && s.control !== "CPU") {
           const mask = inputs[s.i][0];
@@ -3018,6 +3097,9 @@ export async function play() {
           nextDevice = !!(mask & (128 | previousDevice));
         } else if (cpuTyping) {
           // Keep controls neutral until the draft is submitted.
+        } else if (s.control === "CPU" && mill.phase) {
+          down = mill.phase === "drop";
+          direction = mill.direction;
         } else if (s.control === "CPU") {
           const r = scene.racers[s.i],
             p = r.body.translation();
@@ -3114,8 +3196,7 @@ export async function play() {
               direction = 0;
               const atMill = goal === scene.flag && r.rested > scene.terrain.base + 5;
               const waiting = atMill && r.rested === bank && !r.chalk && !scene.ropeAt(p, r) &&
-                (drafts.some(d => d?.phrase === "climbing chalk") ||
-                  !scene.words.conflicts(chalkClaim).length);
+                !scene.words.conflicts(chalkClaim).length;
               up = !s.up && !waiting && scene.launchReady(r, p);
             }
           }
@@ -3187,6 +3268,7 @@ export async function play() {
         s.jumpButton = button;
         s.up = up;
         s.down = down;
+        s.direction = direction;
         return move;
       }),
     );
@@ -3353,6 +3435,7 @@ export async function play() {
         reduced: reduced.matches,
         tagTop,
         identify: inspectPoint,
+        pierDirection: phase === "race" && !demo && !sandbox && !display ? pierDirection : 0,
       },
     );
     context.restore();
