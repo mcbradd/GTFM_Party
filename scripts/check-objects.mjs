@@ -156,10 +156,22 @@ try {
         return { getContext: () => ctx };
       },
     };
+    // Node has no Canvas Path2D. Keep vector data in the same drawing trace
+    // as the rectangles so changes to an inlay are visible to the comparison.
+    const nativePath = globalThis.Path2D;
+    globalThis.Path2D ??= class {
+      constructor(data) {
+        this.data = data;
+      }
+    };
+    ctx.fill = (path) => {
+      if (path?.data) result.push(["path", path.data, ctx.fillStyle]);
+    };
     ctx.createPattern = () => idea.pattern;
     try {
       painter(ctx).icon(idea);
     } finally {
+      if (!nativePath) delete globalThis.Path2D;
       delete globalThis.document;
     }
     return result;
