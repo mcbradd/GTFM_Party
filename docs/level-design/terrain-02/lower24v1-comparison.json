@@ -1,0 +1,356 @@
+{
+  "base": {
+    "revision": "e743e772e8d15c96f3530c4c4b8052ca420ee61b",
+    "src": "6381dfd48f9ac21c5e9e6b5edb8a6e7e30537a95",
+    "observer": "6b10c89d75074f39055af90e651963e64c03c6f10731cd87aa34fe4750d6e1a0",
+    "piers": "3cb18361ca027024b75c8ce4a5932d50a1ab933e19c280cfbab8be0e9ff8c9e0",
+    "geometryCheck": "85e5adf1045a48a1c0dfe053ac80443a454ced7813c557d73a46d76c5a7086ab",
+    "rooms": [
+      14150,
+      19450,
+      13481,
+      14960,
+      600,
+      10577,
+      22234,
+      28622,
+      16955,
+      2963,
+      21815,
+      31017,
+      10966,
+      28985,
+      1803,
+      30672,
+      15577,
+      4021,
+      3662,
+      3233,
+      17332
+    ],
+    "arm": "live",
+    "censor": 14400,
+    "inlet": false,
+    "shore": true,
+    "attribution": true,
+    "measureWindow": 0,
+    "pathTrace": true,
+    "targetTrace": false,
+    "started": "2026-12-21T22:26:54.459Z"
+  },
+  "candidate": {
+    "revision": "cbf15a01760faec91fa39b9576a7d12953ff9572",
+    "src": "6381dfd48f9ac21c5e9e6b5edb8a6e7e30537a95",
+    "observer": "6da783521b9f01c8faa0974ec44d2f0f79e9898f68b43c75a83a73022d4c53c3",
+    "piers": "3cb18361ca027024b75c8ce4a5932d50a1ab933e19c280cfbab8be0e9ff8c9e0",
+    "geometryCheck": "b1126bf6205674ba1e184bf6a283ada220a44b5c9de1abf16ab9a3d2aa9fa707",
+    "rooms": [
+      14150,
+      19450,
+      13481,
+      14960,
+      600,
+      10577,
+      22234,
+      28622,
+      16955,
+      2963,
+      21815,
+      31017,
+      10966,
+      28985,
+      1803,
+      30672,
+      15577,
+      4021,
+      3662,
+      3233,
+      17332
+    ],
+    "arm": "lower24",
+    "censor": 14400,
+    "inlet": false,
+    "shore": true,
+    "attribution": true,
+    "measureWindow": 0,
+    "pathTrace": true,
+    "targetTrace": false,
+    "started": "2026-12-21T22:35:53.448Z"
+  },
+  "comparison": {
+    "rooms": 21,
+    "scheduled": 126,
+    "observedA": 95,
+    "observedB": 95,
+    "primaryA": 95,
+    "primaryB": 95,
+    "primaryDelta": 0,
+    "interval": [
+      0,
+      0
+    ],
+    "joint": 126,
+    "originalCutoff": 96,
+    "riders": 466,
+    "fullA": 21,
+    "fullB": 21,
+    "censoredPairs": [],
+    "stalls": [],
+    "medianFirst": [
+      3974.5,
+      3982
+    ],
+    "medianLast": [
+      4896,
+      4900.5
+    ],
+    "meanDelay": 6.272486772486772,
+    "slowMeanDelay": -7.397435897435898,
+    "severe": [],
+    "wetA": [
+      45626,
+      115218
+    ],
+    "wetB": [
+      45626,
+      115218
+    ],
+    "longA": [
+      113,
+      565
+    ],
+    "longB": [
+      113,
+      565
+    ],
+    "turnLong": [
+      [
+        [
+          18,
+          96
+        ],
+        [
+          18,
+          96
+        ]
+      ],
+      [
+        [
+          17,
+          102
+        ],
+        [
+          17,
+          102
+        ]
+      ],
+      [
+        [
+          20,
+          105
+        ],
+        [
+          20,
+          105
+        ]
+      ],
+      [
+        [
+          17,
+          89
+        ],
+        [
+          17,
+          89
+        ]
+      ],
+      [
+        [
+          22,
+          88
+        ],
+        [
+          22,
+          88
+        ]
+      ],
+      [
+        [
+          19,
+          85
+        ],
+        [
+          19,
+          85
+        ]
+      ]
+    ],
+    "turnN": [
+      21,
+      21,
+      21,
+      21,
+      21,
+      21
+    ],
+    "groups": {
+      "turn1": {
+        "rounds": 21,
+        "base": 19,
+        "candidate": 19
+      },
+      "width790": {
+        "rounds": 18,
+        "base": 11,
+        "candidate": 11
+      },
+      "policyAtLeast760": {
+        "rounds": 36,
+        "base": 27,
+        "candidate": 27
+      },
+      "turn2": {
+        "rounds": 21,
+        "base": 14,
+        "candidate": 14
+      },
+      "width700": {
+        "rounds": 18,
+        "base": 14,
+        "candidate": 14
+      },
+      "policyBelow760": {
+        "rounds": 90,
+        "base": 68,
+        "candidate": 68
+      },
+      "turn3": {
+        "rounds": 21,
+        "base": 16,
+        "candidate": 16
+      },
+      "width610": {
+        "rounds": 18,
+        "base": 13,
+        "candidate": 13
+      },
+      "turn4": {
+        "rounds": 21,
+        "base": 17,
+        "candidate": 17
+      },
+      "width730": {
+        "rounds": 18,
+        "base": 15,
+        "candidate": 15
+      },
+      "turn5": {
+        "rounds": 21,
+        "base": 15,
+        "candidate": 15
+      },
+      "width640": {
+        "rounds": 18,
+        "base": 11,
+        "candidate": 11
+      },
+      "turn6": {
+        "rounds": 21,
+        "base": 14,
+        "candidate": 14
+      },
+      "width760": {
+        "rounds": 18,
+        "base": 16,
+        "candidate": 16
+      },
+      "width670": {
+        "rounds": 18,
+        "base": 15,
+        "candidate": 15
+      }
+    },
+    "pierClose": [
+      95,
+      95
+    ],
+    "rejections": [
+      {
+        "accepted": 2456,
+        "not planted": 1,
+        "no reachable route": 26,
+        "no legal placement": 15
+      },
+      {
+        "accepted": 2454,
+        "not planted": 1,
+        "no reachable route": 26,
+        "no legal placement": 15
+      }
+    ],
+    "meanFirstSecond": [
+      23.30952380952381,
+      26.53174603174603
+    ],
+    "meanSpread": [
+      1056.888888888889,
+      1049.6984126984128
+    ],
+    "meanSeatFinish": [
+      [
+        4358.8015873015875,
+        4360.666666666667
+      ],
+      [
+        4154.785714285715,
+        4161.341269841269
+      ],
+      [
+        4377.706349206349,
+        4386.253968253968
+      ],
+      [
+        4257.119047619048,
+        4264.888888888889
+      ],
+      [
+        4192.055555555556,
+        4197.674603174603
+      ],
+      [
+        4283.753968253968,
+        4291.0317460317465
+      ]
+    ],
+    "longRateChange": [
+      0,
+      0
+    ],
+    "turnLongRateChange": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ]
+  }
+}
