@@ -436,6 +436,7 @@ export function river(
       ascending: false,
       descending: false,
       dropShelf: -1,
+      onBed: false,
       finished: false,
       collected: false,
       switched: false,
@@ -541,7 +542,7 @@ export function river(
       if (feet >= bank - 140 && pos.x <= terrain.far + 128)
         return { x: midstream, y: idea.fixed ? bank - 16 + idea.h / 2 : bank - 90 };
       if (creek && feet >= bank - 140 && pos.x > creek.left - 180 && pos.x < creek.right + 100)
-        return { x: (creek.left + creek.right) / 2, y: feet - idea.h / 2 };
+        return { x: (creek.left + creek.right) / 2, y: idea.fixed ? bank - 16 + idea.h / 2 : feet - idea.h / 2 };
     }
     return { x: beside, y: feet - idea.h / 2 };
   }
@@ -4369,8 +4370,14 @@ export function river(
       if (r.finished) continue;
       const { x, y } = r.body.translation();
       const basin = channel(x);
-      if (!r.mode && x > basin.left && x < basin.right)
-        impact.waterEntry(r.body, y + 24, water);
+      if (!r.mode) {
+        const inChannel = x > basin.left && x < basin.right;
+        impact.waterEntry(r.body, inChannel ? y + 24 : -Infinity, water);
+        const floor = basin === creek ? creek!.floor : riverbed;
+        const contact = inChannel && y + 24 >= floor - 1;
+        if (contact && !r.onBed) impact.mark({ x, y: floor }, "solid");
+        r.onBed = contact;
+      }
       // A rider can be pulled under by a sinking mount even though free
       // couriers collide with the bed. Release in place, preserving progress.
       const hull = r.mode?.item;
