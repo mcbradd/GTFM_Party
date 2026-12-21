@@ -121,7 +121,7 @@ try {
   for (const seconds of report ? [120] : [45, 120]) {
     const order = [...queue];
     await Promise.all(
-      Array.from({ length: Math.min(order.length, 8) }, async () => {
+      Array.from({ length: Math.min(order.length, report || rise ? 2 : 8) }, async () => {
         const w = await host.worker(seconds);
         while (order.length) {
           const { profile, block, recipe, bag, y, check } = order.shift();
