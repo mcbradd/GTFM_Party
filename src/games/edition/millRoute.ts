@@ -17,6 +17,8 @@ export function millRoute() {
     phase: undefined as Phase | undefined,
     key: undefined as string | undefined,
     attempts: new Map<Prop, number>(),
+    pursuits: new Map<Prop, { first: number; steps: number }>(),
+    pursuing: undefined as Prop | undefined,
     recovering: false,
     jumpedFrom: -1,
     steps: 0,
@@ -98,6 +100,7 @@ export function recoverySite(scene: Race, seat: number, route: Route) {
 export function advanceMillRoute(scene: Race, seat: number, route: Route, controls: Controls, cpu: boolean) {
   const r = scene.racers[seat], p = r.body.translation();
   const prior = route.phase, key = route.key;
+  route.pursuing = undefined;
   const site = cpu && !r.typing ? recoverySite(scene, seat, route) : undefined;
   if (r.rested <= scene.terrain.base) {
     if (r.ascending) route.jumpedFrom = Math.max(route.jumpedFrom, r.layer);
