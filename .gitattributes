@@ -3,3 +3,4 @@
 *.ogg binary
 *.woff2 binary
 *.glb binary
+scripts/level-study/terrain-demo-v1.mjs -text
