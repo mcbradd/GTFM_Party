@@ -1,10 +1,11 @@
 import { ceiling } from "./collapse";
+import { demoCamera } from "./demoCamera";
 import { courseBounds, type Point, type river } from "./river";
 
 const center = { x: 500, y: 240 };
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const minimum = 480 / (480 - ceiling);
-const strip = { left: 766, top: 8, width: 112, height: 94 };
+const strip = { left: 766, top: 8, width: 112, height: 94, gutter: 7 };
 
 export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel: () => void) {
   let x = 500,
@@ -52,11 +53,11 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
     x = (left + right) / 2;
   }
   let raceScale = 1;
-  let demoBounds: { left: number; right: number; top: number; bottom: number } | undefined;
+  let spectator = demoCamera();
   function startRace() {
     reset();
     raceScale = 1;
-    demoBounds = undefined;
+    spectator = demoCamera();
   }
   // Follow only this seat. A small dead zone absorbs steps and landing jitter.
   function follow(player: Point) {
@@ -76,44 +77,19 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
       .slice(0, 3);
     if (!leaders.length || !space.width || !space.height) return;
 
-    // Widen immediately on an overtake, but ease inward so close races don't flicker.
-    const xs = leaders.map((p) => p.x);
-    const ys = leaders.map((p) => p.y);
-    const bounds = {
-      left: Math.min(...xs),
-      right: Math.max(...xs),
-      top: Math.min(...ys),
-      bottom: Math.max(...ys),
-    };
-    if (demoBounds) {
-      const decay = Math.exp(-10 * dt);
-      bounds.left += Math.min(0, demoBounds.left - bounds.left) * decay;
-      bounds.right += Math.max(0, demoBounds.right - bounds.right) * decay;
-      bounds.top += Math.min(0, demoBounds.top - bounds.top) * decay;
-      bounds.bottom += Math.max(0, demoBounds.bottom - bounds.bottom) * decay;
-    }
-    demoBounds = bounds;
-
-    // Pad the racers and their badges, then fit in the unobstructed HUD space.
-    const width = bounds.right - bounds.left + 200;
-    const height = bounds.bottom - bounds.top + 200;
+    // Give the map a fixed strip on the right, independent of the pack's shape.
+    const width = space.width - (strip.width + 2 * strip.gutter) * overviewScale();
     const box = arena.getBoundingClientRect();
     const unit = box.width / 1000;
-    if (!unit) return;
-
-    // A narrow group fits beside the overview. Wider groups use the space below it.
-    const mapScale = overviewScale();
-    const mapLeft = canvas.clientWidth / 2 + (strip.left - center.x - 3) * mapScale;
-    const mapBottom = (strip.top + strip.height + 3) * mapScale;
-    const besideWidth = 2 * (mapLeft - (space.left + space.width / 2));
-    const beside = Math.min(besideWidth / width, space.height / height);
-    const below = (space.height - mapBottom) / height;
-    const scale = Math.min(3 * unit, space.width / width, Math.max(beside, below));
-    const inset = Math.min(mapBottom, space.height - height * scale);
-    const centerY = space.top + (space.height + inset) / 2;
-    zoom = scale / unit;
-    x = (bounds.left + bounds.right) / 2;
-    y = (bounds.top + bounds.bottom) / 2 - (centerY - box.top - box.height / 2) / scale;
+    if (!unit || width <= 0) return;
+    const centerY = space.top + space.height / 2;
+    const frame = spectator(leaders, { width, height: space.height, centerY, maxScale: 3 * unit }, dt);
+    zoom = frame.scale / unit;
+    x = frame.x + (box.left + box.width / 2 - space.left - width / 2) / frame.scale;
+    y = frame.y + (box.top + box.height / 2 - centerY) / frame.scale;
+  }
+  function demoMapLeft(space: DOMRect) {
+    return space.right - (strip.left + strip.width + strip.gutter) * overviewScale();
   }
   function navigate(e: PointerEvent, hudBottom: number) {
     const scale = overviewScale();
@@ -299,6 +275,7 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
     },
     overview,
     overviewScale,
+    demoMapLeft,
     navigate,
     down,
     drag,

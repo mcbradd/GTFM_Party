@@ -3317,7 +3317,7 @@ export async function play() {
       0,
       0,
       mapScale,
-      canvas.width / 2 - 500 * mapScale,
+      demoSpace ? view.demoMapLeft(demoSpace) * density : canvas.width / 2 - 500 * mapScale,
       hudBottom * density,
     );
     view.overview(context, display ?? scene);

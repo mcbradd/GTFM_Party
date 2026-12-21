@@ -11,7 +11,7 @@ Follow the [critical path](production.md#critical-path). Two-player mode and loc
 ## Shared playfield requirements
 
 * Fill the viewport with the world and overlay the controls, objective and clock. Follow the local racer during play. Rivals may leave the screen. Players can tell who is carrying an object, which device they are targeting and who has finished.
-* In Demo, zoom to frame the three unfinished racers closest to the flag. When only one or two remain, keep all of them in view.
+* In Demo, frame the three unfinished racers closest to the flag, or everyone left when fewer than three remain. Hold the shot while the group stays inside the middle two thirds of the clear play area. Ease into a pan at the outer sixth. Widen only when the group spreads out and wait for a sustained regroup before tightening the shot.
 * During the build turn the maker can use the shared editor. During play each seat controls its own movement, targeting and actions. A word entry, selection, failure or retry by one player must leave the other five in control.
 * Decide how contested items work before adding a rule. A single bell can be passed between players. A personal delivery needs an attainable opportunity for every seat. An exclusive prize needs a clear winner and round ending. Never give all six credit simply because one player changed a shared object.
 * Keep objective progress and results per player. Preserve the round state for the remaining players when someone finishes. A shared clock ends the round. Resolve simultaneous actions consistently and explain the result on screen.
