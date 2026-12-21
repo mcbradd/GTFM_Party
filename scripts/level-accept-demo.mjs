@@ -138,7 +138,7 @@ function groups(a) {
     maker: group(a, (p) => (p.maker ? "maker" : "others"), stats),
   };
 }
-function allArm(matches) {
+export function allArm(matches) {
   const rounds = matches.flatMap((m) => m.races);
   return {
     ...summarize(matches),
@@ -182,7 +182,7 @@ function changes(ps) {
     changedPath: tally(ps, (p) => p.a.signature !== p.b.signature),
   };
 }
-function pairedGroups(ps) {
+export function pairedGroups(ps) {
   return {
     overall: changes(ps),
     family: group(ps, (p) => p.a.family, changes),
@@ -208,7 +208,7 @@ function pairedGroups(ps) {
     ),
   };
 }
-function pairedRounds(rs) {
+export function pairedRounds(rs) {
   const breakdown = (which) => ({
     gained: tally(rs, (p) => !p.a.split && which(p)),
     lost: tally(rs, (p) => p.a.split && !which(p)),
@@ -358,46 +358,48 @@ function audit(original, candidate, baseDir, builtDir, rotation) {
   };
 }
 
-const [stage, baseline, candidate, extra, output] = process.argv.slice(2);
-assert(["discovery", "fresh"].includes(stage));
-const common = stage === "discovery";
-const reference = common
-  ? null
-  : JSON.parse(gunzipSync(readFileSync(join(extra, "report.json.gz"))));
-if (!common) {
-  assert.equal(reference.stage, "discovery");
-  assert.equal(reference.exact, 126);
-  assert.equal(reference.src, JSON.parse(readFileSync(join(candidate, "manifest.json"))).src);
+if (import.meta.main) {
+  const [stage, baseline, candidate, extra, output] = process.argv.slice(2);
+  assert(["discovery", "fresh"].includes(stage));
+  const common = stage === "discovery";
+  const reference = common
+    ? null
+    : JSON.parse(gunzipSync(readFileSync(join(extra, "report.json.gz"))));
+  if (!common) {
+    assert.equal(reference.stage, "discovery");
+    assert.equal(reference.exact, 126);
+    assert.equal(reference.src, JSON.parse(readFileSync(join(candidate, "manifest.json"))).src);
+  }
+  const rooms = draw(stage, 0, common ? 3 : 6);
+  const original = readArm(baseline, rooms, "control"),
+    built = readArm(candidate, rooms, "candidate");
+  if (common) {
+    const diagnostic = readArm(extra, rooms, "rotation");
+    assert.equal(diagnostic.manifest.arm, "rotation");
+    assert.equal(diagnostic.manifest.src, baseSource);
+  }
+  const statsReport = audit(original, built, baseline, candidate, common ? extra : null);
+  const report = { stage, src: built.manifest.src, ...statsReport };
+  if (common) {
+    assert.equal(report.matched.count, 126);
+    report.exact = 126;
+  } else {
+    report.corroborated = reference.after.main.split > reference.before.main.split;
+    report.numericPass &&= report.corroborated;
+  }
+  archive({ report, seats: { original, built } }, output);
+  console.log(
+    stage,
+    report.exact,
+    report.numericPass,
+    report.controls,
+    report.familyGuard,
+    report.before.main.split,
+    report.after.main.split,
+    report.effect.intervals.split,
+    report.matched.priorCutoff,
+    report.steeringMajorityEveryBlock,
+    report.inputs.after.censored,
+    report.alerts.length,
+  );
 }
-const rooms = draw(stage, 0, common ? 3 : 6);
-const original = readArm(baseline, rooms, "control"),
-  built = readArm(candidate, rooms, "candidate");
-if (common) {
-  const diagnostic = readArm(extra, rooms, "rotation");
-  assert.equal(diagnostic.manifest.arm, "rotation");
-  assert.equal(diagnostic.manifest.src, baseSource);
-}
-const statsReport = audit(original, built, baseline, candidate, common ? extra : null);
-const report = { stage, src: built.manifest.src, ...statsReport };
-if (common) {
-  assert.equal(report.matched.count, 126);
-  report.exact = 126;
-} else {
-  report.corroborated = reference.after.main.split > reference.before.main.split;
-  report.numericPass &&= report.corroborated;
-}
-archive({ report, seats: { original, built } }, output);
-console.log(
-  stage,
-  report.exact,
-  report.numericPass,
-  report.controls,
-  report.familyGuard,
-  report.before.main.split,
-  report.after.main.split,
-  report.effect.intervals.split,
-  report.matched.priorCutoff,
-  report.steeringMajorityEveryBlock,
-  report.inputs.after.censored,
-  report.alerts.length,
-);
