@@ -12,7 +12,8 @@ export function sandboxHistory() {
       // Each entry in masks is replaced, never mutated. Coalesce frames of
       // unchanged controls, so an idle room doesn't store 60 packets/sec.
       if (
-        packet[0] === "step" && last?.[0] === "step" &&
+        packet[0] === "step" &&
+        last?.[0] === "step" &&
         packet.every((v, i) => i < 3 || last[i] === v)
       ) {
         last[2] = Number(last[2]) + Number(packet[2]);
@@ -35,7 +36,12 @@ export function sandboxCatchUp() {
     enqueue(packet: Packet) {
       if (packet[0] === "history") {
         const batch = packet[1];
-        if (!live && Array.isArray(batch) && batch.length <= batchSize && batch.every(Array.isArray))
+        if (
+          !live &&
+          Array.isArray(batch) &&
+          batch.length <= batchSize &&
+          batch.every(Array.isArray)
+        )
           queue.push(...batch);
       } else {
         live = true;
@@ -47,7 +53,12 @@ export function sandboxCatchUp() {
       while (index < queue.length) {
         const packet = queue[index];
         const count = packet[2];
-        if (packet[0] === "step" && typeof count === "number" && Number.isSafeInteger(count) && count > 16) {
+        if (
+          packet[0] === "step" &&
+          typeof count === "number" &&
+          Number.isSafeInteger(count) &&
+          count > 16
+        ) {
           apply(["step", packet[1], 16, ...packet.slice(3)]);
           packet[2] = count - 16;
         } else {
