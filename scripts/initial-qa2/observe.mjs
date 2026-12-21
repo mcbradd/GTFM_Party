@@ -50,8 +50,8 @@ function observe(source, id) {
   after(
     "scene.startRace();\n    for (const prop of scene.props) playInstrument(prop);",
     `
-    if(!demo||raceSeconds!==Infinity||!shareItems||rematches||seats.some(s=>s.control!=='CPU'))throw Error("wrong Demo");
-    scene.qa={maker,room:roomSeed,profile:scene.terrain.seed,hash:new URL(opening).hash,wpm:speeds,start:scene.racers.map(q=>[q.body.translation(),q.body.linvel()]),accepted:[]};
+    if(!demo||buildSeconds!==0||raceSeconds!==Infinity||!shareItems||rematches||seats.some(s=>s.control!=='CPU'))throw Error("wrong Demo");
+    scene.qa={generation:scene.terrain.generation,solids:scene.terrain.path.solids,maker,room:roomSeed,profile:scene.terrain.seed,hash:new URL(opening).hash,wpm:speeds,start:scene.racers.map(q=>[q.body.translation(),q.body.linvel()]),accepted:[]};
    `,
   );
   after(
@@ -67,12 +67,16 @@ function observe(source, id) {
   after(
     "showCourse(maker);",
     `
-   globalThis.resultDemo({...scene.qa,finish:seats.map(s=>s.finish),totals:seats.map(s=>s.score),scores:raceScores(maker,seats.map(s=>s.finish)),ticks,completed:true});
+   globalThis.resultDemo({...scene.qa,held:scene.racers.map(q=>[...q.assists]),finish:seats.map(s=>s.finish),totals:seats.map(s=>s.score),scores:raceScores(maker,seats.map(s=>s.finish)),ticks,completed:true});
  `,
   );
   after(
     "    ticks++;\n    scene.racers.forEach((r, i) => {\n      releaseChalk(scene, i, millRoutes[i]);",
     `
+   if(maker===${focus}&&r.standing?.name==="fixed plank"){
+     const a=scene.qa.stood??=[];
+     if(!a[i])a[i]=[ticks,r.standing.creator,r.standing.useKey,[...r.assists]];
+   }
    if(i===0&&maker===${focus}&&[1200,5400,14400].includes(ticks)){
      globalThis.resultDemo({...scene.qa,ticks,active:true,finish:seats.map(s=>s.finish),priorTotals:seats.map(s=>s.score),
        observations:scene.racers.map(q=>q.qa??[]),held:scene.racers.map(q=>[...q.assists])});
