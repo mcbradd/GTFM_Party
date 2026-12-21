@@ -19,7 +19,9 @@
     "qa:repair": "node scripts/item-resolution/run.mjs --codex",
     "qa:resolve": "node scripts/item-resolution/run.mjs",
     "qa:tickets": "node scripts/item-resolution/run.mjs --import",
-    "qa:test-resolution": "node --test scripts/item-resolution/test.mjs"
+    "qa:test-resolution": "node --test scripts/item-resolution/test.mjs",
+    "qa:recognition": "node scripts/recognition/run.mjs",
+    "qa:test-recognition": "node --test scripts/recognition/test.mjs"
   },
   "repository": {
     "type": "git",
