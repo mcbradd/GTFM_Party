@@ -44,6 +44,10 @@ function controls(source, id) {
           direction=Math.abs(dx)<9?0:Math.sign(dx);
           up=direction===0 && !s.up;
           down=false;
+        }else if(!r.rising && attempt){
+          // The old CPU otherwise steers right in the air after rising clears.
+          // In either branch, release movement and wait for the actual landing.
+          direction=0;up=down=false;
         }
       }
     }
