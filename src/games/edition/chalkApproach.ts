@@ -299,23 +299,29 @@ function risePlan(scene: Scene, r: Runner, p: Point, item: Prop, motion: Motion)
   const x = p.x + sign * Math.min(Math.abs(dx), steps * speed);
   if (!path.touches(bag, x, y)) return;
   const late = p.x + sign * (Math.max(Math.abs(dx), speed * edgeTicks) + speed * windowTicks);
-  let safe = steps >= edgeTicks * 2 && onCap(deck, late);
+  const until = steps - 2 * edgeTicks;
+  let wait = 0;
+  let safe = until >= 0 && onCap(deck, late);
   if (safe) {
     // A distant low obstacle may already be below our feet by the time
     // the earliest scheduled press reaches it. Sweep each slice in turn.
     const space = bankPath(scene, r, p.x, late);
     if (!space.clearRise(p, { x: late, y: up.y })) {
-      let from = p;
-      for (let i = 1; i < heights.length; i++) {
-        const travel = Math.min(Math.abs(late - p.x), Math.max(0, i - inputDelay) * speed);
-        const to = { x: p.x + sign * travel, y: heights[i] };
-        if (!space.clearRise(from, to)) { safe = false; break; }
-        from = to;
-      }
-      if (!space.clearRise(from, { x: late, y: up.y })) safe = false;
+      // Delay the cue through compression if that gives sufficient headroom.
+      // Check the envelope of all later starts, including an extra late edge.
+      const clears = () => {
+        for (let i = inputDelay + wait + 1; i < heights.length; i++) {
+          const travel = Math.min(Math.abs(late - p.x), (i - inputDelay - wait) * speed);
+          if (!space.clearRise({ x: p.x, y: heights[i - 1] },
+              { x: p.x + sign * travel, y: heights[i] })) return false;
+        }
+        return space.clearRise({ x: p.x, y }, { x: late, y: up.y });
+      };
+      while (wait <= Math.min(until, windowTicks) && !clears()) wait++;
+      safe = wait <= Math.min(until, windowTicks);
     }
   }
-  return { direction: sign, safe };
+  return { direction: sign, safe, wait, until };
 }
 
 // Ordered movement owns the window. Neither a browser frame nor a queued
@@ -352,6 +358,10 @@ export function sampleAscent(scene: Scene, seat: number, tick: number, direction
     if (!plan) return end("unsafe");
     a.direction = plan.direction;
     a.advice = !plan.safe ? undefined : plan.direction ? "steer" : "straight";
+    if (a.advice === "steer") {
+      a.steerAt = tick + plan.wait!;
+      a.steerUntil = tick + plan.until!;
+    }
   }
   const dx = at.x - p.x;
   const step = scene.dt * walkSpeed;
@@ -378,7 +388,8 @@ export function riseAdvice(scene: Scene, seat: number) {
   if (!r.rising) return;
   if (a.tool === "step") return "Steps · keep straight";
   if (a.tool === "climb") return "Stay on pier";
-  if (!a.advice) return;
+  if (!a.advice || (a.advice === "steer" &&
+      (a.tick + r.rising.tick - 1 < a.steerAt! || a.tick + r.rising.tick - 1 > a.steerUntil!))) return;
   const cue = a.advice === "steer" ? "steer " + (a.direction! > 0 ? "right" : "left")
     : a.advice === "release" ? "release sides" : "stay straight";
   return a.item.word + " · Chalk · " + cue;

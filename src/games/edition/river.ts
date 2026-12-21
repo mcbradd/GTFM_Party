@@ -276,6 +276,8 @@ export type FirstAscent = {
   direction?: number;
   neutral?: number;
   advice?: "steer" | "release" | "straight";
+  steerAt?: number;
+  steerUntil?: number;
   stop?: number;
   end?: "miss" | "closed" | "contact" | "lost" | "past" | "ended" | "unsafe" | "supplied";
 };
