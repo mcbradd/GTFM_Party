@@ -120,6 +120,8 @@ function metrics(rows) {
     n: arr.length,
     finished: count(arr, (e) => e.p.finish !== null),
     points: sum(arr.map((e) => e.points)),
+    left: count(arr, (e) => e.side === "left"),
+    right: count(arr, (e) => e.side === "right"),
   });
   const families = Object.fromEntries(
     Object.entries(Object.groupBy(rows, (r) => r.profile % 6)).map(([family, g]) => [
@@ -171,6 +173,8 @@ function exceptions(rows, next) {
     pointChanges: [],
     laterQualifyingCredit: [],
   };
+  const splitCheck = { uniqueFirst: 0, unequalPair: 0, slowerFirst: 0, slowerAll: 0 };
+  const bySeat = seats.map(() => ({ earlier: 0, later: 0, beatsGained: 0, beatsLost: 0 }));
   const saved = [],
     offsets = [];
   for (const [i, r] of rows.entries()) {
@@ -191,6 +195,19 @@ function exceptions(rows, next) {
     const id = [r.profile, Math.floor(i / 6) % 2, r.maker];
     const at = r.racers.map((p) => p.finish),
       bt = s.racers.map((p) => p.finish);
+    if (closePiers(s)) {
+      const first = start(s);
+      const side = s.racers.map((p, j) =>
+        p.finish !== null && p.finish <= first + 120 ? classify(p, j, s.geometry) : null,
+      );
+      if (count(bt, (t) => t === first) === 1) splitCheck.uniqueFirst++;
+      if (
+        side.some((a, j) => a === "left" && side.some((b, k) => b === "right" && bt[j] !== bt[k]))
+      )
+        splitCheck.unequalPair++;
+      if (first > start(r)) splitCheck.slowerFirst++;
+      if (bt.every((t, j) => (t ?? Infinity) > (at[j] ?? Infinity))) splitCheck.slowerAll++;
+    }
     if (diverse(r) !== diverse(s)) {
       const unchanged = r.racers.every((p, j) => code(p) === code(s.racers[j]));
       const atOld = diverse(s, start(r));
@@ -211,6 +228,13 @@ function exceptions(rows, next) {
       const q = s.racers[seat],
         k = [...id, seat],
         pair = [p.finish, q.finish];
+      const status = bySeat[seat];
+      if ((p.finish ?? Infinity) > (q.finish ?? Infinity)) status.earlier++;
+      if ((p.finish ?? Infinity) < (q.finish ?? Infinity)) status.later++;
+      const beats = (times) => count(times, (t) => (t ?? Infinity) > (times[seat] ?? Infinity));
+      const delta = beats(bt) - beats(at);
+      if (delta > 0) status.beatsGained += delta;
+      else status.beatsLost -= delta;
       if (p.finish !== null && q.finish === null) out.lost.push({ k, p, q });
       if (p.finish === null && q.finish !== null) out.gained.push({ k, p, q });
       if (p.finish !== null && q.finish !== null) saved.push(p.finish - q.finish);
@@ -247,6 +271,8 @@ function exceptions(rows, next) {
   return {
     out,
     details: {
+      splitCheck,
+      bySeat,
       savedTicks: range(saved),
       roofTicksSaved: range(offsets),
       faster: count(saved, (x) => x > 0),
