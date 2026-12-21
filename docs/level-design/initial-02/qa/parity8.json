@@ -1,0 +1,575 @@
+{
+  "src": "051a0e8216a733550eefba8738e053962584c6a7",
+  "journals": {
+    "v8-discovery": "980f49efd19f30799a30ae7c599f993452a384d837da538bb965989437713107",
+    "v7-discovery": "648a3de74a3e13b6ef0b247c9ec9ba7f82b2edf5917f3ecbcc8942ab9b8bbc47",
+    "freight": "35259fb170ff6a13c2c517e01e7bade4688f74e79adf96f91477f7170fd58264",
+    "v8-stress": "b68e8d459ab98e61f0881d1388c578cb47505f0fe487d67dd27e557eb0632e3b",
+    "v7-stress": "9a22499dac0a3ada7c2c42fc37830958a4aec36dab054ad07368407a3b24597d",
+    "freight-extra": "7f4d2a2efc82969c531ca044f46f29e0044fc09eb79364ad4e74fa95db42ea1b",
+    "v8-diagnostic": "f6ea59bfb23cc3597e54aad9120e8cf58decf49290309b7978b8171c5e910642",
+    "v7-diagnostic": "6f9ef161bb761e861da0cf20f1a867bfcf9439f750481c53631abc6a75efe9c8",
+    "freight-regression": "8bd038d5f5c68b0730b9e9210c976c12868557758f65c75169a87a7c2660a75c"
+  },
+  "panels": {
+    "discovery": {
+      "rooms": 21,
+      "rounds": 123,
+      "scored": 122,
+      "finishes": 737,
+      "crests": 61,
+      "submitted": 2422
+    },
+    "stress": {
+      "rooms": 42,
+      "rounds": 250,
+      "scored": 249,
+      "finishes": 1499,
+      "crests": 124,
+      "submitted": 4943
+    },
+    "diagnostic": {
+      "rooms": 4,
+      "rounds": 20,
+      "scored": 18,
+      "finishes": 118,
+      "crests": 8,
+      "submitted": 398
+    }
+  },
+  "censored": [
+    [
+      17598,
+      3,
+      3
+    ],
+    [
+      18536,
+      4,
+      2
+    ],
+    [
+      47611,
+      4,
+      2
+    ],
+    [
+      48012,
+      4,
+      3
+    ]
+  ],
+  "newDenials": [
+    {
+      "room": 28647,
+      "turn": 5,
+      "seat": 6,
+      "phrase": "tree trunk",
+      "submitted": 396,
+      "writer": {
+        "x": 135,
+        "y": 296.0095520019531
+      },
+      "formerly": {
+        "name": "fixed tree trunk",
+        "x": 500,
+        "y": 312,
+        "w": 396,
+        "h": 16,
+        "fixed": true
+      },
+      "witnesses": [
+        {
+          "seat": 4,
+          "x": 499.89178466796875,
+          "y": 324.26934814453125,
+          "height": 320,
+          "coverage": [
+            436,
+            564
+          ]
+        },
+        {
+          "seat": 4,
+          "x": 499.89178466796875,
+          "y": 324.26934814453125,
+          "height": 304,
+          "coverage": [
+            436,
+            526
+          ]
+        }
+      ],
+      "original": {
+        "finish": 4524,
+        "strict": 1,
+        "score": 1,
+        "last": 6861,
+        "used": [
+          "fixed tree trunk",
+          "equip jetpack",
+          "equip skis",
+          "equip kayak"
+        ],
+        "third": 2255,
+        "far": 622
+      },
+      "candidate": {
+        "finish": 4668,
+        "strict": 1,
+        "score": 1,
+        "last": 6487,
+        "used": [
+          "equip skis",
+          "equip stick",
+          "equip sneakers"
+        ],
+        "third": 2898,
+        "far": 1088
+      }
+    },
+    {
+      "room": 104,
+      "turn": 6,
+      "seat": 4,
+      "phrase": "railway",
+      "submitted": 210,
+      "writer": {
+        "x": 135,
+        "y": 296.0095520019531
+      },
+      "formerly": {
+        "name": "fixed railway",
+        "x": 500,
+        "y": 312,
+        "w": 396,
+        "h": 16,
+        "fixed": true
+      },
+      "witnesses": [
+        {
+          "seat": 2,
+          "x": 420.207763671875,
+          "y": 302.66632080078125,
+          "height": 320,
+          "coverage": [
+            436,
+            564
+          ]
+        },
+        {
+          "seat": 2,
+          "x": 420.207763671875,
+          "y": 302.66632080078125,
+          "height": 304,
+          "coverage": [
+            436,
+            526
+          ]
+        }
+      ],
+      "original": {
+        "finish": 4034,
+        "strict": 2,
+        "score": 2,
+        "last": 4717,
+        "used": [
+          "fixed railway",
+          "equip jetpack",
+          "equip mask"
+        ],
+        "third": 2186,
+        "far": 437
+      },
+      "candidate": {
+        "finish": 4302,
+        "strict": 0,
+        "score": 0,
+        "last": 4302,
+        "used": [
+          "equip cycle",
+          "grappling gun",
+          "equip kayak"
+        ],
+        "third": 2505,
+        "far": 798
+      }
+    },
+    {
+      "room": 27856,
+      "turn": 1,
+      "seat": 3,
+      "phrase": "plank",
+      "submitted": 198,
+      "writer": {
+        "x": 135,
+        "y": 296.0095520019531
+      },
+      "formerly": {
+        "name": "fixed plank",
+        "x": 500,
+        "y": 312,
+        "w": 396,
+        "h": 16,
+        "fixed": true
+      },
+      "witnesses": [
+        {
+          "seat": 1,
+          "x": 441.207763671875,
+          "y": 316.2757263183594,
+          "height": 320,
+          "coverage": [
+            436,
+            564
+          ]
+        },
+        {
+          "seat": 1,
+          "x": 441.207763671875,
+          "y": 316.2757263183594,
+          "height": 304,
+          "coverage": [
+            436,
+            526
+          ]
+        }
+      ],
+      "original": {
+        "finish": 4036,
+        "strict": 2,
+        "score": 2,
+        "last": 5307,
+        "used": [
+          "fixed plank",
+          "equip suit",
+          "equip basketball"
+        ],
+        "third": 2239,
+        "far": 425
+      },
+      "candidate": {
+        "finish": 4180,
+        "strict": 2,
+        "score": 2,
+        "last": 5222,
+        "used": [
+          "equip bus",
+          "equip spoon",
+          "equip balloon"
+        ],
+        "third": 2373,
+        "far": 676
+      }
+    },
+    {
+      "room": 48012,
+      "turn": 1,
+      "seat": 4,
+      "phrase": "railway",
+      "submitted": 342,
+      "writer": {
+        "x": 135,
+        "y": 296.0095520019531
+      },
+      "formerly": {
+        "name": "fixed railway",
+        "x": 550.9774780273438,
+        "y": 312,
+        "w": 396,
+        "h": 16,
+        "fixed": true
+      },
+      "witnesses": [
+        {
+          "seat": 1,
+          "x": 452.3630676269531,
+          "y": 342.2178955078125,
+          "height": 320,
+          "coverage": [
+            436,
+            564
+          ]
+        },
+        {
+          "seat": 3,
+          "x": 338.97747802734375,
+          "y": 280.0072021484375,
+          "height": 304,
+          "coverage": [
+            436,
+            526
+          ]
+        }
+      ],
+      "original": {
+        "finish": 4770,
+        "strict": 0,
+        "score": 0,
+        "last": 4770,
+        "used": [
+          "fixed railway",
+          "equip barrel",
+          "equip football"
+        ],
+        "third": 3011,
+        "far": 569
+      },
+      "candidate": {
+        "finish": 4923,
+        "strict": 0,
+        "score": 0,
+        "last": 4923,
+        "used": [
+          "equip brake",
+          "equip pump",
+          "equip football"
+        ],
+        "third": 3162,
+        "far": 1118
+      }
+    }
+  ],
+  "native": {
+    "sha": "0e2573d23f2394b10f9ac0428bd85d113882a42cef0da428dca6b513843bf16d",
+    "rooms": 1,
+    "rounds": 6,
+    "placed": 116,
+    "uses": 116,
+    "finish": [
+      [
+        4677,
+        5192,
+        3842,
+        4962,
+        3830,
+        3874
+      ],
+      [
+        4588,
+        5165,
+        3891,
+        5003,
+        3884,
+        4091
+      ],
+      [
+        4793,
+        5293,
+        3884,
+        5398,
+        3892,
+        4059
+      ],
+      [
+        4494,
+        5276,
+        3796,
+        4973,
+        3758,
+        3796
+      ],
+      [
+        4422,
+        5994,
+        3698,
+        4800,
+        3684,
+        3858
+      ],
+      [
+        4923,
+        5801,
+        3970,
+        5198,
+        3992,
+        3990
+      ]
+    ],
+    "totals": [
+      [
+        3,
+        0,
+        4,
+        1,
+        5,
+        3
+      ],
+      [
+        5,
+        1,
+        8,
+        2,
+        10,
+        6
+      ],
+      [
+        7,
+        2,
+        14,
+        2,
+        14,
+        9
+      ],
+      [
+        9,
+        2,
+        17,
+        4,
+        19,
+        12
+      ],
+      [
+        11,
+        2,
+        21,
+        5,
+        25,
+        15
+      ],
+      [
+        13,
+        2,
+        26,
+        6,
+        28,
+        20
+      ]
+    ],
+    "plank": {
+      "left": 356.200439453125,
+      "top": 304,
+      "stood": [
+        [
+          675,
+          3,
+          "plank",
+          [
+            "car"
+          ]
+        ],
+        [
+          745,
+          3,
+          "plank",
+          [
+            "ski"
+          ]
+        ],
+        [
+          328,
+          3,
+          "plank",
+          [
+            "brake"
+          ]
+        ],
+        [
+          431,
+          3,
+          "plank",
+          [
+            "plank"
+          ]
+        ],
+        [
+          349,
+          3,
+          "plank",
+          [
+            "shoes"
+          ]
+        ],
+        [
+          326,
+          3,
+          "plank",
+          [
+            "wing"
+          ]
+        ]
+      ],
+      "casts": [
+        {
+          "seat": 1,
+          "hit": [
+            640,
+            338.4806213378906,
+            279.0715637207031,
+            280,
+            400.8342590332031,
+            0,
+            1,
+            false,
+            24.928436279296875
+          ],
+          "grace": 10,
+          "deflect": [
+            645,
+            349.5163269042969,
+            282.0361022949219,
+            152.2144012451172,
+            -118.10025787353516
+          ],
+          "far": 760
+        },
+        {
+          "seat": 4,
+          "hit": [
+            394,
+            338.0003662109375,
+            279.0715637207031,
+            280,
+            400.8342590332031,
+            0,
+            1,
+            false,
+            24.928436279296875
+          ],
+          "grace": 10,
+          "deflect": [
+            399,
+            348.99249267578125,
+            281.88427734375,
+            152.78076171875,
+            -124.69432830810547
+          ],
+          "far": 532
+        },
+        {
+          "seat": 5,
+          "hit": [
+            314,
+            338.7339172363281,
+            279.071533203125,
+            280,
+            400.8342590332031,
+            0,
+            1,
+            false,
+            24.928466796875
+          ],
+          "grace": 10,
+          "deflect": [
+            318,
+            348.2799377441406,
+            282.37420654296875,
+            120.87686157226562,
+            -110.20893859863281
+          ],
+          "far": 438
+        }
+      ],
+      "scores": [
+        2,
+        0,
+        4,
+        1,
+        6,
+        3
+      ]
+    }
+  },
+  "observer": "9aa81df783b37cf1fad2aeebeb728e67dd2105bcf2e90ab91e3ecf691cc456fa",
+  "piers": "3cb18361ca027024b75c8ce4a5932d50a1ab933e19c280cfbab8be0e9ff8c9e0"
+}
