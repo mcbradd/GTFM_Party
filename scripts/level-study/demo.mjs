@@ -16,8 +16,10 @@ assert(rooms.every(n=>Number.isInteger(n)&&n>=0&&n<65536));
 assert.equal(new Set(rooms).size,rooms.length);
 assert(Number.isInteger(censor)&&censor>=14400&&!(censor%2));
 const shift={offset76:76,offset92:92,offset116:116,landing:0,terrace92:92,terrace116:116}[arm];
-const terrace=arm==="landing"||arm==="terrace92"||arm==="terrace116";
-assert(Number.isInteger(shift) || ["control","center","mirror","near","far","narrow","wide","span730","span760"].includes(arm));
+const varied=arm==="varied";
+const terrace=varied||arm==="landing"||arm==="terrace92"||arm==="terrace116";
+const distance=key=>varied?"((Math.floor("+key+" / 6) + "+key+") % 2 === 0 ? 92 : 116)":String(shift);
+assert(varied || Number.isInteger(shift) || ["control","center","mirror","near","far","narrow","wide","span730","span760"].includes(arm));
 const git=(...args)=>execFileSync("git",args,{encoding:"utf8"}).trim();
 const sha=b=>createHash("sha256").update(b).digest("hex");
 assert.equal(git("status","--porcelain","--","src","package-lock.json","vite.config.ts"),"");
@@ -40,14 +42,14 @@ function transform(source,id){
   if((shift || terrace) && id.endsWith("/edition/collapse.ts")){
     // A wider first cap can carry a translated upper stack. Keep the first
     // wall's grip and bearing in place, so ground launches still have it.
-    const offset=terrace?"(i < size * 2 ? 0 : "+shift+")":String(shift);
+    const offset=terrace?"(i < size * 2 ? 0 : "+distance("seed")+")":String(shift);
     patch("col === 7 ? mill + 218 :", "col === 7 ? mill + 218 + "+offset+" :");
     if(terrace)patch("add(kind, x, y + 54, 368, [base]);",
       "add(kind, x, y + 54, i < size * 2 ? 608 : 368, [base]);");
     return source;
   }
   if(id.endsWith("/edition/terrain.ts")){
-    if(shift)patch("x: mill + offset,", "x: mill + offset + "+shift+",");
+    if(shift || varied)patch("x: mill + offset,", "x: mill + offset + "+distance("round")+",");
     const width={narrow:610,wide:790,span730:730,span760:760}[arm];
     if(width)patch("610 + ((seed * 137 + Math.floor(seed / 6)) % 7) * 30",String(width));
     if(arm==="near"||arm==="far")
