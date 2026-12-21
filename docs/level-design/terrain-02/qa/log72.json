@@ -1,0 +1,96 @@
+{
+  "rooms": 21,
+  "rounds": 126,
+  "upstream": 63,
+  "downstream": 63,
+  "logContacts": 602,
+  "controlLogContacts": 595,
+  "verifiedClimbs": 756,
+  "closeOpposite": 92,
+  "examples": [
+    {
+      "room": 10577,
+      "turn": 1,
+      "seat": 1,
+      "logContact": {
+        "first": 594,
+        "last": 1027,
+        "ticks": 434,
+        "startX": 928.7901611328125,
+        "endX": 945.1229248046875
+      },
+      "firstClimb": "left",
+      "finish": 4208
+    },
+    {
+      "room": 10577,
+      "turn": 2,
+      "seat": 2,
+      "logContact": {
+        "first": 2421,
+        "last": 2433,
+        "ticks": 13,
+        "startX": 2829.45751953125,
+        "endX": 2876.03369140625
+      },
+      "firstClimb": "right",
+      "finish": 4223
+    },
+    {
+      "room": 10577,
+      "turn": 3,
+      "seat": 2,
+      "logContact": {
+        "first": 1013,
+        "last": 1026,
+        "ticks": 14,
+        "startX": 1027.3370361328125,
+        "endX": 1057.6724853515625
+      },
+      "firstClimb": "left",
+      "finish": 4047
+    },
+    {
+      "room": 10577,
+      "turn": 4,
+      "seat": 1,
+      "logContact": {
+        "first": 1593,
+        "last": 2023,
+        "ticks": 431,
+        "startX": 2818.645751953125,
+        "endX": 2827.977783203125
+      },
+      "firstClimb": "right",
+      "finish": 3920
+    },
+    {
+      "room": 10577,
+      "turn": 5,
+      "seat": 1,
+      "logContact": {
+        "first": 807,
+        "last": 1087,
+        "ticks": 281,
+        "startX": 934.4141845703125,
+        "endX": 943.7471923828125
+      },
+      "firstClimb": "right",
+      "finish": 3715
+    },
+    {
+      "room": 10577,
+      "turn": 6,
+      "seat": 1,
+      "logContact": {
+        "first": 1809,
+        "last": 1828,
+        "ticks": 20,
+        "startX": 2898.882568359375,
+        "endX": 2956.021240234375
+      },
+      "firstClimb": "right",
+      "finish": 4128
+    }
+  ]
+}

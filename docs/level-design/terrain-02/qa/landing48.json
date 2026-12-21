@@ -1,0 +1,78 @@
+{
+  "rooms": 21,
+  "rounds": 126,
+  "moved": 84,
+  "foundationBedToBank": 2,
+  "foundationBankToBed": 0,
+  "bearings": 3137,
+  "minBearingMargin": 56,
+  "climbs": 756,
+  "closeOpposite": 93,
+  "examples": [
+    {
+      "room": 10577,
+      "turn": 1,
+      "shift": 48,
+      "close": [
+        "right",
+        "right",
+        "right",
+        "left"
+      ]
+    },
+    {
+      "room": 10577,
+      "turn": 3,
+      "shift": 48,
+      "close": [
+        "right",
+        "left",
+        "right",
+        "right"
+      ]
+    },
+    {
+      "room": 10577,
+      "turn": 4,
+      "shift": 48,
+      "close": [
+        "right",
+        "left",
+        "right"
+      ]
+    },
+    {
+      "room": 10577,
+      "turn": 6,
+      "shift": 48,
+      "close": [
+        "right",
+        "right",
+        "right",
+        "right",
+        "right",
+        "right"
+      ]
+    },
+    {
+      "room": 10966,
+      "turn": 1,
+      "shift": 48,
+      "close": [
+        "right",
+        "left"
+      ]
+    },
+    {
+      "room": 10966,
+      "turn": 2,
+      "shift": 48,
+      "close": [
+        "left",
+        "right",
+        "left",
+        "left"
+      ]
+    }
+  ]
+}
