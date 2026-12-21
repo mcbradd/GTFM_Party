@@ -6,7 +6,8 @@ import { validate } from "../level-qa2/observe.mjs";
 
 const root = process.argv[2] ?? "test-results/p3";
 const release = "d6dc3c67c32346b092ec132a77dd0fcaa4b96c50";
-const candidate = process.argv[3] ?? "aeb1b58fe39685c9eb019a0a81d3e0169cb61f7a";
+const candidate = process.argv[3] ?? "fe5c0c5bf6017ae9e4efaf0c8a2922bff2fc5004";
+const previous = process.argv[4];
 function file(rev, name) {
   return join(root, rev.slice(0, 8), name);
 }
@@ -155,6 +156,22 @@ assert(touch.rows[3].cam.x > touch.rows[2].cam.x);
 assert.equal(touch.rows[3].mask, 0);
 assert.equal(touch.host.contact[0], 2280);
 assert(touch.other.pointers.length && touch.other.pointers.every((a) => a[3]));
+const lower = readJSON("lower-left/touch.json");
+assert.equal(lower.source, candidate);
+assert.deepEqual(lower.host, touch.host);
+assert.deepEqual(lower.other.queue, touch.other.queue);
+const sticks = [touch, lower].map(({ rows, other }) => {
+  assert.match(rows[1].info, /Choose a match/);
+  assert(rows.slice(2).every((r) => !r.info.includes("Choose a match")));
+  const motion = other.pointers.filter(([, , el]) => el.includes("touch-move"));
+  assert(motion.every((e) => e[3]));
+  assert.deepEqual(
+    motion.map((e) => e[1]),
+    ["pointerdown", "pointermove", "pointerup"],
+  );
+  return motion[0].slice(4);
+});
+assert.deepEqual(sticks[1], [72, 460]);
 const makers = {};
 for (const type of ["wide", "portrait"]) {
   const m = readJSON("maker/" + type + ".json");
@@ -173,6 +190,38 @@ for (const type of ["wide", "portrait"]) {
   assert.match(label("restored"), /above launch/);
   makers[type] = m.rows.length;
 }
+if (previous) {
+  // Earlier recordings have a shorter post-rise tail. Compare every sample
+  // retained on both sides as well as the complete action and score records.
+  for (const name of names) {
+    const before = JSON.parse(
+      gunzipSync(read(file(previous, name + ".json.gz"))),
+    );
+    const now = entries[name];
+    assert.equal(before.source, previous);
+    for (const field of ["host", "player"])
+      assert.deepEqual(now[field], before[field], name + " " + field);
+    assert.deepEqual(now.extra.all, before.extra.all);
+    before.extra.tape.forEach(({ frames, ...rest }, i) => {
+      const { frames: next, ...current } = now.extra.tape[i];
+      assert.deepEqual(current, rest);
+      assert.deepEqual(next.slice(0, frames.length), frames);
+    });
+  }
+  const before = JSON.parse(read(file(previous, "touch.json")));
+  assert.deepEqual(touch.host, before.host);
+  assert.deepEqual(touch.other.queue, before.other.queue);
+  for (const view of ["wide", "portrait"]) {
+    const name = "maker/" + view + ".json";
+    const refs = ({ rows }) =>
+      rows.map(({ stem, hash, locator }) => [stem, hash, locator]);
+    assert.deepEqual(
+      refs(readJSON(name)),
+      refs(JSON.parse(read(file(previous, name)))),
+    );
+  }
+  console.log("Matching player records and maker links against", previous);
+}
 const evidence = {
   release,
   candidate,
@@ -180,7 +229,7 @@ const evidence = {
   links: [g, center, adjust].map((r) => r.player.hash),
   races,
   stepOffsets: [delta(step), delta(entries.break)],
-  touch: { contact: touch.host.contact[0], inputs: touch.other.queue },
+  touch: { contact: touch.host.contact[0], inputs: touch.other.queue, sticks },
 };
 writeFileSync(
   "docs/level-design/loop-03/qa/player-results.json",
