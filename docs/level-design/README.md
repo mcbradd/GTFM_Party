@@ -10,6 +10,7 @@ This series changes only the initial generated terrain. Each comparison uses the
 | --- | --- | --- |
 | Initial 01 · Two ways up | [b2eb26d](https://github.com/mcbradd/GTFM_Party/commit/b2eb26d6eb43b889f1b44d43ecde6b391654ab06) | [Protocol](initial-01/protocol.md) · [Hypotheses](initial-01/hypotheses.md) · [Findings](initial-01/findings.md) · [Landing](initial-01/landing.md) · [Rotation](initial-01/rotation.md) · [Replay](initial-01/replay.md) |
 | Initial 01 · Reviewed change | [1d54414](https://github.com/mcbradd/GTFM_Party/commit/1d5441485b857fd744ff17773bb796ac96810764) | [Spec](initial-01/spec-v2.md) · [Design](initial-01/reviews/designer-v2.md) · [Programming](initial-01/reviews/programmer-v2.md) · [Art](initial-01/reviews/artist-v2.md) · [Rendered courses](initial-01/reviews/artist-render.md) · [Wall access](initial-01/qa/wall.md) · [Compatibility](initial-01/qa/acceptance.md) · [Paired results](initial-01/acceptance.md) |
+| Initial 02 · Inlet footing | [7c6144c](https://github.com/mcbradd/GTFM_Party/commit/7c6144c15a85e4c24368f471262357aeff13e4aa) | [Protocol](initial-02/protocol.md) · [Clearance](initial-02/clearance.md) · [Overhang](initial-02/overhang.md) · [Short extensions](initial-02/shorter.md) · [Profile family](initial-02/freight.md) · [Findings](initial-02/findings.md) · [First spec](initial-02/spec-v1.md) |
 
 ## Earlier maker experiments
 
