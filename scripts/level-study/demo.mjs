@@ -15,7 +15,8 @@ const rooms=list.split(",").map(Number),censor=Number(limit);
 assert(rooms.every(n=>Number.isInteger(n)&&n>=0&&n<65536));
 assert.equal(new Set(rooms).size,rooms.length);
 assert(Number.isInteger(censor)&&censor>=14400&&!(censor%2));
-const shift={offset76:76,offset92:92,offset116:116}[arm];
+const shift={offset76:76,offset92:92,offset116:116,landing:0,terrace92:92,terrace116:116}[arm];
+const terrace=arm==="landing"||arm==="terrace92"||arm==="terrace116";
 assert(Number.isInteger(shift) || ["control","center","mirror","near","far","narrow","wide","span730","span760"].includes(arm));
 const git=(...args)=>execFileSync("git",args,{encoding:"utf8"}).trim();
 const sha=b=>createHash("sha256").update(b).digest("hex");
@@ -36,8 +37,13 @@ function transform(source,id){
   }
   // Preserve the complete tower and deck as a unit. The approach, terrain.mill,
   // stock staging point, ground and every CPU decision use their original rules.
-  if(shift && id.endsWith("/edition/collapse.ts")){
-    patch("col === 7 ? mill + 218 :", "col === 7 ? mill + 218 + "+shift+" :");
+  if((shift || terrace) && id.endsWith("/edition/collapse.ts")){
+    // A wider first cap can carry a translated upper stack. Keep the first
+    // wall's grip and bearing in place, so ground launches still have it.
+    const offset=terrace?"(i < size * 2 ? 0 : "+shift+")":String(shift);
+    patch("col === 7 ? mill + 218 :", "col === 7 ? mill + 218 + "+offset+" :");
+    if(terrace)patch("add(kind, x, y + 54, 368, [base]);",
+      "add(kind, x, y + 54, i < size * 2 ? 608 : 368, [base]);");
     return source;
   }
   if(id.endsWith("/edition/terrain.ts")){
