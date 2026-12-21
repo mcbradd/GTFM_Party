@@ -2,7 +2,16 @@
 
 [Issue #3](https://github.com/mcbradd/GTFM_Party/issues/3) covers this prototype. The question is whether a maker and five rivals can compete and improvise on one generated course without one opening doing all the work. A course that stalls the maker or forces everyone into one route undermines that proof.
 
-## Knowledge base
+## Starting terrain · Six-CPU Demo
+
+This series changes only the initial generated terrain. Each comparison uses the default Demo with six computer racers, automatic starting layouts, both timers off and normal in-race word creation. There is no editing phase or fixed study duration. The public six-client match checks delivery separately. Earlier maker experiments below do not count toward this series.
+
+| Study | Baseline | Evidence |
+| --- | --- | --- |
+| Initial 01 · Two ways up | [b2eb26d](https://github.com/mcbradd/GTFM_Party/commit/b2eb26d6eb43b889f1b44d43ecde6b391654ab06) | [Protocol](initial-01/protocol.md) · [Hypotheses](initial-01/hypotheses.md) · [Findings](initial-01/findings.md) · [Landing](initial-01/landing.md) · [Rotation](initial-01/rotation.md) · [Replay](initial-01/replay.md) |
+| Initial 01 · Reviewed change | [1d54414](https://github.com/mcbradd/GTFM_Party/commit/1d5441485b857fd744ff17773bb796ac96810764) | [Spec](initial-01/spec-v2.md) · [Design](initial-01/reviews/designer-v2.md) · [Programming](initial-01/reviews/programmer-v2.md) · [Art](initial-01/reviews/artist-v2.md) · [Rendered courses](initial-01/reviews/artist-render.md) · [Wall access](initial-01/qa/wall.md) · [Compatibility](initial-01/qa/acceptance.md) · [Paired results](initial-01/acceptance.md) |
+
+## Earlier maker experiments
 
 | Loop | Starting revision | Design and evidence |
 | --- | --- | --- |
