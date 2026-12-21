@@ -638,7 +638,7 @@ export async function play() {
   }
   function recoveryHint(seat: number) {
     const site = recoverySite(scene, seat, millRoutes[seat]);
-    if (!site) return;
+    if (!site || site.airborne) return;
     const r = scene.racers[seat];
     const controls = seats[seat];
     if (controls.down) return "Release ↓";
@@ -3022,7 +3022,8 @@ export async function play() {
         if (!runner.finished && own.length < buildLimit) {
           if (draft.recovery) {
             const site = recoverySite(scene, s.i, millRoutes[s.i]);
-            if (!site?.stable || site.item || !recoveryChoices(scene, s.i).includes(draft.phrase)) continue;
+            if (!site?.stable || site.item || site.airborne ||
+                !recoveryChoices(scene, s.i).includes(draft.phrase)) continue;
           }
           const count = own.length;
           receive(s.i, ["buildCrossing", turn(), draft.phrase]);
@@ -3053,8 +3054,14 @@ export async function play() {
           return true;
         }
       }
-      const site = recoverySite(scene, s.i, millRoutes[s.i]);
-      if (site) {
+      const state = millRoutes[s.i];
+      const site = recoverySite(scene, s.i, state);
+      // Preserve the ordinary draft opportunity scheduled on first contact
+      // with the roof. It precedes the first movement decision on that deck.
+      // Once recovery starts, only eligible ground words can be requested.
+      const arrival = site?.stable && !runner.layer && !site.item && !state.reachedRoof;
+      if (site && !arrival) {
+        if (site.airborne) continue;
         if (site.stable && !site.item && !s.direction && !s.down && !s.up)
           choose(recoveryChoices(scene, s.i), true);
         continue;
