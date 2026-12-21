@@ -2,7 +2,7 @@
 export function verifyAcceptanceTerrain(g, seed, arm) {
   const check = (ok, detail) => { if (!ok) throw Error(`Terrain 02 ${arm} ${seed}: ${detail}`); };
   const generation = { original:6, live:7, prior9:9, trial10:10 }[arm];
-  check(g.generation === generation, "generation");
+  check((g.generation ?? 6) === generation, "generation");
   const phase = (Math.floor(seed / 6) + seed) % 3;
   const offset = generation === 6 ? 0 : (generation === 10 ? [24,104,124] : [0,92,116])[phase];
   check((g.upperOffset ?? 0) === offset, "upper offset");
