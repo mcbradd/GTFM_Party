@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+531.1** · [6515e70](https://github.com/mcbradd/GTFM_Party/commit/6515e701331f46fb97940c3d0ab8874729877351) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50815492654) · Built 2026-12-21T13:52:33.669Z
+Verified **v0.1.2+532.1** · [161b435](https://github.com/mcbradd/GTFM_Party/commit/161b4359ed8f94a21cdf9665f144409a8e0f8d23) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50845356553) · Built 2026-12-21T16:24:04.398Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
-| 2026-12-21 | [6515e70](https://github.com/mcbradd/GTFM_Party/commit/6515e701331f46fb97940c3d0ab8874729877351) | Link the signed mill spec, independent reviews and paired results from the study index (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-21 | [79b91c9](https://github.com/mcbradd/GTFM_Party/commit/79b91c9b101bc9fe1d25cf72ae540250ada76953) | Record all paired cohorts, accepted grips and deadline tradeoffs (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-21 | [1b66b48](https://github.com/mcbradd/GTFM_Party/commit/1b66b48338f2bbcbe244e65663a9fa98f23c1073) | Follow the summit anchor prompt to a scored finish and rerun the peer checks (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-21 | [ece7c4a](https://github.com/mcbradd/GTFM_Party/commit/ece7c4afffc9c04aaf1584237478120113c22037) | Check final-word placement contact and the untried summit brake cue (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-21 | [8e64b31](https://github.com/mcbradd/GTFM_Party/commit/8e64b319583655e3099cbf213ea9a0220c8720b5) | Replay all discovery timing exceptions at the longer deadline (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-21 | [161b435](https://github.com/mcbradd/GTFM_Party/commit/161b4359ed8f94a21cdf9665f144409a8e0f8d23) | Link the signed chalk placement design, controls and matched race results (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-21 | [f57354a](https://github.com/mcbradd/GTFM_Party/commit/f57354a0c3e0a842e12716c40cc4d4d083ee4a55) | Compare six-racer access on ordinary and authored courses over three releases (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-21 | [60488b8](https://github.com/mcbradd/GTFM_Party/commit/60488b8a2dcb11685e054d3f7514a13a304a2d4d) | Verify corrected chalk marker and personal pickup views (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-21 | [a397a37](https://github.com/mcbradd/GTFM_Party/commit/a397a37f07ba7f77908b2780fd821d580f2ee317) | Verify active chalk and player badges on corrected six-racer captures (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-21 | [bfdeee9](https://github.com/mcbradd/GTFM_Party/commit/bfdeee952fa5f27ebdf580ca983d2f79516e8a90) | Keep the active chalk sack and racer badge clear of its generic tag (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
