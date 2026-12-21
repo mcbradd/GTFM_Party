@@ -3381,7 +3381,7 @@ export function river(
   }
   // The solver applies contacts sequentially. Overlapping runners pushing
   // the same loose object can otherwise finish several ticks apart by seat.
-  function integrateRace() {
+  function integrateRace(stopped: readonly Racer[]) {
     const active = racers.filter((r) => !r.finished);
     const groups: {
       crossing?: string;
@@ -3391,6 +3391,7 @@ export function river(
       bodies: R.RigidBody[];
     }[] = [];
     for (const r of active) {
+      if (stopped.includes(r)) continue; // A locked runner cannot share a free runner's impulse.
       if (r.cargo || r.mode) continue; // A grip adds an independent joint.
       const p = r.body.translation(),
         v = r.body.linvel();
@@ -3413,7 +3414,13 @@ export function river(
       if (same) same.bodies.push(r.body);
       else groups.push({ crossing, p, v, dropping: r.dropping, bodies: [r.body] });
     }
+    // Keep contact impulses from sliding a typing CPU along a bank.
+    for (const r of stopped) {
+      r.body.setLinvel({ x: 0, y: r.body.linvel().y }, true);
+      r.body.setEnabledTranslations(false, true, true);
+    }
     integrate(active.map((r) => r.body));
+    for (const r of stopped) r.body.setEnabledTranslations(true, true, true);
     let moved = false;
     for (const { bodies } of groups) {
       if (bodies.length < 2) continue;
@@ -4623,7 +4630,10 @@ export function river(
     impact.bump(racers);
     thermalStep(props, objectLayer);
     for (const items of crossings) if (items.length) thermalStep(items, objectLayer);
-    integrateRace();
+    const stopped = racers.filter((r, i) =>
+      inputs[i].cpuTyping && !r.finished && !r.mode && !r.standing?.conveyor &&
+      (!r.standing || r.standing.body.isFixed()));
+    integrateRace(stopped);
     for (const item of [...props, ...crossings.flat()]) {
       if (item.fixed || item.pickupOnly || !item.body.isEnabled()) continue;
       const at = item.body.translation(), basin = channel(at.x);

@@ -2955,6 +2955,8 @@ export async function play() {
         continue;
       }
       if (runner.finished || runner.mode || runner.rising || runner.tether || runner.liftTicks) continue;
+      // Finish the jump or fall before starting a new word.
+      if (!runner.grace || Math.abs(runner.body.linvel().y) > 16) continue;
       const { goal, lock, route } = cpuTarget(s.i);
       if (ticks < nextBuild[s.i]) continue;
       nextBuild[s.i] = ticks + 18;
