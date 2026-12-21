@@ -730,8 +730,9 @@ export async function play() {
     const path = scene.terrain.path;
     // At the mill the live goal replaces the old build instructions.
     // A rejection, word hint or event may already have replaced the receipt.
-    if (racing && path && position.x > scene.terrain.mill - 50 && buildNotice) {
-      if (status.textContent === buildNotice) status.textContent = "";
+    if (racing && path && position.x > scene.terrain.mill - 50) {
+      crossingWords.dismissEmptyPrompt();
+      if (buildNotice && status.textContent === buildNotice) status.textContent = "";
       buildNotice = "";
     }
     const section =

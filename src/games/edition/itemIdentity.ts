@@ -1,4 +1,5 @@
 import type { Idea, Prop } from "./river";
+import type { RaceMarker } from "./raceTags";
 
 // Shared silhouettes describe mechanics. A single local callout identifies the
 // exact noun and owner without filling everyone else's field with labels.
@@ -53,7 +54,7 @@ export function itemTag(
   c.restore();
   return { title, role, font: 14 * Math.min(1, (width - 16) / Math.max(1, natural)) };
 }
-export function focusedTag(c: CanvasRenderingContext2D, item: Prop, top: number) {
+export function focusedTag(c: CanvasRenderingContext2D, item: Prop, top: number, keepClear: RaceMarker[]) {
   const p = item.body.translation();
   const t = c.getTransform();
   const half = c.canvas.width / (2 * t.a);
@@ -62,6 +63,17 @@ export function focusedTag(c: CanvasRenderingContext2D, item: Prop, top: number)
   const margin = Math.min(148, half);
   const x = Math.max(center - half + margin, Math.min(center + half - margin, p.x));
   const above = p.y - item.h / 2 - 6;
-  const y = above - 44 < top ? p.y + item.h / 2 + 53 : above;
-  itemTag(c, item, { x, y }, item.creator);
+  const below = p.y + item.h / 2 + 53;
+  const bottom = (c.canvas.height - t.f) / t.d;
+  // Reserve the same horizontal margin used for edge clamping. Try lifting
+  // the callout clear of the sack or badge, then the opposite face of the item.
+  const fits = (y: number) => !keepClear.some(b =>
+    y > b.y - b.height - 4 && y - 48 < b.y + b.height &&
+    x + margin > b.x - b.left && x - margin < b.x + b.right);
+  const usual = above - 44 < top ? below : above;
+  const y = fits(usual) ? usual :
+    [Math.min(above, ...keepClear.map(b => b.y - b.height - 5)), below,
+      ...keepClear.map(b => b.y + b.height + 50)]
+      .find(at => at - 46 >= top && at <= bottom && fits(at));
+  if (y !== undefined) itemTag(c, item, { x, y }, item.creator);
 }

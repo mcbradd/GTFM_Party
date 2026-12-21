@@ -3,6 +3,8 @@ import { coursePiece, describe, raceSuggestions, rejectedModifier, UnknownWord }
 import { painter } from "./draw";
 import type { Prop } from "./river";
 
+const matchPrompt = "Choose a match or keep typing.";
+
 export function courseWordMenu(
   input: HTMLInputElement,
   list: HTMLElement,
@@ -148,7 +150,7 @@ export function courseWordMenu(
   }
   input.addEventListener("input", () => {
     show();
-    status.textContent = options.length ? "Choose a match or keep typing." : ready();
+    status.textContent = options.length ? matchPrompt : ready();
   });
   input.addEventListener("blur", (event) => {
     // Tabbing to Build moves focus before the form submits.
@@ -164,6 +166,10 @@ export function courseWordMenu(
   return {
     show,
     clear,
+    dismissEmptyPrompt() {
+      if (document.activeElement !== input && !input.value.trim() && status.textContent === matchPrompt)
+        status.textContent = "";
+    },
     choose,
     cycle,
     explain,
