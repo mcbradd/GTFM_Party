@@ -3,7 +3,9 @@ import { start, layout } from "./policy.mjs";
 import { summary, validate } from "../level-qa2/observe.mjs";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-const out = process.env.QA3_OUT ?? "test-results/p3/" + source.slice(0, 8);
+const lowerLeft = process.argv.includes("--lower-left");
+const root = process.env.QA3_OUT ?? "test-results/p3/" + source.slice(0, 8);
+const out = lowerLeft ? join(root, "lower-left") : root;
 const server = await openServer();
 try {
   const tape = layout();
@@ -104,6 +106,10 @@ try {
   if (/steer right/i.test(cue)) {
     await run(2241);
     const origin = await point(".touch-move");
+    if (lowerLeft) {
+      origin.x = 72;
+      origin.y = 460;
+    }
     await touch("Start", origin);
     await touch("Move", { ...origin, x: origin.x + 55 });
     await shot("press", 2244);
