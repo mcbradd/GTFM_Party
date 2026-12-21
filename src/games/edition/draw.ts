@@ -4141,6 +4141,26 @@ export function painter(c: CanvasRenderingContext2D) {
       c.strokeStyle = cream;
       c.lineWidth = 1.5 * unit;
       c.stroke();
+      if (bag && edition.chalkEdit.upright) {
+        const y = Math.max(bag.y + 16, bank - 90);
+        c.beginPath();
+        for (let h = bank - 5; h > y; h -= 20) {
+          c.moveTo(center, h);
+          c.lineTo(center, Math.max(y, h - 9));
+        }
+        if (Math.abs(bag.x - center) > 8) {
+          const x = center + Math.sign(bag.x - center) * 9;
+          c.moveTo(center, y);
+          c.lineTo(x, y);
+          c.lineTo(x, y + 5);
+        }
+        c.strokeStyle = ink;
+        c.lineWidth = 3.5 * unit;
+        c.stroke();
+        c.strokeStyle = "#ffdc72";
+        c.lineWidth = 1.5 * unit;
+        c.stroke();
+      }
       c.restore();
     }
     if (edition?.pierDirection && edition.seat !== undefined) {
