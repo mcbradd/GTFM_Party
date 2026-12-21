@@ -1,0 +1,88 @@
+{
+  "revision": "3c4146f0a83a755c988527c448c65243f8519194",
+  "standard": {
+    "evidence": [
+      {
+        "offset": 576,
+        "eventsSha256": "1d214e0603319cadee7553246fae2781efe54d55e926828a45494ab796590008"
+      },
+      {
+        "offset": 672,
+        "eventsSha256": "a72233be9800c41e9d4c106b4c6c8910817f574757e1fc557dd8c0d1843878d8"
+      }
+    ],
+    "starts": 13824,
+    "misses": 677,
+    "missedAfterSupply": 617,
+    "missesByStage": {
+      "launchWithoutRoof": 452,
+      "noLaunch": 72,
+      "roofQualified": 125,
+      "roofUnqualified": 28
+    },
+    "under30Wpm": {
+      "starts": 1596,
+      "misses": 643,
+      "byStage": {
+        "launchWithoutRoof": 439,
+        "noLaunch": 72,
+        "roofQualified": 109,
+        "roofUnqualified": 23
+      }
+    },
+    "shortOnRoof": 285,
+    "byOpening": {
+      "equip board": 33,
+      "equip boat": 77,
+      "equip fins": 173,
+      "equip wheel": 2
+    },
+    "shortThenFinished": 246,
+    "shortThenQualifiedLate": 11,
+    "shortAtDeadline": 28,
+    "includingUnusedSail": 10
+  },
+  "challenge": {
+    "evidence": [
+      {
+        "offset": 576,
+        "eventsSha256": "b29fd22a2a1485fccefda7b165fbb234dd14c1d3f9feac697e9216b2c7c4e73f"
+      },
+      {
+        "offset": 672,
+        "eventsSha256": "67dfed0ce9f1ed37a3f5a7b89f6b7b06e0f5cddedebd8290b8ddaabf6b7c4d7b"
+      }
+    ],
+    "starts": 13824,
+    "misses": 746,
+    "missedAfterSupply": 678,
+    "missesByStage": {
+      "launchWithoutRoof": 481,
+      "noLaunch": 81,
+      "roofQualified": 152,
+      "roofUnqualified": 32
+    },
+    "under30Wpm": {
+      "starts": 1596,
+      "misses": 709,
+      "byStage": {
+        "launchWithoutRoof": 472,
+        "noLaunch": 81,
+        "roofQualified": 140,
+        "roofUnqualified": 16
+      }
+    },
+    "shortOnRoof": 399,
+    "byOpening": {
+      "coffee": 1,
+      "equip board": 50,
+      "equip boat": 95,
+      "equip fins": 251,
+      "equip wheel": 2
+    },
+    "shortThenFinished": 360,
+    "shortThenQualifiedLate": 7,
+    "shortAtDeadline": 32,
+    "includingUnusedSail": 14
+  }
+}
