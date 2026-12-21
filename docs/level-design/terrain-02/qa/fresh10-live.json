@@ -1,0 +1,148 @@
+{
+  "base": "fresh-control",
+  "candidate": "fresh-trial10",
+  "rooms": 42,
+  "scheduled": 252,
+  "joint": 252,
+  "pa": 149,
+  "pb": 164,
+  "delta": 0.05952380952380952,
+  "interval": [
+    0.027777777777777776,
+    0.09523809523809523
+  ],
+  "oldCut": 153,
+  "fullA": 42,
+  "fullB": 42,
+  "meanDelay": 4.298280423280423,
+  "slowDelay": 3.6142857142857143,
+  "changes": [
+    [
+      33881,
+      4,
+      true,
+      false
+    ],
+    [
+      33881,
+      5,
+      false,
+      true
+    ],
+    [
+      33881,
+      6,
+      false,
+      true
+    ],
+    [
+      36708,
+      1,
+      false,
+      true
+    ],
+    [
+      40965,
+      4,
+      false,
+      true
+    ],
+    [
+      41303,
+      5,
+      false,
+      true
+    ],
+    [
+      42137,
+      6,
+      false,
+      true
+    ],
+    [
+      43542,
+      1,
+      false,
+      true
+    ],
+    [
+      44705,
+      1,
+      false,
+      true
+    ],
+    [
+      44705,
+      6,
+      false,
+      true
+    ],
+    [
+      50045,
+      3,
+      false,
+      true
+    ],
+    [
+      52447,
+      1,
+      false,
+      true
+    ],
+    [
+      52447,
+      6,
+      false,
+      true
+    ],
+    [
+      55418,
+      5,
+      false,
+      true
+    ],
+    [
+      55418,
+      6,
+      false,
+      true
+    ],
+    [
+      56032,
+      2,
+      false,
+      true
+    ],
+    [
+      57880,
+      1,
+      false,
+      true
+    ],
+    [
+      58227,
+      6,
+      false,
+      true
+    ],
+    [
+      61105,
+      4,
+      true,
+      false
+    ],
+    [
+      64981,
+      2,
+      true,
+      false
+    ],
+    [
+      65329,
+      1,
+      false,
+      true
+    ]
+  ],
+  "stalls": []
+}

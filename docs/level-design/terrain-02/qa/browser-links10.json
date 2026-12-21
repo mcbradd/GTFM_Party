@@ -1,0 +1,110 @@
+[
+  {
+    "requested": "#race=7.%5B0%2Cnull%2C%5B%5D%2Cfalse%2C0%5D",
+    "room": false,
+    "parsed": 7,
+    "replaced": true,
+    "seed": 0,
+    "g": 7,
+    "offset": 0,
+    "creek": {
+      "attachmentPoint": "Held",
+      "rigidity": 0,
+      "left": 990,
+      "right": 1600,
+      "floor": 416
+    },
+    "link": "#race=7.%5B0%2Cnull%2C%5B%5D%2Cfalse%2C0%5D",
+    "props": []
+  },
+  {
+    "requested": "#race=10.%5B0%2Cnull%2C%5B%5D%2Cfalse%2C0%5D",
+    "room": false,
+    "parsed": 10,
+    "replaced": true,
+    "seed": 0,
+    "g": 10,
+    "offset": 24,
+    "creek": {
+      "attachmentPoint": "Held",
+      "rigidity": 0,
+      "left": 990,
+      "right": 1600,
+      "floor": 416
+    },
+    "link": "#race=10.%5B0%2Cnull%2C%5B%5D%2Cfalse%2C0%5D",
+    "props": []
+  },
+  {
+    "requested": "#race=7.%5B0%2Cnull%2C%5B%5D%2Cfalse%2C0%5D",
+    "room": false,
+    "parsed": 7,
+    "replaced": true,
+    "seed": 0,
+    "g": 7,
+    "offset": 0,
+    "creek": {
+      "attachmentPoint": "Held",
+      "rigidity": 0,
+      "left": 990,
+      "right": 1600,
+      "floor": 416
+    },
+    "link": "#race=7.%5B0%2Cnull%2C%5B%5D%2Cfalse%2C0%5D",
+    "props": []
+  },
+  {
+    "requested": "#race=10.%5B0%2Cnull%2C%5B%5D%2Cfalse%2C0%5D",
+    "room": false,
+    "parsed": 10,
+    "replaced": true,
+    "seed": 0,
+    "g": 10,
+    "offset": 24,
+    "creek": {
+      "attachmentPoint": "Held",
+      "rigidity": 0,
+      "left": 990,
+      "right": 1600,
+      "floor": 416
+    },
+    "link": "#race=10.%5B0%2Cnull%2C%5B%5D%2Cfalse%2C0%5D",
+    "props": []
+  },
+  {
+    "requested": "#race=6.%5B0%2Cnull%2C%5B%5D%2Cfalse%2C0%5D",
+    "room": false,
+    "parsed": 6,
+    "replaced": true,
+    "seed": 0,
+    "g": 6,
+    "offset": 0,
+    "creek": {
+      "attachmentPoint": "Held",
+      "rigidity": 0,
+      "left": 990,
+      "right": 1600,
+      "floor": 416
+    },
+    "link": "#race=6.%5B0%2Cnull%2C%5B%5D%2Cfalse%2C0%5D",
+    "props": []
+  },
+  {
+    "requested": "#race=10.%5B0%2Cnull%2C%5B%5D%2Cfalse%2C0%5D",
+    "room": false,
+    "parsed": 10,
+    "replaced": true,
+    "seed": 0,
+    "g": 10,
+    "offset": 24,
+    "creek": {
+      "attachmentPoint": "Held",
+      "rigidity": 0,
+      "left": 990,
+      "right": 1600,
+      "floor": 416
+    },
+    "link": "#race=10.%5B0%2Cnull%2C%5B%5D%2Cfalse%2C0%5D",
+    "props": []
+  }
+]
