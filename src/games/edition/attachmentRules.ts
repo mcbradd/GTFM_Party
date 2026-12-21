@@ -1,10 +1,16 @@
 export type AttachmentPoint = "Held" | "Single" | "Multiple";
 
-// Resolve the noun before course placement adds an implicit "fixed" modifier.
-// Dedicated climbing fixtures and fired lines retain their own controls.
-export function attachmentPoint(word: string, sticky: boolean): AttachmentPoint {
+// Classify the underlying object before modifiers or placement can anchor it.
+// A mounted fixture uses its host. A zipline has its own supported cable path.
+export function attachmentPoint(word: string, sticky: boolean, art?: string): AttachmentPoint {
   if (
-    /^(rope|string|thread|twine|yarn|cord|fishing line|shoelace|ribbon|strap|chain|lasso|leash|lead rope|climbing cord|hemp rope|braided rope)$/.test(
+    art === "rope" ||
+    art === "net" ||
+    /^(rope|chain|cable|hanging) ladder$/.test(word) ||
+    /^(rope bridge|rope walkway|tight ?rope|slack ?line|high ?wire|bungee|bungee cord)$/.test(
+      word,
+    ) ||
+    /^(rope|lead rope|hemp rope|braided rope|climbing cord|string|thread|twine|yarn|cord|line|fishing line|shoelace|lace|ribbon|strap|belt|chain|lasso|leash|wire|cable|steel cable)$/.test(
       word,
     )
   )
