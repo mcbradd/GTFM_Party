@@ -345,9 +345,17 @@ export function sandboxPiece(text: string): Idea | undefined {
   const name = text.trim().toLowerCase();
   if (rigs.includes(name) || name.startsWith("equip ")) return crossingPiece(text);
   const piece = coursePiece(text) ?? personalPiece(text);
-  if (piece) return piece;
+  // A race card retains the object's original physical description for
+  // its illustration. Use that object unless a card was explicitly requested.
+  if (
+    piece &&
+    (!piece.miniature ||
+      piece.lootKind !== "card" ||
+      piece.modifiers.some((m) => m === "collectible" || m === "collectable"))
+  )
+    return piece;
   try {
-    const free = describe(text, undefined, true);
+    const free = piece?.miniature ?? describe(text, undefined, true);
     // A long free-form name can fit the item but not a switch state.
     // Expose the device action only when both states can be resolved.
     if (free.trigger) {
@@ -358,7 +366,7 @@ export function sandboxPiece(text: string): Idea | undefined {
         free.trigger = undefined;
       }
     }
-    return free;
+    return { ...free, nextBuilds: piece?.nextBuilds };
   } catch {
     return;
   }
@@ -576,7 +584,10 @@ export function river(
 
     // Keep bridges spanning the gap and floating builds over water.
     // Ordinary solids and cargo should appear beside their owner.
-    if (idea.oneWay || idea.placeOnWater || idea.hasMagnet) {
+    // Small one-way objects (such as a knife) are hand tools in a
+    // sandbox. Only send actual spans and watercraft over the channel.
+    const span = sandbox ? idea.oneWay && idea.w >= gap : idea.oneWay || idea.hasMagnet;
+    if (span || idea.placeOnWater) {
       if (feet >= bank - 140 && pos.x <= terrain.far + 128)
         return { x: midstream, y: idea.fixed ? bank - 16 + idea.h / 2 : bank - 90 };
       if (creek && feet >= bank - 140 && pos.x > creek.left - 180 && pos.x < creek.right + 100)
