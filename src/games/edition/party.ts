@@ -8,7 +8,7 @@ import R from "@dimforge/rapier2d-deterministic-compat";
 import { instruments } from "../../audio/instruments";
 import { raceScores } from "../../core/raceScores";
 import { actionLabel, isEscalator, manualSprayer, modeFor } from "./actions";
-import { anchor, hasGrip, ascent, firesLine, rigs } from "./airspace";
+import { anchor, hasGrip, ascent, firesLine, millGrips, nearerPier, rigs } from "./airspace";
 import { ceiling, pitch, required } from "./collapse";
 import { controller, gamepads } from "./controller";
 import { courseView } from "./courseView";
@@ -24,6 +24,7 @@ import {
   openRace,
   parcelClear,
   raceLink,
+  replayGeneration,
   replayProfile,
 } from "./raceLink";
 import { raceRoom } from "./raceRoom";
@@ -44,7 +45,7 @@ import {
   sandboxPiece,
   water,
 } from "./river";
-import { raceSeconds as defaultRaceSeconds } from "./terrain";
+import { type CourseGeneration, raceSeconds as defaultRaceSeconds } from "./terrain";
 import {
   communityAdjectives,
   communityObjects,
@@ -337,8 +338,8 @@ export async function play() {
   let sandbox = false;
   let historyLog: ReturnType<typeof sandboxHistory> | undefined;
   let catchingUp: ReturnType<typeof sandboxCatchUp> | undefined;
-  const courseRiver = (profile = ((roomSeed + rematches) % 65536) * 6 + maker) =>
-    river(undefined, undefined, playInstrument, courseBounds, profile, sandbox);
+  const courseRiver = (profile = ((roomSeed + rematches) % 65536) * 6 + maker, generation: CourseGeneration = 7) =>
+    river(undefined, undefined, playInstrument, courseBounds, profile, sandbox, generation);
   let scene = courseRiver(),
     dual = false,
     padFirst = false,
@@ -832,13 +833,24 @@ export async function play() {
         hint = cue.hint;
         pierDirection = cue.direction ?? 0;
       } else if (!hint.includes("↑ Leap") && position.x > scene.terrain.mill - 50) {
-        const delta = x - position.x;
         if (runner.liftTicks) hint = "Lifting";
         else if (position.y < bank - 140 && (!ready || Math.abs(position.y + 24 - runner.rested) > 2)) hint = "Landing";
         else if (position.y < bank - 140 && noKit && !runner.chalk) hint = "Need climbing gear";
         else if (noKit && aligned && (!runner.chalk || hasGrip(scene.terrain, position, target)))
           hint = action;
-        else {
+        else if (grip && !noKit && !shot && scene.terrain.upperOffset && runner.rested < bank &&
+            scene.terrain.shelves.some(p => p.kind === "viaduct" && p.y === runner.rested &&
+              position.x >= p.x && position.x <= p.x + p.width)) {
+          // The bank rendezvous is unchanged. A personal wall tool above it
+          // needs the next bearing, which need not stand above the old one.
+          const grips = millGrips(scene.terrain, runner.rested);
+          const here = millGrips(scene.terrain, runner.rested, position);
+          const aim = grips[nearerPier(grips, position.x) ?? "right"];
+          if (aligned && (here.left !== undefined || here.right !== undefined)) hint = action;
+          else if (aim === undefined || Math.abs(aim - position.x) < 1) hint = "Move to a wall or pier";
+          else hint = (aim > position.x ? "→ " : "← ") + Math.round(Math.abs(aim - position.x)) + " · Mill · " + action;
+        } else {
+          const delta = x - position.x;
           hint = (delta > 0 ? "→ " : "← ") + Math.round(Math.abs(delta)) + " · Mill";
           if (aligned) hint += " · " + action;
         }
@@ -1186,9 +1198,10 @@ export async function play() {
     review.hidden = false;
     prior.hidden = later.hidden = rounds.length === 1;
     display?.dispose();
-    display = courseRiver(replayProfile(new URL(rounds[viewed].url).hash) ?? viewed);
+    const hash = new URL(round.url).hash;
+    display = courseRiver(replayProfile(hash) ?? viewed, replayGeneration(hash));
     display.lineUp();
-    if (!openRace(display, new URL(rounds[viewed].url).hash)) {
+    if (!openRace(display, hash)) {
       display.dispose();
       display = undefined;
       courseName.textContent = "Course unavailable";
@@ -1212,16 +1225,16 @@ export async function play() {
   prior.onclick = () => showCourse(viewed - 1);
   later.onclick = () => showCourse(viewed + 1);
   copy.onclick = async () => {
-    const world = scene;
-    const url = phase === "result" ? rounds[viewed].url : raceLink(scene);
+    const world = display ?? scene;
+    const url = raceLink(world);
     try {
       await navigator.clipboard.writeText(url);
-      if (world !== scene || copy.hidden || (phase === "result" && rounds[viewed].url !== url))
+      if (world !== (display ?? scene) || copy.hidden)
         return;
       copy.textContent = "Copied!";
       window.setTimeout(() => (copy.textContent = "Copy course"), 1500);
     } catch {
-      if (world !== scene || copy.hidden || (phase === "result" && rounds[viewed].url !== url))
+      if (world !== (display ?? scene) || copy.hidden)
         return;
       manual.value = url;
       manual.hidden = false;
@@ -1499,7 +1512,7 @@ export async function play() {
     return "";
   }
   function loadLayout(hash: string, previewOnly = false) {
-    const fresh = courseRiver();
+    const fresh = courseRiver(undefined, replayGeneration(hash));
     fresh.lineUp();
     if (!openRace(fresh, hash) || claimLayout(fresh.props, fresh.words)) {
       fresh.dispose();
@@ -2037,9 +2050,10 @@ export async function play() {
         : "";
     if (source) {
       const replay = !room ? replayProfile(source) : undefined;
-      if (replay !== undefined && replay !== scene.terrain.seed) {
+      const generation = replayGeneration(source);
+      if (replay !== undefined && (replay !== scene.terrain.seed || generation !== scene.terrain.generation)) {
         scene.dispose();
-        scene = courseRiver(replay);
+        scene = courseRiver(replay, generation);
         scene.lineUp();
       }
       if (room ? loadLayout(source) : openRace(scene, source)) {

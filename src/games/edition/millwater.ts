@@ -104,6 +104,19 @@ export function millwater(
   }
   for (const p of shelves) {
     if (p.y + 48 < top || p.y > bottom || !visible(p.x, p.width)) continue;
+    if (terrain.generation === 7 && p.kind === "viaduct" &&
+        p.bearings.some(b => b.foot === "bank" || b.foot === "bed")) {
+      // Span both lower arch heads and the overhang with a single riveted
+      // face inside the 48-unit slab. Only the walkable lip catches light.
+      const { x, y, width } = p;
+      rect(x + 1, y + 16, width - 2, 31, grad(y + 22, y + 47, "#1d394a", "#416373", "#243e4d"), 3, ink, 2);
+      rect(x + 2, y + 41, width - 4, 5, "#193342", 1);
+      for (let i = 0; i <= 8; i++) {
+        const joint = x + 9 + i * (width - 18) / 8;
+        rect(joint - 6, y + 23, 12, 18, "#4c6d76", 1, ink, 1.5);
+        for (const dy of [28, 36]) dot(joint, y + dy, 1.8, brass, ink, 1);
+      }
+    }
     if (p.kind === "pine") drawItem(c, p.x + p.width / 2, p.y + 38, p.width, 38, "log");
     else drawPlatform(c, p.x, p.y, p.width, 22, 0, true);
   }
