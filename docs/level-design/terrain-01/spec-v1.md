@@ -21,3 +21,9 @@ The primary is the fraction of scheduled rounds with an actual eastward second-c
 Reject new persistent stalls, transferred failures, blocked swimmers, invalid support, lost meaningful routes or artificially delayed leaders. Compare individual paths and finish times, including slow starts, and retain the existing pace and water safeguards where applicable. Inspect 6174 and 15318 separately and follow borrowed lines through the upper climb. Show first and last finish, spread, actual route access and all censored cases. No material harm may be offset by aggregate gain.
 
 A failed trial stays offline. Compare distinct implemented and reviewed trials before applying the two-consecutive-failures stopping rule. Earlier template studies do not count. A practical gain restarts exploration. Only a qualifying implementation can proceed to the required release checks and published six-client verification.
+
+## Frozen comparison
+
+Use six fresh balanced blocks of seven rooms, excluding every earlier observed room. Draw with the registered terrain sampler only after the reviewed implementation is frozen. If inconclusive, preregister another six blocks before opening them and retain all results. Keep all six turns and all six racers together when resampling a room. Report each terrain family and both coupled policy groups. Use the live winner plus 120 ticks as an additional cutoff on jointly observed rounds.
+
+Median first and last times may rise at most 5% each. Mean paired finish delay may not exceed 60 ticks overall or for starts below 30 WPM. Inspect every delay of 360 ticks or more and any newly inaccessible path. Reject a benefit produced by slowed leaders or loss of meaningful swimming. Compare wet ticks and unsupported passages by crossing and terrain family. The first crossing remains unchanged. Report matched and scheduled denominators separately.
