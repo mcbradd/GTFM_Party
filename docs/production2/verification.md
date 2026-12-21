@@ -22,3 +22,9 @@ Investigate failed runs using the reported round and assertion. Separate connect
 Run `node scripts/check-flight.mjs` to compare six seats on six seeds. The former diagonal flight attempt must hit terrain, recover and finish without beating the mean grounded time by more than 5%. The diagnostic also checks clear-air ascent and distinct impact responses.
 
 See [CPU race sampling](race-sampling.md) for the accelerated replay comparison, word counts and family checks.
+
+### Computer typing and unaided terrain
+
+Run node scripts/race-sample.mjs typing 42 for seven seeded matches. Each draw records its phrase, seat, WPM, corrections and scheduled submission tick. The diagnostic checks for active controls during typing and stops a stalled race after 120 simulated seconds. The live race has no such cutoff.
+
+[Dhakal et al., CHI 2018](https://userinterfaces.aalto.fi/136Mkeystrokes/resources/chi-18-analysis.pdf) report 51.56 WPM (SD 20.20), 6.3% correction keystrokes and 1.167% residual errors on a keyboard transcription task. The game samples a normal speed per bot per match, redrawing outside 12–120 WPM. It models slips as an incorrect key and a backspace, normalizes for corrections already included in net WPM and submits a corrected phrase. The host sends only the typing state before submission.

@@ -1,6 +1,6 @@
 import { foundation } from "./foundations";
 import { millwaterTiles } from "./millwaterTiles";
-import { bank, gap, riverbed, stepOut, water } from "./river";
+import { bank, gap, riverbed, water } from "./river";
 import type { generateTerrain } from "./terrain";
 
 import { sky, grove } from "./millwaterSky";
@@ -90,14 +90,6 @@ export function millwater(
     }
   rect(terrain.near, riverbed, gap, 12, ink);
   rect(terrain.near, riverbed, gap, 3, "#80bacc");
-  for (const dx of [4, stepOut.width - 14]) {
-    rect(stepOut.x + dx, stepOut.y, 10, riverbed - stepOut.y, ink);
-    rect(stepOut.x + dx + 2, stepOut.y, 4, riverbed - stepOut.y, "#47748b");
-  }
-  rect(stepOut.x, stepOut.y, stepOut.width, 13, ink);
-  rect(stepOut.x, stepOut.y, stepOut.width, 4, paper);
-  for (let i = 0; i < 5; i++)
-    rect(stepOut.x + 9 + i * 3, stepOut.y - 14 - i * 2, 3, 4 + i * 4, palette.y);
   const high = -f / a,
     low = (c.canvas.height - f) / a;
   for (const p of terrain.shelves) {

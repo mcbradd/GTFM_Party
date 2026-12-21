@@ -7,7 +7,7 @@ type Scene = ReturnType<typeof river>;
 const prefix = "#race=6.";
 
 function layoutFrom(hash: string) {
-  if (hash.length > 8192) return;
+
   const header = /^#race=([456])\./.exec(hash);
   if (!header) return;
   const data = JSON.parse(decodeURIComponent(hash.slice(header[0].length)));
@@ -102,8 +102,7 @@ export function openRace(scene: Scene, hash: string) {
       typeof switches !== "boolean" ||
       !Number.isInteger(count) ||
       count < 0 ||
-      !Array.isArray(rows) ||
-      rows.length > 8
+      !Array.isArray(rows)
     )
       return false;
     if (!scene.staging) scene.lineUp();

@@ -8,7 +8,7 @@
 
 In **Course piece** or **Your crossing**, try `a dog with a saddle`, `a rock I can climb` or `a bridge made of ice`. You can combine details, too. Try `a crate with wheels that floats` for the same build as `wheeled floating crate`.
 
-As maker, enter `a gold coin and a ruby` or `a car, a ramp and a trampoline` in **Course piece**. Tap once per object, up to eight pieces in total. **Undo** steps back one placement. Typing a different phrase ends the list. A filled container or key ring still uses one slot.
+As maker, enter `a gold coin and a ruby` or `a car, a ramp and a trampoline` in **Course piece**. Tap once per object. Makers and racers have no creation count limit. **Undo** steps back one placement. Typing a different phrase ends the list. A filled container or key ring still uses one slot.
 
 Type `a red safe and blue chest with matching keys`. Tap once for the safe, once for the chest and once for the key ring. Choose **Require treasures** twice. Each racer can tap **Take keys** once and unlock the two treasures in either order.
 
@@ -28,11 +28,11 @@ Launch in open sky. Beams, trestles, rock, water and builds in your layer can st
 
 The first accepted build reserves its words and movement families until the next round, even if the item is used up. A cargo bicycle rules out a motorcycle and `equip bike`. A rocket bike also spends the rocket family. A ball and a trampoline compete for the same rebound. A racer keeps their own equipped tools.
 
-Grappling guns, hooks, harpoons, climbing gloves, climbing kits and zip lines all spend the same claim. Stop on solid footing and jump to fire once. The shot catches the first solid surface. A miss spends the shot too. The gold rope stays for everyone while the anchor holds. Stop at its lower end and jump to climb. Down releases your grip.
+Millwater has no built-in ladders, jump pads or recovery steps. Build your own crossings and climbs. Stop below a ledge and jump with equip fan, equip ball, equip pole or climbing claws. Land before launching again. In water, move to either bank and jump to climb out.
 
-Try `equip fins` to swim or `equip bike` to pedal. For a single ascent, try `equip fan`, `equip ball` or `equip pole`. Stop on a ledge and jump.
+Grappling guns, hooks, harpoons, climbing gloves and zip lines all spend the same claim. Stop and jump to fire a line at the first solid surface. A gold rope stays for everyone while the anchor holds. Jump at its lower end to climb. Down releases your grip. At higher ledges your own equipped launch tool takes priority.
 
-At the tower, jump by the ladder for a steady climb or over the green arrows for a spring jump. The distance cues point to both routes. A harness, ascender, climbing claws, ice axe or pitons speed up one ladder climb. In water, move toward the far bank and press Up to climb out.
+Watch for three dots next to a racer’s number. Computer players release their controls while typing. Each has a new typing speed every match, and correcting mistakes takes extra time. Gravity and moving platforms still affect them.
 
 Platforms, vehicles and climbing routes work by contact or movement. Expendable gear and hand extinguishers get one use. Wait for a switch to finish before pressing again. A lift finishes its trip even if everyone gets off. Keys and maker checkpoints still count separately for every racer.
 

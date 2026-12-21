@@ -15,7 +15,7 @@ import {
   transport,
 } from "./actions";
 import { airspace, anchor, ascent, firesLine, rigs, climbSpeed, type Line } from "./airspace";
-import { builds, ceiling, required } from "./collapse";
+import { ceiling, required } from "./collapse";
 import { accepts } from "./food";
 import { react } from "./objects";
 import { distributePower } from "./power";
@@ -25,7 +25,6 @@ import { bedDepth, generateTerrain, trailLength } from "./terrain";
 export const bank = 320,
   water = 376,
   riverbed = bank + bedDepth,
-  stepOut = { x: 340, y: 370, width: 64 },
   gap = 320;
 export type Point = { x: number; y: number };
 export type Idea = CoursePiece;
@@ -340,15 +339,12 @@ export function river(
   round = 0,
 ) {
   const terrain = generateTerrain(round, bank, gap, undefined, bounds.right >= courseBounds.right);
-  const sky = terrain.path ? airspace(terrain, bounds, bank, water, stepOut) : undefined;
+  const sky = terrain.path ? airspace(terrain, bounds, bank, water) : undefined;
   let raceTick = 0;
   const ropes: Line[] = [];
   function ropeAt(pos: Point) {
     return ropes.find(line => Math.abs(line.origin.x - pos.x) < 42 &&
       Math.abs(line.origin.y - pos.y) < 36 && (line.hit!.item ? line.head.y : line.hit!.top.y) < pos.y);
-  }
-  function towerRoute(feet: number) {
-    return terrain.routes.find(route => Math.abs(route.bottom - feet) < 18);
   }
   function followAnchor(line: Line) {
     const { item, collider } = line.hit!;
@@ -448,7 +444,7 @@ export function river(
       liftTicks: 0,
       rested: bank,
       powered: false,
-      ladder: undefined as { top: number; x: number; ticks: number; kit?: string } | undefined,
+      typing: false,
       tether: undefined as Line | undefined,
       rig: undefined as Prop | undefined,
       tools: new Map<Tool, Prop>(),
@@ -517,8 +513,8 @@ export function river(
     if (transport(idea)) {
       if (shoreLaunch(idea)) {
         const shore = channel(pos.x).left;
-        const edge = idea.diving && shore === stepOut.x ? shore + stepOut.width : shore;
-        return { x: edge + idea.w / 2 + 1, y: bank - idea.h / 2 };
+
+        return { x: shore + idea.w / 2 + 1, y: bank - idea.h / 2 };
       }
       return { x: pos.x + racer.facing * (idea.w / 2 + 22), y: feet - idea.h / 2 - 18 };
     }
@@ -668,7 +664,7 @@ export function river(
   const words = levelWords();
   function buildCrossing(seat: number, phrase: string, shared = false) {
     const racer = racers[seat];
-    if (!racer || racer.finished || buildsBySeat[seat].length >= builds) return false;
+    if (!racer || racer.finished) return false;
     const idea = crossingPiece(phrase);
     if (!idea) return false;
     const pos = staging ? start : racer.body.translation();
@@ -3337,7 +3333,7 @@ export function river(
   ) {
     const requests = new Map<Prop, { r: Racer; distance: number }[]>();
     racers.forEach((r, i) => {
-      if (!inputs[i].use || r.finished || r.tether || r.ladder) return;
+      if (!inputs[i].use || r.finished || r.tether) return;
       if (r.mode) {
         if (inputs[i].requestedDevice && inputs[i].requestedDevice !== r.mode.item) return;
         const name = r.mode.item.name;
@@ -3516,11 +3512,9 @@ export function river(
     // The quay is a vertical wall. Powered wheels can climb its face
     // while pushing into it. Keep the hull solid throughout the ascent.
     if (afloat && item.roadRide && (!item.diving || y <= water)) {
-      const step =
-        left === stepOut.x && horizontal < 0 && wallGap > 2 && wallGap <= stepOut.width + 2;
-      const rise = keel - (step ? stepOut.y : bank);
+      const rise = keel - bank;
       // Clear the rounded collider corner before applying road friction.
-      if ((climbing || step) && rise > -2) vy = -Math.min(225, 100 + rise * 12);
+      if (climbing && rise > -2) vy = -Math.min(225, 100 + rise * 12);
     }
     item.body.setLinvel(
       {
@@ -3633,18 +3627,20 @@ export function river(
       r.rising = undefined;
       return;
     }
-    if (!r.rising && r.grace && jump && !direction && !r.rig && !r.tether &&
+    if (!r.rising && r.grace && jump && !direction && !(r.rig && firesLine(r.rig.name)) && !r.tether &&
         p.y + 24 > terrain.base + 5 && terrain.path) {
       const floor = terrain.shelves.find(s => overSurface(p.x, s) && Math.abs(p.y + 24 - s.y) < 2);
       if (floor && r.body.linvel().y >= -1) r.rested = floor.y;
       const target = anchor(terrain, p, 0);
-      const tool = [...r.tools.keys()].find(k => highTools.has(k));
+      const tool = r.rig ? "climb" : [...r.tools.keys()].find(k => highTools.has(k));
       if (target && Math.abs(target.x - p.x) < 32 && tool && r.rested - target.y - 24 <= ascent) {
         const rise = p.y - target.y;
         r.rising = { tool, tick: 0, rise, start: p.y };
         r.grace = r.jumpBuffer = r.liftTicks = 0;
-        applyTool(r, seat, tool);
-        r.tools.delete(tool);
+        if (r.rig) {
+          if (r.rig.creator === seat) r.assists.add(r.rig.useKey);
+        } else applyTool(r, seat, tool);
+
       }
     }
     const motion = r.rising;
@@ -3675,7 +3671,7 @@ export function river(
         if (moved < rise && t % 26 === 0) vy = -516;
         break;
       case "climb":
-        vy = -348 - 170 * Math.sin(t / 6);
+        vy = r.rig ? -climbSpeed(r.rig.name, t) : -348 - 170 * Math.sin(t / 6);
         break;
       case "step":
         vy = t % 24 < 16 ? -545 : 0;
@@ -3687,7 +3683,7 @@ export function river(
         vy = Math.max(-376, vy - 31);
         break;
     }
-    if (moved >= rise + 3 || (t > 36 && vy > 0 && tool !== "flap") || t > 320) {
+    if (moved >= rise + 3 || (t > 36 && vy > 0 && tool !== "flap" && tool !== "climb") || t > 320) {
       r.rising = undefined;
       if (moved >= rise && !["bounce","vault","spring","thrust"].includes(tool))
         vy = Math.max(vy, -125);
@@ -3829,20 +3825,20 @@ export function river(
       // depend on any particular build still being available.
       const at = r.body.translation();
       if (!r.mode && !r.cargo && (r.grace || (at.y > bank + 10 && r.body.linvel().y >= -1)) && m.jump && at.y > bank &&
-          (Math.abs(at.x - terrain.far) < 130 || (creek && Math.abs(at.x - creek.right) < 130))) {
+          (Math.abs(at.x - terrain.near) < 130 || Math.abs(at.x - terrain.far) < 130 || (creek && Math.min(Math.abs(at.x - creek.left), Math.abs(at.x - creek.right)) < 130))) {
         r.body.setLinvel({x: m.direction * walkSpeed, y: -596}, true);
         r.grace = r.jumpBuffer = 0;
         return;
       }
-      if (!r.ladder && ascend(r, i, m.direction, m.jump && !ropeAt(at), m.down)) return;
+      if (ascend(r, i, m.direction, m.jump && (at.y < bank-140 || !ropeAt(at)), m.down)) return;
       if (m.down || r.mode || r.cargo) {
         r.tether = undefined;
-        r.ladder = undefined;
+
       }
       const pos = r.body.translation();
-      if (sky && !r.tether && !r.ladder && !r.mode && !r.cargo && !r.layer &&
+      if (sky && !r.tether && !r.mode && !r.cargo && !r.layer &&
           !m.down && m.jump && r.grace && pos.y + 24 > terrain.base + 5) {
-        const route = towerRoute(pos.y + 24);
+
         const rope = ropeAt(pos);
         const tool = r.rig;
         if (rope && !m.direction) {
@@ -3851,38 +3847,13 @@ export function river(
           const target = anchor(terrain, pos, m.direction) ??
             { x: pos.x + m.direction * 300, y: r.rested - ascent - 24 };
           if (target.y + 24 >= r.rested - ascent) {
-            r.rig = undefined;
             r.tether = { origin: { ...pos }, tool, head: pos, aim: { x: target.x, y: target.y + 24 }, ticks: 0 };
           }
-        } else if (route && Math.abs(pos.x - route.ladder) <= 38) {
-          const kit = tool && !firesLine(tool.name) ? tool : undefined;
-          r.ladder = { top: route.top, x: route.ladder, ticks: 0, kit: kit?.name };
-          if (kit) {
-            r.rig = undefined;
-            if (kit.creator === i) r.assists.add(kit.useKey);
-          }
-        } else if (route && Math.abs(pos.x - route.spring) <= 36) {
-          r.body.setLinvel({ x: 0, y: -Math.sqrt(2 * gravity * (route.bottom - route.top + 24)) }, true);
-          r.grace = r.jumpBuffer = 0;
-          return;
         }
-        if (r.tether || r.ladder) {
+        if (r.tether) {
           r.liftTicks = r.jumpBuffer = r.grace = 0;
           r.powered = false;
         }
-      }
-      if (r.ladder) {
-        const climb = r.ladder;
-        const remaining = pos.y + 24 - climb.top;
-        const speed = climb.kit ? climbSpeed(climb.kit, climb.ticks++) * 1.65 : 205;
-        if (remaining <= 2) {
-          r.body.setTranslation({ x: climb.x, y: climb.top - 24 }, true);
-          r.body.setLinvel({ x: 0, y: 0 }, true);
-          r.ladder = undefined;
-        } else {
-          r.body.setLinvel({ x: (climb.x - pos.x) * 8, y: -Math.min(speed, remaining / physicsStep) - 6 }, true);
-        }
-        return;
       }
       if (r.tether && sky) {
         const line = r.tether;
@@ -4167,7 +4138,7 @@ export function river(
         r.impactTicks = 144;
       }
       for (const [i, r] of racers.entries()) {
-        if (r.finished || r.mode || r.tether || r.ladder) continue;
+        if (r.finished || r.mode || r.tether) continue;
         const v = r.body.linvel(),
           pos = r.body.translation();
         const exhausted = r.rested - (pos.y + 24 + v.y * physicsStep) > ascent;
@@ -4877,7 +4848,7 @@ export function river(
     ropes,
     busy,
     ropeAt,
-    towerRoute,
+
     racers,
     lineUp,
     raceDevices,
@@ -4929,12 +4900,6 @@ export function river(
         if (source.perRacer) Object.assign(source, source.perRacer, { perRacer: undefined });
       world.createCollider(
         R.ColliderDesc.cuboid(gap / 2, 24).setTranslation(midstream, riverbed + 24),
-      );
-      world.createCollider(
-        R.ColliderDesc.cuboid(stepOut.width / 2, 6).setTranslation(
-          stepOut.x + stepOut.width / 2,
-          stepOut.y + 6,
-        ),
       );
       for (const p of terrain.ledges)
         decks.push(

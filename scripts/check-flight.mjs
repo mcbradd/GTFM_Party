@@ -10,7 +10,7 @@ const server = await createServer({
   appType: "custom",
 });
 try {
-  const { river, courseBounds, bank, water, riverbed, stepOut } = await server.ssrLoadModule("/src/games/edition/river.ts");
+  const { river, courseBounds, bank, water, riverbed } = await server.ssrLoadModule("/src/games/edition/river.ts");
   const start = (seed = 1) => {
     const s = river(undefined, undefined, undefined, courseBounds, seed);
     s.lineUp();
@@ -51,7 +51,7 @@ try {
   const { coursePiece } = await server.ssrLoadModule("/src/games/edition/words.ts");
   {
     const s = start();
-    const { castLine } = airspace(s.terrain, courseBounds, bank, water, stepOut);
+    const { castLine } = airspace(s.terrain, courseBounds, bank, water);
     const from = { x: -180, y: 295 }, to = { x: 26, y: 67 };
     assert.equal(castLine(from, to, [], false, 0), undefined);
     s.drop(coursePiece("fixed crate"), { x: -5, y: 100 });
@@ -99,8 +99,8 @@ try {
   }
   {
     const s = start();
-    const { ladder, bottom, top } = s.terrain.routes[0];
-    for (const r of s.racers) r.body.setTranslation({ x: ladder, y: bottom - 24 }, true);
+    const top = s.terrain.shelves.find(p=>p.kind==="viaduct").y;
+    for (const r of s.racers) r.body.setTranslation({ x: s.terrain.mill + 298, y: bank - 24 }, true);
     const tick = (jump = false) => s.race(s.racers.map(() => ({ ...idle, jump })));
     assert.ok(s.buildCrossing(5, "grappling gun", true));
     for (let i = 0; i < 12; i++) tick();
@@ -108,10 +108,10 @@ try {
     s.race(s.racers.map((_, i) => ({ ...idle, jump: i === 5 })));
     for (let i = 0; i < 240; i++) tick();
     assert.equal(s.ropes.length, 1);
-    assert.ok(!s.racers[5].rig && !s.racers[5].tether);
+    assert.ok(s.racers[5].rig && !s.racers[5].tether);
     for (const alias of ["grappling hook", "grapnel", "rope gun", "harpoon gun", "speargun"])
       assert.equal(s.buildCrossing(0, alias, true), false, alias);
-    tick(true);
+    s.race(s.racers.map((_,i)=>({...idle,jump:i!==5})));
     assert.ok(s.racers.slice(0, 5).every(r => r.tether?.hit === s.ropes[0].hit));
     assert.ok(!s.racers[5].tether);
     for (let i = 0; i < 240; i++) tick();
@@ -161,18 +161,18 @@ try {
   }
   {
     const s = start();
-    const { ladder, bottom } = s.terrain.routes[0];
+
     const r = s.racers[0];
-    r.body.setTranslation({ x: ladder, y: bottom - 24 }, true);
+    r.body.setTranslation({ x: s.terrain.mill + 298, y: bank - 24 }, true);
     const tick = (jump = false) => s.race(s.racers.map((_,i) => ({ ...idle, jump: !i && jump })));
     assert.ok(s.buildCrossing(0, "equip fan", true));
     for (let i=0;i<12;i++) tick();
     tick(true);
     assert.equal(r.rising.tool, "fan");
-    assert.ok(!r.tools.has("fan"));
+    assert.ok(r.tools.has("fan"));
     for (let i=0;i<240;i++) tick();
     tick(true);
-    assert.ok(!r.rising, "No second launch after landing");
+    assert.ok(r.rising, "A landing enables the next launch");
     s.dispose();
   }
   // Isolate contact at the truss, then clear sky off the starting bank.
@@ -258,9 +258,8 @@ try {
             return { ...idle, use: !!r.target?.flying };
           }
           if (pilot && log[i] && own.length === 3) s.buildCrossing(i, kits[i]);
-          if (r.tether || r.rising || r.ladder) return idle;
-          const stage = s.towerRoute(r.rested);
-          const aim = stage ? (r.rig || i % 2 ? stage.ladder : stage.spring) : s.flag.x;
+          if (r.tether || r.rising) return idle;
+          const aim = r.rested > s.terrain.base+5 ? s.terrain.mill+298 : s.flag.x;
           const near = Math.abs(aim - x) < 10;
           const creek = s.terrain.path.creek;
           const direction = near ? 0 : Math.sign(aim - x);

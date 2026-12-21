@@ -323,7 +323,7 @@ try {
       try {
         if (i === 1 && j === 5) {
           // P1's private bridge cannot carry P6. Jump at the near lip,
-          // wade back to the step and build without a reset or lost credit.
+          // wade back to the bank and build without a reset or lost credit.
           await p.waitForTimeout(575);
           await p.keyboard.press("w", { delay: 90 });
           // A late landing can put the racer inside the far bank prompt.
@@ -366,18 +366,15 @@ try {
           climbs = 0;
         while (Date.now() < until) {
           const goal = await hud.innerText();
-          // Split the field once the equipment has been used. Follow
-          // the second distance cue to jump off springs on alternate piers.
-          const spring = j >= 3 && climbs >= 2 && goal.match(/Spring ([→←]) (\d+)/);
-          const distance = Number(spring ? spring[2] : goal.match(/[→←] (\d+)/)?.[1]);
+          const distance = Number(goal.match(/[→←] (\d+)/)?.[1]);
           const climbing = goal.includes("Climbing");
-          if (goal.includes("Heights") && !goal.includes("Ladder") && !climbing &&
+          if (goal.includes("Heights") && !goal.includes("Mill") && !climbing &&
               distance > 14 && distance < 80) {
             if (key) {
               await p.keyboard.up(key);
               key = "";
             } else {
-              await p.keyboard.press(goal.split(" · Spring ")[0].includes("←") ? "a" : "d", {
+              await p.keyboard.press(goal.includes("←") ? "a" : "d", {
                 delay: Math.max(45, Math.min(145, distance * 2)),
               });
             }
@@ -387,7 +384,7 @@ try {
           const next =
             climbing || goal.includes("↑ Rope") || goal.includes("↑ Jump") || distance <= 14
               ? ""
-              : (spring ? spring[1] === "←" : goal.split(" · Spring ")[0].includes("←"))
+              : goal.includes("←")
                 ? "a"
                 : "d";
           if (next !== key) {
@@ -402,14 +399,14 @@ try {
             if ((await hud.innerText()).includes("↑ Jump")) break;
             continue;
           }
-          // Wait at the first ladder for P1's shot. P2 keeps the ball
+          // Wait at the first ledge for P1's shot. P2 keeps the ball
           // for a later landing and climbs the existing line without a gun.
           if (i === 0 && j === 1 && !climbs && !key && goal.includes("↑ Launch")) {
             await p.waitForFunction(() => document.querySelector("#raceGoal").innerText.includes("↑ Rope"),
               undefined, { timeout: 12000 });
             continue;
           }
-          const climb = !key && (spring ? goal.includes("↑ Spring") : /↑ (Hook|Launch|Ladder|Rope)/.test(goal));
+          const climb = !key && /↑ (Hook|Launch|Rope)/.test(goal);
           if (
             !climbing &&
             (climb || goal.includes("↑ Bank") || goal.includes("↑ Leap")) &&

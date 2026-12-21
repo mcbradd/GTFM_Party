@@ -50,25 +50,23 @@ await build({
         s = inject(
           s,
           "if (remaining <= 0 || scene.racers.every",
-          "if (ticks >= 60 / scene.dt || remaining <= 0 || scene.racers.every",
+          "if (ticks >= 120 / scene.dt || remaining <= 0 || scene.racers.every",
         );
         s = inject(
           s,
-          "          const count = own.length;",
-          `          const count = own.length;
-          const eligible = options.filter(name => {
+          "          const timing = typingTime(",
+          `          const eligible = options.filter(name => {
             const candidate = crossingPiece(name);
             return candidate && !scene.words.conflicts(creationWords(candidate,name)).length;
-          });`,
+          });
+          const timing = typingTime(`,
         );
-        s = inject(
-          s,
-          "if (own.length > count) return true;",
-          `if (own.length > count) {
-          (scene.draws ??= []).push({seat:s.i,phrase,eligible,tick:ticks});
-          return true;
-        }`,
-        );
+        s = inject(s, "          masks[s.i] = [typingBit,0,0];", `
+          masks[s.i] = [typingBit,0,0];
+          (scene.draws ??= []).push({seat:s.i,phrase,eligible,x:Math.round(p.x),y:Math.round(p.y),tick:ticks,wpm:speeds[s.i],due:drafts[s.i].due,corrections:timing.corrections});`);
+        s = inject(s, "        s.nextCargo = nextCargo;", `
+          if (racer.typing && (move.direction || move.vertical || move.jump || move.use || move.take)) throw Error("Input while typing");
+          s.nextCargo = nextCargo;`);
         s = inject(
           s,
           "function endRound() {",
@@ -86,10 +84,9 @@ await build({
         r.history ??= new Set();
         r.pathTaken ??= [];
         const pos = r.body.translation();
-        for(const [i, stage] of scene.terrain.routes.entries()){
-          if(r.pathTaken[i] || pos.y + 24 > stage.bottom - 140 || pos.y + 24 < stage.top) continue;
-          r.pathTaken[i] = r.tether ? "line" : r.ladder ? "ladder" : r.rising?.tool ?? "spring";
-        }
+        const level = scene.terrain.shelves.filter(p=>p.kind==="viaduct"||p.kind==="mill")
+          .findIndex(p=>pos.y+24>p.y && pos.y+24<p.y+pitch-140);
+        if(level>=0 && !r.pathTaken[level]) r.pathTaken[level]=r.tether ? "line" : r.rising?.tool ?? "jump";
         for(const item of [r.mode?.item,r.standing,r.cargo?.item,r.tether?.hit && r.tether.tool,r.tools?.get(r.activeTool) ?? Array.from(r.usedPickups).find(o=>r.activeTool && o.fieldTool===r.activeTool),...Array.from(r.usedPickups).filter(o=>!o.fieldTool && !rigs.includes(o.name))])
           if(item?.name) r.history.add(item.name);
       }

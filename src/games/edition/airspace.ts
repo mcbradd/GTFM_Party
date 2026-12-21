@@ -55,7 +55,6 @@ export function airspace(
   bounds: { left: number; right: number },
   bank: number,
   water: number,
-  step: { x: number; y: number; width: number },
 ) {
   let shelf: Terrain["shelves"][number] | undefined;
   const boxes: { center: Point; shape: R.Cuboid; w: number; h: number; shelf?: Terrain["shelves"][number]; liquid: boolean }[] = [];
@@ -77,7 +76,7 @@ export function airspace(
   box(bounds.left, bank, t.near - bounds.left, 200);
   box(t.far, bank, creek.left - t.far, 200);
   box(creek.right, bank, bounds.right - creek.right, 200);
-  box(step.x, step.y, step.width, water - step.y);
+
   box(bounds.left, water, bounds.right - bounds.left, creek.floor - water, true);
   box(bounds.left, creek.floor, bounds.right - bounds.left, 60);
   for (const p of path.solids) box(p.x, p.y, p.width, p.bottom - p.y);

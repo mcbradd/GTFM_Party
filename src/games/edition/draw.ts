@@ -4495,22 +4495,6 @@ export function painter(c: CanvasRenderingContext2D) {
       box(at.x - width / 2 + 2, y - 3, width - 4, 6, "#edac59", 2);
       box(at.x - width / 2 + 2, y - 3, width - 4, 2, cream);
     }
-    for (const { ladder, spring, top, bottom } of scene.terrain.routes) {
-      for (const x of [ladder - 14, ladder + 14]) {
-        box(x - 4, top - 12, 8, bottom - top + 12, ink, 3);
-        box(x - 2, top - 10, 4, bottom - top + 8, "#edac59", 2);
-      }
-      for (let y = top; y < bottom; y += 19) {
-        box(ladder - 17, y - 3, 34, 6, ink, 2);
-        box(ladder - 15, y - 2, 30, 3, cream, 1);
-      }
-      box(spring - 32, bottom - 10, 64, 12, ink, 4);
-      box(spring - 29, bottom - 8, 58, 5, "#90f2c2", 2);
-      for (const y of [bottom - 30, bottom - 19]) {
-        path(ink, spring - 16, y + 8, spring, y - 4, spring + 16, y + 8);
-        path("#90f2c2", spring - 11, y + 6, spring, y - 1, spring + 11, y + 6);
-      }
-    }
     for (const line of scene.ropes) {
       const end = line.hit!.item ? line.head : line.hit!.top;
       c.save();
@@ -5053,6 +5037,18 @@ export function painter(c: CanvasRenderingContext2D) {
           path(seatColors[i], -19, -1, -15, -7, -6, -11, 6, -11, 15, -7, 19, -1);
           path(cream, -5, -1, -2, -11, 2, -11, 5, -1);
           c.restore();
+        }
+        if (r.typing) {
+          // The tag layout reserves space even when all six type at once.
+          const tail = y < r.body.translation().y ? 1 : -1;
+          box(x+4,y-12,42,24,ink,11);
+          box(x+6,y-10,38,20,cream,10);
+          box(x+16,y+tail*11-4,8,9,ink,2);
+          box(x+18,y+tail*10-3,4,7,cream,1);
+          for (let j=0;j<3;j++) {
+            const lift = edition?.reduced ? 0 : Math.max(0, Math.sin(time/130-j*1.3))*4;
+            disk(x+21+j*8,y+1-lift,2.7,ink);
+          }
         }
         disk(x, y, 15, cream);
         disk(x, y, 13, seatColors[i]);

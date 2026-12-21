@@ -98,31 +98,6 @@ export function generateTerrain(
             : bank,
       )
     : [];
-  // Each gallery has a short, safe climb and a spring on the opposite
-  // pier. Stagger the exits so a runner must traverse each landing.
-  const routes = shelves.filter(p => p.kind === "viaduct" || p.kind === "mill").map((p, i) => {
-    const center = p.x + p.width / 2;
-    const side = (round + i) % 2 ? 1 : -1;
-    // Keep the second launch clear of a second jump at the rope landing.
-    const inset = i === 1 ? 44 : 40 + ((round + i * 13) % 5) * 8;
-    // The high-water seed puts the fallen log across the west pier.
-    if (!i) return { ladder: center + 80, spring: center + 156, bottom: bank, top: p.y };
-    return { ladder: center + side * inset, spring: center - side * (170 - inset),
-      bottom: p.bearings[0].floor, top: p.y };
-  });
-  // Split the six upper galleries into six distinct itineraries. Each
-  // gallery gets two ladder approaches and four spring approaches. Keep
-  // both fixtures accessible to everyone, including racers without gear.
-  const ladderPairs = [[0,1], [2,3], [4,5], [0,3], [1,4], [2,5]];
-  const approaches = ladderPairs.map((_, lane) => {
-    // Rotate the gallery plan independently of the opening build order.
-    const pair = ladderPairs[(lane + Math.floor(round / 7)) % 6];
-    return {
-      useFixtures: lane === (2 + Math.floor(round / 11) % 4),
-      onFoot: !!path && lane === round % 2 && path.creek.right - path.creek.left < 760,
-      ladders: routes.map((_, i) => pair.includes((Math.max(0, i - 1) + round) % 6)),
-    };
-  });
   const base = path ? bank - rise : bank;
   const ledges = biome.profiles[index].map(([offset, height, width], i) => ({
     x: mill + offset,
@@ -157,8 +132,7 @@ export function generateTerrain(
   return {
     path,
     shelves,
-    routes,
-    approaches,
+
     base,
     mill,
     jumpAhead,

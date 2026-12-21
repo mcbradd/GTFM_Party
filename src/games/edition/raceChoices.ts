@@ -128,7 +128,7 @@ type Race = ReturnType<typeof river>;
 // earlier claim can exhaust a whole phase without spending a build.
 export function* buildPriorities(scene: Race, seat: number, lane: number, opening: boolean) {
   const { terrain } = scene;
-  const plan = terrain.approaches[lane];
+  const onFoot = lane === terrain.seed % 2 && terrain.path && terrain.path.creek.right - terrain.path.creek.left < 760;
   const own = scene.buildsBySeat[seat];
   const runner = scene.racers[seat];
   const pick = (phase: Phase) => preference(terrain.seed, phase);
@@ -136,7 +136,7 @@ export function* buildPriorities(scene: Race, seat: number, lane: number, openin
   if (!own.length) {
     const bridge = randomRoll(terrain.seed)() < 0.5;
     if (opening && bridge) yield pick("span");
-    if (!bridge && plan.useFixtures) yield swim();
+    if (!bridge && lane === 2) yield swim();
     yield pick("land");
     return;
   }
@@ -145,13 +145,15 @@ export function* buildPriorities(scene: Race, seat: number, lane: number, openin
   const creek = terrain.path?.creek;
   const kit = own.find(item => hooks.includes(item.name) ||
     (item.fieldTool && highTools.has(item.fieldTool)));
-  if (x > terrain.far + 20 + lane * 25 && own.length < required) {
-    if (plan.useFixtures && own.length === 1) yield pick("land");
-    if (!kit && !plan.useFixtures) yield pick("height");
-  }
+  // A shared span may arrive later. Use a swimming tool while actually
+  // in the water instead of betting on an uncovered second crossing.
+  if (x > terrain.near && x < terrain.far - 60 && y > bank &&
+      !own.some(item => item.fieldTool && slot(item.fieldTool) === "water"))
+    yield swim();
+  if (x > terrain.far + 20 + lane * 25 && !kit) yield pick("height");
   if (!creek) return;
   if (x > creek.left - 84 && x < creek.left && own.length < required) {
-    if (plan.onFoot) yield pick("land");
+    if (onFoot) yield pick("land");
     yield pick("river");
     return;
   }

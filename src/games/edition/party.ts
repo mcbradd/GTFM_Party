@@ -1,11 +1,12 @@
-import { preference, choices, buildPriorities } from "./raceChoices";
+import { typingSpeed, typingTime } from "./typing";
+import { randomRoll, preference, choices, buildPriorities } from "./raceChoices";
 import { hints, highTools } from "./raceTools";
 import R from "@dimforge/rapier2d-deterministic-compat";
 import { instruments } from "../../audio/instruments";
 import { raceScores } from "../../core/raceScores";
 import { actionLabel, isEscalator, manualSprayer, modeFor } from "./actions";
 import { anchor, ascent, firesLine, rigs } from "./airspace";
-import { builds, ceiling, pitch, required } from "./collapse";
+import { ceiling, pitch, required } from "./collapse";
 import { controller, gamepads } from "./controller";
 import { courseView } from "./courseView";
 import { courseWordMenu } from "./courseWordMenu";
@@ -182,7 +183,7 @@ const keys = [
 const onlineKeys = keys[0].map((code, i) =>
   i === 2 ? [code, keys[1][i], "Space"] : i < 4 ? [code, keys[1][i]] : [code],
 );
-// Bits 8–15 are reserved for host-assigned switch and cargo IDs.
+const typingBit = 1 << 8;
 const previousDevice = 1 << 20;
 const jumpButton = 1 << 29;
 // Bits 17–24 carry two four-bit stick magnitudes. Digital keys retain full speed.
@@ -597,7 +598,7 @@ export async function play() {
   };
   goalBar.append(goalText, switchName);
   function availableKey(seat: number, lock: Prop) {
-    if (scene.buildsBySeat[seat].length >= builds) return;
+
     const choices = spareKeys.filter(({ key, words }) =>
       keyFits(lock, key) && !scene.words.conflicts(words).length);
     if (!choices.length) return;
@@ -715,26 +716,24 @@ export async function play() {
       hint += " · " + names.join("/") + (held.size === 1 ? " key" : " keys");
       if (held.size > 3) hint += " +" + (held.size - 3);
     }
-    if (runner.tether || runner.rising || runner.ladder) hint += " · Climbing";
+    if (runner.tether || runner.rising) hint += " · Climbing";
     else if (path && height > 5 && !runner.layer && !craft) {
-      const route = scene.towerRoute(runner.rested);
-      const shot = runner.rig && firesLine(runner.rig.name);
+      const launchX = scene.terrain.mill + 298;
+      const shot = runner.rig;
       const launch = [...runner.tools.keys()].some(t => highTools.has(t));
       if ((runner.grace || runner.body.linvel().y >= -1) && position.y > bank &&
           (Math.abs(position.x - path.creek.right) < 110 || Math.abs(position.x - scene.terrain.far) < 110))
         hint = "↑ Bank";
-      else if (runner.grace && scene.ropeAt(position))
+      else if (runner.grace && scene.ropeAt(position) && (!launch || position.y >= bank-140))
         hint = "Stop + ↑ Rope";
-      else if (route && !hint.includes("↑ Leap") && position.x > scene.terrain.mill - 50) {
-        const delta = route.ladder - position.x;
-        hint = (delta > 0 ? "→ " : "← ") + Math.round(Math.abs(delta)) + " · Ladder";
-        const spring = route.spring - position.x;
-        hint += " · Spring " + (spring > 0 ? "→ " : "← ") + Math.round(Math.abs(spring));
-        if (runner.grace && Math.abs(position.x - route.spring) <= 36) hint += " · ↑ Spring";
-        if (runner.grace && Math.abs(delta) <= 38)
-          hint += shot ? " · Stop + ↑ Hook (1)" : launch ? " · Stop + ↑ Launch (1)" : " · ↑ Ladder";
+      else if (!hint.includes("↑ Leap") && position.x > scene.terrain.mill - 50) {
+        const delta = launchX - position.x;
+        hint = (delta > 0 ? "→ " : "← ") + Math.round(Math.abs(delta)) + " · Mill";
+        const next = runner.grace && anchor(scene.terrain, position, 0);
+        if (next && Math.abs(next.x - position.x) < 32)
+          hint += shot ? " · Stop + ↑ Hook" : launch ? " · Stop + ↑ Launch" : " · Build climbing gear";
       } else if ((shot || launch) && runner.grace && anchor(scene.terrain, position, 0))
-        hint += shot ? " · Stop + ↑ Hook (1)" : " · Stop + ↑ Launch (1)";
+        hint += shot ? " · Stop + ↑ Hook" : " · Stop + ↑ Launch";
     }
     if (runner.impactTicks) hint += " · " + runner.impact;
     if (craft?.flying || runner.liftTicks || runner.powered) {
@@ -1169,7 +1168,10 @@ export async function play() {
   // Each online player uses their own keyboard or touch controls.
   const switchControl = room ? (touchScreen ? "Switch" : "E") : "E, Enter or gamepad X";
   const grabControl = room ? "F" : "F, right Shift or gamepad LT";
-  const masks = Array<number>(6).fill(0);
+  // Keep action targets outside the bit field so IDs cannot alias after 63.
+  type Controls = [buttons: number, device: number, cargo: number];
+  const neutral: Controls = [0,0,0];
+  const masks = Array<Controls>(6).fill(neutral);
   // Allow ten 120 Hz steps for a displayed frame to reach a player and
   // their response to return. Late input takes the next open step, never
   // rewinds an awarded finish. Apply the same delay to the host.
@@ -1181,9 +1183,9 @@ export async function play() {
   // Keep the host's view of each seat for every tick still accepting input.
   // Bind E and F to the objects shown on that frame. In a mode E is
   // Exit and F is the nearby action.
-  const targets = Array.from({ length: staleTicks }, () => new Uint32Array(6));
+  const targets = Array.from({ length: staleTicks }, () => Array<Controls>(6).fill(neutral));
   let openingPieces: Prop[] = [];
-  // Six bits per target cover eight course pieces and 6 × 7 builds.
+
   // Shared IDs use host acceptance order, even if a body later disappears.
   function targetBuilds(seat: number) {
     return shareItems ? scene.sharedBuilds : scene.buildsBySeat[seat];
@@ -1204,7 +1206,7 @@ export async function play() {
     waitingForHost = false,
     displayedTick = 0,
     sentAt = 0;
-  const queued = new Map<number, Map<number, number>>();
+  const queued = new Map<number, Map<number, Controls>>();
   const lastSample = Array<number>(6).fill(-1);
   // Estimate each browser's monotonic clock offset from the shortest
   // countdown round trip. The guest echoes immediately (RFC 5905, §8).
@@ -1250,15 +1252,14 @@ export async function play() {
     }
     // A delayed press and release can arrive in one batch. Keep a one-step
     // pulse for jump, drop or interaction and restore the latest held state.
-    const prior = changes.get(seat) ?? 0;
+    const prior = changes.get(seat) ?? neutral;
     const pulse =
-      phase === "race" ? prior & ~masks[seat] & ~mask & (0xfc | previousDevice | jumpButton) : 0;
+      phase === "race" ? prior[0] & ~masks[seat][0] & ~mask & (0xfc | previousDevice | jumpButton) : 0;
     const seen = targets[viewed % staleTicks][seat];
-    const held = mask | (mask & 16 ? seen & 0x3f00 : 0) | (mask & 32 ? seen & 0xfc000 : 0);
-    const tapped = pulse | (pulse & 16 ? prior & 0x3f00 : 0) | (pulse & 32 ? prior & 0xfc000 : 0);
-    changes.set(seat, held | tapped);
+    const held: Controls = [mask, mask & 16 ? seen[1] : 0, mask & 32 ? seen[2] : 0];
+    changes.set(seat, [mask | pulse, pulse & 16 ? prior[1] : held[1], pulse & 32 ? prior[2] : held[2]]);
     if (pulse || queued.get(at + 1)?.has(seat)) {
-      const next = queued.get(at + 1) ?? new Map<number, number>();
+      const next = queued.get(at + 1) ?? new Map<number, Controls>();
       next.set(seat, held);
       queued.set(at + 1, next);
     }
@@ -1273,7 +1274,7 @@ export async function play() {
     pending = false;
   const turn = () => rematches * 6 + maker;
   const validMask = (n: unknown): n is number =>
-    typeof n === "number" && Number.isInteger(n) && n >= 0 && n <= 0x3fffffff && (n & 0xfff00) === 0;
+    typeof n === "number" && Number.isInteger(n) && n >= 0 && n <= 0x3fffffff && (n & 0xffe00) === 0;
 
   function loadLayout(hash: string, previewOnly = false) {
     const fresh = courseRiver();
@@ -1309,9 +1310,9 @@ export async function play() {
     }
     if (!room.seat) room.send(["start", turn(), hash]);
     buildDeadline = 0;
-    masks.fill(0);
+    masks.fill(neutral);
     openingPieces = scene.props.slice();
-    targets[0].fill(0);
+    targets[0].fill(neutral);
     queued.clear();
     lastSample.fill(-1);
     lastQueued.fill(0);
@@ -1404,9 +1405,9 @@ export async function play() {
     else showConflict("All climbing kits have been claimed");
   };
   function buildHint(built: Prop) {
-    if (built.fieldTool) return hints[built.fieldTool] + (highTools.has(built.fieldTool) || built.fieldTool === "waterjet" ? " · One use" : " · Passive");
-    if (firesLine(built.name)) return "One shot · Stop + Jump to hook · Everyone can climb the rope";
-    if (rigs.includes(built.name)) return "One fast ladder climb · Jump at the rungs";
+    if (built.fieldTool) return hints[built.fieldTool] + (highTools.has(built.fieldTool) ? " · Stop and jump from each ledge" : built.fieldTool === "waterjet" ? " · One use" : " · Passive");
+    if (firesLine(built.name)) return "Stop + Jump to hook · Everyone can climb the rope";
+    if (rigs.includes(built.name)) return "Stop and jump below a ledge to climb";
 
     if (built.hasMagnet)
       return built.switchedOff
@@ -1540,6 +1541,7 @@ export async function play() {
     if (!room || demo) return;
     const mask = onlineKeys.reduce(
       (n, codes, i) => n | (codes.some((code) => held(code) || taps.has(code)) ? 1 << i : 0),
+      (document.activeElement === crossingInput ? typingBit : 0) |
       (taps.has("PreviousDevice") ? previousDevice : 0) |
         (Math.abs(touch.x) << 21) |
         (Math.abs(touch.y) << 25) |
@@ -1586,7 +1588,7 @@ export async function play() {
       if (host) room.send(["buildCrossing", turn(), value, seat]);
       if (seat === room.seat && !demo) {
         const pieces = scene.buildsBySeat[seat];
-        crossingForm.hidden = pieces.length >= builds;
+
         if (!buildReply(true)) return;
         const built = pieces[pieces.length - 1];
         const layer = scene.objectLayer(built);
@@ -1595,8 +1597,8 @@ export async function play() {
           " · " +
           scene.terrain.biome.layers[layer].name +
           " · " +
-          (builds - pieces.length) +
-          " builds left · " + (shareItems ? "All players" : "Creator only") + " · " +
+          pieces.length +
+          " created · " + (shareItems ? "All players" : "Creator only") + " · " +
           buildHint(built);
       }
       return;
@@ -1646,8 +1648,7 @@ export async function play() {
       (kind === "start" || kind === "preview") &&
       phase === "build" &&
       (!host || from === maker) &&
-      typeof value === "string" &&
-      value.length <= 8192
+      typeof value === "string"
     ) {
       if (host && expireBuild(performance.now())) return;
       if (kind === "start") return startSharedCourse(value);
@@ -1674,13 +1675,10 @@ export async function play() {
       value <= 16 &&
       values.length === 6 &&
       values.every(
-        (n, seat): n is number =>
-          typeof n === "number" &&
-          Number.isInteger(n) &&
-          n >= 0 &&
-          n <= 0x3fffffff &&
-          ((n >> 8) & 63) <= openingPieces.length + targetBuilds(seat).length &&
-          ((n >> 14) & 63) <= openingPieces.length + targetBuilds(seat).length,
+        (n, seat): n is Controls =>
+          Array.isArray(n) && n.length === 3 && validMask(n[0]) &&
+          n.slice(1).every(id => Number.isSafeInteger(id) && id >= 0 &&
+            id <= openingPieces.length + targetBuilds(seat).length),
       )
     ) {
       lastHostStep = performance.now();
@@ -2025,7 +2023,7 @@ export async function play() {
       const carrier = scene.carrierAt(at);
       return carrier ? canCarryParcel(carrier) : freeParcelAllowed(at);
     }
-    return !!fits(at) && (!!selected || scene.props.length < 8);
+    return !!fits(at);
   }
   function fits(at: Point) {
     const idea = piece();
@@ -2122,10 +2120,6 @@ export async function play() {
               (scene.parcelCarrier === item ? ". Parcel still attached." : ".");
       return;
     }
-    if (scene.props.length >= 8) {
-      status.textContent = "Eight pieces placed. Undo one or race.";
-      return;
-    }
     const previous = input.value;
     const pending = placementQueue[0]?.name === previous ? placementQueue : [];
     let remainingParts = idea.nextBuilds?.map((name, i) => ({
@@ -2143,12 +2137,6 @@ export async function play() {
         )
       )
         remainingParts = [];
-    }
-    if (scene.props.length + remainingParts.length + 1 > 8) {
-      status.textContent =
-        "This list needs " + (remainingParts.length + 1) +
-        " spaces. Remove a piece or shorten the list.";
-      return;
     }
     scene.drop(idea, pos);
     replaceOnFocus = true;
@@ -2481,6 +2469,12 @@ export async function play() {
     pendingBuilds.length = 0;
     blockedUntil = 0;
     nextBuild.fill(0);
+    drafts.fill(undefined);
+    failed.forEach(set => set.clear());
+    if (maker === 0 || !speeds.length) {
+      const roll = randomRoll((roomSeed + rematches) ^ 0x5495ab);
+      speeds = seats.map(() => typingSpeed(roll));
+    }
     crossingForm.hidden = !room || demo;
     if (!room) for (const seat of seats) scene.buildCrossing(seat.i, spans[seat.i]);
     input.blur();
@@ -2714,16 +2708,14 @@ export async function play() {
     const lock = (device ?? collectible)?.buildKey;
     const route = (seat + scene.terrain.seed + Math.floor(scene.terrain.seed / 6)) % 6;
     const goal = device ?? target ?? scene.flag;
-    const stage = scene.towerRoute(r.rested);
-    let aim = goal.x;
-    if (goal === scene.flag && stage) {
-      // Trade a longer run-up for a faster spring. Spend climbing gear
-      // on one ladder before choosing the next gallery independently.
-      const bounce = !r.rig && !scene.terrain.approaches[route].ladders[scene.terrain.routes.indexOf(stage)];
-      aim = bounce ? stage.spring : stage.ladder;
-    }
+    const aim = goal === scene.flag && r.rested > scene.terrain.base + 5
+      ? scene.terrain.mill + 298 + (route - 2) * 12 : goal.x;
     return { device, target, lock, goal, aim, route };
   }
+  type Draft = {phrase: string; words: Map<string,string>; due: number};
+  const drafts: (Draft | undefined)[] = Array(6);
+  const failed = seats.map(() => new Set<string>());
+  let speeds: number[] = [];
   const nextBuild = Array(6).fill(0);
   function buildForCPUs() {
     // Rotate priority for same-tick requests without delaying anyone's start.
@@ -2734,7 +2726,20 @@ export async function play() {
       if (s.control !== "CPU") continue;
       const runner = scene.racers[s.i];
       const own = scene.buildsBySeat[s.i];
-      if (runner.finished || runner.mode || runner.rising || runner.ladder || runner.tether || runner.liftTicks || own.length >= builds) continue;
+      const draft = drafts[s.i];
+      if (draft) {
+        if (ticks < draft.due && !runner.finished) continue;
+        drafts[s.i] = undefined;
+        masks[s.i] = neutral;
+        if (!runner.finished) {
+          const count = own.length;
+          receive(s.i, ["buildCrossing", turn(), draft.phrase]);
+          if (own.length === count) failed[s.i].add(draft.phrase);
+          nextBuild[s.i] = ticks + 24;
+        }
+        continue;
+      }
+      if (runner.finished || runner.mode || runner.rising || runner.tether || runner.liftTicks) continue;
       const { goal, lock, route } = cpuTarget(s.i);
       if (ticks < nextBuild[s.i]) continue;
       nextBuild[s.i] = ticks + 18;
@@ -2742,15 +2747,19 @@ export async function play() {
       function choose(options: string[]) {
         for (const phrase of options) {
           const idea = crossingPiece(phrase);
-          if (!idea || scene.words.conflicts(creationWords(idea, phrase)).length) continue;
-          const count = own.length;
-          receive(s.i, ["buildCrossing", turn(), phrase]);
-          if (own.length > count) return true;
+          if (!idea || failed[s.i].has(phrase)) continue;
+          const words = creationWords(idea,phrase);
+          if (scene.words.conflicts(words).length ||
+            drafts.some(other => other && [...words.keys()].some(key => other.words.has(key)))) continue;
+          const timing = typingTime(phrase, speeds[s.i], randomRoll(seed*97 + ticks*13 + s.i));
+          drafts[s.i] = { phrase, words, due: ticks + Math.ceil(timing.seconds / scene.dt) };
+          masks[s.i] = [typingBit,0,0];
+          return true;
         }
       }
       if (own.length && lock) {
         const phrase = availableKey(s.i, lock);
-        if (phrase) receive(s.i, ["buildCrossing", turn(), phrase]);
+        if (phrase) choose([phrase]);
         continue;
       }
       if (own.length && goal !== scene.flag && p.y - goal.y <= 96) continue;
@@ -2758,7 +2767,7 @@ export async function play() {
         if (choose(options)) break;
     }
   }
-  function tick(inputs?: number[]) {
+  function tick(inputs?: Controls[]) {
     const devices = gamepads();
     const priorCargo = scene.racers.map((r) => r.cargo);
     const { events, notices } = scene.race(
@@ -2770,8 +2779,10 @@ export async function play() {
           use = false,
           up = false,
           down = false;
+        const racer = scene.racers[s.i];
+        racer.typing = !!(inputs && inputs[s.i][0] & typingBit);
         if (inputs && s.control !== "CPU") {
-          const mask = inputs[s.i];
+          const mask = inputs[s.i][0];
           direction = Number(!!(mask & 2)) - (mask & 1);
           up = !!(mask & 4);
           down = !!(mask & 8) && !(mask & jumpButton);
@@ -2779,7 +2790,7 @@ export async function play() {
           take = !!(mask & 32);
           nextCargo = !!(mask & 64);
           nextDevice = !!(mask & (128 | previousDevice));
-        } else if (s.control === "CPU") {
+        } else if (s.control === "CPU" && !racer.typing) {
           const r = scene.racers[s.i],
             p = r.body.translation();
           const started = scene.buildsBySeat[s.i].length > 0;
@@ -2836,7 +2847,7 @@ export async function play() {
             up = true;
           // Sprinters stay grounded for the food bonus. Gliders launch at the bank.
           const creekEdge = scene.terrain.path?.creek.left;
-          if (creekEdge && r.grace && scene.terrain.approaches[route].onFoot && (r.glide || r.fuel.length) &&
+          if (creekEdge && r.grace && route === scene.terrain.seed % 2 && (r.glide || r.fuel.length) &&
             p.x > creekEdge - 65 && p.x < creekEdge) up = true;
           if (!r.mode && (goal === scene.flag || p.y - goal.y > 96)) {
             const creek = scene.terrain.path?.creek;
@@ -2847,7 +2858,7 @@ export async function play() {
                 (r.target.climbPath === "cable" || r.target.waterRide)) {
               use = true;
               up = take = false;
-            } else if (r.tether || r.rising || r.ladder) {
+            } else if (r.tether || r.rising) {
               up = false;
               direction = 0;
               if (r.rising && ["flap","lift","vault","fan"].includes(r.rising.tool)) {
@@ -2883,6 +2894,8 @@ export async function play() {
               ? dock === scene.terrain.far || dock === scene.terrain.path?.creek.right
               : ride.progress >= 1);
           }
+        } else if (racer.typing) {
+          // Neutral controls preserve momentum, gravity and moving platforms.
         } else if (s.pad >= 0) {
           const pad = devices[s.pad];
           if (pad?.mapping === "standard") {
@@ -2912,7 +2925,7 @@ export async function play() {
         // the first target list, then use normal rising edges for every seat.
         const actionEdge = (now: boolean, prior: boolean) =>
           ticks === 0 ? false : ticks === 1 ? now || prior : now && !prior;
-        const mask = inputs?.[s.i] ?? 0;
+        const mask = inputs?.[s.i][0] ?? 0;
         const stick = !inputs && s.control === "WASD";
         direction *= strength(stick ? Math.abs(touch.x) : (mask >> 21) & 15);
         const vertical =
@@ -2922,9 +2935,9 @@ export async function play() {
           vertical,
           nextCargo: actionEdge(nextCargo, s.nextCargo),
           nextDevice: actionEdge(nextDevice, s.nextDevice),
-          reverseDevice: !!(inputs && inputs[s.i] & previousDevice),
-          requestedDevice: inputs && actionPiece(s.i, (inputs[s.i] >> 8) & 63),
-          requestedItem: inputs && actionPiece(s.i, (inputs[s.i] >> 14) & 63),
+          reverseDevice: !!(inputs && inputs[s.i][0] & previousDevice),
+          requestedDevice: inputs && actionPiece(s.i, inputs[s.i][1]),
+          requestedItem: inputs && actionPiece(s.i, inputs[s.i][2]),
           take: actionEdge(take, s.take),
           use: actionEdge(use, s.use),
           direction,
@@ -2971,9 +2984,9 @@ export async function play() {
     ticks++;
     scene.racers.forEach((r, i) => {
       if (room?.seat === 0)
-        targets[ticks % staleTicks][i] =
-          (pieceId(i, r.mode?.item ?? r.target) << 8) |
-          (pieceId(i, r.mode ? r.target : (r.cargo?.item ?? r.nearby)) << 14);
+        targets[ticks % staleTicks][i] = [0,
+          pieceId(i, r.mode?.item ?? r.target),
+          pieceId(i, r.mode ? r.target : (r.cargo?.item ?? r.nearby))];
       if (r.finished) seats[i].finish ??= ticks;
     });
   }
@@ -3045,7 +3058,7 @@ export async function play() {
         // runner. Broadcast the neutral controls in the normal step stream.
         if (room) {
           for (let i = 0; i < masks.length; i++) {
-            if (ticks - lastSample[i] >= staleTicks) masks[i] = 0;
+            if (seats[i].control !== "CPU" && ticks - lastSample[i] >= staleTicks) masks[i] = neutral;
           }
         }
         // A render frame can straddle an input change. Split the packet

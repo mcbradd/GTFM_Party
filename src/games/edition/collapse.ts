@@ -4,7 +4,7 @@ export const pitch = 375;
 const size = 8;
 export const rise = pitch * (size - 1);
 export const ceiling = -rise - 80;
-export const builds = 7; // 8 shared + 7 personal IDs fit the four-bit action fields.
+
 export const required = 3;
 const tiles = ["air", "crag", "pine", "stones", "arch", "left", "right"] as const;
 type Tile = (typeof tiles)[number];
