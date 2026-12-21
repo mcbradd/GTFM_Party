@@ -2278,6 +2278,10 @@ export async function play() {
     else if (idea.pickupOnly && idea.thrust)
       status.textContent =
         "Touch for an extra jump. Press Jump again in midair. Each player gets one charge per rocket.";
+    else if (idea.handling === "carry" && idea.attachmentPoint !== "Held")
+      status.textContent = idea.attachmentPoint === "Single"
+        ? "Grab, then Activate to attach to a solid surface."
+        : "Grab, then Activate to tie. Drag or swing. Tie again to link two objects or wrap one.";
     else if (pickupWeight(idea) === "hard")
       status.textContent = `Heavy. Grab to carry at ${hardCarrySpeed * 100}% speed. Drop to regain full speed.`;
     else if (idea.waterRide && idea.heavy)

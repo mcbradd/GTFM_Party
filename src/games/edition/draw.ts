@@ -4886,7 +4886,8 @@ export function painter(c: CanvasRenderingContext2D) {
       const loose = scene.carryables(viewer);
       if (loose.length > 1)
         loose.forEach((item, i) => {
-          if (scene.racers.some((r) => r.cargo?.item === item)) return;
+          if (item.bound || item.binding || scene.racers.some((r) =>
+            r.cargo?.item === item || r.cargo?.item.binding?.first.item === item)) return;
           const p = item.body.translation();
           c.save();
           markers.push({ ...p, left: 10, right: 10, height: 10 });

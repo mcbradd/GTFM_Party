@@ -1,4 +1,4 @@
-import { type Binding, requiredEnds, tie, untie, attachmentLabel } from "./attachments";
+import { type Binding, requiredEnds, tie, untie, wraps, attachmentLabel } from "./attachments";
 import { cycleChassis } from "./raceFamilies";
 import { discharge, thermalStep } from "./placement";
 import { impacts } from "./impacts";
@@ -1014,7 +1014,7 @@ export function river(
             membership |= racers[seat].bit;
         }
       }
-      const groups = owner
+      const groups = item.binding?.complete ? 0 : owner
         ? (owner.bit << 22) | layerBit(owner.layer)
         : item.body.handle === hand?.handle
           ? playerGroups
@@ -3090,6 +3090,9 @@ export function river(
     return !r.mode && source && source.attachmentPoint !== "Held" ? source : undefined;
   }
   function tieDistance(r: Racer, source: Prop, target: Prop) {
+    if ((!target.fixed && objectLayer(target) !== r.layer) ||
+        (wraps(source, target) && (target.doorway || target.trigger || target.linked ||
+          target === flagCarrier || target === parcelCarrier || target === requiredCargo))) return Infinity;
     if (!requiredEnds(source, target) || !canOperate(target, r) ||
         racers.some(other => other.cargo?.item === target || other.mode?.item === target))
       return Infinity;
@@ -3172,7 +3175,9 @@ export function river(
     let distance = Infinity;
     for (const item of candidates) {
       if (!props.includes(item) && !crossings[racers.indexOf(r)].includes(item)) continue;
-      if (item.binding || item.bound || objectLayer(item) !== r.layer) continue;
+      if (item.binding || item.bound ||
+          (!item.fixed && options === r.cargoOptions && racers.some(other => other.cargo?.item.binding?.first.item === item)) ||
+          objectLayer(item) !== r.layer) continue;
       // A climber overlaps the ladder. Keep every other obstacle in the ray.
       let d = reachDistance(item, r.shape, r.body, r.mode?.item.body);
       // A long vehicle can touch the gate before its driver is in arm's reach.
@@ -3442,6 +3447,7 @@ export function river(
       }
       const item = r.target;
       // An Open press cannot also board the lift it just exposed.
+      if (item && !item.fixed && racers.some(other => other.cargo?.item.binding?.first.item === item)) return;
       if (!item || !canOperate(item, r) || item.stalled || item === r.cargo?.item || (item.doorway && switches[i] === item))
         return;
       const kind = modeFor(item);
@@ -3914,12 +3920,12 @@ export function river(
     for (const request of ties) {
       if (!request) continue;
       const { source, target, r, i, label } = request;
-      if (label === "Tie up" && ties.some(other => other !== request && other?.target === target && other.label === label)) {
+      if (wraps(source, target) && ties.some(other => other !== request && other?.target === target)) {
         notices.push("Contested wrap on " + target.word + ". Try again.");
         continue;
       }
-      tie(world, source, target, () => releaseCargo(r));
-      notices.push("P" + (i + 1) + " · " + label + " " + target.word);
+      if (tie(world, source, target, () => releaseCargo(r)))
+        notices.push("P" + (i + 1) + " · " + label + " " + target.word);
     }
     // Advance once per physical lift, even if everyone exits mid-trip.
     for (const item of [...props, ...crossings.flat()]) {
@@ -4197,7 +4203,11 @@ export function river(
     }
     for (const [seat, pieces] of crossings.entries()) {
       for (const mount of pieces) {
-        if (mount.stalled) continue;
+        if (mount.stalled || mount.binding?.complete) continue;
+        if (mount.bound) {
+          if (!mount.fixed && (mount.waterRide || floatsFreely(mount))) floatBody(mount, mount.body.translation().y);
+          continue;
+        }
         if (mount.sprayTime) mount.sprayTime = Math.max(0, mount.sprayTime - world.timestep);
         if (mount.fixed || mount.pickupOnly || racers[seat].cargo?.item === mount) continue;
         if (racers[seat].mode?.item === mount) {
@@ -4222,7 +4232,11 @@ export function river(
       }
     }
     for (const mount of props) {
-      if (mount.stalled) continue;
+      if (mount.stalled || mount.binding?.complete) continue;
+      if (mount.bound && !mount.fixed) {
+        if (mount.waterRide || floatsFreely(mount)) floatBody(mount, mount.body.translation().y);
+        continue;
+      }
       if (mount.sprayTime) mount.sprayTime = Math.max(0, mount.sprayTime - world.timestep);
       if (mount.fixed) continue;
       const driver = racers.findIndex((r) => r.mode?.item === mount && r.mode.kind !== "Climb");

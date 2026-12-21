@@ -2542,7 +2542,7 @@ export function describe(text: string, selected?: Existing, course = false) {
                 : has("dry")
                   ? 1.1
                   : (base.gripFactor ?? (applied.some((w) => markings.has(w)) ? 1.25 : 0.85)),
-    attachmentPoint: attachmentPoint(word, has("sticky")),
+    attachmentPoint: attachmentPoint(useName(word), has("sticky")),
     rigidity: rigidity(),
     density: heavy ? 5 : has("light") ? 0.2 : 1,
     floating:
@@ -3502,6 +3502,10 @@ function singlePiece(
   scope: "shared" | "personal" | "issued" = "shared",
 ): CoursePiece | undefined {
   const piece = resolvePiece(text, target, scope === "personal", scope === "issued");
+  // A fixed solid gets its single support from placement. Pickups enter
+  // the hand/inventory instead, and explicit lines retain both ends.
+  if (piece?.fixed && !piece.pickupOnly && piece.attachmentPoint === "Held")
+    piece.attachmentPoint = "Single";
   // An explicit carry request must leave Grab available. Weight alone
   // cannot make oversized scenery fit in a racer's hands.
   if (/\bi can (?:carry|pick up)\b/i.test(text) && piece?.handling !== "carry") return;
@@ -3576,7 +3580,7 @@ function resolvePiece(
       piece = describe("normally-on", piece, true);
     const modifiers = piece.modifiers.map((m) => traits.get(m));
     const motorized = modifiers.includes("motorized");
-    const fastener = attachmentPoint(piece.word, false) !== "Held";
+    const fastener = attachmentPoint(piece.useKey, false) !== "Held";
     if (modifiers.includes("collectible") || (!fastener && !raceNoun(base) && cardSubject(piece.word, base))) {
       if (
         personal ||
