@@ -34,6 +34,20 @@ function diagnostics(patch, after) {
     const owned = scene.buildsBySeat[i];
     const hint = recoveryHint(i);
     const count = owned.length;
+    if (globalThis.study.mode==="placed-above" && count===3) {
+      const item = owned[2];
+      const sample = {tick:ticks,layer:r.layer,owner:item.creator,deck:scene.objectLayer(item),
+        ascending:r.ascending,used:r.usedPickups.has(item),credited:r.assists.has(item.useKey)};
+      if (!record.placed) {
+        record.placed = sample;
+        record.remaining = choices.land.filter(phrase=>{
+          const piece=crossingPiece(phrase);
+          return piece && !scene.words.conflicts(creationWords(piece,phrase)).length;
+        });
+      }
+      if (sample.used) record.contact??=sample;
+      if (sample.credited && !sample.used) throw Error("Credit before contact");
+    }
     if(count>7)throw Error("Eighth accepted build");
     if (count===7) {
       record.capSamples++;
@@ -148,6 +162,7 @@ const cases = [
   ["ledge-pickup", 319205, 1, 1, 5],
   ["ledge-anchor", 320399, 1, 5, 1],
   ["worn-flag", 348611, 0, 3, 3],
+  ["placed-above", 367535, 1, 2, 4],
 ];
 try {
   const worker = await browser.worker(seconds);
@@ -261,6 +276,8 @@ for (const { task, guard, builds, credits, times, draws } of reports) {
   if (mode.startsWith("jump-") || mode === "claim") {
     const phrase = mode === "jump-brake" ? "equip brake" : "equip anchor";
     assert(steps.some((s) => s.hint === `For jumps · Try ${phrase}`));
+    if (mode === "jump-anchor")
+      assert(steps.some((s) => s.layer === 3 && s.hint === "For jumps · Try equip anchor"));
     assert(steps.every((s) => !s.gear && s.phase !== "drop" && s.phase !== "walk"));
     const late = draws.filter((d) => d.tick >= guard.start);
     assert.equal(late.length, 1);
@@ -286,6 +303,33 @@ for (const { task, guard, builds, credits, times, draws } of reports) {
       [3, 2, 1],
     );
     assert(credits.includes("equip skis"));
+  }
+  if (mode === "placed-above") {
+    const last = draws.at(-1);
+    assert.deepEqual(
+      [last.phrase, last.tick, last.submitted, last.accepted],
+      ["parachute", 3882, 4236, true],
+    );
+    assert.deepEqual(guard.remaining, []);
+    assert.deepEqual(guard.placed, {
+      tick: 4237,
+      layer: 2,
+      owner: seat,
+      deck: 3,
+      ascending: true,
+      used: false,
+      credited: false,
+    });
+    assert.deepEqual(guard.contact, {
+      tick: 4302,
+      layer: 3,
+      owner: seat,
+      deck: 3,
+      ascending: false,
+      used: true,
+      credited: true,
+    });
+    assert.equal(finish, guard.contact.tick);
   }
   if (mode.endsWith("-pickup") || mode === "ledge-anchor" || mode === "worn-flag") {
     const [phrase, start, done, firstFinish] = {
