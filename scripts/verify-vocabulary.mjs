@@ -54,7 +54,7 @@ export async function verifyVocabulary(server) {
         assert(!scene.buildCrossing(other, phrase), phrase);
       assert(!scene.buildCrossing(first, "car"));
       assert.equal(scene.buildsBySeat[other].length, 0);
-      assert(scene.buildCrossing(other, "large red truck"));
+      assert(scene.buildCrossing(other, "large red rock"));
       assert(!scene.buildCrossing(2, "giant crate"));
       assert(scene.buildCrossing(2, "green crate"));
       assert(scene.buildCrossing(first, "rocket boots"));
@@ -66,6 +66,27 @@ export async function verifyVocabulary(server) {
       assert(!scene.buildCrossing(other, "reserve parachute"));
     } finally {
       scene.dispose();
+    }
+  }
+  for (const [first, ...variants] of [
+    ["shoe", "sneakers", "boot", "large boots", "jet boots", "equip sneakers"],
+    ["grappling hook", "tether", "pitons", "rope gun", "ascender", "ice axe", "climbing rope", "harpoon"],
+    ["speedboat", "raft", "boat", "kayak", "canoe", "sailboat", "ship", "houseboat", "equip boat"],
+    ["equip fan", "hand fan", "ceiling fan", "fan", "drone", "helicopter", "equip propeller"],
+    ["plank", "bridge", "road", "platform"],
+    ["coffee", "apple", "milk", "bread"],
+    ["parachute", "umbrella", "wings"],
+  ]) {
+    for (const other of variants) {
+      for (const pair of [[first, other], [other, first]]) {
+        const scene = river();
+        try {
+          scene.lineUp();
+          assert(scene.buildCrossing(0, pair[0]), pair[0]);
+          assert(!scene.buildCrossing(1, pair[1]), pair.join(" / "));
+          assert.equal(scene.buildsBySeat[1].length, 0);
+        } finally { scene.dispose(); }
+      }
     }
   }
   const idle = Array.from({ length: 6 }, () => ({
@@ -117,7 +138,7 @@ export async function verifyVocabulary(server) {
         phrase + " course round trip",
       );
       assert.equal(scene.props[0].name, piece.name);
-      const spans = ["plank", "bridge", "road", "railway", "platform", "tree trunk"];
+      const spans = ["plank", "equip wheel", "equip bike", "equip shoe", "equip ski", "equip brake"];
       for (const [seat, span] of spans.entries()) assert(scene.buildCrossing(seat, span));
       scene.startRace();
       for (const runner of scene.racers)

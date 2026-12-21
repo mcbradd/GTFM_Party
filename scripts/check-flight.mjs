@@ -55,6 +55,29 @@ try {
     assert.equal(r.tether, undefined);
     s.dispose();
   }
+  {
+    const s = start();
+    const [a, b] = s.racers;
+    // A solid requested at another runner must move to a free spot.
+    b.body.setTranslation({ x: a.body.translation().x + 59, y: 296 }, true);
+    assert.ok(s.buildCrossing(0, "loose crate", true));
+    const crate = s.buildsBySeat[0][0];
+    assert.ok(!b.shape.contactCollider(crate.body.collider(0), 0));
+    // Private and shared gear, even when requested on the same tick.
+    for (const [i, word] of ["equip ball", "equip fan", "equip stick", "equip shoe", "equip tube", "equip sail"].entries())
+      assert.ok(s.buildCrossing(i, word, i % 2 === 0));
+    const items = s.buildsBySeat.flat();
+    for (let i=0;i<items.length;i++) for (const other of items.slice(0,i))
+      assert.ok(!other.body.collider(0).contactCollider(items[i].body.collider(0), 0));
+    a.body.setTranslation({ x:-150, y:294 }, true);
+    b.body.setTranslation({ x:-122, y:294 }, true);
+    s.race(s.racers.map((_, i) => ({ ...idle, direction: i === 0 ? 1 : i === 1 ? -1 : 0 })));
+    assert.ok(s.impacts.some(m => m.kind === "bump"));
+    assert.ok(a.body.linvel().x < 280 && b.body.linvel().x > -280);
+    for (let i=0;i<8;i++) s.race(s.racers.map(() => idle));
+    assert.ok(s.impacts.some(m => m.kind === "solid"));
+    s.dispose();
+  }
   // Isolate contact at the truss, then clear sky off the starting bank.
   // Use the same public builds, steering and collision masks as the race.
   for (const [name, outcome, x] of [
@@ -97,56 +120,53 @@ try {
     if (outcome === "Bounced off") assert.ok(vehicle.body.linvel().x < 0);
     s.dispose();
   }
-  const spans = ["plank", "bridge", "road", "railway", "platform", "tree trunk"];
-  const gear = ["jetpack", "parachute", "sandwich", "wings", "coffee", "umbrella"];
+  const spans = ["plank", "equip wheel", "equip bike", "equip shoe", "equip ski", "equip brake"];
+  const gear = ["equip paddle", "equip swimsuit", "equip boat", "equip pump", "equip mask", "equip tube"];
   const craft = ["plane", "helicopter", "blimp", "drone", "magic carpet", "ufo"];
-  const kits = [
-    "grappling hook",
-    "climbing harness",
-    "ascender",
-    "climbing claws",
-    "ice axe",
-    "pitons",
-  ];
+  const kits = ["grappling hook", "equip ball", "equip spring", "equip glove", "equip pole", "equip balloon"];
 
   const average = [];
   for (const fly of [false, true]) {
     const results = [];
     for (let seed = 0; seed < 6; seed++) {
+      // One aircraft per race. Rotate the pilot through all seats on
+      // each course, comparing each flight with that seat on foot.
+      for (let pilotSeat = 0; pilotSeat < (fly ? 6 : 1); pilotSeat++) {
       const s = start(seed);
       const rests = s.racers.map(() => new Set());
       const times = Array(6).fill(null);
       const log = Array(6).fill("");
-      for (let i = 0; i < 6; i++) s.buildCrossing(i, spans[i]);
+      for (let i = 0; i < 6; i++) assert(s.buildCrossing(i, spans[i], true));
       for (let k = 0; k < 120 * 42; k++) {
         const commands = s.racers.map((r, i) => {
           const { x, y } = r.body.translation(),
             v = r.body.linvel();
           const own = s.buildsBySeat[i];
+          const pilot = fly && i === pilotSeat;
           if (r.finished) {
             times[i] ??= k;
             return idle;
           }
           if (r.rested < 0) rests[i].add(r.rested);
           if (x > 752 && own.length === 1) s.buildCrossing(i, gear[i]);
-          if (x > 1040 && own.length === 2) s.buildCrossing(i, fly ? craft[i] : kits[i]);
+          if (x > 1040 && own.length === 2) s.buildCrossing(i, pilot ? craft[i] : kits[i]);
           if (
             ["Crash landing", "Engine blew", "Bounced off", "Lift spent · find a ledge"].includes(
               r.impact,
             )
           )
             log[i] = r.impact;
-          if (fly && own.length >= 3 && !log[i]) {
+          if (pilot && own.length >= 3 && !log[i]) {
             if (r.mode) return { ...idle, direction: x < s.flag.x ? 1 : 0, vertical: -1 };
             return { ...idle, use: !!r.target?.flying };
           }
-          if (fly && log[i] && own.length === 3) s.buildCrossing(i, kits[i]);
-          if (r.tether) return idle;
+          if (pilot && log[i] && own.length === 3) s.buildCrossing(i, kits[i]);
+          if (r.tether || r.rising) return idle;
           const near = Math.abs(s.flag.x - x) < 10;
           const creek = s.terrain.path.creek;
           const direction = near ? 0 : Math.sign(s.flag.x - x);
           const jump =
-            !!r.grace &&
+            (!!r.grace || (y > 330 && v.y >= -1 && Math.abs(x - creek.right) < 120)) &&
             (near ||
               (y > 320 && Math.abs(x - creek.right) < 120) ||
               s.terrain.jumpAhead(x, y + 24, direction) ||
@@ -156,14 +176,17 @@ try {
         s.race(commands);
         if (times.every(Boolean)) break;
       }
-      assert.ok(times.every(Boolean), "All racers must finish after adapting");
+      assert.ok(times.every(Boolean), JSON.stringify([seed,fly,times,s.racers.map(r=>[r.body.translation(),[...r.assists]])]));
       assert.ok(
         rests.every((landings) => landings.size >= 6),
         "A racer bypassed the terrain",
       );
-      if (fly) assert.ok(log.every(Boolean), "Expected every diagonal flight to hit a support");
-      results.push(...times);
+      if (fly) {
+        assert.ok(log[pilotSeat], "Expected every diagonal flight to hit a support");
+        results.push(times[pilotSeat]);
+      } else results.push(...times);
       s.dispose();
+      }
     }
     const seconds = results.reduce((a, b) => a + b, 0) / results.length / 120;
     average.push(seconds);

@@ -6,20 +6,7 @@ import type { generateTerrain } from "./terrain";
 // More than the tallest adjacent rise (including its height variation),
 // less than two full storeys. A fresh craft cannot reset this allowance.
 export const ascent = 600;
-export const rigs = [
-  "grappling hook",
-  "climbing harness",
-  "ascender",
-  "climbing claws",
-  "ice axe",
-  "rope gun",
-  "pitons",
-  "grapnel",
-  "climbing spikes",
-  "belay device",
-  "grappling gun", "grapple gun", "grappling line", "crampons", "ice ax", "ice pick", "piton",
-  "harpoon", "harpoon gun", "speargun", "spear gun",
-];
+export { hooks as rigs } from "./raceTools";
 // Motor, hand-over-hand, and planted tools have different cadences.
 export function climbSpeed(kit: string, tick: number) {
   if (kit === "ascender") return Math.min(290, 100 + tick * 4);

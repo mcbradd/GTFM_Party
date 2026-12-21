@@ -1,3 +1,5 @@
+import { impacts } from "./impacts";
+import { toolNames, highTools, slot, type Tool } from "./raceTools";
 import R from "@dimforge/rapier2d-deterministic-compat";
 import {
   cablePoint,
@@ -236,7 +238,10 @@ function configure(body: R.RigidBody, idea: Idea) {
     idea.iceGrip ? R.CoefficientCombineRule.Min : R.CoefficientCombineRule.Average,
   );
   // Jumpers supply their own launch impulse and need reliable footing.
-  collider.setRestitution(idea.bouncy && !idea.riderJumpSpeed ? 0.85 : 0.03);
+  const rebound = idea.coating === "gluey" ? 0 :
+    idea.material === "metal" ? 0.25 : idea.material === "wood" ? 0.14 : 0.06;
+  collider.setRestitution(idea.bouncy && !idea.riderJumpSpeed ? 0.85 :
+    idea.fixed || idea.mountAction ? 0.03 : rebound);
   body.wakeUp();
 }
 
@@ -255,14 +260,17 @@ if (gap <= jumpReach) throw new Error("River must exceed unaided jump range");
 
 export function crossingPiece(text: string) {
   const name = text.trim().toLowerCase();
-  if (rigs.includes(name)) {
+  const word = name.startsWith("equip ") ? name.slice(6) : name;
+  const fieldTool = name.startsWith("equip ") ? toolNames.get(word) : undefined;
+  if (fieldTool || rigs.includes(name)) {
     const gear = personalPiece("jetpack");
     if (!gear) return;
     return {
       ...gear,
       name,
-      word: name,
-      useKey: name,
+      word,
+      fieldTool,
+      useKey: word,
       w: 18,
       h: 18,
       thrust: 0,
@@ -329,6 +337,7 @@ export function river(
   const sky = terrain.path ? airspace(terrain, bounds, bank, water, stepOut) : undefined;
   const sweep = sky?.sweep;
   const skyTop = terrain.path ? ceiling : 0;
+  const impact = impacts();
   let world = new R.World({ x: 0, y: gravity });
   world.lengthUnit = 40;
   world.timestep = physicsStep;
@@ -373,6 +382,7 @@ export function river(
   function courierShape() {
     // Steering handles traction. Averaging in bank friction pins falling runners against walls.
     return R.ColliderDesc.capsule(10, 14)
+      .setActiveEvents(R.ActiveEvents.COLLISION_EVENTS)
       .setFriction(0)
       .setFrictionCombineRule(R.CoefficientCombineRule.Min)
       .setDensity(0.5);
@@ -415,6 +425,11 @@ export function river(
       powered: false,
       tether: undefined as Line | undefined,
       rig: undefined as Prop | undefined,
+      tools: new Map<Tool, Prop>(),
+      activeTool: undefined as Tool | undefined,
+      rising: undefined as { tool: Tool; tick: number; rise: number; start: number } | undefined,
+      momentum: 0,
+      strokes: 0,
       impact: "",
       impactTicks: 0,
 
@@ -461,7 +476,7 @@ export function river(
     if (manualSprayer(idea) || idea.art === "hearth") return { x: beside, y: feet - idea.h / 2 };
     if (idea.pickupOnly) {
       // Put gear within reach, including when wading or airborne.
-      if (terrain.path && !staging)
+      if (terrain.path && (!staging || idea.fieldTool))
         return { x: pos.x, y: Math.min(pos.y, pos.y + 24 - idea.h / 2) };
       return { x: beside, y: feet - idea.h / 2 };
     }
@@ -505,7 +520,7 @@ export function river(
     return { x: beside, y: feet - idea.h / 2 };
   }
 
-  function nearestCrossing(idea: Idea, target: Point, owner: Point, own: Prop[]) {
+  function nearestCrossing(idea: Idea, target: Point, owner: Point, shared: boolean) {
     const w = idea.w / 2,
       h = idea.h / 2;
     const left = bounds.left + w,
@@ -540,30 +555,34 @@ export function river(
         top: creek.floor - below,
         bottom: Infinity,
       });
-    // Rivals and their builds never reserve space. Gear may touch its owner.
-    if (!idea.pickupOnly) {
-      if (!idea.climbPath && !idea.oneWay)
-        blocked.push({
-          left: owner.x - 14 - w,
-          right: owner.x + 14 + w,
-          top: owner.y - 24 - h,
-          bottom: owner.y + 24 + h,
-        });
-      for (const item of [...props, ...own]) {
-        if (item.pickupOnly || item.passage) continue;
-        const p = item.body.translation();
-        const angle = item.round ? 0 : item.body.rotation();
-        const c = Math.abs(Math.cos(angle)),
-          s = Math.abs(Math.sin(angle));
-        const dx = w + (item.w * c + item.h * s) / 2;
-        const dy = h + (item.w * s + item.h * c) / 2;
-        blocked.push({
-          left: p.x - dx,
-          right: p.x + dx,
-          top: p.y - dy - (below - h),
-          bottom: p.y + dy,
-        });
-      }
+    for (const surface of [...terrain.shelves, ...terrain.ledges]) {
+      if (idea.fixed && idea.climbPath === "vertical") continue;
+      blocked.push({left:surface.x-w,right:surface.x+surface.width+w,
+        top:surface.y-below,bottom:surface.y+12+h});
+    }
+    // A pickup can touch a racer, never another build. Include private
+    // footprints too so switching views cannot reveal stacked creations.
+    if (!idea.pickupOnly && !idea.climbPath) {
+      const positions = shared && !staging
+        ? racers.filter(r => !r.finished).map(r => r.body.translation()) : [owner];
+      for (const p of positions)
+        blocked.push({ left: p.x - 14 - w, right: p.x + 14 + w,
+          top: p.y - 24 - h, bottom: p.y + 24 + h });
+    }
+    for (const item of [...props, ...crossings.flat()]) {
+      if (!item.body.isEnabled()) continue;
+      const p = item.body.translation();
+      const angle = item.round ? 0 : item.body.rotation();
+      const c = Math.abs(Math.cos(angle)),
+        s = Math.abs(Math.sin(angle));
+      const dx = w + (item.w * c + item.h * s) / 2 + 1;
+      const dy = h + (item.w * s + item.h * c) / 2 + 1;
+      blocked.push({
+        left: p.x - dx,
+        right: p.x + dx,
+        top: p.y - dy - (below - h),
+        bottom: p.y + dy,
+      });
     }
 
     // For axis-aligned footprints the nearest point is the target, its
@@ -627,7 +646,7 @@ export function river(
     if (!idea) return false;
     const pos = staging ? start : racer.body.translation();
     const target = crossingTarget(idea, racer, pos);
-    let spot = nearestCrossing(idea, target, pos, crossings[seat]);
+    let spot = nearestCrossing(idea, target, pos, shared);
     if (spot && (idea.climbPath || (transport(idea) && !shoreLaunch(idea)))) {
       // The closest free spot can put a ride or staircase beyond a wall.
       // Try the opposite side without bypassing the normal reach check.
@@ -645,7 +664,7 @@ export function river(
       };
       if (!reachableFromHere(spot)) {
         const behind = { x: 2 * pos.x - target.x, y: target.y };
-        const alternate = nearestCrossing(idea, behind, pos, crossings[seat]);
+        const alternate = nearestCrossing(idea, behind, pos, shared);
         if (alternate && reachableFromHere(alternate)) spot = alternate;
       }
     }
@@ -753,6 +772,7 @@ export function river(
     const landing = floor ?? terrain.shelves.find((p, i) => crosses(p, shelves[i]));
     if (terrain.path && landing && r.rested - landing.y > ascent) return;
     if (landing && velocity.y > 1) {
+      if (velocity.y > 28) impact.mark({ x, y: landing.y }, "solid");
       r.body.setTranslation({ x, y: landing.y - 24 }, true);
       r.body.setLinvel({ x: velocity.x, y: 0 }, true);
     }
@@ -1317,6 +1337,14 @@ export function river(
     // Use the same resting-contact tolerance for placement, edits and course replay.
     const inset = staging || selected ? 0.1 : 0;
     const shape = geometry(idea, inset);
+    // Editor tolerance is for resting on terrain, never another creation.
+    if (staging) {
+      const full = geometry(idea);
+      for (const item of props) {
+        if (item === selected || item === consumed) continue;
+        if (item.body.collider(0).contactShape(full, pos, angle, 0.01)) return false;
+      }
+    }
     // A line can clear the bank while its riders would be underground.
     const depth = idea.climbPath === "cable" ? cablePoint(idea, 0.5).y + 26 : 0;
     const clearance = depth && new R.Cuboid(halfWidth - inset, depth / 2 - inset);
@@ -1452,7 +1480,7 @@ export function river(
       R.RigidBodyDesc.dynamic().setTranslation(pos.x, pos.y).setRotation(angle).setCcdEnabled(true),
     );
     world.createCollider(
-      new R.ColliderDesc(geometry(idea)).setRestitutionCombineRule(R.CoefficientCombineRule.Max),
+      new R.ColliderDesc(geometry(idea)).setActiveEvents(R.ActiveEvents.COLLISION_EVENTS).setRestitutionCombineRule(R.CoefficientCombineRule.Max),
       body,
     );
     configure(body, idea);
@@ -2420,7 +2448,7 @@ export function river(
   // Both modes commit object effects once per fixed physics frame.
   function integrate(active: readonly R.RigidBody[]) {
     if (active.length) react(props, active);
-    world.step();
+    impact.step(world);
   }
   function advance() {
     for (const prop of props) if (prop.jumpSpeed) jumpFromSupport(prop);
@@ -3453,6 +3481,138 @@ export function river(
     if (improvesGlide(r, item))
       r.glide = { limit: item.fallSpeed, airborne: r.glide?.airborne ?? false, open: false };
   }
+  // Credit a tool only on its first physical effect. A shared pickup is
+  // useful to anyone but cannot supply another racer's construction credit.
+  function applyTool(r: Racer, seat: number, role: Tool) {
+    const item = r.tools.get(role);
+    if (!item) return false;
+    r.activeTool = role;
+    if (item.creator === seat) r.assists.add(item.useKey);
+    return true;
+  }
+
+  function wear(r: Racer, item: Prop, role: Tool) {
+    // A new tool replaces the old one in the same slot. Never silently
+    // give credit for an effect that another velocity assignment overwrites.
+    if (highTools.has(role)) {
+      r.rig = undefined;
+      r.tether = r.rising = undefined;
+    }
+    for (const held of r.tools.keys())
+      if (slot(held) === slot(role)) r.tools.delete(held);
+    r.tools.set(role, item);
+  }
+
+  function travel(r: Racer, seat: number, direction: number, grounded: boolean) {
+    if (r.cargo || !terrain.path) return;
+    const { x, y } = r.body.translation();
+    let { x: vx, y: vy } = r.body.linvel();
+    const use = (role: Tool) => applyTool(r, seat, role);
+    const inChannel = (x > terrain.near && x < terrain.far) ||
+      (creek && x > creek.left && x < creek.right);
+    if (direction && inChannel && y > bank - 32) {
+      const t = ++r.strokes;
+      if (use("surf")) {
+        vy = Math.min(vy, (water - 34 - y) * 8);
+        vx = direction * 356;
+      } else if (use("ferry")) {
+        vy = Math.min(vy, (water - 14 - y) * 6);
+        vx = direction * 304;
+      } else if (y > water - 24) {
+        if (use("paddle")) vx = direction * (335 + 96 * Math.sin(t / 9));
+        if (use("swim")) vx = direction * (358 + 30 * Math.cos(t / 4));
+        if (use("float")) { vy = Math.min(vy, -188); vx += direction * 46; }
+        if (use("waterjet")) vx = direction * (t % 75 < 24 ? 554 : 266);
+        if (use("dive")) {
+          vx = direction * 380;
+          if (grounded && vy > -20) vy = -262;
+        }
+      }
+    } else if (grounded && direction && !r.layer) {
+      r.momentum = Math.min(120, r.momentum + 1);
+      if (use("roll")) vx += direction * r.momentum * 0.65;
+      if (r.momentum % 30 < 12 && use("stride")) vx += direction * 122;
+      if (use("race")) vx += direction * Math.min(67, r.momentum * 1.6);
+      if (use("pedal")) vx += direction * (54 + 44 * Math.sin(r.momentum / 6));
+      if (use("skate")) vx += direction * 65;
+    } else if (!direction) r.momentum = 0;
+    if (!grounded && vy > 30) {
+      if (vy > 170 && use("brake")) vy = 170;
+      if (direction && use("sail")) vx += direction * 89;
+      if (vy > 118 && use("glide")) vy = Math.min(vy, 118);
+    }
+    r.body.setLinvel({ x: vx, y: vy }, true);
+  }
+
+  // Take off from a real footing. The next deck supplies height only.
+  // The body must still travel there and land on its one-way collider.
+  function ascend(r: Racer, seat: number, direction: number, jump: boolean, down: boolean) {
+    const p = r.body.translation();
+    if (down || r.mode || r.cargo || r.layer) {
+      r.rising = undefined;
+      return;
+    }
+    if (!r.rising && r.grace && jump && !direction && !r.rig && !r.tether &&
+        p.y + 24 > terrain.base + 5 && terrain.path) {
+      const floor = terrain.shelves.find(s => overSurface(p.x, s) && Math.abs(p.y + 24 - s.y) < 2);
+      if (floor && r.body.linvel().y >= -1) r.rested = floor.y;
+      const target = anchor(terrain, p, 0);
+      const tool = [...r.tools.keys()].find(k => highTools.has(k));
+      if (target && Math.abs(target.x - p.x) < 32 && tool && r.rested - target.y - 24 <= ascent) {
+        const rise = p.y - target.y;
+        r.rising = { tool, tick: 0, rise, start: p.y };
+        r.grace = r.jumpBuffer = r.liftTicks = 0;
+        applyTool(r, seat, tool);
+      }
+    }
+    const motion = r.rising;
+    if (!motion) return;
+    const { tool, rise, start } = motion;
+    const t = motion.tick++;
+    const moved = start - p.y;
+    let vy = r.body.linvel().y;
+    const impulse = Math.sqrt(2 * gravity * (rise + 26));
+    switch (tool) {
+      case "bounce":
+        // Compress the ball before releasing its stored energy.
+        if (t < 23) vy = 0;
+        else if (t === 23) vy = -impulse;
+        break;
+      case "vault":
+        if (t < 30) vy = -120;
+        else if (t === 30) vy = -Math.sqrt(2 * gravity * (rise - moved + 22));
+        break;
+      case "spring":
+        if (t < 18) vy = 0;
+        else if (t === 18) vy = -impulse * 1.026;
+        break;
+      case "thrust":
+        if (t < 48) vy = -Math.min(795, 110 + t * 28);
+        break;
+      case "flap":
+        if (moved < rise && t % 26 === 0) vy = -516;
+        break;
+      case "climb":
+        vy = -348 - 170 * Math.sin(t / 6);
+        break;
+      case "step":
+        vy = t % 24 < 16 ? -545 : 0;
+        break;
+      case "lift":
+        vy = -Math.min(412, 64 + t * 7);
+        break;
+      case "fan":
+        vy = Math.max(-376, vy - 31);
+        break;
+    }
+    if (moved >= rise + 3 || (t > 36 && vy > 0 && tool !== "flap") || t > 320) {
+      r.rising = undefined;
+      if (moved >= rise && !["bounce","vault","spring","thrust"].includes(tool))
+        vy = Math.max(vy, -125);
+    }
+    r.body.setLinvel({ x: direction * walkSpeed, y: vy }, true);
+    return true;
+  }
   function race(
     inputs: readonly {
       direction: number;
@@ -3545,6 +3705,17 @@ export function river(
       if (r.finished) return;
       const m = inputs[i];
       if (r.impactTicks) r.impactTicks--;
+      r.activeTool = r.rising?.tool;
+      // Push off the riverbed against a bank. Exiting the basin cannot
+      // depend on any particular build still being available.
+      const at = r.body.translation();
+      if (!r.mode && !r.cargo && (r.grace || (at.y > bank + 10 && r.body.linvel().y >= -1)) && m.jump && at.y > bank &&
+          (Math.abs(at.x - terrain.far) < 130 || (creek && Math.abs(at.x - creek.right) < 130))) {
+        r.body.setLinvel({x: m.direction * walkSpeed, y: -596}, true);
+        r.grace = r.jumpBuffer = 0;
+        return;
+      }
+      if (ascend(r, i, m.direction, m.jump, m.down)) return;
       if (r.tether && (m.down || r.mode || r.cargo)) r.tether = undefined;
       const pos = r.body.translation();
       if (
@@ -3591,6 +3762,7 @@ export function river(
             r.body.setLinvel({ x: 0, y: 0 }, true);
             return;
           }
+          impact.mark(line.hit.point, "solid");
           const item = line.hit.item;
           if (item) {
             const center = item.body.translation(), a = -item.body.rotation();
@@ -3742,6 +3914,7 @@ export function river(
         r.exhaust = Math.round(0.2 / world.timestep);
       }
       Object.assign(r, motion);
+      if (r.tools.size) travel(r, i, m.direction, grounded);
       if (r.liftTicks) {
         const v = r.body.linvel();
         const room = r.body.translation().y - skyTop - 42;
@@ -3981,7 +4154,14 @@ export function river(
         p.body.setLinvel(p.recoil ?? { x: 0, y: 35 }, true);
       }
     }
+    impact.bump(racers);
     integrateRace();
+    for (const item of [...props, ...crossings.flat()]) {
+      if (item.fixed || item.pickupOnly || !item.body.isEnabled()) continue;
+      const at = item.body.translation(), basin = channel(at.x);
+      if (at.x > basin.left && at.x < basin.right)
+        impact.waterEntry(item.body, at.y + item.h / 2, water);
+    }
     weighPlates();
     let landedPilots = 0;
     for (const r of racers) if (land(r)) landedPilots |= r.bit;
@@ -4015,6 +4195,9 @@ export function river(
     for (const [seat, r] of racers.entries()) {
       if (r.finished) continue;
       const { x, y } = r.body.translation();
+      const basin = channel(x);
+      if (!r.mode && x > basin.left && x < basin.right)
+        impact.waterEntry(r.body, y + 24, water);
       // A rider can be pulled under by a sinking mount even though free
       // couriers collide with the bed. Release in place, preserving progress.
       const hull = r.mode?.item;
@@ -4058,6 +4241,15 @@ export function river(
         // Rivals can still select and activate the shared pickup.
         if (item.pickupOnly && !item.keyType && item.creator !== undefined &&
             item.creator !== seat && activated[seat] !== item) continue;
+        const claimed = item.creator === seat && item.pickupOnly && !r.usedPickups.has(item)
+          && reachDistance(item, r.shape, r.body) <= actionReach;
+        if (item.fieldTool && !r.usedPickups.has(item) &&
+            (claimed || activated[seat] === item || r.shape.contactCollider(item.body.collider(0), 1))) {
+          impact.mark(item.body.translation(), "pickup");
+          wear(r, item, item.fieldTool);
+          r.usedPickups.add(item);
+          continue;
+        }
         const snack = (item.edible || item.drinkable) && !r.snacks.has(item);
         // Each runner can reuse the station. Overlaps choose the slowest descent.
         const canopy = item.pickupOnly && !r.usedPickups.has(item) && improvesGlide(r, item);
@@ -4065,9 +4257,13 @@ export function river(
           item.pickupOnly &&
           rigs.includes(item.name) &&
           !r.usedPickups.has(item) &&
-          (activated[seat] === item || r.shape.contactCollider(item.body.collider(0), 1))
+          (claimed || activated[seat] === item || r.shape.contactCollider(item.body.collider(0), 1))
         ) {
-          if (!r.rig || item.creator === seat || activated[seat] === item) r.rig = item;
+          if (!r.rig || item.creator === seat || activated[seat] === item) {
+            for (const tool of highTools) r.tools.delete(tool);
+            r.rising = undefined;
+            r.rig = item;
+          }
           r.usedPickups.add(item);
           continue;
         }
@@ -4077,7 +4273,7 @@ export function river(
         const activate = activated[seat] === item && item.pickupOnly;
         if (
           (!snack && !canopy && !fuel && !key) ||
-          (!activate && !r.shape.contactCollider(item.body.collider(0), 1))
+          (!activate && !claimed && !r.shape.contactCollider(item.body.collider(0), 1))
         )
           continue;
         const built = item.creator !== undefined;
@@ -4091,6 +4287,7 @@ export function river(
       // Only a used personal object counts, once. Shared props and
       // another player's creations never satisfy this requirement.
       for (const item of buildsBySeat[seat]) {
+        if (item.fieldTool) continue;
         if (
           item === r.standing ||
           item === r.mode?.item ||
@@ -4624,7 +4821,8 @@ export function river(
       world.propagateModifiedBodyPositionsToColliders();
     },
     race,
-    dispose: () => world.free(),
+    impacts: impact.marks,
+    dispose() { impact.dispose(); world.free(); },
     get hero() {
       return hero;
     },
@@ -4632,7 +4830,6 @@ export function river(
     traceBeam,
     canRestore(idea: Idea, at: Point, angle: number) {
       world.propagateModifiedBodyPositionsToColliders();
-      if (idea.passage) return true;
       const shape = geometry(idea);
       let clear = true;
       world.forEachCollider((collider) => {

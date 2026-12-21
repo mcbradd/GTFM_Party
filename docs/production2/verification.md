@@ -20,3 +20,5 @@ Investigate failed runs using the reported round and assertion. Separate connect
 [Pre-pivot archive](https://github.com/mcbradd/GTFM_Party/blob/8cb846300122133b1f04493228a928b7b6470d6a/docs/production2/verification.md) · Historical reference only.
 
 Run `node scripts/check-flight.mjs` to compare six seats on six seeds. The former diagonal flight attempt must hit terrain, recover and finish without beating the mean grounded time by more than 5%. The diagnostic also checks clear-air ascent and distinct impact responses.
+
+See [CPU race sampling](race-sampling.md) for the accelerated replay comparison, word counts and family checks.

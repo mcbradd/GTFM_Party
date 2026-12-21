@@ -1,3 +1,4 @@
+import { toolNames } from "./raceTools";
 import { coursePiece, describe, raceSuggestions, rejectedModifier, UnknownWord } from "./words";
 import { painter } from "./draw";
 import type { Prop } from "./river";
@@ -61,7 +62,11 @@ export function courseWordMenu(
   }
   function show() {
     clear();
-    for (const name of raceSuggestions(input.value, target(), crossing)) {
+    const prefix = input.value.trim().toLowerCase();
+    const names = crossing && prefix.startsWith("equip")
+      ? Array.from(toolNames.keys(), word => "equip " + word).filter(name => name.startsWith(prefix)).slice(0, 8)
+      : raceSuggestions(input.value, target(), crossing);
+    for (const name of names) {
       const index = options.length;
       const option = document.createElement("button");
       option.id = (crossing ? "crossing-" : "") + "suggestion-" + index;

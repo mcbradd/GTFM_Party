@@ -1,3 +1,5 @@
+import { preference, choices, randomRoll } from "./raceChoices";
+import { hints, highTools, slot } from "./raceTools";
 import R from "@dimforge/rapier2d-deterministic-compat";
 import { instruments } from "../../audio/instruments";
 import { raceScores } from "../../core/raceScores";
@@ -161,19 +163,7 @@ const pieces = [
     ...courseNames,
   ]),
 ];
-const spans = ["plank", "bridge", "road", "railway", "platform", "tree trunk", "beam", "runway"];
-// A shared span frees the other five seats to start with different tools.
-// The field seed rotates both terrain choices and tools, independently of seat order.
-const routes = [
-  { gear: "jetpack", kit: "grappling hook" },
-  { gear: "parachute", kit: "climbing harness" },
-  { gear: "coffee", kit: "ascender" },
-  { gear: "wings", kit: "climbing claws" },
-  { gear: "sandwich", kit: "ice axe" },
-  { gear: "umbrella", kit: "pitons" },
-];
-const provisions = ["banana", "water bottle", "taco", "orange", "milk", "cookie",
-  "coconut", "cheese", "soda", "cake", "grapes", "chocolate", "blueberry"];
+const spans = choices.span;
 // Parse once, since goal text updates every frame. Keep ordinary keys
 // first so a plain lock needn't consume a master key for a colored one.
 const spareKeys = [
@@ -242,7 +232,7 @@ export async function play() {
  <nav><div class="word-entry"><input maxlength="128" role="combobox" autocomplete="off" aria-controls="pieces" aria-autocomplete="list" aria-expanded="false" aria-label="Course piece" value="tiny crate"><div id="pieces" role="listbox" aria-label="Race words" hidden></div></div>
  <button id="parcel">Add parcel</button><button id="snackRule" hidden>Require snacks</button><button id="switchRule" hidden>Require switch</button><button id="removePiece" hidden>Remove</button><button id="undo">Undo</button><div id="review" hidden><button id="prior" aria-label="Previous course">&#9664;</button> <span id="courseName" aria-live="polite"></span> <button id="later" aria-label="Next course">&#9654;</button></div><button id="remix" hidden>Remix</button><button id="copyCourse">Copy course</button><input id="manualCourse" aria-label="Course link" readonly hidden><button id="go">Start race</button></nav>
  <form id="crossing" hidden>
-   <label>Your crossing <input aria-label="Your crossing" role="combobox" aria-autocomplete="list" aria-controls="crossingWords" aria-expanded="false" maxlength="64" autocomplete="off" placeholder="plank, loose crate…"></label>
+   <label>Your crossing <input aria-label="Your crossing" role="combobox" aria-autocomplete="list" aria-controls="crossingWords" aria-expanded="false" maxlength="64" autocomplete="off" placeholder="plank, equip ball…"></label>
    <div id="crossingWords" role="listbox" tabindex="-1" aria-label="Crossing words" hidden></div>
    <button type="submit">Build</button><button type="button" data-piece="plank">Plank</button><button type="button" id="rig">Climb kit</button>
  </form>
@@ -725,15 +715,18 @@ export async function play() {
       hint += " · " + names.join("/") + (held.size === 1 ? " key" : " keys");
       if (held.size > 3) hint += " +" + (held.size - 3);
     }
-    if (runner.tether) hint += " · Climbing";
-    else if (path && runner.rig && runner.grace && height > 5 && !runner.layer && !craft) {
+    if (runner.tether || runner.rising) hint += " · Climbing";
+    else if (path && (runner.grace || (position.y > bank + 10 && runner.body.linvel().y >= -1)) && height > 5 && !runner.layer && !craft) {
       if (
         position.y > bank &&
         (Math.abs(position.x - path.creek.right) < 130 ||
           Math.abs(position.x - scene.terrain.far) < 130)
       )
         hint = "↑ Bank";
-      else if (anchor(scene.terrain, position, 0)) hint += " · Stop + ↑ Hook";
+      else if (anchor(scene.terrain, position, 0)) {
+        if (runner.rig) hint += " · Stop + ↑ Hook";
+        else if ([...runner.tools.keys()].some(t => highTools.has(t))) hint += " · Stop + ↑ Launch";
+      }
     }
     if (runner.impactTicks) hint += " · " + runner.impact;
     if (craft?.flying || runner.liftTicks || runner.powered) {
@@ -893,12 +886,15 @@ export async function play() {
               .join(" / ")
           : "";
       const { finish } = seats[i];
+      const r = scene.racers[i];
       const state =
         finish !== null
           ? placing(i)
           : binding === "CPU" && (phase === "race" || phase === "ready")
             ? scene.buildsBySeat[i].length
-              ? "Built " + scene.buildsBySeat[i].at(-1)!.word
+              ? r.activeTool ? "Using " + r.tools.get(r.activeTool)!.word
+                : r.tether && r.rig ? "Using " + r.rig.word
+                : "Built " + scene.buildsBySeat[i].at(-1)!.word
               : "Building…"
             : binding === "Online"
               ? remote || (phase === "race" ? "Racing" : "Online")
@@ -1392,13 +1388,13 @@ export async function play() {
 
   get<HTMLButtonElement>("#rig").onclick = () => {
     if (!room) return;
-    const available = rigs
-      .map((_, i) => rigs[(room!.seat + i) % rigs.length])
+    const available = ["grappling hook", ...preference(scene.terrain.seed, room.seat, "height")]
       .find((name) => !scene.words.conflicts(creationWords(crossingPiece(name)!, name)).length);
     if (available) requestCrossing(available);
     else showConflict("All climbing kits have been claimed");
   };
   function buildHint(built: Prop) {
+    if (built.fieldTool) return hints[built.fieldTool];
     if (rigs.includes(built.name)) return "Stop and jump to hook a higher ledge · Down releases";
 
     if (built.hasMagnet)
@@ -2720,17 +2716,23 @@ export async function play() {
     const collectible = scene.nextCollectible(p, r);
     const target = collectible ?? (r.collected ? undefined : scene.parcel);
     const lock = (device ?? collectible)?.buildKey;
-    const route = (seat + scene.terrain.seed + Math.floor(scene.terrain.seed / 6)) % routes.length;
+    const route = (seat + scene.terrain.seed + Math.floor(scene.terrain.seed / 6)) % 6;
     const goal = device ?? target ?? scene.flag;
     // Approach different piers. Transfer across the gallery between pulls,
     // leaving the final approach to the common flag for the top storey.
     let aim = goal.x;
-    if (goal === scene.flag && r.rig && p.y + 24 > scene.terrain.base + 5) {
+    if (goal === scene.flag && (r.rig || r.tools.size) && p.y + 24 > scene.terrain.base + 5) {
       const tower = scene.terrain.shelves.find((shelf) => shelf.kind === "viaduct");
       if (tower) {
         const level = Math.round((bank - r.rested) / pitch);
-        const lane = level % 2 ? [0, 3, 2, 1, 5, 4][route] : route;
+        const lane = (route + ((scene.terrain.seed >> (level % 8)) % 6)) % 6;
         aim = tower.x + 29 + lane * (tower.width - 58) / 5;
+        // A foot hanging over a log can touch the edge without a firm
+        // takeoff. Aim beyond the deck end, clear of that lip.
+        if (level === 0)
+          for (const obstacle of scene.terrain.path?.solids ?? [])
+            if (aim >= obstacle.x - 20 && aim <= obstacle.x + obstacle.width + 20)
+              aim = obstacle.x + obstacle.width + 26;
       }
     }
     return { device, target, lock, goal, aim, route };
@@ -2741,12 +2743,12 @@ export async function play() {
       if (s.control !== "CPU") continue;
       const runner = scene.racers[s.i];
       const own = scene.buildsBySeat[s.i];
-      if (runner.finished || runner.mode || runner.liftTicks || own.length >= builds) continue;
+      if (runner.finished || runner.mode || runner.rising || runner.liftTicks || own.length >= builds) continue;
       const offset = (s.i - maker + 6) % 6;
       if (ticks < 42 + offset * 12 || ticks < nextBuild[s.i]) continue;
       nextBuild[s.i] = ticks + 18;
       const { goal, lock, route } = cpuTarget(s.i);
-      const plan = routes[route];
+      const pick = (phase: keyof typeof choices) => preference(scene.terrain.seed, s.i, phase);
       const p = runner.body.translation();
       function choose(options: string[]) {
         for (const phrase of options) {
@@ -2754,15 +2756,13 @@ export async function play() {
           if (!idea || scene.words.conflicts(creationWords(idea, phrase)).length) continue;
           const count = own.length;
           receive(s.i, ["buildCrossing", turn(), phrase]);
-          if (own.length > count) return;
+          if (own.length > count) return true;
         }
       }
       if (!own.length) {
-        const span = scene.sharedBuilds.some(
-          (item) => item.oneWay && !item.climbPath && item.w >= scene.terrain.far - scene.terrain.near,
-        );
-        if (span) choose([plan.gear, ...provisions]);
-        else choose([...spans.slice(route), ...spans.slice(0, route)]);
+        if (offset === 0 && randomRoll(scene.terrain.seed)() < 0.55 && choose(pick("span")))
+          continue;
+        choose(pick("land"));
         continue;
       }
       if (lock) {
@@ -2771,21 +2771,27 @@ export async function play() {
         continue;
       }
       if (goal !== scene.flag && p.y - goal.y <= 96) continue;
-      // Build at the launch point instead of stranding a boat upstream.
       const creek = scene.terrain.path?.creek;
-      if (creek && goal === scene.flag && p.x > creek.left - 58 && p.x < creek.left &&
-          (route === 1 || route === 4) && !own.some((item) => item.climbPath || item.waterRide)) {
-        choose(route === 1 ? ["long zip line", "zip line"] : ["speedboat", "kayak"]);
+      const height = !!runner.rig || [...runner.tools.keys()].some(t => highTools.has(t));
+      if (!height && p.x > 680 + route * 25) {
+        choose(pick("height"));
+        continue;
       }
-      if (goal === scene.flag && p.x < 510 + route * 45) continue;
-      if (!own.some((item) => item.pickupOnly && !item.keyType)) {
-        choose([plan.gear, ...provisions]);
-      } else if (!own.some((item) => rigs.includes(item.name))) {
-        choose([plan.kit, ...rigs]);
-      } else if (p.x > 850 && runner.assists.size < required - 1 && own.length < 5) {
-        // Crossing a rival's span gives no creation credit. Save a sprint
-        // for the next obstacle, instead of repeatedly equipping boosters.
-        choose([...provisions.slice(route), ...provisions.slice(0, route)]);
+      const crossOnFoot = randomRoll(scene.terrain.seed * 17 + s.i)() < .2;
+      if (creek && p.x > creek.left - 84 && own.length < required && p.x < creek.left && !own.some(item =>
+        item.climbPath || item.waterRide || choices.river.includes(item.name))) {
+        if (!crossOnFoot || !choose(pick("land"))) choose(pick("river"));
+        continue;
+      }
+      const pending = own.some(item => (rigs.includes(item.name) ||
+        (item.fieldTool && highTools.has(item.fieldTool))) && !runner.assists.has(item.useKey));
+      if (creek && runner.assists.size < required - Number(pending)) {
+        // Missed the launch or failed to board? Switch to a swimming
+        // tool while there is still water, then try land gear on shore.
+        if (p.x > creek.left + 100 && p.x < creek.right - 110 && p.y > bank &&
+            ![...runner.tools.keys()].some(tool => slot(tool) === "water"))
+          choose(pick("river").filter(word => word.startsWith("equip ")));
+        else if (p.x > creek.right + 35) choose(pick("land"));
       }
     }
   }
@@ -2827,7 +2833,7 @@ export async function play() {
           take = !!r.nearby && Math.abs(r.body.linvel().x) < 10 && forward > 270;
           use = needsSwitch
             ? started &&
-              (!!r.target?.keyType ||
+              !s.use && (!!r.target?.keyType ||
                 r.target?.trigger === "device" ||
                 r.target?.trigger === "switch")
             : !!r.target?.switchedOff && Math.abs(r.body.linvel().x) < 10;
@@ -2836,7 +2842,8 @@ export async function play() {
             (r.target?.lootContainer || r.target?.lootKind || r.target?.keyType) &&
             scene.snackCount(r) < scene.snackGoal
           )
-            use = true;
+            use = !s.use;
+          if (needsSwitch && r.target && r.target.creator !== undefined && r.deviceOptions.length > 1) nextDevice = !s.nextDevice;
           if (r.mode && isEscalator(r.mode.item)) {
             take = needsSwitch && r.target === r.mode.item;
             use = !needsSwitch && r.mode.progress >= 1;
@@ -2868,34 +2875,42 @@ export async function play() {
           const creekEdge = scene.terrain.path?.creek.left;
           if (creekEdge && r.grace && route !== 1 && route !== 4 && (r.glide || r.fuel.length) &&
             p.x > creekEdge - 65 && p.x < creekEdge) up = true;
-          if (r.rig && !r.mode && (goal === scene.flag || p.y - goal.y > 96)) {
+          if (!r.mode && (goal === scene.flag || p.y - goal.y > 96)) {
             const creek = scene.terrain.path?.creek;
             // Once above the river, walk to the next launch point before
             // casting. A premature leap would pull every racer to one cap.
             if (goal === scene.flag && p.y < bank - 140 && p.y + 24 > scene.terrain.base + 5) up = false;
-            if (p.y > bank && r.target?.waterRide && !r.tether) {
-              // A shared boat can be the first obstacle at the quay. Board it
-              // and use its dry exit rather than firing through the hull.
-              use = ticks % 12 === route * 2;
-              up = take = false;
-            } else if (r.target?.creator === s.i && !r.assists.has(r.target.useKey) &&
+            if (r.target?.creator === s.i && !r.assists.has(r.target.useKey) &&
                 (r.target.climbPath === "cable" || r.target.waterRide)) {
               use = true;
               up = take = false;
-            } else if (r.tether) {
+            } else if (r.tether || r.rising) {
               up = false;
               direction = 0;
+              if (r.rising && ["flap","lift","vault","fan"].includes(r.rising.tool)) {
+                // Steer toward the next takeoff in the air. Wall tools
+                // keep their purchase until the racer can step across.
+                const level = Math.round((bank - r.rested) / pitch) + 1;
+                const lane = (route + ((scene.terrain.seed >> (level % 8)) % 6)) % 6;
+                const deck = scene.terrain.shelves.find(shelf => shelf.kind === "viaduct");
+                if (deck) {
+                  const dx = deck.x + 29 + lane * (deck.width - 58) / 5 - p.x;
+                  if (Math.abs(dx) > 12) direction = Math.sign(dx);
+                }
+              }
             } else if (
               creek &&
               p.y > bank &&
               (Math.abs(p.x - creek.right) < 120 || Math.abs(p.x - scene.terrain.far) < 120)
             )
-              up = !!r.grace && !s.up;
+              up = !s.up && (!!r.grace || r.body.linvel().y >= -1);
             else if (Math.abs(aim - p.x) < 10 && r.grace) {
               direction = 0;
               up = !s.up;
             }
           }
+          if (p.y > bank && (r.grace || r.body.linvel().y >= -1) && Math.abs(scene.terrain.far - p.x) < 120)
+            up = !s.up;
           if (r.mode && (r.mode.item.climbPath === "cable" || r.mode.item.waterRide)) {
             const ride = r.mode;
             take = up = down = false;
@@ -3056,7 +3071,7 @@ export async function play() {
     } else if (phase === "race" && !room?.seat) {
       lag += dt;
       while (lag >= scene.dt && ticks * scene.dt < raceSeconds) {
-        if (room) buildForCPUs();
+        if (room && ticks % 6 === 0) buildForCPUs();
         const before = ticks;
         const changes = queued.get(ticks);
         if (changes) {
@@ -3075,7 +3090,8 @@ export async function play() {
         do {
           tick(room ? masks : undefined);
           lag -= scene.dt;
-        } while (lag >= scene.dt && ticks * scene.dt < raceSeconds && !queued.has(ticks));
+        } while (lag >= scene.dt && ticks * scene.dt < raceSeconds && !queued.has(ticks) &&
+          (!room || ticks % 6 !== 0));
         room?.send(["step", turn(), ticks - before, ...masks]);
       }
       remaining = raceSeconds - ticks * scene.dt;

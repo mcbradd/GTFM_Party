@@ -1,0 +1,108 @@
+// A family is a gameplay action, not the sprite, material or parser template.
+// All aliases of a tool reserve its action as well as its underlying noun.
+export const hooks = [
+  "grappling hook",
+  "climbing harness",
+  "ascender",
+  "climbing claws",
+  "ice axe",
+  "rope gun",
+  "pitons",
+  "grapnel",
+  "climbing spikes",
+  "belay device",
+  "grappling gun",
+  "grapple gun",
+  "grappling line",
+  "crampons",
+  "ice ax",
+  "ice pick",
+  "piton",
+  "tether",
+  "harpoon",
+  "harpoon gun",
+  "speargun",
+  "spear gun",
+];
+
+// Equip is an explicit wearable/handheld form. Plain nouns still build their
+// ordinary full-size objects, e.g. a fan can stay on the ground as a machine.
+export const tools = {
+  roll: ["wheel", "tire", "roller", "tyre"],
+  stride: ["shoe", "shoes", "boots", "sneakers"],
+  sail: ["sail", "sheet", "flag", "blanket"],
+  pedal: ["bike", "bicycle", "cycle"],
+  brake: ["brake", "anchor"],
+  race: ["car", "truck", "bus", "train"],
+  glide: ["kite", "parachute", "umbrella", "wings"],
+  skate: ["skates", "skis", "ski", "snowboard"],
+  paddle: ["paddle", "oar", "spoon"],
+  float: ["tube", "ring", "tank", "barrel"],
+  swim: ["fins", "flippers", "suit", "swimsuit"],
+  surf: ["board", "surfboard", "plank"],
+  dive: ["mask", "goggles", "snorkel"],
+  waterjet: ["pump", "hose", "water gun"],
+  ferry: ["boat", "canoe", "ship", "raft", "kayak"],
+  bounce: ["ball", "basketball", "football", "soccer ball"],
+  spring: ["spring", "trampoline", "pogo stick"],
+  fan: ["fan", "propeller", "windmill"],
+  vault: ["pole", "stick", "bat", "broom"],
+  climb: ["gloves", "glove", "claws"],
+  lift: ["balloon", "balloons"],
+  thrust: ["rocket", "jet", "jetpack"],
+  flap: ["wing", "feather"],
+  step: ["ladder", "stairs", "steps"],
+};
+export type Tool = keyof typeof tools;
+export const toolNames = new Map<string, Tool>();
+for (const role of Object.keys(tools) as Tool[])
+  for (const word of tools[role]) toolNames.set(word, role);
+export const highTools = new Set<Tool>([
+  "bounce",
+  "spring",
+  "fan",
+  "vault",
+  "climb",
+  "lift",
+  "thrust",
+  "flap",
+  "step",
+]);
+export const hints: Record<Tool, string> = {
+  roll: "Build momentum on land",
+  stride: "Take longer strides on the ground",
+  sail: "Catch a tailwind on the way down",
+  pedal: "Pedal faster in pulses",
+  brake: "Stop your fall before impact",
+  race: "Accelerate along the ground",
+  glide: "Glide on descent",
+  skate: "Slide over flat ground",
+  paddle: "Paddle through the water",
+  float: "Bob back to the surface",
+  swim: "Kick faster underwater",
+  surf: "Skim the surface",
+  dive: "Dive to the bed and push off",
+  waterjet: "Burst forward in water",
+  ferry: "Sail across water",
+  bounce: "Jump to rebound from each landing",
+  spring: "Jump to compress and spring up",
+  fan: "Jump to start an updraft",
+  vault: "Jump to pole vault",
+  climb: "Jump to scale the wall hand over hand",
+  lift: "Jump to float up",
+  thrust: "Jump for a rocket burst",
+  flap: "Jump to flap upward",
+  step: "Jump to step up the ladder",
+};
+
+export function slot(role: Tool) {
+  if (highTools.has(role)) return "ascent";
+  if (
+    ["surf", "ferry", "paddle", "swim", "dive", "waterjet", "float"].includes(
+      role,
+    )
+  )
+    return "water";
+  if (role === "brake" || role === "glide") return "descent";
+  return role;
+}

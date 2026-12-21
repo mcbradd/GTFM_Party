@@ -1,3 +1,4 @@
+import { hooks, toolNames, type Tool } from "./raceTools.ts";
 import { isEscalator, transport } from "./actions.ts";
 import {
   addEnglish,
@@ -78,6 +79,7 @@ export type Traits = {
   powerSource?: boolean;
   needsPower?: boolean;
   balloon?: "gas" | "basket";
+  fieldTool?: Tool;
   nounFamily?: string;
   canopy?: "chute" | "wing" | "umbrella" | "jumper";
   dish?: "plate" | "bowl" | "soup";
@@ -676,6 +678,9 @@ refine("stew|chowder", { dish: "soup", vessel: undefined, w: 50, h: 40, lure: "m
 refine("plate of food", { dish: "plate" });
 refine("gravy", { lure: "meat", flavor: "meat" });
 addEnglish(nouns);
+for (const shoe of ["sneaker", "trainer", "slipper", "sandal"]) {
+  if (!nouns.has(shoe)) nouns.set(shoe, nouns.get("shoe")!);
+}
 // Preserve the old motion sign used by courses saved before slides had a slope.
 nouns.set("slide conveyor", nouns.get("movement")!);
 const destinations = addDestinations(nouns);
@@ -1391,7 +1396,7 @@ export function creationWords(piece: CoursePiece, phrase?: string) {
   let implicit: string[] = [];
   if (phrase) {
     try {
-      requested = describe(phrase, undefined, true);
+      requested = describe(piece.fieldTool ? piece.word : phrase, undefined, true);
     } catch {
       // Shorthand such as a raised drawbridge needs the resolved course piece.
     }
@@ -1416,12 +1421,34 @@ export function creationWords(piece: CoursePiece, phrase?: string) {
   }
   const words = new Map<string, string>();
   const claim = (family: string) => words.set("noun:" + family, noun);
-  if (piece.thrust || piece.rocketMotor || /(?:^| )(?:jet|rocket)s?(?: |$)|^jetliner$/.test(noun))
+  if (piece.thrust || piece.rocketMotor || piece.fieldTool === "thrust" || /(?:^| )(?:jet|rocket)s?(?: |$)|^jetliner$/.test(noun))
     claim("rocket");
   const footwear = /(?:^| )(?:boot|shoe|sneaker|trainer|skate|slipper|sandal|footwear)s?$/;
   if (piece.art === "jetBoots" || (requested.noun !== "fish" && footwear.test(noun)))
     claim("footwear");
-  if (piece.climbPath === "cable") claim("zip line");
+  // Matching equipment and world objects compete even when the noun differs.
+  // A plain car reserves vehicles, not its passenger's wearable effects.
+  const effect = (key: string) => claim("effect/" + key);
+  if (hooks.includes(piece.name) || piece.art === "rope" || piece.climbPath === "cable" ||
+      /(?:^| )(?:rope|tether|grapnel|harpoon)(?: |$)/.test(noun)) effect("tether");
+  const tool = piece.fieldTool ?? toolNames.get(noun);
+  if (tool) effect(tool);
+  if (piece.thrust || piece.rocketMotor || piece.fieldTool === "thrust") effect("thrust");
+  if ((piece.edible || piece.drinkable) && piece.pickupOnly) effect("sprint");
+  if (piece.climbPath === "vertical" || piece.climbPath === "steps") effect("step");
+  if (piece.noun === "boat" || (piece.waterRide && !piece.roadRide) ||
+      /(?:boat|(?:^| )raft|canoe|kayak)$/.test(noun)) effect("ferry");
+  if (piece.roadRide && !piece.waterRide && !piece.flying) effect("race");
+  if (piece.flying && !piece.pickupOnly && piece.mountAction) effect("flight");
+  if (piece.balloonLift) effect("lift");
+  if (piece.fallSpeed && piece.pickupOnly) effect("glide");
+  if (piece.hasWind || piece.art === "fan" || piece.nounFamily === "helicopter" ||
+      piece.nounFamily === "drone" || /(?:^|[ -])(?:fan|rotor|propeller|turbine|airboat|hovercraft)(?:[ -]|$)/.test(noun))
+    effect("fan");
+  if (piece.launchSpeed || piece.bouncy) effect("spring");
+  if (piece.hasBelt) effect("conveyor");
+  if (piece.oneWay && !piece.climbPath && !piece.waterRide && !piece.roadRide &&
+      !piece.hasBelt && !piece.bouncy && piece.w >= 320) effect("span");
   const stock = lookup(requested.word);
   if (stock?.art === "bike") claim("bike");
   if (stock?.canopy === "chute") claim("parachute");
@@ -1438,8 +1465,21 @@ export function creationWords(piece: CoursePiece, phrase?: string) {
     // Routes share a modifier slot so edits replace one another, but
     // only two names for the same equipment should compete in a race.
     const route = routeClaim(key, word);
-    if (route) words.set("adj:route:" + route, route);
-    else words.set("adj:" + key, word);
+    if (route) {
+      words.set("adj:route:" + route, route);
+      // A fitted fixture spends the same noun as a freestanding one.
+      const fixture = coursePiece(route);
+      if (fixture && fixture.word !== requested.word) {
+        for (const [key, label] of creationWords(fixture))
+          if (key.startsWith("noun:") && !words.has(key)) words.set(key, label);
+      }
+    } else words.set("adj:" + key, word);
+  }
+  // A container cannot be used to smuggle an already claimed noun,
+  // adjective or action into the shared field.
+  for (const reward of requested.rewards ?? piece.rewards ?? []) {
+    for (const [key, label] of creationWords(reward))
+      if (!words.has(key)) words.set(key, label);
   }
   return words;
 }

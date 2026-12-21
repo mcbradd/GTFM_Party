@@ -1,3 +1,4 @@
+import type { Tool } from "./raceTools";
 import {
   cablePoint,
   faceOffset,
@@ -435,6 +436,99 @@ export function painter(c: CanvasRenderingContext2D) {
     }
   }
   const bridgeAngles = new WeakMap<Idea, { angle: number; time: number }>();
+  // Use the same silhouette on the pickup, word menu and active racer.
+  function toolArt(role: Tool, time: number, color: string, extension = 0) {
+    const gold = "#ffd464", water = "#7ce5ff";
+    const wave = Math.sin(time / 78);
+    function rod(x: number, y: number, a: number, b: number, width = 4, fill = gold) {
+      c.beginPath();
+      c.moveTo(x,y);
+      c.lineTo(a,b);
+      c.lineWidth = width + 3;
+      c.strokeStyle = ink;
+      c.stroke();
+      c.lineWidth = width;
+      c.strokeStyle = fill;
+      c.stroke();
+    }
+    function wheel(x: number, y: number) {
+      disk(x,y,9,ink);
+      disk(x,y,6,cream);
+      disk(x,y,3,color);
+    }
+    switch (role) {
+      case "step":
+        for (const x of [-11,11]) rod(x,-19,x,22);
+        for (const y of [-14,-3,8,19]) rod(-10,y,10,y,3);
+        break;
+      case "climb":
+        for (const side of [-1,1]) {
+          const y = side * wave * 10;
+          box(side*18-6,y-7,12,14,ink,4);
+          box(side*18-4,y-5,8,10,gold,3);
+        }
+        break;
+      case "fan":
+        c.rotate(time / 64);
+        for (let i=0;i<4;i++) {
+          box(0,-6,19,12,ink,6);
+          box(1,-4,16,8,water,4);
+          c.rotate(Math.PI/2);
+        }
+        disk(0,0,6,ink);
+        disk(0,0,4,gold);
+        break;
+      case "vault":
+        rod(-11,13+extension,10,-18,4);
+        break;
+      case "bounce": case "float":
+        disk(0,0,14,ink);
+        disk(0,0,11,color);
+        disk(-4,-4,3,cream);
+        if(role==="float") disk(0,0,6,ink);
+        else rod(-9,5,7,-7,2,cream);
+        break;
+      case "spring":
+        for (let i=0;i<4;i++) rod(i%2 ? 9:-9,i*6-10,i%2 ? -9:9,i*6-4,3,water);
+        break;
+      case "lift":
+        rod(0,6,0,26,2);
+        disk(0,-5,16,ink);
+        disk(0,-5,13,color);
+        disk(-4,-10,4,cream);
+        break;
+      case "flap": case "glide": case "sail":
+        for (const d of [-1,1]) {
+          c.save();
+          c.scale(d,1);
+          c.rotate(wave * .38);
+          path(ink,0,5,27,-14,23,3,3,11);
+          path(cream,4,5,24,-10,21,1,4,8);
+          c.restore();
+        }
+        break;
+      case "thrust": case "waterjet":
+        path(ink,-8,6,-8,-5,0,-16,8,-5,8,6);
+        box(-5,-5,10,9,cream,2);
+        path(role==="thrust"?gold:water,-5,7,0,19+wave*5,5,7);
+        break;
+      case "ferry": case "surf": case "skate":
+        path(ink,-24,-6,24,-6,16,6,-16,6);
+        path(color,-20,-4,20,-4,15,3,-15,3);
+        if (role==="ferry") box(-9,-12,18,8,cream,2);
+        break;
+      case "roll": case "pedal": case "race":
+        if(role==="race") box(-20,-12,40,16,color,5);
+        rod(-12,0,12,0);
+        for(const d of [-1,1]) wheel(d*13,3);
+        break;
+      case "paddle":
+        c.rotate(wave*.65); rod(0,-18,0,12); box(-5,6,10,14,gold,2);
+        break;
+      case "brake": case "stride": case "swim": case "dive":
+        for(const d of [-1,1]) rod(d*8,0,d*15,4+wave*3,6,water);
+    }
+  }
   function paintObject(
     o: Idea,
     p: Point,
@@ -445,6 +539,14 @@ export function painter(c: CanvasRenderingContext2D) {
     rainDistance?: (source: Prop, x: number) => number,
     riderFacing?: number,
   ) {
+    if (o.fieldTool) {
+      c.save();
+      c.translate(p.x,p.y);
+      c.scale(o.w / 44,o.h / 44);
+      toolArt(o.fieldTool,time,red);
+      c.restore();
+      return;
+    }
     if (o.miniature) {
       const model = o.miniature;
       c.save();
@@ -4276,6 +4378,18 @@ export function painter(c: CanvasRenderingContext2D) {
       )
         return scene.racers.find((r) => r.mode?.item === item)?.mode?.side;
     }
+    for (const mark of scene.impacts) {
+      const radius = 3 + (18 - mark.life) * 0.86;
+      const color = mark.kind === "splash" ? "#78ecff" : mark.kind === "bump" ? "#ff9753" :
+        mark.kind === "pickup" ? "#9cffb0" : "#ffe69d";
+      c.save();
+      c.globalAlpha = mark.life / 18;
+      for (let i = 0; i < 5; i++) {
+        const angle = i * Math.PI / 4;
+        disk(mark.x + radius * Math.cos(angle), mark.y - radius * Math.sin(angle), 2.2, color);
+      }
+      c.restore();
+    }
     for (const [i, r] of scene.racers.entries()) {
       if (!r.tether) continue;
       const pos = r.body.translation();
@@ -4646,6 +4760,16 @@ export function painter(c: CanvasRenderingContext2D) {
         // Wading retains equipment and progress.
         const wet = edition.reduced ? 0 : Number(r.body.translation().y > water - 8);
         const p = r.body.translation();
+        if (r.activeTool && !r.mode) {
+          const role = r.activeTool;
+          const side = ["vault","step","paddle","thrust","waterjet"].includes(role);
+          const y = role === "lift" ? -39 : side || role === "climb" || role === "flap" ? 0 : 21;
+          c.save();
+          c.translate(p.x + (side ? r.facing * 18 : 0),p.y + y);
+          c.scale(r.facing,1);
+          toolArt(role,edition.reduced ? 0 : time,seatColors[i],Math.min(55,(r.rising?.start ?? p.y)-p.y));
+          c.restore();
+        }
         if (i === edition.seat) {
           if (edition.reduced || scene.staging || r.mode || wet) lastFooting = undefined;
           else footwork(r, p, velocity, time);

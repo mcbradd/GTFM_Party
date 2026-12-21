@@ -41,7 +41,8 @@ async function buildCrossing(p, phrase, selection) {
       assert.equal(await input.inputValue(), phrase, "A field tap must not spend a build");
       await build.tap();
     } else {
-      await input.press("ArrowDown");
+      for (let k = 0; k < 10 && await option.getAttribute("aria-selected") !== "true"; k++)
+        await input.press("ArrowDown");
       assert.equal(await option.getAttribute("aria-selected"), "true");
       await build.click();
     }
@@ -66,16 +67,9 @@ async function buildCrossing(p, phrase, selection) {
   }
 }
 
-const spans = ["plank", "bridge", "road", "railway", "platform", "tree trunk"];
-const gear = ["jetpack", "parachute", "sandwich", "wings", "coffee", "umbrella"];
-const kits = [
-  "grappling hook",
-  "climbing harness",
-  "ascender",
-  "climbing claws",
-  "ice axe",
-  "pitons",
-];
+const starts = ["plank", "wings", "key", "jetpack", "equip shoe", "equip bike"];
+const gear = ["equip paddle", "equip swimsuit", "equip boat", "equip pump", "equip mask", "equip tube"];
+const kits = ["grappling hook", "equip ball", "equip fan", "equip glove", "equip pole", "equip balloon"];
 
 async function blocked(p, phrase, messages) {
   const input = p.getByLabel("Your crossing");
@@ -176,6 +170,12 @@ try {
   for (const phrase of ["jet belt", "jump jets", "jet shoes", "rocket skates", "shoes"])
     await blocked(shared.seats[3], phrase, ["Tack has already created the Rocket boots"]);
   console.log("Rocket boots blocked both propulsion and footwear across clients");
+  await buildCrossing(shared.seats[2], "speedboat");
+  await blocked(shared.seats[3], "kayak", ["Pearl has already created the Speedboat"]);
+  await buildCrossing(shared.seats[0], "equip fan");
+  await blocked(shared.seats[3], "ceiling fan", ["Pip has already created the Fan"]);
+  await blocked(shared.seats[3], "rope gun", ["Snip has already created the Zip line"]);
+  console.log("Verified boat, fan and tether exclusions");
   await shared.all((p) => p.close());
   // The recovery course below deliberately requires a player to fall
   // through other players' crossings. Select that rule explicitly.
@@ -203,8 +203,8 @@ try {
     await maker.click("#go");
     await all(async (p, j) => {
       await p.waitForFunction(() => document.querySelector("time").innerText.includes("Ready"));
-      if (i === 0 && j < 2) await buildCrossing(p, j ? "bridge" : "plank", j ? "highlight" : "tap");
-      else if (i !== 1 || j !== 5) await buildCrossing(p, i === 0 && j === 2 ? "blue road" : spans[j]);
+      if (i === 0 && j < 2) await buildCrossing(p, j ? "wings" : "plank", j ? "highlight" : "tap");
+      else if (i !== 1 || j !== 5) await buildCrossing(p, i === 0 && j === 2 ? "blue key" : starts[j]);
       if (i === 0) {
         await p.waitForFunction(() => document.querySelector("time").innerText.includes("GO"));
         await p.waitForFunction(() =>
@@ -217,7 +217,19 @@ try {
         await p.waitForFunction(() => document.querySelector("time").innerText.includes("GO"));
         await p.keyboard.press("e", { delay: 80 });
       }
+      if (!device) await p.waitForFunction(() => document.querySelector("time").innerText.includes("GO"));
+      const distance = Number((await p.innerText("#raceGoal")).match(/→ (\d+)/)?.[1]);
       await p.keyboard.down("d");
+      // Without the shared plank, jump before the bank to intercept
+      // midstream pickups on the arc. Measure displacement rather than
+      // assuming all six seats have the same speed or network latency.
+      if ((i === 2 || i === 4 || i === 5) && (j !== 0 || i === 5) && !(i === 5 && j === 5)) {
+        await p.waitForFunction(([initial, threshold]) => {
+          const now = Number(document.querySelector("#raceGoal").textContent.match(/→ (\d+)/)?.[1]);
+          return initial - now > threshold;
+        }, [distance, j === 0 ? 190 : 143], {timeout:4000});
+        await p.keyboard.press("w", {delay:85});
+      }
     });
     if (i === 0) {
       // Verify independent credit while half the field still has no input.
@@ -271,17 +283,11 @@ try {
       // Confirm all owners on a different device. The rejected jetpack
       // remains available, and Blue is free again in a subsequent round.
       await blocked(seats[1], "blue plank", ["Pip has already created the Plank", "Pearl has already used Blue"]);
-      await blocked(seats[0], "blue jetpack", ["Pearl has already used Blue"]);
+      await blocked(seats[0], "blue jetpack", ["Pearl has already used Blue", "Quill has already created the Jetpack"]);
       await blocked(seats[3], "red cars", ["Pip has already used Red"]);
       await all((p) => p.keyboard.down("d"));
     }
-    // P6's raised bottle defeats a straight run. Rivals jump while the maker
-    // uses the same grounded strategy that succeeded in earlier rounds.
-    if (i === 5) {
-      await host.waitForFunction(() => document.querySelector("time").innerText.includes("GO"));
-      await host.waitForTimeout(750);
-      await all((p, j) => (j === i ? undefined : p.keyboard.press("w", { delay: 80 })));
-    }
+    // P6 stays grounded on the raised bottle course.
     // Follow the same direction and distance cue that a player sees.
     await all(async (p, j) => {
       if (i === 5 && i === j) {
@@ -305,7 +311,7 @@ try {
       };
       try {
         if (i === 1 && j === 5) {
-          // The other five bridges cannot carry P6. Jump at the near lip,
+          // P1's private bridge cannot carry P6. Jump at the near lip,
           // wade back to the step and build without a reset or lost credit.
           await p.waitForTimeout(575);
           await p.keyboard.press("w", { delay: 90 });
@@ -317,7 +323,7 @@ try {
           await p.keyboard.press("w", { delay: 90 });
           await p.waitForTimeout(780);
           await p.keyboard.up("a");
-          await buildCrossing(p, spans[j]);
+          await buildCrossing(p, starts[j]);
           await waitForLayer("Reach the red flag");
           assert.doesNotMatch(await hud.innerText(), /Jump left/);
           await p.keyboard.down("d");
@@ -325,13 +331,16 @@ try {
         }
         // Get clear of the first channel, then follow the same obstacle
         // and foothold prompts as a player. No air corridor over the map.
+        if (j !== 0) {
+          await waitForLayer("↑ Bank");
+          await p.keyboard.press("w", {delay:90});
+        }
         await p.waitForFunction(
           () => Number(document.querySelector("#raceGoal").innerText.match(/→ (\d+)/)?.[1]) < 2240,
         );
         await p.keyboard.up("d");
         await p.waitForTimeout(200);
         await buildCrossing(p, gear[j]);
-        await waitForLayer("2/3");
         await buildCrossing(p, kits[j]);
         let key = "";
         const until = Date.now() + 50000;
@@ -342,7 +351,7 @@ try {
           const distance = Number(goal.match(/[→←] (\d+)/)?.[1]);
           const climbing = goal.includes("Climbing");
           const next =
-            climbing || goal.includes("↑ Jump") || distance <= 24
+            climbing || goal.includes("↑ Jump") || distance <= 14
               ? ""
               : goal.includes("←")
                 ? "a"
@@ -353,7 +362,7 @@ try {
             key = next;
           }
           if (goal.includes("↑ Jump")) break;
-          const climb = !key && goal.includes("↑ Hook");
+          const climb = !key && (goal.includes("↑ Hook") || goal.includes("↑ Launch"));
           if (
             !climbing &&
             (climb || goal.includes("↑ Bank") || goal.includes("↑ Leap")) &&
@@ -380,6 +389,17 @@ try {
           await waitForLayer("Wheel deck");
         }
         await p.keyboard.press("w", { delay: 90 });
+        // Verify the last landing rather than assuming a jump reached the flag.
+        for (let attempt = 0; attempt < 6; attempt++) {
+          await p.waitForTimeout(720);
+          const cue = await hud.innerText();
+          if (/You finished/.test(cue) || !(await hud.isVisible())) break;
+          if (attempt === 5) throw Error("Missed final landing: " + cue);
+          const delta = Number(cue.match(/[→←] (\d+)/)?.[1]);
+          if (delta > 10) await p.keyboard.press(cue.includes("←") ? "a" : "d",
+            {delay: Math.max(40,Math.min(170,delta * 3))});
+          if (!cue.includes("Flume")) await p.keyboard.press("w", {delay:90});
+        }
       } catch (error) {
         console.error("P" + (j + 1), await hud.innerText(), await p.innerText("section"));
         throw error;
