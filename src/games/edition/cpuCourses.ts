@@ -13,8 +13,8 @@ function onBank(name: string, x: number): RaceLayout[2][number] {
 const courses: { briefing: string; layout: [RaceLayout[1], RaceLayout[2]]; switches?: boolean }[] =
   [
     {
-      briefing: "Grab pizza on the far bank for a sprint.",
-      layout: [null, [onBank("pizza", 725)]],
+      briefing: "Cross the river and collect the parcel on the quay.",
+      layout: [[805, 290], []],
     },
     {
       briefing: "Ring the bell with E, Enter or gamepad X before the flag.",

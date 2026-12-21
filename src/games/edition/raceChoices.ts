@@ -128,7 +128,8 @@ type Race = ReturnType<typeof river>;
 // earlier claim can exhaust a whole phase without spending a build.
 export function* buildPriorities(scene: Race, seat: number, lane: number, opening: boolean) {
   const { terrain } = scene;
-  const onFoot = lane === terrain.seed % 2 && terrain.path && terrain.path.creek.right - terrain.path.creek.left < 760;
+  const creek = terrain.path?.creek;
+  const onFoot = lane === terrain.seed % 2 && creek && creek.right - creek.left < 760;
   const own = scene.buildsBySeat[seat];
   const runner = scene.racers[seat];
   const pick = (phase: Phase) => preference(terrain.seed, phase);
@@ -142,7 +143,6 @@ export function* buildPriorities(scene: Race, seat: number, lane: number, openin
   }
 
   const { x, y } = runner.body.translation();
-  const creek = terrain.path?.creek;
   const kit = own.find(item => hooks.includes(item.name) ||
     (item.fieldTool && highTools.has(item.fieldTool)));
   // A shared span may arrive later. Use a swimming tool while actually

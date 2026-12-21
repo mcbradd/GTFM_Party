@@ -719,21 +719,23 @@ export async function play() {
     if (runner.tether || runner.rising) hint += " · Climbing";
     else if (path && height > 5 && !runner.layer && !craft) {
       const launchX = scene.terrain.mill + 298;
-      const shot = runner.rig;
+      const rig = runner.rig;
+      const shot = rig && firesLine(rig.name);
+      const action = shot ? " · Stop + ↑ Hook" : rig ? " · Stop + ↑ Climb" : " · Stop + ↑ Launch";
       const launch = [...runner.tools.keys()].some(t => highTools.has(t));
       if ((runner.grace || runner.body.linvel().y >= -1) && position.y > bank &&
           (Math.abs(position.x - path.creek.right) < 110 || Math.abs(position.x - scene.terrain.far) < 110))
         hint = "↑ Bank";
-      else if (runner.grace && scene.ropeAt(position) && (!launch || position.y >= bank-140))
+      else if (runner.grace && scene.ropeAt(position) && ((!launch && !rig) || shot || position.y >= bank - 140))
         hint = "Stop + ↑ Rope";
       else if (!hint.includes("↑ Leap") && position.x > scene.terrain.mill - 50) {
         const delta = launchX - position.x;
         hint = (delta > 0 ? "→ " : "← ") + Math.round(Math.abs(delta)) + " · Mill";
         const next = runner.grace && anchor(scene.terrain, position, 0);
         if (next && Math.abs(next.x - position.x) < 32)
-          hint += shot ? " · Stop + ↑ Hook" : launch ? " · Stop + ↑ Launch" : " · Build climbing gear";
-      } else if ((shot || launch) && runner.grace && anchor(scene.terrain, position, 0))
-        hint += shot ? " · Stop + ↑ Hook" : " · Stop + ↑ Launch";
+          hint += rig || launch ? action : " · Build climbing gear";
+      } else if ((rig || launch) && runner.grace && anchor(scene.terrain, position, 0))
+        hint += action;
     }
     if (runner.impactTicks) hint += " · " + runner.impact;
     if (craft?.flying || runner.liftTicks || runner.powered) {
@@ -1400,8 +1402,7 @@ export async function play() {
     if (!room) return;
     const available = ["grappling hook", ...preference(scene.terrain.seed, "height")]
       .find((name) => !scene.words.conflicts(creationWords(crossingPiece(name)!, name)).length);
-    if (scene.racers[room.seat].rig) showConflict("Use your equipped climbing kit first");
-    else if (available) requestCrossing(available);
+    if (available) requestCrossing(available);
     else showConflict("All climbing kits have been claimed");
   };
   function buildHint(built: Prop) {
