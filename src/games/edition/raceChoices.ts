@@ -130,6 +130,16 @@ export function recoveryChoices(scene: Race, seat: number) {
   return groundChoices.filter(phrase => !used.has(phrase.slice(6)));
 }
 
+// These ordinary equipment words can still work on the jumps to the flag
+// when rivals have claimed every ground tool. Never suggest a walk with one.
+const jumpEquipment = new Set(equipped("brake", "sail"));
+export function jumpChoices(scene: Race, seat: number) {
+  if (scene.buildsBySeat[seat].length >= buildLimit) return [];
+  const used = scene.racers[seat].assists;
+  return preference(scene.terrain.seed, "land").filter(phrase =>
+    jumpEquipment.has(phrase) && !used.has(phrase.slice(6)));
+}
+
 // Yield fallbacks in travel order. A placement refusal or a rival's
 // earlier claim can exhaust a whole phase without spending a build.
 export function* buildPriorities(scene: Race, seat: number, lane: number, opening: boolean) {
