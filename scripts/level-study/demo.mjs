@@ -12,6 +12,7 @@ import { observePiers } from "./piers.mjs";
 
 const [out, port, list, arm = "control", limit = "14400", pool = "7"] = process.argv.slice(2);
 const inlet = process.env.DEMO_INLET === "1";
+const shore = process.env.DEMO_SHORE === "1";
 const rooms = list.split(",").map(Number),
   censor = Number(limit);
 assert(rooms.every((n) => Number.isInteger(n) && n >= 0 && n < 65536));
@@ -50,6 +51,7 @@ const manifest = {
   arm,
   censor,
   inlet,
+  shore,
   started: new Date().toISOString(),
 };
 mkdirSync(out);
@@ -135,6 +137,8 @@ function transform(source, id) {
         const t = r.trace ??= {route:[], actions:{}, waterTicks:[0,0], typing:0, chalk:0};
         if(r.typing)t.typing++;
         if(r.sprint)t.sprint=(t.sprint??0)+1;
+        if(${shore} && p.x>=near && !t.arrival)
+          t.arrival=[ticks,p.x,p.y,r.grace,r.body.linvel().x,r.body.linvel().y];
         if(p.x>=near)t.nearTick??=ticks;
         if(p.x>=far)t.farTick??=ticks;
         if(p.x>=left)t.creekTick??=ticks;
@@ -181,6 +185,7 @@ function transform(source, id) {
       const finishes=seats.map(s=>s.finish);
       globalThis.emitRace({
         room:roomSeed,profile:terrain.seed,hash:new URL(opening).hash,maker,wpm:speeds,ticks,
+        shore:${shore}?{near:terrain.near,far:terrain.far}:undefined,
         draws:scene.draws,censored,
         scores:censored?null:raceScores(maker,finishes),
         totals:censored?null:seats.map(s=>s.score),
@@ -201,7 +206,13 @@ function transform(source, id) {
   );
   after(
     'receive(s.i, ["buildCrossing", turn(), draft.phrase]);',
-    "Object.assign(draft.observation,{submitted:ticks,accepted:own.length>count});",
+    `Object.assign(draft.observation,{submitted:ticks,accepted:own.length>count});
+    if(${shore} && own.length>count){
+      const item=own[count],pos=item.body.translation();
+      draft.observation.placed={name:item.name,x:pos.x,y:pos.y,w:item.w,h:item.h,fixed:item.fixed};
+      if(item.fixed && pos.x-item.w/2<scene.terrain.far)
+        draft.observation.pressure=scene.racers.map(q=>{const p=q.body.translation();return [p.x,p.y,q.grace];});
+    }`,
   );
   after(
     "drafts[s.i] = { phrase, words, due: ticks + Math.ceil(timing.seconds / scene.dt) };",
