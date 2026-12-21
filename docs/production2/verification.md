@@ -11,6 +11,8 @@
 
 ## Automated online match
 
+For the shared sandbox, run `node scripts/sandbox-online.mjs` with `RELEASE_SHA` set to the published commit. Six isolated browsers check the loaded revision, a solo start without CPUs, drop-in access to earlier items, simultaneous duplicate builds, shared pickup state, seat replacement and host exit.
+
 The [Online match workflow](../../.github/workflows/online-match.yml) follows successful main releases. It runs independently of publishing and checks the public build against the release SHA. The [runner](../../scripts/online-match.mjs) uses six isolated Chromium sessions, real lobby connections and ordinary game controls. It reads course links and score exports through each page’s clipboard boundary. It never substitutes CPU seats or injects simulation state.
 
 Each seat authors a course and races with both timers off. In round six P1 ends the race after five finishers so the maker records a miss. The runner checks generated courses, personal builds, shared field seeds, ground crossings, one-shot grapple aliases, ladder climbs and spring jumps using three distinct creations, upward landings, a downward layer change, water recovery, handoffs, device use, pickups, a maker miss, per-round points, cumulative totals and a new match. The Actions summary records the build and results. Reproduce with `npm run match:online` after installing dependencies and Playwright Chromium. Set `RELEASE_SHA` to pin the expected revision.

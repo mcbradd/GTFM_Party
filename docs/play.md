@@ -1,6 +1,12 @@
 # How to play GTFM_Party
 
-[Six-player race](#six-player-race) · [Two-player challenge](#two-player-challenge) · [Classic](#classic)
+[Six-player race](#six-player-race) · [Sandbox](#sandbox) · [Two-player challenge](#two-player-challenge) · [Classic](#classic)
+
+## Sandbox
+
+Choose **Sandbox** in the [main menu](https://mcbradd.github.io/GTFM_Party/). Type an item like `red tiny light crate`. Click or tap the playfield to place it, or use Enter or **Build** for automatic placement. Everyone can create and use items at the same time. Try repeating a word or building several things at once with `a dog, a dog and a ball`. There are no CPU players, turns, timers, scores or word reservations.
+
+Share the four-digit code at the top of the screen. Up to five friends can enter the code in **Room code** and press **Join**, even after play has started. Keep the host tab active. **Exit sandbox** returns a guest to the menu and frees their seat. Their creations stay in the world. When the host exits, the sandbox closes for everyone.
 
 ## Six-player race
 

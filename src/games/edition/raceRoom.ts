@@ -34,7 +34,7 @@ export function raceRoom(
       title="4 digits for Sandbox or 6 letters for a match" autocapitalize="characters" spellcheck="false" autocomplete="off">
     <button>Join</button></span></form>
     <output aria-live="polite"></output><button id="startRoom" hidden>Start match</button>
-    <p id="roomHelp">CPU racers fill matches. Demo plays all six. Build freely in Sandbox without CPUs.<br>
+    <p id="roomHelp">CPUs fill matches. Demo plays all six. Sandbox is free play without CPUs.<br>
     Join with 4 digits for Sandbox or 6 letters for a match.</p>
     <a id="retryRoom" href="?online" hidden>Try again</a> <a id="leaveRoom" href="?party">Other modes</a>`;
   document.body.append(dialog);
@@ -274,6 +274,10 @@ export function raceRoom(
         p.destroy();
         return;
       }
+      if (sandbox && host && active && e.type === "unavailable-id") {
+        fail("Sandbox code lost. Start a new sandbox to get a fresh code.");
+        return;
+      }
       if (!active || p.destroyed || p.disconnected)
         fail(
           e.type === "peer-unavailable"
@@ -300,6 +304,12 @@ export function raceRoom(
       String.fromCharCode(65 + (n % 26)),
     ).join("");
     connect(code, true);
+  };
+  form.querySelector<HTMLButtonElement>(".joinRoom button")!.onclick = (event) => {
+    if (input.value) return;
+    event.preventDefault();
+    input.focus();
+    help.textContent = "Enter 4 digits for Sandbox or 6 letters for a match, then choose Join.";
   };
   form.onsubmit = (e) => {
     e.preventDefault();

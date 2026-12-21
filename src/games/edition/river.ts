@@ -766,7 +766,7 @@ export function river(
       for (const emitter of shared ? props : crossings[seat])
         if (emitter.hasWind) emitter.streams = undefined;
   }
-  function sandboxBuild(seat: number, phrase: string) {
+  function sandboxBuild(seat: number, phrase: string, at?: Point) {
     const racer = racers[seat];
     const pos = racer.body.translation();
     const first = sandboxPiece(phrase);
@@ -777,7 +777,7 @@ export function river(
     for (const piece of [first, ...(first.nextBuilds ?? []).map(sandboxPiece)]) {
       if (!piece) return false;
       const idea = piece.perRacer ?? piece;
-      const target = crossingTarget(idea, racer, pos);
+      const target = at ?? crossingTarget(idea, racer, pos);
       const spot = nearestCrossing(idea, target, pos, true, racer.layer, pending);
       if (!spot) return false;
       pending.push({ idea, spot });
@@ -787,10 +787,10 @@ export function river(
   }
   // A river instance lasts one level. Claims survive consumption and destruction.
   const words = levelWords();
-  function buildCrossing(seat: number, phrase: string, shared = false) {
+  function buildCrossing(seat: number, phrase: string, shared = false, at?: Point) {
     const racer = racers[seat];
     if (!racer || racer.finished) return false;
-    if (sandbox) return sandboxBuild(seat, phrase);
+    if (sandbox) return sandboxBuild(seat, phrase, at);
     const idea = crossingPiece(phrase);
     if (!idea) return false;
     const pos = staging ? start : racer.body.translation();
@@ -1030,7 +1030,7 @@ export function river(
         const thin = item.oneWay && Math.abs(c) > 0.7;
         // A race-built crossing overlaps the bank with a 16-unit lip.
         // Give every runner the same step allowance as a private crossing.
-        const step = item.creator !== undefined && item.fixed ? 17 : 2;
+        const step = (sandbox || item.creator !== undefined) && item.fixed ? 17 : 2;
         if (
           player.dropping === item.body.handle &&
           (depth > item.h / 2 + 24 || !shape.contactCollider(player.shape, 4))
@@ -2934,6 +2934,7 @@ export function river(
       releaseCargo(racer);
       // Keep placed items and their wire IDs. A replacement player gets a
       // fresh inventory, movement state and build count in the same seat.
+      for (const item of buildsBySeat[index]) item.creator = undefined;
       buildsBySeat[index].length = 0;
       body.setLinvel({ x: 0, y: 0 }, true);
       body.setEnabled(false);
@@ -2956,7 +2957,7 @@ export function river(
   let requireSwitch = false;
   let snackGoal = 0;
   const isCollectible = (item: Prop) =>
-    item.creator === undefined &&
+    !sandbox && item.creator === undefined &&
     item.fixed &&
     item.pickupOnly &&
     (item.edible || item.drinkable || !!item.lootContainer || !!item.lootKind);
@@ -3069,6 +3070,7 @@ export function river(
   // After GO, resolve each maker-issued switch on the current seat's
   // layer. Personal builds never satisfy the maker's switch goal.
   function raceDevices(seat = 0) {
+    if (sandbox) return [];
     const devices = sharedDevices().filter((item) => item.creator === undefined);
     for (const item of crossings[seat] ?? [])
       if (item.issuedFrom && item.trigger === "device") devices.push(item);

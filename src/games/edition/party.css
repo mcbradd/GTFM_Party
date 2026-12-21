@@ -666,6 +666,9 @@ nav[hidden] {
 .sandbox article {
   max-width: 22em;
 }
+.sandbox.portrait-test #rig {
+  display: none;
+}
 @media (max-width: 720px) {
   .sandbox header h1 {
     display: none;
@@ -729,6 +732,14 @@ nav[hidden] {
   }
   .play-surface time {
     font-size: 15px;
+  }
+}
+@media (max-height: 375px) {
+  #raceRoom .edition-line {
+    display: none;
+  }
+  #raceRoom #devPanel {
+    margin-block: 0.4em;
   }
 }
 

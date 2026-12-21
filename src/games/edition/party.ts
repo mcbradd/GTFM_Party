@@ -38,6 +38,7 @@ import {
   type Point,
   type Prop,
   river,
+  riverbed,
   sandboxPiece,
   water,
 } from "./river";
@@ -238,7 +239,7 @@ export async function play() {
  <nav><div class="word-entry"><input maxlength="128" role="combobox" autocomplete="off" aria-controls="pieces" aria-autocomplete="list" aria-expanded="false" aria-label="Course piece" value="tiny crate"><div id="pieces" role="listbox" aria-label="Race words" hidden></div></div>
  <button id="parcel">Add parcel</button><button id="snackRule" hidden>Require snacks</button><button id="switchRule" hidden>Require switch</button><button id="removePiece" hidden>Remove</button><button id="undo">Undo</button><div id="review" hidden><button id="prior" aria-label="Previous course">&#9664;</button> <span id="courseName" aria-live="polite"></span> <button id="later" aria-label="Next course">&#9654;</button></div><button id="remix" hidden>Remix</button><button id="copyCourse">Copy course</button><input id="manualCourse" aria-label="Course link" readonly hidden><button id="go">Start race</button></nav>
  <form id="crossing" hidden>
-   <label>Your crossing <input aria-label="Your crossing" role="combobox" aria-autocomplete="list" aria-controls="crossingWords" aria-expanded="false" maxlength="64" autocomplete="off" placeholder="plank, equip ball…"></label>
+   <label><span>Your crossing</span> <input aria-label="Your crossing" role="combobox" aria-autocomplete="list" aria-controls="crossingWords" aria-expanded="false" maxlength="64" autocomplete="off" placeholder="plank, equip ball…"></label>
    <div id="crossingWords" role="listbox" tabindex="-1" aria-label="Crossing words" hidden></div>
    <button type="submit">Build</button><button type="button" data-piece="plank">Plank</button><button type="button" id="rig">Climb kit</button>
  </form>
@@ -1334,10 +1335,12 @@ export async function play() {
     exit.onclick = () => room!.leave();
     title.after(exit);
     get("nav").hidden = input.hidden = true;
-    crossingInput.labels![0].firstChild!.textContent = "Create item ";
+    get("#crossing label span").textContent = "Create item";
+    crossingInput.maxLength = input.maxLength;
     crossingInput.setAttribute("aria-label", "Create item");
     crossingInput.placeholder = "red crate, dog, bell…";
     get("#crossingWords").setAttribute("aria-label", "Items");
+    sandboxPlacement();
     scene.dispose();
     scene = courseRiver();
     scene.lineUp();
@@ -1363,8 +1366,8 @@ export async function play() {
     crossingForm.hidden = false;
     touch.show(portraitTest || touchScreen);
     status.textContent = touchScreen || portraitTest
-      ? "Type an item and tap Build. Reuse any word."
-      : "Type an item and press Enter. Reuse any word. · WASD to move · E to use · F to grab";
+      ? "Type an item. Tap the world to place it or Build to create nearby."
+      : "Type an item. Click to place or press Enter to build nearby. · WASD move · E use · F grab";
   }
   function setSandboxSeat(i: number, active: boolean) {
     const seat = seats[i];
@@ -1617,8 +1620,10 @@ export async function play() {
   }
   crossingInput.addEventListener("input", () => {
     blockedUntil = 0;
+    if (sandbox && crossingInput.value.trim() && !crossingWords.open && resolveItem(crossingInput.value))
+      status.textContent = "Choose a spot in the world or use Build to create nearby.";
   });
-  function requestCrossing(phrase: string) {
+  function requestCrossing(phrase: string, at?: Point) {
     if (!room || crossingForm.hidden) return;
     blockedUntil = 0;
     const idea = resolveItem(phrase);
@@ -1646,7 +1651,8 @@ export async function play() {
     crossingInput.blur();
     pendingBuilds.push({ phrase, draft });
     if (portraitTest && draft === draftId) crossingInput.value = "";
-    const packet = ["buildCrossing", turn(), phrase];
+    const packet: unknown[] = ["buildCrossing", turn(), phrase];
+    if (at) packet.push([at.x, at.y]);
     if (room.seat) room.send(packet);
     else receive(0, packet);
   }
@@ -1661,7 +1667,7 @@ export async function play() {
       const idea = request && resolveItem(request.phrase);
       const blocked = idea && conflictMessage(idea, request.phrase);
       if (blocked) showConflict(blocked);
-      else if (idea?.fixed && !idea.pickupOnly && idea.art !== "gust")
+      else if (!sandbox && idea?.fixed && !idea.pickupOnly && idea.art !== "gust")
         status.textContent = idea.climbPath
           ? "Stand on solid ground with space for the climb."
           : "Find a clear patch of ground or a ledge to support this item.";
@@ -1715,14 +1721,19 @@ export async function play() {
     }
     if (kind === "buildCrossing" && (phase === "ready" || phase === "race")) {
       const seat = host ? from : values[0];
+      const point = values[host ? 0 : 1];
+      const at = sandbox && Array.isArray(point) && point.length === 2 &&
+        point.every(Number.isFinite) && point[0] >= courseBounds.left && point[0] <= courseBounds.right &&
+        point[1] >= ceiling && point[1] <= riverbed
+        ? { x: point[0], y: point[1] } : undefined;
       if (
         typeof seat !== "number" ||
         !Number.isInteger(seat) ||
         seat < 0 ||
         seat >= 6 ||
         typeof value !== "string" ||
-        value.length > 64 ||
-        !scene.buildCrossing(seat, value, shareItems)
+        value.length > crossingInput.maxLength ||
+        !scene.buildCrossing(seat, value, shareItems, at)
       ) {
         if (sandbox && !host) room.fail("Could not sync sandbox items. Rejoin with the same code.");
         else if (seat === room.seat) buildReply(false);
@@ -1731,7 +1742,11 @@ export async function play() {
       }
       // One continuous notice per accepted build, never a fallback between tool uses.
       seats[seat].builtUntil = ticks + Math.ceil(1 / scene.dt);
-      if (host) broadcast(["buildCrossing", turn(), value, seat]);
+      if (host) {
+        const accepted: unknown[] = ["buildCrossing", turn(), value, seat];
+        if (at) accepted.push([at.x, at.y]);
+        broadcast(accepted);
+      }
       if (seat === room.seat && !demo && !catchingUp) {
         const pieces = scene.buildsBySeat[seat];
 
@@ -2073,6 +2088,33 @@ export async function play() {
     }
   };
   const locate = (event: PointerEvent) => view.world(view.screen(event));
+  // Both the canvas and the thumbstick capture pointers. Only a stationary
+  // tap with a draft places it. Panning, steering and pinching never build.
+  function sandboxPlacement() {
+    const field = get(".field");
+    let tap: { id: number; x: number; y: number; at: Point; phrase: string } | undefined;
+    field.addEventListener("pointerdown", (event) => {
+      tap = undefined;
+      if (!event.isPrimary || event.button !== 0 || crossingForm.hidden) return;
+      if (event.target !== canvas && !(event.target instanceof Element && event.target.closest(".touch-move"))) return;
+      const phrase = crossingInput.value.trim();
+      if (!phrase) return;
+      const at = locate(event);
+      at.x = Math.max(courseBounds.left, Math.min(courseBounds.right, at.x));
+      at.y = Math.max(ceiling, Math.min(riverbed, at.y));
+      tap = { id: event.pointerId, x: event.clientX, y: event.clientY, at, phrase };
+    });
+    field.addEventListener("pointermove", (event) => {
+      if (tap?.id === event.pointerId && Math.hypot(event.clientX - tap.x, event.clientY - tap.y) > 5)
+        tap = undefined;
+    });
+    field.addEventListener("pointercancel", () => { tap = undefined; });
+    field.addEventListener("pointerup", (event) => {
+      if (tap?.id === event.pointerId && tap.phrase === crossingInput.value.trim())
+        requestCrossing(tap.phrase, tap.at);
+      tap = undefined;
+    });
+  }
   let inspectPoint: Point | undefined;
   function inspectAt(event: PointerEvent) {
     if (event.isPrimary) inspectPoint = locate(event);
@@ -3123,7 +3165,7 @@ export async function play() {
               "P" +
               users.join(" + P") +
               (device.doorway ? " used gate " : " switched ") +
-              (device.creator === undefined ? String.fromCharCode(65 + devices.indexOf(device)) : device.word) +
+              (!sandbox && device.creator === undefined ? String.fromCharCode(65 + devices.indexOf(device)) : device.word) +
               (device.doorway ? "" : device.switchedOff ? " off" : " on"),
           )
           .join(" / ") +

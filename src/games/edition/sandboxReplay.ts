@@ -2,7 +2,7 @@
 // packets. Preserve that order, including joins, departures and builds between
 // ticks. A physics snapshot alone would lose inventory, joints and item IDs.
 type Packet = unknown[];
-const batchSize = 24; // Below PeerJS's 16 KiB JSON limit even with escaped phrases.
+const batchSize = 16; // Below PeerJS's 16 KiB JSON limit even with escaped 128-character lists.
 
 export function sandboxHistory() {
   const events: Packet[] = [];

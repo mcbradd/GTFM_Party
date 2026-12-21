@@ -21,8 +21,8 @@ const browser = await chromium.launch({
 const errors = [];
 const crate = "red tiny light crate";
 
-async function client() {
-  const page = await browser.newPage({ viewport: { width: 1120, height: 680 } });
+async function client(hasTouch = false) {
+  const page = await browser.newPage({ viewport: { width: 1120, height: 680 }, hasTouch });
   page.on("pageerror", (error) => errors.push(error.message));
   // Verify the JavaScript each player actually loaded as well as the Pages manifest.
   const scripts = [];
@@ -78,7 +78,7 @@ async function exit(page) {
 
 try {
   console.log("Six sandbox clients on", sha);
-  const host = await client();
+  const host = await client(true);
   // Match limits must not follow the host into free creation.
   await host.click("#devPanel summary");
   await host.locator("#itemSharing").selectOption("creator");
@@ -95,19 +95,23 @@ try {
   console.log("Host started alone, created a crate and shared a four-digit code");
 
   const guest = await client();
+  await guest.getByRole("button", { name: "Join", exact: true }).click();
+  await expect(guest.getByLabel("Room code")).toBeFocused();
   await join(guest, code);
   await check([host, guest], [1, 0]);
   await expect(guest.locator("article.mine small")).toContainText("F Grab");
   await guest.keyboard.press("f", { delay: 90 });
   await expect(host.locator("article").nth(1)).toContainText("Holding");
   await build(host, crate);
-  await build(host, "fixed tiny triggered bell");
+  await host.locator("#crossing input").fill("fixed tiny triggered bell");
+  await host.touchscreen.tap(750, 300);
+  await expect(host.locator("#crossing input")).toHaveValue("");
   await check([host, guest], [3, 0]);
   console.log(
     "P2 grabbed the pre-join crate. P1 repeated the phrase and created a maker instrument",
   );
 
-  const newcomers = await Promise.all(Array.from({ length: 4 }, client));
+  const newcomers = await Promise.all(Array.from({ length: 4 }, () => client()));
   await Promise.all(newcomers.map((p) => join(p, code)));
   const pages = [host, guest, ...newcomers];
   await check(pages, [3, 0, 0, 0, 0, 0]);
@@ -124,6 +128,10 @@ try {
   await check(pages, [4, 0, 1, 1, 1, 1]);
   await build(guest, crate);
   await check(pages, [4, 1, 1, 1, 1, 1]);
+  const list = "red tiny light crate, green tiny light crate, blue tiny light crate";
+  for (let i = 0; i < 3; i++) await build(guest, list);
+  await check(pages, [4, 10, 1, 1, 1, 1]);
+  console.log("A replacement guest built three long lists, reusing nouns and adjectives");
   await exit(host);
   await Promise.all(
     pages
