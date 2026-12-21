@@ -42,7 +42,23 @@ function checkGeometry(row, arm) {
     610 + 30 * ((4 * row.room + 4 * m) % 7);
   assert.equal(right - left, span);
   const varied = arm === "varied";
-  const rotation = arm === "rotation" || arm === "candidate";
+  const rotation = arm === "rotation" || arm === "candidate" || arm === "bank";
+  if (arm === "bank") {
+    assert.equal(g.generation, 8);
+    assert.equal(g.upperOffset, [0, 92, 116][(row.room + row.profile) % 3]);
+    const step = [0, 4, 5].includes(m);
+    assert.equal(g.path.solids.length, step ? 4 : 3);
+    if (step)
+      assert.deepEqual(g.path.solids[3], {
+        kind: "rock",
+        attachmentPoint: "Single",
+        rigidity: 10,
+        x: 280,
+        width: 60,
+        y: 304,
+        bottom: 320,
+      });
+  }
   const shift = rotation
     ? [0, 92, 116][(row.room + row.profile) % 3]
     : varied
@@ -116,7 +132,7 @@ function summarizeEntrant(p, i, row, first, tied) {
     side,
     tool: role,
     water,
-    signature: water + "/" + p.route.map((a) => a[5]).join("/"),
+    signature: `${water}/${p.route.map((a) => a[5]).join("/")}`,
     courseTick: p.nearTick,
     far: p.farTick,
     creek: p.creekTick,
@@ -165,7 +181,7 @@ export function readArm(dir, rooms, probe) {
   );
   const arm = probe ?? m.arm;
   const matches = rooms.map((room, index) => {
-    const bytes = get(room + ".json.gz"),
+    const bytes = get(`${room}.json.gz`),
       event = events.find((e) => e.room === room);
     assert.equal(hash(bytes), event.sha256);
     const data = JSON.parse(gunzipSync(bytes));
@@ -178,7 +194,7 @@ export function readArm(dir, rooms, probe) {
       assert.equal(r.profile, room * 6 + j);
       assert.equal(r.room, room);
       assert.deepEqual(r.wpm, data.rows[0].wpm);
-      const header = arm === "candidate" ? "#race=7." : "#race=6.";
+      const header = arm === "bank" ? "#race=8." : arm === "candidate" ? "#race=7." : "#race=6.";
       assert.deepEqual(JSON.parse(decodeURIComponent(r.hash.split(header)[1])), [
         r.profile,
         ...initial[j],
@@ -317,7 +333,7 @@ export function summarize(matches) {
     bySpeed: by(entrants, (p) => (p.wpm < 30 ? "under30" : "other"), counts),
     byWater: by(entrants, (p) => p.water, counts),
     side: by(entrants, (p) => p.side, counts),
-    sideByTool: by(entrants, (p) => p.side + "/" + p.tool, counts),
+    sideByTool: by(entrants, (p) => `${p.side}/${p.tool}`, counts),
     censored: rounds
       .filter((r) => r.censored)
       .map((r) => ({
@@ -476,7 +492,7 @@ export function archive(arms, output) {
   mkdirSync(output);
   for (const [k, v] of Object.entries(arms)) {
     const bytes = gzipSync(JSON.stringify(v), { level: 9 });
-    writeFileSync(join(output, k + ".json.gz"), bytes, { flag: "wx" });
+    writeFileSync(join(output, `${k}.json.gz`), bytes, { flag: "wx" });
     console.log(k, bytes.length, hash(bytes));
   }
 }
@@ -541,5 +557,5 @@ if (import.meta.main) {
     );
   }
   if (mode === "archive") archive({ records, results }, out);
-  else if (out) writeFileSync(out, JSON.stringify(results, null, 2) + "\n");
+  else if (out) writeFileSync(out, `${JSON.stringify(results, null, 2)}\n`);
 }
