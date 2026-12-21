@@ -604,6 +604,7 @@ export async function play() {
   const goalBar = get("#raceGoal");
   const goalText = document.createElement("span");
   let pierDirection = 0;
+  let buildNotice = "";
   const switchName = document.createElement("button");
   switchName.hidden = true;
   switchName.title = "Next action (R) · Previous action (Shift+R)";
@@ -638,7 +639,7 @@ export async function play() {
   }
   function recoveryHint(seat: number) {
     const site = recoverySite(scene, seat, millRoutes[seat]);
-    if (!site) return;
+    if (!site || site.airborne) return;
     const r = scene.racers[seat];
     const controls = seats[seat];
     if (controls.down) return "Release ↓";
@@ -716,6 +717,12 @@ export async function play() {
     const summit = scene.terrain.ledges.at(-1)!;
     const position = runner.body.translation();
     const path = scene.terrain.path;
+    // At the mill the live goal replaces the old build instructions.
+    // A rejection, word hint or event may already have replaced the receipt.
+    if (racing && path && position.x > scene.terrain.mill - 50 && buildNotice) {
+      if (status.textContent === buildNotice) status.textContent = "";
+      buildNotice = "";
+    }
     const section =
       position.y > bank - 180 && path?.sections.find((s) => Math.abs(position.x - s.x) < 350);
     const height = Math.round(position.y + 24 - scene.terrain.base);
@@ -1847,6 +1854,7 @@ export async function play() {
           pieces.length +
           " created · " + (shareItems ? "All players" : "Creator only") + " · " +
           buildHint(built);
+        buildNotice = status.textContent;
       }
       return;
     }
@@ -2744,6 +2752,7 @@ export async function play() {
     pendingBuilds.length = 0;
     blockedUntil = 0;
     nextBuild.fill(0);
+    buildNotice = "";
     millRoutes = seats.map(millRoute);
     rejected.clear();
     for (const seat of seats) seat.builtUntil = 0;
@@ -3022,7 +3031,8 @@ export async function play() {
         if (!runner.finished && own.length < buildLimit) {
           if (draft.recovery) {
             const site = recoverySite(scene, s.i, millRoutes[s.i]);
-            if (!site?.stable || site.item || !recoveryChoices(scene, s.i).includes(draft.phrase)) continue;
+            if (!site?.stable || site.item || site.airborne ||
+                !recoveryChoices(scene, s.i).includes(draft.phrase)) continue;
           }
           const count = own.length;
           receive(s.i, ["buildCrossing", turn(), draft.phrase]);
@@ -3053,8 +3063,14 @@ export async function play() {
           return true;
         }
       }
-      const site = recoverySite(scene, s.i, millRoutes[s.i]);
-      if (site) {
+      const state = millRoutes[s.i];
+      const site = recoverySite(scene, s.i, state);
+      // Preserve the ordinary draft opportunity scheduled on first contact
+      // with the roof. It precedes the first movement decision on that deck.
+      // Once recovery starts, only eligible ground words can be requested.
+      const arrival = site?.stable && !runner.layer && !site.item && !state.reachedRoof;
+      if (site && !arrival) {
+        if (site.airborne) continue;
         if (site.stable && !site.item && !s.direction && !s.down && !s.up)
           choose(recoveryChoices(scene, s.i), true);
         continue;

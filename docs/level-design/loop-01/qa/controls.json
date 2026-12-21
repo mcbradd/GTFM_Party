@@ -1,0 +1,1368 @@
+{
+  "tree": "10868a37115076a7aa55df5f6b87208fd71665cc",
+  "races": [
+    {
+      "name": "11551-near",
+      "hash": "#race=6.%5B11551%2C%5B805%2C290%5D%2C%5B%5D%2Cfalse%2C0%5D",
+      "maker": 0,
+      "seat": 0,
+      "prior": [],
+      "finish": [
+        4288,
+        4128,
+        3719,
+        3728,
+        4570,
+        3937
+      ],
+      "beats": [
+        1,
+        2,
+        5,
+        4,
+        0,
+        3
+      ],
+      "adjustment": 1,
+      "points": [
+        2,
+        2,
+        5,
+        4,
+        0,
+        3
+      ],
+      "totals": [
+        2,
+        2,
+        5,
+        4,
+        0,
+        3
+      ],
+      "launches": [
+        [
+          2100,
+          "equip stairs",
+          0,
+          3042.7646484375,
+          6,
+          -25
+        ],
+        [
+          2281,
+          "climbing chalk",
+          2,
+          3108.0908203125,
+          5,
+          -400
+        ],
+        [
+          2534,
+          "climbing chalk",
+          2,
+          3108.0908203125,
+          4,
+          -775
+        ],
+        [
+          2787,
+          "climbing chalk",
+          2,
+          3108.0908203125,
+          3,
+          -1150
+        ],
+        [
+          3040,
+          "climbing chalk",
+          2,
+          3108.0908203125,
+          2,
+          -1525
+        ],
+        [
+          3293,
+          "climbing chalk",
+          2,
+          3108.0908203125,
+          1,
+          -1900
+        ],
+        [
+          3546,
+          "climbing chalk",
+          2,
+          3108.0908203125,
+          0,
+          -2329
+        ]
+      ],
+      "landings": [
+        2514,
+        2767,
+        3020,
+        3273,
+        3526,
+        3810
+      ],
+      "roof": 3810,
+      "credits": [
+        "fins",
+        "stairs"
+      ],
+      "drop": [
+        4044
+      ],
+      "walk": 4074,
+      "credited": [
+        "fins",
+        "stairs",
+        "skis"
+      ],
+      "hashes": {
+        "host": "4b8645c89a09d417178ffbe3357281fdfe1cc42967b8eb036108fc9592989b49",
+        "actions": "efbf9e25b2edaeb44f6f57f264378379e01267ba1d74ad9de3ec97908aecdc3f"
+      },
+      "first": [
+        2231,
+        "P1 · Heights · Both piers · → 67 · Stop at mark · Chalk ×6 · Use different items 2/3 before flag · Reach the red flag"
+      ],
+      "side": "RRRRRR",
+      "grips": {
+        "grips": {
+          "left": 2846,
+          "right": 3110
+        },
+        "bank": {
+          "right": 3110
+        },
+        "mid": [
+          [
+            2978,
+            null,
+            "left"
+          ],
+          [
+            2979,
+            "right",
+            "left"
+          ],
+          [
+            2985,
+            "right",
+            "left"
+          ],
+          [
+            2986,
+            "right",
+            "right"
+          ]
+        ]
+      },
+      "stack": 2547,
+      "split": -1,
+      "recovery": [
+        [
+          3878,
+          "P1 · Sluice · 2/3 · Try equip skis · Reach the red flag"
+        ],
+        [
+          4034,
+          "P1 · Sluice · 2/3 · Tap ↓ · Mill roof · Reach the red flag"
+        ],
+        [
+          4044,
+          "P1 · Sluice · 2/3 · Release ↓ · Reach the red flag"
+        ],
+        [
+          4064,
+          "P1 · Mill roof · 2/3 · Walk with skis ← · Reach the red flag"
+        ]
+      ]
+    },
+    {
+      "name": "11551-top",
+      "hash": "#race=6.%5B11551%2C%5B805%2C290%5D%2C%5B%5D%2Cfalse%2C0%5D",
+      "maker": 0,
+      "seat": 0,
+      "prior": [],
+      "finish": [
+        4500,
+        4128,
+        3719,
+        3728,
+        4570,
+        3937
+      ],
+      "beats": [
+        1,
+        2,
+        5,
+        4,
+        0,
+        3
+      ],
+      "adjustment": 1,
+      "points": [
+        2,
+        2,
+        5,
+        4,
+        0,
+        3
+      ],
+      "totals": [
+        2,
+        2,
+        5,
+        4,
+        0,
+        3
+      ],
+      "launches": [
+        [
+          2100,
+          "equip stairs",
+          0,
+          3042.7646484375,
+          6,
+          -25
+        ],
+        [
+          2281,
+          "climbing chalk",
+          2,
+          3108.0908203125,
+          5,
+          -400
+        ],
+        [
+          2534,
+          "climbing chalk",
+          2,
+          3108.0908203125,
+          4,
+          -775
+        ],
+        [
+          2787,
+          "climbing chalk",
+          2,
+          3108.0908203125,
+          3,
+          -1150
+        ],
+        [
+          3040,
+          "climbing chalk",
+          2,
+          3108.0908203125,
+          2,
+          -1525
+        ],
+        [
+          3293,
+          "climbing chalk",
+          2,
+          3108.0908203125,
+          1,
+          -1900
+        ],
+        [
+          3546,
+          "climbing chalk",
+          2,
+          3108.0908203125,
+          0,
+          -2329
+        ]
+      ],
+      "landings": [
+        2514,
+        2767,
+        3020,
+        3273,
+        3526,
+        3810
+      ],
+      "roof": 3810,
+      "credits": [
+        "fins",
+        "stairs"
+      ],
+      "drop": [
+        4198,
+        4228,
+        4256
+      ],
+      "walk": 4286,
+      "credited": [
+        "fins",
+        "stairs",
+        "skis"
+      ],
+      "hashes": {
+        "host": "420d182a545ad2fa1ebe76f7d83199fd9f7a9d3924160c197317333159941d7c",
+        "actions": "abedced6b87935234159a5ebcc34ac884047410492e2d90c253074e02a187a4a"
+      },
+      "first": [
+        2231,
+        "P1 · Heights · Both piers · → 67 · Stop at mark · Chalk ×6 · Use different items 2/3 before flag · Reach the red flag"
+      ],
+      "side": "RRRRRR",
+      "grips": {
+        "grips": {
+          "left": 2846,
+          "right": 3110
+        },
+        "bank": {
+          "right": 3110
+        },
+        "mid": [
+          [
+            2978,
+            null,
+            "left"
+          ],
+          [
+            2979,
+            "right",
+            "left"
+          ],
+          [
+            2985,
+            "right",
+            "left"
+          ],
+          [
+            2986,
+            "right",
+            "right"
+          ]
+        ]
+      },
+      "stack": 2547,
+      "split": -1,
+      "recovery": [
+        [
+          3878,
+          "P1 · Sluice · 2/3 · Try equip skis · Reach the red flag"
+        ],
+        [
+          3959,
+          "P1 · Wheel deck · 2/3 · Try equip skis · Reach the red flag"
+        ],
+        [
+          4031,
+          "P1 · Flume · 2/3 · Try equip skis · Reach the red flag"
+        ],
+        [
+          4188,
+          "P1 · Flume · 2/3 · Tap ↓ · Mill roof · Reach the red flag"
+        ],
+        [
+          4198,
+          "P1 · Flume · 2/3 · Release ↓ · Reach the red flag"
+        ],
+        [
+          4218,
+          "P1 · Wheel deck · 2/3 · Tap ↓ · Mill roof · Reach the red flag"
+        ],
+        [
+          4228,
+          "P1 · Wheel deck · 2/3 · Release ↓ · Reach the red flag"
+        ],
+        [
+          4246,
+          "P1 · Sluice · 2/3 · Tap ↓ · Mill roof · Reach the red flag"
+        ],
+        [
+          4256,
+          "P1 · Sluice · 2/3 · Release ↓ · Reach the red flag"
+        ],
+        [
+          4276,
+          "P1 · Mill roof · 2/3 · Walk with skis ← · Reach the red flag"
+        ]
+      ]
+    },
+    {
+      "name": "187409-near",
+      "hash": "#race=6.%5B187409%2C%5B728%2C268%5D%2C%5B%5B%22fixed%20tiny%20crate%22%2C242%2C300.75%5D%5D%2Cfalse%2C0%5D",
+      "maker": 1,
+      "seat": 0,
+      "prior": [
+        [
+          5152,
+          4147,
+          4141,
+          3732,
+          3736,
+          4096
+        ]
+      ],
+      "finish": [
+        4048,
+        3885,
+        4075,
+        3771,
+        3971,
+        4379
+      ],
+      "beats": [
+        2,
+        4,
+        1,
+        5,
+        3,
+        0
+      ],
+      "adjustment": 1,
+      "points": [
+        2,
+        5,
+        1,
+        5,
+        3,
+        0
+      ],
+      "totals": [
+        3,
+        6,
+        3,
+        10,
+        7,
+        3
+      ],
+      "launches": [
+        [
+          2057,
+          "grappling gun",
+          3,
+          null,
+          6,
+          null
+        ],
+        [
+          2184,
+          "equip pole",
+          0,
+          3072.75146484375,
+          6,
+          -400
+        ],
+        [
+          2365,
+          "climbing chalk",
+          4,
+          2848.78271484375,
+          5,
+          -775
+        ],
+        [
+          2618,
+          "climbing chalk",
+          4,
+          2848.78271484375,
+          4,
+          -1150
+        ],
+        [
+          2871,
+          "climbing chalk",
+          4,
+          2848.78271484375,
+          3,
+          -1525
+        ],
+        [
+          3124,
+          "climbing chalk",
+          4,
+          2848.78271484375,
+          2,
+          -1900
+        ],
+        [
+          3377,
+          "climbing chalk",
+          4,
+          2848.78271484375,
+          1,
+          -2329
+        ]
+      ],
+      "landings": [
+        2598,
+        2851,
+        3104,
+        3357,
+        3641
+      ],
+      "roof": 3641,
+      "credits": [
+        "boat",
+        "pole"
+      ],
+      "drop": [],
+      "walk": 3817,
+      "credited": [
+        "boat",
+        "pole",
+        "skis"
+      ],
+      "hashes": {
+        "host": "29e8a3ec497e951ca04c73a8b7c0aa1a935ad00083a4c78e8d06c2689285bdbb",
+        "actions": "8573e25f9b6389ef054ef3748bfc06320a8d09145bbd41a1549b059328f83604"
+      },
+      "first": [
+        2325,
+        "P1 · Heights · Both piers · ← 49 · Stop at mark · Chalk ×6 · Use different items 2/3 before flag · Reach the red flag"
+      ],
+      "side": "LLLLL",
+      "grips": {
+        "grips": {
+          "left": 2846,
+          "right": 3110
+        },
+        "bank": {
+          "left": 2846,
+          "right": 3110
+        },
+        "mid": [
+          [
+            2978,
+            null,
+            "left"
+          ],
+          [
+            2979,
+            "right",
+            "left"
+          ],
+          [
+            2985,
+            "right",
+            "left"
+          ],
+          [
+            2986,
+            "right",
+            "right"
+          ]
+        ]
+      },
+      "stack": -1,
+      "split": 2376,
+      "recovery": [
+        [
+          3651,
+          "P1 · Mill roof · 2/3 · Try equip skis · Chalk ×1 · Reach the red flag"
+        ],
+        [
+          3807,
+          "P1 · Mill roof · 2/3 · Walk with skis → · Chalk ×1 · Reach the red flag"
+        ]
+      ]
+    },
+    {
+      "name": "187409-cross",
+      "hash": "#race=6.%5B187409%2C%5B728%2C268%5D%2C%5B%5B%22fixed%20tiny%20crate%22%2C242%2C300.75%5D%5D%2Cfalse%2C0%5D",
+      "maker": 1,
+      "seat": 0,
+      "prior": [
+        [
+          5152,
+          4147,
+          4141,
+          3732,
+          3736,
+          4096
+        ]
+      ],
+      "finish": [
+        4170,
+        3885,
+        4075,
+        3771,
+        3971,
+        4379
+      ],
+      "beats": [
+        1,
+        4,
+        2,
+        5,
+        3,
+        0
+      ],
+      "adjustment": 1,
+      "points": [
+        1,
+        5,
+        2,
+        5,
+        3,
+        0
+      ],
+      "totals": [
+        2,
+        6,
+        4,
+        10,
+        7,
+        3
+      ],
+      "launches": [
+        [
+          2057,
+          "grappling gun",
+          3,
+          null,
+          6,
+          null
+        ],
+        [
+          2184,
+          "equip pole",
+          0,
+          3072.75146484375,
+          6,
+          -400
+        ],
+        [
+          2365,
+          "climbing chalk",
+          4,
+          2848.78271484375,
+          5,
+          -775
+        ],
+        [
+          2729,
+          "climbing chalk",
+          4,
+          3107.37353515625,
+          4,
+          -1150
+        ],
+        [
+          2982,
+          "climbing chalk",
+          4,
+          3107.37353515625,
+          3,
+          -1525
+        ],
+        [
+          3235,
+          "climbing chalk",
+          4,
+          3107.37353515625,
+          2,
+          -1900
+        ],
+        [
+          3488,
+          "climbing chalk",
+          4,
+          3107.37353515625,
+          1,
+          -2329
+        ]
+      ],
+      "landings": [
+        2598,
+        2962,
+        3215,
+        3468,
+        3752
+      ],
+      "roof": 3752,
+      "credits": [
+        "boat",
+        "pole"
+      ],
+      "drop": [],
+      "walk": 3928,
+      "credited": [
+        "boat",
+        "pole",
+        "skis"
+      ],
+      "hashes": {
+        "host": "1cf3d392ce21865c2dd5a67b4b6f9f5bcd773dfca655d0d9aa0bfa0ff79318d6",
+        "actions": "78c394fb26908d88c36fadb712a075d072a588ccdbe76f21771d5e8977d0ae04"
+      },
+      "first": [
+        2325,
+        "P1 · Heights · Both piers · ← 49 · Stop at mark · Chalk ×6 · Use different items 2/3 before flag · Reach the red flag"
+      ],
+      "side": "LRRRR",
+      "grips": {
+        "grips": {
+          "left": 2846,
+          "right": 3110
+        },
+        "bank": {
+          "left": 2846,
+          "right": 3110
+        },
+        "mid": [
+          [
+            2978,
+            null,
+            "left"
+          ],
+          [
+            2979,
+            "right",
+            "left"
+          ],
+          [
+            2985,
+            "right",
+            "left"
+          ],
+          [
+            2986,
+            "right",
+            "right"
+          ]
+        ]
+      },
+      "stack": 2729,
+      "split": 2376,
+      "recovery": [
+        [
+          3762,
+          "P1 · Mill roof · 2/3 · Try equip skis · Chalk ×1 · Reach the red flag"
+        ],
+        [
+          3918,
+          "P1 · Mill roof · 2/3 · Walk with skis ← · Chalk ×1 · Reach the red flag"
+        ]
+      ]
+    },
+    {
+      "name": "41795-near",
+      "hash": "#race=6.%5B41795%2C%5B728%2C268%5D%2C%5B%5B%22fixed%20tiny%20crate%22%2C242%2C300.75%5D%5D%2Cfalse%2C0%5D",
+      "maker": 1,
+      "seat": 0,
+      "prior": [
+        [
+          4083,
+          4891,
+          4216,
+          4036,
+          4073,
+          4375
+        ]
+      ],
+      "finish": [
+        4261,
+        4155,
+        4047,
+        3877,
+        4625,
+        3801
+      ],
+      "beats": [
+        1,
+        2,
+        3,
+        4,
+        0,
+        5
+      ],
+      "adjustment": 1,
+      "points": [
+        1,
+        3,
+        3,
+        4,
+        0,
+        5
+      ],
+      "totals": [
+        5,
+        3,
+        5,
+        9,
+        4,
+        6
+      ],
+      "launches": [
+        [
+          2224,
+          "grappling gun",
+          3,
+          null,
+          6,
+          null
+        ],
+        [
+          2365,
+          "equip pole",
+          0,
+          3072.546875,
+          6,
+          -400
+        ],
+        [
+          2536,
+          "climbing chalk",
+          4,
+          2848.578125,
+          5,
+          -775
+        ],
+        [
+          2789,
+          "climbing chalk",
+          4,
+          2848.578125,
+          4,
+          -1150
+        ],
+        [
+          3042,
+          "climbing chalk",
+          4,
+          2848.578125,
+          3,
+          -1525
+        ],
+        [
+          3295,
+          "climbing chalk",
+          4,
+          2848.578125,
+          2,
+          -1900
+        ],
+        [
+          3548,
+          "climbing chalk",
+          4,
+          2848.578125,
+          1,
+          -2329
+        ]
+      ],
+      "landings": [
+        2769,
+        3022,
+        3275,
+        3528,
+        3812
+      ],
+      "roof": 3812,
+      "credits": [
+        "boat",
+        "pole"
+      ],
+      "drop": [],
+      "walk": 4031,
+      "credited": [
+        "boat",
+        "pole",
+        "bicycle"
+      ],
+      "hashes": {
+        "host": "bf3d033ad65cfc2ec189b8338e04444ac2571e209a3497fabb7631e0e1033eb2",
+        "actions": "84b977ef9b3a371c9945b680d995eef165a0187cfe42d9678de24bfa064c3f31"
+      },
+      "first": [
+        2506,
+        "P1 · Heights · Both piers · ← 26 · Stop at mark · Chalk ×6 · Use different items 2/3 before flag · Reach the red flag"
+      ],
+      "side": "LLLLL",
+      "grips": {
+        "grips": {
+          "left": 2846,
+          "right": 3110
+        },
+        "bank": {
+          "left": 2846,
+          "right": 3110
+        },
+        "mid": [
+          [
+            2978,
+            null,
+            "left"
+          ],
+          [
+            2979,
+            "right",
+            "left"
+          ],
+          [
+            2985,
+            "right",
+            "left"
+          ],
+          [
+            2986,
+            "right",
+            "right"
+          ]
+        ]
+      },
+      "stack": -1,
+      "split": 3548,
+      "recovery": [
+        [
+          3822,
+          "P1 · Mill roof · 2/3 · Try equip bicycle · Chalk ×1 · Reach the red flag"
+        ],
+        [
+          4021,
+          "P1 · Mill roof · 2/3 · Walk with bicycle → · Chalk ×1 · Reach the red flag"
+        ]
+      ]
+    },
+    {
+      "name": "41795-right",
+      "hash": "#race=6.%5B41795%2C%5B728%2C268%5D%2C%5B%5B%22fixed%20tiny%20crate%22%2C242%2C300.75%5D%5D%2Cfalse%2C0%5D",
+      "maker": 1,
+      "seat": 0,
+      "prior": [
+        [
+          4083,
+          4891,
+          4216,
+          4036,
+          4073,
+          4375
+        ]
+      ],
+      "finish": [
+        4363,
+        4155,
+        4047,
+        3877,
+        4625,
+        3801
+      ],
+      "beats": [
+        1,
+        2,
+        3,
+        4,
+        0,
+        5
+      ],
+      "adjustment": 1,
+      "points": [
+        1,
+        3,
+        3,
+        4,
+        0,
+        5
+      ],
+      "totals": [
+        5,
+        3,
+        5,
+        9,
+        4,
+        6
+      ],
+      "launches": [
+        [
+          2224,
+          "grappling gun",
+          3,
+          null,
+          6,
+          null
+        ],
+        [
+          2365,
+          "equip pole",
+          0,
+          3072.546875,
+          6,
+          -400
+        ],
+        [
+          2627,
+          "climbing chalk",
+          4,
+          3107.1689453125,
+          5,
+          -775
+        ],
+        [
+          2880,
+          "climbing chalk",
+          4,
+          3107.1689453125,
+          4,
+          -1150
+        ],
+        [
+          3133,
+          "climbing chalk",
+          4,
+          3107.1689453125,
+          3,
+          -1525
+        ],
+        [
+          3386,
+          "climbing chalk",
+          4,
+          3107.1689453125,
+          2,
+          -1900
+        ],
+        [
+          3639,
+          "climbing chalk",
+          4,
+          3107.1689453125,
+          1,
+          -2329
+        ]
+      ],
+      "landings": [
+        2860,
+        3113,
+        3366,
+        3619,
+        3903
+      ],
+      "roof": 3903,
+      "credits": [
+        "boat",
+        "pole"
+      ],
+      "drop": [],
+      "walk": 4122,
+      "credited": [
+        "boat",
+        "pole",
+        "bicycle"
+      ],
+      "hashes": {
+        "host": "a4afa07e28081119052cb7f29e39eb3d4e51894bdaf445ba7ca164da03452712",
+        "actions": "4e7d37ceeff284ad031467820510ac6aaa13cf0faac61b1b68d3856e3018fada"
+      },
+      "first": [
+        2506,
+        "P1 · Heights · Both piers · ← 26 · Stop at mark · Chalk ×6 · Use different items 2/3 before flag · Reach the red flag"
+      ],
+      "side": "RRRRR",
+      "grips": {
+        "grips": {
+          "left": 2846,
+          "right": 3110
+        },
+        "bank": {
+          "left": 2846,
+          "right": 3110
+        },
+        "mid": [
+          [
+            2978,
+            null,
+            "left"
+          ],
+          [
+            2979,
+            "right",
+            "left"
+          ],
+          [
+            2985,
+            "right",
+            "left"
+          ],
+          [
+            2986,
+            "right",
+            "right"
+          ]
+        ]
+      },
+      "stack": 2886,
+      "split": -1,
+      "recovery": [
+        [
+          3913,
+          "P1 · Mill roof · 2/3 · Try equip bicycle · Chalk ×1 · Reach the red flag"
+        ],
+        [
+          4112,
+          "P1 · Mill roof · 2/3 · Walk with bicycle ← · Chalk ×1 · Reach the red flag"
+        ]
+      ]
+    },
+    {
+      "name": "80849-mixed",
+      "hash": "#race=6.%5B80849%2C%5B728%2C268%5D%2C%5B%5B%22fixed%20tiny%20crate%22%2C242%2C300.75%5D%5D%2Cfalse%2C0%5D",
+      "maker": 3,
+      "seat": 4,
+      "prior": [
+        [
+          3695,
+          null,
+          4118,
+          4425,
+          4379,
+          3867
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          3857,
+          null,
+          4499,
+          3976,
+          4767,
+          4484
+        ]
+      ],
+      "finish": [
+        4161,
+        4277,
+        4714,
+        3877,
+        4694,
+        3836
+      ],
+      "beats": [
+        3,
+        2,
+        0,
+        4,
+        1,
+        5
+      ],
+      "adjustment": 1,
+      "points": [
+        3,
+        2,
+        0,
+        5,
+        1,
+        5
+      ],
+      "totals": [
+        14,
+        -3,
+        6,
+        10,
+        4,
+        12
+      ],
+      "launches": [
+        [
+          2067,
+          "equip trampoline",
+          4,
+          3053.593017578125,
+          6,
+          -25
+        ],
+        [
+          2207,
+          "climbing chalk",
+          3,
+          3102.959228515625,
+          5,
+          -400
+        ],
+        [
+          2441,
+          "climbing chalk",
+          3,
+          3102.959228515625,
+          4,
+          -775
+        ],
+        [
+          2675,
+          "climbing chalk",
+          3,
+          3102.959228515625,
+          3,
+          -1150
+        ],
+        [
+          2909,
+          "climbing chalk",
+          3,
+          3102.959228515625,
+          2,
+          -1525
+        ],
+        [
+          3143,
+          "climbing chalk",
+          3,
+          3102.959228515625,
+          1,
+          -1900
+        ],
+        [
+          3377,
+          "climbing chalk",
+          3,
+          3102.959228515625,
+          0,
+          -2329
+        ]
+      ],
+      "landings": [
+        2440,
+        2674,
+        2908,
+        3142,
+        3376,
+        3641
+      ],
+      "roof": 3641,
+      "credits": [
+        "fins",
+        "trampoline"
+      ],
+      "drop": [
+        4460
+      ],
+      "walk": 4485,
+      "credited": [
+        "fins",
+        "trampoline",
+        "bicycle"
+      ],
+      "hashes": {
+        "host": "280303001a7b53ffe83b754184045948f04a6edfba9bad8a4a03332f4b729365",
+        "actions": "e30cbc2b8318b034820c0897354c0059b7ead17cb6fc623c07b75ffb7b0c1389",
+        "guest": "280303001a7b53ffe83b754184045948f04a6edfba9bad8a4a03332f4b729365"
+      },
+      "checked": 26318,
+      "reset": [
+        91,
+        true,
+        true
+      ],
+      "response": [
+        [
+          3,
+          4056,
+          4,
+          "equip skis",
+          2,
+          2
+        ],
+        [
+          3,
+          4458,
+          4,
+          "equip bicycle",
+          2,
+          3
+        ]
+      ],
+      "draws": [
+        [
+          3,
+          3708,
+          4,
+          "equip skis",
+          4056,
+          2,
+          true
+        ],
+        [
+          3,
+          4080,
+          4,
+          "equip bicycle",
+          4455,
+          2,
+          true
+        ]
+      ],
+      "movement": [
+        [
+          3642,
+          "hold",
+          0
+        ],
+        [
+          3643,
+          "landing",
+          0
+        ],
+        [
+          3708,
+          "hold",
+          1
+        ],
+        [
+          3709,
+          null,
+          1
+        ],
+        [
+          4057,
+          "hold",
+          1
+        ],
+        [
+          4081,
+          null,
+          1
+        ],
+        [
+          4459,
+          "hold",
+          1
+        ],
+        [
+          4460,
+          "drop",
+          1
+        ],
+        [
+          4461,
+          "release",
+          1
+        ],
+        [
+          4462,
+          "landing",
+          1
+        ],
+        [
+          4484,
+          "reset",
+          0
+        ],
+        [
+          4485,
+          "walk",
+          0
+        ],
+        [
+          4486,
+          null,
+          0
+        ]
+      ]
+    }
+  ]
+}

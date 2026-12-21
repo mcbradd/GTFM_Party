@@ -17,6 +17,8 @@ export function millRoute() {
     phase: undefined as Phase | undefined,
     key: undefined as string | undefined,
     attempts: new Map<Prop, number>(),
+    reachedRoof: false,
+    jumpedFrom: -1,
     steps: 0,
     direction: 0,
   };
@@ -77,7 +79,16 @@ export function recoverySite(scene: Race, seat: number, route: Route) {
     const space = sign > 0 ? roof.x + roof.width - p.x : p.x - roof.x;
     if (space > margin + maxSpeed * scene.dt * maxSteps) direction = sign;
   }
-  return { stable, safeDrop, item, direction };
+  // An ordinary jump to the next ledge can still activate a worn sail,
+  // brake or glider in travel(). None of them can fund a walk or drop.
+  // Stop deferring recovery on a failed jump, a return or the summit.
+  const airborne = !r.descending && r.layer < terrain.ledges.length &&
+    (r.ascending || r.layer > route.jumpedFrom) &&
+    (["sail", "brake", "glide"] as const).some(role => {
+      const tool = r.tools.get(role);
+      return tool?.creator === seat && !r.assists.has(tool.useKey);
+    });
+  return { stable, safeDrop, item, direction, airborne };
 }
 
 // Called once per ordered step on every peer, before creating the controls.
@@ -86,6 +97,10 @@ export function advanceMillRoute(scene: Race, seat: number, route: Route, contro
   const r = scene.racers[seat], p = r.body.translation();
   const prior = route.phase, key = route.key;
   const site = cpu && !r.typing ? recoverySite(scene, seat, route) : undefined;
+  if (r.rested <= scene.terrain.base) {
+    route.reachedRoof = true;
+    if (r.ascending) route.jumpedFrom = Math.max(route.jumpedFrom, r.layer);
+  }
   route.aim = route.phase = route.key = undefined;
   route.direction = 0;
   if (route.side && (r.finished || r.rested >= bank || r.rested <= scene.terrain.base ||
@@ -107,7 +122,7 @@ export function advanceMillRoute(scene: Race, seat: number, route: Route, contro
     // ballistic tail, before land() records the next floor and restores lift.
     route.aim = millGrips(scene.terrain, r.rested)[route.side];
   }
-  if (!site) return;
+  if (!site || site.airborne) return;
   const { stable, safeDrop, item, direction } = site;
   route.key = item?.useKey;
   if (controls.down) route.phase = "release";
