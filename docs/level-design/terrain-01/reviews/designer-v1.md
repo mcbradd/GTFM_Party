@@ -1,0 +1,20 @@
+# Terrain 01 · Independent design SWOT
+
+**Decision · Withhold sign-off until the measurement and attribution clarifications below are frozen.** The narrower creek merits one offline implementation trial. The discovery result does not establish a release benefit.
+
+## SWOT
+
+* **Strengths.** The proposed change is shared terrain, with the near edge and start unchanged. Stock racers retain the choice to swim or use a naturally created support. The bare comparison removes pre-placed objectives and props. Room-level pairing preserves the interaction among six racers.
+* **Weaknesses.** Six observed eastward rides and four close rider/nonrider rounds are sparse. One recovered match and a remaining stall give little evidence of reliable access. A nonrider may use another support or follow the rider's route; the primary alone cannot establish two meaningful alternatives. Shortening the creek also moves the log and bluff and changes the stock 760-unit policy for some layouts. The trial estimates the combined terrain effect.
+* **Opportunities.** A real crossing can let a racer reach the natural finish while a swimmer stays competitive. Observe each seat's approach, support contact, channel exit and upper climb to distinguish accessible alternatives from a forced funnel. Retain the stalled case as evidence of the limit.
+* **Threats.** A closer far bank can erase swimming as a useful choice, favor one policy group or change where a creation lands. A closer finish can come from delaying the leader. A log or bluff moved by the formula may obstruct a swimmer or deny a later climb. Borrowed supports can make a successful passage look like personal creation. Median pace can hide severe losses for a slow starter.
+
+## Required before sign-off
+
+1. Freeze the rider definition at actual physical contact with a racer-created support and at least 120 units of eastward supported displacement within the second creek. Define how interrupted contact and repeated support samples are combined. Count a seat once per round, distinguish creator from rider, and identify the nonrider's observed path. Require both distinct finishers within 120 ticks of the same first finish. Show distinct path evidence separately before claiming meaningful alternatives.
+2. State explicitly that width, dependent solids and policy eligibility form a combined intervention. Stratify by eligibility change and terrain family, and inspect within-policy cases. Do not attribute an observed effect solely to cable clearance or to width independently of the moved solids. Check physical post bearing, clearance and swimmer passage at every generated width and family.
+3. Define scheduled-round and observed-round denominators and censoring at the existing observation and diagnostic boundaries before holdout. Preserve unplayed turns and unresolved finishes. Use the same first-finish definition for all arms and report paired common-round live-winner cutoff separately. Report individual first/last times and delay tails on matched starts, including slow starters and new stalls, with all six seats represented.
+4. State which inherited pace and water thresholds apply to each crossing and every changed turn. Report unsupported wet time and viable swimming alongside rider outcomes. Inspect 6174 and 15318 seat by seat and trace any new stalled seat through the upper climb. Reject physical blockage, false bearing, lost meaningful access and transferred persistent stalls even if the primary improves.
+5. Freeze the positive interval direction, five-point gain and corroboration rule before drawing holdout. A close rider/nonrider pair can coexist with other stranded racers. Retain match completion and all censored cases as independent checks. Keep the existing no-delay and access safeguards independently binding.
+
+After these clarifications, re-review the frozen spec before implementation. A passing implementation still needs the required release and published six-client verification. Automated evidence can establish observed routes and finishes. Enjoyment remains unmeasured.
