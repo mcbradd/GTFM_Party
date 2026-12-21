@@ -2,10 +2,12 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+525.1** · [efd475c](https://github.com/mcbradd/GTFM_Party/commit/efd475cf1cf19fc1442f47e50a48e3124e85209a) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50762035207) · Built 2026-12-21T08:39:34.926Z
+Verified **v0.1.2+526.1** · [b186322](https://github.com/mcbradd/GTFM_Party/commit/b1863220e703e2f78dc3c405d0c2ea5d907cd037) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50763336590) · Built 2026-12-21T08:47:49.141Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-21 | [b186322](https://github.com/mcbradd/GTFM_Party/commit/b1863220e703e2f78dc3c405d0c2ea5d907cd037) | Share the course geometry and word illustrations with the Chibinauts renderer (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-21 | [0ad2675](https://github.com/mcbradd/GTFM_Party/commit/0ad267504d097a02af5360252d29383d72a30a1c) | Use the Chibinauts crew, scenery, lettering and vector props across game modes (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [efd475c](https://github.com/mcbradd/GTFM_Party/commit/efd475cf1cf19fc1442f47e50a48e3124e85209a) | Require hand-tied loose lines and spend each race ascent kit once (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [0c52dc0](https://github.com/mcbradd/GTFM_Party/commit/0c52dc065fa618e472602260981d60a312594462) | Hold Demo's shot inside the middle two thirds and ease group pans and zoom (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [ea3c9b2](https://github.com/mcbradd/GTFM_Party/commit/ea3c9b204d735c65e3e32480fd9e7937ed120be9) | Reopen sandbox seats after an abrupt tab disconnect (&#35;42) | [@mcbradd](https://github.com/mcbradd) | +1 |
