@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+520.1** · [322e58c](https://github.com/mcbradd/GTFM_Party/commit/322e58c6b36867d0058dd91affa48213bf54de86) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50753619689) · Built 2026-12-21T07:43:33.636Z
+Verified **v0.1.2+521.1** · [91f4028](https://github.com/mcbradd/GTFM_Party/commit/91f4028336157421e2043efd6a32905e471ec40b) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50754249434) · Built 2026-12-21T07:47:59.009Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-21 | [91f4028](https://github.com/mcbradd/GTFM_Party/commit/91f4028336157421e2043efd6a32905e471ec40b) | Close six-racer class bypasses and require landing before renewed lift (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [322e58c](https://github.com/mcbradd/GTFM_Party/commit/322e58c6b36867d0058dd91affa48213bf54de86) | Use the demo camera's HUD boundary for racer numbers and the course map (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [01ea21b](https://github.com/mcbradd/GTFM_Party/commit/01ea21b759081046772f19da409ac26f5e076391) | Frame the three nearest unfinished racers in Demo (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [09645fd](https://github.com/mcbradd/GTFM_Party/commit/09645fd50cba5e2f2868ce7f1ffeffbf52e43cec) | Protect six-player objectives and resolve contested attachment actions (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [323a079](https://github.com/mcbradd/GTFM_Party/commit/323a07912e8d14f5fcd0ea71b6386b8a3e5a65b6) | Resolve held, single and multi-point attachments in the six-racer field (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-21 | [2f66630](https://github.com/mcbradd/GTFM_Party/commit/2f66630669ba29dba92357b4c31cac81d4ce5787) | Keep noun rigidity when racers equip tools (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
