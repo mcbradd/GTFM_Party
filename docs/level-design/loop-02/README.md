@@ -1,5 +1,7 @@
 # Loop 02 · Reading and comparing the evidence
 
+The [release comparison](panels.md) covers the three game revisions, every lost finish and the remaining placement and timing cases. The [paired receipts](panels.json.gz) include the two cohorts and both clocks.
+
 The [protocol](protocol.md) was frozen at `1fcd1da`. Discovery uses the six-racer host at `8cb3f26` and the [release](https://github.com/mcbradd/GTFM_Party/commit/6515e701331f46fb97940c3d0ab8874729877351) game source. The [launch diagnostic](launch.md) has its own [preregistered controls](launch-protocol.md) and time record.
 
 ## Reconstruct discovery

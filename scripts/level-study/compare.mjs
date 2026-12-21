@@ -322,8 +322,24 @@ for (const seconds of [45, 120]) {
   const [a, b] = dirs.map((dir) => read(join(dir, "manifest.json")));
   assert.equal(a.seconds, seconds);
   assert.equal(a.offset, b.offset);
-  for (const name of ["piers", "instrument", "analysis", "ascent"])
-    assert.equal(a.scripts[name], b.scripts[name]);
+  assert.equal(a.scope, b.scope);
+  const scripts = ["piers", "instrument", "analysis", "ascent"];
+  if (a.scope) scripts.push("approach", "panels");
+  for (const name of scripts) {
+    if (a.scripts[name] === b.scripts[name]) continue;
+    // The first Windows capture has one extra CR on the final newline.
+    // Reproduce both digests from the exact same observer before allowing it.
+    assert.equal(name, "instrument");
+    const lf = readFileSync(new URL("./instrument.mjs", import.meta.url), "utf8").replaceAll(
+      "\r\n",
+      "\n",
+    );
+    assert(lf.endsWith("\n"));
+    assert.deepEqual(
+      [a.scripts[name], b.scripts[name]].sort(),
+      [sha(lf), sha(lf.slice(0, -1) + "\r\n")].sort(),
+    );
+  }
   assert.deepEqual(a.profiles, b.profiles);
   assert.deepEqual(a.profiles, cli("panel", String(a.offset), seconds === 45 ? "96" : "12"));
   const profiles = [...a.profiles].sort((a, b) => a - b);
