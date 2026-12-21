@@ -221,6 +221,12 @@ try {
     await canvas.click({
       position: { x: box.x + (box.width * x) / 1000, y: box.y + (box.height * y) / 480 },
     });
+    // Retry the identical item on clear ground. All six exports below
+    // must still agree on exactly one piece.
+    await canvas.click({
+      position: { x: box.x + box.width * 0.7, y: box.y + box.height * 0.45 },
+    });
+    await maker.locator("[role=status]").filter({ hasText: "has already created the" }).waitFor({ timeout: 3000 });
     await maker.click(device ? "#switchRule" : "#snackRule", { timeout: 4000 });
     await all((p) =>
       p.waitForFunction(
@@ -510,7 +516,7 @@ try {
       layout[0] === (parseInt(code, 36) % 65536) * 6 + i &&
         layout[2].length === 1 &&
         layout[2].some(([name]) => name === phrase),
-      "Missing maker object: " + phrase + JSON.stringify(layout[3]),
+      "Expected one maker object: " + phrase + JSON.stringify(layout[2]),
     );
     const cards = agree(
       await all((p) => p.locator("section article").allInnerTexts()),

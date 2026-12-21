@@ -1282,11 +1282,18 @@ export async function play() {
   const validMask = (n: unknown): n is number =>
     typeof n === "number" && Number.isInteger(n) && n >= 0 && n <= 0x3fffffff && (n & 0xffe00) === 0;
 
+  // Rebuild draft claims from surviving pieces so moves, Undo and Remove
+  // stay editable. At race start keep the same claims for all six seats.
+  function claimLayout(layout: readonly Idea[], claims = levelWords()) {
+    for (const requested of makerWords(layout)) {
+      if (!claims.claim(maker, requested)) return wordConflict(claims, requested);
+    }
+    return "";
+  }
   function loadLayout(hash: string, previewOnly = false) {
     const fresh = courseRiver();
     fresh.lineUp();
-    if (!openRace(fresh, hash) ||
-      !makerWords(fresh.props).every((words) => fresh.words.claim(maker, words))) {
+    if (!openRace(fresh, hash) || claimLayout(fresh.props, fresh.words)) {
       fresh.dispose();
       return false;
     }
@@ -2080,20 +2087,14 @@ export async function play() {
           : "Leave the banks, start, flag and other pieces clear.");
       return;
     }
-    if (room) {
-      const claims = levelWords();
-      const layout: Idea[] = scene.props.map(other => other === selected
-        ? (other.name === idea.name ? other : idea)
-        : other);
-      if (!selected) layout.push(idea);
-      for (const requested of makerWords(layout)) {
-        const blocked = wordConflict(claims, requested);
-        if (blocked) {
-          status.textContent = blocked;
-          return;
-        }
-        claims.claim(maker, requested);
-      }
+    const layout: Idea[] = scene.props.map(other => other === selected
+      ? (other.name === idea.name ? other : idea)
+      : other);
+    if (!selected) layout.push(idea);
+    const blocked = claimLayout(layout);
+    if (blocked) {
+      status.textContent = blocked;
+      return;
     }
     if (selected) {
       const item = selected;
