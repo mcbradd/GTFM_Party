@@ -9,6 +9,9 @@ import {
 } from "./actions";
 import { rigs } from "./airspace";
 import { markings } from "./english";
+import { portrait } from "./illustrations/portrait";
+import { timeDials } from "./illustrations/time";
+import { illustration, vignette } from "./illustrations/vignette";
 import { focusedTag } from "./itemIdentity";
 import { courier as expedition, millwater, pressColors } from "./millwater";
 import { objectiveTiles, palette, pixelLayer } from "./pixelArt";
@@ -371,6 +374,55 @@ export function painter(c: CanvasRenderingContext2D) {
       }
       c.restore();
     }
+    if (o.concept === "time" && o.hasBelt) {
+      c.save();
+      c.translate(p.x, p.y);
+      c.rotate(angle);
+      timeDials(c, o.word, o.w, o.h, time);
+      c.restore();
+    }
+    const pair = !o.miniature && illustration(o.concept, o.word);
+    if (pair) {
+      c.save();
+      c.translate(p.x, p.y);
+      c.rotate(angle);
+      const label = [o.emblem, o.icon && o.word].filter(Boolean).join(" ");
+      if (o.art === "stairs") c.translate(o.w * 0.28, o.h * 0.29);
+      else if (o.art === "highrise" || o.art === "treehouse") c.translate(-o.w * 0.26, -o.h * 0.23);
+      else if (o.art === "bed") c.translate(o.w * 0.25, -o.h * 0.12);
+      else if (o.w > 3 * o.h) {
+        c.translate(-o.w * 0.3, 0);
+        c.scale(0.74, 0.74);
+      } else if (o.w < 100 && o.h >= 60) c.translate(0, -o.h * 0.15);
+      else if (o.art === "stone") c.scale(0.74, 0.74);
+      else {
+        const factor = Math.min(1, o.w / 126, o.h / 48);
+        c.scale(factor, factor);
+        c.translate(-35, 0);
+      }
+      vignette(c, pair, time);
+      c.restore();
+      if (!o.art || o.art === "cushion") {
+        if (label) {
+          const stacked = o.w < 100 && o.h >= 60;
+          const wide = o.w > 3 * o.h;
+          const x = stacked || wide ? 0 : o.w * 0.21;
+          const y = stacked ? Math.min(o.h * 0.31, 38) : 0;
+          const w = wide ? 124 : stacked ? o.w - 6 : o.w * 0.55;
+          c.save();
+          c.translate(p.x, p.y);
+          c.rotate(angle);
+          box(x - w / 2, y - 9, w, 18, ink, 5);
+          c.textAlign = "center";
+          c.textBaseline = "middle";
+          c.fillStyle = cream;
+          c.font = "bold 13px system-ui";
+          c.fillText(label, x, y + 1, w - 5);
+          c.restore();
+        }
+        return;
+      }
+    }
     if (!o.icon && !o.emblem) return;
     // Keep the collision outline, device lights and pickup caption clear.
     const label = [o.emblem, o.icon && o.word].filter(Boolean).join(" ");
@@ -560,7 +612,9 @@ export function painter(c: CanvasRenderingContext2D) {
       c.rect(-33, -27, 66, 41);
       c.clip();
       c.translate(0, -6);
-      cardArt(model, time);
+      const pair = illustration(o.concept, o.word);
+      if (pair) vignette(c, pair, time);
+      else if (o.concept !== "person" || !portrait(c, o.word, time)) cardArt(model, time);
       c.restore();
       c.textAlign = "center";
       c.textBaseline = "middle";
@@ -4070,7 +4124,7 @@ export function painter(c: CanvasRenderingContext2D) {
     if (o.art === "carpet") {
       for (let x = 10 - w / 2; x < w / 2 - 4; x += 14) box(x, 3 - h / 2, 4, h - 6, cream);
     }
-    if (o.noun === "crate" && !o.art) {
+    if (o.noun === "crate" && !o.art && !illustration(o.concept, o.word)) {
       path(
         ink,
         5 - w / 2,
