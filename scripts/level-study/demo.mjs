@@ -140,6 +140,23 @@ function transform(source, id) {
   // Optional diagnostic. Observe the branch that rejected the actual request.
   // A competing claim alone does not prove it reached the word check.
   if (attribution && id.endsWith("/edition/river.ts")) {
+    const boundary =
+      "let best: Point | undefined;\n    let distance = Infinity;\n    for (const x of xs)";
+    patch(
+      boundary,
+      `if (globalThis.demoAttempt && rooted && idea.w >= 320) {
+        (globalThis.demoAttempt.tests ??= []).push({
+          target, w, h, below, layer, cable, bases, blocked,
+          bodies: racers.map(r=>r.finished ? null : r.body.translation()),
+          bounds: [left,right,top,bottom]
+        });
+      }
+      ${boundary}`,
+    );
+    after(
+      "const alternate = nearestCrossing(idea, behind, pos, shared, racer.layer);",
+      `if(globalThis.demoAttempt)globalThis.demoAttempt.options = [spot, alternate];`,
+    );
     for (const [guard, reason] of [
       ["if (!idea)", '"unrecognized"'],
       ["if (idea.fixed && idea.climbPath && !planted(racer, pos))", '"not planted"'],
