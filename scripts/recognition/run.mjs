@@ -108,6 +108,7 @@ async function main() {
     : new Set(selected.map((w) => w.index));
   const path = packet(before, base, Array.from(allowed));
   if (!repair) return "inventory";
+  state.ticket = selected[0].id;
   const original = new Map();
   for (const i of allowed)
     original.set(i, await captureScene(before, base.rows[i]));
@@ -124,6 +125,7 @@ async function main() {
   const code = () => key(files().map((f) => [f, hash(f)]));
   const candidate = code();
   state.edited = edited;
+  state.candidate = candidate;
   writeFileSync(
     join(run, "candidate.patch"),
     execFileSync("git", ["diff", "--binary"]),
@@ -136,6 +138,7 @@ async function main() {
   const captured = new Map();
   for (const i of comparison.changed)
     captured.set(i, await captureScene(after, first.rows[i]));
+  assert.equal(candidate, code(), "Candidate changed before repeat");
   const repeat = scan("repeat");
   compare(base, repeat, target.id, allowed);
   assert.equal(repeat.signature, first.signature, "Unstable fresh evidence");

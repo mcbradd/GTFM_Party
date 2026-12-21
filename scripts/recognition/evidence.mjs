@@ -24,6 +24,8 @@ export function load(dir, revision) {
     key(catalog.forms),
     new Map(Object.entries(read("scripts/item-resolution/reviewed-art.json"))),
   );
+  data.model = { name: report.model.model, revision: report.model.revision };
+  data.revision = revision;
   data.digest = report.meta.digest;
   data.reportHash = hash(file);
   return data;
@@ -71,6 +73,8 @@ export function packet(dir, data, indices) {
   });
   const file = join(dir, "packet.json");
   save(file, {
+    revision: data.revision,
+    model: data.model,
     reportHash: data.reportHash,
     threshold: data.threshold,
     digest: data.digest,
@@ -116,11 +120,35 @@ export function contacts(before, after, row) {
     return "Two pickup waves. All six can collect independently.";
   }
   if (
+    row.role === "Object" &&
+    last.standing.length === 6 &&
     row.logic.attributes.courseSurface &&
     last.standing.every(Boolean) &&
     last.present
   )
     return "All six racers landed together and are supported by this surface.";
+  const first = frames[0];
+  if (last.mode?.[0] && ["Climb", "Drive", "Ride"].includes(last.mode[0])) {
+    assert(last.present && last.mode.slice(1).every((x) => x === null));
+    return (
+      "P1 entered " + last.mode[0] + " mode. No other racer attempted to board."
+    );
+  }
+  if (last.contact) {
+    if (
+      (row.role === "Device" || row.role === "Wind") &&
+      first.off !== last.off
+    )
+      return "P1 toggled the shared device " + (last.off ? "off." : "on.");
+    if (row.role === "Pickup" && last.used[0] && last.spent && !first.spent)
+      return "P1 used the pickup. The item is spent.";
+    if (
+      row.role === "Push" &&
+      last.location &&
+      last.location[0] - first.location[0] > 1
+    )
+      return "P1 made physical contact and the object moved right. Self-propulsion may contribute.";
+  }
   throw Error(
     "Unproven interaction for " + row.input + " — keep open and add a fixture",
   );

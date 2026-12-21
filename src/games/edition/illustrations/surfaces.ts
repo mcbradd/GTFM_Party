@@ -91,6 +91,37 @@ export function surfaceArt(
   h: number,
   time: number,
 ) {
+  if (word === "platform") {
+    // A continuous timber landing lip over a row of recessed triangular braces.
+    // The braces stop inside the beam so they never imply a solid wall below.
+    c.save();
+    c.scale(w / 396, h / 16);
+    c.fillStyle = "#162d3a";
+    c.fillRect(-198, -8, 396, 16);
+    c.fillStyle = "#ffcb64";
+    c.fillRect(-196, -7, 392, 4);
+    c.fillStyle = "#fff5d4";
+    c.fillRect(-194, -7, 388, 1.5);
+    c.fillStyle = "#b6713d";
+    c.fillRect(-190, 5, 380, 2);
+    c.beginPath();
+    for (let i = -180; i < 180; i += 30) {
+      c.moveTo(i, -3);
+      c.lineTo(i + 15, 5);
+      c.lineTo(i + 30, -3);
+    }
+    c.strokeStyle = "#ed9f4c";
+    c.lineWidth = 3;
+    c.stroke();
+    for (const x of [-195, 181]) {
+      c.fillStyle = "#88a9bb";
+      c.fillRect(x, -6, 14, 12);
+      c.fillStyle = "#162d3a";
+      c.fillRect(x + 5, -2, 4, 4);
+    }
+    c.restore();
+    return;
+  }
   if (!Object.hasOwn(surfaces, word)) return;
   const [key, base, accent, left, right] = surfaces[word];
   c.save();

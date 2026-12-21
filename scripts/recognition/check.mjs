@@ -262,7 +262,16 @@ export function compare(base, next, id, allowed) {
       swap.margin >= next.threshold,
     "Target still confused or rival changed",
   );
-  return { changed, recalibrated, original, swap };
+  return {
+    changed,
+    recalibrated,
+    original,
+    swap,
+    overallRank: [
+      base.rows[id].recognition.idle.rank,
+      target.recognition.idle.rank,
+    ],
+  };
 }
 export function decision(phase, answer, hash) {
   assert.equal(answer.hash, hash, "Stale judgment");

@@ -51,3 +51,37 @@ Permit drawing-only edits to recognitionArt.ts as well. Preserve its design dict
 | Game art | Preserved shared designs | Finite crowd arrangements | Inspect shared silhouettes | Same art, different actions | Approve |
 
 All three independent agent reviewers concluded further specification rounds would offer no meaningful improvement before implementation.
+
+## Using the tool
+
+Start from the [item QA prerequisites](item-qa.md). Use one dedicated checkout per run with no other QA writer. Run the following from its root.
+
+```sh
+npm run qa:recognition
+npm run qa:recognition -- --input "breakfast bar"
+npm run qa:recognition -- --input "breakfast bar" --codex
+npm run qa:recognition -- --input "breakfast bar" --worker /path/artist.mjs --judge /path/reviewer.mjs
+npm run qa:test-recognition
+```
+
+The first two commands only inventory fresh evidence. Use an exact input from the current report. The examples depend on that input still having a warning. Repair requires one unambiguous alert and a clean checkout. Pick one editor. The built-in editor and default judge require the authenticated Codex CLI and may incur service charges. On Windows install the npm CLI in the default user prefix. Supply both trusted scripts for offline automation. A trusted script can run arbitrary local code. Use separate editor and reviewer implementations. Run in a disposable checkout, never on untrusted project code.
+
+Each call prints a unique directory under `report/recognition`. Open `before/index.html` for side-by-side evidence. Direct automation to `result.json`. A successful inventory returns `inventory`. A successful repair returns `verified` for the selected candidate only. Nonzero exit, missing output, `pending` or `open` means unverified. Failed edits remain local for diagnosis. Never ship them on the strength of a smaller warning count. When retrying use a new clean checkout and retain the previous run. The tool never stages, commits or deploys changes. It refreshes the standard QA outputs including the rolling comparison baseline. No resolver tickets or reviewed exceptions are written.
+
+### Editor interface
+
+The Node editor receives one absolute path to `before/packet.json` in the repository working directory. Read the PNG for each view from the packet's directory using its key plus `.png`. Numbered subdirectories named by case ID contain `scene.json` and race sheets. Only edit the allowed existing drawings. Keep the entire alias lookup intact. Exit zero to request two fresh full evaluations. The tool records the proposed diff as `candidate.patch` and retains both reports. The editor has ten minutes, each scan has twenty minutes and each judge phase has ten minutes.
+
+### Reviewer interface
+
+The two independent Node invocations each receive an absolute request path and an absolute response path in a neutral temporary directory. Read the instructions and images in order. Write a single JSON object to the response path and exit zero. Every response must echo the request hash and include a boolean `certain`. Return false when the evidence does not establish an answer. The first request withholds the target name. The second discloses intent, the locked prediction, observed mechanics and rival inputs. Follow the field names in each request. Archive responses alongside the trial. The hashes bind the review to the captured evidence. They cannot prove that a custom judge was honest.
+
+### Evidence limits
+
+The stock fixture stages the creation on the river course. It captures a six-camera approach and a second scripted pose at one world unit per pixel. It checks shared standing support, two pickup waves, boarding or climbing, a switch transition, spent gear or contact with rightward displacement as applicable. Movement after contact alone cannot establish who caused it. No unsupported effect earns a pass. For example, a sprayer without a verified target needs another fixture. A physical action is stronger evidence than a menu role. A vehicle with a Push tag can allow driving. Machine outcomes, independent image judgments and the live match answer separate questions. None measure human recognition speed.
+
+## Validation example
+
+The first repair ran against `b577758` with a local Node drawing worker and two independent read-only Codex invocations. A platform had the same four-pixel-high normalized profile as a plank. The candidate added a truss under the existing walking edge. Only the platform rendering changed. Both fresh retests had evidence signature `ceb6f1087c74b8b649fb2e0f` across 18,621 cases. All six seats registered support. With the name withheld the judge predicted a shared bridge platform with a flat upper surface. The comparison judge cited the triangular braces, dark recesses and visible deck edge.
+
+The platform's swap margin against pole improved from −0.02739 to −0.02370. It cleared both −0.02561 and −0.02557 cutoffs. Overall retrieval rank worsened from 8,970 to 9,530. The unchanged tarmac image crossed the recalibrated threshold, so there were 112 raw alerts both times. This demonstrates a scoped correction and the limits of this diagnostic. The project does not infer a human recognition rate from these scores.
