@@ -2,14 +2,15 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+518.1** · [09645fd](https://github.com/mcbradd/GTFM_Party/commit/09645fd50cba5e2f2868ce7f1ffeffbf52e43cec) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50751504488) · Built 2026-12-21T07:28:48.776Z
+Verified **v0.1.2+519.1** · [01ea21b](https://github.com/mcbradd/GTFM_Party/commit/01ea21b759081046772f19da409ac26f5e076391) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50752725536) · Built 2026-12-21T07:37:06.779Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
 ## Project progress
 
-14 of 17 project issues closed at verification, excluding the ongoing sign-up thread. Issue status tracks planning. The catalog below counts playable designs.
+14 of 18 project issues closed at verification, excluding the ongoing sign-up thread. Issue status tracks planning. The catalog below counts playable designs.
 
+- Open · [#42](https://github.com/mcbradd/GTFM_Party/issues/42) Open a shared sandbox from the main menu with four-digit drop-in codes
 - Open · [#41](https://github.com/mcbradd/GTFM_Party/issues/41) &#91;Backlog&#93; Race variant &#8212; secretly create three items before the level reveal
 - Open · [#40](https://github.com/mcbradd/GTFM_Party/issues/40) &#91;Post-Alpha&#93; Verify typed words with players and prioritize behavior gaps
 - Closed · [#35](https://github.com/mcbradd/GTFM_Party/issues/35) Show a distinct version and local timestamp for every build
@@ -40,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-21 | [01ea21b](https://github.com/mcbradd/GTFM_Party/commit/01ea21b759081046772f19da409ac26f5e076391) | Frame the three nearest unfinished racers in Demo (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [09645fd](https://github.com/mcbradd/GTFM_Party/commit/09645fd50cba5e2f2868ce7f1ffeffbf52e43cec) | Protect six-player objectives and resolve contested attachment actions (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [323a079](https://github.com/mcbradd/GTFM_Party/commit/323a07912e8d14f5fcd0ea71b6386b8a3e5a65b6) | Resolve held, single and multi-point attachments in the six-racer field (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [2f66630](https://github.com/mcbradd/GTFM_Party/commit/2f66630669ba29dba92357b4c31cac81d4ce5787) | Keep noun rigidity when racers equip tools (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [3fcae82](https://github.com/mcbradd/GTFM_Party/commit/3fcae82984d2a2d6a295ccde2a201a54ac577aeb) | Give shared race entities a 0&#8211;10 rigidity rating and show it on inspection (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-21 | [76f7ba4](https://github.com/mcbradd/GTFM_Party/commit/76f7ba4ebaf12f92c44b74911266f18e38407b33) | Apply easy, hard and impossible pickup weights to six-racer cargo (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
