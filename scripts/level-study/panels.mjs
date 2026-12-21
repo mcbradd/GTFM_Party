@@ -10,8 +10,11 @@ import { startBrowser, openings } from "./instrument.mjs";
 import { verify, observe, dominant } from "./analysis.mjs";
 import { ascentLeader, ascentStats } from "./ascent.mjs";
 import { observePiers } from "./piers.mjs";
+import { observeSupply, scenario } from "./approach.mjs";
 
 const [out, sha, port = "4527", fresh = "96", common = "0", panel = "both"] = process.argv.slice(2);
+const scope = process.argv[8];
+assert.ok(!scope || ["standard","challenge"].includes(scope));
 assert.ok(["both", "common", "fresh"].includes(panel));
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
 const sourceTree = git("rev-parse", "HEAD:src");
@@ -20,7 +23,7 @@ assert.equal(sourceTree, git("rev-parse", revision + ":src"));
 assert.equal(git("status", "--porcelain", "--", "src", "package-lock.json", "vite.config.ts"), "");
 const hash = (x) => createHash("sha256").update(x).digest("hex");
 const scripts = Object.fromEntries(
-  ["instrument", "piers", "panels", "analysis", "ascent"].map((f) => [
+  ["instrument", "piers", "panels", "analysis", "ascent", "approach"].map((f) => [
     f,
     hash(readFileSync(new URL(f + ".mjs", import.meta.url))),
   ]),
@@ -30,6 +33,7 @@ const manifest = {
   started: new Date().toISOString(),
   revision,
   sourceTree,
+  scope,
   scripts,
   openings,
   args: { baseline: true },
@@ -41,6 +45,7 @@ for (const [name, start] of [
   ["common", Number(common)],
   ["fresh", Number(fresh)],
 ]) {
+  if (panel !== "both" && panel !== name) continue;
   const profiles = JSON.parse(
     execFileSync(process.execPath, ["scripts/level-analysis.mjs", "panel", String(start), "96"]),
   );
@@ -51,10 +56,13 @@ assert.equal(
   new Set(
     plans.filter((t) => t.seconds === 45).flatMap((t) => t.profiles.map((x) => Math.floor(x / 6))),
   ).size,
-  192,
+  panel === "both" ? 192 : 96,
 );
 writeFileSync(join(out, "freeze.json"), JSON.stringify({ ...manifest, plans, panel }, null, 2));
-const b = await startBrowser(Number(port), observePiers);
+const b = await startBrowser(Number(port), (s,id) => {
+  const piers = observePiers(s,id);
+  return scope ? observeSupply(piers ?? s,id) ?? piers : piers;
+});
 try {
   for (const seconds of [45, 120]) {
     const workers = await Promise.all(Array.from({ length: 12 }, () => b.worker(seconds)));
@@ -92,7 +100,12 @@ try {
             const blocks = [];
             for (const block of [0, 1]) {
               const task = { profile, room, layout, block, arm: "base" };
+              if (scope === "challenge") {
+                task.recipe = index % 8;
+                task.site = scenario(profile, task.recipe);
+              }
               const rows = await w.match(task);
+              if(scope) assert(rows.every(r=>r.approach.every(a=>a===0)));
               verify(rows, task, seconds * 120);
               blocks.push({ ...task, type: "match", rows });
             }

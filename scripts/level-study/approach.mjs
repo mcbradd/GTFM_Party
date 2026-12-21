@@ -108,6 +108,14 @@ export function variants(profile, index) {
   };
 }
 export function observeApproach(source, id) {
+  return observe(source, id, true);
+}
+// Panel collection observes the normal controller. Do not even inject the
+// discovery target overrides into a release comparison.
+export function observeSupply(source, id) {
+  return observe(source, id, false);
+}
+function observe(source, id, discovery) {
   function patch(key, next) {
     const s = source.split(key);
     assert.equal(s.length, 2, key);
@@ -124,8 +132,10 @@ export function observeApproach(source, id) {
   }
   if (!id.endsWith("/edition/party.ts")) return;
   after('const chalkClaim = creationWords(crossingPiece("climbing chalk")!);', CODE);
-  after("if (grip) aim = millRoutes[seat].aim ?? aim;", AIM);
-  patch("} else if (s.pad >= 0) {", CONTROLS + "\n} else if (s.pad >= 0) {");
+  if (discovery) {
+    after("if (grip) aim = millRoutes[seat].aim ?? aim;", AIM);
+    patch("} else if (s.pad >= 0) {", CONTROLS + "\n} else if (s.pad >= 0) {");
+  }
   after(
     "const t = r.trace ??= {route:[], actions:{}, waterTicks:[0,0], typing:0, chalk:0};",
     TRACE,
