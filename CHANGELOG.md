@@ -2,10 +2,15 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+507.1** · [766470b](https://github.com/mcbradd/GTFM_Party/commit/766470b80bebe3c79f28b30b2197b8f1731c5154) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50706897873) · Built 2026-12-21T01:21:32.195Z
+Verified **v0.1.2+508.1** · [ab426d2](https://github.com/mcbradd/GTFM_Party/commit/ab426d28dc08569a6063b327703c6a7d30faa3ac) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50709033270) · Built 2026-12-21T01:40:48.592Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-21 | [ab426d2](https://github.com/mcbradd/GTFM_Party/commit/ab426d28dc08569a6063b327703c6a7d30faa3ac) | Record vector fills alongside rectangles in the object reaction check | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-21 | [6ac5b7b](https://github.com/mcbradd/GTFM_Party/commit/6ac5b7bc07051378ef8f5a8875e654f220fb3d8f) | Illustrate the most-used gear from 100 six-racer games and distinguish six airframes (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-21 | [d1f66c9](https://github.com/mcbradd/GTFM_Party/commit/d1f66c9d7e22fefb4617ff3562ebe8d14c7abd3e) | Keep state changes visible and compare every targeted sprite without labels (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-21 | [702a249](https://github.com/mcbradd/GTFM_Party/commit/702a2497ccaa657cd374a289e0800e20a9db465c) | Illustrate target modifiers, foods, wildlife, vehicles and shared supports (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-21 | [0a49b07](https://github.com/mcbradd/GTFM_Party/commit/0a49b074fb4c8dba8a69934128c02bba471fa469) | Rank the full maker catalog and illustrate 1,537 shared concepts and roles (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [766470b](https://github.com/mcbradd/GTFM_Party/commit/766470b80bebe3c79f28b30b2197b8f1731c5154) | Resolve all six CPU openings on the common start tick with rotating priority (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [4346e76](https://github.com/mcbradd/GTFM_Party/commit/4346e766d9869d4b0c09e21b5c727aaffa5fbfed) | Share traversal families across six racers and plan distinct routes through seeded terrain (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [5c672b8](https://github.com/mcbradd/GTFM_Party/commit/5c672b8ea1581cf56a3a38715967181c3cd30533) | Confirm a stationary landing cue after releasing fast footwear | [@mcbradd](https://github.com/mcbradd) | +1 |
