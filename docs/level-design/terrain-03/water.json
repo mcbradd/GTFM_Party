@@ -1,0 +1,452 @@
+{
+  "discovery-control:discovery-trial10": {
+    "joint": 252,
+    "seatStarts": 1512,
+    "stats": [
+      {
+        "wetTicks": [
+          92283,
+          220998
+        ],
+        "swimmers": [
+          911,
+          1360
+        ],
+        "supports": [
+          594,
+          85
+        ],
+        "wetWithSupport": [
+          13,
+          64
+        ],
+        "longUnsupported": [
+          225,
+          1123
+        ]
+      },
+      {
+        "wetTicks": [
+          92283,
+          221022
+        ],
+        "swimmers": [
+          911,
+          1360
+        ],
+        "supports": [
+          594,
+          85
+        ],
+        "wetWithSupport": [
+          13,
+          64
+        ],
+        "longUnsupported": [
+          225,
+          1123
+        ]
+      }
+    ]
+  },
+  "discovery-control:discovery-prior9": {
+    "joint": 244,
+    "seatStarts": 1464,
+    "stats": [
+      {
+        "wetTicks": [
+          91363,
+          212094
+        ],
+        "swimmers": [
+          892,
+          1314
+        ],
+        "supports": [
+          566,
+          83
+        ],
+        "wetWithSupport": [
+          13,
+          62
+        ],
+        "longUnsupported": [
+          223,
+          1085
+        ]
+      },
+      {
+        "wetTicks": [
+          91123,
+          163032
+        ],
+        "swimmers": [
+          892,
+          1297
+        ],
+        "supports": [
+          566,
+          109
+        ],
+        "wetWithSupport": [
+          13,
+          59
+        ],
+        "longUnsupported": [
+          223,
+          1015
+        ]
+      }
+    ]
+  },
+  "discovery-control:probe-J": {
+    "joint": 244,
+    "seatStarts": 1464,
+    "stats": [
+      {
+        "wetTicks": [
+          91363,
+          212094
+        ],
+        "swimmers": [
+          892,
+          1314
+        ],
+        "supports": [
+          566,
+          83
+        ],
+        "wetWithSupport": [
+          13,
+          62
+        ],
+        "longUnsupported": [
+          223,
+          1085
+        ]
+      },
+      {
+        "wetTicks": [
+          91363,
+          146484
+        ],
+        "swimmers": [
+          892,
+          1280
+        ],
+        "supports": [
+          566,
+          117
+        ],
+        "wetWithSupport": [
+          13,
+          55
+        ],
+        "longUnsupported": [
+          223,
+          982
+        ]
+      }
+    ]
+  },
+  "discovery-control:probe-C": {
+    "joint": 244,
+    "seatStarts": 1464,
+    "stats": [
+      {
+        "wetTicks": [
+          91363,
+          212094
+        ],
+        "swimmers": [
+          892,
+          1314
+        ],
+        "supports": [
+          566,
+          83
+        ],
+        "wetWithSupport": [
+          13,
+          62
+        ],
+        "longUnsupported": [
+          223,
+          1085
+        ]
+      },
+      {
+        "wetTicks": [
+          91123,
+          163032
+        ],
+        "swimmers": [
+          892,
+          1297
+        ],
+        "supports": [
+          566,
+          109
+        ],
+        "wetWithSupport": [
+          13,
+          59
+        ],
+        "longUnsupported": [
+          223,
+          1015
+        ]
+      }
+    ]
+  },
+  "discovery-control:probe-K": {
+    "joint": 252,
+    "seatStarts": 1512,
+    "stats": [
+      {
+        "wetTicks": [
+          92283,
+          220998
+        ],
+        "swimmers": [
+          911,
+          1360
+        ],
+        "supports": [
+          594,
+          85
+        ],
+        "wetWithSupport": [
+          13,
+          64
+        ],
+        "longUnsupported": [
+          225,
+          1123
+        ]
+      },
+      {
+        "wetTicks": [
+          92283,
+          187067
+        ],
+        "swimmers": [
+          911,
+          1356
+        ],
+        "supports": [
+          594,
+          96
+        ],
+        "wetWithSupport": [
+          13,
+          63
+        ],
+        "longUnsupported": [
+          225,
+          1104
+        ]
+      }
+    ]
+  },
+  "discovery-prior9:probe-J": {
+    "joint": 244,
+    "seatStarts": 1464,
+    "stats": [
+      {
+        "wetTicks": [
+          91123,
+          163032
+        ],
+        "swimmers": [
+          892,
+          1297
+        ],
+        "supports": [
+          566,
+          109
+        ],
+        "wetWithSupport": [
+          13,
+          59
+        ],
+        "longUnsupported": [
+          223,
+          1015
+        ]
+      },
+      {
+        "wetTicks": [
+          91363,
+          146484
+        ],
+        "swimmers": [
+          892,
+          1280
+        ],
+        "supports": [
+          566,
+          117
+        ],
+        "wetWithSupport": [
+          13,
+          55
+        ],
+        "longUnsupported": [
+          223,
+          982
+        ]
+      }
+    ]
+  },
+  "discovery-prior9:probe-C": {
+    "joint": 244,
+    "seatStarts": 1464,
+    "stats": [
+      {
+        "wetTicks": [
+          91123,
+          163032
+        ],
+        "swimmers": [
+          892,
+          1297
+        ],
+        "supports": [
+          566,
+          109
+        ],
+        "wetWithSupport": [
+          13,
+          59
+        ],
+        "longUnsupported": [
+          223,
+          1015
+        ]
+      },
+      {
+        "wetTicks": [
+          91123,
+          163032
+        ],
+        "swimmers": [
+          892,
+          1297
+        ],
+        "supports": [
+          566,
+          109
+        ],
+        "wetWithSupport": [
+          13,
+          59
+        ],
+        "longUnsupported": [
+          223,
+          1015
+        ]
+      }
+    ]
+  },
+  "discovery-prior9:probe-K": {
+    "joint": 244,
+    "seatStarts": 1464,
+    "stats": [
+      {
+        "wetTicks": [
+          91123,
+          163032
+        ],
+        "swimmers": [
+          892,
+          1297
+        ],
+        "supports": [
+          566,
+          109
+        ],
+        "wetWithSupport": [
+          13,
+          59
+        ],
+        "longUnsupported": [
+          223,
+          1015
+        ]
+      },
+      {
+        "wetTicks": [
+          91363,
+          178113
+        ],
+        "swimmers": [
+          892,
+          1311
+        ],
+        "supports": [
+          566,
+          94
+        ],
+        "wetWithSupport": [
+          13,
+          61
+        ],
+        "longUnsupported": [
+          223,
+          1067
+        ]
+      }
+    ]
+  },
+  "discovery-prior9:discovery-trial10": {
+    "joint": 244,
+    "seatStarts": 1464,
+    "stats": [
+      {
+        "wetTicks": [
+          91123,
+          163032
+        ],
+        "swimmers": [
+          892,
+          1297
+        ],
+        "supports": [
+          566,
+          109
+        ],
+        "wetWithSupport": [
+          13,
+          59
+        ],
+        "longUnsupported": [
+          223,
+          1015
+        ]
+      },
+      {
+        "wetTicks": [
+          91363,
+          212118
+        ],
+        "swimmers": [
+          892,
+          1314
+        ],
+        "supports": [
+          566,
+          83
+        ],
+        "wetWithSupport": [
+          13,
+          62
+        ],
+        "longUnsupported": [
+          223,
+          1085
+        ]
+      }
+    ]
+  }
+}
