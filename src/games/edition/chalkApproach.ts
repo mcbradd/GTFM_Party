@@ -108,8 +108,10 @@ function bankPath(scene: Scene, r: Runner, from: number, to: number, edit?: Prev
   const clearRise = (a: Point, b: Point) => {
     const shape = new R.Capsule(10 + Math.abs(a.y - b.y) / 2, 14);
     const y = (a.y + b.y) / 2;
-    return !solids.some(s => shape.castShape({ x: a.x, y }, 0, { x: b.x - a.x, y: 0 },
-      s.shape, s.at, s.angle, zero, 0, 1, true));
+    const at = { x: a.x, y };
+    return !solids.some(s => shape.intersectsShape(at, 0, s.shape, s.at, s.angle) ||
+      (a.x !== b.x && shape.castShape(at, 0, { x: b.x - a.x, y: 0 },
+        s.shape, s.at, s.angle, zero, 0, 1, true)));
   };
   return { blocked, obstacle, pickup, clear, support, reachable, clearRise, touches };
 }
