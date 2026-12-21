@@ -315,10 +315,17 @@ try {
           // wade back to the step and build without a reset or lost credit.
           await p.waitForTimeout(575);
           await p.keyboard.press("w", { delay: 90 });
-          await waitForLayer("Jump left to the quay");
-          assert.match(await hud.innerText(), /Build your crossing/);
+          // A late landing can put the racer inside the far bank prompt.
+          // Turn back from either cue, then verify the near-side recovery.
+          await p.waitForFunction(
+            () => /Jump left to the quay|↑ Bank/.test(document.querySelector("#raceGoal").textContent),
+            null,
+            { timeout: 5000 },
+          );
           await p.keyboard.up("d");
           await p.keyboard.down("a");
+          await waitForLayer("Jump left to the quay");
+          assert.match(await hud.innerText(), /Build your crossing/);
           await p.waitForTimeout(1000);
           await p.keyboard.press("w", { delay: 90 });
           await p.waitForTimeout(780);
