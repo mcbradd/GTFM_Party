@@ -253,6 +253,7 @@ export async function play() {
     context = canvas.getContext("2d")!,
     draw = painter(context);
   const arena = get(".arena");
+  const hudSpace = get(".hud-space");
   // Use the same logical frame for placement, the controller cursor and the overview.
   function frameWorld() {
     const rect = canvas.getBoundingClientRect();
@@ -3107,10 +3108,12 @@ export async function play() {
     displayedTick = ticks;
     hud();
     const density = frameWorld();
-    if (phase === "ready" || phase === "race")
-      view.follow(scene.racers[demo ? maker : (room?.seat ?? 0)].body.translation());
+    if (phase === "ready" || phase === "race") {
+      if (demo) view.followDemo(scene, hudSpace.getBoundingClientRect(), dt);
+      else view.follow(scene.racers[room?.seat ?? 0].body.translation());
+    }
     const hudBottom = hudEdge();
-    const mapScale = Math.min(1.25, canvas.clientWidth / 800) * density;
+    const mapScale = view.overviewScale() * density;
     context.save();
     view.apply(context);
     // The HUD is in screen pixels. Place badges in this seat's camera coordinates.

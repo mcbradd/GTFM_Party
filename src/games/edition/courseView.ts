@@ -10,6 +10,7 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
   let x = 500,
     y = 240,
     zoom = 1;
+  const overviewScale = () => Math.min(1.25, canvas.clientWidth / 800);
   function screen(e: MouseEvent) {
     const b = arena.getBoundingClientRect();
     return {
@@ -51,9 +52,11 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
     x = (left + right) / 2;
   }
   let raceScale = 1;
+  let demoBounds: { left: number; right: number; top: number; bottom: number } | undefined;
   function startRace() {
     reset();
     raceScale = 1;
+    demoBounds = undefined;
   }
   // Follow only this seat. A small dead zone absorbs steps and landing jitter.
   function follow(player: Point) {
@@ -63,8 +66,57 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
     x = clamp(x, player.x + 80 / zoom, player.x + 165 / zoom);
     y = clamp(y, player.y - 42 / zoom, player.y + 42 / zoom);
   }
+  function followDemo(scene: ReturnType<typeof river>, space: DOMRect, dt: number) {
+    const flag = scene.flag;
+    const distance = (p: Point) => Math.hypot(p.x - flag.x, p.y - flag.y);
+    const leaders = scene.racers
+      .filter((r) => !r.finished)
+      .map((r) => r.body.translation())
+      .sort((a, b) => distance(a) - distance(b))
+      .slice(0, 3);
+    if (!leaders.length || !space.width || !space.height) return;
+
+    // Widen immediately on an overtake, but ease inward so close races don't flicker.
+    const xs = leaders.map((p) => p.x);
+    const ys = leaders.map((p) => p.y);
+    const bounds = {
+      left: Math.min(...xs),
+      right: Math.max(...xs),
+      top: Math.min(...ys),
+      bottom: Math.max(...ys),
+    };
+    if (demoBounds) {
+      const decay = Math.exp(-10 * dt);
+      bounds.left += Math.min(0, demoBounds.left - bounds.left) * decay;
+      bounds.right += Math.max(0, demoBounds.right - bounds.right) * decay;
+      bounds.top += Math.min(0, demoBounds.top - bounds.top) * decay;
+      bounds.bottom += Math.max(0, demoBounds.bottom - bounds.bottom) * decay;
+    }
+    demoBounds = bounds;
+
+    // Pad the racers and their badges, then fit in the unobstructed HUD space.
+    const width = bounds.right - bounds.left + 200;
+    const height = bounds.bottom - bounds.top + 200;
+    const box = arena.getBoundingClientRect();
+    const unit = box.width / 1000;
+    if (!unit) return;
+
+    // A narrow group fits beside the overview. Wider groups use the space below it.
+    const mapScale = overviewScale();
+    const mapLeft = canvas.clientWidth / 2 + (strip.left - center.x - 3) * mapScale;
+    const mapBottom = (strip.top + strip.height + 3) * mapScale;
+    const besideWidth = 2 * (mapLeft - (space.left + space.width / 2));
+    const beside = Math.min(besideWidth / width, space.height / height);
+    const below = (space.height - mapBottom) / height;
+    const scale = Math.min(3 * unit, space.width / width, Math.max(beside, below));
+    const inset = Math.min(mapBottom, space.height - height * scale);
+    const centerY = space.top + (space.height + inset) / 2;
+    zoom = scale / unit;
+    x = (bounds.left + bounds.right) / 2;
+    y = (bounds.top + bounds.bottom) / 2 - (centerY - box.top - box.height / 2) / scale;
+  }
   function navigate(e: PointerEvent, hudBottom: number) {
-    const scale = Math.min(1.25, canvas.clientWidth / 800);
+    const scale = overviewScale();
     const u =
       (500 +
         (e.clientX - canvas.getBoundingClientRect().left - canvas.clientWidth / 2) / scale -
@@ -240,11 +292,13 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
     reset,
     startRace,
     follow,
+    followDemo,
     apply,
     get overviewBottom() {
       return 0;
     },
     overview,
+    overviewScale,
     navigate,
     down,
     drag,
