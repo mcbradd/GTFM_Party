@@ -84,7 +84,7 @@ async function check(id,mode){
      const reset=await p.evaluate(()=>{
        qa.start();qa.run(90);
        return [qa.trace.length,JSON.stringify(qa.trace)===JSON.stringify(qa.guest.trace),
-         qa.trace[0].every(s=>!s[0]&&!s[1]&&!s[2]&&!s[5]&&!s[6].length&&!s[7].length&&s[8]===null&&!s[16].length)];
+         qa.trace[0].every(s=>!s[0]&&!s[1]&&!s[2]&&!s[5]&&!s[6].length&&!s[7].length&&s[8]===null&&!s[16].length&&!s[22]&&s[23]===-1&&!s[24]&&!s[25]&&!s[26].length)];
      });
      assert.deepEqual(reset,[91,true,true]);
      Object.assign(result,{checked,reset,response,draws:row.draws.filter(r=>r[6]),
@@ -114,6 +114,7 @@ async function check(id,mode){
        for(const phrase of ['Tap ↓','Release ↓'])assert.equal(cues.filter(([,s])=>s.includes(phrase)).length,3);
      }
      assert.deepEqual(geometry.grips,{left:2846,right:3110});
+     if(id===11551)assert.deepEqual(geometry.bank,{right:3110});
      assert.deepEqual(geometry.mid.map(x=>x[2]),['left','left','left','right']);
      assert.equal(geometry.mid[0][1],undefined);
      const overlap=trace.map(([a,...rivals])=>rivals.map(b=>a[10]==='climbing chalk'&&b[10]==='climbing chalk'&&Math.abs(a[4]-b[4])<30?

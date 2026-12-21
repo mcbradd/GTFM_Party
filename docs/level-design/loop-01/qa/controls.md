@@ -1,8 +1,8 @@
-# Independent player and packet checks on cfca820
+# Independent player and packet checks on 2bcd64d
 
 [Spec v2](../spec-v2.md) · [Control receipt](controls.json) · [Runner](../../../../scripts/level-qa/check.mjs)
 
-The receipt covers candidate source tree `e0e4e02095808d376d474e1fe9779af208aee055`. Recheck after gameplay changes. The seven focal rounds each produced six valid finishes.
+The receipt covers candidate `2bcd64da2ecd5984df6561040d5c4e39f2491717` with source tree `10868a37115076a7aa55df5f6b87208fd71665cc`. All six racers finished in each of the seven focal rounds. A separate negative control intentionally exhausted the maker’s supply.
 
 | Profile and deliberate action | P1 finish tick | Credit earned on roof |
 | --- | ---: | --- |
@@ -17,9 +17,15 @@ The controller uses physical key bindings via DOM events, including the ten-tick
 
 The crossover demonstrates simultaneous chalk ascents at similar heights on opposite sides (tick 2410, P1 and P4) and the same side (2729, P1 and P2). The clipped support stays named. Every player chalk press in this panel spent a single dose and reached the intended floor. 11551’s bank has only a valid right center. Both are available on the elevated floor. The midpoint checks call the production selector on that geometry.
 
+## Depletion and simultaneous cues
+
+An additional [depletion check](depletion.json) deliberately released Up during the sixth chalk ascent on 11551. The dose stayed spent. At tick 3800 P1 and P2 stood 2.74 units apart on the same pier. P1 saw “Need climbing gear” while P2 saw “Both piers · Hold ↑ Chalk ×1”. At 3815 only P2 was climbing. P1 requested stairs again, saw the live rejection and retained two accepted builds. With no other input P1 missed and took −5 as maker. The other five finished. All 5,401 sampled states matched across the two worlds before the guest took the result.
+
+The updated [frame probe](../../../../scripts/level-qa/frames.mjs) records both visible status messages and rejects stale accepted-build instructions. The 80 native captures include 187409 at 2355 and 11551 at 2270 and 4031. The spent pole and stairs instructions identified in the first [art review](../reviews/artist-render.md) disappeared in both viewport sizes. Frames named `11551-empty-3800-P1` and `11551-empty-3800-P2` show the simultaneous cues. The depletion probe keeps P1’s movement neutral after the release.
+
 ## Mixed peers
 
-Two independent browser worlds, human P1 and P2 inputs, four CPU racers and ordered packet copies exercised profile 80849. The host prepared a step per frame. The guest rendered HUD every third step. Both ran the ordinary ordered simulation at 120 Hz. The test compared all six racers **before** applying each finish update across 26,318 sampled states including four starts. A reset into the following round matched for 91 additional states. The comparison includes unrounded positions, doses, credits, layer, gear, controls, CPU side and recovery phase. Earlier setup rounds are scored and retained, including misses.
+Two independent browser worlds, human P1 and P2 inputs, four CPU racers and ordered packet copies exercised profile 80849. The host prepared a step per frame. The guest rendered HUD every third step. Both ran the ordinary ordered simulation at 120 Hz. The test compared all six racers **before** applying each finish update across 26,318 sampled states including four starts. A reset into the following round matched for 91 additional states. The comparison includes unrounded positions, doses, credits, layer, gear, controls, CPU side, recovery phase, walk attempts and the corrected roof and airborne bookkeeping. Earlier setup rounds are scored and retained, including misses.
 
 To exercise returning from above even when the CPU would wait on the roof, one extra legal upward press on both peers sent P5 up one layer at tick 3642. The regular CPU then attempted skis. P1 claimed them through the form at 3880. P5's rejected request at 4056 left two accepted builds. A bicycle succeeded at 4458. P5 dropped once at 4460, earned credit at 4485 and finished at 4694. The 60-second diagnostic deadline also covers the earlier setup rounds. All six in this focal race finished before tick 5400.
 

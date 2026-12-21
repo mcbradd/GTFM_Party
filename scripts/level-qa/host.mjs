@@ -84,7 +84,9 @@ function transform(source,id){
          r.rested, r.rising?.item.name??r.tether?.tool.name??null, r.rising?.x??null, r.rising?.hook.y??null,
          ticks?qa.moves[i]:0, r.descending??false, scene.launchReady(r,p), scene.buildsBySeat[i].map(v=>v.name),
          route?.key??null, r.momentum, r.activeTool??null, r.rig?.name??null,
-         r.tether?.tool.creator??r.rising?.item?.creator??null];
+         r.tether?.tool.creator??r.rising?.item?.creator??null,
+         route.reachedRoof,route.jumpedFrom,route.direction,route.steps,
+         [...route.attempts].map(([v,n])=>[v.name,v.creator,n])];
      }));
    }
    qa.geometry=()=>{
