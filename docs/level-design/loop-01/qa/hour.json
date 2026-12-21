@@ -1,0 +1,41 @@
+{
+  "tree": "ef27223ba653bc93f2f1c4cb022e94db67e89fe9",
+  "host": "8949e2f9f33e74f029e5aa4c1f72735e835769be",
+  "node": "v24.16.0",
+  "manifestHash": "a22a582dab86bc6f5ed78850d3c047c387df1976605c751aa1c80db758ce4abb",
+  "journalHash": "df2a80a745ed41a429bea1ce41b7fc1c16654bfd9a83f6034689ebf886d777de",
+  "scripts": {
+    "instrument": {
+      "sha": "86cfc0bc5e7aae181377e660fb4ec1fde6b9a42776f61c0f0a6c772a6e5a76f2",
+      "sourceBytes": 10219,
+      "gitBytes": 10218
+    },
+    "analysis": {
+      "sha": "524bb3ab94f40b00723ebf16ab952e471f15b3d22981d7bbc545468755b62bfd",
+      "sourceBytes": 5314,
+      "gitBytes": 5314
+    },
+    "ascent": {
+      "sha": "2edd3ea059bbc47c5f78ef8b07aa4f294306f0ecf353ec59e0696e4d3f707cb7",
+      "sourceBytes": 6515,
+      "gitBytes": 6515
+    },
+    "run": {
+      "sha": "7f79a6a6561ef4ba38664d5ffab24cb9be4379ebe3f65bfa5fd9799068dfa935",
+      "sourceBytes": 8188,
+      "gitBytes": 8188
+    }
+  },
+  "count": 615,
+  "starts": 175752,
+  "replayClockMs": 3601091.3029785156,
+  "obs": 2441,
+  "openingHypotheses": 29,
+  "ascentHypotheses": 285,
+  "finiteTests": 1198,
+  "profilesWithBoth": 22,
+  "profilesWithEither": 292,
+  "profilesWithNeither": 323,
+  "wallMs": 3628832,
+  "sumMs": 3601091.3029785156
+}
