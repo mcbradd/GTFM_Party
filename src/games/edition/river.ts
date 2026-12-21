@@ -462,7 +462,7 @@ export function river(
 
       liftSpeed: 0,
       sprint: 0,
-      glide: undefined as { limit: number; airborne: boolean; open: boolean } | undefined,
+      glide: undefined as { word: string; limit: number; airborne: boolean; open: boolean } | undefined,
       mode: undefined as Mode | undefined,
       target: undefined as Prop | undefined,
       nearby: undefined as Prop | undefined,
@@ -3553,7 +3553,7 @@ export function river(
       r.liftTicks = Math.round((terrain.path && personal ? 3.7 : 1.2) / world.timestep);
     }
     if (improvesGlide(r, item))
-      r.glide = { limit: item.fallSpeed, airborne: r.glide?.airborne ?? false, open: false };
+      r.glide = { word: item.word, limit: item.fallSpeed, airborne: r.glide?.airborne ?? false, open: false };
   }
   // Credit a tool only on its first physical effect. A shared pickup is
   // useful to anyone but cannot supply another racer's construction credit.

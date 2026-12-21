@@ -18,6 +18,8 @@ import { surfaceArt } from "./illustrations/surfaces";
 import { timeDials } from "./illustrations/time";
 import { illustration, vignette } from "./illustrations/vignette";
 import { wildlife } from "./illustrations/wildlife";
+import { airframe } from "./illustrations/flight";
+import { equipment } from "./illustrations/equipment";
 import { propArt } from "./illustrations/propArt";
 import { marineArt } from "./illustrations/marine";
 import { finishProp, fullProp } from "./illustrations/finishing";
@@ -314,6 +316,7 @@ export function painter(c: CanvasRenderingContext2D) {
   }
   const raster = pixelLayer();
   function object(...args: Parameters<typeof paintObject>) {
+    if (args[0].fieldTool) return paintObject(...args);
     renderObject(...args);
     const [o, p, angle, time] = args;
     if (
@@ -387,6 +390,12 @@ export function painter(c: CanvasRenderingContext2D) {
     c.translate(p.x, p.y);
     c.rotate(angle);
     finishProp(c, o, time);
+    if (o.word === "wings" && !o.fieldTool && !o.sampleColor) {
+      c.save();
+      c.scale(o.w / 76, o.h / 52);
+      equipment(c, "wings", time, "#ffbc38");
+      c.restore();
+    }
     if (o.h <= 32 && !o.sampleColor) surfaceArt(c, o.word, o.w, o.h, time);
     if (o.modifiers.length) traitArt(c, o, time);
     if (o.concept === "time" && o.hasBelt) timeDials(c, o.word, o.w, o.h, time);
@@ -610,7 +619,7 @@ export function painter(c: CanvasRenderingContext2D) {
       c.save();
       c.translate(p.x,p.y);
       c.scale(o.w / 44,o.h / 44);
-      toolArt(o.fieldTool,time,red);
+      if (!equipment(c, o.word, time, red)) toolArt(o.fieldTool,time,red);
       c.restore();
       return;
     }
@@ -1402,7 +1411,8 @@ export function painter(c: CanvasRenderingContext2D) {
       ((!o.pattern || !o.modifiers.some((m) => m === "striped" || m === "spotted")) &&
         wildlife(c, o, time, riderFacing)) ||
       (!o.pattern &&
-        (marineArt(c, o, time, riderFacing) ||
+        (airframe(c, o, time, riderFacing) ||
+          marineArt(c, o, time, riderFacing) ||
           fullProp(c, o, time) ||
           propArt(c, o, time) ||
           drinkArt(c, o, time) ||
@@ -4897,7 +4907,11 @@ export function painter(c: CanvasRenderingContext2D) {
           c.save();
           c.translate(p.x + (side ? r.facing * 18 : 0),p.y + y);
           c.scale(r.facing,1);
-          toolArt(role,edition.reduced ? 0 : time,seatColors[i],Math.min(55,(r.rising?.start ?? p.y)-p.y));
+          const word = r.tools.get(role)?.word ?? "";
+          const clock = edition.reduced ? 0 : time;
+          // Dive gear sits in front of the face and is drawn after the rider.
+          if (word !== "mask" && word !== "goggles" && word !== "suit" && !equipment(c, word, clock, seatColors[i], true))
+            toolArt(role, clock, seatColors[i], Math.min(55, (r.rising?.start ?? p.y) - p.y));
           c.restore();
         }
         if (i === edition.seat) {
@@ -4965,6 +4979,23 @@ export function painter(c: CanvasRenderingContext2D) {
             c.restore();
           } else expedition(c, i, p, r.facing, stride, wet, !!r.cargo);
         }
+        if (!r.mode && r.activeTool === "swim" && r.tools.get("swim")?.word === "suit") {
+          c.save();
+          c.translate(p.x, p.y + 8);
+          c.scale(0.73, 0.72);
+          equipment(c, "suit", edition.reduced ? 0 : time, seatColors[i], true);
+          c.restore();
+        }
+        if (!r.mode && r.activeTool === "dive") {
+          const word = r.tools.get("dive")?.word;
+          if (word === "mask" || word === "goggles") {
+            c.save();
+            c.translate(p.x + r.facing * 4, p.y - 10);
+            c.scale(0.65, 0.65);
+            equipment(c, word, edition.reduced ? 0 : time, seatColors[i], true);
+            c.restore();
+          }
+        }
       };
       // At the shared start and when racers overlap, keep my movement visible.
       for (let i = 0; i < scene.racers.length; i++) {
@@ -5006,7 +5037,13 @@ export function painter(c: CanvasRenderingContext2D) {
           disk(-3, -8, 2, cream);
           c.restore();
         }
-        if (r.glide?.open) {
+        if (r.glide?.open && r.glide.word === "wings") {
+          c.save();
+          c.translate(x + 26, y);
+          c.scale(0.55, 0.65);
+          equipment(c, "wings", edition?.reduced ? 0 : time, seatColors[i], true);
+          c.restore();
+        } else if (r.glide?.open) {
           c.save();
           // Keep each canopy beside its own number when riders overlap.
           c.translate(x + 22, y);
