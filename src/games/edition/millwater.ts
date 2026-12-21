@@ -71,11 +71,15 @@ export function millwater(
       } else support(x, y, w, h);
     });
   }
-  if (bottom > bank) {
+  const landing = path?.solids.find(b => b.kind === "rock" && b.bottom === bank && b.x + b.width === near);
+  if (bottom > (landing?.y ?? bank)) {
     rect(left, riverbed, width, Math.max(0, bottom - riverbed), ink);
     channel(near, far, riverbed);
     if (path) channel(path.creek.left, path.creek.right, path.creek.floor);
-    drawPlatform(c, Math.min(left - 10, near - 10), bank, Math.max(10, near - left + 10), 120, 0);
+    // The two exposed tops meet at the riser. Carry the stone's face down
+    // into the quay so no buried walkable edge shows through at bank height.
+    const edge = landing?.x ?? near;
+    drawPlatform(c, Math.min(left - 10, edge - 10), bank, Math.max(10, edge - left + 10), 120, 0);
     const end = path?.creek.left ?? Math.max(right + 10, far + 10);
     drawPlatform(c, far, bank, end - far, 120, 0);
     if (path) {
@@ -84,7 +88,7 @@ export function millwater(
       for (const b of path.solids) {
         if (b.kind === "log")
           drawItem(c, b.x + b.width / 2, b.bottom, b.width, b.bottom - b.y, "log");
-        else drawPlatform(c, b.x, b.y, b.width, b.bottom - b.y, 0);
+        else drawPlatform(c, b.x, b.y, b.width, b.bottom - b.y + (b === landing ? 120 : 0), 0);
       }
     }
   }
@@ -104,7 +108,7 @@ export function millwater(
   }
   for (const p of shelves) {
     if (p.y + 48 < top || p.y > bottom || !visible(p.x, p.width)) continue;
-    if (terrain.generation === 7 && p.kind === "viaduct" &&
+    if (terrain.generation >= 7 && p.kind === "viaduct" &&
         p.bearings.some(b => b.foot === "bank" || b.foot === "bed")) {
       // Span both lower arch heads and the overhang with a single riveted
       // face inside the 48-unit slab. Only the walkable lip catches light.

@@ -1,16 +1,19 @@
 import { ceiling } from "./collapse";
 import { courseBounds, type Idea, type Point, type Prop, type river } from "./river";
-import { type CourseGeneration, millwaterTerrain } from "./terrain";
+import { type CourseGeneration, currentGeneration, millwaterTerrain } from "./terrain";
 import { coursePiece, legacyPlaceName, legacySharedPiece } from "./words";
 
 type Scene = ReturnType<typeof river>;
-const prefix = /^#race=([4567])\./;
+const prefix = /^#race=([45678])\./;
 
 // Versions 4 and 5 need word migration, but all three older formats
 // reconstruct the same tower. Choose it before creating any colliders.
 export function replayGeneration(hash: string): CourseGeneration | undefined {
   const header = prefix.exec(hash);
-  if (header) return header[1] === "7" ? 7 : 6;
+  if (!header) return;
+  if (header[1] === "8") return 8;
+  if (header[1] === "7") return 7;
+  return 6;
 }
 
 function layoutFrom(hash: string) {
@@ -62,7 +65,7 @@ export function parcelClear(scene: Scene, at: Point) {
   );
 }
 
-export function courseHash(layout: RaceLayout, switches = false, snacks = 0, generation: CourseGeneration = 7) {
+export function courseHash(layout: RaceLayout, switches = false, snacks = 0, generation: CourseGeneration = currentGeneration) {
   return "#race=" + generation + "." + encodeURIComponent(JSON.stringify([...layout, switches, snacks]));
 }
 
