@@ -1,0 +1,664 @@
+{
+  "build": {
+    "version": "0.1.2+local.1797883303351",
+    "sha": "f16076ef5b60d62b8745af40eb4fb3ba440d6027",
+    "time": "2026-12-21T20:01:43.351Z"
+  },
+  "device": "desktop",
+  "width": 1600,
+  "height": 900,
+  "room": 8942,
+  "rounds": [
+    {
+      "i": 0,
+      "alignment": 116,
+      "finishes": [
+        4092,
+        4092,
+        4146,
+        4075,
+        4101,
+        4090
+      ],
+      "points": [
+        3,
+        2,
+        0,
+        5,
+        1,
+        4
+      ],
+      "totals": [
+        3,
+        2,
+        0,
+        5,
+        1,
+        4
+      ]
+    },
+    {
+      "i": 1,
+      "alignment": 0,
+      "finishes": [
+        4065,
+        3966,
+        4188,
+        3990,
+        4015,
+        3999
+      ],
+      "points": [
+        1,
+        6,
+        0,
+        4,
+        2,
+        3
+      ],
+      "totals": [
+        4,
+        8,
+        0,
+        9,
+        3,
+        7
+      ]
+    },
+    {
+      "i": 2,
+      "alignment": 92,
+      "finishes": [
+        4067,
+        3997,
+        4200,
+        3991,
+        3998,
+        3992
+      ],
+      "points": [
+        1,
+        3,
+        1,
+        5,
+        2,
+        4
+      ],
+      "totals": [
+        5,
+        11,
+        1,
+        14,
+        5,
+        11
+      ]
+    },
+    {
+      "i": 3,
+      "alignment": 116,
+      "finishes": [
+        4131,
+        4054,
+        3998,
+        4024,
+        4020,
+        3996
+      ],
+      "points": [
+        0,
+        1,
+        4,
+        3,
+        3,
+        5
+      ],
+      "totals": [
+        5,
+        12,
+        5,
+        17,
+        8,
+        16
+      ]
+    },
+    {
+      "i": 4,
+      "alignment": 0,
+      "finishes": [
+        4129,
+        4089,
+        4087,
+        4102,
+        4100,
+        4105
+      ],
+      "points": [
+        0,
+        4,
+        5,
+        2,
+        4,
+        1
+      ],
+      "totals": [
+        5,
+        16,
+        10,
+        19,
+        12,
+        17
+      ]
+    },
+    {
+      "i": 5,
+      "alignment": 92,
+      "finishes": [
+        4200,
+        3975,
+        4055,
+        3970,
+        3937,
+        3969
+      ],
+      "points": [
+        0,
+        2,
+        1,
+        3,
+        5,
+        5
+      ],
+      "totals": [
+        5,
+        18,
+        11,
+        22,
+        17,
+        22
+      ]
+    }
+  ],
+  "errors": [],
+  "shots": [
+    {
+      "file": "r1-d116-2128-approach.png",
+      "approximateTicks": [
+        2129,
+        2148
+      ],
+      "sha256": "ed639a1af989bf1028d2870eb809eb5e737d136db4f78a43d4286d70ea9475f8"
+    },
+    {
+      "file": "r1-d116-2268-bank.png",
+      "approximateTicks": [
+        2269,
+        2290
+      ],
+      "sha256": "095f8207e33fd41b25ff0dffe4a90441a3b711fcb9186fc10a347ecd965edc9e"
+    },
+    {
+      "file": "r1-d116-2348-rise.png",
+      "approximateTicks": [
+        2349,
+        2372
+      ],
+      "sha256": "51860a1657ced94bf14cac976f61b891cbb1839ae2f06e65b63aad791c1f5ca8"
+    },
+    {
+      "file": "r1-d116-2392-arrival.png",
+      "approximateTicks": [
+        2393,
+        2414
+      ],
+      "sha256": "a81b390a2a315208045ecc6f52fa42cda79c88cd269aafe276538d85ed432317"
+    },
+    {
+      "file": "r1-d116-2413-arrival.png",
+      "approximateTicks": [
+        2415,
+        2438
+      ],
+      "sha256": "808d1612ab92cd439d8cb93bb179c32d11883fea9492692c9a54249f6b6e7afd"
+    },
+    {
+      "file": "r1-d116-2435-crowd.png",
+      "approximateTicks": [
+        2437,
+        2458
+      ],
+      "sha256": "8ac2c789e6afc164211bc7da0b480f900a27c4a4034840da83be2a8b13c9f579"
+    },
+    {
+      "file": "r1-d116-2451-crowd.png",
+      "approximateTicks": [
+        2459,
+        2482
+      ],
+      "sha256": "ccd296fe75f9f7d493b2e06951acec9823de09ccf14db2a392819056dd93b072"
+    },
+    {
+      "file": "r1-d116-2469-crowd.png",
+      "approximateTicks": [
+        2483,
+        2502
+      ],
+      "sha256": "5db7d35819faabb4ce0c1a34e518cd2aa2e16842fb1f3693352721e9dc0b5268"
+    },
+    {
+      "file": "r1-d116-2490-transfer.png",
+      "approximateTicks": [
+        2503,
+        2524
+      ],
+      "sha256": "529835b7130c29cf6106533f2eb83a10dcf7eead111c717ff4c5eea118188227"
+    },
+    {
+      "file": "r1-d116-2516-transfer.png",
+      "approximateTicks": [
+        2525,
+        2544
+      ],
+      "sha256": "5745d526ca0e4eba4231bb02cc6a6ecfc21f7817d452e61bc46ac3eb314b1cab"
+    },
+    {
+      "file": "r1-d116-2563-transfer.png",
+      "approximateTicks": [
+        2563,
+        2582
+      ],
+      "sha256": "c76791856948c98fbba01e2a4f658f2cad8ae76be48b652b8c25efc8b0602e54"
+    },
+    {
+      "file": "r1-d116-2656-next.png",
+      "approximateTicks": [
+        2657,
+        2676
+      ],
+      "sha256": "3e4fe449ca0cc37dc84ca7ad5088915c423c29a2deffcdeecf03c0fde102b5e2"
+    },
+    {
+      "file": "r1-d116-2889-arch.png",
+      "approximateTicks": [
+        2889,
+        2908
+      ],
+      "sha256": "d4a935b3d90462ecd1d7304f593f322880c0c69ed6a1d1e0f996d59f5f06d1d0"
+    },
+    {
+      "file": "r1-d116-3011-arch.png",
+      "approximateTicks": [
+        3011,
+        3030
+      ],
+      "sha256": "bc03aab2c718844e3a046a878fe23cb8f3c2080ef9cba010dcd344b0d217481c"
+    },
+    {
+      "file": "r1-d116-3141-arch.png",
+      "approximateTicks": [
+        3141,
+        3160
+      ],
+      "sha256": "40b415ecfb526850cef921da1a15b6be64f05c15b8d3079bb8ebe7ef0b2b6371"
+    },
+    {
+      "file": "r1-d116-3730-roof.png",
+      "approximateTicks": [
+        3731,
+        3750
+      ],
+      "sha256": "7d12d218863de45fe2751c43a1636bceb41cad4b1511f512fdeb77306a56298e"
+    },
+    {
+      "file": "r1-d116-3825-roof.png",
+      "approximateTicks": [
+        3825,
+        3844
+      ],
+      "sha256": "0b3f7ce16c3320bd4ca4056dace74d9610a0cfe54cf341e567b3b7f752a0fd43"
+    },
+    {
+      "file": "r1-d116-3897-roof.png",
+      "approximateTicks": [
+        3897,
+        3918
+      ],
+      "sha256": "3ba37aea53b75628fa07a4b6626bb05b8e9badc3b50628d64b094e1871aa4943"
+    },
+    {
+      "file": "r1-d116-3980-flag.png",
+      "approximateTicks": [
+        3981,
+        4000
+      ],
+      "sha256": "345934a7bd1ac6524551a3b81866050f0982db81082aff618cddfbb48b0fbcdf"
+    },
+    {
+      "file": "r1-d116-4029-flag.png",
+      "approximateTicks": [
+        4029,
+        4050
+      ],
+      "sha256": "a1da912d6bffe9ca5abe3cc07c121ff4ff7d1495aa0c8a9963da153bed0ff1c4"
+    },
+    {
+      "file": "r2-d0-2032-approach.png",
+      "approximateTicks": [
+        2033,
+        2052
+      ],
+      "sha256": "42b682ce479e694c558e6e970621dd3a75cc92570d268d163ae90558fa07463b"
+    },
+    {
+      "file": "r2-d0-2172-bank.png",
+      "approximateTicks": [
+        2173,
+        2190
+      ],
+      "sha256": "c0c61038d250b8f285bdd4ac0b348c918e42665e6a18eb4a03db2187190526eb"
+    },
+    {
+      "file": "r2-d0-2252-rise.png",
+      "approximateTicks": [
+        2253,
+        2270
+      ],
+      "sha256": "35cade9db62b7591bde2e988d192204a0e6dbca36474f36e35b3048da03f1c86"
+    },
+    {
+      "file": "r2-d0-2283-arrival.png",
+      "approximateTicks": [
+        2283,
+        2304
+      ],
+      "sha256": "0f4bfd62e37bf4da5b86fdaa6f374ab7acf188af00516805d3b549904a871a99"
+    },
+    {
+      "file": "r2-d0-2304-arrival.png",
+      "approximateTicks": [
+        2305,
+        2326
+      ],
+      "sha256": "06a48fd33ad3469b06581de2046943e1e69993510c641e64886e4bf535d02527"
+    },
+    {
+      "file": "r2-d0-2326-crowd.png",
+      "approximateTicks": [
+        2327,
+        2346
+      ],
+      "sha256": "2d485b8ee927bc7ec4543ee2061a6510c052bddf3664a1e1262cdbab973a8ac9"
+    },
+    {
+      "file": "r2-d0-2342-crowd.png",
+      "approximateTicks": [
+        2347,
+        2364
+      ],
+      "sha256": "a839456d1fff9cb9ada41b558dae3c8d3eddd2ec4aa0d0b760603d38b0cff85a"
+    },
+    {
+      "file": "r2-d0-2360-crowd.png",
+      "approximateTicks": [
+        2365,
+        2388
+      ],
+      "sha256": "2d6683da93562339c566b37c87939cd3b847c23c70b5d2c6639ee8b0a0443aa5"
+    },
+    {
+      "file": "r2-d0-2381-transfer.png",
+      "approximateTicks": [
+        2389,
+        2406
+      ],
+      "sha256": "ee1c6a10e5ae90d5f866ced54d0f7c7d19b25cfb7e794ce17741528ccc0b5256"
+    },
+    {
+      "file": "r2-d0-2407-transfer.png",
+      "approximateTicks": [
+        2407,
+        2430
+      ],
+      "sha256": "412482f65ba7693b26300f388207809413bcf050c79f4bbd480f86838f7caa18"
+    },
+    {
+      "file": "r2-d0-2454-transfer.png",
+      "approximateTicks": [
+        2455,
+        2478
+      ],
+      "sha256": "1414ab7d12dbf08fc2cb164ccfd6c9f776e3e16844ddd31a51daa72fbb1a0303"
+    },
+    {
+      "file": "r2-d0-2547-next.png",
+      "approximateTicks": [
+        2547,
+        2566
+      ],
+      "sha256": "84a3f78754c7b42072ad09091b4ef0471b611cc96b23cddbb3c59f1b532264c0"
+    },
+    {
+      "file": "r2-d0-2780-arch.png",
+      "approximateTicks": [
+        2781,
+        2800
+      ],
+      "sha256": "812f42dfe2d55b60002bc1e4ed5d097563cd27c697ee4b8880f6429301e7c555"
+    },
+    {
+      "file": "r2-d0-2902-arch.png",
+      "approximateTicks": [
+        2903,
+        2922
+      ],
+      "sha256": "f34c72d52ea9d13cb691bd27f2f77d3515912dba322c30f6d36cd13084cb79ce"
+    },
+    {
+      "file": "r2-d0-3032-arch.png",
+      "approximateTicks": [
+        3033,
+        3052
+      ],
+      "sha256": "c84b6691c4b42472e6462f1de69950d132befe19c06c3a32289f9a3e73c37872"
+    },
+    {
+      "file": "r2-d0-3621-roof.png",
+      "approximateTicks": [
+        3621,
+        3642
+      ],
+      "sha256": "01169c3ae0bcb0fb1ccc108c996e8e31ed25c8974ceb77873a7d233d7e4f4498"
+    },
+    {
+      "file": "r2-d0-3716-roof.png",
+      "approximateTicks": [
+        3717,
+        3738
+      ],
+      "sha256": "fd2a6c079d12bcf5e33dab39c72c4ab3a674dff17c87d7a134744e540dad1c88"
+    },
+    {
+      "file": "r2-d0-3788-roof.png",
+      "approximateTicks": [
+        3789,
+        3810
+      ],
+      "sha256": "d9d0663f44a9e4768e6451987c70447e6e5d55b41940055cf77cf9d042a7cf87"
+    },
+    {
+      "file": "r2-d0-3871-flag.png",
+      "approximateTicks": [
+        3871,
+        3892
+      ],
+      "sha256": "397824c026101b17d0366e2d9642b56edbec3ed40557df215b931e754924a00a"
+    },
+    {
+      "file": "r2-d0-3920-flag.png",
+      "approximateTicks": [
+        3921,
+        3940
+      ],
+      "sha256": "6c07372b0168abb13d61687b4f791f5167e2d67d18417742bc8b2b1a76f40418"
+    },
+    {
+      "file": "r3-d92-2038-approach.png",
+      "approximateTicks": [
+        2047,
+        2172
+      ],
+      "sha256": "e694377313047e5fdc4bbf0ce8066e2ba56679a7ede985f9f48c661680a0ccf3"
+    },
+    {
+      "file": "r3-d92-2178-bank.png",
+      "approximateTicks": [
+        2179,
+        2202
+      ],
+      "sha256": "9a64860a77ec893bd29f0c7ebae85806656d29099e55b25e3d7328ee2ec465dc"
+    },
+    {
+      "file": "r3-d92-2258-rise.png",
+      "approximateTicks": [
+        2259,
+        2282
+      ],
+      "sha256": "b31b2f3befbfbea8e95923f65a3654a787cf039cbdc81509dec68b76a44a2f64"
+    },
+    {
+      "file": "r3-d92-2308-arrival.png",
+      "approximateTicks": [
+        2309,
+        2424
+      ],
+      "sha256": "54d0bdbf4b79e763d27d878bf10f8517cc00a5f2f7ebe6234be0439b74ede53e"
+    },
+    {
+      "file": "r3-d92-2329-arrival.png",
+      "approximateTicks": [
+        2429,
+        2504
+      ],
+      "sha256": "1ca07c70f38e3076532b31642b4ec2e48779b87e3f5ce4baac038e9e2c89e1cc"
+    },
+    {
+      "file": "r3-d92-2351-crowd.png",
+      "approximateTicks": [
+        2507,
+        2574
+      ],
+      "sha256": "04a5eacbc9200b33ebc4a2aa8218b56116552a5039f7a2186bcb66a33e167834"
+    },
+    {
+      "file": "r3-d92-2367-crowd.png",
+      "approximateTicks": [
+        2575,
+        2630
+      ],
+      "sha256": "306f58115897815ee9cd42b226cc1f595194c33593e177a38c5e1d7722ba8c9d"
+    },
+    {
+      "file": "r3-d92-2385-crowd.png",
+      "approximateTicks": [
+        2631,
+        2728
+      ],
+      "sha256": "60573fe51602210534d91e1a1e263f09649a500eaa3030835ff480ff3769f045"
+    },
+    {
+      "file": "r3-d92-2406-transfer.png",
+      "approximateTicks": [
+        2729,
+        2832
+      ],
+      "sha256": "8894a393c6bc0a47b355c76d9c7e1f00672c3df17f5d1b612a31db6a18d790bd"
+    },
+    {
+      "file": "r3-d92-2432-transfer.png",
+      "approximateTicks": [
+        2849,
+        2946
+      ],
+      "sha256": "a14f5cee4eda477a1a295effeb58913b6559a3e17939ffe15ed40fc50fce2c1f"
+    },
+    {
+      "file": "r3-d92-2479-transfer.png",
+      "approximateTicks": [
+        2949,
+        2988
+      ],
+      "sha256": "7e0f3bbe9b093e2d9dada518488291003e723a9c257eb5578fe2e8a832d94c74"
+    },
+    {
+      "file": "r3-d92-2572-next.png",
+      "approximateTicks": [
+        2991,
+        3032
+      ],
+      "sha256": "5156c36375dd0c8fda2217e10adb86fa74006856787b5bf447e738533d76bdfd"
+    },
+    {
+      "file": "r3-d92-2805-arch.png",
+      "approximateTicks": [
+        3033,
+        3064
+      ],
+      "sha256": "5f8987b4e5334fba5e439dc1a6e8338b802ebd378e9cc5bc7b1940fba866f7b9"
+    },
+    {
+      "file": "r3-d92-2927-arch.png",
+      "approximateTicks": [
+        3065,
+        3092
+      ],
+      "sha256": "8657762e06e03d8695e168ea8ae4a42edbc5d5e203b412264f4e740a865e46d5"
+    },
+    {
+      "file": "r3-d92-3057-arch.png",
+      "approximateTicks": [
+        3093,
+        3126
+      ],
+      "sha256": "1900ac13807218c0fc2ab367718188b1f941b591502180a5246748194f4a3230"
+    },
+    {
+      "file": "r3-d92-3646-roof.png",
+      "approximateTicks": [
+        3649,
+        3682
+      ],
+      "sha256": "d1f069d594c77d920d13f4f29cfc5714b6115dcfd0c49a2dd750019a6e53805f"
+    },
+    {
+      "file": "r3-d92-3741-roof.png",
+      "approximateTicks": [
+        3745,
+        3828
+      ],
+      "sha256": "19da4e00ed58f9912eed4e34bd78e561612ae10276ac48a76c69060514665c7c"
+    },
+    {
+      "file": "r3-d92-3813-roof.png",
+      "approximateTicks": [
+        3835,
+        3878
+      ],
+      "sha256": "69e00564b28f05d44949024b54c4351aad4f9b679447be93150951b78385f84c"
+    },
+    {
+      "file": "r3-d92-3896-flag.png",
+      "approximateTicks": [
+        3897,
+        3932
+      ],
+      "sha256": "87cb4b2015af59a62b2eec2a0d06bcd9711b84ca9c24c66253ba8351ad9cda21"
+    },
+    {
+      "file": "r3-d92-3945-flag.png",
+      "approximateTicks": [
+        3945,
+        3980
+      ],
+      "sha256": "463536a047b99dab0ca84696b0e70d5c44402610e6eb2b5334f8572d3d38ac4a"
+    }
+  ]
+}
