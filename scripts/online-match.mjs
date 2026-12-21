@@ -150,26 +150,33 @@ async function connectRoom(creatorOnly) {
 try {
   console.log("Six automated online clients on", sha);
   const shared = await connectRoom(false);
-  // A removed placement still spends its family, including for its maker.
+  // Only the final draft spends words for all six racers.
   const draft = shared.host.getByLabel("Course piece", { exact: true });
   const arena = await shared.host.locator(".arena").boundingBox();
-  const place = async (phrase) => {
+  const clickCourse = (x) => shared.host.locator("#worldView").click({
+    position: { x: arena.x + arena.width * x, y: arena.y + arena.height * 0.45 },
+  });
+  const place = async (phrase, x = 0.193) => {
     await draft.fill(phrase);
-    await shared.host.locator("#worldView").click({
-      position: { x: arena.x + arena.width * 0.193, y: arena.y + arena.height * 0.45 },
-    });
+    await clickCourse(x);
   };
   await place("a chest with a red apple and an apple");
   await shared.host.locator("[role=status]").filter({ hasText: "once in this request" }).waitFor({ timeout: 3000 });
   await place("ladder");
   await shared.host.click("#undo");
   await place("blue ladders");
+  await clickCourse(0.193);
+  await shared.host.click("#removePiece", { timeout: 3000 });
+  await place("ladder", 0.53);
+  await place("blue ladders");
   const ladderClaim = "Pip has already created the Ladder";
   await shared.host.locator("[role=status]").filter({ hasText: ladderClaim }).waitFor({ timeout: 3000 });
+  await shared.host.click("#undo");
   await shared.host.click("#go");
   await shared.all((p) => p.waitForFunction(() => document.querySelector("time").innerText.includes("GO")));
-  await shared.all((p, i) => blocked(p, i ? "equip steps" : "ladder", [ladderClaim]));
-  console.log("One ladder claim survived Undo and blocked its maker and five rivals");
+  await buildCrossing(shared.host, "equip steps");
+  await shared.all((p) => blocked(p, "ladder", ["Pip has already created the Steps"]));
+  console.log("Undo and Remove freed the ladder. The race build blocked its maker and five rivals");
   await buildCrossing(shared.seats[2], "plank");
   await buildCrossing(shared.seats[4], "long zip line");
   await shared.all(async (p, seat) => {
