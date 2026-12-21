@@ -2,7 +2,7 @@ import { anchorPosition, attachmentLabel } from "./attachments";
 import { typingSpeed, typingTime } from "./typing";
 import { randomRoll, preference, choices, buildPriorities, recoveryChoices, jumpChoices, buildLimit } from "./raceChoices";
 import { advanceMillRoute, chalkCue, millRoute, recoverySite, releaseHint } from "./millRoute";
-import { approachChalk, chalkAdvice, chalkPlacement, chalkSupply } from "./chalkApproach";
+import { approachChalk, chalkAdvice, chalkPlacement, chalkSupply, releaseChalk } from "./chalkApproach";
 import { hints, highTools } from "./raceTools";
 import R from "@dimforge/rapier2d-deterministic-compat";
 import { instruments } from "../../audio/instruments";
@@ -3364,10 +3364,7 @@ export async function play() {
       status.textContent = notices.join(" / ") + (events.length ? " / " + status.textContent : "");
     ticks++;
     scene.racers.forEach((r, i) => {
-      const mill = millRoutes[i];
-      if (mill.pursuing && (r.finished || r.rested !== bank || r.body.translation().y > bank ||
-          r.rising || r.tether || r.mode || r.cargo || chalkSupply(scene, i) !== mill.pursuing))
-        mill.pursuing = undefined;
+      releaseChalk(scene, i, millRoutes[i]);
       if (room?.seat === 0)
         targets[ticks % staleTicks][i] = [0,
           pieceId(i, r.mode?.item ?? r.target),

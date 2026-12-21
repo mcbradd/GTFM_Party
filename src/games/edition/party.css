@@ -440,8 +440,11 @@ main:has(.touching) > p {
 }
 /* Keep the lens clear of the six badges, and keep the preview anchored
    when Remove and Cancel become available during a chalk edit. */
-.portrait-test:has(#chalkPlacement:not([hidden])) .placement-lens {
+.play-surface:has(#chalkPlacement:not([hidden])) .placement-lens {
   top: auto;
+  bottom: max(84px, 18dvh);
+}
+.portrait-test:has(#chalkPlacement:not([hidden])) .placement-lens {
   bottom: 12px;
 }
 .portrait-test:has(#chalkPlacement:not([hidden])) nav {
