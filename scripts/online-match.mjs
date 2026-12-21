@@ -359,11 +359,15 @@ try {
       }
       const hud = p.locator("#raceGoal");
       const waitForLayer = async (name) => {
-        await p.waitForFunction(
-          (label) => document.querySelector("#raceGoal").textContent.includes(label),
+        const cue = await p.waitForFunction(
+          (label) => {
+            const text = document.querySelector("#raceGoal").innerText;
+            return text.includes(label) && text;
+          },
           name,
           { timeout: 3500 },
         );
+        return cue.jsonValue();
       };
       try {
         if (i === 1 && j === 5) {
@@ -473,10 +477,10 @@ try {
             if (climb) {
               await p.keyboard.down("w");
               try {
-                await waitForLayer("Climbing");
                 // A rival's line can arrive between the prompt and the
-                // input. Check the actual movement on the shared clock.
-                const moving = await hud.innerText();
+                // input. Use the exact frame that showed the climb, even
+                // if the next one already says to release at the landing.
+                const moving = await waitForLayer("Climbing");
                 if (follow) assert.match(moving, /Climbing · Shared rope/);
                 if (moving.includes("Climbing · Shared rope")) {
                   rodeLine = true;
