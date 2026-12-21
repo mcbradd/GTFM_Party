@@ -2,10 +2,12 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+528.1** · [2f54637](https://github.com/mcbradd/GTFM_Party/commit/2f546376fa458e67697b920b8262bb6a7349bc57) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50765155475) · Built 2026-12-21T08:59:27.549Z
+Verified **v0.1.2+529.1** · [3e9d6b9](https://github.com/mcbradd/GTFM_Party/commit/3e9d6b9713c7af5de8a93e5c8c8f2264661ef976) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50766947161) · Built 2026-12-21T09:10:22.906Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-21 | [3e9d6b9](https://github.com/mcbradd/GTFM_Party/commit/3e9d6b9713c7af5de8a93e5c8c8f2264661ef976) | Verify finite chalk supplies and route six racers to the pickup (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-21 | [3d19d14](https://github.com/mcbradd/GTFM_Party/commit/3d19d14a0471e9f34b8f124e79787ce45a0eff71) | Require actual equipment for each terrain ascent (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [2f54637](https://github.com/mcbradd/GTFM_Party/commit/2f546376fa458e67697b920b8262bb6a7349bc57) | Wait for footing and hold CPU position through bumps while typing (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [59354b5](https://github.com/mcbradd/GTFM_Party/commit/59354b5e66fc27315082e460610f1880abddbd37) | Stop each CPU's stride, drift and queued jump while typing (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [b186322](https://github.com/mcbradd/GTFM_Party/commit/b1863220e703e2f78dc3c405d0c2ea5d907cd037) | Share the course geometry and word illustrations with the Chibinauts renderer (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
