@@ -357,6 +357,18 @@ try {
           const goal = await hud.innerText();
           const distance = Number(goal.match(/[→←] (\d+)/)?.[1]);
           const climbing = goal.includes("Climbing");
+          if (climbs >= 6 && !climbing && distance > 14 && distance < 80) {
+            if (key) {
+              await p.keyboard.up(key);
+              key = "";
+            } else {
+              await p.keyboard.press(goal.includes("←") ? "a" : "d", {
+                delay: Math.max(45, Math.min(145, distance * 2)),
+              });
+            }
+            await p.waitForTimeout(210);
+            continue;
+          }
           const next =
             climbing || goal.includes("↑ Jump") || distance <= 14
               ? ""
@@ -368,7 +380,13 @@ try {
             if (next) await p.keyboard.down(next);
             key = next;
           }
-          if (goal.includes("↑ Jump")) break;
+          if (goal.includes("↑ Jump")) {
+            // Fast footwear can coast past the target before the host
+            // receives key-up. Confirm the prompt after coming to rest.
+            await p.waitForTimeout(250);
+            if ((await hud.innerText()).includes("↑ Jump")) break;
+            continue;
+          }
           const climb = !key && (goal.includes("↑ Hook") || goal.includes("↑ Launch"));
           if (
             !climbing &&
