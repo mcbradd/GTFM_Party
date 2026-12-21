@@ -29,6 +29,7 @@ const shift = {
 const rotated = arm === "rotation" || arm === "varied";
 const startX = { start75: 75, start105: 105, start165: 165 }[arm];
 const sill = { sill16: 16, sill32: 32, wide16: 16, wide32: 32 }[arm];
+const cap = { cap1: 1, cap12: 12, lip12: 12 }[arm];
 const upstream = arm.startsWith("wide") ? 280 : 290;
 const terrace = rotated || arm === "landing" || arm === "terrace92" || arm === "terrace116";
 function distance(key) {
@@ -41,6 +42,7 @@ assert(
   rotated ||
     Number.isInteger(startX) ||
     Number.isInteger(sill) ||
+    Number.isInteger(cap) ||
     Number.isInteger(shift) ||
     ["control", "center", "mirror", "near", "far", "narrow", "wide", "span730", "span760"].includes(
       arm,
@@ -90,11 +92,12 @@ function transform(source, id) {
     if (startX) patch("x: near - 205,", `x: extended ? ${startX} : near - 205,`);
     // Append a rock to the shared physical terrain list. It participates in
     // placement, contacts, drawing, line casts and the usual obstacle check.
-    if (sill)
+    if (sill || cap)
       patch(
         "] as const;\n  return { sections, creek, solids };",
         `  { kind: "rock", attachmentPoint: "Single" as const, rigidity: 10,
-      x: ${upstream}, width: ${340 - upstream}, y: bank - ${sill}, bottom: bank },
+      x: ${cap ? 340 : upstream}, width: ${cap || 340 - upstream},
+      y: bank - ${sill || (arm === "lip12" ? 10 : 0)}, bottom: bank + ${cap ? 24 : 0} },
       ] as const;
       return { sections, creek, solids };`,
       );
@@ -117,6 +120,23 @@ function transform(source, id) {
         x: mill + offset + 218 - biome.profiles[index].at(-1)![0] - biome.profiles[index].at(-1)![2] / 2,`,
       );
     return source;
+  }
+  if (shore && id.endsWith("/edition/river.ts")) {
+    // travel() sees real grounding and the pre-integration body center. A
+    // post-step position alone cannot establish whether a water tool fired.
+    const walkEnd = "(terrain.path?.solids.find(s=>s.x===terrain.near&&s.bottom>bank)?.width??0)";
+    after(
+      "function travel(r: Racer, seat: number, direction: number, grounded: boolean) {",
+      "const wasCredited=r.assists.size;",
+    );
+    for (const role of ["surf", "ferry"]) {
+      after(
+        `if (use("${role}")) {`,
+        `
+      if(x>terrain.near&&x<=terrain.near+${walkEnd})
+        (r.bankUse??=[]).push([raceTick,x,y,grounded,"${role}",wasCredited,r.assists.size]);`,
+      );
+    }
   }
   if (inlet && id.endsWith("/edition/river.ts")) {
     // Read the exact ray already used by drive, plus the solver's touching
@@ -146,6 +166,7 @@ function transform(source, id) {
     `
     function traceDemo(){
       const {terrain}=scene, {near,far,mill,base,path}=terrain;
+      const walkEnd=near+(path.solids.find(s=>s.x===near&&s.bottom>bank)?.width??0);
       const {left,right}=path.creek;
       scene.racers.forEach((r,i)=>{
         if(seats[i].finish!==null)return;
@@ -155,6 +176,11 @@ function transform(source, id) {
         if(r.sprint)t.sprint=(t.sprint??0)+1;
         if(${shore} && p.x>=near && !t.arrival)
           t.arrival=[ticks,p.x,p.y,r.grace,r.body.linvel().x,r.body.linvel().y];
+        if(${shore} && walkEnd>near){
+          if(p.x>=walkEnd && !t.walkOff)t.walkOff=[ticks,p.x,p.y,r.grace,r.body.linvel().x,r.body.linvel().y];
+          if(p.x>near && p.x<=walkEnd && p.y>bank-40)
+            (t.overhang??=[]).push([ticks,p.x,p.y,r.grace,r.activeTool,r.assists.size]);
+        }
         if(p.x>=near)t.nearTick??=ticks;
         if(p.x>=far)t.farTick??=ticks;
         if(p.x>=left)t.creekTick??=ticks;
@@ -201,13 +227,15 @@ function transform(source, id) {
       const finishes=seats.map(s=>s.finish);
       globalThis.emitRace({
         room:roomSeed,profile:terrain.seed,hash:new URL(opening).hash,maker,wpm:speeds,ticks,
-        shore:${shore}?{near:terrain.near,far:terrain.far}:undefined,
+        shore:${shore}?{near:terrain.near,far:terrain.far,
+          walkEnd:terrain.near+(terrain.path.solids.find(s=>s.x===terrain.near&&s.bottom>bank)?.width??0)}:undefined,
         draws:scene.draws,censored,
         scores:censored?null:raceScores(maker,finishes),
         totals:censored?null:seats.map(s=>s.score),
         racers:scene.racers.map((r,i)=>({
           ...r.trace, finish:seats[i].finish,
           inlet:r.inlet,
+          bankUse:r.bankUse,
           built:scene.buildsBySeat[i].map(p=>p.name),
           used:scene.buildsBySeat[i].filter(p=>r.assists.has(p.useKey)).map(p=>p.name),
           assists:r.assists.size,at:r.finished?null:[r.body.translation().x,r.body.translation().y],
