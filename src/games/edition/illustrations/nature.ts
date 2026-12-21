@@ -57,7 +57,7 @@ export const nature: Record<string, [Motif, Motif]> = {
   crude: ["drop", "flagBlack"],
   life: ["sprout", "heart"],
   living: ["heart", "leaf"],
-  breed: ["paw", "group"],
+  breed: ["dog", "paw"],
   ecosystem: ["tree", "bird"],
   globe: ["globe", "pin"],
   river: ["wave", "tree"],

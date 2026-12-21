@@ -1,0 +1,21 @@
+import type { Motif } from "./motifs";
+export const symbol: Record<string, [Motif, Motif]> = {
+  heck: ["alert", "quote"],
+  mopa: ["letter", "bracket"],
+  oc: ["ring", "c"],
+  quadra: ["grid", "die"],
+  que: ["question", "quote"],
+  rp: ["quote", "p"],
+  tau: ["tau", "bar"],
+  p: ["p", "pen"],
+  a: ["a", "apple"],
+  x: ["knot", "target"],
+  b: ["b", "bee"],
+  per: ["percent", "unit"],
+  c: ["c", "cat"],
+  d: ["d", "dog"],
+  f: ["f", "fish"],
+  aa: ["a", "a"],
+  obsf: ["mask", "bracket"],
+  z: ["z", "bolt"],
+};

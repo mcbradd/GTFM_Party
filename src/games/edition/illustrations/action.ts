@@ -47,7 +47,7 @@ export const action: Record<string, [Motif, Motif]> = {
   breeding: ["paw", "heart"],
   decline: ["chart", "down"],
   creation: ["brush", "sprout"],
-  termination: ["stop", "flag"],
+  termination: ["stop", "scissors"],
   hold: ["hand", "box"],
   build: ["hammer", "house"],
   chlorination: ["drop", "flask"],

@@ -9,9 +9,18 @@ import {
 } from "./actions";
 import { rigs } from "./airspace";
 import { markings } from "./english";
+import { drinkArt } from "./illustrations/drinks";
+import { foodArt } from "./illustrations/food";
+import { motorArt } from "./illustrations/motors";
 import { portrait } from "./illustrations/portrait";
+import { hasIllustratedTrait, traitArt } from "./illustrations/traits";
+import { surfaceArt } from "./illustrations/surfaces";
 import { timeDials } from "./illustrations/time";
 import { illustration, vignette } from "./illustrations/vignette";
+import { wildlife } from "./illustrations/wildlife";
+import { propArt } from "./illustrations/propArt";
+import { marineArt } from "./illustrations/marine";
+import { finishProp, fullProp } from "./illustrations/finishing";
 import { focusedTag } from "./itemIdentity";
 import { courier as expedition, millwater, pressColors } from "./millwater";
 import { objectiveTiles, palette, pixelLayer } from "./pixelArt";
@@ -374,6 +383,25 @@ export function painter(c: CanvasRenderingContext2D) {
       }
       c.restore();
     }
+    c.save();
+    c.translate(p.x, p.y);
+    c.rotate(angle);
+    finishProp(c, o, time);
+    c.restore();
+    if (o.h <= 32) {
+      c.save();
+      c.translate(p.x, p.y);
+      c.rotate(angle);
+      surfaceArt(c, o.word, o.w, o.h, time);
+      c.restore();
+    }
+    if (o.modifiers.length) {
+      c.save();
+      c.translate(p.x, p.y);
+      c.rotate(angle);
+      traitArt(c, o, time);
+      c.restore();
+    }
     if (o.concept === "time" && o.hasBelt) {
       c.save();
       c.translate(p.x, p.y);
@@ -387,7 +415,9 @@ export function painter(c: CanvasRenderingContext2D) {
       c.translate(p.x, p.y);
       c.rotate(angle);
       const label = [o.emblem, o.icon && o.word].filter(Boolean).join(" ");
-      if (o.art === "stairs") c.translate(o.w * 0.28, o.h * 0.29);
+      if (o.concept === "money") {
+        c.scale(o.w / 51, o.h / 46);
+      } else if (o.art === "stairs") c.translate(o.w * 0.28, o.h * 0.29);
       else if (o.art === "highrise" || o.art === "treehouse") c.translate(-o.w * 0.26, -o.h * 0.23);
       else if (o.art === "bed") c.translate(o.w * 0.25, -o.h * 0.12);
       else if (o.w > 3 * o.h) {
@@ -1381,7 +1411,19 @@ export function painter(c: CanvasRenderingContext2D) {
         );
       }
     }
-    if (!o.pattern && recognitionArt(c, o.word, w, h, time, o.sampleColor ? o.color : undefined)) {
+    if (
+      ((!o.pattern || (o.word === "shuttle" && o.pattern === "checked")) &&
+        motorArt(c, o, time, riderFacing)) ||
+      ((!o.pattern || !o.modifiers.some((m) => m === "striped" || m === "spotted")) &&
+        wildlife(c, o, time, riderFacing)) ||
+      (!o.pattern &&
+        (marineArt(c, o, time, riderFacing) ||
+          fullProp(c, o, time) ||
+          propArt(c, o, time) ||
+          drinkArt(c, o, time) ||
+          foodArt(c, o, time) ||
+          recognitionArt(c, o.word, w, h, time, o.sampleColor ? o.color : undefined)))
+    ) {
       c.restore();
       return;
     }
@@ -4124,7 +4166,12 @@ export function painter(c: CanvasRenderingContext2D) {
     if (o.art === "carpet") {
       for (let x = 10 - w / 2; x < w / 2 - 4; x += 14) box(x, 3 - h / 2, 4, h - 6, cream);
     }
-    if (o.noun === "crate" && !o.art && !illustration(o.concept, o.word)) {
+    if (
+      o.noun === "crate" &&
+      !o.art &&
+      !illustration(o.concept, o.word) &&
+      !(o.word === "block" && o.modifiers.some(hasIllustratedTrait))
+    ) {
       path(
         ink,
         5 - w / 2,

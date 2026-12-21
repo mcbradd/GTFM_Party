@@ -1,0 +1,20 @@
+import type { Motif } from "./motifs";
+export const material: Record<string, [Motif, Motif]> = {
+  glass: ["window", "spark"],
+  pane: ["window", "bar"],
+  wool: ["sheep", "cloud"],
+  yarn: ["roll", "sheep"],
+  clay: ["jug", "mountain"],
+  aluminum: ["can", "spark"],
+  lead: ["weight", "rock"],
+  bronze: ["coin", "rock"],
+  brass: ["gear", "coin"],
+  petroleum: ["drop", "flame"],
+  glue: ["bottle", "chain"],
+  powder: ["cloud", "jar"],
+  varnish: ["brush", "jar"],
+  material: ["roll", "shirt"],
+  plastic: ["bottle", "loop"],
+  ivory: ["bone", "gem"],
+  plaster: ["wall", "drop"],
+};
