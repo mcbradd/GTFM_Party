@@ -104,7 +104,7 @@ export function millwater(
   }
   for (const p of shelves) {
     if (p.y + 48 < top || p.y > bottom || !visible(p.x, p.width)) continue;
-    if (terrain.generation === 7 && p.kind === "viaduct" &&
+    if (terrain.generation !== 6 && p.kind === "viaduct" &&
         p.bearings.some(b => b.foot === "bank" || b.foot === "bed")) {
       // Span both lower arch heads and the overhang with a single riveted
       // face inside the 48-unit slab. Only the walkable lip catches light.
