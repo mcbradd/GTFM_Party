@@ -23,6 +23,54 @@ const score=(ticks,maker)=>{
  const adjustment=ticks[maker]===null?-5:1;
  return {beats,adjustment,points:beats.map((x,i)=>x+(i===maker?adjustment:0))};
 };
+// Reproduce the two missed finishes whose remaining viable action is
+// an ordinary jump with newly equipped gear after the ground claims.
+async function checkJump(profile,maker,focus,word,expected){
+ const p=await b.open({profile,maker,focus,humans:[],block:0,seconds:45},prepare);
+ try{
+   const rounds=await p.evaluate(({maker,focus})=>{
+     const rows=[];
+     for(let i=0;i<=maker;i++){
+       qa.start();qa.run();
+       const {finish,totals,draws,replies,hash}=qa.result();
+       const data={finish,totals,hash};
+       if(i===maker){
+         const trace=qa.trace.map(seats=>seats[focus]);
+         const roof=trace.findIndex(s=>s[9]===-2305);
+         const credit=trace.findIndex((s,t)=>t>roof&&s[7].length===3);
+         Object.assign(data,{
+           roof,credit,hint:qa.summit,priorUses:trace[roof][7],finalUses:trace[credit][7],
+           active:trace[credit][19],floor:trace[credit][9],height:trace[credit][4],
+           draft:draws.filter(r=>r[2]===focus&&r[6]),
+           reply:replies.filter(r=>r[2]===focus&&r[1]>roof),
+           wrongMove:trace.slice(roof,credit).some(s=>s[1]==='walk'||s[1]==='drop'),
+         });
+       }
+       rows.push(data);
+     }
+     return rows;
+   },{maker,focus});
+   const row=rounds.at(-1);
+   let totals=Array(6).fill(0);
+   for(const [i,r] of rounds.entries()){
+     const {points}=score(r.finish,i);
+     totals=totals.map((x,k)=>x+points[k]);
+     assert.deepEqual(totals,r.totals);
+   }
+   assert.equal(row.finish[focus],expected);
+   assert.equal(row.draft.length,1);
+   assert.deepEqual(row.draft[0].slice(3),['equip '+word,row.draft[0][4],2,'jump']);
+   assert.equal(row.reply.length,1);
+   assert.deepEqual(row.reply[0].slice(3),['equip '+word,2,3]);
+   assert.deepEqual(row.hint,[[row.roof,'For jumps · Try equip '+word],[row.reply[0][1]+1,null]]);
+   assert.equal(row.priorUses.length,2); assert.deepEqual(row.finalUses,[...row.priorUses,word]);
+   assert(row.credit>row.reply[0][1]&&row.credit<expected);
+   assert(row.height+24<row.floor-2);assert.equal(row.active,'brake');assert(!row.wrongMove);
+   const host=save(profile+'.host',await p.evaluate(()=>JSON.stringify(qa.trace)));
+   console.log(profile,'jump using',word,row.finish);
+   return {profile,maker,focus,host,rounds};
+ }finally{await p.close()}
+}
 async function check(id,mode){
  const task=structuredClone(inputs[id]),mixed=id===80849;
  const name=id+'-'+mode;
@@ -81,6 +129,9 @@ async function check(id,mode){
      const response=row.replies.filter(r=>r[2]===who&&r[1]>roof);
      assert.deepEqual(response.map(r=>r.slice(3)),[['equip skis',2,2],['equip bicycle',2,3]]);
      assert.deepEqual(drop.length,1);
+     const attempts=row.draws.filter(r=>r[2]===who&&r[6]);
+     assert.deepEqual(attempts.map(d=>[d[3],d[6]]),[['equip skis','ground'],['equip bicycle','ground']]);
+     assert(attempts[0][1]<3880&&attempts[0][4]>3880);
      const reset=await p.evaluate(()=>{
        qa.start();qa.run(90);
        return [qa.trace.length,JSON.stringify(qa.trace)===JSON.stringify(qa.guest.trace),
@@ -136,5 +187,7 @@ try{
    for(const r of results)if(r.status==='rejected')console.error(r.reason);else{races.push(r.value);console.log(r.value.name,r.value.finish)}
  }
  assert.equal(races.length,panel.length);
- fs.writeFileSync(resolve(out,'checks.json'),JSON.stringify({tree,races},null,2));
+ const jumps=[];
+ for(const cfg of [[344513,0,0,'anchor',4472],[351671,1,4,'brake',4598]])jumps.push(await checkJump(...cfg));
+ fs.writeFileSync(resolve(out,'checks.json'),JSON.stringify({tree,races,jumps},null,2));
 }finally{await b.close()}

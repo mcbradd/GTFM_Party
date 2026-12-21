@@ -1,5 +1,5 @@
 {
-  "tree": "10868a37115076a7aa55df5f6b87208fd71665cc",
+  "tree": "66a19081edc12aad87720b064c070b6f448f2b61",
   "races": [
     {
       "name": "11551-near",
@@ -122,7 +122,7 @@
       ],
       "hashes": {
         "host": "4b8645c89a09d417178ffbe3357281fdfe1cc42967b8eb036108fc9592989b49",
-        "actions": "efbf9e25b2edaeb44f6f57f264378379e01267ba1d74ad9de3ec97908aecdc3f"
+        "actions": "6b61fe4b14b23193e63bed51d2372a9a477274a972f27ce5bf7861a18ae14291"
       },
       "first": [
         2231,
@@ -304,7 +304,7 @@
       ],
       "hashes": {
         "host": "420d182a545ad2fa1ebe76f7d83199fd9f7a9d3924160c197317333159941d7c",
-        "actions": "abedced6b87935234159a5ebcc34ac884047410492e2d90c253074e02a187a4a"
+        "actions": "97b31252e5d094d37a0c30a46de339c741ebc44db56295db9625fb1f06d5acab"
       },
       "first": [
         2231,
@@ -514,7 +514,7 @@
       ],
       "hashes": {
         "host": "29e8a3ec497e951ca04c73a8b7c0aa1a935ad00083a4c78e8d06c2689285bdbb",
-        "actions": "8573e25f9b6389ef054ef3748bfc06320a8d09145bbd41a1549b059328f83604"
+        "actions": "9d36b9710de3ce6699adab0169d4d2f8c5b1a95fd29efb49f2cf478cc2b872fd"
       },
       "first": [
         2325,
@@ -693,7 +693,7 @@
       ],
       "hashes": {
         "host": "1cf3d392ce21865c2dd5a67b4b6f9f5bcd773dfca655d0d9aa0bfa0ff79318d6",
-        "actions": "78c394fb26908d88c36fadb712a075d072a588ccdbe76f21771d5e8977d0ae04"
+        "actions": "0f2828507b93914a06abfe7084871ca3e9bad310e5c14c543a2a6620fad7df90"
       },
       "first": [
         2325,
@@ -872,7 +872,7 @@
       ],
       "hashes": {
         "host": "bf3d033ad65cfc2ec189b8338e04444ac2571e209a3497fabb7631e0e1033eb2",
-        "actions": "84b977ef9b3a371c9945b680d995eef165a0187cfe42d9678de24bfa064c3f31"
+        "actions": "a563c2cfc8428f823c5f1ffa7cc03ff83629393de990062192d5adfe735f27cc"
       },
       "first": [
         2506,
@@ -1051,7 +1051,7 @@
       ],
       "hashes": {
         "host": "a4afa07e28081119052cb7f29e39eb3d4e51894bdaf445ba7ca164da03452712",
-        "actions": "4e7d37ceeff284ad031467820510ac6aaa13cf0faac61b1b68d3856e3018fada"
+        "actions": "25983fe24c03aaaba0b4da0a32f22acaafa311b16ca4ef95d73695f29c56e747"
       },
       "first": [
         2506,
@@ -1249,7 +1249,7 @@
       ],
       "hashes": {
         "host": "280303001a7b53ffe83b754184045948f04a6edfba9bad8a4a03332f4b729365",
-        "actions": "e30cbc2b8318b034820c0897354c0059b7ead17cb6fc623c07b75ffb7b0c1389",
+        "actions": "639aa37e095803c82874f05bf3be97ed83d5e3fe50a216a65bd4ddd6802934aa",
         "guest": "280303001a7b53ffe83b754184045948f04a6edfba9bad8a4a03332f4b729365"
       },
       "checked": 26318,
@@ -1284,7 +1284,7 @@
           "equip skis",
           4056,
           2,
-          true
+          "ground"
         ],
         [
           3,
@@ -1293,7 +1293,7 @@
           "equip bicycle",
           4455,
           2,
-          true
+          "ground"
         ]
       ],
       "movement": [
@@ -1362,6 +1362,173 @@
           null,
           0
         ]
+      ]
+    }
+  ],
+  "jumps": [
+    {
+      "profile": 344513,
+      "maker": 0,
+      "focus": 0,
+      "host": "6031e790baefdb8f6360927f411b89f5bbdc8019dbf8919e8e21969122029a8d",
+      "rounds": [
+        {
+          "finish": [
+            4472,
+            5287,
+            4622,
+            3916,
+            5135,
+            4172
+          ],
+          "totals": [
+            4,
+            0,
+            2,
+            5,
+            1,
+            4
+          ],
+          "hash": "#race=6.%5B344513%2C%5B728%2C268%5D%2C%5B%5B%22fixed%20tiny%20crate%22%2C242%2C300.75%5D%5D%2Cfalse%2C0%5D",
+          "roof": 3704,
+          "credit": 4332,
+          "hint": [
+            [
+              3704,
+              "For jumps · Try equip anchor"
+            ],
+            [
+              4273,
+              null
+            ]
+          ],
+          "priorUses": [
+            "fins",
+            "stick"
+          ],
+          "finalUses": [
+            "fins",
+            "stick",
+            "anchor"
+          ],
+          "active": "brake",
+          "floor": -2305,
+          "height": -2394.935791015625,
+          "draft": [
+            [
+              0,
+              3708,
+              0,
+              "equip anchor",
+              4270,
+              2,
+              "jump"
+            ]
+          ],
+          "reply": [
+            [
+              0,
+              4272,
+              0,
+              "equip anchor",
+              2,
+              3
+            ]
+          ],
+          "wrongMove": false
+        }
+      ]
+    },
+    {
+      "profile": 351671,
+      "maker": 1,
+      "focus": 4,
+      "host": "80af321cdb5a1bfcf72839629e6c7d74e2145fe3423e3e3fb9e019e3b33c116a",
+      "rounds": [
+        {
+          "finish": [
+            4148,
+            4705,
+            4172,
+            5328,
+            4662,
+            3868
+          ],
+          "totals": [
+            5,
+            1,
+            3,
+            0,
+            2,
+            5
+          ],
+          "hash": "#race=6.%5B351671%2C%5B728%2C268%5D%2C%5B%5B%22fixed%20tiny%20crate%22%2C242%2C300.75%5D%5D%2Cfalse%2C0%5D"
+        },
+        {
+          "finish": [
+            5003,
+            4810,
+            4123,
+            null,
+            4598,
+            4006
+          ],
+          "totals": [
+            6,
+            4,
+            7,
+            0,
+            5,
+            10
+          ],
+          "hash": "#race=6.%5B351671%2C%5B728%2C268%5D%2C%5B%5B%22fixed%20tiny%20crate%22%2C242%2C300.75%5D%5D%2Cfalse%2C0%5D",
+          "roof": 3861,
+          "credit": 4458,
+          "hint": [
+            [
+              3861,
+              "For jumps · Try equip brake"
+            ],
+            [
+              4399,
+              null
+            ]
+          ],
+          "priorUses": [
+            "board",
+            "bat"
+          ],
+          "finalUses": [
+            "board",
+            "bat",
+            "brake"
+          ],
+          "active": "brake",
+          "floor": -2305,
+          "height": -2394.935791015625,
+          "draft": [
+            [
+              1,
+              3864,
+              4,
+              "equip brake",
+              4397,
+              2,
+              "jump"
+            ]
+          ],
+          "reply": [
+            [
+              1,
+              4398,
+              4,
+              "equip brake",
+              2,
+              3
+            ]
+          ],
+          "wrongMove": false
+        }
       ]
     }
   ]

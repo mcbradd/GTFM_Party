@@ -52,7 +52,7 @@ function transform(source,id){
    `);
  }
  after('drafts[s.i] = { phrase, words, due: ticks + Math.ceil(timing.seconds / scene.dt) };',
-   'qa.draws.push([maker,ticks,s.i,phrase,drafts[s.i].due,own.length,typeof recovery==="boolean"&&recovery]);');
+   'qa.draws.push([maker,ticks,s.i,phrase,drafts[s.i].due,own.length,recovery??null]);');
  after('receive(s.i, ["buildCrossing", turn(), draft.phrase]);',
    'qa.replies.push([maker,ticks,s.i,draft.phrase,count,own.length]);');
  patch("        return move;",`
@@ -77,6 +77,13 @@ function transform(source,id){
      }
    }
    function snap(){
+     if(qa.test.focus!==undefined&&qa.test.maker===maker){
+       const i=qa.test.focus,r=scene.racers[i];
+       if(r.rested<=scene.terrain.base){
+         const hint=recoveryHint(i)??null;
+         if(!qa.summit||qa.summit.at(-1)?.[1]!==hint)(qa.summit??=[]).push([ticks,hint]);
+       }
+     }
      qa.trace.push(scene.racers.map((r,i)=>{
        const p=r.body.translation(), route=${route};
        return [route?.side??null,route?.phase??null,r.layer,p.x,p.y,r.chalk?.doses??0,
