@@ -117,6 +117,7 @@ export function field(
   bank: number,
   mill: number,
   bed: (x: number, half: number) => number,
+  tower: { upperOffset: number; landingWidth: number },
 ) {
   const shelves: Shelf[] = [];
   const below: Shelf[] = [];
@@ -131,7 +132,8 @@ export function field(
           : domain[0];
     if (!kind || kind === "air" || kind === "right") continue;
     const col = i % size;
-    const x = col === 7 ? mill + 218 : Math.round((col + 0.5) * pitch);
+    const first = i < size * 2;
+    const x = col === 7 ? mill + 218 + (first ? 0 : tower.upperOffset) : Math.round((col + 0.5) * pitch);
     const jitter = ((Math.imul(seed + 37 * i, 0x45d9f3b) >>> 16) % 97) - 48;
     const y = bank - Math.floor(i / size) * pitch + (kind === "mill" || col === 7 ? 0 : jitter);
     const halfWidth = bearingHalf[kind];
@@ -180,7 +182,7 @@ export function field(
         break;
       }
       case "viaduct":
-        add(kind, x, y + 54, 368, [base]);
+        add(kind, x, y + 54, first ? tower.landingWidth : 368, [base]);
         break;
       case "crag":
         add(kind, x, y + 54, 280 + (jitter % 22) * 2, [base]);

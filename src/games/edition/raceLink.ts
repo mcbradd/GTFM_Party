@@ -1,14 +1,21 @@
 import { ceiling } from "./collapse";
 import { courseBounds, type Idea, type Point, type Prop, type river } from "./river";
-import { millwaterTerrain } from "./terrain";
+import { type CourseGeneration, millwaterTerrain } from "./terrain";
 import { coursePiece, legacyPlaceName, legacySharedPiece } from "./words";
 
 type Scene = ReturnType<typeof river>;
-const prefix = "#race=6.";
+const prefix = /^#race=([4567])\./;
+
+// Versions 4 and 5 need word migration, but all three older formats
+// reconstruct the same tower. Choose it before creating any colliders.
+export function replayGeneration(hash: string): CourseGeneration | undefined {
+  const header = prefix.exec(hash);
+  if (header) return header[1] === "7" ? 7 : 6;
+}
 
 function layoutFrom(hash: string) {
 
-  const header = /^#race=([456])\./.exec(hash);
+  const header = prefix.exec(hash);
   if (!header) return;
   const data = JSON.parse(decodeURIComponent(hash.slice(header[0].length)));
   if (Array.isArray(data) && data.length === 5) return { version: Number(header[1]), data };
@@ -55,8 +62,8 @@ export function parcelClear(scene: Scene, at: Point) {
   );
 }
 
-export function courseHash(layout: RaceLayout, switches = false, snacks = 0) {
-  return prefix + encodeURIComponent(JSON.stringify([...layout, switches, snacks]));
+export function courseHash(layout: RaceLayout, switches = false, snacks = 0, generation: CourseGeneration = 7) {
+  return "#race=" + generation + "." + encodeURIComponent(JSON.stringify([...layout, switches, snacks]));
 }
 
 export function raceLink(scene: Scene) {
@@ -69,7 +76,7 @@ export function raceLink(scene: Scene) {
       ? [p.name, ...pair(p.body.translation()), p.placementGroup.source, p.placementGroup.index]
       : [p.name, ...pair(p.body.translation())]),
   ];
-  const hash = courseHash(layout, scene.requireSwitch, scene.snackGoal);
+  const hash = courseHash(layout, scene.requireSwitch, scene.snackGoal, scene.terrain.generation);
   return location.origin + location.pathname + hash;
 }
 
@@ -95,7 +102,7 @@ export function replayProfile(hash: string) {
 export function openRace(scene: Scene, hash: string) {
   try {
     const layout = layoutFrom(hash);
-    if (!layout) return false;
+    if (!layout || replayGeneration(hash) !== scene.terrain.generation) return false;
     const [profile, parcel, rows, switches, count] = layout.data;
     if (
       profile !== scene.terrain.seed ||
