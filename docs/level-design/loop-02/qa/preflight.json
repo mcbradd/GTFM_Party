@@ -1,0 +1,865 @@
+{
+  "stock": {
+    "tree": "9153133e2164e919a8401a205e56f808baf36a3d",
+    "observer": "8442a9a2839a8dbe18f308f16043fe7cc071407de96c0cb8ea8cf17969b0b959",
+    "instrument": "1e4f4859f4c51571229fccb7e0d3ed2a94c857bfea9eb0d6e78fcb722fe74d7c",
+    "ui": "35c37f60adb93b4f559252f0cddb081176dca5d8fa37d3e89b777d0d37f3aac7",
+    "room": 16374,
+    "seconds": 45,
+    "races": 6,
+    "revision": "6515e701331f46fb97940c3d0ab8874729877351",
+    "rounds": [
+      {
+        "maker": 0,
+        "hash": "#race=6.%5B98244%2C%5B728%2C268%5D%2C%5B%5B%22fixed%20tiny%20crate%22%2C242%2C300.75%5D%5D%2Cfalse%2C0%5D",
+        "finishes": [
+          4855,
+          4083,
+          null,
+          3813,
+          3818,
+          3790
+        ],
+        "points": [
+          2,
+          2,
+          0,
+          4,
+          3,
+          5
+        ],
+        "totals": [
+          2,
+          2,
+          0,
+          4,
+          3,
+          5
+        ]
+      },
+      {
+        "maker": 1,
+        "hash": "#race=6.%5B98245%2C%5B805%2C290%5D%2C%5B%5D%2Cfalse%2C0%5D",
+        "finishes": [
+          4843,
+          4080,
+          5242,
+          3895,
+          3894,
+          3987
+        ],
+        "points": [
+          1,
+          3,
+          0,
+          4,
+          5,
+          3
+        ],
+        "totals": [
+          3,
+          5,
+          0,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "maker": 2,
+        "hash": "#race=6.%5B98246%2Cnull%2C%5B%5B%22fixed%20tiny%20triggered%20bell%22%2C228%2C306.79998779296875%5D%5D%2Ctrue%2C0%5D",
+        "finishes": [
+          4863,
+          4090,
+          null,
+          3977,
+          3973,
+          4457
+        ],
+        "points": [
+          1,
+          3,
+          -5,
+          4,
+          5,
+          2
+        ],
+        "totals": [
+          4,
+          8,
+          -5,
+          12,
+          13,
+          10
+        ]
+      },
+      {
+        "maker": 3,
+        "hash": "#race=6.%5B98247%2Cnull%2C%5B%5B%22left%20dragon%22%2C620%2C269%5D%5D%2Cfalse%2C0%5D",
+        "finishes": [
+          4886,
+          4273,
+          null,
+          3951,
+          3900,
+          4045
+        ],
+        "points": [
+          1,
+          2,
+          0,
+          5,
+          5,
+          3
+        ],
+        "totals": [
+          5,
+          10,
+          -5,
+          17,
+          18,
+          13
+        ]
+      },
+      {
+        "maker": 4,
+        "hash": "#race=6.%5B98248%2C0%2C%5B%5B%22fixed%20tiny%20crate%22%2C250%2C300.75%5D%5D%2Cfalse%2C0%5D",
+        "finishes": [
+          4204,
+          3990,
+          null,
+          3923,
+          3926,
+          3913
+        ],
+        "points": [
+          1,
+          2,
+          0,
+          4,
+          4,
+          5
+        ],
+        "totals": [
+          6,
+          12,
+          -5,
+          21,
+          22,
+          18
+        ]
+      },
+      {
+        "maker": 5,
+        "hash": "#race=6.%5B98249%2C%5B728%2C268%5D%2C%5B%5B%22fixed%20tiny%20crate%22%2C242%2C300.75%5D%5D%2Cfalse%2C0%5D",
+        "finishes": [
+          null,
+          4566,
+          5062,
+          3875,
+          3910,
+          4234
+        ],
+        "points": [
+          0,
+          2,
+          1,
+          5,
+          4,
+          4
+        ],
+        "totals": [
+          6,
+          14,
+          -4,
+          26,
+          26,
+          22
+        ]
+      }
+    ]
+  },
+  "boundary": [
+    {
+      "x": 3048,
+      "rejected": "Rejected course #race=6.%5B271325%2C%5B728%2C268%5D%2C%5B%5B%22fixed%20tiny%20crate%22%2C242%2C300.75%5D%2C%5B%22fixed%20stone%22%2C3170%2C285%5D%2C%5B%22umbrella%22%2C3048%2C293%5D%5D%2Cfalse%2C0%5D"
+    },
+    {
+      "x": 3080,
+      "rejected": "Rejected course #race=6.%5B271325%2C%5B728%2C268%5D%2C%5B%5B%22fixed%20tiny%20crate%22%2C242%2C300.75%5D%2C%5B%22fixed%20stone%22%2C3170%2C285%5D%2C%5B%22umbrella%22%2C3080%2C293%5D%5D%2Cfalse%2C0%5D"
+    },
+    {
+      "x": 3090,
+      "opened": "#race=6.%5B271325%2C%5B728%2C268%5D%2C%5B%5B%22fixed%20tiny%20crate%22%2C242%2C300.75%5D%2C%5B%22fixed%20stone%22%2C3170%2C285%5D%2C%5B%22umbrella%22%2C3090%2C293%5D%5D%2Cfalse%2C0%5D"
+    }
+  ],
+  "validation": {
+    "tree": "9153133e2164e919a8401a205e56f808baf36a3d",
+    "observer": "8442a9a2839a8dbe18f308f16043fe7cc071407de96c0cb8ea8cf17969b0b959",
+    "profiles": [
+      89796,
+      61248,
+      247698,
+      264090,
+      241842,
+      262896,
+      96798,
+      171103,
+      247303,
+      134587,
+      14437,
+      268255,
+      54319,
+      112711,
+      242708,
+      55442,
+      287924,
+      36314,
+      176480,
+      53684,
+      79736,
+      149631,
+      8565,
+      202869,
+      80745,
+      273117,
+      139233,
+      164277,
+      268444,
+      130066,
+      285478,
+      28954,
+      205072,
+      42292,
+      172168,
+      199349,
+      266771,
+      80849,
+      194975,
+      236819,
+      1925,
+      271325
+    ],
+    "variantsByArm": {
+      "base": 336,
+      "stock": 336,
+      "trial": 336,
+      "center": 336,
+      "clear": 336,
+      "rotate1": 336,
+      "rotate2": 336,
+      "remote": 336
+    },
+    "attempts": 2688,
+    "distinctHashes": 877,
+    "failed": []
+  },
+  "access": {
+    "tree": "9153133e2164e919a8401a205e56f808baf36a3d",
+    "fixed": {
+      "profile": 103175,
+      "room": 17195,
+      "layout": 5,
+      "block": 1
+    },
+    "seconds": 45,
+    "layout": "#race=6.%5B103175%2C%5B728%2C268%5D%2C%5B%5B%22fixed%20tiny%20crate%22%2C242%2C300.75%5D%5D%2Cfalse%2C0%5D",
+    "placer": {
+      "seat": 2,
+      "phrase": "climbing chalk",
+      "tick": 1746,
+      "due": 1962,
+      "corrections": 1,
+      "submitted": 1962,
+      "accepted": true
+    },
+    "wpm": [
+      66.30003670086246,
+      76.72359574933881,
+      99.20191574666362,
+      54.03760267329548,
+      37.64549520505227,
+      55.32145409127639
+    ],
+    "bag": [
+      1963,
+      3107.721435546875,
+      296.0095520019531,
+      0,
+      2
+    ],
+    "minimumGaps": [
+      3.5385971069335938,
+      2.3369140625,
+      2.5478515625,
+      2.8564453125,
+      2.0205078125,
+      1.789306640625
+    ],
+    "walk": [
+      {
+        "first": 2112,
+        "at": [
+          3072.182861328125,
+          296.0095520019531
+        ],
+        "aim": 3080,
+        "bag": [
+          3107.721435546875,
+          296.0095520019531
+        ],
+        "prior": [
+          0,
+          true
+        ],
+        "steps": 2
+      },
+      {
+        "first": 1963,
+        "at": [
+          3073.384521484375,
+          297.01324462890625
+        ],
+        "aim": 3080,
+        "bag": [
+          3107.721435546875,
+          296.0095520019531
+        ],
+        "prior": [
+          0,
+          false
+        ],
+        "steps": 1
+      },
+      {
+        "first": 1962,
+        "at": [
+          3073.173583984375,
+          296.0095520019531
+        ],
+        "aim": 3080,
+        "bag": [
+          3107.721435546875,
+          296.0095520019531
+        ],
+        "prior": [
+          0,
+          true
+        ],
+        "steps": 1
+      },
+      {
+        "first": 2551,
+        "at": [
+          3072.423583984375,
+          298.7052001953125
+        ],
+        "aim": 3080,
+        "bag": [
+          3107.721435546875,
+          296.0095520019531
+        ],
+        "prior": [
+          0,
+          false
+        ],
+        "steps": 1
+      },
+      {
+        "first": 2351,
+        "at": [
+          3073.700927734375,
+          298.2249755859375
+        ],
+        "aim": 3080,
+        "bag": [
+          3107.721435546875,
+          296.0095520019531
+        ],
+        "prior": [
+          0,
+          false
+        ],
+        "steps": 1
+      },
+      {
+        "first": 2164,
+        "at": [
+          3073.55908203125,
+          296.9493713378906
+        ],
+        "aim": 3080,
+        "bag": [
+          3107.721435546875,
+          296.0095520019531
+        ],
+        "prior": [
+          0,
+          false
+        ],
+        "steps": 1
+      }
+    ],
+    "races": [
+      {
+        "mask": 0,
+        "sign": 1,
+        "contact": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "finish": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "score": [
+          -5,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "mask": 1,
+        "sign": 1,
+        "contact": [
+          2114,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "finish": [
+          3879,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "score": [
+          6,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "mask": 2,
+        "sign": 1,
+        "contact": [
+          null,
+          1964,
+          null,
+          null,
+          null,
+          null
+        ],
+        "finish": [
+          null,
+          3733,
+          null,
+          null,
+          null,
+          null
+        ],
+        "score": [
+          -5,
+          5,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "mask": 4,
+        "sign": 1,
+        "contact": [
+          null,
+          null,
+          1963,
+          null,
+          null,
+          null
+        ],
+        "finish": [
+          null,
+          null,
+          3861,
+          null,
+          null,
+          null
+        ],
+        "score": [
+          -5,
+          0,
+          5,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "mask": 8,
+        "sign": 1,
+        "contact": [
+          null,
+          null,
+          null,
+          2552,
+          null,
+          null
+        ],
+        "finish": [
+          null,
+          null,
+          null,
+          4319,
+          null,
+          null
+        ],
+        "score": [
+          -5,
+          0,
+          0,
+          5,
+          0,
+          0
+        ]
+      },
+      {
+        "mask": 16,
+        "sign": 1,
+        "contact": [
+          null,
+          null,
+          null,
+          null,
+          2352,
+          null
+        ],
+        "finish": [
+          null,
+          null,
+          null,
+          null,
+          4221,
+          null
+        ],
+        "score": [
+          -5,
+          0,
+          0,
+          0,
+          5,
+          0
+        ]
+      },
+      {
+        "mask": 32,
+        "sign": 1,
+        "contact": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          2165
+        ],
+        "finish": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          3958
+        ],
+        "score": [
+          -5,
+          0,
+          0,
+          0,
+          0,
+          5
+        ]
+      },
+      {
+        "mask": 21,
+        "sign": 1,
+        "contact": [
+          2114,
+          null,
+          1963,
+          null,
+          2352,
+          null
+        ],
+        "finish": [
+          3879,
+          null,
+          3861,
+          null,
+          4221,
+          null
+        ],
+        "score": [
+          5,
+          0,
+          5,
+          0,
+          3,
+          0
+        ]
+      },
+      {
+        "mask": 42,
+        "sign": 1,
+        "contact": [
+          null,
+          1964,
+          null,
+          2552,
+          null,
+          2165
+        ],
+        "finish": [
+          null,
+          3733,
+          null,
+          4319,
+          null,
+          3958
+        ],
+        "score": [
+          -5,
+          5,
+          0,
+          3,
+          0,
+          4
+        ]
+      },
+      {
+        "mask": 63,
+        "sign": 1,
+        "contact": [
+          2114,
+          1964,
+          1963,
+          2552,
+          2352,
+          2165
+        ],
+        "finish": [
+          3879,
+          3733,
+          3861,
+          4316,
+          4221,
+          3958
+        ],
+        "score": [
+          4,
+          5,
+          4,
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "mask": 63,
+        "sign": 0,
+        "contact": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "finish": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "score": [
+          -5,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "mask": 63,
+        "sign": -1,
+        "contact": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "finish": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "score": [
+          -5,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "sha256": "6d4c3e619a63a8c27c479191de468b101822c11ea9001b3086e93498f7218fdc"
+  },
+  "pilot": {
+    "manifest": "53373a3c1bd5580181682310f09f7d51331bff336d1bffc01d24a9072fd5e358",
+    "ledger": "48eafda011c83470c7975a7469ec5982fb6a15529e2de165c31c7ca68ae25529",
+    "source": "9153133e2164e919a8401a205e56f808baf36a3d",
+    "revision": "1fcd1da92578574e17c7225c65bb699c4b8900a7",
+    "seed": 3503552862,
+    "excluded": 616,
+    "mode": "--pilot",
+    "activeMs": 60917.50048828125,
+    "elapsedMs": 63859,
+    "levels": 8,
+    "races": 528,
+    "hypotheses": 4,
+    "pairs": 8,
+    "held": 8,
+    "ties": 17,
+    "lastTick": 0,
+    "delayedEnd": 105,
+    "recipes": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "contacts": 2446,
+    "checks": [
+      {
+        "tree": "9153133e2164e919a8401a205e56f808baf36a3d",
+        "observer": "8442a9a2839a8dbe18f308f16043fe7cc071407de96c0cb8ea8cf17969b0b959",
+        "matches": 16,
+        "exact": 16,
+        "races": 96,
+        "eligible": 275,
+        "receipts": 378,
+        "maxDistance": 0.9886722564697266,
+        "launches": 2109,
+        "makers": 63,
+        "finish": 378,
+        "matched": {
+          "base": 12,
+          "trial": 12,
+          "center": 12,
+          "stock": 12,
+          "rotate1": 12,
+          "clear": 12,
+          "rotate2": 12,
+          "remote": 12
+        },
+        "case": "replay-103175",
+        "sha256": "0506023aada2d358fb96e55163e328796b4a8bf8426680910285c54f251ecbac"
+      },
+      {
+        "tree": "9153133e2164e919a8401a205e56f808baf36a3d",
+        "observer": "8442a9a2839a8dbe18f308f16043fe7cc071407de96c0cb8ea8cf17969b0b959",
+        "matches": 6,
+        "exact": 6,
+        "races": 36,
+        "eligible": 47,
+        "receipts": 216,
+        "maxDistance": 0.9227237701416016,
+        "launches": 1179,
+        "makers": 34,
+        "finish": 211,
+        "matched": {
+          "base": 12,
+          "stock": 12,
+          "trial": 12
+        },
+        "case": "replay-187409",
+        "sha256": "c7e74a7bd6137d08e939ecd42619e5fc56e8f4471d1a19ce10510dcf86914dd2"
+      },
+      {
+        "tree": "9153133e2164e919a8401a205e56f808baf36a3d",
+        "observer": "8442a9a2839a8dbe18f308f16043fe7cc071407de96c0cb8ea8cf17969b0b959",
+        "matches": 6,
+        "exact": 6,
+        "races": 36,
+        "eligible": 48,
+        "receipts": 216,
+        "maxDistance": 0.919306755065918,
+        "launches": 1263,
+        "makers": 36,
+        "finish": 216,
+        "matched": {
+          "base": 12,
+          "stock": 12,
+          "trial": 12
+        },
+        "case": "replay-41795",
+        "sha256": "b8c488ca2fb80a9d00a05b6b8577a4589bc8bad1e9ef96fadd512b0c07235a11"
+      },
+      {
+        "tree": "9153133e2164e919a8401a205e56f808baf36a3d",
+        "observer": "8442a9a2839a8dbe18f308f16043fe7cc071407de96c0cb8ea8cf17969b0b959",
+        "matches": 32,
+        "exact": 0,
+        "races": 192,
+        "eligible": 533,
+        "receipts": 947,
+        "maxDistance": 0.9700813293457031,
+        "launches": 5375,
+        "makers": 159,
+        "finish": 936,
+        "matched": {
+          "base": 24,
+          "stock": 24,
+          "trial": 24,
+          "center": 24,
+          "clear": 24,
+          "rotate1": 24,
+          "rotate2": 24,
+          "remote": 24
+        },
+        "case": "arms",
+        "sha256": "3ecde9bfefb79ec9e5f8d355b3aab82823522ff2ddc7a6aa89626a4c6e774127"
+      }
+    ]
+  }
+}
