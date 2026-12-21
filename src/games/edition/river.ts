@@ -3914,14 +3914,16 @@ export function river(
       r.rising = undefined;
       return;
     }
-    if (!r.rising && r.grace && (jump || up) && !direction && !r.tether &&
+    // A held direction sustains the current climb. Only a fresh or
+    // buffered jump can spend equipment on a new ledge.
+    if (!r.rising && r.grace && jump && !direction && !r.tether &&
         p.y + 24 > terrain.base + 5 && terrain.path) {
       // Terrain supplies geometry only. A loose end occupies the hands
       // and never supplies grip, even after its first knot is tied.
       const gear = carryingLine ? undefined :
         r.rig ? "climb" : [...r.tools.keys()].find(k => highTools.has(k));
-      if (gear && (!jump || (r.rig && firesLine(r.rig.name)))) return;
-      if (!gear && (!up || (r.fuel.length && jump) || r.liftTicks)) return;
+      if (gear && r.rig && firesLine(r.rig.name)) return;
+      if (!gear && (!up || r.liftTicks)) return;
       const item = gear ? r.rig ?? r.tools.get(gear) : r.chalk?.item;
       if (!item) return;
       const tool = gear ?? "climb";

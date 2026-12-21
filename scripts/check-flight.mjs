@@ -227,15 +227,22 @@ try {
     // dose, and returning to the bag cannot refill the same racer.
     assert.ok(s.buildCrossing(0, "climbing chalk", false));
     for (let i = 0; i < 12; i++) s.race(s.racers.map(() => idle));
-    for (let dose = 6; dose > 0; dose--) {
+    // A late key-up must not silently spend the next dose.
+    for (let tick = 0; tick < 360; tick++)
+      s.race(s.racers.map(() => ({ ...idle, vertical: -1, jump: tick === 0 })));
+    assert.equal(pier.chalk?.doses, 5, "One press can only spend one dose");
+    const second = pier.rested;
+    assert.ok(second < landing && !pier.rising);
+    s.race(s.racers.map(() => idle));
+    for (let dose = 5; dose > 0; dose--) {
       assert.equal(pier.chalk?.doses, dose);
-      s.race(s.racers.map(() => ({ ...idle, vertical: -1 })));
+      s.race(s.racers.map(() => ({ ...idle, vertical: -1, jump: true })));
       assert.equal(pier.rising?.item, s.buildsBySeat[0][1]);
       for (let i = 0; i < 60; i++) s.race(s.racers.map(() => idle));
-      assert.ok(!pier.rising && pier.rested === landing);
+      assert.ok(!pier.rising && pier.rested === second);
     }
     for (let i = 0; i < 240; i++) s.race(s.racers.map(() => ({ ...idle, vertical: -1 })));
-    assert.ok(!pier.chalk && !pier.rising && pier.rested === landing);
+    assert.ok(!pier.chalk && !pier.rising && pier.rested === second);
     s.dispose();
   }
   // Press at the first possible grace tick, including the few frames
