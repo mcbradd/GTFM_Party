@@ -1,0 +1,27 @@
+# Terrain 02 · Trial specification v1
+
+## Candidate and evidence
+
+Test the shared upper tower offsets 24, 104 and 124 in place of 0, 92 and 116. This is an offline trial. The final probe completed 21/21 matches and produced 98 close opposite-pier rounds out of 126 against 95 live. Its paired 95% interval is −1.59 to +5.56 percentage points. Both sides were used in 121 rounds versus 116 live. The result is weak and below the +5-point practical threshold. It is a plausible access trial with no release approval.
+
+## Implementation
+
+Use generation 10 for newly generated extended courses. In `terrain.ts`, preserve the existing three-position phase `(Math.floor(round / 6) + round) % 3` and substitute `[24,104,124]` for `[0,92,116]` only in generation 10. Keep the first 608-unit landing centered at mill + 218. The existing field generator applies the offset to upper viaducts. Upper ledges and flag follow that offset. Preserve widths, heights, original full creek, log, bluff, spawn, bank, mill, random draws and all rules. Recompute all bearings from actual geometry. At offset 124 the upper 180-unit half-bearing exactly meets the first landing edge at its 304-unit half-width. Test this boundary without rounding or floating support.
+
+Preserve v4–6 as generation 6 and v7 as generation 7. Reject reserved v8 and rejected v9 in public decoding. Emit `#race=10.` for new extended courses and decode it explicitly before constructing the scene. Audit every generation-7 condition in terrain, river, party and millwater so generation 10 retains the 608 landing and fascia. Rebuild on generation changes even for identical seeds. Verify copy, reopen, remix, shared start, review and retry. No change to stock AI, controls, movement, physics, creation, finish rule or scoring.
+
+## Geometry and visual checks
+
+Check six profiles × seven widths × three alignments. Validate the first foundation, all upper bearings and collision, common start, both grip sides, upper ledges and actual flag contact. Verify no hidden obstruction or false ledge. Check all six can traverse the shared course with ordinary choices. Use test-only empty hash, no maker, no building phase, no preplaced objectives or props, both timers off and ordinary in-race creation. No role or score analysis.
+
+Capture actual candidate native motion on desktop and narrow phone, including crowded bank approach, first landing, both upper grips, successive landings and finish. Compare visible edges and feet with actual collision and camera projection in adjacent frames. Keep the water, log, bank and support legible. Inspect zero-offset predecessor cases and the 124 boundary. Reject blocked access or misleading visual support.
+
+## Measurement and acceptance
+
+Use the [registered protocol](protocol.md). A close opposite-pier round requires two different finishers, each within 120 ticks of the same first valid finish, with verified physical left and right first upper climbs. Use actual grip, clearance and landed support as in `piers.mjs`. Ties count without seat priority. Missing or censored rounds contribute zero to the scheduled primary. Report observed and jointly complete rounds separately. Preserve 14,400-tick prefixes and extend unresolved cases to 57,600 without inventing finishes or advancing missing turns.
+
+Freeze three independent design, programming and art SWOT signoffs before implementation. Compare actual v10 with live 7c6144c, original b2eb26d and offline rejected b2184a26 on identical bare discovery and six unopened balanced holdout blocks of seven rooms. Require +5 percentage points on the fresh primary, a paired 95% interval with lower endpoint above zero and positive direction on common discovery rooms. Resample whole rooms within modulo-seven strata 2,500 times. Also apply the live winner's cutoff on jointly completed rounds. If inconclusive preregister six more blocks before opening them, retaining all results.
+
+Report actual paths, first and last finish, first-to-second and full spread, both-side access, all six times, wet exposure and stalls. Median first and last times may rise at most 5% each on matched completed turns. Mean paired delay may not exceed 60 ticks overall or below 30 WPM. Inspect delays of 360 ticks or more. Long unsupported crossings exceed 36 wet ticks without qualifying support. Limit growth to three points per crossing overall and five on any turn. Reject new persistent stalls, blocked swimmers, false bearing, lost meaningful routes, artificial leader delays or transferred failures. No aggregate gain offsets a failed safeguard.
+
+Failed trials remain offline. A qualifying implementation must follow the repository release path and pass the published automated six-client match with the served revision verified. Two consecutive distinct reviewed, implemented and compared trials without practical gain or with disqualifying harm support stopping only after resolving promising counterexamples. A practical gain resets the count.
