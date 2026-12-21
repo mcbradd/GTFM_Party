@@ -1,3 +1,4 @@
+import { attachmentLabel } from "./attachments";
 import { typingSpeed, typingTime } from "./typing";
 import { randomRoll, preference, choices, buildPriorities } from "./raceChoices";
 import { hints, highTools } from "./raceTools";
@@ -766,7 +767,7 @@ export async function play() {
       const name =
         (devices.includes(target)
           ? String.fromCharCode(65 + devices.indexOf(target))
-          : raceAction(target, !!runner.mode)) +
+          : raceAction(target, !!runner.mode, seat)) +
         " · " +
         (target.issuedFrom ? target.name : target.word) +
         " ↻";
@@ -780,7 +781,9 @@ export async function play() {
       if (title.textContent !== heading) title.textContent = heading;
     }
   }
-  function raceAction(item: Prop, aboard: boolean) {
+  function raceAction(item: Prop, aboard: boolean, seat: number) {
+    const source = scene.fastener(scene.racers[seat]);
+    if (source) return attachmentLabel(source, item);
     if (scene.busy(item) && (aboard || !modeFor(item) || item.liftRate)) return "Wait";
     return actionLabel(item, aboard);
   }
@@ -824,7 +827,7 @@ export async function play() {
     if (touchScreen) {
       const r = scene.racers[room?.seat ?? 0];
       const active = phase === "race" && !r.finished;
-      const action = active && r.target ? raceAction(r.target, !!r.mode) : "";
+      const action = active && r.target ? raceAction(r.target, !!r.mode, room?.seat ?? 0) : "";
       const cargo = r.cargo ? "Drop" : r.nearby ? "Grab" : "";
       touch.update(
         active && r.mode ? "Exit" : action,
@@ -886,7 +889,8 @@ export async function play() {
         phase === "race" && target
           ? actionKey +
             " " +
-            raceAction(target, !!mode) +
+            raceAction(target, !!mode, i) +
+            (scene.fastener(scene.racers[i]) ? " " + target.word : "") +
             (device ? " " + device : "") +
             cycleHint(deviceOptions.length, "R", ".", "RB")
           : grab || mode
@@ -1420,6 +1424,10 @@ export async function play() {
     else showConflict("All climbing kits have been claimed");
   };
   function buildHint(built: Prop) {
+    if (built.handling === "carry" && built.attachmentPoint === "Multiple")
+      return "Grab, then Activate to tie. Drag or swing. Tie again to link or wrap.";
+    if (built.handling === "carry" && built.attachmentPoint === "Single")
+      return "Grab, then Activate near a solid object to attach.";
     if (built.fieldTool) return hints[built.fieldTool] + (highTools.has(built.fieldTool) ? " · Stop and jump from each ledge" : built.fieldTool === "waterjet" ? " · One use" : " · Passive");
     if (firesLine(built.name)) return "Stop + Jump to hook · Everyone can climb the rope";
     if (rigs.includes(built.name)) return "Stop and jump below a ledge to climb";

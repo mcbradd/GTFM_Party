@@ -1,3 +1,4 @@
+import { anchorPosition } from "./attachments";
 import { brace, rails, response } from "./placementArt";
 import type { Tool } from "./raceTools";
 import {
@@ -4637,6 +4638,42 @@ export function painter(c: CanvasRenderingContext2D) {
         box(x - 1.25, y - 7, 2.5, 7, "#ffcf58");
       }
       c.restore();
+    }
+    // Local anchors rotate with the target. Draw over the bodies so a wrap
+    // remains distinguishable from a line disappearing behind its endpoint.
+    for (const source of [...scene.props, ...(scene.crossings[viewer] ?? [])]) {
+      const binding = source.binding;
+      if (!binding) continue;
+      const a = anchorPosition(binding.first);
+      const b = binding.second ? anchorPosition(binding.second) : source.body.translation();
+      const target = binding.first.item;
+      c.save();
+      c.beginPath();
+      if (target.bound === source) {
+        const p = target.body.translation();
+        c.translate(p.x, p.y);
+        c.rotate(target.body.rotation());
+        for (const turn of [-1, 1]) {
+          c.moveTo(-target.w / 2, turn * target.h / 4);
+          c.lineTo(target.w / 2, -turn * target.h / 4);
+        }
+        c.roundRect(-target.w / 2, -target.h / 4, target.w, target.h / 2, 5);
+      } else {
+        const slack = Math.max(0, binding.length - Math.hypot(b.x - a.x, b.y - a.y));
+        c.moveTo(a.x, a.y);
+        c.quadraticCurveTo((a.x + b.x) / 2, (a.y + b.y) / 2 + slack * 0.65, b.x, b.y);
+      }
+      c.strokeStyle = ink;
+      c.lineWidth = 6;
+      c.stroke();
+      c.strokeStyle = "#ffcf72";
+      c.lineWidth = 3;
+      c.stroke();
+      c.restore();
+      for (const p of [a, b]) {
+        disk(p.x, p.y, 6, ink);
+        disk(p.x, p.y, 3, "#ffcf72");
+      }
     }
     const markers: RaceMarker[] = [];
     if (scene.racers.length) {

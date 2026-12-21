@@ -26,7 +26,7 @@ export function itemTag(
   const title = item.word;
   const role = identity(item);
   const ownerTag = owner === undefined ? "" : "  ·  P" + (owner + 1);
-  const subtitle = role + ownerTag + "  ·  Rigidity " + item.rigidity + "/10";
+  const subtitle = role + ownerTag + "  ·  " + item.attachmentPoint + "  ·  Rigidity " + item.rigidity + "/10";
   c.save();
   c.translate(Math.round(at.x), Math.round(at.y));
   c.font = "bold 14px system-ui";

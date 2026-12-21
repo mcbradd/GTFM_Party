@@ -1,3 +1,4 @@
+import { type Binding, requiredEnds, tie, untie, attachmentLabel } from "./attachments";
 import { cycleChassis } from "./raceFamilies";
 import { discharge, thermalStep } from "./placement";
 import { impacts } from "./impacts";
@@ -163,6 +164,8 @@ export function outlet(idea: Idea) {
   };
 }
 export type Prop = Idea & {
+  binding?: Binding;
+  bound?: Prop;
   warmth?: number;
   burstTicks?: number;
   spent?: boolean;
@@ -432,6 +435,7 @@ export function river(
     return {
       body,
       shape,
+      attachmentPoint: "Held" as const,
       rigidity: 5 as const,
       bit,
       groups,
@@ -1031,7 +1035,7 @@ export function river(
     launchDrift = 0,
     won = false;
   const initialStart = terrain.start;
-  const initialFlag = { rigidity: terrain.flag.rigidity, x: terrain.far + 224, y: bank - 54 };
+  const initialFlag = { attachmentPoint: "Single" as const, rigidity: terrain.flag.rigidity, x: terrain.far + 224, y: bank - 54 };
   let start = initialStart,
     flag = initialFlag;
   let singleCreation = false;
@@ -1054,7 +1058,7 @@ export function river(
   }
   function flagAbove(idea: Idea, pos: Point, angle: number) {
     const spot = markerAbove(idea, pos, angle);
-    return { rigidity: terrain.flag.rigidity, x: spot.x, y: Math.max(72, spot.y) };
+    return { attachmentPoint: "Single" as const, rigidity: terrain.flag.rigidity, x: spot.x, y: Math.max(72, spot.y) };
   }
   function finishPoint() {
     return flagCarrier ? flagSpot(flagCarrier) : flag;
@@ -1408,6 +1412,12 @@ export function river(
     }
   }
   function remove(prop: Prop) {
+    for (const source of props) {
+      const link = source.binding;
+      if (link && (source === prop || link.first.item === prop || link.second?.item === prop))
+        untie(world, source);
+    }
+    for (const r of racers) if (r.cargo?.item === prop) releaseCargo(r);
     loseCargo(prop);
     if (prop.body.handle === dropping) dropping = undefined;
     if (prop === protectedObject) {
@@ -2786,7 +2796,10 @@ export function river(
         : 0;
     const boost = (launchDrift * Math.max(0, launchCooldown)) / 30;
     const target = direction * pace + ride + surface + boost;
-    const vx = support?.friction === 0 ? v.x + (target - v.x) * 0.012 : target;
+    // Preserve pendulum momentum when the stick returns to neutral.
+    const swinging = !hit && cargo?.binding?.first.item.fixed;
+    const vx = swinging ? Math.max(-2 * pace, Math.min(2 * pace, v.x + direction * pace * 0.035))
+      : support?.friction === 0 ? v.x + (target - v.x) * 0.012 : target;
     hero.setLinvel({ x: vx, y: vy }, true);
     // Drive both sides of the grip so inertia doesn't add a second speed penalty.
     if (cargo) cargo.body.setLinvel({ x: vx, y: vy }, true);
@@ -3060,6 +3073,7 @@ export function river(
   function releaseCargo(r: Racer) {
     if (!r.cargo) return;
     const { item, joint } = r.cargo;
+    untie(world, item);
     world.removeImpulseJoint(world.getImpulseJoint(joint), true);
     r.cargo = undefined;
     // Private loads never receive shared passenger ballast or affect rival contacts.
@@ -3070,6 +3084,23 @@ export function river(
       if (!other.finished && other.shape.contactCollider(item.body.collider(0), 0))
         other.dropping = item.body.handle;
     }
+  }
+  function fastener(r: Racer) {
+    const source = r.cargo?.item;
+    return !r.mode && source && source.attachmentPoint !== "Held" ? source : undefined;
+  }
+  function tieDistance(r: Racer, source: Prop, target: Prop) {
+    if (!requiredEnds(source, target) || !canOperate(target, r) ||
+        racers.some(other => other.cargo?.item === target || other.mode?.item === target))
+      return Infinity;
+    // A cast can reach an overhead support. Loose objects stay within arm's reach.
+    const cast = source.attachmentPoint === "Multiple" && target.fixed;
+    const hit = r.shape.contactCollider(target.body.collider(0), cast ? 155 : actionReach);
+    const from = r.body.translation();
+    if (!hit || (hit.distance > actionReach && hit.point2.y >= from.y - actionReach)) return Infinity;
+    if (hit.distance <= 0) return hit.distance;
+    const obstacle = reachBlocker(r.shape, from, hit.point2, source.body);
+    return !obstacle || obstacle.collider.parent() === target.body ? hit.distance : Infinity;
   }
   function resolveGrabs(
     inputs: readonly { take: boolean }[],
@@ -3141,7 +3172,7 @@ export function river(
     let distance = Infinity;
     for (const item of candidates) {
       if (!props.includes(item) && !crossings[racers.indexOf(r)].includes(item)) continue;
-      if (objectLayer(item) !== r.layer) continue;
+      if (item.binding || item.bound || objectLayer(item) !== r.layer) continue;
       // A climber overlaps the ladder. Keep every other obstacle in the ray.
       let d = reachDistance(item, r.shape, r.body, r.mode?.item.body);
       // A long vehicle can touch the gate before its driver is in arm's reach.
@@ -3813,9 +3844,13 @@ export function river(
     for (const item of [...props, ...crossings.flat()]) if (item.burstTicks) item.burstTicks--;
     // Retry a linked output only after its previous transition finishes.
     if (props.some(p => p.linked)) syncMachines();
+    // An attachment press consumes Activate even when the displayed target
+    // goes away. Never substitute a device press or an unintended drop.
+    const sources = racers.map(fastener);
+    const deviceInputs = inputs.map((input, i) => sources[i] ? { ...input, use: false } : input);
     // Snapshot before entry or exit changes the meaning of the two buttons.
     const activated = racers.map((r, i) =>
-      !r.finished && (r.mode ? inputs[i].take : inputs[i].use) ? r.target : undefined,
+      !r.finished && (r.mode ? deviceInputs[i].take : deviceInputs[i].use) ? r.target : undefined,
     );
     // Boarding never toggles the shared effect. Only a separate switch
     // press earns credit, even when another racer boards on this tick.
@@ -3842,7 +3877,7 @@ export function river(
     // Combine simultaneous presses before applying forces to any player.
     if (events.length) syncMachines();
     const notices = resolveGrabs(
-      inputs.map((input, i) => {
+      deviceInputs.map((input, i) => {
         const r = racers[i];
         const pickup = input.use && !input.requestedDevice && !r.target && !!(r.nearby || r.cargo);
         return { take: input.take || pickup };
@@ -3864,7 +3899,28 @@ export function river(
       notices.push(users.join(" + ") + " put out the fire on " + target.word);
     }
     for (const [target, users] of sprays) extinguish(target, users);
-    activateModes(inputs, notices, switches);
+    activateModes(deviceInputs, notices, switches);
+    // Grabs and boarding have priority. Resolve contested wraps together,
+    // allowing several independent lines to share a solid anchor.
+    const ties = racers.map((r, i) => {
+      const source = sources[i], target = r.target;
+      if (!source || r.finished || !inputs[i].use || r.cargo?.item !== source) return;
+      if (!target || !Number.isFinite(tieDistance(r, source, target))) {
+        notices.push("P" + (i + 1) + " needs a nearby solid target");
+        return;
+      }
+      return { source, target, r, i, label: attachmentLabel(source, target) };
+    });
+    for (const request of ties) {
+      if (!request) continue;
+      const { source, target, r, i, label } = request;
+      if (label === "Tie up" && ties.some(other => other !== request && other?.target === target && other.label === label)) {
+        notices.push("Contested wrap on " + target.word + ". Try again.");
+        continue;
+      }
+      tie(world, source, target, () => releaseCargo(r));
+      notices.push("P" + (i + 1) + " · " + label + " " + target.word);
+    }
     // Advance once per physical lift, even if everyone exits mid-trip.
     for (const item of [...props, ...crossings.flat()]) {
       const lift = item.trip;
@@ -3932,7 +3988,7 @@ export function river(
           const target = anchor(terrain, pos, m.direction) ??
             { x: pos.x + m.direction * 300, y: r.rested - ascent - 24 };
           if (target.y + 24 >= r.rested - ascent) {
-            r.tether = { rigidity: 3, origin: { ...pos }, tool, head: pos, aim: { x: target.x, y: target.y + 24 }, ticks: 0 };
+            r.tether = { attachmentPoint: "Multiple", rigidity: 3, origin: { ...pos }, tool, head: pos, aim: { x: target.x, y: target.y + 24 }, ticks: 0 };
           }
         }
         if (r.tether) {
@@ -4595,7 +4651,7 @@ export function river(
     // preserving cargo numbers and keeping portable switches usable in hand.
     const availableCargo = free.filter((p) => !racers.some((r) => r.mode?.item === p));
     const actions = props.filter(
-      (item) => !item.spent && (
+      (item) => !item.bound && !item.binding && !item.spent && (
         (manualSprayer(item) &&
           !racers.some((r) => r.cargo?.item === item) &&
           reachableFire(item, props)) ||
@@ -4613,6 +4669,26 @@ export function river(
         r.cargoOptions,
         r.chosenCargo,
       );
+      const source = fastener(r);
+      if (source && !r.finished) {
+        const pool = props.includes(source) ? props : crossings[seat];
+        const options = r.deviceOptions;
+        options.length = 0;
+        r.target = undefined;
+        let nearest = Infinity;
+        for (const item of pool) {
+          const distance = tieDistance(r, source, item);
+          if (!Number.isFinite(distance)) continue;
+          options.push(item);
+          if (distance < nearest) {
+            nearest = distance;
+            r.target = item;
+          }
+        }
+        if (r.chosenDevice && options.includes(r.chosenDevice)) r.target = r.chosenDevice;
+        else r.chosenDevice = undefined;
+        continue;
+      }
       const available = actions.filter(
         (p) =>
           canOperate(p, r) &&
@@ -4632,7 +4708,7 @@ export function river(
       )
         available.push(held);
       for (const support of crossings[seat]) {
-        if (support.spent) continue;
+        if (support.spent || support.binding || support.bound) continue;
         if (support.pickupOnly) {
           if (!r.usedPickups.has(support) && (!support.fallSpeed || improvesGlide(r, support)))
             available.push(support);
@@ -4955,6 +5031,7 @@ export function river(
     controls,
     dockedBank,
     carryables,
+    fastener,
     nearestDevice,
     hasKey,
     keySource,
@@ -5190,7 +5267,7 @@ export function river(
       secondTask = undefined;
       flagCarrier = carrier;
       start = from;
-      flag = { ...to, rigidity: terrain.flag.rigidity };
+      flag = { ...to, attachmentPoint: "Single", rigidity: terrain.flag.rigidity };
       if (racers.length) stageRace();
       else home();
     },

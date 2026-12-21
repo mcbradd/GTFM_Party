@@ -1,3 +1,4 @@
+import { attachmentPoint } from "./attachmentRules.ts";
 import { traversalFamilies } from "./raceFamilies.ts";
 import type { Tool } from "./raceTools.ts";
 import { isEscalator, transport } from "./actions.ts";
@@ -2541,6 +2542,7 @@ export function describe(text: string, selected?: Existing, course = false) {
                 : has("dry")
                   ? 1.1
                   : (base.gripFactor ?? (applied.some((w) => markings.has(w)) ? 1.25 : 0.85)),
+    attachmentPoint: attachmentPoint(word, has("sticky")),
     rigidity: rigidity(),
     density: heavy ? 5 : has("light") ? 0.2 : 1,
     floating:
@@ -3574,7 +3576,8 @@ function resolvePiece(
       piece = describe("normally-on", piece, true);
     const modifiers = piece.modifiers.map((m) => traits.get(m));
     const motorized = modifiers.includes("motorized");
-    if (modifiers.includes("collectible") || (!raceNoun(base) && cardSubject(piece.word, base))) {
+    const fastener = attachmentPoint(piece.word, false) !== "Held";
+    if (modifiers.includes("collectible") || (!fastener && !raceNoun(base) && cardSubject(piece.word, base))) {
       if (
         personal ||
         piece.modifiers.some(
@@ -3607,7 +3610,7 @@ function resolvePiece(
         miniature: base.lootKind ? { ...piece, lootKind: base.lootKind } : piece,
       };
     }
-    if (!raceNoun(base)) return;
+    if (!fastener && !raceNoun(base)) return;
     const entrance =
       base.entrance === "gate" ||
       (base.entrance === "optional" && (modifiers.includes("gated") || piece.locked || piece.open));
@@ -3913,6 +3916,15 @@ function resolvePiece(
       return;
     const flight = modifiers.includes("flying") || modifiers.includes("winged");
     if (flight && !piece.flying) return;
+    // Coil loose lines into a hand-sized load. Explicit fixtures stay climbable.
+    if (!piece.fixed && !piece.trigger && !piece.pickupOnly && !piece.mountAction &&
+        !piece.flying && !piece.launchSpeed && piece.attachmentPoint !== "Held") {
+      const line = piece.attachmentPoint === "Multiple";
+      const scale = modifiers.includes("tiny") ? 0.7 : modifiers.includes("giant") ? 1.5 : 1;
+      if (line || (piece.w <= 100 && piece.h <= 96 && piece.w * piece.h <= 6500))
+        return { ...piece, handling: "carry", climbPath: undefined, oneWay: false,
+          w: line ? 22 * scale : piece.w, h: line ? 26 * scale : piece.h };
+    }
     // Cargo pins are deliberate and survive changes of material and weight.
     const normallyLoose = base.courseCargo;
     const anchor = modifiers.indexOf("stationary");
