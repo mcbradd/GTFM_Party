@@ -1,5 +1,6 @@
 import { anchorPosition } from "./attachments";
 import { brace, rails, response } from "./placementArt";
+import type { ChalkPlacement } from "./chalkApproach";
 import type { Tool } from "./raceTools";
 import {
   cablePoint,
@@ -4114,10 +4115,34 @@ export function painter(c: CanvasRenderingContext2D) {
     inspected?: Prop,
     angle = 0,
     edition?: { seat?: number; maker: number; reduced: boolean; tagTop?: number; identify?: Point;
-      pierDirection?: number },
+      pierDirection?: number; chalk?: Prop; chalkEdit?: ChalkPlacement; pixel?: number },
   ) => {
     if (edition?.reduced) time = 0;
     millwater(c, scene.terrain, time, !!edition);
+    if (edition?.chalkEdit) {
+      const { center, bag, floor } = edition.chalkEdit;
+      const unit = Math.max(1, edition.pixel ?? 1);
+      c.save();
+      c.lineJoin = c.lineCap = "round";
+      c.beginPath();
+      c.moveTo(center - 22, bank + 3);
+      c.lineTo(center - 22, bank + 10);
+      c.lineTo(center + 22, bank + 10);
+      c.lineTo(center + 22, bank + 3);
+      if (bag && floor !== undefined) {
+        c.moveTo(bag.x, bag.y);
+        c.lineTo(bag.x, floor);
+        c.moveTo(bag.x - 4, floor);
+        c.lineTo(bag.x + 4, floor);
+      }
+      c.strokeStyle = ink;
+      c.lineWidth = 3.5 * unit;
+      c.stroke();
+      c.strokeStyle = cream;
+      c.lineWidth = 1.5 * unit;
+      c.stroke();
+      c.restore();
+    }
     if (edition?.pierDirection && edition.seat !== undefined) {
       const { x, y } = scene.racers[edition.seat].body.translation();
       c.save();
@@ -4407,8 +4432,9 @@ export function painter(c: CanvasRenderingContext2D) {
     const stowed =
       driver?.mode?.loadSide && driver.mode.kind !== "Climb" ? driver.cargo?.item : undefined;
     for (const crossing of scene.crossings[viewer]) {
-      if (crossing === stowed || driver.usedPickups.has(crossing)) continue;
+      if (crossing === stowed || (driver.usedPickups.has(crossing) && !crossing.climbingChalk)) continue;
       c.save();
+      if (crossing.climbingChalk && driver.usedPickups.has(crossing)) c.globalAlpha *= 0.22;
       if (scene.objectLayer(crossing) !== scene.racers[edition?.seat ?? 0].layer)
         c.globalAlpha *= 0.45;
       object(
@@ -4425,8 +4451,11 @@ export function painter(c: CanvasRenderingContext2D) {
       c.restore();
     }
     for (const prop of scene.props) {
-      if ((prop.spent && prop.pickupOnly) || (prop.creator !== undefined && driver?.usedPickups.has(prop))) continue;
+      if ((prop.spent && prop.pickupOnly) ||
+          (prop.creator !== undefined && driver?.usedPickups.has(prop) && !prop.climbingChalk) ||
+          (edition?.chalkEdit && preview && pos && prop === selected)) continue;
       c.save();
+      if (prop.climbingChalk && driver?.usedPickups.has(prop)) c.globalAlpha *= 0.22;
       if (
         edition &&
         !scene.staging &&
@@ -4554,6 +4583,34 @@ export function painter(c: CanvasRenderingContext2D) {
       }
     }
     const markers: RaceMarker[] = [];
+    // Pin a small chalk sack to the live pickup. Reserve its space when
+    // arranging player numbers, even when all six cross the same spot.
+    const supply = edition?.chalk?.body.translation() ?? edition?.chalkEdit?.bag;
+    if (supply) {
+      const unit = Math.max(1, (edition?.pixel ?? 1) * 0.88);
+      const y = supply.y - 17 - 13 * unit;
+      markers.push({ x: supply.x, y, left: 14 * unit, right: 14 * unit, height: 15 * unit });
+      c.save();
+      c.translate(supply.x, y);
+      c.scale(unit, unit);
+      c.lineJoin = "round";
+      c.beginPath();
+      c.moveTo(-7, -10);
+      c.lineTo(7, -10);
+      c.lineTo(4, -5);
+      c.bezierCurveTo(13, 2, 12, 10, 3, 10);
+      c.lineTo(-3, 10);
+      c.bezierCurveTo(-12, 10, -13, 2, -4, -5);
+      c.closePath();
+      c.fillStyle = cream;
+      c.fill();
+      c.strokeStyle = ink;
+      c.lineWidth = 3;
+      c.stroke();
+      box(-6, -6, 12, 3, ink, 1);
+      box(-5, 0, 10, 5, "#278478", 2);
+      c.restore();
+    }
     if (scene.racers.length) {
       for (const item of scene.props) {
         const { x, y } = item.body.translation();

@@ -2,6 +2,7 @@ import { anchorPosition, attachmentLabel } from "./attachments";
 import { typingSpeed, typingTime } from "./typing";
 import { randomRoll, preference, choices, buildPriorities, recoveryChoices, jumpChoices, buildLimit } from "./raceChoices";
 import { advanceMillRoute, chalkCue, millRoute, recoverySite, releaseHint } from "./millRoute";
+import { approachChalk, chalkAdvice, chalkPlacement, chalkSupply } from "./chalkApproach";
 import { hints, highTools } from "./raceTools";
 import R from "@dimforge/rapier2d-deterministic-compat";
 import { instruments } from "../../audio/instruments";
@@ -232,6 +233,7 @@ export async function play() {
  <section></section>
  <div id="dispatch" hidden></div>
  <div id="raceGoal" hidden></div>
+ <div id="chalkPlacement" hidden></div>
  <div class="field"><canvas id="worldView" width="1000" height="480" aria-label="Six couriers race across the river to the red flag"></canvas><div class="stage"><div class="arena"><div id="aim" hidden></div></div></div></div>
  <div class="hud-space"></div>
  <aside id="roster"><button id="resumeMatch" hidden></button><span id="count"></span><button id="first" hidden>P1 gamepad</button><button id="second">Add arrows</button></aside>
@@ -368,6 +370,7 @@ export async function play() {
       " or type new words. Enter applies in place. Cancel keeps the original.";
   }
   function deselect() {
+    if (selected && (selected.climbingChalk || scene.props.some(p => p.climbingChalk))) pos = undefined;
     if (selected) input.value = previousDraft;
     selected = undefined;
     removePiece.hidden = true;
@@ -411,6 +414,7 @@ export async function play() {
     controlChanged,
   );
   const lens = placementLens(get(".field"), context);
+  const placement = get("#chalkPlacement");
   let touchAim: number | undefined;
   let placementPointer: number | undefined;
   function cancelAim() {
@@ -784,6 +788,7 @@ export async function play() {
     const controls = seats[seat];
     const typing = document.activeElement === crossingInput || runner.typing;
     const recovery = racing && !typing && recoveryHint(seat);
+    const supply = racing && !typing && !tasks.length && chalkAdvice(scene, seat, controls, ascentRoute(runner).x);
     if (typing) {
       hint = "Finish typing";
     } else if (runner.tether || runner.rising) {
@@ -793,6 +798,8 @@ export async function play() {
       hint = "Climbing" + (source ? " · " + source : "");
     } else if (recovery) {
       hint = recovery;
+    } else if (supply) {
+      hint = supply;
     } else if (runner.cargo && (runner.layer || onRoof) && runner.assists.size < required) {
       hint = "Drop cargo";
     } else if (path && height > 5 && !runner.layer && !craft) {
@@ -844,7 +851,7 @@ export async function play() {
     }
     if (runner.liftTicks) hint += " · Lift " + Math.ceil(runner.liftTicks / 120) + "s";
     const count = runner.assists.size + "/" + required;
-    if (runner.assists.size < required && !recovery)
+    if (runner.assists.size < required && !recovery && !supply)
       hint += " · Use different items " + count + (position.y < bank - 140 ? " before flag" : "");
     else hint = count + " · " + hint;
     if (racing && runner.finished) crossingForm.hidden = true;
@@ -2136,6 +2143,7 @@ export async function play() {
     }
     const last = edits.pop();
     if (last) {
+      if (piece()?.climbingChalk || scene.props.some(p => p.climbingChalk)) pos = undefined;
       last();
       parcelMode(false);
       status.textContent = placementQueue.length && placementQueue[0].name === input.value
@@ -2232,7 +2240,7 @@ export async function play() {
     pos = destination(locate(e));
   };
   const hudEdge = () =>
-    (goalBar.hidden
+    (!placement.hidden ? placement : goalBar.hidden
       ? dispatch.hidden
         ? get("section")
         : dispatch
@@ -2318,6 +2326,22 @@ export async function play() {
     const idea = piece();
     return idea && !boundaryHint(at, idea) && scene.fits(idea, at, selected) ? idea : undefined;
   }
+  function placementAdvice() {
+    if (phase !== "build" || input.hidden || aiming || sandbox) return;
+    const idea = piece();
+    if (!idea?.climbingChalk && !scene.props.some(p => p.climbingChalk)) return;
+    if (!pos || !idea) return chalkPlacement(scene, undefined, idea?.climbingChalk);
+    const denied = !fits(pos) || !!claimLayout(editedLayout(idea)) ||
+      (!!selected && scene.parcelCarrier === selected && !canCarryParcel(idea));
+    return chalkPlacement(scene, { idea, at: pos, selected }, idea.climbingChalk, denied);
+  }
+  function editedLayout(idea: Idea) {
+    const layout: Idea[] = scene.props.map(other => other === selected
+      ? (other.name === idea.name ? other : idea)
+      : other);
+    if (!selected) layout.push(idea);
+    return layout;
+  }
   function place(at: Point) {
     pos = at;
     if (aiming) {
@@ -2359,11 +2383,7 @@ export async function play() {
           : "Leave the banks, start, flag and other pieces clear.");
       return;
     }
-    const layout: Idea[] = scene.props.map(other => other === selected
-      ? (other.name === idea.name ? other : idea)
-      : other);
-    if (!selected) layout.push(idea);
-    const blocked = claimLayout(layout);
+    const blocked = claimLayout(editedLayout(idea));
     if (blocked) {
       status.textContent = blocked;
       return;
@@ -2422,6 +2442,7 @@ export async function play() {
         remainingParts = [];
     }
     scene.drop(idea, pos);
+    if (scene.props.some(p => p.climbingChalk)) pos = undefined;
     replaceOnFocus = true;
     const placed = scene.props.at(-1)!;
     placementQueue = remainingParts;
@@ -3237,6 +3258,14 @@ export async function play() {
               ? dock === scene.terrain.far || dock === scene.terrain.path?.creek.right
               : ride.progress >= 1);
           }
+          if (room && !sandbox && started && goal === scene.flag && !use && !take) {
+            const seek = approachChalk(scene, s.i, mill, ticks + 1, s);
+            if (seek) {
+              direction = seek.direction;
+              up = seek.up;
+              down = false;
+            }
+          }
         } else if (s.pad >= 0) {
           const pad = devices[s.pad];
           if (pad?.mapping === "standard") {
@@ -3330,6 +3359,10 @@ export async function play() {
       status.textContent = notices.join(" / ") + (events.length ? " / " + status.textContent : "");
     ticks++;
     scene.racers.forEach((r, i) => {
+      const mill = millRoutes[i];
+      if (mill.pursuing && (r.finished || r.rested !== bank || r.body.translation().y > bank ||
+          r.rising || r.tether || r.mode || r.cargo || chalkSupply(scene, i) !== mill.pursuing))
+        mill.pursuing = undefined;
       if (room?.seat === 0)
         targets[ticks % staleTicks][i] = [0,
           pieceId(i, r.mode?.item ?? r.target),
@@ -3433,6 +3466,9 @@ export async function play() {
     }
     displayedTick = ticks;
     hud();
+    const chalkEdit = placementAdvice();
+    placement.hidden = !chalkEdit;
+    if (placement.textContent !== (chalkEdit?.label ?? "")) placement.textContent = chalkEdit?.label ?? "";
     const density = frameWorld();
     const following = phase === "ready" || phase === "race";
     const demoSpace = following && demo ? hudSpace.getBoundingClientRect() : undefined;
@@ -3461,6 +3497,9 @@ export async function play() {
         reduced: reduced.matches,
         tagTop,
         identify: inspectPoint,
+        chalkEdit,
+        chalk: phase === "race" && !sandbox && !display ? chalkSupply(scene, demo ? maker : room?.seat ?? 0) : undefined,
+        pixel: density / camera.a,
         pierDirection: phase === "race" && !demo && !sandbox && !display ? pierDirection : 0,
       },
     );
@@ -3474,7 +3513,7 @@ export async function play() {
       demoSpace ? view.demoMapLeft(demoSpace) * density : canvas.width / 2 - 500 * mapScale,
       hudBottom * density,
     );
-    view.overview(context, display ?? scene);
+    view.overview(context, display ?? scene, chalkEdit?.center);
     context.restore();
     if (touchAim !== undefined && pos && phase === "build")
       lens(view.project(pos), aimAllowed(pos));

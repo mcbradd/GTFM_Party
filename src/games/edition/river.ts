@@ -191,7 +191,7 @@ export type Prop = Idea & {
 };
 
 const rampLip = (halfWidth: number) => Math.min(20, halfWidth);
-function geometry(idea: Idea, inset = 0) {
+export function geometry(idea: Idea, inset = 0) {
   if ((idea.art === "ramp" || idea.art === "escalator") && !idea.round) {
     // Match the slope and the short landing. A rectangular hull would
     // let a climber walk on air after turning back from the top.
@@ -263,9 +263,9 @@ function configure(body: R.RigidBody, idea: Idea) {
 // At 280 units/s, even a late jump (10 grace ticks) and both capsule
 // radii leave the far lip out of reach without a creation.
 const midstream = 500;
-const jumpSpeed = 455;
-const gravity = 1300;
-const walkSpeed = 280;
+export const jumpSpeed = 455;
+export const gravity = 1300;
+export const walkSpeed = 280;
 const actionReach = 44;
 const physicsStep = 1 / 120;
 const jumpReach = walkSpeed * ((2 * jumpSpeed) / gravity + 10 * physicsStep) + 2 * 14;

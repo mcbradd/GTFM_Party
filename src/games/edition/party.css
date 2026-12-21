@@ -500,6 +500,16 @@ nav[hidden] {
   white-space: nowrap;
   vertical-align: middle;
 }
+#chalkPlacement {
+  flex: none;
+  align-self: center;
+  padding: 3px 10px;
+  border-radius: 7px;
+  color: #fff4cd;
+  background: #112636f0;
+  font-weight: 800;
+  font-size: clamp(14px, 1.5vw, 18px);
+}
 #raceGoal {
   margin: 0 0 0.3em;
   font-size: clamp(12px, 1.45vw, 18px);

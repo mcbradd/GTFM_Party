@@ -107,7 +107,7 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
     cancel();
     return true;
   }
-  function overview(ctx: CanvasRenderingContext2D, scene: ReturnType<typeof river>) {
+  function overview(ctx: CanvasRenderingContext2D, scene: ReturnType<typeof river>, bankX?: number) {
     const { left, top, width, height } = strip;
     const sx = width / (courseBounds.right - courseBounds.left),
       sy = height / (480 - ceiling);
@@ -147,6 +147,16 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
     const w = ((canvas.clientWidth / arena.getBoundingClientRect().width) * 1000) / zoom;
     const h = ((canvas.clientHeight / arena.getBoundingClientRect().height) * 480) / zoom;
     ctx.strokeRect(mx(x - w / 2), my(y - h / 2), w * sx, h * sy);
+    if (bankX !== undefined) {
+      ctx.beginPath();
+      ctx.arc(mx(bankX), my(320), 6, 0, 2 * Math.PI);
+      ctx.strokeStyle = "#102636";
+      ctx.lineWidth = 5;
+      ctx.stroke();
+      ctx.strokeStyle = "#ffdb64";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
     ctx.restore();
   }
   function apply(ctx: CanvasRenderingContext2D) {
