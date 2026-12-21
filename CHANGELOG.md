@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+515.1** · [a4427a8](https://github.com/mcbradd/GTFM_Party/commit/a4427a8894620da2e8a1f17d73fa6643ca35a6b1) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50747798528) · Built 2026-12-21T07:02:34.514Z
+Verified **v0.1.2+516.1** · [76f7ba4](https://github.com/mcbradd/GTFM_Party/commit/76f7ba4ebaf12f92c44b74911266f18e38407b33) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50748397267) · Built 2026-12-21T07:06:56.897Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-21 | [76f7ba4](https://github.com/mcbradd/GTFM_Party/commit/76f7ba4ebaf12f92c44b74911266f18e38407b33) | Apply easy, hard and impossible pickup weights to six-racer cargo (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [a4427a8](https://github.com/mcbradd/GTFM_Party/commit/a4427a8894620da2e8a1f17d73fa6643ca35a6b1) | Enforce one placement per item in every maker draft (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [fc1ce27](https://github.com/mcbradd/GTFM_Party/commit/fc1ce2719ddf8ef9a0806b94cdf1dee852a46537) | Audit word interactions against contracts and six-racer physics, require sustained grip instead of an overhead target (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [6bc7a14](https://github.com/mcbradd/GTFM_Party/commit/6bc7a1489869446bbe7241430eb4d8436f190fe9) | Specify six-racer interaction evidence and adversarial acceptance criteria (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
