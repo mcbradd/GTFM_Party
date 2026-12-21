@@ -4113,10 +4113,29 @@ export function painter(c: CanvasRenderingContext2D) {
     route?: { start?: Point; parcel?: boolean; zone?: boolean },
     inspected?: Prop,
     angle = 0,
-    edition?: { seat?: number; maker: number; reduced: boolean; tagTop?: number; identify?: Point },
+    edition?: { seat?: number; maker: number; reduced: boolean; tagTop?: number; identify?: Point;
+      pierDirection?: number },
   ) => {
     if (edition?.reduced) time = 0;
     millwater(c, scene.terrain, time, !!edition);
+    if (edition?.pierDirection && edition.seat !== undefined) {
+      const { x, y } = scene.racers[edition.seat].body.translation();
+      c.save();
+      c.translate(x, y);
+      c.scale(edition.pierDirection, 1);
+      c.lineCap = c.lineJoin = "round";
+      c.beginPath();
+      c.moveTo(27, 33);
+      c.lineTo(35, 40);
+      c.lineTo(27, 47);
+      c.lineWidth = 8;
+      c.strokeStyle = ink;
+      c.stroke();
+      c.lineWidth = 4;
+      c.strokeStyle = cream;
+      c.stroke();
+      c.restore();
+    }
     const left = route?.zone && pos ? scene.zoneStart(pos.x) : scene.zoneLeft;
     if (left !== undefined) {
       c.save();

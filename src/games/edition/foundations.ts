@@ -1,5 +1,9 @@
 import { pitch, type Shelf } from "./collapse";
 
+export function archRadius(p: Shelf) {
+  return p.width < 180 ? 57 : p.kind === "arch" ? 108 : 147;
+}
+
 // Share the exact openings, overhangs and solid faces with aircraft and grappling lines.
 export function foundation(
   p: Shelf,
@@ -16,7 +20,7 @@ export function foundation(
   for (const b of p.bearings) {
     const h = b.floor - p.y;
     if (arched) {
-      const half = p.width < 180 ? 57 : p.kind === "arch" ? 108 : 147;
+      const half = archRadius(p);
       const leg = half > 108 ? 54 : 30;
       const clock = p.kind === "viaduct" && Math.round(-p.y / pitch) === 3;
       const depth = clock ? 222 : half === 57 ? 64 : 96;

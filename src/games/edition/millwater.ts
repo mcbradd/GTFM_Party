@@ -1,4 +1,5 @@
 import { foundation } from "./foundations";
+import { millGrips } from "./airspace";
 import { brass, brush, type Canvas, ink, ivory } from "../../chibinauts/art/brush";
 import { drawItem } from "../../chibinauts/art/items";
 import { drawMachine, drawPlatform, drawSky } from "../../chibinauts/art/world";
@@ -105,6 +106,23 @@ export function millwater(
     if (p.y + 48 < top || p.y > bottom || !visible(p.x, p.width)) continue;
     if (p.kind === "pine") drawItem(c, p.x + p.width / 2, p.y + 38, p.width, 38, "log");
     else drawPlatform(c, p.x, p.y, p.width, 22, 0, true);
+  }
+  // Chalk at the foot, a matching notch below the unbroken walkable edge.
+  // These belong to the masonry, behind every prop, line and racer.
+  for (const cap of shelves) {
+    if (cap.kind !== "mill" && cap.kind !== "viaduct") continue;
+    if (!visible(cap.x, cap.width) || cap.y > bottom) continue;
+    for (const bearing of cap.bearings) {
+      const y = bearing.foot === "bed" ? bank : bearing.floor;
+      if (y < top) continue;
+      for (const x of Object.values(millGrips(terrain, y))) {
+        for (const [color, weight] of [[ink, 8], [ivory, 4]] as const) {
+          line(color, weight, x - 8, y - 15, x - 2, y - 31);
+          line(color, weight, x + 2, y - 15, x + 8, y - 31);
+          line(color, weight, x - 9, cap.y + 10, x, cap.y + 18, x + 9, cap.y + 10);
+        }
+      }
+    }
   }
   c.restore();
 }
