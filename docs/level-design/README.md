@@ -6,7 +6,7 @@
 
 | Loop | Starting revision | Design and evidence |
 | --- | --- | --- |
-| 01 | [a8dddaf](https://github.com/mcbradd/GTFM_Party/commit/a8dddaf643a884286489020ef97e6d45395f59d0) | [Opening tactics and comparisons](loop-01/protocol.md) · [Ascent tactics and chalk](loop-01/ascent.md) · [First-launch timing](loop-01/step-analysis.md) |
+| 01 | [a8dddaf](https://github.com/mcbradd/GTFM_Party/commit/a8dddaf643a884286489020ef97e6d45395f59d0) | [Findings](loop-01/findings.md) · [Opening tactics](loop-01/protocol.md) · [Ascent tactics](loop-01/ascent.md) · [First-launch timing](loop-01/step-analysis.md) · [QA](loop-01/qa/README.md) |
 
 The simulation owner runs `scripts/level-study/` and writes append-only events and compressed race records outside the deployable game. The analysis owner maintains this directory and `scripts/level-analysis.mjs`. The shared interface is the profile ID, the ordered six-seat race records, arm and block labels, and the hypothesis and verdict events. Independent QA checks fidelity against the real game. Runtime changes require a reviewed spec, a separate owner and the [public six-client proof](../production2/verification.md). No change to scoring, inputs or the lobby is implied by an experimental control.
 

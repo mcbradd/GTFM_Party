@@ -1,0 +1,112 @@
+{
+  "start": "2026-12-21T11:18:53.046Z",
+  "revision": "79b234871cef3a37b16fc3b4a298dc7de5e19ad0",
+  "sourceTree": "ef27223ba653bc93f2f1c4cb022e94db67e89fe9",
+  "node": "v24.16.0",
+  "scripts": {
+    "instrument": "86cfc0bc5e7aae181377e660fb4ec1fde6b9a42776f61c0f0a6c772a6e5a76f2",
+    "analysis": "524bb3ab94f40b00723ebf16ab952e471f15b3d22981d7bbc545468755b62bfd",
+    "ascent": "2edd3ea059bbc47c5f78ef8b07aa4f294306f0ecf353ec59e0696e4d3f707cb7",
+    "run": "7f79a6a6561ef4ba38664d5ffab24cb9be4379ebe3f65bfa5fd9799068dfa935"
+  },
+  "seed": 3278135598,
+  "seconds": 120,
+  "workers": 2,
+  "activeTargetMs": 0,
+  "openings": [
+    "equip fins",
+    "equip boat",
+    "equip car",
+    "coffee",
+    "equip wheel",
+    "equip board"
+  ],
+  "arms": {
+    "base": {},
+    "narrow": {
+      "width": 610
+    },
+    "wide": {
+      "width": 790
+    },
+    "short": {
+      "keys": 6
+    },
+    "long": {
+      "keys": 11
+    },
+    "quick": {
+      "chalkKeys": 3
+    },
+    "slow": {
+      "chalkKeys": 18
+    },
+    "early": {
+      "bag": 738
+    },
+    "foot": {
+      "bag": 3080
+    },
+    "cross1": {
+      "shift": 0
+    },
+    "cross2": {
+      "shift": 3
+    }
+  },
+  "dominance": "12 races. At least 8 finishes, 6 firsts including ties, 7 strict wins against each rival, 12 more total strict beats than every rival. Maker bonus excluded.",
+  "firstAscent": "Observed first launch wins at least seven distinct races, including ties, and averages at least 3.5 beats per use. Controlled assignment tests this association separately.",
+  "clock": "Union of browser intervals for racing only, from launch to end, excluding interrupted samples over 1500 ms and all inter-round waits. Sum only after full level, never parallel worker seconds.",
+  "baseline": true,
+  "ledgerSha256": "6d2bef798c6c316bd6470062cb74552df1a53cb342cf9c2734fb8378e47217a8",
+  "replays": {
+    "793": "59249aa506dff2d4045a75d0cc0ed4e80a0f806f4a995638eb83d51e97e81246",
+    "1925": "467e3dbd0a8becd96395cf0f25ccfd1018979c26c61a7c762db09580e1f049da",
+    "2476": "4826a41360b9ab6b53e63eeb5b8dedd594aa1d918e8f202280cf98460a4fd296",
+    "8565": "ca6199590f66a8863f031637e01af2285870a21465a4938274d8ec5c6a4807af",
+    "14437": "642e48e480f3d0fdf9cc7f789fb791c1047feee372c51af8e45bd2bb0c1986f0",
+    "16998": "bbb9ad94aede4d6e1feb9dd0d8ff4b10f91f0db001bd29580ab42e69d6a8cb3e",
+    "28954": "cc1ac42bf9ee74f9b9abd4fb899548b553f4427d8f0cf7555cd507141087ea0b",
+    "36314": "dcaf2d72ccaebad699871231db00c1f0228329f6039d68203f0824f887c18b0b",
+    "42292": "c2b645354a04c264419bf6a6725542df9412f0c0e8c04ec8ea63d9aeb05b4f31",
+    "48242": "d018634c914bc354f052e7f5461030b4e78756f0923d412333e5f59583e25367",
+    "53684": "eeea4a592a42048f377ce0c7c71a0188f4817aee482c1849020cd88650bd4f49",
+    "54319": "2c2d1c992396e83ff224f5ebe4ec3d78a8f329da9ef9ee962f8dbcaa4c57161c",
+    "55442": "e8f23330dd64f30955b9b5ba8536c2ac9219679b0d3b43266d908e12a7db405a",
+    "66438": "d171621e60119f5eb6308020f9ef6d23f6f7305d3307b79f17ac8662fefc268b",
+    "67775": "34ebc0c8c60d26ca7b65ef77e84e2f7281b508567881ef73bf12eef8daaa3c62",
+    "74073": "249d81fe6737c8e84c3d6fe86b07cf1ca350255b51bc5d8e88fe772f85266843",
+    "80524": "0910ccdd81279667a84292e2071afb69dc95ce23a0456cc12c3d3d327f75b160",
+    "80745": "b7ae8e92fcb3591e5813268c41a444cfd1a94eb8b37a8c9565dad40919f637fa",
+    "80849": "d070bb942036cbee31e3af89a56ee96978731b0bbe718e8b7d12369f3769a8c5",
+    "89796": "5ea453e7238c4d65f2c524339cd2145dd9dc493b9d12cb48ffbd5432182d2c68",
+    "96798": "0b9aedc9aaa0d6a763093318651f3dca1c5f751bcd65d4f2a9625446ab5e930c",
+    "112358": "1a2c5b92e037190376307e12f895dc0b69dcf5ab8e34467d38509fc0f50b7658",
+    "125632": "8ef40c28eeae54cdba85c186e7ce2b3fd04716faa84468b9dd15ac2908b8f46a",
+    "130066": "351303593cac22a9ac711217f17591da0814e59b3ca552caa3e5b77770678b4c",
+    "149631": "c6ac570e0a18a1bfd87c3c2192cb28dde3d6ffdc54a96b6d23be9085e9cb6d2b",
+    "154141": "cc803db29108ec3428e93b97bbe237256b20a1894ce6837ca29c7689709ff71c",
+    "160827": "3651d86902c6fedc9d7b3a7e81a2321201e35c8774e4b95a088a67d6a86f1a80",
+    "165103": "8b9ca2af79b71a37de1a4076ac6bd4871af0df1a854a3be50da53cc541eb2985",
+    "171103": "89c661145f0ef01f070064d0d6442ca3eb89a9faea3ba8a1582eb4b9dc1fcdc8",
+    "171444": "f499213b646818e703848dbfa3d0bcc0d360ff4dfc48aba834fecef173da9972",
+    "172168": "520c779ae14405f0be705d3dfcf728c2e3fb9c0817b7035f2938cf75f6512db3",
+    "176480": "366dbb8d9d2a92742936f144fdbd45b53d7056d7ab2fa27d16c7f66417401c01",
+    "199349": "dd9030f336cb3c3021a132cc13f29b0f3e05c99d7e7c6d9d5f4ad9764acf557a",
+    "202869": "f1d5c5fa0255d9472e70821828149c545b07490b6e26635cdecbc863510a80fc",
+    "221382": "172a673ca89353a1cbf688f83cf57301a05728a09dbd8937fd4bae7433089dc9",
+    "222480": "17b5a5e49710d0e97289d9fe026a731c402562b98235c8483ae6c1360274e090",
+    "236819": "114157a46d3533d5ddd5b2810b9ab897be60dcfcb7b2229edcd7430f0d81384a",
+    "241842": "aa1e8b8da4d20716628010ffba259ef452ea62e624d16070a2345319e38225ed",
+    "242708": "e0cd4acf51396b97fe4597b57171c31b7c30c938ec40297463626287ed5bf505",
+    "243839": "c7f7656159e8420bd60f105cdc5bac2cd18b1a6cdd5f1b2cf0a6e6e3ef5aaac2",
+    "248541": "9de36ec3f2dcfccb8722ea754a88e6f07b567b98a9a2b849da575852846928ed",
+    "264090": "0dc31c5e6efc69bc95879a703759cce8ab4b55c30ab9695765cfe7550c2c04a8",
+    "266771": "414e7d0980cb5d1b7ad11ddcf3fb38c1e90e60322d53a1334df2a6a6a8d373e3",
+    "268255": "226c97e2e77130151e45051ba84612a89b6e9ed19425da5e5e7932cf8c45702d",
+    "271325": "c27ec23487fe19cb7ad3000e35c32496a7a2fbf09e5eddf4fd69c543a809e2b4",
+    "274984": "7488cf85b2a3ef7687ac90cec58d0810a78f43a9140bce4bab57cb1fab55e519",
+    "285478": "e7054bf5a7e5427af182b2a606d1b767c52f79d2585a66585472e7ec2478147c",
+    "287924": "d0391c1aa71ee8200a24038045a2c20bdc4b86e14fcf1345233aeae30c24d94a"
+  }
+}
