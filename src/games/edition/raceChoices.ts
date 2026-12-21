@@ -125,7 +125,12 @@ export const buildLimit = 7;
 // refusals never change whether the first ascent is still available.
 let landClaims: Map<string, string>[] | undefined;
 export function hasLandOption(scene: Race, seat: number) {
-  if (scene.buildsBySeat[seat].length >= buildLimit) return false;
+  // A successful placement can use up the last claim or build but put
+  // the pickup on the deck above. Contact still requires that ascent.
+  const own = scene.buildsBySeat[seat], r = scene.racers[seat];
+  if (own.some(item => item.pickupOnly && !item.spent && !r.usedPickups.has(item) &&
+      !r.assists.has(item.useKey) && scene.objectLayer(item) > r.layer)) return true;
+  if (own.length >= buildLimit) return false;
   landClaims ??= choices.land.flatMap(phrase => {
     const piece = crossingPiece(phrase);
     return piece ? [creationWords(piece, phrase)] : [];
@@ -145,11 +150,13 @@ export function recoveryChoices(scene: Race, seat: number) {
 // These ordinary equipment words can still work on the jumps to the flag
 // when rivals have claimed every ground tool. Never suggest a walk with one.
 const jumpEquipment = new Set(equipped("brake", "sail"));
+const brakeEquipment = new Set(equipped("brake"));
 export function jumpChoices(scene: Race, seat: number) {
   if (scene.buildsBySeat[seat].length >= buildLimit) return [];
-  const used = scene.racers[seat].assists;
+  const { assists, layer } = scene.racers[seat];
+  const options = layer === scene.terrain.ledges.length ? brakeEquipment : jumpEquipment;
   return preference(scene.terrain.seed, "land").filter(phrase =>
-    jumpEquipment.has(phrase) && !used.has(phrase.slice(6)));
+    options.has(phrase) && !assists.has(phrase.slice(6)));
 }
 
 // Yield fallbacks in travel order. A placement refusal or a rival's
