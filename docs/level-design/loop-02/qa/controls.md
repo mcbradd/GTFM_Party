@@ -2,6 +2,22 @@
 
 The frozen local game at 49cf1dd, source tree b8d6395a5189e9b978895ed379696f1bec3b8246, passed the following unattended checks. These are deterministic six-racer diagnostics. They measure inputs, collisions, display contents and scores. They cannot establish enjoyment or Internet latency. The public match is a separate release check.
 
+## Visual correction and replay
+
+The same four scripts passed on bfdeee9, source tree d6dc3c67c32346b092ec132a77dd0fcaa4b96c50, using test-results/p2/bfdeee9 as the output argument for each command. The repeat produced 100 native composites. All 126 JSON files matched the original run after replacing only the source revision. The timing, observed cues, receipts, score and rematch findings below apply to both builds.
+
+On 49cf1dd a generic attachment label covered P1’s overhead badge and the active chalk sack in the outside launch. On bfdeee9 that label is absent when the sack has its own marker. Inspection of the corrected frames showed both overhead numbers and the following local states. The fingerprints are the first 16 hexadecimal digits of the captured PNG SHA-256.
+
+| Frame | Observed state | Fingerprint |
+|---|---|---|
+| aligned-1732-P1 | Active bag, launch available 23 across and 59 above | 8c24abab8156e1e6 |
+| outside-1753-P1 | P1 ascending, no receipt, active bag unobstructed | 9ff44f1a3105ef9d |
+| aligned-1753-P1 | P1 ascending with six doses, inactive bag | f13c71f67a7d7d1a |
+| aligned-1753-P2 | P2 sees the active bag and launch 18 across and 59 above | 2cdeba1df4474684 |
+| contest-1987-P2 | Claim notice and live bag direction together | bd50e44a9435f456 |
+
+The crowded approach in launch-launch-2956-P1 also retained the marker and the separate Stop cue. The partial draft still takes priority in draft-2914-P1. These observations cover the sampled views.
+
 ## One maker edit
 
 P1 opened 113150, block 1, with a trigger and a stone at x3170. The ordinary editor pointed to the mill bank. At fit scale the maker used the overview to reach the bank, placed chalk above launch, copied and reopened the link, then dragged only the bag past the stone. Both 1440 × 900 mouse and 390 × 844 reduced-motion touch showed the raised and beyond-stone observations. Invalid overlap kept the original hash and showed “Cannot place · Check approach” through release. Cancel and undo restored the hash and the advice. Moving just the stone past the far bag changed the observation to “Chalk · past launch”. Removing chalk cleared it. Undo restored it. The native frames include the touch lens.
