@@ -31,6 +31,14 @@ On 242824, block 1, P4 maker took off with a fan in both released and mixed race
 
 On 140843, block 0, P3 maker rode P2's shared line in both races. Released takeoff at x3075.25 on tick 2179 reached separation 0.843 and finished at 3864. In the mixed field the vertical assignment departed at x3073.28 on tick 2180. It missed at separation 2.404 despite three uses. Neither line could be steered in flight. The two arms can differ in **ground approach** as well as airborne steering. Also, the study's nearest sample may be after landing while the first ascent is still the sole recorded launch. Use a time-bounded trace for flight-only claims.
 
+## Completed hour
+
+The [independent audit](terminal.json) reproduced the profile and both recipe draws for 517 distinct rooms from seed 3588448343. All 517 archived files matched the journal hashes. Merging the actual racing intervals across concurrent workers and discarding gaps gave 3,604.499 seconds of active races over 3,631.993 seconds elapsed. The run contained 38,856 races and 233,136 starts. Every score and running total agreed with the first finish ticks, including 963 tied pairs and 19 finishes on tick 5400. In 8,996 races the host closed one tick after the last recorded finish. Points still used the first finish tick.
+
+On the generated elevated layouts the released field had 25,691 finishes, 4,270 maker finishes and 541 total wipeouts in 6,204 races. The mixed field had 28,886 finishes, 4,797 maker finishes and 231 wipeouts. Of 37,224 starts in the mixed field, 10,769 had an airborne intervention and 7,744 actually changed lateral input. In the two equipment arms the requested first mechanic was observed on 20,329 of 28,080 assignments. These are field-level outcomes. A role assignment may change the ground approach, have no effect or encounter a shared line.
+
+The journal registered hypotheses on 195 courses and reported support for 173 of 354 ordered comparisons. This audit checked the recorded sequence, assignments, totals, geometry, clocks, credit and use. Independent strategy analysis covers the verdict calculations.
+
 ## Reproduction
 
 Use source tree d6dc3c67c32346b092ec132a77dd0fcaa4b96c50 with the study scripts from b700085 and this QA directory. The commands below assume the loop 02 journal, loop 03 pilot and discovery archives are sibling directories under an evidence root. Store new outputs separately. The original raw receipts are in the local evidence root under qa/loop-03. The three observer files instrument, flight and flight-metrics used CRLF on their final line in the study checkout. The audit accepts those exact byte variants.
