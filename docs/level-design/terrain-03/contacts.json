@@ -1,0 +1,1192 @@
+{
+  "diagnostic-trial10": [
+    {
+      "rounds": 36,
+      "censored": 0,
+      "draws": 18,
+      "accepted": 5,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 5,
+      "eastRides": 0,
+      "eastAcrossSecond": 0,
+      "eastDistance": 0,
+      "water": [
+        14813,
+        24056
+      ],
+      "meanDry": [
+        714.875,
+        1927.273148148148
+      ],
+      "dryCounts": [
+        216,
+        216
+      ]
+    },
+    {
+      "rounds": 36,
+      "censored": 0,
+      "draws": 10,
+      "accepted": 4,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 4,
+      "eastRides": 0,
+      "eastAcrossSecond": 0,
+      "eastDistance": 0,
+      "water": [
+        13203,
+        28893
+      ],
+      "meanDry": [
+        726.8981481481482,
+        1953.263888888889
+      ],
+      "dryCounts": [
+        216,
+        216
+      ]
+    },
+    {
+      "rounds": 36,
+      "censored": 0,
+      "draws": 15,
+      "accepted": 5,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 5,
+      "eastRides": 0,
+      "eastAcrossSecond": 0,
+      "eastDistance": 0,
+      "water": [
+        13636,
+        30261
+      ],
+      "meanDry": [
+        693.199074074074,
+        1977.6759259259259
+      ],
+      "dryCounts": [
+        216,
+        216
+      ]
+    },
+    {
+      "rounds": 36,
+      "censored": 0,
+      "draws": 13,
+      "accepted": 5,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 5,
+      "eastRides": 0,
+      "eastAcrossSecond": 0,
+      "eastDistance": 0,
+      "water": [
+        11388,
+        35309
+      ],
+      "meanDry": [
+        701.2083333333334,
+        1986.273148148148
+      ],
+      "dryCounts": [
+        216,
+        216
+      ]
+    },
+    {
+      "rounds": 36,
+      "censored": 0,
+      "draws": 11,
+      "accepted": 6,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 6,
+      "eastRides": 0,
+      "eastAcrossSecond": 0,
+      "eastDistance": 0,
+      "water": [
+        13874,
+        38453
+      ],
+      "meanDry": [
+        745.8611111111111,
+        1992.6574074074074
+      ],
+      "dryCounts": [
+        216,
+        216
+      ]
+    },
+    {
+      "rounds": 36,
+      "censored": 0,
+      "draws": 18,
+      "accepted": 10,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 10,
+      "eastRides": 0,
+      "eastAcrossSecond": 0,
+      "eastDistance": 0,
+      "water": [
+        13484,
+        28810
+      ],
+      "meanDry": [
+        735.2129629629629,
+        2015.6574074074074
+      ],
+      "dryCounts": [
+        216,
+        216
+      ]
+    },
+    {
+      "rounds": 36,
+      "censored": 0,
+      "draws": 16,
+      "accepted": 8,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 8,
+      "eastRides": 0,
+      "eastAcrossSecond": 0,
+      "eastDistance": 0,
+      "water": [
+        11885,
+        35240
+      ],
+      "meanDry": [
+        732.7777777777778,
+        2006.9907407407406
+      ],
+      "dryCounts": [
+        216,
+        216
+      ]
+    }
+  ],
+  "diagnostic-prior9": [
+    {
+      "rounds": 36,
+      "censored": 2,
+      "draws": 13,
+      "accepted": 11,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 11,
+      "eastRides": 9,
+      "eastAcrossSecond": 9,
+      "eastDistance": 4984.179443359375,
+      "water": [
+        14813,
+        11499
+      ],
+      "meanDry": [
+        702.0370370370371,
+        1853.148148148148
+      ],
+      "dryCounts": [
+        216,
+        216
+      ]
+    },
+    {
+      "rounds": 34,
+      "censored": 0,
+      "draws": 9,
+      "accepted": 4,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 4,
+      "eastRides": 2,
+      "eastAcrossSecond": 2,
+      "eastDistance": 1112.800048828125,
+      "water": [
+        13101,
+        17345
+      ],
+      "meanDry": [
+        718.2843137254902,
+        1885.0686274509803
+      ],
+      "dryCounts": [
+        204,
+        204
+      ]
+    },
+    {
+      "rounds": 36,
+      "censored": 1,
+      "draws": 13,
+      "accepted": 8,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 8,
+      "eastRides": 3,
+      "eastAcrossSecond": 3,
+      "eastDistance": 1666.8668212890625,
+      "water": [
+        13636,
+        16830
+      ],
+      "meanDry": [
+        690.1527777777778,
+        1898.6898148148148
+      ],
+      "dryCounts": [
+        216,
+        216
+      ]
+    },
+    {
+      "rounds": 36,
+      "censored": 0,
+      "draws": 13,
+      "accepted": 5,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 5,
+      "eastRides": 0,
+      "eastAcrossSecond": 0,
+      "eastDistance": 0,
+      "water": [
+        11388,
+        29894
+      ],
+      "meanDry": [
+        696.8055555555555,
+        1935.8703703703704
+      ],
+      "dryCounts": [
+        216,
+        216
+      ]
+    },
+    {
+      "rounds": 34,
+      "censored": 0,
+      "draws": 11,
+      "accepted": 6,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 6,
+      "eastRides": 0,
+      "eastAcrossSecond": 0,
+      "eastDistance": 0,
+      "water": [
+        13509,
+        29262
+      ],
+      "meanDry": [
+        717.4019607843137,
+        1914.4411764705883
+      ],
+      "dryCounts": [
+        204,
+        204
+      ]
+    },
+    {
+      "rounds": 35,
+      "censored": 0,
+      "draws": 16,
+      "accepted": 9,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 9,
+      "eastRides": 0,
+      "eastAcrossSecond": 0,
+      "eastDistance": 0,
+      "water": [
+        13060,
+        25523
+      ],
+      "meanDry": [
+        725.8333333333334,
+        1963.0904761904762
+      ],
+      "dryCounts": [
+        210,
+        210
+      ]
+    },
+    {
+      "rounds": 36,
+      "censored": 0,
+      "draws": 15,
+      "accepted": 6,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 6,
+      "eastRides": 0,
+      "eastAcrossSecond": 0,
+      "eastDistance": 0,
+      "water": [
+        11645,
+        32728
+      ],
+      "meanDry": [
+        713.2361111111111,
+        1966.6898148148148
+      ],
+      "dryCounts": [
+        216,
+        216
+      ]
+    }
+  ],
+  "probe-J": [
+    {
+      "rounds": 36,
+      "censored": 2,
+      "draws": 13,
+      "accepted": 11,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 11,
+      "eastRides": 9,
+      "eastAcrossSecond": 9,
+      "eastDistance": 4984.179443359375,
+      "water": [
+        14813,
+        11499
+      ],
+      "meanDry": [
+        702.0370370370371,
+        1853.148148148148
+      ],
+      "dryCounts": [
+        216,
+        216
+      ]
+    },
+    {
+      "rounds": 34,
+      "censored": 0,
+      "draws": 9,
+      "accepted": 4,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 4,
+      "eastRides": 2,
+      "eastAcrossSecond": 2,
+      "eastDistance": 1112.800048828125,
+      "water": [
+        13101,
+        17345
+      ],
+      "meanDry": [
+        718.2843137254902,
+        1885.0686274509803
+      ],
+      "dryCounts": [
+        204,
+        204
+      ]
+    },
+    {
+      "rounds": 36,
+      "censored": 1,
+      "draws": 13,
+      "accepted": 8,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 8,
+      "eastRides": 3,
+      "eastAcrossSecond": 3,
+      "eastDistance": 1666.8668212890625,
+      "water": [
+        13636,
+        16830
+      ],
+      "meanDry": [
+        690.1527777777778,
+        1898.6898148148148
+      ],
+      "dryCounts": [
+        216,
+        216
+      ]
+    },
+    {
+      "rounds": 36,
+      "censored": 0,
+      "draws": 13,
+      "accepted": 7,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 7,
+      "eastRides": 2,
+      "eastAcrossSecond": 2,
+      "eastDistance": 1108.1334228515625,
+      "water": [
+        11388,
+        23082
+      ],
+      "meanDry": [
+        683.2037037037037,
+        1910.486111111111
+      ],
+      "dryCounts": [
+        216,
+        216
+      ]
+    },
+    {
+      "rounds": 34,
+      "censored": 0,
+      "draws": 11,
+      "accepted": 6,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 6,
+      "eastRides": 0,
+      "eastAcrossSecond": 0,
+      "eastDistance": 0,
+      "water": [
+        13509,
+        24419
+      ],
+      "meanDry": [
+        702.2794117647059,
+        1884.7303921568628
+      ],
+      "dryCounts": [
+        204,
+        204
+      ]
+    },
+    {
+      "rounds": 35,
+      "censored": 0,
+      "draws": 16,
+      "accepted": 10,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 10,
+      "eastRides": 1,
+      "eastAcrossSecond": 1,
+      "eastDistance": 556.4000244140625,
+      "water": [
+        13060,
+        18118
+      ],
+      "meanDry": [
+        718.504761904762,
+        1919.509523809524
+      ],
+      "dryCounts": [
+        210,
+        210
+      ]
+    },
+    {
+      "rounds": 36,
+      "censored": 0,
+      "draws": 16,
+      "accepted": 8,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 8,
+      "eastRides": 0,
+      "eastAcrossSecond": 0,
+      "eastDistance": 0,
+      "water": [
+        11885,
+        35240
+      ],
+      "meanDry": [
+        732.7777777777778,
+        2006.9907407407406
+      ],
+      "dryCounts": [
+        216,
+        216
+      ]
+    }
+  ],
+  "probe-C": [
+    {
+      "rounds": 36,
+      "censored": 2,
+      "draws": 13,
+      "accepted": 11,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 11,
+      "eastRides": 9,
+      "eastAcrossSecond": 9,
+      "eastDistance": 4984.179443359375,
+      "water": [
+        14813,
+        11499
+      ],
+      "meanDry": [
+        702.0370370370371,
+        1853.148148148148
+      ],
+      "dryCounts": [
+        216,
+        216
+      ]
+    },
+    {
+      "rounds": 34,
+      "censored": 0,
+      "draws": 9,
+      "accepted": 4,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 4,
+      "eastRides": 2,
+      "eastAcrossSecond": 2,
+      "eastDistance": 1112.800048828125,
+      "water": [
+        13101,
+        17345
+      ],
+      "meanDry": [
+        718.2843137254902,
+        1885.0686274509803
+      ],
+      "dryCounts": [
+        204,
+        204
+      ]
+    },
+    {
+      "rounds": 36,
+      "censored": 1,
+      "draws": 13,
+      "accepted": 8,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 8,
+      "eastRides": 3,
+      "eastAcrossSecond": 3,
+      "eastDistance": 1666.8668212890625,
+      "water": [
+        13636,
+        16830
+      ],
+      "meanDry": [
+        690.1527777777778,
+        1898.6898148148148
+      ],
+      "dryCounts": [
+        216,
+        216
+      ]
+    },
+    {
+      "rounds": 36,
+      "censored": 0,
+      "draws": 13,
+      "accepted": 5,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 5,
+      "eastRides": 0,
+      "eastAcrossSecond": 0,
+      "eastDistance": 0,
+      "water": [
+        11388,
+        29894
+      ],
+      "meanDry": [
+        696.8055555555555,
+        1935.8703703703704
+      ],
+      "dryCounts": [
+        216,
+        216
+      ]
+    },
+    {
+      "rounds": 34,
+      "censored": 0,
+      "draws": 11,
+      "accepted": 6,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 6,
+      "eastRides": 0,
+      "eastAcrossSecond": 0,
+      "eastDistance": 0,
+      "water": [
+        13509,
+        29262
+      ],
+      "meanDry": [
+        717.4019607843137,
+        1914.4411764705883
+      ],
+      "dryCounts": [
+        204,
+        204
+      ]
+    },
+    {
+      "rounds": 35,
+      "censored": 0,
+      "draws": 16,
+      "accepted": 9,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 9,
+      "eastRides": 0,
+      "eastAcrossSecond": 0,
+      "eastDistance": 0,
+      "water": [
+        13060,
+        25523
+      ],
+      "meanDry": [
+        725.8333333333334,
+        1963.0904761904762
+      ],
+      "dryCounts": [
+        210,
+        210
+      ]
+    },
+    {
+      "rounds": 36,
+      "censored": 0,
+      "draws": 15,
+      "accepted": 6,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 6,
+      "eastRides": 0,
+      "eastAcrossSecond": 0,
+      "eastDistance": 0,
+      "water": [
+        11645,
+        32728
+      ],
+      "meanDry": [
+        713.2361111111111,
+        1966.6898148148148
+      ],
+      "dryCounts": [
+        216,
+        216
+      ]
+    }
+  ],
+  "probe-K": [
+    {
+      "rounds": 36,
+      "censored": 0,
+      "draws": 18,
+      "accepted": 5,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 5,
+      "eastRides": 0,
+      "eastAcrossSecond": 0,
+      "eastDistance": 0,
+      "water": [
+        14813,
+        24056
+      ],
+      "meanDry": [
+        714.875,
+        1927.273148148148
+      ],
+      "dryCounts": [
+        216,
+        216
+      ]
+    },
+    {
+      "rounds": 36,
+      "censored": 0,
+      "draws": 10,
+      "accepted": 4,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 4,
+      "eastRides": 0,
+      "eastAcrossSecond": 0,
+      "eastDistance": 0,
+      "water": [
+        13203,
+        28893
+      ],
+      "meanDry": [
+        726.8981481481482,
+        1953.263888888889
+      ],
+      "dryCounts": [
+        216,
+        216
+      ]
+    },
+    {
+      "rounds": 36,
+      "censored": 0,
+      "draws": 15,
+      "accepted": 5,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 5,
+      "eastRides": 0,
+      "eastAcrossSecond": 0,
+      "eastDistance": 0,
+      "water": [
+        13636,
+        30261
+      ],
+      "meanDry": [
+        693.199074074074,
+        1977.6759259259259
+      ],
+      "dryCounts": [
+        216,
+        216
+      ]
+    },
+    {
+      "rounds": 36,
+      "censored": 0,
+      "draws": 13,
+      "accepted": 7,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 7,
+      "eastRides": 2,
+      "eastAcrossSecond": 2,
+      "eastDistance": 1108.1334228515625,
+      "water": [
+        11388,
+        23082
+      ],
+      "meanDry": [
+        683.2037037037037,
+        1910.486111111111
+      ],
+      "dryCounts": [
+        216,
+        216
+      ]
+    },
+    {
+      "rounds": 36,
+      "censored": 0,
+      "draws": 11,
+      "accepted": 6,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 6,
+      "eastRides": 0,
+      "eastAcrossSecond": 0,
+      "eastDistance": 0,
+      "water": [
+        13874,
+        26439
+      ],
+      "meanDry": [
+        719.7083333333334,
+        1901.2962962962963
+      ],
+      "dryCounts": [
+        216,
+        216
+      ]
+    },
+    {
+      "rounds": 36,
+      "censored": 0,
+      "draws": 16,
+      "accepted": 10,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 10,
+      "eastRides": 1,
+      "eastAcrossSecond": 1,
+      "eastDistance": 556.4000244140625,
+      "water": [
+        13484,
+        19096
+      ],
+      "meanDry": [
+        717.125,
+        1930.9490740740741
+      ],
+      "dryCounts": [
+        216,
+        216
+      ]
+    },
+    {
+      "rounds": 36,
+      "censored": 0,
+      "draws": 16,
+      "accepted": 8,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 8,
+      "eastRides": 0,
+      "eastAcrossSecond": 0,
+      "eastDistance": 0,
+      "water": [
+        11885,
+        35240
+      ],
+      "meanDry": [
+        732.7777777777778,
+        2006.9907407407406
+      ],
+      "dryCounts": [
+        216,
+        216
+      ]
+    }
+  ],
+  "contact-K": [
+    {
+      "rounds": 30,
+      "censored": 0,
+      "draws": 18,
+      "accepted": 5,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 5,
+      "eastRides": 0,
+      "eastAcrossSecond": 0,
+      "eastDistance": 0,
+      "water": [
+        12084,
+        20720
+      ],
+      "meanDry": [
+        724.4277777777778,
+        1872.9
+      ],
+      "dryCounts": [
+        180,
+        180
+      ]
+    },
+    {
+      "rounds": 30,
+      "censored": 0,
+      "draws": 9,
+      "accepted": 4,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 4,
+      "eastRides": 0,
+      "eastAcrossSecond": 0,
+      "eastDistance": 0,
+      "water": [
+        9862,
+        24501
+      ],
+      "meanDry": [
+        731.4833333333333,
+        1897.3333333333333
+      ],
+      "dryCounts": [
+        180,
+        180
+      ]
+    },
+    {
+      "rounds": 30,
+      "censored": 0,
+      "draws": 12,
+      "accepted": 5,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 5,
+      "eastRides": 0,
+      "eastAcrossSecond": 0,
+      "eastDistance": 0,
+      "water": [
+        11527,
+        22072
+      ],
+      "meanDry": [
+        697.2722222222222,
+        1895.138888888889
+      ],
+      "dryCounts": [
+        180,
+        180
+      ]
+    },
+    {
+      "rounds": 30,
+      "censored": 0,
+      "draws": 7,
+      "accepted": 2,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 2,
+      "eastRides": 0,
+      "eastAcrossSecond": 0,
+      "eastDistance": 0,
+      "water": [
+        9165,
+        20600
+      ],
+      "meanDry": [
+        670.7888888888889,
+        1980.6444444444444
+      ],
+      "dryCounts": [
+        180,
+        180
+      ]
+    },
+    {
+      "rounds": 30,
+      "censored": 0,
+      "draws": 10,
+      "accepted": 6,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 6,
+      "eastRides": 0,
+      "eastAcrossSecond": 0,
+      "eastDistance": 0,
+      "water": [
+        11045,
+        23239
+      ],
+      "meanDry": [
+        710.3888888888889,
+        1958.8055555555557
+      ],
+      "dryCounts": [
+        180,
+        180
+      ]
+    },
+    {
+      "rounds": 30,
+      "censored": 0,
+      "draws": 14,
+      "accepted": 8,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 8,
+      "eastRides": 1,
+      "eastAcrossSecond": 1,
+      "eastDistance": 556.4000244140625,
+      "water": [
+        9607,
+        16447
+      ],
+      "meanDry": [
+        702.0333333333333,
+        1982.7722222222221
+      ],
+      "dryCounts": [
+        180,
+        180
+      ]
+    },
+    {
+      "rounds": 36,
+      "censored": 0,
+      "draws": 16,
+      "accepted": 8,
+      "postChecks": 8,
+      "bankSpans": 0,
+      "rides": 8,
+      "eastRides": 0,
+      "eastAcrossSecond": 0,
+      "eastDistance": 0,
+      "water": [
+        11885,
+        35240
+      ],
+      "meanDry": [
+        732.7777777777778,
+        2006.9907407407406
+      ],
+      "dryCounts": [
+        216,
+        216
+      ]
+    }
+  ],
+  "contact-C": [
+    {
+      "rounds": 30,
+      "censored": 2,
+      "draws": 13,
+      "accepted": 11,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 11,
+      "eastRides": 9,
+      "eastAcrossSecond": 9,
+      "eastDistance": 4984.179443359375,
+      "water": [
+        12084,
+        9675
+      ],
+      "meanDry": [
+        709.0222222222222,
+        1800.5166666666667
+      ],
+      "dryCounts": [
+        180,
+        180
+      ]
+    },
+    {
+      "rounds": 28,
+      "censored": 0,
+      "draws": 8,
+      "accepted": 4,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 4,
+      "eastRides": 2,
+      "eastAcrossSecond": 2,
+      "eastDistance": 1112.800048828125,
+      "water": [
+        9760,
+        15322
+      ],
+      "meanDry": [
+        721.3511904761905,
+        1830.2261904761904
+      ],
+      "dryCounts": [
+        168,
+        168
+      ]
+    },
+    {
+      "rounds": 30,
+      "censored": 0,
+      "draws": 11,
+      "accepted": 7,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 7,
+      "eastRides": 2,
+      "eastAcrossSecond": 2,
+      "eastDistance": 1110.466796875,
+      "water": [
+        11527,
+        13322
+      ],
+      "meanDry": [
+        693.6166666666667,
+        1831.9555555555555
+      ],
+      "dryCounts": [
+        180,
+        180
+      ]
+    },
+    {
+      "rounds": 30,
+      "censored": 0,
+      "draws": 7,
+      "accepted": 2,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 2,
+      "eastRides": 0,
+      "eastAcrossSecond": 0,
+      "eastDistance": 0,
+      "water": [
+        9165,
+        25957
+      ],
+      "meanDry": [
+        687.0666666666667,
+        2011.0944444444444
+      ],
+      "dryCounts": [
+        180,
+        180
+      ]
+    },
+    {
+      "rounds": 28,
+      "censored": 0,
+      "draws": 10,
+      "accepted": 6,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 6,
+      "eastRides": 0,
+      "eastAcrossSecond": 0,
+      "eastDistance": 0,
+      "water": [
+        10680,
+        23581
+      ],
+      "meanDry": [
+        690.7202380952381,
+        1964.5654761904761
+      ],
+      "dryCounts": [
+        168,
+        168
+      ]
+    },
+    {
+      "rounds": 29,
+      "censored": 0,
+      "draws": 14,
+      "accepted": 7,
+      "postChecks": 0,
+      "bankSpans": 0,
+      "rides": 7,
+      "eastRides": 0,
+      "eastAcrossSecond": 0,
+      "eastDistance": 0,
+      "water": [
+        9183,
+        21816
+      ],
+      "meanDry": [
+        706.8275862068965,
+        2014.896551724138
+      ],
+      "dryCounts": [
+        174,
+        174
+      ]
+    },
+    {
+      "rounds": 36,
+      "censored": 0,
+      "draws": 15,
+      "accepted": 6,
+      "postChecks": 6,
+      "bankSpans": 0,
+      "rides": 6,
+      "eastRides": 0,
+      "eastAcrossSecond": 0,
+      "eastDistance": 0,
+      "water": [
+        11645,
+        32728
+      ],
+      "meanDry": [
+        713.2361111111111,
+        1966.6898148148148
+      ],
+      "dryCounts": [
+        216,
+        216
+      ]
+    }
+  ]
+}

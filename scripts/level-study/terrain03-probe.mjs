@@ -20,7 +20,7 @@ const attribution = process.env.DEMO_CAUSE === "1";
 const measureWindow = process.env.DEMO_WINDOW === "12" ? 12 : 0;
 const rooms = list.split(",").map(Number),
   censor = Number(limit);
-assert(["live","prior9","original","trial10","combined","conditional"].includes(arm));
+assert(["live","prior9","original","trial10","combined","conditional","selective"].includes(arm));
 assert(rooms.every((n) => Number.isInteger(n) && n >= 0 && n < 65536));
 assert.equal(new Set(rooms).size, rooms.length);
 assert(Number.isInteger(censor) && censor >= 14400 && !(censor % 2));
@@ -54,7 +54,7 @@ function transform(source, id) {
   };
   const after = (needle, value) => patch(needle, `${needle}\n${value}`);
   if (id.endsWith("/edition/cpuCourses.ts")) {
-    const generation = {live:7, original:6, prior9:9, trial10:10, combined:10, conditional:10}[arm];
+    const generation = {live:7, original:6, prior9:9, trial10:10, combined:10, conditional:10, selective:10}[arm];
     patch('hash: courseHash([seed, ...course.layout], course.switches)',
       arm === "original" ? 'hash: courseHash([seed, null, []])' :
       `hash: courseHash([seed, null, []], false, 0, ${generation})`);
@@ -69,6 +69,11 @@ function transform(source, id) {
   if (arm==="conditional" && id.endsWith("/edition/terrain.ts")) {
     patch("610 + ((seed * 137 + Math.floor(seed / 6)) % 7) * 30",
       "[490,520,550,560,560,560,790][(seed * 137 + Math.floor(seed / 6)) % 7]");
+    return source;
+  }
+  if (arm==="selective" && id.endsWith("/edition/terrain.ts")) {
+    patch("610 + ((seed * 137 + Math.floor(seed / 6)) % 7) * 30",
+      "[610,640,670,560,560,560,790][(seed * 137 + Math.floor(seed / 6)) % 7]");
     return source;
   }
   if (id.endsWith("/edition/raceRoom.ts")) {
@@ -363,7 +368,7 @@ function verify(rows, room) {
     assert.equal(r.room,room);
     assert.equal(r.turn,i+1);
     assert.equal(r.profile,room*6+i);
-    assert.equal(r.hash.split(".")[0], "#race=" + ({live:7,original:6,prior9:9,trial10:10,combined:10,conditional:10}[arm]));
+    assert.equal(r.hash.split(".")[0], "#race=" + ({live:7,original:6,prior9:9,trial10:10,combined:10,conditional:10,selective:10}[arm]));
     assert.deepEqual(JSON.parse(decodeURIComponent(r.hash.split(".").slice(1).join("."))),
       [r.profile,null,[],false,0]);
     assert.deepEqual(r.openingState,{props:0,parcel:false,switch:false,snacks:0,builds:[0,0,0,0,0,0]});

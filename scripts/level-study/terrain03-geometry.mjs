@@ -1,14 +1,14 @@
 // Fail closed on actual generated geometry before the first race tick.
 export function verifyAcceptanceTerrain(g, seed, arm) {
   const check = (ok, detail) => { if (!ok) throw Error(`Terrain 02 ${arm} ${seed}: ${detail}`); };
-  const generation = { original:6, live:7, prior9:9, trial10:10, combined:10, conditional:10 }[arm];
+  const generation = { original:6, live:7, prior9:9, trial10:10, combined:10, conditional:10, selective:10 }[arm];
   check((g.generation ?? 6) === generation, "generation");
   const phase = (Math.floor(seed / 6) + seed) % 3;
   const offset = generation === 6 ? 0 : (generation === 10 ? [24,104,124] : [0,92,116])[phase];
   check((g.upperOffset ?? 0) === offset, "upper offset");
   const creek = g.path.creek;
   const k=(seed*137+Math.floor(seed/6))%7;
-  const width=arm==="conditional"?[490,520,550,560,560,560,790][k]:
+  const width=arm==="selective"?[610,640,670,560,560,560,790][k]:arm==="conditional"?[490,520,550,560,560,560,790][k]:
     610+k*30-(generation===9||arm==="combined"?120:0);
   check(creek.right-creek.left===width,"creek width");
   const log = g.path.solids.find(s=>s.kind==="log");
