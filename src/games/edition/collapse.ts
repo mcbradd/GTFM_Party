@@ -20,7 +20,7 @@ const bearingHalf: Record<Surface, number> = {
   crag: 117,
 };
 export type Bearing = { x: number; half: number; floor: number; foot: Surface | "bank" | "bed" };
-export type Shelf = { x: number; y: number; width: number; kind: Surface; bearings: Bearing[] };
+export type Shelf = { rigidity: 8 | 10; x: number; y: number; width: number; kind: Surface; bearings: Bearing[] };
 function fits(a: Tile, b: Tile, vertical: boolean) {
   if (a === "air" && b === "air") return true;
   // a is below b. Only a full point of contact can carry the next storey.
@@ -153,7 +153,7 @@ export function field(
       width: number,
       bearings: Bearing[],
     ) {
-      const p = { kind: surface, x: center - width / 2, y: top, width, bearings };
+      const p: Shelf = { rigidity: surface === "pine" ? 8 : 10, kind: surface, x: center - width / 2, y: top, width, bearings };
       shelves.push(p);
       below[col] = p;
       return p;

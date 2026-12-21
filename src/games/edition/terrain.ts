@@ -59,7 +59,7 @@ function trail(far: number, bank: number, index: number, seed: number) {
   const upstream = index % 2 === 0;
   const left = far + (upstream ? 330 : 1280) + (index % 3) * 38;
   const width = 610 + ((seed * 137 + Math.floor(seed / 6)) % 7) * 30;
-  const creek = { left, right: left + width, floor: bank + bedDepth };
+  const creek = { rigidity: 0, left, right: left + width, floor: bank + bedDepth };
   const land = upstream ? creek.right : far;
   const bluff = land + (upstream ? 240 : 1010);
   const log = upstream ? left - 144 : creek.right + 176;
@@ -70,9 +70,9 @@ function trail(far: number, bank: number, index: number, seed: number) {
     { kind: "bluff", x: bluff },
   ] as const;
   const solids = [
-    { kind: "log", x: log - 66, width: 132, y: bank - 46, bottom: bank },
-    { kind: "rock", x: bluff - 186, width: 372, y: bank - height, bottom: bank },
-    { kind: "rock", x: bluff - 65, width: 130, y: bank - height - 56, bottom: bank - height },
+    { kind: "log", rigidity: 8, x: log - 66, width: 132, y: bank - 46, bottom: bank },
+    { kind: "rock", rigidity: 10, x: bluff - 186, width: 372, y: bank - height, bottom: bank },
+    { kind: "rock", rigidity: 10, x: bluff - 65, width: 130, y: bank - height - 56, bottom: bank - height },
   ] as const;
   return { sections, creek, solids };
 }
@@ -103,6 +103,7 @@ export function generateTerrain(
     x: mill + offset,
     y: base - height,
     width,
+    rigidity: 10,
     layer: i + 1,
   }));
   const summit = ledges[ledges.length - 1];
@@ -144,6 +145,6 @@ export function generateTerrain(
     ledges,
     layerBelow,
     start: { x: near - 205, y: bank - 26 },
-    flag: { x: summit.x + summit.width / 2, y: summit.y - 54 },
+    flag: { rigidity: 3, x: summit.x + summit.width / 2, y: summit.y - 54 },
   };
 }

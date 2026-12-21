@@ -25,12 +25,16 @@ export function itemTag(
 ) {
   const title = item.word;
   const role = identity(item);
-  const subtitle = owner === undefined ? role : role + "  ·  P" + (owner + 1);
+  const ownerTag = owner === undefined ? "" : "  ·  P" + (owner + 1);
+  const subtitle = role + ownerTag + "  ·  Rigidity " + item.rigidity + "/10";
   c.save();
   c.translate(Math.round(at.x), Math.round(at.y));
   c.font = "bold 14px system-ui";
   const natural = c.measureText(title).width;
-  const width = Math.ceil(Math.max(100, Math.min(290, natural + 24)));
+  c.font = "bold 11px system-ui";
+  const width = Math.ceil(
+    Math.max(c.measureText(subtitle).width + 20, Math.min(290, natural + 24)),
+  );
   c.fillStyle = "#102632";
   c.strokeStyle = "#ffdf82";
   c.lineWidth = 2;
@@ -41,6 +45,7 @@ export function itemTag(
   c.textAlign = "center";
   c.textBaseline = "middle";
   c.fillStyle = "#fffaf0";
+  c.font = "bold 14px system-ui";
   c.fillText(title, 0, -30, width - 16);
   c.font = "bold 11px system-ui";
   c.fillStyle = "#ffdf82";

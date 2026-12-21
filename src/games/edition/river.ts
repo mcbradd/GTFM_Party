@@ -431,6 +431,7 @@ export function river(
     return {
       body,
       shape,
+      rigidity: 5 as const,
       bit,
       groups,
       layer: 0,
@@ -1029,7 +1030,7 @@ export function river(
     launchDrift = 0,
     won = false;
   const initialStart = terrain.start;
-  const initialFlag = { x: terrain.far + 224, y: bank - 54 };
+  const initialFlag = { rigidity: terrain.flag.rigidity, x: terrain.far + 224, y: bank - 54 };
   let start = initialStart,
     flag = initialFlag;
   let singleCreation = false;
@@ -1052,7 +1053,7 @@ export function river(
   }
   function flagAbove(idea: Idea, pos: Point, angle: number) {
     const spot = markerAbove(idea, pos, angle);
-    return { x: spot.x, y: Math.max(72, spot.y) };
+    return { rigidity: terrain.flag.rigidity, x: spot.x, y: Math.max(72, spot.y) };
   }
   function finishPoint() {
     return flagCarrier ? flagSpot(flagCarrier) : flag;
@@ -3930,7 +3931,7 @@ export function river(
           const target = anchor(terrain, pos, m.direction) ??
             { x: pos.x + m.direction * 300, y: r.rested - ascent - 24 };
           if (target.y + 24 >= r.rested - ascent) {
-            r.tether = { origin: { ...pos }, tool, head: pos, aim: { x: target.x, y: target.y + 24 }, ticks: 0 };
+            r.tether = { rigidity: 3, origin: { ...pos }, tool, head: pos, aim: { x: target.x, y: target.y + 24 }, ticks: 0 };
           }
         }
         if (r.tether) {
@@ -5188,7 +5189,7 @@ export function river(
       secondTask = undefined;
       flagCarrier = carrier;
       start = from;
-      flag = to;
+      flag = { ...to, rigidity: terrain.flag.rigidity };
       if (racers.length) stageRace();
       else home();
     },

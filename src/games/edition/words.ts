@@ -24,6 +24,7 @@ import { adjectiveSpec, briefs, definition, orderOf } from "./vocabulary.ts";
 
 type Kind = "plank" | "crate" | "spring" | "ball" | "boat" | "cloud" | "rocket" | "fish" | "bird";
 type Lure = "toy" | "fish" | "produce" | "meat" | "cheese";
+export type Rigidity = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
 export type Material = "wood" | "metal" | "stone" | "fabric" | "glass" | "ice";
 export type Mood = "loyal" | "shy" | "angry" | "curious" | "hungry" | "thirsty" | "playful";
 export type Instrument =
@@ -98,6 +99,7 @@ export type Traits = {
   mood?: Mood;
   scary?: boolean;
   material?: Material;
+  rigidity?: Rigidity;
   cuts?: Material[];
   conveyor?: number;
   wheels?: boolean;
@@ -680,6 +682,17 @@ refine("stew|chowder", { dish: "soup", vessel: undefined, w: 50, h: 40, lure: "m
 refine("plate of food", { dish: "plate" });
 refine("gravy", { lure: "meat", flavor: "meat" });
 addEnglish(nouns);
+// Some dictionary entries inherit a mechanism or silhouette unrelated to their substance.
+refine("gas|air|steam|smoke|cloud|water|fire|mist|vapor|oxygen|hydrogen|nitrogen|wind", { rigidity: 0 });
+refine("rubber|rubber raft|rubber boat|foam pad|cushion|spring|spring washer", { rigidity: 5 });
+refine("steel|steel drum|steel pan|concrete|rock", { rigidity: 10 });
+const substanceAliases = [
+  ["gasses", "gas"],
+  ["foam", "foam pad"],
+  ["cushion foam", "foam pad"],
+  ["forged steel", "steel"],
+] as const;
+for (const [alias, noun] of substanceAliases) nouns.set(alias, nouns.get(noun)!);
 for (const shoe of ["sneaker", "trainer", "slipper", "sandal"]) {
   if (!nouns.has(shoe)) nouns.set(shoe, nouns.get("shoe")!);
 }
@@ -810,6 +823,7 @@ for (const [noun, ...variants] of [
 ]) {
   for (const variant of variants) useNames.set(compact(variant), noun);
 }
+for (const [alias, noun] of substanceAliases) useNames.set(compact(alias), noun);
 for (const [name, key] of destinations.aliases) useNames.set(compact(name), key);
 // Every alias of the same rescue building has the same route and use credit.
 for (const canonical of ["fire station", "fire tower"]) {
@@ -1684,6 +1698,15 @@ function flyingTextile(word: string, modifiers: Iterable<string>) {
   return false;
 }
 
+const materialRigidity: Record<Material, Rigidity> = {
+  fabric: 3,
+  wood: 8,
+  ice: 9,
+  glass: 9,
+  metal: 10,
+  stone: 10,
+};
+
 export function describe(text: string, selected?: Existing, course = false) {
   const invalid = invalidDraft(text);
   if (invalid) throw Error(invalid);
@@ -1884,6 +1907,18 @@ export function describe(text: string, selected?: Existing, course = false) {
                 ? "metal"
                 : base.material;
   const metal = material === "metal";
+  // Rate the assembled object. A coil can flex even when the wire is steel.
+  // Weight, anchoring and restitution remain independent properties.
+  const rigidity = (): Rigidity => {
+    if (has("firm")) return 10;
+    if (has("bouncy") || has("spring-loaded") || base.noun === "spring") return 5;
+    if (material && modifiers.has(materialKey)) return materialRigidity[material];
+    if (base.rigidity !== undefined) return base.rigidity;
+    if (base.art === "cushion" || (base.bouncy && !metal && material !== "stone")) return 5;
+    if (material) return materialRigidity[material];
+    if (base.waterDrop || base.noun === "cloud") return 0;
+    return 5;
+  };
   // Replacing steel or stone with wood or ice removes the material's weight.
   // Explicit weight still wins, and size limits are evaluated separately.
   const lighterMaterial =
@@ -2506,6 +2541,7 @@ export function describe(text: string, selected?: Existing, course = false) {
                 : has("dry")
                   ? 1.1
                   : (base.gripFactor ?? (applied.some((w) => markings.has(w)) ? 1.25 : 0.85)),
+    rigidity: rigidity(),
     density: heavy ? 5 : has("light") ? 0.2 : 1,
     floating:
       !has("sinking") &&
@@ -3550,11 +3586,12 @@ function resolvePiece(
         )
       )
         return;
-      // Only the illustration inherits the subject. A pictured key must
+      // Preserve the subject rating and illustration. A pictured key must
       // never unlock a door, nor a pictured fan blow a racer off the map.
       const scale = modifiers.includes("tiny") ? 0.7 : modifiers.includes("giant") ? 1.5 : 1;
       return {
         ...describe("crate"),
+        rigidity: piece.rigidity,
         name: piece.name,
         useKey: piece.useKey,
         emblem: piece.emblem,

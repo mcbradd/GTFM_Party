@@ -20,6 +20,7 @@ export function climbSpeed(kit: string, tick: number) {
 
 export type LineHit = { point: Point; top: Point; item?: Prop; collider?: R.Collider };
 export type Line = {
+  rigidity: 3;
   origin: Point;
   tool: Prop;
   head: Point;
