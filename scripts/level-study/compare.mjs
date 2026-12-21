@@ -175,6 +175,16 @@ function exceptions(rows, next) {
   };
   const splitCheck = { uniqueFirst: 0, unequalPair: 0, slowerFirst: 0, slowerAll: 0 };
   const bySeat = seats.map(() => ({ earlier: 0, later: 0, beatsGained: 0, beatsLost: 0 }));
+  // Losing a point can mean an opponent caught up even as this racer improved.
+  // Audit each opponent separately, in the analyzer's slowest-to-fastest order.
+  const bySpeed = seats.map(() => ({
+    gains: 0,
+    losses: 0,
+    passes: 0,
+    passedAtSameTime: 0,
+    passedWhenFaster: 0,
+    passedWhenSlower: 0,
+  }));
   const saved = [],
     offsets = [];
   for (const [i, r] of rows.entries()) {
@@ -195,6 +205,7 @@ function exceptions(rows, next) {
     const id = [r.profile, Math.floor(i / 6) % 2, r.maker];
     const at = r.racers.map((p) => p.finish),
       bt = s.racers.map((p) => p.finish);
+    const order = seats.toSorted((a, b) => r.wpm[a] - r.wpm[b]);
     if (closePiers(s)) {
       const first = start(s);
       const side = s.racers.map((p, j) =>
@@ -235,6 +246,21 @@ function exceptions(rows, next) {
       const delta = beats(bt) - beats(at);
       if (delta > 0) status.beatsGained += delta;
       else status.beatsLost -= delta;
+      const speed = bySpeed[order.indexOf(seat)];
+      const t0 = p.finish ?? Infinity,
+        t1 = q.finish ?? Infinity;
+      if (t0 === Infinity && t1 < Infinity) speed.gains++;
+      if (t0 < Infinity && t1 === Infinity) speed.losses++;
+      for (const rival of seats) {
+        const before = t0 < (at[rival] ?? Infinity);
+        const after = t1 < (bt[rival] ?? Infinity);
+        if (after && !before) speed.passes++;
+        if (before && !after) {
+          if (t0 === t1) speed.passedAtSameTime++;
+          else if (t1 < t0) speed.passedWhenFaster++;
+          else speed.passedWhenSlower++;
+        }
+      }
       if (p.finish !== null && q.finish === null) out.lost.push({ k, p, q });
       if (p.finish === null && q.finish !== null) out.gained.push({ k, p, q });
       if (p.finish !== null && q.finish !== null) saved.push(p.finish - q.finish);
@@ -273,6 +299,7 @@ function exceptions(rows, next) {
     details: {
       splitCheck,
       bySeat,
+      bySpeed,
       savedTicks: range(saved),
       roofTicksSaved: range(offsets),
       faster: count(saved, (x) => x > 0),
