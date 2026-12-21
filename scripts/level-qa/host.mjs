@@ -99,9 +99,9 @@ function transform(source,id){
  return source;
 }
 
-export async function server(port=4553){
+export async function server(port=4553,observer){
  const config={build:{outDir:"test-results/level-qa/"+port,emptyOutDir:true},logLevel:'error'};
- await build({...config,plugins:[{name:'level-qa',enforce:'pre',transform}]});
+ await build({...config,plugins:[{name:'level-qa',enforce:'pre',transform},...(observer?[{name:'level-qa2',enforce:'pre',transform:observer}]:[])]});
  const site=await preview({...config,preview:{port,strictPort:true,host:'127.0.0.1'}});
  const browser=await chromium.launch();
  const url=site.resolvedUrls.local[0];
