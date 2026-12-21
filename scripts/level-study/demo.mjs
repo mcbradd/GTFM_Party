@@ -13,6 +13,7 @@ import { observePiers } from "./piers.mjs";
 const [out, port, list, arm = "control", limit = "14400", pool = "7"] = process.argv.slice(2);
 const inlet = process.env.DEMO_INLET === "1";
 const shore = process.env.DEMO_SHORE === "1";
+const attribution = process.env.DEMO_CAUSE === "1";
 const measureWindow = process.env.DEMO_WINDOW === "12" ? 12 : 0;
 const rooms = list.split(",").map(Number),
   censor = Number(limit);
@@ -62,6 +63,7 @@ const manifest = {
   censor,
   inlet,
   shore,
+  attribution,
   measureWindow,
   started: new Date().toISOString(),
 };
@@ -133,6 +135,26 @@ function transform(source, id) {
       );
     return source;
   }
+  // Optional diagnostic. Observe the branch that rejected the actual request.
+  // A competing claim alone does not prove it reached the word check.
+  if (attribution && id.endsWith("/edition/river.ts")) {
+    for (const [guard, reason] of [
+      ["if (!idea)", '"unrecognized"'],
+      ["if (idea.fixed && idea.climbPath && !planted(racer, pos))", '"not planted"'],
+      ["else if (idea.fixed && idea.climbPath)", '"no reachable route"'],
+      [
+        "if (!spot || !words.claim(seat, creationWords(idea, phrase)))",
+        'spot ? "word claim rejected" : "no legal placement"',
+      ],
+    ])
+      patch(
+        `${guard} return false;`,
+        `${guard} {
+          if (globalThis.demoAttempt) globalThis.demoAttempt.reason=${reason};
+          return false;
+        }`,
+      );
+  }
   if (shore && id.endsWith("/edition/river.ts")) {
     // travel() sees real grounding and the pre-integration body center. A
     // post-step position alone cannot establish whether a water tool fired.
@@ -173,6 +195,21 @@ function transform(source, id) {
     );
   }
   if (!id.endsWith("/edition/party.ts")) return observePiers(source, id);
+  if (attribution) {
+    after(
+      "const count = own.length;",
+      `globalThis.demoAttempt = draft.observation.attempt = {
+        position: runner.body.translation(), velocity: runner.body.linvel(), layer: runner.layer,
+        conflicts: scene.words.conflicts(draft.words),
+      };`,
+    );
+    after(
+      "if (own.length === count) failed[s.i].add(draft.phrase);",
+      `if (own.length > count) globalThis.demoAttempt.itemKey = own[count].useKey;
+      else globalThis.demoAttempt.reason ??= "unknown";
+      globalThis.demoAttempt = undefined;`,
+    );
+  }
   after(
     'const chalkClaim = creationWords(crossingPiece("climbing chalk")!);',
     `

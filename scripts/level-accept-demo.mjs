@@ -8,7 +8,7 @@ import { archive, compare, metrics, readArm, summarize } from "./level-analysis-
 import { draw } from "./level-analysis-demo-draw.mjs";
 
 const baseSource = "fe5c0c5bf6017ae9e4efaf0c8a2922bff2fc5004";
-const family = (tool) =>
+export const family = (tool) =>
   ["lift", "flap", "vault", "fan"].includes(tool)
     ? "steering"
     : ["step", "spring", "bounce", "thrust"].includes(tool)
