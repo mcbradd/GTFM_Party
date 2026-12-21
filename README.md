@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+517.1** · [2f66630](https://github.com/mcbradd/GTFM_Party/commit/2f66630669ba29dba92357b4c31cac81d4ce5787) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50749321009) · Built 2026-12-21T07:13:24.520Z
+Verified **v0.1.2+518.1** · [09645fd](https://github.com/mcbradd/GTFM_Party/commit/09645fd50cba5e2f2868ce7f1ffeffbf52e43cec) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50751504488) · Built 2026-12-21T07:28:48.776Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -40,11 +40,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-21 | [09645fd](https://github.com/mcbradd/GTFM_Party/commit/09645fd50cba5e2f2868ce7f1ffeffbf52e43cec) | Protect six-player objectives and resolve contested attachment actions (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-21 | [323a079](https://github.com/mcbradd/GTFM_Party/commit/323a07912e8d14f5fcd0ea71b6386b8a3e5a65b6) | Resolve held, single and multi-point attachments in the six-racer field (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [2f66630](https://github.com/mcbradd/GTFM_Party/commit/2f66630669ba29dba92357b4c31cac81d4ce5787) | Keep noun rigidity when racers equip tools (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [3fcae82](https://github.com/mcbradd/GTFM_Party/commit/3fcae82984d2a2d6a295ccde2a201a54ac577aeb) | Give shared race entities a 0&#8211;10 rigidity rating and show it on inspection (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [76f7ba4](https://github.com/mcbradd/GTFM_Party/commit/76f7ba4ebaf12f92c44b74911266f18e38407b33) | Apply easy, hard and impossible pickup weights to six-racer cargo (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-21 | [a4427a8](https://github.com/mcbradd/GTFM_Party/commit/a4427a8894620da2e8a1f17d73fa6643ca35a6b1) | Enforce one placement per item in every maker draft (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-21 | [fc1ce27](https://github.com/mcbradd/GTFM_Party/commit/fc1ce2719ddf8ef9a0806b94cdf1dee852a46537) | Audit word interactions against contracts and six-racer physics, require sustained grip instead of an overhead target (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
