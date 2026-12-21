@@ -1,5 +1,5 @@
 {
-  "tree": "4c4d7c73a320228d8cae2bc2df44276494955036",
+  "tree": "9153133e2164e919a8401a205e56f808baf36a3d",
   "races": [
     {
       "name": "11551-near",
@@ -1483,10 +1483,14 @@
             ],
             [
               3900,
-              "Need another item use"
+              "For jumps · Try equip anchor"
             ],
             [
               4333,
+              "Jump with anchor"
+            ],
+            [
+              4334,
               null
             ]
           ],
@@ -1533,7 +1537,7 @@
       "profile": 351671,
       "maker": 1,
       "focus": 4,
-      "host": "6e53f3d5d6fe38129bc76c661f34de4fecb11a1f2f85b548c5685fc82d1f6994",
+      "host": "a9e77be9352e2eb0ff0278164eee31fc264b50681128065e28d1dc25087a1752",
       "rounds": [
         {
           "finish": [
@@ -1560,7 +1564,7 @@
             4810,
             4123,
             null,
-            4683,
+            4682,
             4006
           ],
           "totals": [
@@ -1573,7 +1577,7 @@
           ],
           "hash": "#race=6.%5B351671%2C%5B728%2C268%5D%2C%5B%5B%22fixed%20tiny%20crate%22%2C242%2C300.75%5D%5D%2Cfalse%2C0%5D",
           "roof": 3861,
-          "credit": 4674,
+          "credit": 4673,
           "hint": [
             [
               3861,
@@ -1613,7 +1617,7 @@
           "floor": -2420,
           "height": -2509.935791015625,
           "fromLayer": 2,
-          "jump": 4616,
+          "jump": 4615,
           "draft": [
             [
               1,

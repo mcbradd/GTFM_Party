@@ -1,8 +1,8 @@
-# Independent player and packet checks on 57327b8
+# Independent player and packet checks on 1b0ca4d
 
 [Spec v2](../spec-v2.md) · [Control receipt](controls.json) · [Runner](../../../../scripts/level-qa/check.mjs)
 
-The receipt covers candidate `57327b8875efd514732811076a9b94a5fe20eca9` with source tree `4c4d7c73a320228d8cae2bc2df44276494955036`. All six racers finished in each of the seven focal rounds. A separate negative control intentionally exhausted the maker’s supply.
+The receipt covers candidate `1b0ca4d2fec46d5ab46f3c4ee0da85987244c714` with source tree `9153133e2164e919a8401a205e56f808baf36a3d`. All six racers finished in each of the seven focal rounds. A separate negative control intentionally exhausted the maker’s supply.
 
 | Profile and deliberate action | P1 finish tick | Credit earned on roof |
 | --- | ---: | --- |
@@ -38,12 +38,18 @@ Two additional all-CPU replays exercised the remaining jump before the flag afte
 | Profile and seat | Accepted | Airborne credit | Finish |
 | --- | --- | ---: | ---: |
 | 344513 P1 | Anchor at 4332 | 4392 | 4392 |
-| 351671 P5 | Brake at 4614 | 4674 | 4683 |
+| 351671 P5 | Brake at 4614 | 4673 | 4682 |
 
-On 344513, P1 received the anchor suggestion on the roof and the first two upper ledges. The summit instruction reported the deficit without naming the remaining brake opportunity. The CPU independently found the anchor via its ordinary draft and earned the final credit on a jump in place. On 351671, P4 missed the 45-second limit on the original and corrected builds. The [equipment checks](guards/README.md) reran independently with the longer timer and recorded that rival at 5888. This evidence is specific to the recorded candidates and does not rule out losses on other profiles.
+On 344513, the CPU found the anchor through its ordinary draft and earned the final credit on a jump in place. On 351671, P5 jumped one tick earlier than on `57327b8` and finished one tick sooner. P4 missed the 45-second limit on the original and corrected builds. The [equipment checks](guards/README.md) reran independently with the longer timer and recorded that rival at 5888. This evidence is specific to the recorded candidates and does not rule out losses on other profiles.
+
+## Following the summit prompt
+
+A separate [player replay](../../../../scripts/level-qa/summit.mjs) followed the maker through a recorded opening on 344513, earning two uses with fins and stick. Starting at tick 3900 the controller acted only on the displayed advice, with 432 ticks budgeted for the word. In the [previous build](summit-prior.json), `57327b8`, “Need another item use” led to no action. P1 missed and took −5. An informed player could already have jumped with an anchor, as the CPU did.
+
+In the [corrected race](summit-player.json), P1 saw “For jumps · Try equip anchor” at 3899 and “Finish typing” during entry. The form submitted at 4332. “Jump with anchor” appeared at 4344, and the key press reached the simulation at 4354. The brake activated in the air at 4412, earning the third use and finishing in third place. P1 scored 4 including the maker bonus. The other five finish ticks were identical across the two replays. This tests whether following the prompt can work. It does not predict how often players will notice it.
 
 ## Reproduce
 
-Run `node scripts/level-qa/check.mjs` and `node scripts/level-qa/frames.mjs` with installed project dependencies and Playwright Chromium. Optional first argument selects an output directory. The Vite instruments operate in test-results only. Test profiles, recorded openings and CPU word priorities are explicit in inputs.json. The commands use ports 4557 and 4554 respectively. The first writes compressed activity and traces, with SHA-256 over the uncompressed JSON. The second paints actual composite frames at 1440 × 900 and reduced-motion 390 × 844. A paired view compares the maker and a qualified guest. These checks use a diagnostic clock and an in-process ordered transport. Publication and six real client connections require separate verification.
+Run `node scripts/level-qa/check.mjs`, `node scripts/level-qa/frames.mjs` and `node scripts/level-qa/summit.mjs` with installed project dependencies and Playwright Chromium. Optional first argument selects an output directory. The Vite instruments operate in test-results only. Test profiles, recorded openings and CPU word priorities are explicit in inputs.json. The commands use ports 4557, 4554 and 4555 respectively. The first writes compressed activity and traces, with SHA-256 over the uncompressed JSON. The second paints actual composite frames at 1440 × 900 and reduced-motion 390 × 844. A paired view compares the maker and a qualified guest. The third command records four native frames and the player remedy, writing its receipt before asserting that both prompts appeared. The old runtime fails this assertion. These checks use a diagnostic clock and an in-process ordered transport. Publication and six real client connections require separate verification.
 
 The first harness trials exposed word conflicts and an early pole press. A paired capture initially lost the host's controls when the guest focused an adjacent editor. The paired visual script now keeps the guest neutral during those pauses and submits the form without taking host focus. The mixed replay uses actual focus changes. Initial assertions expected a JSON null for a browser undefined and looked for only P2 at the opposite grip. Both were corrected before the recorded run.

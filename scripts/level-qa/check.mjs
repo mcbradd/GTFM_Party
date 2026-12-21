@@ -64,8 +64,12 @@ async function checkJump(profile,maker,focus,word,expected){
    assert.equal(row.reply.length,1);
    assert.deepEqual(row.reply[0].slice(3),['equip '+word,2,3]);
    assert.deepEqual(row.hint[0],[row.roof,'For jumps · Try equip '+word]);
-   assert.deepEqual(row.hint.at(-1),[row.reply[0][1]+1,null]);
-   assert(row.hint.every(([,s])=>!s||['For jumps · Try equip '+word,'Landing','Need another item use'].includes(s)));
+   const ready=row.reply[0][1]+1;
+   if(profile===344513)assert.deepEqual(row.hint.slice(-3),[
+     [row.draft[0][1],'For jumps · Try equip anchor'],[ready,'Jump with anchor'],[ready+1,null]
+   ]);
+   else assert.deepEqual(row.hint.at(-1),[ready,null]);
+   assert(row.hint.every(([,s])=>!s||['For jumps · Try equip '+word,'Landing','Jump with '+word].includes(s)));
    assert.equal(row.fromLayer,profile===344513?3:2);
    assert(row.jump>row.reply[0][1]&&row.jump<row.credit);
    assert.equal(row.priorUses.length,2); assert.deepEqual(row.finalUses,[...row.priorUses,word]);
@@ -204,6 +208,6 @@ try{
  }
  assert.equal(races.length,panel.length);
  const jumps=[];
- for(const cfg of [[344513,0,0,'anchor',4392],[351671,1,4,'brake',4683]])jumps.push(await checkJump(...cfg));
+ for(const cfg of [[344513,0,0,'anchor',4392],[351671,1,4,'brake',4682]])jumps.push(await checkJump(...cfg));
  fs.writeFileSync(resolve(out,'checks.json'),JSON.stringify({tree,races,jumps},null,2));
 }finally{await b.close()}
