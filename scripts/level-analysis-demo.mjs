@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { gzipSync, gunzipSync } from "node:zlib";
-import { classify } from "./level-study/piers.mjs";
+import { gunzipSync, gzipSync } from "node:zlib";
 import { draw } from "./level-analysis-demo-draw.mjs";
+import { classify } from "./level-study/piers.mjs";
 
 const hash = (b) => createHash("sha256").update(b).digest("hex");
 const n = (a, p) => a.filter(p).length;
@@ -278,7 +278,7 @@ function counts(a) {
     ),
   };
 }
-function metrics(races) {
+export function metrics(races) {
   const a = races.flatMap((r) => r.entrants);
   return {
     ...counts(a),
@@ -518,7 +518,8 @@ if (import.meta.main) {
     }
   for (const [k, v] of Object.entries(records)) {
     const description = summarize(v.matches);
-    const result = (results[k] = { ...description, paired: compare(control, v.matches) });
+    const result = { ...description, paired: compare(control, v.matches) };
+    results[k] = result;
     if (k.startsWith("terrace") || k === "varied" || k === "rotation")
       result.versusLanding = compare(records.landing.matches, v.matches);
     if (k === "narrow") result.versusWide = compare(records.wide.matches, v.matches);
