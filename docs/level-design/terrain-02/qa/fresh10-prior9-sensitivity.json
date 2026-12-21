@@ -1,0 +1,659 @@
+{
+  "joint": 242,
+  "baseCut": 142,
+  "oldCut": 138,
+  "fixedDelta": -0.015873015873015872,
+  "fixedInterval": [
+    -0.047619047619047616,
+    0.015873015873015872
+  ],
+  "medianFirst": [
+    3958.5,
+    3979.5
+  ],
+  "medianLast": [
+    4944,
+    5002
+  ],
+  "long": [
+    [
+      205,
+      1014
+    ],
+    [
+      205,
+      1109
+    ]
+  ],
+  "wet": [
+    [
+      89945,
+      162946
+    ],
+    [
+      90113,
+      221063
+    ]
+  ],
+  "longRateDelta": [
+    0,
+    0.06542699724517906
+  ],
+  "turnLong": [
+    [
+      [
+        32,
+        186
+      ],
+      [
+        32,
+        200
+      ]
+    ],
+    [
+      [
+        37,
+        184
+      ],
+      [
+        37,
+        193
+      ]
+    ],
+    [
+      [
+        29,
+        191
+      ],
+      [
+        29,
+        200
+      ]
+    ],
+    [
+      [
+        30,
+        161
+      ],
+      [
+        30,
+        183
+      ]
+    ],
+    [
+      [
+        37,
+        153
+      ],
+      [
+        37,
+        170
+      ]
+    ],
+    [
+      [
+        40,
+        139
+      ],
+      [
+        40,
+        163
+      ]
+    ]
+  ],
+  "turnN": [
+    246,
+    246,
+    246,
+    240,
+    240,
+    234
+  ],
+  "turnLongRateDelta": [
+    [
+      0,
+      0.056910569105691054
+    ],
+    [
+      0,
+      0.036585365853658534
+    ],
+    [
+      0,
+      0.036585365853658534
+    ],
+    [
+      0,
+      0.09166666666666666
+    ],
+    [
+      0,
+      0.07083333333333333
+    ],
+    [
+      0,
+      0.10256410256410256
+    ]
+  ],
+  "gainSummary": {
+    "count": 25,
+    "atLiveCutoff": 12,
+    "slowerFirst": 19,
+    "medianFirstShift": 65,
+    "maxFirstShift": 279
+  },
+  "gains": [
+    {
+      "room": 50758,
+      "turn": 3,
+      "first": [
+        3687,
+        3859
+      ],
+      "last": [
+        4690,
+        4830
+      ],
+      "live": false,
+      "candidate": true,
+      "atLiveCutoff": false
+    },
+    {
+      "room": 50045,
+      "turn": 3,
+      "first": [
+        4214,
+        4241
+      ],
+      "last": [
+        6982,
+        7042
+      ],
+      "live": false,
+      "candidate": true,
+      "atLiveCutoff": true
+    },
+    {
+      "room": 41303,
+      "turn": 5,
+      "first": [
+        3804,
+        4016
+      ],
+      "last": [
+        4820,
+        5002
+      ],
+      "live": false,
+      "candidate": true,
+      "atLiveCutoff": false
+    },
+    {
+      "room": 50069,
+      "turn": 5,
+      "first": [
+        3951,
+        3893
+      ],
+      "last": [
+        4086,
+        4120
+      ],
+      "live": false,
+      "candidate": true,
+      "atLiveCutoff": true
+    },
+    {
+      "room": 55418,
+      "turn": 5,
+      "first": [
+        4230,
+        4242
+      ],
+      "last": [
+        4635,
+        4649
+      ],
+      "live": false,
+      "candidate": true,
+      "atLiveCutoff": true
+    },
+    {
+      "room": 55418,
+      "turn": 6,
+      "first": [
+        4232,
+        4243
+      ],
+      "last": [
+        4737,
+        5058
+      ],
+      "live": false,
+      "candidate": true,
+      "atLiveCutoff": true
+    },
+    {
+      "room": 40965,
+      "turn": 4,
+      "first": [
+        4182,
+        4282
+      ],
+      "last": [
+        5014,
+        5063
+      ],
+      "live": false,
+      "candidate": true,
+      "atLiveCutoff": false
+    },
+    {
+      "room": 40965,
+      "turn": 6,
+      "first": [
+        4286,
+        4332
+      ],
+      "last": [
+        4947,
+        4964
+      ],
+      "live": false,
+      "candidate": true,
+      "atLiveCutoff": false
+    },
+    {
+      "room": 57880,
+      "turn": 1,
+      "first": [
+        4020,
+        4120
+      ],
+      "last": [
+        4690,
+        4708
+      ],
+      "live": false,
+      "candidate": true,
+      "atLiveCutoff": false
+    },
+    {
+      "room": 57880,
+      "turn": 6,
+      "first": [
+        4025,
+        3992
+      ],
+      "last": [
+        5024,
+        5286
+      ],
+      "live": false,
+      "candidate": true,
+      "atLiveCutoff": true
+    },
+    {
+      "room": 52447,
+      "turn": 6,
+      "first": [
+        3706,
+        3829
+      ],
+      "last": [
+        4972,
+        5086
+      ],
+      "live": false,
+      "candidate": true,
+      "atLiveCutoff": false
+    },
+    {
+      "room": 65529,
+      "turn": 2,
+      "first": [
+        3845,
+        3815
+      ],
+      "last": [
+        4805,
+        4735
+      ],
+      "live": false,
+      "candidate": true,
+      "atLiveCutoff": true
+    },
+    {
+      "room": 58080,
+      "turn": 6,
+      "first": [
+        3852,
+        4112
+      ],
+      "last": [
+        5594,
+        5611
+      ],
+      "live": false,
+      "candidate": true,
+      "atLiveCutoff": false
+    },
+    {
+      "room": 42137,
+      "turn": 6,
+      "first": [
+        4182,
+        4105
+      ],
+      "last": [
+        6449,
+        6067
+      ],
+      "live": false,
+      "candidate": true,
+      "atLiveCutoff": true
+    },
+    {
+      "room": 65329,
+      "turn": 1,
+      "first": [
+        3956,
+        4093
+      ],
+      "last": [
+        5938,
+        6040
+      ],
+      "live": false,
+      "candidate": true,
+      "atLiveCutoff": false
+    },
+    {
+      "room": 33881,
+      "turn": 5,
+      "first": [
+        4297,
+        4300
+      ],
+      "last": [
+        4786,
+        4979
+      ],
+      "live": false,
+      "candidate": true,
+      "atLiveCutoff": true
+    },
+    {
+      "room": 44705,
+      "turn": 1,
+      "first": [
+        3826,
+        4016
+      ],
+      "last": [
+        4532,
+        4381
+      ],
+      "live": false,
+      "candidate": true,
+      "atLiveCutoff": false
+    },
+    {
+      "room": 44705,
+      "turn": 6,
+      "first": [
+        3948,
+        4013
+      ],
+      "last": [
+        4557,
+        4577
+      ],
+      "live": false,
+      "candidate": true,
+      "atLiveCutoff": true
+    },
+    {
+      "room": 56032,
+      "turn": 2,
+      "first": [
+        4001,
+        3880
+      ],
+      "last": [
+        4583,
+        4725
+      ],
+      "live": false,
+      "candidate": true,
+      "atLiveCutoff": true
+    },
+    {
+      "room": 63744,
+      "turn": 6,
+      "first": [
+        4054,
+        4333
+      ],
+      "last": [
+        7270,
+        7692
+      ],
+      "live": false,
+      "candidate": true,
+      "atLiveCutoff": false
+    },
+    {
+      "room": 54722,
+      "turn": 5,
+      "first": [
+        3798,
+        3778
+      ],
+      "last": [
+        5328,
+        4852
+      ],
+      "live": false,
+      "candidate": true,
+      "atLiveCutoff": true
+    },
+    {
+      "room": 51210,
+      "turn": 5,
+      "first": [
+        3848,
+        3982
+      ],
+      "last": [
+        5055,
+        4864
+      ],
+      "live": false,
+      "candidate": true,
+      "atLiveCutoff": false
+    },
+    {
+      "room": 56162,
+      "turn": 3,
+      "first": [
+        3890,
+        4045
+      ],
+      "last": [
+        4910,
+        5060
+      ],
+      "live": false,
+      "candidate": true,
+      "atLiveCutoff": false
+    },
+    {
+      "room": 58227,
+      "turn": 6,
+      "first": [
+        3976,
+        4087
+      ],
+      "last": [
+        6537,
+        6552
+      ],
+      "live": false,
+      "candidate": true,
+      "atLiveCutoff": false
+    },
+    {
+      "room": 64515,
+      "turn": 5,
+      "first": [
+        3806,
+        3816
+      ],
+      "last": [
+        6353,
+        6409
+      ],
+      "live": false,
+      "candidate": true,
+      "atLiveCutoff": true
+    }
+  ],
+  "losses": [
+    {
+      "room": 50758,
+      "turn": 6,
+      "first": [
+        3691,
+        3705
+      ],
+      "last": [
+        4989,
+        5038
+      ],
+      "live": true,
+      "candidate": false,
+      "atLiveCutoff": false
+    },
+    {
+      "room": 50069,
+      "turn": 1,
+      "first": [
+        3902,
+        3969
+      ],
+      "last": [
+        4354,
+        4362
+      ],
+      "live": true,
+      "candidate": false,
+      "atLiveCutoff": false
+    },
+    {
+      "room": 61105,
+      "turn": 4,
+      "first": [
+        3912,
+        3991
+      ],
+      "last": [
+        6184,
+        6071
+      ],
+      "live": true,
+      "candidate": false,
+      "atLiveCutoff": false
+    },
+    {
+      "room": 42868,
+      "turn": 1,
+      "first": [
+        4018,
+        3790
+      ],
+      "last": [
+        4133,
+        4326
+      ],
+      "live": true,
+      "candidate": false,
+      "atLiveCutoff": true
+    },
+    {
+      "room": 49455,
+      "turn": 6,
+      "first": [
+        3858,
+        3851
+      ],
+      "last": [
+        4874,
+        4860
+      ],
+      "live": true,
+      "candidate": false,
+      "atLiveCutoff": false
+    },
+    {
+      "room": 51637,
+      "turn": 4,
+      "first": [
+        3939,
+        3772
+      ],
+      "last": [
+        7907,
+        7082
+      ],
+      "live": true,
+      "candidate": false,
+      "atLiveCutoff": true
+    },
+    {
+      "room": 33881,
+      "turn": 4,
+      "first": [
+        4243,
+        4264
+      ],
+      "last": [
+        5201,
+        5226
+      ],
+      "live": true,
+      "candidate": false,
+      "atLiveCutoff": false
+    },
+    {
+      "room": 54613,
+      "turn": 2,
+      "first": [
+        3817,
+        3713
+      ],
+      "last": [
+        4226,
+        4218
+      ],
+      "live": true,
+      "candidate": false,
+      "atLiveCutoff": false
+    },
+    {
+      "room": 56162,
+      "turn": 4,
+      "first": [
+        3979,
+        3983
+      ],
+      "last": [
+        4849,
+        4732
+      ],
+      "live": true,
+      "candidate": false,
+      "atLiveCutoff": false
+    }
+  ]
+}
