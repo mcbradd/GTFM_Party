@@ -25,6 +25,10 @@ export const hooks = [
   "spear gun",
 ];
 
+export function firesLine(name: string) {
+  return hooks.includes(name) && /grappl|grapnel|rope gun|harpoon|spear|tether/.test(name);
+}
+
 // Equip is an explicit wearable/handheld form. Plain nouns still build their
 // ordinary full-size objects, e.g. a fan can stay on the ground as a machine.
 export const tools = {
@@ -84,7 +88,7 @@ export const hints: Record<Tool, string> = {
   dive: "Dive to the bed and push off",
   waterjet: "Burst forward in water",
   ferry: "Sail across water",
-  bounce: "Jump to rebound from each landing",
+  bounce: "Jump for one rebound",
   spring: "Jump to compress and spring up",
   fan: "Jump to start an updraft",
   vault: "Jump to pole vault",

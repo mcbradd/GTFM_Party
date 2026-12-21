@@ -2822,7 +2822,7 @@ export type CoursePiece = ReturnType<typeof describe> & {
   nextBuilds?: string[];
   // Retain the maker's words before matching colors and wiring are added.
   placementGroup?: { source: string; inputs: string[]; index: number; sharedTraits?: string[] };
-  // One maker placement supplies a separate object to each racer at GO.
+  // Legacy “each” syntax keeps its canonical base for shared race physics.
   perRacer?: CoursePiece;
   miniature?: ReturnType<typeof describe>;
   rewards?: ReturnType<typeof describe>[];

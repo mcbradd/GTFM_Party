@@ -174,7 +174,8 @@ try {
   await blocked(shared.seats[3], "kayak", ["Pearl has already created the Speedboat"]);
   await buildCrossing(shared.seats[0], "equip fan");
   await blocked(shared.seats[3], "ceiling fan", ["Pip has already created the Fan"]);
-  await blocked(shared.seats[3], "rope gun", ["Snip has already created the Zip line"]);
+  for (const alias of ["rope gun", "grappling gun", "grapnel", "harpoon gun"])
+    await blocked(shared.seats[3], alias, ["Snip has already created the Zip line"]);
   console.log("Verified boat, fan and tether exclusions");
   await shared.all((p) => p.close());
   // The recovery course below deliberately requires a player to fall
@@ -215,7 +216,14 @@ try {
       }
       if (device) {
         await p.waitForFunction(() => document.querySelector("time").innerText.includes("GO"));
-        await p.keyboard.press("e", { delay: 80 });
+        // Different network ticks can land during the same switch stroke.
+        // Wait for the displayed objective before leaving the device.
+        for (let attempt = 0; attempt < 10; attempt++) {
+          await p.keyboard.press("e", { delay: 80 });
+          await p.waitForTimeout(300);
+          if (!(await p.innerText("#raceGoal")).includes("Use a switch")) break;
+        }
+        assert.doesNotMatch(await p.innerText("#raceGoal"), /Use a switch/);
       }
       if (!device) await p.waitForFunction(() => document.querySelector("time").innerText.includes("GO"));
       const distance = Number((await p.innerText("#raceGoal")).match(/→ (\d+)/)?.[1]);
@@ -355,12 +363,15 @@ try {
           climbs = 0;
         while (Date.now() < until) {
           const goal = await hud.innerText();
-          const distance = Number(goal.match(/[→←] (\d+)/)?.[1]);
+          // Split the field once the equipment has been used. Follow
+          // the second distance cue to jump off springs on alternate piers.
+          const spring = j >= 3 && climbs >= 2 && goal.match(/Spring ([→←]) (\d+)/);
+          const distance = Number(spring ? spring[2] : goal.match(/[→←] (\d+)/)?.[1]);
           const climbing = goal.includes("Climbing");
           const next =
-            climbing || goal.includes("↑ Jump") || distance <= 14
+            climbing || goal.includes("↑ Rope") || goal.includes("↑ Jump") || distance <= 14
               ? ""
-              : goal.includes("←")
+              : (spring ? spring[1] === "←" : goal.split(" · Spring ")[0].includes("←"))
                 ? "a"
                 : "d";
           if (next !== key) {
@@ -369,14 +380,27 @@ try {
             key = next;
           }
           if (goal.includes("↑ Jump")) break;
-          const climb = !key && (goal.includes("↑ Hook") || goal.includes("↑ Launch"));
+          // Wait at the first ladder for P1's shot. P2 keeps the ball
+          // for a later landing and climbs the existing line without a gun.
+          if (i === 0 && j === 1 && !climbs && !key && goal.includes("↑ Launch")) {
+            await p.waitForFunction(() => document.querySelector("#raceGoal").innerText.includes("↑ Rope"),
+              undefined, { timeout: 12000 });
+            continue;
+          }
+          const climb = !key && (spring ? goal.includes("↑ Spring") : /↑ (Hook|Launch|Ladder|Rope)/.test(goal));
           if (
             !climbing &&
             (climb || goal.includes("↑ Bank") || goal.includes("↑ Leap")) &&
             Date.now() - lastJump > 400
           ) {
+            const follow = i === 0 && j === 1 && !climbs && climb;
+            if (follow) assert.match(goal, /↑ Rope/);
             if (climb) climbs++;
             await p.keyboard.press("w", { delay: 80 });
+            if (follow) {
+              await waitForLayer("Climbing");
+              console.log("P2 climbed the rope fired by P1");
+            }
             lastJump = Date.now();
           }
           await p.waitForTimeout(30);

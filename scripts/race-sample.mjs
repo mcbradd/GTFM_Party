@@ -84,7 +84,7 @@ await build({
           "    ticks++;",
           `    for(const r of scene.racers) {
         r.history ??= new Set();
-        for(const item of [r.mode?.item,r.standing,r.cargo?.item,r.tether?.hit && r.rig,r.tools?.get(r.activeTool),...Array.from(r.usedPickups).filter(o=>!o.fieldTool && !rigs.includes(o.name))])
+        for(const item of [r.mode?.item,r.standing,r.cargo?.item,r.tether?.hit && r.tether.tool,r.tools?.get(r.activeTool) ?? Array.from(r.usedPickups).find(o=>r.activeTool && o.fieldTool===r.activeTool),...Array.from(r.usedPickups).filter(o=>!o.fieldTool && !rigs.includes(o.name))])
           if(item?.name) r.history.add(item.name);
       }
       ticks++;`,

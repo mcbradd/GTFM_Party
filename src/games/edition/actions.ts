@@ -30,7 +30,6 @@ export type Mode = {
   kind: "Drive" | "Climb" | "Ride";
   item: Prop;
   progress: number;
-  liftDirection?: number;
   slideSpeed?: number;
   holdY?: number;
   loadSide?: number;
@@ -48,6 +47,16 @@ export function manualSprayer(item: Idea) {
 }
 
 // Board first. Once aboard, the secondary control operates the motor.
+// Riding, carrying, standing and climbing are movement. Passive scenery
+// and checkpoints can serve all six seats without firing an action.
+export function activationKind(item: Idea): "once" | "passive" | "toggle" {
+  if (manualSprayer(item) || (item.pickupOnly && !item.keyType &&
+      !item.lootKind && !item.lootContainer)) return "once";
+  if (item.courseControl === "plate") return "passive";
+  if (item.trigger || item.courseControl || item.liftRate) return "toggle";
+  return "passive";
+}
+
 export function actionLabel(item: Idea, secondary = false) {
   const mode = !secondary && modeFor(item);
   if (mode === "Climb" && item.climbPath === "cable") return "Zip";

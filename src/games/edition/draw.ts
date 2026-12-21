@@ -4390,6 +4390,50 @@ export function painter(c: CanvasRenderingContext2D) {
       }
       c.restore();
     }
+    for (const item of [...scene.props, ...scene.crossings[viewer] ?? []]) {
+      if (!item.trip) continue;
+      const at = item.body.translation();
+      const y = at.y + item.h * (0.5 - item.trip.progress);
+      const width = (item.attachedLift?.w ?? item.w) - 10;
+      box(at.x - width / 2, y - 5, width, 10, ink, 3);
+      box(at.x - width / 2 + 2, y - 3, width - 4, 6, "#edac59", 2);
+      box(at.x - width / 2 + 2, y - 3, width - 4, 2, cream);
+    }
+    for (const { ladder, spring, top, bottom } of scene.terrain.routes) {
+      for (const x of [ladder - 14, ladder + 14]) {
+        box(x - 4, top - 12, 8, bottom - top + 12, ink, 3);
+        box(x - 2, top - 10, 4, bottom - top + 8, "#edac59", 2);
+      }
+      for (let y = top; y < bottom; y += 19) {
+        box(ladder - 17, y - 3, 34, 6, ink, 2);
+        box(ladder - 15, y - 2, 30, 3, cream, 1);
+      }
+      box(spring - 32, bottom - 10, 64, 12, ink, 4);
+      box(spring - 29, bottom - 8, 58, 5, "#90f2c2", 2);
+      for (const y of [bottom - 30, bottom - 19]) {
+        path(ink, spring - 16, y + 8, spring, y - 4, spring + 16, y + 8);
+        path("#90f2c2", spring - 11, y + 6, spring, y - 1, spring + 11, y + 6);
+      }
+    }
+    for (const line of scene.ropes) {
+      const end = line.hit!.item ? line.head : line.hit!.top;
+      c.save();
+      c.beginPath();
+      c.moveTo(line.origin.x, line.origin.y);
+      c.lineTo(end.x, end.y);
+      c.strokeStyle = ink;
+      c.lineWidth = 7;
+      c.stroke();
+      c.strokeStyle = "#ffd66a";
+      c.lineWidth = 4;
+      c.setLineDash([9, 3]);
+      c.stroke();
+      c.restore();
+      for (const p of [line.origin, end]) {
+        disk(p.x, p.y, 8, ink);
+        disk(p.x, p.y, 5, "#ffd66a");
+      }
+    }
     for (const [i, r] of scene.racers.entries()) {
       if (!r.tether) continue;
       const pos = r.body.translation();
@@ -4432,7 +4476,7 @@ export function painter(c: CanvasRenderingContext2D) {
       c.restore();
     }
     for (const prop of scene.props) {
-      if (prop.creator !== undefined && driver?.usedPickups.has(prop)) continue;
+      if ((prop.spent && prop.pickupOnly) || (prop.creator !== undefined && driver?.usedPickups.has(prop))) continue;
       c.save();
       if (
         edition &&
@@ -4818,13 +4862,6 @@ export function painter(c: CanvasRenderingContext2D) {
             disk(p.x, p.y - 32, 5, seatColors[i]);
             disk(p.x, p.y - 32, 2, cream);
             box(p.x - 15, p.y - 14, 30, 5, ink, 2);
-          }
-          if (r.mode?.item.liftRate) {
-            const width = (r.mode.item.attachedLift?.w ?? r.mode.item.w) - 10;
-            const center = r.mode.item.body.translation().x;
-            box(center - width / 2, p.y + 19, width, 10, ink, 3);
-            box(center - width / 2 + 2, p.y + 21, width - 4, 6, seatColors[i], 2);
-            box(center - width / 2 + 2, p.y + 21, width - 4, 2, cream);
           }
           const stride =
             r.mode && !r.mode.item.liftRate
