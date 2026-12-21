@@ -338,6 +338,32 @@ export function crossingPiece(text: string) {
   return piece.trigger ? { ...piece, trigger: undefined } : piece;
 }
 
+// Keep the existing controls for equipped tools, then use the maker catalog
+// (including circuits, gates and collectibles). The dictionary also knows
+// physical objects and combinations that aren't eligible for either race role.
+export function sandboxPiece(text: string): Idea | undefined {
+  const name = text.trim().toLowerCase();
+  if (rigs.includes(name) || name.startsWith("equip ")) return crossingPiece(text);
+  const piece = coursePiece(text) ?? personalPiece(text);
+  if (piece) return piece;
+  try {
+    const free = describe(text, undefined, true);
+    // A long free-form name can fit the item but not a switch state.
+    // Expose the device action only when both states can be resolved.
+    if (free.trigger) {
+      try {
+        describe("triggered", free);
+        describe("activated", free);
+      } catch {
+        free.trigger = undefined;
+      }
+    }
+    return free;
+  } catch {
+    return;
+  }
+}
+
 export const courseBounds = { left: -500, right: 1500 + trailLength };
 
 export function river(
@@ -346,6 +372,7 @@ export function river(
   onWhistle?: (source: Idea) => void,
   bounds = { left: 0, right: 1000 },
   round = 0,
+  sandbox = false,
 ) {
   const terrain = generateTerrain(round, bank, gap, undefined, bounds.right >= courseBounds.right);
   const sky = terrain.path ? airspace(terrain, bounds, bank, water) : undefined;
@@ -569,7 +596,11 @@ export function river(
     return surfaces.some(s => s.layer === r.layer && pos.x >= s.x && pos.x <= s.x + s.width &&
       Math.abs(pos.y + 24 - s.y) <= 2);
   }
-  function nearestCrossing(idea: Idea, target: Point, owner: Point, shared: boolean, layer: number) {
+  type Placement = { idea: Idea; spot: Point };
+  function nearestCrossing(
+    idea: Idea, target: Point, owner: Point, shared: boolean, layer: number,
+    pending: Placement[] = [],
+  ) {
     const w = idea.w / 2,
       h = idea.h / 2;
     const left = bounds.left + w,
@@ -618,10 +649,7 @@ export function river(
         blocked.push({ left: p.x - 14 - w, right: p.x + 14 + w,
           top: p.y - 24 - h, bottom: p.y + 24 + h });
     }
-    for (const item of [...props, ...crossings.flat()]) {
-      if (!item.body.isEnabled()) continue;
-      const p = item.body.translation();
-      const angle = item.round ? 0 : item.body.rotation();
+    function reserve(item: Idea, p: Point, angle: number) {
       const c = Math.abs(Math.cos(angle)),
         s = Math.abs(Math.sin(angle));
       const dx = w + (item.w * c + item.h * s) / 2 + 1;
@@ -633,6 +661,11 @@ export function river(
         bottom: p.y + dy,
       });
     }
+    for (const item of [...props, ...crossings.flat()]) {
+      if (!item.body.isEnabled() || (sandbox && item.pickupOnly && item.spent)) continue;
+      reserve(item, item.body.translation(), item.round ? 0 : item.body.rotation());
+    }
+    for (const item of pending) reserve(item.idea, item.spot, 0);
 
     // For axis-aligned footprints the nearest point is the target, its
     // projection on an edge, or an intersection of edges. No grid search.
@@ -644,7 +677,7 @@ export function river(
       if (box.top >= top && box.top <= bottom) ys.push(box.top);
       if (box.bottom >= top && box.bottom <= bottom) ys.push(box.bottom);
     }
-    const rooted = idea.fixed && !idea.pickupOnly && idea.art !== "gust";
+    const rooted = !sandbox && idea.fixed && !idea.pickupOnly && idea.art !== "gust";
     const cable = idea.climbPath === "cable";
     const overlap = Math.min(12, w);
     const bases = rooted && !cable ? surfaces.filter(s =>
@@ -706,7 +739,7 @@ export function river(
       // Use one body for everyone, including contested grabs and vehicles.
       props.push(piece);
       sharedBuilds.push(piece);
-      if (!staging) supportPassengers(piece);
+      if (!staging) prepareSharedItem(piece);
     } else {
       if (!idea.pickupOnly)
         body
@@ -715,12 +748,38 @@ export function river(
       crossings[seat].push(piece);
     }
     if (!source) buildsBySeat[seat].push(piece);
+    if (shared && idea.fixed && !idea.pickupOnly && idea.art !== "gust" && idea.climbPath !== "cable")
+      impact.mark({ x: spot.x, y: spot.y + idea.h / 2 }, "solid");
+    // A newly built wall can shorten an existing stream.
+    if (idea.fixed)
+      for (const emitter of shared ? props : crossings[seat])
+        if (emitter.hasWind) emitter.streams = undefined;
+  }
+  function sandboxBuild(seat: number, phrase: string) {
+    const racer = racers[seat];
+    const pos = racer.body.translation();
+    const first = sandboxPiece(phrase);
+    if (!first) return false;
+    // Resolve an entire list before creating any bodies. A matching key or
+    // connected machine must travel with the phrase on every peer.
+    const pending: Placement[] = [];
+    for (const piece of [first, ...(first.nextBuilds ?? []).map(sandboxPiece)]) {
+      if (!piece) return false;
+      const idea = piece.perRacer ?? piece;
+      const target = crossingTarget(idea, racer, pos);
+      const spot = nearestCrossing(idea, target, pos, true, racer.layer, pending);
+      if (!spot) return false;
+      pending.push({ idea, spot });
+    }
+    for (const { idea, spot } of pending) addRaceItem(seat, idea, spot, true);
+    return true;
   }
   // A river instance lasts one level. Claims survive consumption and destruction.
   const words = levelWords();
   function buildCrossing(seat: number, phrase: string, shared = false) {
     const racer = racers[seat];
     if (!racer || racer.finished) return false;
+    if (sandbox) return sandboxBuild(seat, phrase);
     const idea = crossingPiece(phrase);
     if (!idea) return false;
     const pos = staging ? start : racer.body.translation();
@@ -751,12 +810,6 @@ export function river(
     }
     if (!spot || !words.claim(seat, creationWords(idea, phrase))) return false;
     addRaceItem(seat, idea, spot, shared);
-    if (shared && idea.fixed && !idea.pickupOnly && idea.art !== "gust" && idea.climbPath !== "cable")
-      impact.mark({ x: spot.x, y: spot.y + idea.h / 2 }, "solid");
-    // A newly built wall can shorten an existing stream.
-    if (idea.fixed)
-      for (const source of shared ? props : crossings[seat])
-        if (source.hasWind) source.streams = undefined;
     return true;
   }
   // Bits 13–15 identify rear terrain. Only the eligible seats see the
@@ -2861,6 +2914,34 @@ export function river(
     }
     stageRace();
   }
+  function setSandboxSeat(index: number, active: boolean) {
+    const racer = racers[index];
+    if (!sandbox || !racer || racer.body.isEnabled() === active) return;
+    const { body } = racer;
+    if (!active) {
+      leaveMode(racer);
+      releaseCargo(racer);
+      // Keep placed items and their wire IDs. A replacement player gets a
+      // fresh inventory, movement state and build count in the same seat.
+      buildsBySeat[index].length = 0;
+      body.setLinvel({ x: 0, y: 0 }, true);
+      body.setEnabled(false);
+      Object.assign(racer, runner(body, index), { finished: true });
+      return;
+    }
+    // A build may have covered the original spawn since the room opened.
+    // Find clear footing nearby. Players may share the same starting point.
+    const shape = racer.shape.shape;
+    let spawn = start;
+    while (spawn.y > skyTop + 72 &&
+      world.intersectionWithShape(spawn, 0, shape, undefined, terrainGroups, racer.shape))
+      spawn = { x: spawn.x, y: spawn.y - 48 };
+    body.setEnabled(true);
+    body.setTranslation(spawn, true);
+    racer.spawn = { ...spawn };
+    racer.finished = false;
+    world.propagateModifiedBodyPositionsToColliders();
+  }
   let requireSwitch = false;
   let snackGoal = 0;
   const isCollectible = (item: Prop) =>
@@ -3063,6 +3144,20 @@ export function river(
     const hull = item.body.collider(0);
     const capacity = passengers * (item.heavy ? 4 : 1);
     if (hull.mass() < capacity) hull.setMass(capacity);
+  }
+  function prepareSharedItem(item: Prop) {
+    supportPassengers(item);
+    // Only the ground floor opens. Sandbox buildings need the same roof
+    // collider as gates placed before the start of an ordinary race.
+    if (item.gateHeight) {
+      world.createCollider(
+        R.ColliderDesc.cuboid(item.w / 2, (item.h - item.gateHeight) / 2)
+          .setTranslation(0, -item.gateHeight / 2)
+          .setFriction(item.friction)
+          .setEnabled(item.passage),
+        item.body,
+      );
+    }
   }
   // Shared items retain their numbers. Personal items follow in build order.
   function carryables(seat: number, shared = props) {
@@ -3422,6 +3517,7 @@ export function river(
   // Assign an unowned course cycle only after tie and boarding checks succeed.
   const cycleOwners = new WeakMap<Prop, Racer>();
   function canOperate(item: Prop, racer: Racer) {
+    if (sandbox) return true;
     if (item.pickupOnly && (item.fieldTool || rigs.includes(item.name)))
       return item.creator === undefined || racers[item.creator] === racer;
     if (!cycleChassis(item, item.useKey)) return true;
@@ -4586,6 +4682,7 @@ export function river(
           sprintForSnack(r, item);
         }
       }
+      if (sandbox) continue;
       // Only a used personal object counts, once. Shared props and
       // another player's creations never satisfy this requirement.
       for (const item of buildsBySeat[seat]) {
@@ -5049,6 +5146,8 @@ export function river(
 
     racers,
     lineUp,
+    sandbox,
+    setSandboxSeat,
     raceDevices,
     remotelyControlled,
     poweredByControl,
@@ -5110,20 +5209,7 @@ export function river(
               .setCollisionGroups(0),
           ),
         );
-      for (const item of props) {
-        supportPassengers(item);
-        // Keep the full footprint during editing and for reach and safe
-        // closing checks. Only the ground floor opens during a race.
-        if (item.gateHeight) {
-          world.createCollider(
-            R.ColliderDesc.cuboid(item.w / 2, (item.h - item.gateHeight) / 2)
-              .setTranslation(0, -item.gateHeight / 2)
-              .setFriction(item.friction)
-              .setEnabled(item.passage),
-            item.body,
-          );
-        }
-      }
+      for (const item of props) prepareSharedItem(item);
       staging = false;
       syncMachines(false);
       if (flagCarrier) flag = flagSpot(flagCarrier);
@@ -5132,6 +5218,7 @@ export function river(
         r.spawn = { ...start };
         r.body.setTranslation(start, true);
       }
+      if (sandbox) for (let i = 1; i < racers.length; i++) setSandboxSeat(i, false);
       world.propagateModifiedBodyPositionsToColliders();
     },
     race,
