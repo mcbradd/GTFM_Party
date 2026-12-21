@@ -11,6 +11,7 @@ import { build, preview } from "vite";
 import { observePiers } from "./piers.mjs";
 
 const [out, port, list, arm = "control", limit = "14400", pool = "7"] = process.argv.slice(2);
+const pathTrace = process.env.DEMO_PATH === "1";
 const inlet = process.env.DEMO_INLET === "1";
 const shore = process.env.DEMO_SHORE === "1";
 const attribution = process.env.DEMO_CAUSE === "1";
@@ -48,7 +49,7 @@ assert(
     Number.isInteger(sill) ||
     Number.isInteger(cap) ||
     Number.isInteger(shift) ||
-    ["control", "center", "mirror", "near", "far", "narrow", "wide", "span730", "span760", "minus120", "minus60", "log96", "log192", "log96away", "log72", "bedlog", "v6"].includes(
+    ["control", "center", "mirror", "near", "far", "narrow", "wide", "span730", "span760", "minus120", "minus60", "log96", "log192", "log96away", "log72", "bedlog", "v6", "mirrorUpper"].includes(
       arm,
     ),
 );
@@ -67,6 +68,7 @@ const manifest = {
   shore,
   attribution,
   measureWindow,
+  pathTrace,
   started: new Date().toISOString(),
 };
 mkdirSync(out);
@@ -105,6 +107,7 @@ function transform(source, id) {
     return source;
   }
   if (id.endsWith("/edition/terrain.ts")) {
+    if (arm === "mirrorUpper") patch("[0, 92, 116]", "[0, -92, -116]");
     if (startX) patch("x: near - 205,", `x: extended ? ${startX} : near - 205,`);
     if (arm === "minus120" || arm === "minus60")
       patch("610 + ((seed * 137 + Math.floor(seed / 6)) % 7) * 30",
@@ -272,6 +275,9 @@ function transform(source, id) {
         if(seats[i].finish!==null)return;
         const p=r.body.translation();
         const t = r.trace ??= {route:[], actions:{}, waterTicks:[0,0], typing:0, chalk:0};
+        if(${pathTrace} && ticks%30===0)
+          (t.path??=[]).push([ticks,p.x,p.y,r.layer,r.grace,r.mode?.kind??null,
+            r.mode?.item?.name??null,r.activeTool??null,r.assists.size]);
         if(r.typing)t.typing++;
         if(r.sprint)t.sprint=(t.sprint??0)+1;
         if(${shore} && p.x>=near && !t.arrival)
