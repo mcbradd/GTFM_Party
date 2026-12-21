@@ -32,6 +32,21 @@ await build({
         if (!id.endsWith("/edition/party.ts")) return;
         s = inject(
           s,
+          "if (card.innerHTML !== label) card.innerHTML = label;",
+          `if (card.innerHTML !== label) card.innerHTML = label;
+          const r = scene.racers[i];
+          if (phase === "race" && state !== r.lastCard) {
+            r.lastCard = state;
+            if (state.startsWith("Built ")) {
+              const count = scene.buildsBySeat[i].length;
+              if (count <= (r.announced ?? 0) || state !== "Built " + scene.buildsBySeat[i].at(-1).word)
+                throw Error("Stale build announcement P"+(i+1)+" "+state+" at "+ticks);
+              r.announced = count;
+            }
+          }`,
+        );
+        s = inject(
+          s,
           "const dt = Math.max(0, Math.min(0.1, (now - last) / 1000));",
           "const dt = globalThis.realtime ? Math.max(0, Math.min(0.1, (now-last)/1000)) : 1/60;",
         );

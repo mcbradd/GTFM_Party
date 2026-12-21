@@ -310,6 +310,7 @@ export async function play() {
       i,
       score: 0,
       finish: null as number | null,
+      builtUntil: 0,
       control: "",
       pad: -1,
       offline: false,
@@ -734,15 +735,15 @@ export async function play() {
       if ((runner.grace || runner.body.linvel().y >= -1) && position.y > bank &&
           (Math.abs(position.x - path.creek.right) < 110 || Math.abs(position.x - scene.terrain.far) < 110))
         hint = "↑ Bank";
-      else if (runner.grace && scene.ropeAt(position) && ((!launch && !rig) || shot || position.y >= bank - 140))
+      else if (scene.launchReady(runner, position) && scene.ropeAt(position) && ((!launch && !rig) || shot || position.y >= bank - 140))
         hint = "Stop + ↑ Rope";
       else if (!hint.includes("↑ Leap") && position.x > scene.terrain.mill - 50) {
         const delta = launchX - position.x;
         hint = (delta > 0 ? "→ " : "← ") + Math.round(Math.abs(delta)) + " · Mill";
-        const next = runner.grace && target;
+        const next = scene.launchReady(runner, position) && target;
         if (next && Math.abs(next.x - position.x) < 32)
           hint += rig || launch ? action : " · Build climbing gear";
-      } else if ((rig || launch) && runner.grace && target)
+      } else if ((rig || launch) && scene.launchReady(runner, position) && target)
         hint += action;
     }
     if (runner.impactTicks) hint += " · " + runner.impact;
@@ -787,6 +788,18 @@ export async function play() {
     if (source) return attachmentLabel(source, item);
     if (scene.busy(item) && (aboard || !modeFor(item) || item.liftRate)) return "Wait";
     return actionLabel(item, aboard);
+  }
+  function cpuStatus(i: number) {
+    const runner = scene.racers[i];
+    const last = scene.buildsBySeat[i].at(-1);
+    if (last && ticks < seats[i].builtUntil) return "Built " + last.word;
+    if (runner.typing) return "Typing…";
+    if (runner.tether) return runner.tether.hit ? "Climbing rope" : "Firing " + runner.tether.tool.word;
+    if (runner.activeTool) {
+      const item = runner.tools.get(runner.activeTool) ?? (runner.activeTool === "climb" ? runner.rig : undefined);
+      return "Using " + (item?.word ?? runner.activeTool);
+    }
+    return last ? "Racing" : "Building…";
   }
   function hud() {
     if (phase === "result") return;
@@ -911,16 +924,11 @@ export async function play() {
               .join(" / ")
           : "";
       const { finish } = seats[i];
-      const r = scene.racers[i];
       const state =
         finish !== null
           ? placing(i)
           : binding === "CPU" && (phase === "race" || phase === "ready")
-            ? scene.buildsBySeat[i].length
-              ? r.activeTool ? "Using " + (r.tools.get(r.activeTool)?.word ?? r.activeTool)
-                : r.tether ? (r.tether.hit ? "Climbing rope" : "Firing " + r.tether.tool.word)
-                : "Built " + scene.buildsBySeat[i].at(-1)!.word
-              : "Building…"
+            ? cpuStatus(i)
             : binding === "Online"
               ? remote || (phase === "race" ? "Racing" : "Online")
               : seats[i].offline
@@ -1615,6 +1623,8 @@ export async function play() {
         else if (host) room.send(["rejectCrossing", turn(), seat]);
         return;
       }
+      // One continuous notice per accepted build, never a fallback between tool uses.
+      seats[seat].builtUntil = ticks + Math.ceil(1 / scene.dt);
       if (host) room.send(["buildCrossing", turn(), value, seat]);
       if (seat === room.seat && !demo) {
         const pieces = scene.buildsBySeat[seat];
@@ -2499,6 +2509,7 @@ export async function play() {
     pendingBuilds.length = 0;
     blockedUntil = 0;
     nextBuild.fill(0);
+    for (const seat of seats) seat.builtUntil = 0;
     drafts.fill(undefined);
     failed.forEach(set => set.clear());
     if (maker === 0 || !speeds.length) {
@@ -2910,7 +2921,7 @@ export async function play() {
               up = !s.up && (!!r.grace || r.body.linvel().y >= -1);
             else if (Math.abs(aim - p.x) < 10 && r.grace) {
               direction = 0;
-              up = !s.up;
+              up = !s.up && scene.launchReady(r, p);
             }
           }
           if (p.y > bank && (r.grace || r.body.linvel().y >= -1) && Math.abs(scene.terrain.far - p.x) < 120)

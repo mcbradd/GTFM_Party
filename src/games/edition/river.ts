@@ -3723,7 +3723,13 @@ export function river(
     r.body.setLinvel({ x: vx, y: vy }, true);
   }
 
-  // Take off from a real footing. The next deck supplies height only.
+  // Jump grace starts when the ray sees the next deck, before touchdown.
+  // Only land() can replenish lift. A launch must start on a real footing.
+  function launchReady(r: Racer, pos: Point) {
+    return !!r.grace && planted(r, pos);
+  }
+
+  // The next deck supplies height only.
   // The body must still travel there and land on its one-way collider.
   function ascend(r: Racer, seat: number, direction: number, jump: boolean, down: boolean) {
     const p = r.body.translation();
@@ -3746,13 +3752,14 @@ export function river(
     }
     if (!r.rising && r.grace && jump && !direction && !(r.rig && firesLine(r.rig.name)) && !r.tether &&
         p.y + 24 > terrain.base + 5 && terrain.path) {
-      const floor = terrain.shelves.find(s => overSurface(p.x, s) && Math.abs(p.y + 24 - s.y) < 2);
-      if (floor && r.body.linvel().y >= -1) r.rested = floor.y;
       const target = anchor(terrain, p, 0);
       const tool = r.rig ? "climb" : [...r.tools.keys()].find(k => highTools.has(k));
-      if (target && Math.abs(target.x - p.x) < 32 && tool && r.rested - target.y - 24 <= ascent) {
+      if (target && Math.abs(target.x - p.x) < 32 && tool) {
+        // Keep an early press in the ordinary jump buffer through touchdown.
+        // Otherwise the grace jump can bounce us away from the deck forever.
+        if (!launchReady(r, p)) return r.body.linvel().y > 0 ? "landing" : undefined;
+        if (r.rested - target.y - 24 > ascent) return;
         const rise = p.y - target.y;
-        if ((tool === "step" || tool === "climb") && !planted(r, p)) return;
         if (tool === "climb" && !hasGrip(terrain, p, target)) return;
         r.rising = { tool, tick: 0, rise, start: p.y, x: p.x, hook: target };
         r.grace = r.jumpBuffer = r.liftTicks = 0;
@@ -3977,19 +3984,22 @@ export function river(
         r.grace = r.jumpBuffer = 0;
         return;
       }
-      if (ascend(r, i, m.direction, m.jump && (at.y < bank-140 || !ropeAt(at)), m.down || m.dropPressed)) return;
+      const jump = m.jump || r.jumpBuffer > 0;
+      const launch = ascend(r, i, m.direction, jump && (at.y < bank - 140 || !ropeAt(at)), m.down || m.dropPressed);
+      if (launch === true) return;
+      let waitForLanding = launch === "landing";
       if (m.down || r.mode || r.cargo) {
         r.tether = undefined;
 
       }
       const pos = r.body.translation();
-      if (sky && !r.tether && !r.mode && !r.cargo && !r.layer &&
-          !m.down && m.jump && r.grace && pos.y + 24 > terrain.base + 5) {
-
+      if (sky && !waitForLanding && !r.tether && !r.mode && !r.cargo && !r.layer &&
+          !m.down && !m.dropPressed && jump && r.grace && pos.y + 24 > terrain.base + 5) {
         const rope = ropeAt(pos);
         const tool = r.rig;
         if (rope && !m.direction) {
-          r.tether = { ...rope, ticks: 0 };
+          if (launchReady(r, pos)) r.tether = { ...rope, ticks: 0 };
+          else waitForLanding = r.body.linvel().y > 0;
         } else if (tool && firesLine(tool.name) && (!m.direction || pos.y < bank - 140)) {
           const target = anchor(terrain, pos, m.direction) ??
             { x: pos.x + m.direction * 300, y: r.rested - ascent - 24 };
@@ -4132,13 +4142,13 @@ export function river(
         r.groups,
         r,
         m.direction,
-        r.jumpBuffer > 0,
+        r.jumpBuffer > 0 && !waitForLanding,
         m.down,
         m.dropPressed,
         r.cargo?.item,
         r.sprint > 0,
       );
-      if (r.jumpBuffer && (grounded || r.grace || r.fuel.length)) r.jumpBuffer = 0;
+      if (r.jumpBuffer && !waitForLanding && (grounded || r.grace || r.fuel.length)) r.jumpBuffer = 0;
       else if (r.jumpBuffer) r.jumpBuffer--;
       if (r.body.linvel().y < -100) {
         r.ascending = true;
@@ -5077,6 +5087,7 @@ export function river(
       return staging;
     },
     terrain,
+    launchReady,
     objectLayer,
     crossings,
     buildsBySeat,

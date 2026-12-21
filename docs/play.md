@@ -24,7 +24,9 @@ Launch in open sky. Beams, trestles, rock, water and builds in your layer can st
 
 While editing, the maker can undo or remove a placement to free its words and movement families. Only pieces still on the course when the race starts count. From then on, every accepted creation reserves its words for all six players, including its creator, even if the item disappears. One ladder rules out `ladders`, `blue ladder` and `equip steps` for the rest of the level. Rejected builds spend nothing. Each new level starts fresh. A cargo bicycle rules out a motorcycle and `equip bike`. A rocket bike also spends the rocket family. A ball and a trampoline compete for the same rebound. A racer keeps their own equipped tools.
 
-Millwater has no built-in ladders, jump pads or recovery steps. Build your own crossings and climbs. Stop below a ledge and jump with equip fan, equip ball, equip pole or climbing claws. Land before launching again. In water, move to either bank and jump to climb out.
+A modified item keeps its original class and reserves any new movement it gains. An amphibious car counts as both a road vehicle and a boat. A pump and a hose share a class. A fan provides a different action, so the same racer can build a fan and a pump. In Demo, **Built** marks a new creation. **Using** means the racer is operating an existing tool. Reusing it earns no extra build credit.
+
+Millwater has no built-in ladders, jump pads or recovery steps. Build your own crossings and climbs. Stop below a ledge and jump with equip fan, equip ball, equip pole or climbing claws. Land on the ledge before launching again. In water, move to either bank and jump to climb out.
 
 Grappling guns, hooks, harpoons, climbing gloves and zip lines all spend the same claim. Stop and jump to fire a line at the first solid surface. A gold rope stays for everyone while the anchor holds. Jump at its lower end to climb. Down releases your grip. At higher ledges your own equipped launch tool takes priority.
 

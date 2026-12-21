@@ -198,13 +198,21 @@ try {
   await buildCrossing(shared.seats[2], "speedboat");
   await blocked(shared.seats[3], "kayak", ["Pearl has already created the Speedboat"]);
   await buildCrossing(shared.seats[0], "equip fan");
-  await blocked(shared.seats[3], "ceiling fan", ["Pip has already created the Fan"]);
+  await buildCrossing(shared.seats[0], "equip pump");
+  await shared.all(async (p) => {
+    await blocked(p, "equip fan", ["Pip has already created the Fan"]);
+    await blocked(p, "equip pump", ["Pip has already created the Pump"]);
+    await blocked(p, "ceiling fan", ["Pip has already created the Fan"]);
+    await blocked(p, "fire hose", ["Pip has already created the Pump"]);
+    await blocked(p, "amphibious crate", ["Pearl has already created the Speedboat"]);
+  });
   for (const alias of ["rope gun", "grappling gun", "grapnel", "harpoon gun", "equip gloves"])
     await blocked(shared.seats[3], alias, ["Snip has already created the Zip line"]);
   await buildCrossing(shared.seats[0], "equip bike");
   for (const alias of ["cargo bicycle", "motorized scooter", "equip cycle"])
     await blocked(shared.seats[3], alias, ["Pip has already created the Bike"]);
-  console.log("Verified boat, fan, tether, climbing glove and bike exclusions");
+  console.log("All six seats blocked repeated builds, sprayers, fan variants and amphibious craft");
+  console.log("Verified tether, climbing glove and bike exclusions");
   await shared.all((p) => p.close());
   // The recovery course below deliberately requires a player to fall
   // through other players' crossings. Select that rule explicitly.

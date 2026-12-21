@@ -1,6 +1,6 @@
 import { attachmentPoint } from "./attachmentRules.ts";
 import { traversalFamilies } from "./raceFamilies.ts";
-import type { Tool } from "./raceTools.ts";
+import { toolNames, type Tool } from "./raceTools.ts";
 import { isEscalator, transport } from "./actions.ts";
 import {
   addEnglish,
@@ -1406,6 +1406,14 @@ for (const group of [
   for (const name of names) families.set(name, names[0]);
 }
 
+// Normalize tool spellings just like requests (e.g. fins → fin). Never
+// assign a variant's extra action to its entire family (e.g. jet → plane).
+const namedTools = new Map(toolNames);
+for (const [name, tool] of toolNames) {
+  const noun = useName(name);
+  if (!namedTools.has(noun)) namedTools.set(noun, tool);
+}
+
 // Placement may add defaults (e.g. "fixed" on a plank). Use the actual
 // request for personal builds. Saved courses contain only resolved names.
 class CreationWords extends Map<string, string> {
@@ -1447,8 +1455,19 @@ export function creationWords(piece: CoursePiece, phrase?: string) {
   const footwear = /(?:^| )(?:boot|shoe|sneaker|trainer|skate|slipper|sandal|footwear)s?$/;
   if (piece.art === "jetBoots" || (requested.noun !== "fish" && footwear.test(noun)))
     claim("footwear");
-  for (const family of traversalFamilies(piece, noun)) claim("effect/" + family);
   const stock = lookup(requested.word);
+  const family = families.get(noun) ?? (noun === requested.useKey ? stock?.nounFamily : undefined) ?? noun;
+  const tool = piece.fieldTool ?? namedTools.get(noun) ?? namedTools.get(family);
+  const reserveActions = (item: CoursePiece) => {
+    for (const action of traversalFamilies(item, noun, tool)) claim("effect/" + action);
+  };
+  reserveActions(piece);
+  // Changing an object's form can replace its interaction. Keep the
+  // original class as well. Explicit gear has its own action and slot.
+  if (!piece.fieldTool && modifiers.length) {
+    const original = coursePiece(noun);
+    if (original) reserveActions(original);
+  }
   if (stock?.nounFamily === "bike") claim("bike");
   if (stock?.canopy === "chute") claim("parachute");
   if (stock?.canopy === "umbrella") claim("umbrella");
@@ -1456,7 +1475,7 @@ export function creationWords(piece: CoursePiece, phrase?: string) {
   if (stock?.winged && /(?:^| )wings?(?: pack| backpack)?$/.test(noun)) claim("wing");
   const chassis = requested.useKey.match(/^(?:jet|rocket) (car|truck|bike|boat|train|skateboard|sled|wagon)$/);
   if (chassis) claim(chassis[1]);
-  claim(families.get(noun) ?? (noun === requested.useKey ? stock?.nounFamily : undefined) ?? noun);
+  claim(family);
   for (const word of modifiers) {
     const pigment = layers.get(word) ?? fixturesByColor.get(word)?.name;
     if (pigment) words.set("adj:" + (colors.get(pigment) ?? pigment), pigment);

@@ -47,7 +47,7 @@ try {
     assert.ok(s.racers.every(r => !r.mode));
     s.dispose();
   }
-  const { airspace } = await server.ssrLoadModule("/src/games/edition/airspace.ts");
+  const { airspace, ascent } = await server.ssrLoadModule("/src/games/edition/airspace.ts");
   const { coursePiece } = await server.ssrLoadModule("/src/games/edition/words.ts");
   {
     const s = start();
@@ -173,6 +173,32 @@ try {
     for (let i=0;i<240;i++) tick();
     tick(true);
     assert.ok(r.rising, "A landing enables the next launch");
+    s.dispose();
+  }
+  // Press at the first possible grace tick, including the few frames
+  // where the downward ray sees a deck but the feet are still in the air.
+  {
+    const s = start(68346);
+    const tools = ["fan", "balloon", "wing", "pole", "ball", "rocket"];
+    const launches = tools.map(() => 0);
+    for (const [i, r] of s.racers.entries()) {
+      r.body.setTranslation({ x: s.terrain.mill + 298, y: bank - 24 }, true);
+      assert.ok(s.buildCrossing(i, "equip " + tools[i]));
+    }
+    for (let tick = 0; tick < 2200; tick++) {
+      const floors = s.racers.map(r => r.rested);
+      s.race(s.racers.map(r => ({
+        ...idle, jump: tick >= 12 && !!r.grace && !r.rising && r.rested > s.terrain.base,
+      })));
+      for (const [i, r] of s.racers.entries()) {
+        if (r.rising?.tick !== 1) continue;
+        launches[i]++;
+        assert.equal(r.rested, floors[i], tools[i] + " refreshed lift during takeoff");
+        assert.ok(floors[i] - (r.rising.hook.y + 24) <= ascent, tools[i]);
+      }
+    }
+    assert.ok(launches.every(n => n >= 6), "Every kit must still work after landing");
+    assert.ok(s.racers.every(r => r.assists.size === 1 && r.rested <= s.terrain.base));
     s.dispose();
   }
   // Isolate contact at the truss, then clear sky off the starting bank.
