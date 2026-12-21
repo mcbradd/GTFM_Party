@@ -42,15 +42,6 @@ function transform(source,id){
    if(first&&options.includes(first)&&choose([first]))break;
    if(choose(options))break;
  }`);
- if(route!=="undefined"){
-   // One legal upward press while short of credit before the normal CPU recovery.
-   // Both peers use the same input condition. No private draft information here.
-   after('direction = mill.direction;',`
-     if(qa.test.extraJump===s.i&&qa.test.maker===maker&&mill.phase==="hold"&&!racer.layer&&!qa.stepped){
-       up=true;qa.stepped=ticks+1;
-     }
-   `);
- }
  after('drafts[s.i] = { phrase, words, due: ticks + Math.ceil(timing.seconds / scene.dt) };',
    'qa.draws.push([maker,ticks,s.i,phrase,drafts[s.i].due,own.length,recovery??null]);');
  after('receive(s.i, ["buildCrossing", turn(), draft.phrase]);',
@@ -67,6 +58,7 @@ function transform(source,id){
  after("let last = globalThis.qa.now;",`
    const qa=globalThis.qa;
    qa.frame=frame;qa.paintOnce=()=>{qa.paint=true;frame(qa.now);qa.paint=false};
+   qa.summitChecks=()=>summitChecked.slice();
    qa.state=()=>({phase,maker,ticks,totals:seats.map(s=>s.score),goal:goalText.textContent,
      hash:opening&&new URL(opening).hash,hidden:goalBar.hidden,info:status.textContent});
    qa.open=()=>{
@@ -92,7 +84,7 @@ function transform(source,id){
          ticks?qa.moves[i]:0, r.descending??false, scene.launchReady(r,p), scene.buildsBySeat[i].map(v=>v.name),
          route?.key??null, r.momentum, r.activeTool??null, r.rig?.name??null,
          r.tether?.tool.creator??r.rising?.item?.creator??null,
-         route.reachedRoof,route.jumpedFrom,route.direction,route.steps,
+         route.recovering,route.jumpedFrom,route.direction,route.steps,
          [...route.attempts].map(([v,n])=>[v.name,v.creator,n])];
      }));
    }

@@ -41,7 +41,8 @@ async function checkJump(profile,maker,focus,word,expected){
          Object.assign(data,{
            roof,credit,hint:qa.summit,priorUses:trace[roof][7],finalUses:trace[credit][7],
            active:trace[credit][19],floor:trace[credit][9],height:trace[credit][4],
-           draft:draws.filter(r=>r[2]===focus&&r[6]),
+           fromLayer:trace[credit][2],jump:trace.findIndex((s,t)=>t>roof&&t>qa.replies.filter(d=>d[2]===focus).at(-1)[1]&&(s[13]&4)),
+           draft:draws.filter(r=>r[2]===focus&&r[1]>=roof),
            reply:replies.filter(r=>r[2]===focus&&r[1]>roof),
            wrongMove:trace.slice(roof,credit).some(s=>s[1]==='walk'||s[1]==='drop'),
          });
@@ -59,12 +60,16 @@ async function checkJump(profile,maker,focus,word,expected){
    }
    assert.equal(row.finish[focus],expected);
    assert.equal(row.draft.length,1);
-   assert.deepEqual(row.draft[0].slice(3),['equip '+word,row.draft[0][4],2,'jump']);
+   assert.deepEqual(row.draft[0].slice(3),['equip '+word,row.draft[0][4],2,null]);
    assert.equal(row.reply.length,1);
    assert.deepEqual(row.reply[0].slice(3),['equip '+word,2,3]);
-   assert.deepEqual(row.hint,[[row.roof,'For jumps · Try equip '+word],[row.reply[0][1]+1,null]]);
+   assert.deepEqual(row.hint[0],[row.roof,'For jumps · Try equip '+word]);
+   assert.deepEqual(row.hint.at(-1),[row.reply[0][1]+1,null]);
+   assert(row.hint.every(([,s])=>!s||['For jumps · Try equip '+word,'Landing','Need another item use'].includes(s)));
+   assert.equal(row.fromLayer,profile===344513?3:2);
+   assert(row.jump>row.reply[0][1]&&row.jump<row.credit);
    assert.equal(row.priorUses.length,2); assert.deepEqual(row.finalUses,[...row.priorUses,word]);
-   assert(row.credit>row.reply[0][1]&&row.credit<expected);
+   assert(row.credit>row.reply[0][1]&&row.credit<=expected);
    assert(row.height+24<row.floor-2);assert.equal(row.active,'brake');assert(!row.wrongMove);
    const host=save(profile+'.host',await p.evaluate(()=>JSON.stringify(qa.trace)));
    console.log(profile,'jump using',word,row.finish);
@@ -75,13 +80,12 @@ async function check(id,mode){
  const task=structuredClone(inputs[id]),mixed=id===80849;
  const name=id+'-'+mode;
  if(mixed){
-   task.extraJump=4;
    task.seconds=60;
    const a=task.reference[3][0],g=task.reference[3][1];
    // Delay the host's sprint to the exit for a contested build. Both
    // appointments are fixed before starting the match, independent of drafts.
-   for(const [t,m] of Object.entries(a.moves).reverse())if(t>3501){a.moves[+t+440]=m;delete a.moves[t]}
-   a.moves[3710]=256;a.moves[3880]=0;a.words[3880]='equip skis';
+   for(const [t,m] of Object.entries(a.moves).reverse())if(t>3501){a.moves[+t+940]=m;delete a.moves[t]}
+   a.moves[4210]=256;a.moves[4380]=0;a.words[4380]='equip skis';
    g.words[621]=g.words[762];delete g.words[762];
    task.kits={3:[null,null,"equip broom","equip windmill","equip trampoline","equip balloon"]};
  }
@@ -127,18 +131,30 @@ async function check(id,mode){
      hashes.guest=save(name+'.guest',await p.evaluate(()=>JSON.stringify(qa.guest.trace)));
      assert.equal(hashes.host,hashes.guest);
      const response=row.replies.filter(r=>r[2]===who&&r[1]>roof);
-     assert.deepEqual(response.map(r=>r.slice(3)),[['equip skis',2,2],['equip bicycle',2,3]]);
-     assert.deepEqual(drop.length,1);
+     assert.deepEqual(response.map(r=>r.slice(3)),[['equip sail',2,3],['equip skis',3,3],['equip bicycle',3,4]]);
+     assert.deepEqual(drop.map(t=>all[t][2]),[3,2,1]);
+     for(const t of drop){
+       assert.equal(all[t][1],'drop');
+       assert.equal(all[t+1][1],'release');
+       assert(!(all[t+1][13]&8));
+     }
+     const contested=row.history[0].inputs.find(([t,w])=>t===4380&&w==='equip skis');
+     assert(contested&&trace[4381][0][16].includes('equip skis'));
+     assert.equal(all[4380][13],256);
+     assert.deepEqual(all[response[1][1]][7],all[response[1][1]+1][7]);
      const attempts=row.draws.filter(r=>r[2]===who&&r[6]);
-     assert.deepEqual(attempts.map(d=>[d[3],d[6]]),[['equip skis','ground'],['equip bicycle','ground']]);
-     assert(attempts[0][1]<3880&&attempts[0][4]>3880);
+     assert.deepEqual(attempts.map(d=>[d[3],d[6]]),[['equip skis',true],['equip bicycle',true]]);
+     assert(attempts[0][1]<4380&&attempts[0][4]>4380);
+     const checkedLocally=await p.evaluate(()=>[qa.summitChecks()[4],qa.guest.summitChecks()[4]]);
+     assert.deepEqual(checkedLocally,[true,false]);
      const reset=await p.evaluate(()=>{
        qa.start();qa.run(90);
        return [qa.trace.length,JSON.stringify(qa.trace)===JSON.stringify(qa.guest.trace),
-         qa.trace[0].every(s=>!s[0]&&!s[1]&&!s[2]&&!s[5]&&!s[6].length&&!s[7].length&&s[8]===null&&!s[16].length&&!s[22]&&s[23]===-1&&!s[24]&&!s[25]&&!s[26].length)];
+         qa.trace[0].every(s=>!s[0]&&!s[1]&&!s[2]&&!s[5]&&!s[6].length&&!s[7].length&&s[8]===null&&!s[16].length&&!s[22]&&s[23]===-1&&!s[24]&&!s[25]&&!s[26].length),
+         ![...qa.summitChecks(),...qa.guest.summitChecks()].some(Boolean)];
      });
-     assert.deepEqual(reset,[91,true,true]);
-     Object.assign(result,{checked,reset,response,draws:row.draws.filter(r=>r[6]),
+     assert.deepEqual(reset,[91,true,true,true]);
+     Object.assign(result,{checked,checkedLocally,reset,response,contested,draws:row.draws.filter(r=>r[2]===who&&r[1]>roof),
        movement:all.flatMap((s,t)=>t>roof&&s[1]!==all[t-1][1]?[[t,s[1],s[2]]]:[])});
    }else{
      assert(row.finish[0]<=5400);
@@ -188,6 +204,6 @@ try{
  }
  assert.equal(races.length,panel.length);
  const jumps=[];
- for(const cfg of [[344513,0,0,'anchor',4472],[351671,1,4,'brake',4598]])jumps.push(await checkJump(...cfg));
+ for(const cfg of [[344513,0,0,'anchor',4392],[351671,1,4,'brake',4683]])jumps.push(await checkJump(...cfg));
  fs.writeFileSync(resolve(out,'checks.json'),JSON.stringify({tree,races,jumps},null,2));
 }finally{await b.close()}

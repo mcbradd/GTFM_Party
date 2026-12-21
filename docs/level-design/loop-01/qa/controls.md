@@ -1,8 +1,8 @@
-# Independent player and packet checks on 40443a6
+# Independent player and packet checks on 57327b8
 
 [Spec v2](../spec-v2.md) · [Control receipt](controls.json) · [Runner](../../../../scripts/level-qa/check.mjs)
 
-The receipt covers candidate `40443a60b7a210cd7ff4228e8f543c7dceb3a8b8` with source tree `66a19081edc12aad87720b064c070b6f448f2b61`. All six racers finished in each of the seven focal rounds. A separate negative control intentionally exhausted the maker’s supply.
+The receipt covers candidate `57327b8875efd514732811076a9b94a5fe20eca9` with source tree `4c4d7c73a320228d8cae2bc2df44276494955036`. All six racers finished in each of the seven focal rounds. A separate negative control intentionally exhausted the maker’s supply.
 
 | Profile and deliberate action | P1 finish tick | Credit earned on roof |
 | --- | ---: | --- |
@@ -25,9 +25,11 @@ The updated [frame probe](../../../../scripts/level-qa/frames.mjs) records both 
 
 ## Mixed peers
 
-Two independent browser worlds, human P1 and P2 inputs, four CPU racers and ordered packet copies exercised profile 80849. The host prepared a step per frame. The guest rendered HUD every third step. Both ran the ordinary ordered simulation at 120 Hz. The test compared all six racers **before** applying each finish update across 26,318 sampled states including four starts. A reset into the following round matched for 91 additional states. The comparison includes unrounded positions, doses, credits, layer, gear, controls, CPU side, recovery phase, walk attempts and the corrected roof and airborne bookkeeping. Earlier setup rounds are scored and retained, including misses.
+Two independent browser worlds, automated P1 and P2 keyboard inputs, four CPU racers and ordered packet copies exercised profile 80849. The host prepared a step per frame. The guest rendered HUD every third step. Both ran the ordinary ordered simulation at 120 Hz. The test compared all six racers **before** applying each finish update across 26,898 sampled states including four starts. A reset into the following round matched for 91 additional states. The comparison includes unrounded positions, doses, credits, layer, gear, controls, CPU side, recovery phase, walk attempts and the corrected roof and airborne bookkeeping. Earlier setup rounds are scored and retained, including misses.
 
-To exercise returning from above even when the CPU would wait on the roof, one extra legal upward press on both peers sent P5 up one layer at tick 3642. The regular CPU then attempted skis. P1 claimed them through the form at 3880. P5's rejected request at 4056 left two accepted builds. A bicycle succeeded at 4458. P5 dropped once at 4460, earned credit at 4485 and finished at 4694. The 60-second diagnostic deadline also covers the earlier setup rounds. All six in this focal race finished before tick 5400.
+P5 reached the summit through ordinary CPU movement. The host used its first summit draft to request a sail. It was accepted at tick 4188 and left the racer at 2/3. P5 began typing skis at 4212. P1 submitted skis through the form at 4380. P5's request was refused at 4512. Three accepted builds and two personal uses remained. A bicycle succeeded at 5022. P5 tapped down at 5024, 5048 and 5074, earned credit on the roof at 5099 and finished at 5294. The 60-second diagnostic deadline also covers the earlier setup rounds. All six in this focal race finished before tick 5400.
+
+Only the host marked the first summit draft checked. The guest lacked this private flag, yet the movement and score traces matched. Both peers cleared their state on reset. The earlier intervention at tick 3880 took skis before P5 began typing them. The final replay delayed the rival's submission and subsequent sprint by 500 ticks to restore a real mid-draft refusal. The updated CPU reached the summit without the added upward press used in the first diagnostic.
 
 ## Ground choices exhausted
 
@@ -35,10 +37,10 @@ Two additional all-CPU replays exercised the remaining jump before the flag afte
 
 | Profile and seat | Accepted | Airborne credit | Finish |
 | --- | --- | ---: | ---: |
-| 344513 P1 | Anchor at 4272 | 4332 | 4472 |
-| 351671 P5 | Brake at 4398 | 4458 | 4598 |
+| 344513 P1 | Anchor at 4332 | 4392 | 4392 |
+| 351671 P5 | Brake at 4614 | 4674 | 4683 |
 
-On 351671, P4 missed the 45-second limit on the original and corrected builds. The [equipment checks](guards/README.md) reran independently with the longer timer and recorded that rival at 5888. This evidence is specific to the recorded candidates and does not rule out losses on other profiles.
+On 344513, P1 received the anchor suggestion on the roof and the first two upper ledges. The summit instruction reported the deficit without naming the remaining brake opportunity. The CPU independently found the anchor via its ordinary draft and earned the final credit on a jump in place. On 351671, P4 missed the 45-second limit on the original and corrected builds. The [equipment checks](guards/README.md) reran independently with the longer timer and recorded that rival at 5888. This evidence is specific to the recorded candidates and does not rule out losses on other profiles.
 
 ## Reproduce
 
