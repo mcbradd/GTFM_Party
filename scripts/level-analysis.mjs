@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
+import { stepStudy } from "./level-analysis-step.mjs";
 import { audit } from "./level-analysis-verdicts.mjs";
 
 const [mode, first, second] = process.argv.slice(2);
@@ -112,7 +113,7 @@ function averages(rows) {
   return Object.fromEntries(Object.keys(rows[0]).map((k) => [k, mean(rows.map((r) => r[k]))]));
 }
 
-function load(dir, partial = false) {
+function load(dir, partial = false, inspect) {
   const manifest = JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8"));
   const ledger = readFileSync(join(dir, "events.jsonl"));
   let events = lines(partial ? ledger.subarray(0, ledger.lastIndexOf(10) + 1) : ledger);
@@ -151,6 +152,7 @@ function load(dir, partial = false) {
     }
     const deadline = manifest.seconds * 120;
     const checks = audit(arms, log, manifest);
+    inspect?.(profile, arms, log, checks, deadline);
     const outcomes = {};
     for (const [name, rows] of Object.entries(arms))
       outcomes[name] = measure(rows, deadline, manifest.openings);
@@ -414,7 +416,11 @@ function verifyReplay(out, run) {
 }
 
 if (mode === "panel") print(panel(Number(first), Number(second)));
-else if (mode === "sample") print(summary(load(first, true)));
+else if (mode === "steps" || mode === "sample-steps") {
+  const study = stepStudy();
+  const run = load(first, mode === "sample-steps", study.observe);
+  print({ revision: run.manifest.revision, completion: run.completion, ...study.report() });
+} else if (mode === "sample") print(summary(load(first, true)));
 else if (mode === "archive") archive(load(first), second);
 else if (mode === "records") records(first, second);
 else if (mode === "replay") verifyReplay(first, load(second));
@@ -422,5 +428,5 @@ else if (mode === "summary") print(summary(load(first)));
 else if (mode === "compare") print(compare(load(first), load(second)));
 else
   throw Error(
-    "Expected panel, sample, archive, records, replay, summary or compare. See docs/level-design.",
+    "Expected panel, sample, archive, records, replay, summary, compare, steps or sample-steps. See docs/level-design.",
   );

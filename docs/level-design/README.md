@@ -6,7 +6,7 @@
 
 | Loop | Starting revision | Design and evidence |
 | --- | --- | --- |
-| 01 | [a8dddaf](https://github.com/mcbradd/GTFM_Party/commit/a8dddaf643a884286489020ef97e6d45395f59d0) | [Opening tactics and comparisons](loop-01/protocol.md) · [Ascent tactics and chalk](loop-01/ascent.md) |
+| 01 | [a8dddaf](https://github.com/mcbradd/GTFM_Party/commit/a8dddaf643a884286489020ef97e6d45395f59d0) | [Opening tactics and comparisons](loop-01/protocol.md) · [Ascent tactics and chalk](loop-01/ascent.md) · [First-launch timing](loop-01/step-analysis.md) |
 
 The simulation owner runs `scripts/level-study/` and writes append-only events and compressed race records outside the deployable game. The analysis owner maintains this directory and `scripts/level-analysis.mjs`. The shared interface is the profile ID, the ordered six-seat race records, arm and block labels, and the hypothesis and verdict events. Independent QA checks fidelity against the real game. Runtime changes require a reviewed spec, a separate owner and the [public six-client proof](../production2/verification.md). No change to scoring, inputs or the lobby is implied by an experimental control.
 
@@ -24,7 +24,7 @@ node scripts/level-analysis.mjs summary $raw
 node scripts/level-analysis.mjs archive $raw $archive
 ```
 
-Only `sample` reads an unfinished run. It reports the last completed level and ignores any later work. Summaries and archives require a terminal record, enough active time, matching record hashes and complete paired blocks. The analysis independently derives both dominance decisions and the six hypothesis outcomes from raw races. Independent QA covers host fidelity, clock accounting and scoring.
+The `sample` and `sample-steps` commands report through the last completed level and ignore any later work. Final summaries and archives require a terminal record, enough active time, matching record hashes and complete paired blocks. The analysis independently derives both dominance decisions and the six hypothesis outcomes from raw races. Independent QA covers host fidelity, clock accounting and scoring.
 
 The archive stores the exact chronological event ledger in `events.jsonl.gz`. It includes every hypothesis, test observation, note, verdict and raw file digest. The index identifies the source, seed, settings, script hashes and gameplay fingerprints. Detailed traces remain in the local raw directory under `levels/<profile>.jsonl.gz`. Read an individual case or regenerate it from its profile.
 
