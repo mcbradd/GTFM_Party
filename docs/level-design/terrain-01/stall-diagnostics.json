@@ -1,0 +1,1272 @@
+[
+  {
+    "room": 42231,
+    "turn": 1,
+    "ticks": 57600,
+    "censored": true,
+    "seats": [
+      {
+        "seat": 1,
+        "finish": 3896,
+        "credits": 4,
+        "at": null,
+        "stable": false,
+        "firstStableSample": [
+          600,
+          988.9280395507812,
+          296.00872802734375,
+          0,
+          1,
+          0
+        ],
+        "lastSample": [
+          3600,
+          2852.410400390625,
+          -2189.177001953125,
+          0,
+          4,
+          6
+        ],
+        "liveFinish": 4112,
+        "draws": [
+          {
+            "phrase": "wings",
+            "tick": 12,
+            "submitted": 108,
+            "accepted": true,
+            "x": 135
+          },
+          {
+            "phrase": "long zip line",
+            "tick": 486,
+            "submitted": 744,
+            "accepted": true,
+            "x": 988.9280395507812
+          },
+          {
+            "phrase": "equip balloons",
+            "tick": 1110,
+            "submitted": 1350,
+            "accepted": true,
+            "x": 1853.8424072265625
+          },
+          {
+            "phrase": "climbing chalk",
+            "tick": 1884,
+            "submitted": 2124,
+            "accepted": true,
+            "x": 3074.046142578125
+          }
+        ]
+      },
+      {
+        "seat": 2,
+        "finish": 4673,
+        "credits": 3,
+        "at": null,
+        "stable": false,
+        "firstStableSample": [
+          600,
+          218.999267578125,
+          296.0094909667969,
+          0,
+          0,
+          0
+        ],
+        "lastSample": [
+          4200,
+          3102.654052734375,
+          -1908.88671875,
+          0,
+          3,
+          5
+        ],
+        "liveFinish": 4792,
+        "draws": [
+          {
+            "phrase": "equip brake",
+            "tick": 12,
+            "submitted": 564,
+            "accepted": true,
+            "x": 135
+          },
+          {
+            "phrase": "equip football",
+            "tick": 936,
+            "submitted": 1716,
+            "accepted": true,
+            "x": 1285.9510498046875
+          },
+          {
+            "phrase": "equip car",
+            "tick": 1896,
+            "submitted": 2448,
+            "accepted": true,
+            "x": 1777.598876953125
+          }
+        ]
+      },
+      {
+        "seat": 3,
+        "finish": 4647,
+        "credits": 3,
+        "at": null,
+        "stable": false,
+        "firstStableSample": [
+          600,
+          860.8883056640625,
+          250.09194946289062,
+          0,
+          1,
+          0
+        ],
+        "lastSample": [
+          4200,
+          3103.7724609375,
+          -1914.548828125,
+          0,
+          3,
+          6
+        ],
+        "liveFinish": 4391,
+        "draws": [
+          {
+            "phrase": "cheese",
+            "tick": 12,
+            "submitted": 324,
+            "accepted": true,
+            "x": 135
+          },
+          {
+            "phrase": "equip paddle",
+            "tick": 594,
+            "submitted": 1110,
+            "accepted": true,
+            "x": 860.8883056640625
+          },
+          {
+            "phrase": "equip fan",
+            "tick": 1188,
+            "submitted": 1530,
+            "accepted": true,
+            "x": 1042.8839111328125
+          },
+          {
+            "phrase": "equip bike",
+            "tick": 1836,
+            "submitted": 2352,
+            "accepted": true,
+            "x": 1756.9337158203125
+          }
+        ]
+      },
+      {
+        "seat": 4,
+        "finish": 3881,
+        "credits": 3,
+        "at": null,
+        "stable": false,
+        "firstStableSample": [
+          600,
+          697.3731079101562,
+          296.00872802734375,
+          0,
+          1,
+          0
+        ],
+        "lastSample": [
+          3600,
+          3102.7724609375,
+          -2216.459716796875,
+          0,
+          3,
+          6
+        ],
+        "liveFinish": 4109,
+        "draws": [
+          {
+            "phrase": "equip shoes",
+            "tick": 12,
+            "submitted": 276,
+            "accepted": true,
+            "x": 135
+          },
+          {
+            "phrase": "equip steps",
+            "tick": 504,
+            "submitted": 816,
+            "accepted": true,
+            "x": 697.3731079101562
+          },
+          {
+            "phrase": "equip wheel",
+            "tick": 888,
+            "submitted": 1242,
+            "accepted": true,
+            "x": 869.4946899414062
+          }
+        ]
+      },
+      {
+        "seat": 5,
+        "finish": null,
+        "credits": 2,
+        "at": [
+          3102.5087890625,
+          -2328.994140625
+        ],
+        "stable": true,
+        "firstStableSample": [
+          16200,
+          3102.5087890625,
+          -2328.994140625,
+          0,
+          2,
+          6
+        ],
+        "lastSample": [
+          57600,
+          3102.5087890625,
+          -2328.994140625,
+          0,
+          2,
+          6
+        ],
+        "liveFinish": 6310,
+        "draws": [
+          {
+            "phrase": "equip ski",
+            "tick": 12,
+            "submitted": 846,
+            "accepted": true,
+            "x": 135
+          },
+          {
+            "phrase": "equip snorkel",
+            "tick": 1140,
+            "submitted": 2304,
+            "accepted": true,
+            "x": 864.6275634765625
+          },
+          {
+            "phrase": "equip jet",
+            "tick": 2382,
+            "submitted": 3378,
+            "accepted": true,
+            "x": 1050.9559326171875
+          }
+        ]
+      },
+      {
+        "seat": 6,
+        "finish": 3892,
+        "credits": 3,
+        "at": null,
+        "stable": false,
+        "firstStableSample": [
+          600,
+          900.6954956054688,
+          215.35260009765625,
+          0,
+          1,
+          0
+        ],
+        "lastSample": [
+          3600,
+          3117.771484375,
+          -2196.452392578125,
+          0,
+          3,
+          6
+        ],
+        "liveFinish": 4120,
+        "draws": [
+          {
+            "phrase": "equip tube",
+            "tick": 12,
+            "submitted": 252,
+            "accepted": true,
+            "x": 135
+          },
+          {
+            "phrase": "equip stick",
+            "tick": 636,
+            "submitted": 900,
+            "accepted": true,
+            "x": 984.3192749023438
+          },
+          {
+            "phrase": "equip sail",
+            "tick": 1128,
+            "submitted": 1368,
+            "accepted": true,
+            "x": 1516.3521728515625
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "room": 55428,
+    "turn": 4,
+    "ticks": 57600,
+    "censored": true,
+    "seats": [
+      {
+        "seat": 1,
+        "finish": null,
+        "credits": 2,
+        "at": [
+          3102.720947265625,
+          -2328.994140625
+        ],
+        "stable": true,
+        "firstStableSample": [
+          16200,
+          3102.720947265625,
+          -2328.994140625,
+          0,
+          2,
+          6
+        ],
+        "lastSample": [
+          57600,
+          3102.720947265625,
+          -2328.994140625,
+          0,
+          2,
+          6
+        ],
+        "liveFinish": 4079,
+        "draws": [
+          {
+            "phrase": "equip bicycle",
+            "tick": 12,
+            "submitted": 372,
+            "accepted": true,
+            "x": 135
+          },
+          {
+            "phrase": "equip basketball",
+            "tick": 636,
+            "submitted": 1062,
+            "accepted": true,
+            "x": 801.4285278320312
+          },
+          {
+            "phrase": "long zip line",
+            "tick": 1470,
+            "submitted": 1830,
+            "accepted": false,
+            "x": 1844.26953125,
+            "reason": "no reachable route"
+          }
+        ]
+      },
+      {
+        "seat": 2,
+        "finish": 4162,
+        "credits": 4,
+        "at": null,
+        "stable": false,
+        "firstStableSample": [
+          600,
+          888.8873291015625,
+          296.0095520019531,
+          0,
+          1,
+          0
+        ],
+        "lastSample": [
+          3600,
+          3117.4326171875,
+          -1757.78125,
+          0,
+          4,
+          5
+        ],
+        "liveFinish": 4006,
+        "draws": [
+          {
+            "phrase": "apple",
+            "tick": 12,
+            "submitted": 156,
+            "accepted": true,
+            "x": 135
+          },
+          {
+            "phrase": "equip balloons",
+            "tick": 438,
+            "submitted": 792,
+            "accepted": true,
+            "x": 888.8873291015625
+          },
+          {
+            "phrase": "equip hose",
+            "tick": 1194,
+            "submitted": 1458,
+            "accepted": true,
+            "x": 1826.5650634765625
+          },
+          {
+            "phrase": "climbing chalk",
+            "tick": 2010,
+            "submitted": 2364,
+            "accepted": true,
+            "x": 3072.732421875
+          }
+        ]
+      },
+      {
+        "seat": 3,
+        "finish": 4159,
+        "credits": 3,
+        "at": null,
+        "stable": false,
+        "firstStableSample": [
+          600,
+          851.0860595703125,
+          296.00872802734375,
+          0,
+          1,
+          0
+        ],
+        "lastSample": [
+          3600,
+          2852.015625,
+          -1763.237060546875,
+          0,
+          3,
+          5
+        ],
+        "liveFinish": 4003,
+        "draws": [
+          {
+            "phrase": "equip sneakers",
+            "tick": 12,
+            "submitted": 294,
+            "accepted": true,
+            "x": 135
+          },
+          {
+            "phrase": "equip broom",
+            "tick": 576,
+            "submitted": 840,
+            "accepted": true,
+            "x": 851.0860595703125
+          },
+          {
+            "phrase": "equip ring",
+            "tick": 1218,
+            "submitted": 1434,
+            "accepted": true,
+            "x": 1792.859375
+          }
+        ]
+      },
+      {
+        "seat": 4,
+        "finish": 4142,
+        "credits": 4,
+        "at": null,
+        "stable": false,
+        "firstStableSample": [
+          600,
+          757.3387451171875,
+          257.1441345214844,
+          0,
+          1,
+          0
+        ],
+        "lastSample": [
+          3600,
+          2851.935302734375,
+          -1794.1533203125,
+          0,
+          4,
+          5
+        ],
+        "liveFinish": 3984,
+        "draws": [
+          {
+            "phrase": "equip skis",
+            "tick": 12,
+            "submitted": 192,
+            "accepted": true,
+            "x": 135
+          },
+          {
+            "phrase": "equip fan",
+            "tick": 426,
+            "submitted": 588,
+            "accepted": true,
+            "x": 728.7979736328125
+          },
+          {
+            "phrase": "long zip line",
+            "tick": 1014,
+            "submitted": 1272,
+            "accepted": false,
+            "x": 1822.1107177734375,
+            "reason": "no reachable route"
+          },
+          {
+            "phrase": "equip bus",
+            "tick": 1758,
+            "submitted": 1950,
+            "accepted": true,
+            "x": 2935.815185546875
+          },
+          {
+            "phrase": "equip blanket",
+            "tick": 2040,
+            "submitted": 2298,
+            "accepted": true,
+            "x": 3074.004638671875
+          }
+        ]
+      },
+      {
+        "seat": 5,
+        "finish": 4170,
+        "credits": 3,
+        "at": null,
+        "stable": false,
+        "firstStableSample": [
+          600,
+          753.5051879882812,
+          296.00872802734375,
+          0,
+          1,
+          0
+        ],
+        "lastSample": [
+          3600,
+          3103.2998046875,
+          -1743.232421875,
+          0,
+          3,
+          5
+        ],
+        "liveFinish": 4992,
+        "draws": [
+          {
+            "phrase": "equip tyre",
+            "tick": 12,
+            "submitted": 318,
+            "accepted": true,
+            "x": 135
+          },
+          {
+            "phrase": "equip rocket",
+            "tick": 570,
+            "submitted": 990,
+            "accepted": true,
+            "x": 753.5051879882812
+          },
+          {
+            "phrase": "wings",
+            "tick": 1416,
+            "submitted": 1584,
+            "accepted": true,
+            "x": 1821.4820556640625
+          }
+        ]
+      },
+      {
+        "seat": 6,
+        "finish": 4125,
+        "credits": 3,
+        "at": null,
+        "stable": false,
+        "firstStableSample": [
+          600,
+          776.1454467773438,
+          296.0030212402344,
+          0,
+          1,
+          0
+        ],
+        "lastSample": [
+          3600,
+          3103.568359375,
+          -1830.525390625,
+          0,
+          3,
+          5
+        ],
+        "liveFinish": 3969,
+        "draws": [
+          {
+            "phrase": "equip goggles",
+            "tick": 12,
+            "submitted": 336,
+            "accepted": true,
+            "x": 135
+          },
+          {
+            "phrase": "equip steps",
+            "tick": 600,
+            "submitted": 840,
+            "accepted": true,
+            "x": 776.1454467773438
+          },
+          {
+            "phrase": "equip anchor",
+            "tick": 1740,
+            "submitted": 2004,
+            "accepted": true,
+            "x": 2917.716796875
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "room": 65145,
+    "turn": 5,
+    "ticks": 57600,
+    "censored": true,
+    "seats": [
+      {
+        "seat": 1,
+        "finish": 3863,
+        "credits": 4,
+        "at": null,
+        "stable": false,
+        "firstStableSample": [
+          600,
+          728.7979736328125,
+          296.00872802734375,
+          0,
+          1,
+          0
+        ],
+        "lastSample": [
+          3600,
+          2931.33447265625,
+          -2240.104736328125,
+          0,
+          4,
+          6
+        ],
+        "liveFinish": 3786,
+        "draws": [
+          {
+            "phrase": "equip ski",
+            "tick": 12,
+            "submitted": 174,
+            "accepted": true,
+            "x": 135
+          },
+          {
+            "phrase": "equip windmill",
+            "tick": 408,
+            "submitted": 666,
+            "accepted": true,
+            "x": 728.7979736328125
+          },
+          {
+            "phrase": "equip tank",
+            "tick": 738,
+            "submitted": 888,
+            "accepted": true,
+            "x": 899.5008544921875
+          },
+          {
+            "phrase": "equip car",
+            "tick": 1236,
+            "submitted": 1374,
+            "accepted": true,
+            "x": 1792.4503173828125
+          },
+          {
+            "phrase": "climbing chalk",
+            "tick": 1854,
+            "submitted": 2082,
+            "accepted": true,
+            "x": 3072.00048828125
+          }
+        ]
+      },
+      {
+        "seat": 2,
+        "finish": 3846,
+        "credits": 3,
+        "at": null,
+        "stable": false,
+        "firstStableSample": [
+          600,
+          929.6290283203125,
+          250.0093536376953,
+          0,
+          1,
+          0
+        ],
+        "lastSample": [
+          3600,
+          2940.9619140625,
+          -2271.025146484375,
+          0,
+          3,
+          6
+        ],
+        "liveFinish": 3899,
+        "draws": [
+          {
+            "phrase": "wings",
+            "tick": 12,
+            "submitted": 162,
+            "accepted": true,
+            "x": 135
+          },
+          {
+            "phrase": "long zip line",
+            "tick": 504,
+            "submitted": 846,
+            "accepted": true,
+            "x": 929.6290283203125
+          },
+          {
+            "phrase": "equip stick",
+            "tick": 1182,
+            "submitted": 1524,
+            "accepted": true,
+            "x": 1892.5347900390625
+          }
+        ]
+      },
+      {
+        "seat": 3,
+        "finish": null,
+        "credits": 2,
+        "at": [
+          3196.087158203125,
+          -2328.994140625
+        ],
+        "stable": true,
+        "firstStableSample": [
+          16200,
+          3196.087158203125,
+          -2328.994140625,
+          0,
+          2,
+          6
+        ],
+        "lastSample": [
+          57600,
+          3196.087158203125,
+          -2328.994140625,
+          0,
+          2,
+          6
+        ],
+        "liveFinish": 5280,
+        "draws": [
+          {
+            "phrase": "bridge",
+            "tick": 12,
+            "submitted": 384,
+            "accepted": false,
+            "x": 135,
+            "reason": "no legal placement"
+          },
+          {
+            "phrase": "runway",
+            "tick": 408,
+            "submitted": 696,
+            "accepted": false,
+            "x": 135,
+            "reason": "no legal placement"
+          },
+          {
+            "phrase": "banana",
+            "tick": 720,
+            "submitted": 1008,
+            "accepted": true,
+            "x": 135
+          },
+          {
+            "phrase": "equip pogo stick",
+            "tick": 1278,
+            "submitted": 2052,
+            "accepted": true,
+            "x": 860.5150146484375
+          },
+          {
+            "phrase": "equip suit",
+            "tick": 2112,
+            "submitted": 2724,
+            "accepted": true,
+            "x": 1000.5101318359375
+          }
+        ]
+      },
+      {
+        "seat": 4,
+        "finish": null,
+        "credits": 2,
+        "at": [
+          3195.59423828125,
+          -2328.994140625
+        ],
+        "stable": true,
+        "firstStableSample": [
+          16200,
+          3195.59423828125,
+          -2328.994140625,
+          0,
+          2,
+          6
+        ],
+        "lastSample": [
+          57600,
+          3195.59423828125,
+          -2328.994140625,
+          0,
+          2,
+          6
+        ],
+        "liveFinish": 5014,
+        "draws": [
+          {
+            "phrase": "equip shoe",
+            "tick": 12,
+            "submitted": 606,
+            "accepted": true,
+            "x": 135
+          },
+          {
+            "phrase": "equip hose",
+            "tick": 918,
+            "submitted": 1620,
+            "accepted": true,
+            "x": 903.9808349609375
+          },
+          {
+            "phrase": "equip ladder",
+            "tick": 1698,
+            "submitted": 2610,
+            "accepted": true,
+            "x": 1079.8350830078125
+          }
+        ]
+      },
+      {
+        "seat": 5,
+        "finish": 4898,
+        "credits": 3,
+        "at": null,
+        "stable": false,
+        "firstStableSample": [
+          600,
+          135,
+          296.0095520019531,
+          0,
+          0,
+          0
+        ],
+        "lastSample": [
+          4800,
+          3118.147705078125,
+          -2460.775146484375,
+          1,
+          3,
+          6
+        ],
+        "liveFinish": 4680,
+        "draws": [
+          {
+            "phrase": "equip bike",
+            "tick": 12,
+            "submitted": 606,
+            "accepted": true,
+            "x": 135
+          },
+          {
+            "phrase": "kayak",
+            "tick": 918,
+            "submitted": 1128,
+            "accepted": true,
+            "x": 909.1543579101562
+          },
+          {
+            "phrase": "equip balloons",
+            "tick": 1188,
+            "submitted": 1854,
+            "accepted": true,
+            "x": 1050.4759521484375
+          },
+          {
+            "phrase": "equip sail",
+            "tick": 2148,
+            "submitted": 2604,
+            "accepted": true,
+            "x": 1788.0477294921875
+          }
+        ]
+      },
+      {
+        "seat": 6,
+        "finish": 4022,
+        "credits": 3,
+        "at": null,
+        "stable": false,
+        "firstStableSample": [
+          600,
+          702.2561645507812,
+          296.00872802734375,
+          0,
+          1,
+          0
+        ],
+        "lastSample": [
+          3600,
+          3195.001708984375,
+          -1952.739501953125,
+          0,
+          3,
+          6
+        ],
+        "liveFinish": 4025,
+        "draws": [
+          {
+            "phrase": "equip wheel",
+            "tick": 12,
+            "submitted": 336,
+            "accepted": true,
+            "x": 135
+          },
+          {
+            "phrase": "equip rocket",
+            "tick": 570,
+            "submitted": 918,
+            "accepted": true,
+            "x": 702.2561645507812
+          },
+          {
+            "phrase": "equip brake",
+            "tick": 990,
+            "submitted": 1314,
+            "accepted": true,
+            "x": 870.3320922851562
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "room": 65448,
+    "turn": 3,
+    "ticks": 57600,
+    "censored": true,
+    "seats": [
+      {
+        "seat": 1,
+        "finish": 4618,
+        "credits": 3,
+        "at": null,
+        "stable": false,
+        "firstStableSample": [
+          600,
+          750.6976928710938,
+          296.0095520019531,
+          0,
+          1,
+          0
+        ],
+        "lastSample": [
+          4200,
+          3218.692138671875,
+          -1967.288330078125,
+          0,
+          3,
+          6
+        ],
+        "liveFinish": 4312,
+        "draws": [
+          {
+            "phrase": "beam",
+            "tick": 12,
+            "submitted": 180,
+            "accepted": true,
+            "x": 135
+          },
+          {
+            "phrase": "equip jetpack",
+            "tick": 444,
+            "submitted": 972,
+            "accepted": true,
+            "x": 750.6976928710938
+          },
+          {
+            "phrase": "equip oar",
+            "tick": 1044,
+            "submitted": 1506,
+            "accepted": true,
+            "x": 918.6918334960938
+          },
+          {
+            "phrase": "equip tire",
+            "tick": 1902,
+            "submitted": 2268,
+            "accepted": true,
+            "x": 1841.9986572265625
+          }
+        ]
+      },
+      {
+        "seat": 2,
+        "finish": 4615,
+        "credits": 3,
+        "at": null,
+        "stable": false,
+        "firstStableSample": [
+          600,
+          531.913330078125,
+          280.0087585449219,
+          0,
+          1,
+          0
+        ],
+        "lastSample": [
+          4200,
+          3219.927978515625,
+          -1972.744140625,
+          0,
+          3,
+          6
+        ],
+        "liveFinish": 4578,
+        "draws": [
+          {
+            "phrase": "equip blanket",
+            "tick": 12,
+            "submitted": 432,
+            "accepted": true,
+            "x": 135
+          },
+          {
+            "phrase": "equip balloons",
+            "tick": 696,
+            "submitted": 1146,
+            "accepted": true,
+            "x": 764.8134765625
+          },
+          {
+            "phrase": "equip canoe",
+            "tick": 1218,
+            "submitted": 1590,
+            "accepted": true,
+            "x": 948.8828125
+          },
+          {
+            "phrase": "equip cycle",
+            "tick": 2004,
+            "submitted": 2376,
+            "accepted": true,
+            "x": 1957.299560546875
+          }
+        ]
+      },
+      {
+        "seat": 3,
+        "finish": 3906,
+        "credits": 4,
+        "at": null,
+        "stable": false,
+        "firstStableSample": [
+          600,
+          944.3079833984375,
+          250.0138702392578,
+          0,
+          1,
+          0
+        ],
+        "lastSample": [
+          3600,
+          3218.553955078125,
+          -2170.988525390625,
+          0,
+          4,
+          6
+        ],
+        "liveFinish": 3948,
+        "draws": [
+          {
+            "phrase": "equip skates",
+            "tick": 12,
+            "submitted": 276,
+            "accepted": true,
+            "x": 135
+          },
+          {
+            "phrase": "equip tube",
+            "tick": 576,
+            "submitted": 768,
+            "accepted": true,
+            "x": 944.3079833984375
+          },
+          {
+            "phrase": "equip wing",
+            "tick": 1152,
+            "submitted": 1344,
+            "accepted": true,
+            "x": 1848.0772705078125
+          },
+          {
+            "phrase": "climbing chalk",
+            "tick": 1842,
+            "submitted": 2136,
+            "accepted": true,
+            "x": 3072.611572265625
+          }
+        ]
+      },
+      {
+        "seat": 4,
+        "finish": 4283,
+        "credits": 3,
+        "at": null,
+        "stable": false,
+        "firstStableSample": [
+          600,
+          567.78125,
+          280.0087890625,
+          0,
+          1,
+          0
+        ],
+        "lastSample": [
+          4200,
+          3058.175048828125,
+          -2459.992919921875,
+          1,
+          3,
+          6
+        ],
+        "liveFinish": 4629,
+        "draws": [
+          {
+            "phrase": "equip bus",
+            "tick": 12,
+            "submitted": 444,
+            "accepted": true,
+            "x": 135
+          },
+          {
+            "phrase": "long zip line",
+            "tick": 750,
+            "submitted": 1182,
+            "accepted": true,
+            "x": 953.126953125
+          },
+          {
+            "phrase": "equip windmill",
+            "tick": 1500,
+            "submitted": 2016,
+            "accepted": true,
+            "x": 1917.631103515625
+          }
+        ]
+      },
+      {
+        "seat": 5,
+        "finish": 3949,
+        "credits": 3,
+        "at": null,
+        "stable": false,
+        "firstStableSample": [
+          600,
+          746.914306640625,
+          296.00872802734375,
+          0,
+          1,
+          0
+        ],
+        "lastSample": [
+          3600,
+          3219.927734375,
+          -2092.778076171875,
+          0,
+          3,
+          6
+        ],
+        "liveFinish": 3991,
+        "draws": [
+          {
+            "phrase": "umbrella",
+            "tick": 12,
+            "submitted": 222,
+            "accepted": true,
+            "x": 135
+          },
+          {
+            "phrase": "equip spring",
+            "tick": 486,
+            "submitted": 786,
+            "accepted": true,
+            "x": 746.914306640625
+          },
+          {
+            "phrase": "coffee",
+            "tick": 858,
+            "submitted": 1020,
+            "accepted": true,
+            "x": 914.908447265625
+          }
+        ]
+      },
+      {
+        "seat": 6,
+        "finish": null,
+        "credits": 2,
+        "at": [
+          3219.796630859375,
+          -2328.994140625
+        ],
+        "stable": true,
+        "firstStableSample": [
+          16200,
+          3219.796630859375,
+          -2328.994140625,
+          0,
+          2,
+          6
+        ],
+        "lastSample": [
+          57600,
+          3219.796630859375,
+          -2328.994140625,
+          0,
+          2,
+          6
+        ],
+        "liveFinish": 4263,
+        "draws": [
+          {
+            "phrase": "equip brake",
+            "tick": 12,
+            "submitted": 360,
+            "accepted": true,
+            "x": 135
+          },
+          {
+            "phrase": "equip stairs",
+            "tick": 624,
+            "submitted": 1002,
+            "accepted": true,
+            "x": 755.7848510742188
+          },
+          {
+            "phrase": "equip surfboard",
+            "tick": 1080,
+            "submitted": 1656,
+            "accepted": true,
+            "x": 959.0316772460938
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,2107 @@
+[
+  {
+    "room": 36990,
+    "turn": 1,
+    "seat": 4,
+    "delay": 544,
+    "wpm": 13.08816312811863,
+    "base": {
+      "finish": 6935,
+      "used": [
+        "equip sail",
+        "equip pump",
+        "equip stairs"
+      ],
+      "water": [
+        0,
+        47
+      ],
+      "route": [
+        [
+          5180,
+          3072.236328125,
+          292.3935852050781,
+          "equip stairs",
+          3,
+          "step"
+        ],
+        [
+          5311,
+          3102.5654296875,
+          -26.81857681274414,
+          "climbing chalk",
+          5,
+          "chalk"
+        ],
+        [
+          5545,
+          3102.5654296875,
+          -401.81854248046875,
+          "climbing chalk",
+          5,
+          "chalk"
+        ],
+        [
+          5779,
+          3102.5654296875,
+          -776.818603515625,
+          "climbing chalk",
+          5,
+          "chalk"
+        ],
+        [
+          6013,
+          3102.5654296875,
+          -1151.818603515625,
+          "climbing chalk",
+          5,
+          "chalk"
+        ],
+        [
+          6247,
+          3102.5654296875,
+          -1526.818603515625,
+          "climbing chalk",
+          5,
+          "chalk"
+        ],
+        [
+          6481,
+          3102.5654296875,
+          -1901.818603515625,
+          "climbing chalk",
+          5,
+          "chalk"
+        ]
+      ],
+      "supports": [
+        [
+          "fixed plank",
+          2,
+          1548,
+          151,
+          349.9112243652344,
+          699.907470703125
+        ]
+      ],
+      "draws": [
+        {
+          "phrase": "equip sail",
+          "tick": 12,
+          "x": 135,
+          "accepted": true,
+          "corrections": 2
+        },
+        {
+          "phrase": "equip pump",
+          "tick": 1776,
+          "x": 903.410400390625,
+          "accepted": true,
+          "corrections": 1
+        },
+        {
+          "phrase": "equip stairs",
+          "tick": 3444,
+          "x": 1930.43017578125,
+          "accepted": true,
+          "corrections": 0
+        }
+      ]
+    },
+    "candidate": {
+      "finish": 7479,
+      "used": [
+        "equip sail",
+        "equip pump",
+        "equip stairs"
+      ],
+      "water": [
+        0,
+        22
+      ],
+      "route": [
+        [
+          5724,
+          3072.902099609375,
+          292.39312744140625,
+          "equip stairs",
+          3,
+          "step"
+        ],
+        [
+          5855,
+          3103.231201171875,
+          -26.81857681274414,
+          "climbing chalk",
+          0,
+          "chalk"
+        ],
+        [
+          6089,
+          3103.231201171875,
+          -401.81854248046875,
+          "climbing chalk",
+          0,
+          "chalk"
+        ],
+        [
+          6323,
+          3103.231201171875,
+          -776.818603515625,
+          "climbing chalk",
+          0,
+          "chalk"
+        ],
+        [
+          6557,
+          3103.231201171875,
+          -1151.818603515625,
+          "climbing chalk",
+          0,
+          "chalk"
+        ],
+        [
+          6791,
+          3103.231201171875,
+          -1526.818603515625,
+          "climbing chalk",
+          0,
+          "chalk"
+        ],
+        [
+          7025,
+          3103.231201171875,
+          -1901.818603515625,
+          "climbing chalk",
+          0,
+          "chalk"
+        ]
+      ],
+      "supports": [
+        [
+          "fixed plank",
+          2,
+          1548,
+          151,
+          349.9112243652344,
+          699.907470703125
+        ]
+      ],
+      "draws": [
+        {
+          "phrase": "equip sail",
+          "tick": 12,
+          "x": 135,
+          "accepted": true,
+          "corrections": 2
+        },
+        {
+          "phrase": "equip pump",
+          "tick": 1776,
+          "x": 903.410400390625,
+          "accepted": true,
+          "corrections": 1
+        },
+        {
+          "phrase": "equip stairs",
+          "tick": 3402,
+          "x": 1915.929931640625,
+          "accepted": true,
+          "corrections": 3
+        }
+      ]
+    }
+  },
+  {
+    "room": 39011,
+    "turn": 6,
+    "seat": 4,
+    "delay": 470,
+    "wpm": 31.607877039059957,
+    "base": {
+      "finish": 4707,
+      "used": [
+        "equip wheel",
+        "grappling gun",
+        "equip tank"
+      ],
+      "water": [
+        23,
+        9
+      ],
+      "route": [
+        [
+          2903,
+          3072.672607421875,
+          295.1983947753906,
+          "grappling gun",
+          3,
+          "line"
+        ],
+        [
+          3078,
+          3193.641357421875,
+          -26.809417724609375,
+          "climbing chalk",
+          4,
+          "chalk"
+        ],
+        [
+          3312,
+          3195.974365234375,
+          -401.8182067871094,
+          "climbing chalk",
+          4,
+          "chalk"
+        ],
+        [
+          3546,
+          3195.974365234375,
+          -776.818603515625,
+          "climbing chalk",
+          4,
+          "chalk"
+        ],
+        [
+          3780,
+          3195.974365234375,
+          -1151.818603515625,
+          "climbing chalk",
+          4,
+          "chalk"
+        ],
+        [
+          4014,
+          3195.974365234375,
+          -1526.818603515625,
+          "climbing chalk",
+          4,
+          "chalk"
+        ],
+        [
+          4248,
+          3195.974365234375,
+          -1901.818603515625,
+          "climbing chalk",
+          4,
+          "chalk"
+        ]
+      ],
+      "draws": [
+        {
+          "phrase": "equip wheel",
+          "tick": 12,
+          "x": 135,
+          "accepted": true,
+          "corrections": 1
+        },
+        {
+          "phrase": "grappling gun",
+          "tick": 822,
+          "x": 753.4937133789062,
+          "accepted": true,
+          "corrections": 0
+        },
+        {
+          "phrase": "equip tank",
+          "tick": 1860,
+          "x": 1967.4490966796875,
+          "accepted": true,
+          "corrections": 1
+        }
+      ]
+    },
+    "candidate": {
+      "finish": 5177,
+      "used": [
+        "equip wheel",
+        "grappling gun",
+        "equip boots",
+        "equip tank"
+      ],
+      "water": [
+        23,
+        466
+      ],
+      "route": [
+        [
+          3374,
+          3052.622802734375,
+          297.1666259765625,
+          "grappling gun",
+          3,
+          "line"
+        ],
+        [
+          3548,
+          2944.974365234375,
+          -26.809473037719727,
+          "climbing chalk",
+          4,
+          "chalk"
+        ],
+        [
+          3782,
+          2944.974365234375,
+          -401.8182067871094,
+          "climbing chalk",
+          4,
+          "chalk"
+        ],
+        [
+          4016,
+          2944.974365234375,
+          -776.818603515625,
+          "climbing chalk",
+          4,
+          "chalk"
+        ],
+        [
+          4250,
+          2944.974365234375,
+          -1151.818603515625,
+          "climbing chalk",
+          4,
+          "chalk"
+        ],
+        [
+          4484,
+          2944.974365234375,
+          -1526.818603515625,
+          "climbing chalk",
+          4,
+          "chalk"
+        ],
+        [
+          4718,
+          2944.974365234375,
+          -1901.818603515625,
+          "climbing chalk",
+          4,
+          "chalk"
+        ]
+      ],
+      "draws": [
+        {
+          "phrase": "equip wheel",
+          "tick": 12,
+          "x": 135,
+          "accepted": true,
+          "corrections": 1
+        },
+        {
+          "phrase": "grappling gun",
+          "tick": 822,
+          "x": 753.4937133789062,
+          "accepted": true,
+          "corrections": 0
+        },
+        {
+          "phrase": "equip boots",
+          "tick": 1860,
+          "x": 1967.4490966796875,
+          "accepted": true,
+          "corrections": 1
+        },
+        {
+          "phrase": "equip tank",
+          "tick": 2526,
+          "x": 2219.436279296875,
+          "accepted": true,
+          "corrections": 0
+        }
+      ]
+    }
+  },
+  {
+    "room": 39693,
+    "turn": 5,
+    "seat": 5,
+    "delay": 743,
+    "wpm": 19.55507430124171,
+    "base": {
+      "finish": 5389,
+      "used": [
+        "equip roller",
+        "equip ring",
+        "equip jet"
+      ],
+      "water": [
+        0,
+        7
+      ],
+      "route": [
+        [
+          3553,
+          3087.09619140625,
+          296.0181884765625,
+          "equip jet",
+          4,
+          "thrust"
+        ],
+        [
+          3770,
+          3193.56884765625,
+          -26.809457778930664,
+          "climbing chalk",
+          3,
+          "chalk"
+        ],
+        [
+          4004,
+          3195.90185546875,
+          -401.8182067871094,
+          "climbing chalk",
+          3,
+          "chalk"
+        ],
+        [
+          4238,
+          3195.90185546875,
+          -776.818603515625,
+          "climbing chalk",
+          3,
+          "chalk"
+        ],
+        [
+          4472,
+          3195.90185546875,
+          -1151.818603515625,
+          "climbing chalk",
+          3,
+          "chalk"
+        ],
+        [
+          4706,
+          3195.90185546875,
+          -1526.818603515625,
+          "climbing chalk",
+          3,
+          "chalk"
+        ],
+        [
+          4940,
+          3195.90185546875,
+          -1901.818603515625,
+          "climbing chalk",
+          3,
+          "chalk"
+        ]
+      ],
+      "supports": [
+        [
+          "fixed plank",
+          1,
+          927,
+          131,
+          320.3856506347656,
+          698.79150390625
+        ]
+      ],
+      "draws": [
+        {
+          "phrase": "equip roller",
+          "tick": 12,
+          "x": 135,
+          "accepted": true,
+          "corrections": 0
+        },
+        {
+          "phrase": "equip ring",
+          "tick": 1146,
+          "x": 909.051513671875,
+          "accepted": true,
+          "corrections": 1
+        },
+        {
+          "phrase": "equip jet",
+          "tick": 2406,
+          "x": 1891.9039306640625,
+          "accepted": true,
+          "corrections": 0
+        }
+      ]
+    },
+    "candidate": {
+      "finish": 6132,
+      "used": [
+        "equip roller",
+        "equip jet",
+        "equip brake"
+      ],
+      "water": [
+        0,
+        0
+      ],
+      "route": [
+        [
+          4252,
+          3087.571533203125,
+          295.70513916015625,
+          "equip jet",
+          4,
+          "thrust"
+        ],
+        [
+          4512,
+          3193.163330078125,
+          -26.8096981048584,
+          "climbing chalk",
+          3,
+          "chalk"
+        ],
+        [
+          4746,
+          3195.496337890625,
+          -401.8182067871094,
+          "climbing chalk",
+          3,
+          "chalk"
+        ],
+        [
+          4980,
+          3195.496337890625,
+          -776.818603515625,
+          "climbing chalk",
+          3,
+          "chalk"
+        ],
+        [
+          5214,
+          3195.496337890625,
+          -1151.818603515625,
+          "climbing chalk",
+          3,
+          "chalk"
+        ],
+        [
+          5448,
+          3195.496337890625,
+          -1526.818603515625,
+          "climbing chalk",
+          3,
+          "chalk"
+        ],
+        [
+          5682,
+          3195.496337890625,
+          -1901.818603515625,
+          "climbing chalk",
+          3,
+          "chalk"
+        ]
+      ],
+      "supports": [
+        [
+          "fixed plank",
+          1,
+          927,
+          131,
+          320.3856506347656,
+          698.79150390625
+        ],
+        [
+          "long zip line",
+          1,
+          2040,
+          836,
+          1035.0645751953125,
+          1550.5552978515625
+        ]
+      ],
+      "draws": [
+        {
+          "phrase": "equip roller",
+          "tick": 12,
+          "x": 135,
+          "accepted": true,
+          "corrections": 0
+        },
+        {
+          "phrase": "equip raft",
+          "tick": 1146,
+          "x": 909.051513671875,
+          "accepted": true,
+          "corrections": 1
+        },
+        {
+          "phrase": "equip jet",
+          "tick": 2046,
+          "x": 1049.2427978515625,
+          "accepted": true,
+          "corrections": 0
+        },
+        {
+          "phrase": "equip brake",
+          "tick": 2982,
+          "x": 1805.4385986328125,
+          "accepted": true,
+          "corrections": 0
+        }
+      ]
+    }
+  },
+  {
+    "room": 41799,
+    "turn": 6,
+    "seat": 5,
+    "delay": 643,
+    "wpm": 40.71858692920889,
+    "base": {
+      "finish": 4132,
+      "used": [
+        "equip skis",
+        "equip pole",
+        "speedboat"
+      ],
+      "water": [
+        0,
+        203
+      ],
+      "route": [
+        [
+          2344,
+          3042.419189453125,
+          294.6129150390625,
+          "equip pole",
+          4,
+          "vault"
+        ],
+        [
+          2503,
+          3218.736572265625,
+          -26.809717178344727,
+          "climbing chalk",
+          5,
+          "chalk"
+        ],
+        [
+          2737,
+          3218.736572265625,
+          -401.8182067871094,
+          "climbing chalk",
+          5,
+          "chalk"
+        ],
+        [
+          2971,
+          3218.736572265625,
+          -776.818603515625,
+          "climbing chalk",
+          5,
+          "chalk"
+        ],
+        [
+          3205,
+          3218.736572265625,
+          -1151.818603515625,
+          "climbing chalk",
+          5,
+          "chalk"
+        ],
+        [
+          3439,
+          3218.736572265625,
+          -1526.818603515625,
+          "climbing chalk",
+          5,
+          "chalk"
+        ],
+        [
+          3673,
+          3218.736572265625,
+          -1901.818603515625,
+          "climbing chalk",
+          5,
+          "chalk"
+        ]
+      ],
+      "supports": [
+        [
+          "fixed plank",
+          0,
+          481,
+          133,
+          320.3997802734375,
+          699.8131103515625
+        ],
+        [
+          "speedboat",
+          4,
+          1886,
+          237,
+          2078.144775390625,
+          2522.847900390625
+        ]
+      ],
+      "draws": [
+        {
+          "phrase": "equip skis",
+          "tick": 12,
+          "x": 135,
+          "accepted": true,
+          "corrections": 1
+        },
+        {
+          "phrase": "equip pole",
+          "tick": 636,
+          "x": 755.9818115234375,
+          "accepted": true,
+          "corrections": 1
+        },
+        {
+          "phrase": "speedboat",
+          "tick": 1512,
+          "x": 1968.7967529296875,
+          "accepted": true,
+          "corrections": 1
+        }
+      ]
+    },
+    "candidate": {
+      "finish": 4775,
+      "used": [
+        "equip skis",
+        "equip pole",
+        "parachute"
+      ],
+      "water": [
+        0,
+        0
+      ],
+      "route": [
+        [
+          2987,
+          3042.615234375,
+          294.6129150390625,
+          "equip pole",
+          4,
+          "vault"
+        ],
+        [
+          3146,
+          3218.3916015625,
+          -26.809709548950195,
+          "climbing chalk",
+          5,
+          "chalk"
+        ],
+        [
+          3380,
+          3218.3916015625,
+          -401.8182067871094,
+          "climbing chalk",
+          5,
+          "chalk"
+        ],
+        [
+          3614,
+          3218.3916015625,
+          -776.818603515625,
+          "climbing chalk",
+          5,
+          "chalk"
+        ],
+        [
+          3848,
+          3218.3916015625,
+          -1151.818603515625,
+          "climbing chalk",
+          5,
+          "chalk"
+        ],
+        [
+          4082,
+          3218.3916015625,
+          -1526.818603515625,
+          "climbing chalk",
+          5,
+          "chalk"
+        ],
+        [
+          4316,
+          3218.3916015625,
+          -1901.818603515625,
+          "climbing chalk",
+          5,
+          "chalk"
+        ]
+      ],
+      "supports": [
+        [
+          "fixed plank",
+          0,
+          481,
+          133,
+          320.3997802734375,
+          699.8131103515625
+        ],
+        [
+          "speedboat",
+          3,
+          2164,
+          40,
+          2190.573486328125,
+          2356.323486328125
+        ]
+      ],
+      "draws": [
+        {
+          "phrase": "equip skis",
+          "tick": 12,
+          "x": 135,
+          "accepted": true,
+          "corrections": 1
+        },
+        {
+          "phrase": "equip pole",
+          "tick": 636,
+          "x": 755.9818115234375,
+          "accepted": true,
+          "corrections": 1
+        },
+        {
+          "phrase": "equip water gun",
+          "tick": 1512,
+          "x": 1968.7967529296875,
+          "accepted": true,
+          "corrections": 1
+        },
+        {
+          "phrase": "parachute",
+          "tick": 2322,
+          "x": 2637.9384765625,
+          "accepted": true,
+          "corrections": 2
+        }
+      ]
+    }
+  },
+  {
+    "room": 42298,
+    "turn": 2,
+    "seat": 3,
+    "delay": 404,
+    "wpm": 50.762558840773075,
+    "base": {
+      "finish": 4087,
+      "used": [
+        "equip wheel",
+        "grappling gun",
+        "equip fins"
+      ],
+      "water": [
+        23,
+        78
+      ],
+      "route": [
+        [
+          2289,
+          3044.45849609375,
+          297.72064208984375,
+          "grappling gun",
+          2,
+          "line"
+        ],
+        [
+          2465,
+          2971.98974609375,
+          -26.809505462646484,
+          "climbing chalk",
+          3,
+          "chalk"
+        ],
+        [
+          2699,
+          2969.65673828125,
+          -401.8182067871094,
+          "climbing chalk",
+          3,
+          "chalk"
+        ],
+        [
+          2933,
+          2969.65673828125,
+          -776.818603515625,
+          "climbing chalk",
+          3,
+          "chalk"
+        ],
+        [
+          3167,
+          2969.65673828125,
+          -1151.818603515625,
+          "climbing chalk",
+          3,
+          "chalk"
+        ],
+        [
+          3401,
+          2969.65673828125,
+          -1526.818603515625,
+          "climbing chalk",
+          3,
+          "chalk"
+        ],
+        [
+          3635,
+          2969.65673828125,
+          -1901.818603515625,
+          "climbing chalk",
+          3,
+          "chalk"
+        ]
+      ],
+      "draws": [
+        {
+          "phrase": "equip wheel",
+          "tick": 12,
+          "x": 135,
+          "accepted": true,
+          "corrections": 1
+        },
+        {
+          "phrase": "grappling gun",
+          "tick": 612,
+          "x": 753.0322875976562,
+          "accepted": true,
+          "corrections": 2
+        },
+        {
+          "phrase": "equip fins",
+          "tick": 1542,
+          "x": 1956.313232421875,
+          "accepted": true,
+          "corrections": 0
+        }
+      ]
+    },
+    "candidate": {
+      "finish": 4491,
+      "used": [
+        "equip wheel",
+        "grappling gun",
+        "equip bicycle",
+        "equip fins"
+      ],
+      "water": [
+        23,
+        425
+      ],
+      "route": [
+        [
+          2700,
+          3040.59375,
+          296.02850341796875,
+          "grappling gun",
+          2,
+          "line"
+        ],
+        [
+          2869,
+          2969.87890625,
+          -26.809646606445312,
+          "climbing chalk",
+          5,
+          "chalk"
+        ],
+        [
+          3103,
+          2969.87890625,
+          -401.8182067871094,
+          "climbing chalk",
+          5,
+          "chalk"
+        ],
+        [
+          3337,
+          2969.87890625,
+          -776.818603515625,
+          "climbing chalk",
+          5,
+          "chalk"
+        ],
+        [
+          3571,
+          2969.87890625,
+          -1151.818603515625,
+          "climbing chalk",
+          5,
+          "chalk"
+        ],
+        [
+          3805,
+          2969.87890625,
+          -1526.818603515625,
+          "climbing chalk",
+          5,
+          "chalk"
+        ],
+        [
+          4039,
+          2969.87890625,
+          -1901.818603515625,
+          "climbing chalk",
+          5,
+          "chalk"
+        ]
+      ],
+      "draws": [
+        {
+          "phrase": "equip wheel",
+          "tick": 12,
+          "x": 135,
+          "accepted": true,
+          "corrections": 1
+        },
+        {
+          "phrase": "grappling gun",
+          "tick": 612,
+          "x": 753.0322875976562,
+          "accepted": true,
+          "corrections": 2
+        },
+        {
+          "phrase": "equip bicycle",
+          "tick": 1542,
+          "x": 1956.313232421875,
+          "accepted": true,
+          "corrections": 0
+        },
+        {
+          "phrase": "equip fins",
+          "tick": 1998,
+          "x": 2208.302734375,
+          "accepted": true,
+          "corrections": 2
+        }
+      ]
+    }
+  },
+  {
+    "room": 43678,
+    "turn": 1,
+    "seat": 4,
+    "delay": 545,
+    "wpm": 24.55205488841951,
+    "base": {
+      "finish": 4858,
+      "used": [
+        "equip ski",
+        "equip tube",
+        "grappling gun"
+      ],
+      "water": [
+        23,
+        10
+      ],
+      "route": [
+        [
+          3060,
+          3053.329345703125,
+          296.7611083984375,
+          "grappling gun",
+          3,
+          "line"
+        ],
+        [
+          3234,
+          2946.954345703125,
+          -26.80944061279297,
+          "climbing chalk",
+          4,
+          "chalk"
+        ],
+        [
+          3468,
+          2944.621337890625,
+          -401.8182067871094,
+          "climbing chalk",
+          4,
+          "chalk"
+        ],
+        [
+          3702,
+          2944.621337890625,
+          -776.818603515625,
+          "climbing chalk",
+          4,
+          "chalk"
+        ],
+        [
+          3936,
+          2944.621337890625,
+          -1151.818603515625,
+          "climbing chalk",
+          4,
+          "chalk"
+        ],
+        [
+          4170,
+          2944.621337890625,
+          -1526.818603515625,
+          "climbing chalk",
+          4,
+          "chalk"
+        ],
+        [
+          4404,
+          2944.621337890625,
+          -1901.818603515625,
+          "climbing chalk",
+          4,
+          "chalk"
+        ]
+      ],
+      "draws": [
+        {
+          "phrase": "equip ski",
+          "tick": 12,
+          "x": 135,
+          "accepted": true,
+          "corrections": 0
+        },
+        {
+          "phrase": "equip tube",
+          "tick": 822,
+          "x": 863.6027221679688,
+          "accepted": true,
+          "corrections": 0
+        },
+        {
+          "phrase": "grappling gun",
+          "tick": 1944,
+          "x": 2151.826416015625,
+          "accepted": true,
+          "corrections": 0
+        }
+      ]
+    },
+    "candidate": {
+      "finish": 5403,
+      "used": [
+        "equip ski",
+        "equip snorkel",
+        "equip basketball"
+      ],
+      "water": [
+        23,
+        163
+      ],
+      "route": [
+        [
+          3613,
+          3051.84033203125,
+          296.761474609375,
+          "equip basketball",
+          3,
+          "bounce"
+        ],
+        [
+          3779,
+          3192.29150390625,
+          -26.809558868408203,
+          "climbing chalk",
+          4,
+          "chalk"
+        ],
+        [
+          4013,
+          3194.62451171875,
+          -401.8182067871094,
+          "climbing chalk",
+          4,
+          "chalk"
+        ],
+        [
+          4247,
+          3194.62451171875,
+          -776.818603515625,
+          "climbing chalk",
+          4,
+          "chalk"
+        ],
+        [
+          4481,
+          3194.62451171875,
+          -1151.818603515625,
+          "climbing chalk",
+          4,
+          "chalk"
+        ],
+        [
+          4715,
+          3194.62451171875,
+          -1526.818603515625,
+          "climbing chalk",
+          4,
+          "chalk"
+        ],
+        [
+          4949,
+          3194.62451171875,
+          -1901.818603515625,
+          "climbing chalk",
+          4,
+          "chalk"
+        ]
+      ],
+      "draws": [
+        {
+          "phrase": "equip ski",
+          "tick": 12,
+          "x": 135,
+          "accepted": true,
+          "corrections": 0
+        },
+        {
+          "phrase": "equip snorkel",
+          "tick": 822,
+          "x": 863.6027221679688,
+          "accepted": true,
+          "corrections": 1
+        },
+        {
+          "phrase": "equip basketball",
+          "tick": 2064,
+          "x": 1946.403564453125,
+          "accepted": true,
+          "corrections": 2
+        }
+      ]
+    }
+  },
+  {
+    "room": 49823,
+    "turn": 2,
+    "seat": 2,
+    "delay": 627,
+    "wpm": 30.229322307172016,
+    "base": {
+      "finish": 4881,
+      "used": [
+        "umbrella",
+        "equip feather",
+        "equip goggles"
+      ],
+      "water": [
+        24,
+        203
+      ],
+      "route": [
+        [
+          3126,
+          3044.00439453125,
+          293.7035217285156,
+          "equip feather",
+          1,
+          "flap"
+        ],
+        [
+          3259,
+          3116.32763671875,
+          -26.81857681274414,
+          "climbing chalk",
+          4,
+          "chalk"
+        ],
+        [
+          3493,
+          3116.32763671875,
+          -401.81854248046875,
+          "climbing chalk",
+          4,
+          "chalk"
+        ],
+        [
+          3727,
+          3116.32763671875,
+          -776.818603515625,
+          "climbing chalk",
+          4,
+          "chalk"
+        ],
+        [
+          3961,
+          3116.32763671875,
+          -1151.818603515625,
+          "climbing chalk",
+          4,
+          "chalk"
+        ],
+        [
+          4195,
+          3116.32763671875,
+          -1526.818603515625,
+          "climbing chalk",
+          4,
+          "chalk"
+        ],
+        [
+          4429,
+          3116.32763671875,
+          -1901.818603515625,
+          "climbing chalk",
+          4,
+          "chalk"
+        ]
+      ],
+      "draws": [
+        {
+          "phrase": "umbrella",
+          "tick": 12,
+          "x": 135,
+          "accepted": true,
+          "corrections": 1
+        },
+        {
+          "phrase": "equip feather",
+          "tick": 744,
+          "x": 764.6214599609375,
+          "accepted": true,
+          "corrections": 3
+        },
+        {
+          "phrase": "equip goggles",
+          "tick": 2046,
+          "x": 1850.181884765625,
+          "accepted": true,
+          "corrections": 0
+        }
+      ]
+    },
+    "candidate": {
+      "finish": 5508,
+      "used": [
+        "umbrella",
+        "equip feather",
+        "equip tire",
+        "equip goggles"
+      ],
+      "water": [
+        24,
+        750
+      ],
+      "route": [
+        [
+          3754,
+          3052.927490234375,
+          292.6279296875,
+          "equip feather",
+          1,
+          "flap"
+        ],
+        [
+          3886,
+          3115.918701171875,
+          -26.8176326751709,
+          "climbing chalk",
+          4,
+          "chalk"
+        ],
+        [
+          4120,
+          3115.918701171875,
+          -401.81854248046875,
+          "climbing chalk",
+          4,
+          "chalk"
+        ],
+        [
+          4354,
+          3115.918701171875,
+          -776.818603515625,
+          "climbing chalk",
+          4,
+          "chalk"
+        ],
+        [
+          4588,
+          3115.918701171875,
+          -1151.818603515625,
+          "climbing chalk",
+          4,
+          "chalk"
+        ],
+        [
+          4822,
+          3115.918701171875,
+          -1526.818603515625,
+          "climbing chalk",
+          4,
+          "chalk"
+        ],
+        [
+          5056,
+          3115.918701171875,
+          -1901.818603515625,
+          "climbing chalk",
+          4,
+          "chalk"
+        ]
+      ],
+      "draws": [
+        {
+          "phrase": "umbrella",
+          "tick": 12,
+          "x": 135,
+          "accepted": true,
+          "corrections": 1
+        },
+        {
+          "phrase": "equip feather",
+          "tick": 744,
+          "x": 764.6214599609375,
+          "accepted": true,
+          "corrections": 3
+        },
+        {
+          "phrase": "equip tire",
+          "tick": 2046,
+          "x": 1850.181884765625,
+          "accepted": true,
+          "corrections": 0
+        },
+        {
+          "phrase": "equip goggles",
+          "tick": 2712,
+          "x": 2326.156982421875,
+          "accepted": true,
+          "corrections": 1
+        }
+      ]
+    }
+  },
+  {
+    "room": 50464,
+    "turn": 5,
+    "seat": 6,
+    "delay": 845,
+    "wpm": 25.569505424762163,
+    "base": {
+      "finish": 4850,
+      "used": [
+        "orange",
+        "speedboat",
+        "equip jet"
+      ],
+      "water": [
+        0,
+        329
+      ],
+      "route": [
+        [
+          3002,
+          3042.28662109375,
+          296.0185852050781,
+          "equip jet",
+          5,
+          "thrust"
+        ],
+        [
+          3231,
+          3217.26220703125,
+          -26.809450149536133,
+          "climbing chalk",
+          3,
+          "chalk"
+        ],
+        [
+          3465,
+          3219.59521484375,
+          -401.8182067871094,
+          "climbing chalk",
+          3,
+          "chalk"
+        ],
+        [
+          3699,
+          3219.59521484375,
+          -776.818603515625,
+          "climbing chalk",
+          3,
+          "chalk"
+        ],
+        [
+          3933,
+          3219.59521484375,
+          -1151.818603515625,
+          "climbing chalk",
+          3,
+          "chalk"
+        ],
+        [
+          4167,
+          3219.59521484375,
+          -1526.818603515625,
+          "climbing chalk",
+          3,
+          "chalk"
+        ],
+        [
+          4401,
+          3219.59521484375,
+          -1901.818603515625,
+          "climbing chalk",
+          3,
+          "chalk"
+        ]
+      ],
+      "supports": [
+        [
+          "fixed plank",
+          3,
+          425,
+          133,
+          361.1644592285156,
+          699.4923095703125
+        ],
+        [
+          "speedboat",
+          5,
+          1437,
+          329,
+          1093.649658203125,
+          1715.491455078125
+        ]
+      ],
+      "draws": [
+        {
+          "phrase": "orange",
+          "tick": 12,
+          "x": 135,
+          "accepted": true,
+          "corrections": 0
+        },
+        {
+          "phrase": "speedboat",
+          "tick": 654,
+          "x": 924.6978759765625,
+          "accepted": true,
+          "corrections": 2
+        },
+        {
+          "phrase": "equip jet",
+          "tick": 1956,
+          "x": 2186.07275390625,
+          "accepted": true,
+          "corrections": 1
+        }
+      ]
+    },
+    "candidate": {
+      "finish": 5695,
+      "used": [
+        "orange",
+        "equip jet",
+        "equip bicycle"
+      ],
+      "water": [
+        0,
+        76
+      ],
+      "route": [
+        [
+          3855,
+          3041.77587890625,
+          296.0181884765625,
+          "equip jet",
+          5,
+          "thrust"
+        ],
+        [
+          4076,
+          3216.97021484375,
+          -26.80947494506836,
+          "climbing chalk",
+          3,
+          "chalk"
+        ],
+        [
+          4310,
+          3219.30322265625,
+          -401.8182067871094,
+          "climbing chalk",
+          3,
+          "chalk"
+        ],
+        [
+          4544,
+          3219.30322265625,
+          -776.818603515625,
+          "climbing chalk",
+          3,
+          "chalk"
+        ],
+        [
+          4778,
+          3219.30322265625,
+          -1151.818603515625,
+          "climbing chalk",
+          3,
+          "chalk"
+        ],
+        [
+          5012,
+          3219.30322265625,
+          -1526.818603515625,
+          "climbing chalk",
+          3,
+          "chalk"
+        ],
+        [
+          5246,
+          3219.30322265625,
+          -1901.818603515625,
+          "climbing chalk",
+          3,
+          "chalk"
+        ]
+      ],
+      "supports": [
+        [
+          "fixed plank",
+          3,
+          425,
+          133,
+          361.1644592285156,
+          699.4923095703125
+        ]
+      ],
+      "draws": [
+        {
+          "phrase": "orange",
+          "tick": 12,
+          "x": 135,
+          "accepted": true,
+          "corrections": 0
+        },
+        {
+          "phrase": "long zip line",
+          "tick": 654,
+          "x": 924.6978759765625,
+          "accepted": false,
+          "reason": "no reachable route",
+          "corrections": 3
+        },
+        {
+          "phrase": "equip jet",
+          "tick": 2208,
+          "x": 2059.27685546875,
+          "accepted": true,
+          "corrections": 0
+        },
+        {
+          "phrase": "equip bicycle",
+          "tick": 2808,
+          "x": 2297.24365234375,
+          "accepted": true,
+          "corrections": 0
+        }
+      ]
+    }
+  },
+  {
+    "room": 51321,
+    "turn": 4,
+    "seat": 3,
+    "delay": 590,
+    "wpm": 26.788082551390517,
+    "base": {
+      "finish": 4529,
+      "used": [
+        "equip anchor",
+        "equip fan",
+        "equip bus"
+      ],
+      "water": [
+        23,
+        45
+      ],
+      "route": [
+        [
+          2849,
+          3061.072021484375,
+          293.70098876953125,
+          "grappling gun",
+          3,
+          "line"
+        ],
+        [
+          2976,
+          3067.9599609375,
+          -25.19868278503418,
+          "equip fan",
+          2,
+          "fan"
+        ],
+        [
+          3135,
+          3116.953125,
+          -401.81854248046875,
+          "climbing chalk",
+          4,
+          "chalk"
+        ],
+        [
+          3369,
+          3116.953125,
+          -776.818603515625,
+          "climbing chalk",
+          4,
+          "chalk"
+        ],
+        [
+          3603,
+          3116.953125,
+          -1151.818603515625,
+          "climbing chalk",
+          4,
+          "chalk"
+        ],
+        [
+          3837,
+          3116.953125,
+          -1526.818603515625,
+          "climbing chalk",
+          4,
+          "chalk"
+        ],
+        [
+          4071,
+          3116.953125,
+          -1901.818603515625,
+          "climbing chalk",
+          4,
+          "chalk"
+        ]
+      ],
+      "draws": [
+        {
+          "phrase": "equip anchor",
+          "tick": 12,
+          "x": 135,
+          "accepted": true,
+          "corrections": 1
+        },
+        {
+          "phrase": "equip fan",
+          "tick": 978,
+          "x": 890.4579467773438,
+          "accepted": true,
+          "corrections": 1
+        },
+        {
+          "phrase": "equip bus",
+          "tick": 2148,
+          "x": 2751.830810546875,
+          "accepted": true,
+          "corrections": 1
+        }
+      ]
+    },
+    "candidate": {
+      "finish": 5119,
+      "used": [
+        "equip anchor",
+        "equip fan",
+        "equip bus"
+      ],
+      "water": [
+        23,
+        0
+      ],
+      "route": [
+        [
+          3439,
+          3065.65283203125,
+          293.42437744140625,
+          "grappling gun",
+          3,
+          "line"
+        ],
+        [
+          3566,
+          3067.9404296875,
+          -25.198692321777344,
+          "equip fan",
+          2,
+          "fan"
+        ],
+        [
+          3725,
+          3116.93359375,
+          -401.81854248046875,
+          "climbing chalk",
+          4,
+          "chalk"
+        ],
+        [
+          3959,
+          3116.93359375,
+          -776.818603515625,
+          "climbing chalk",
+          4,
+          "chalk"
+        ],
+        [
+          4193,
+          3116.93359375,
+          -1151.818603515625,
+          "climbing chalk",
+          4,
+          "chalk"
+        ],
+        [
+          4427,
+          3116.93359375,
+          -1526.818603515625,
+          "climbing chalk",
+          4,
+          "chalk"
+        ],
+        [
+          4661,
+          3116.93359375,
+          -1901.818603515625,
+          "climbing chalk",
+          4,
+          "chalk"
+        ]
+      ],
+      "supports": [
+        [
+          "speedboat",
+          5,
+          2000,
+          624,
+          2283.78564453125,
+          2321.11865234375
+        ]
+      ],
+      "draws": [
+        {
+          "phrase": "equip anchor",
+          "tick": 12,
+          "x": 135,
+          "accepted": true,
+          "corrections": 1
+        },
+        {
+          "phrase": "equip fan",
+          "tick": 978,
+          "x": 890.4579467773438,
+          "accepted": true,
+          "corrections": 1
+        },
+        {
+          "phrase": "equip tube",
+          "tick": 2010,
+          "x": 2318.78564453125,
+          "accepted": true,
+          "corrections": 1
+        },
+        {
+          "phrase": "equip bus",
+          "tick": 2724,
+          "x": 2591.76220703125,
+          "accepted": true,
+          "corrections": 0
+        }
+      ]
+    }
+  },
+  {
+    "room": 62264,
+    "turn": 3,
+    "seat": 3,
+    "delay": 453,
+    "wpm": 19.988716290419543,
+    "base": {
+      "finish": 5424,
+      "used": [
+        "equip brake",
+        "equip wing",
+        "equip blanket"
+      ],
+      "water": [
+        23,
+        742
+      ],
+      "route": [
+        [
+          3648,
+          3040.01513671875,
+          292.4195861816406,
+          "equip wing",
+          2,
+          "flap"
+        ],
+        [
+          3797,
+          2930.04443359375,
+          -26.810152053833008,
+          "climbing chalk",
+          0,
+          "chalk"
+        ],
+        [
+          4031,
+          2930.04443359375,
+          -401.81854248046875,
+          "climbing chalk",
+          0,
+          "chalk"
+        ],
+        [
+          4265,
+          2930.04443359375,
+          -776.818603515625,
+          "climbing chalk",
+          0,
+          "chalk"
+        ],
+        [
+          4499,
+          2930.04443359375,
+          -1151.818603515625,
+          "climbing chalk",
+          0,
+          "chalk"
+        ],
+        [
+          4733,
+          2930.04443359375,
+          -1526.818603515625,
+          "climbing chalk",
+          0,
+          "chalk"
+        ],
+        [
+          4967,
+          2930.04443359375,
+          -1901.818603515625,
+          "climbing chalk",
+          0,
+          "chalk"
+        ]
+      ],
+      "draws": [
+        {
+          "phrase": "equip brake",
+          "tick": 12,
+          "x": 135,
+          "accepted": true,
+          "corrections": 0
+        },
+        {
+          "phrase": "equip wing",
+          "tick": 1242,
+          "x": 1554.8212890625,
+          "accepted": true,
+          "corrections": 0
+        },
+        {
+          "phrase": "equip blanket",
+          "tick": 2292,
+          "x": 2565.03466796875,
+          "accepted": true,
+          "corrections": 2
+        }
+      ]
+    },
+    "candidate": {
+      "finish": 5877,
+      "used": [
+        "equip brake",
+        "equip propeller",
+        "equip blanket"
+      ],
+      "water": [
+        23,
+        1302
+      ],
+      "route": [
+        [
+          4092,
+          3040.522705078125,
+          296.3634338378906,
+          "equip propeller",
+          2,
+          "fan"
+        ],
+        [
+          4250,
+          2929.809814453125,
+          -26.81009292602539,
+          "climbing chalk",
+          0,
+          "chalk"
+        ],
+        [
+          4484,
+          2932.142822265625,
+          -401.81854248046875,
+          "climbing chalk",
+          0,
+          "chalk"
+        ],
+        [
+          4718,
+          2932.142822265625,
+          -776.818603515625,
+          "climbing chalk",
+          0,
+          "chalk"
+        ],
+        [
+          4952,
+          2932.142822265625,
+          -1151.818603515625,
+          "climbing chalk",
+          0,
+          "chalk"
+        ],
+        [
+          5186,
+          2932.142822265625,
+          -1526.818603515625,
+          "climbing chalk",
+          0,
+          "chalk"
+        ],
+        [
+          5420,
+          2932.142822265625,
+          -1901.818603515625,
+          "climbing chalk",
+          0,
+          "chalk"
+        ]
+      ],
+      "draws": [
+        {
+          "phrase": "equip brake",
+          "tick": 12,
+          "x": 135,
+          "accepted": true,
+          "corrections": 0
+        },
+        {
+          "phrase": "equip propeller",
+          "tick": 1242,
+          "x": 1554.8212890625,
+          "accepted": true,
+          "corrections": 2
+        },
+        {
+          "phrase": "equip blanket",
+          "tick": 2688,
+          "x": 1970.867919921875,
+          "accepted": true,
+          "corrections": 1
+        }
+      ]
+    }
+  }
+]

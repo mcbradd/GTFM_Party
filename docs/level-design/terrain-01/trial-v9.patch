@@ -1,0 +1,121 @@
+diff --git a/src/games/edition/millwater.ts b/src/games/edition/millwater.ts
+index c41c9c2a..ef229015 100644
+--- a/src/games/edition/millwater.ts
++++ b/src/games/edition/millwater.ts
+@@ -104,7 +104,7 @@ export function millwater(
+   }
+   for (const p of shelves) {
+     if (p.y + 48 < top || p.y > bottom || !visible(p.x, p.width)) continue;
+-    if (terrain.generation === 7 && p.kind === "viaduct" &&
++    if (terrain.generation !== 6 && p.kind === "viaduct" &&
+         p.bearings.some(b => b.foot === "bank" || b.foot === "bed")) {
+       // Span both lower arch heads and the overhang with a single riveted
+       // face inside the 48-unit slab. Only the walkable lip catches light.
+diff --git a/src/games/edition/party.ts b/src/games/edition/party.ts
+index 14f10b0f..85da2434 100644
+--- a/src/games/edition/party.ts
++++ b/src/games/edition/party.ts
+@@ -338,7 +338,7 @@ export async function play() {
+   let sandbox = false;
+   let historyLog: ReturnType<typeof sandboxHistory> | undefined;
+   let catchingUp: ReturnType<typeof sandboxCatchUp> | undefined;
+-  const courseRiver = (profile = ((roomSeed + rematches) % 65536) * 6 + maker, generation: CourseGeneration = 7) =>
++  const courseRiver = (profile = ((roomSeed + rematches) % 65536) * 6 + maker, generation: CourseGeneration = 9) =>
+     river(undefined, undefined, playInstrument, courseBounds, profile, sandbox, generation);
+   let scene = courseRiver(),
+     dual = false,
+diff --git a/src/games/edition/raceLink.ts b/src/games/edition/raceLink.ts
+index f57524c2..bca9be02 100644
+--- a/src/games/edition/raceLink.ts
++++ b/src/games/edition/raceLink.ts
+@@ -4,13 +4,13 @@ import { type CourseGeneration, millwaterTerrain } from "./terrain";
+ import { coursePiece, legacyPlaceName, legacySharedPiece } from "./words";
+ 
+ type Scene = ReturnType<typeof river>;
+-const prefix = /^#race=([4567])\./;
++const prefix = /^#race=(4|5|6|7|9)\./;
+ 
+ // Versions 4 and 5 need word migration, but all three older formats
+ // reconstruct the same tower. Choose it before creating any colliders.
+ export function replayGeneration(hash: string): CourseGeneration | undefined {
+   const header = prefix.exec(hash);
+-  if (header) return header[1] === "7" ? 7 : 6;
++  if (header) return header[1] === "9" ? 9 : header[1] === "7" ? 7 : 6;
+ }
+ 
+ function layoutFrom(hash: string) {
+@@ -62,7 +62,7 @@ export function parcelClear(scene: Scene, at: Point) {
+   );
+ }
+ 
+-export function courseHash(layout: RaceLayout, switches = false, snacks = 0, generation: CourseGeneration = 7) {
++export function courseHash(layout: RaceLayout, switches = false, snacks = 0, generation: CourseGeneration = 9) {
+   return "#race=" + generation + "." + encodeURIComponent(JSON.stringify([...layout, switches, snacks]));
+ }
+ 
+diff --git a/src/games/edition/river.ts b/src/games/edition/river.ts
+index b7f886ce..ce5e78c7 100644
+--- a/src/games/edition/river.ts
++++ b/src/games/edition/river.ts
+@@ -412,7 +412,7 @@ export function river(
+   bounds = { left: 0, right: 1000 },
+   round = 0,
+   sandbox = false,
+-  generation: CourseGeneration = 7,
++  generation: CourseGeneration = 9,
+ ) {
+   const terrain = generateTerrain(round, bank, gap, undefined, bounds.right >= courseBounds.right, generation);
+   const sky = terrain.path ? airspace(terrain, bounds, bank, water) : undefined;
+diff --git a/src/games/edition/terrain.ts b/src/games/edition/terrain.ts
+index 8d50f07b..ce572eb9 100644
+--- a/src/games/edition/terrain.ts
++++ b/src/games/edition/terrain.ts
+@@ -1,5 +1,5 @@
+ import { field, rise } from "./collapse";
+-export type CourseGeneration = 6 | 7;
++export type CourseGeneration = 6 | 7 | 9;
+ export type Biome = {
+   name: string;
+   layers: readonly { name: string; color: string; parallax: number }[];
+@@ -56,10 +56,10 @@ export const trailLength = 3 * reachWidth;
+ 
+ // The bed remains continuous. Vary the order of the deep basin,
+ // the dry bluff and the timber, reserving a long run-out on one bank.
+-function trail(far: number, bank: number, index: number, seed: number) {
++function trail(far: number, bank: number, index: number, seed: number, generation: CourseGeneration) {
+   const upstream = index % 2 === 0;
+   const left = far + (upstream ? 330 : 1280) + (index % 3) * 38;
+-  const width = 610 + ((seed * 137 + Math.floor(seed / 6)) % 7) * 30;
++  const width = 610 + ((seed * 137 + Math.floor(seed / 6)) % 7) * 30 - (generation === 9 ? 120 : 0);
+   const creek = { attachmentPoint: "Held" as const, rigidity: 0, left, right: left + width, floor: bank + bedDepth };
+   const land = upstream ? creek.right : far;
+   const bluff = land + (upstream ? 240 : 1010);
+@@ -84,16 +84,16 @@ export function generateTerrain(
+   gap: number,
+   biome = millwaterTerrain,
+   extended = true,
+-  generation: CourseGeneration = 7,
++  generation: CourseGeneration = 9,
+ ) {
+   const index = round % biome.profiles.length;
+   const near = 500 - gap / 2,
+     far = 500 + gap / 2;
+-  const path = extended ? trail(far, bank, index, round) : undefined;
++  const path = extended ? trail(far, bank, index, round, generation) : undefined;
+   const mill = far + (path ? trailLength : 0);
+   // Each six-turn match visits each alignment twice, once per ground order.
+   // The entrance and the first arch remain fixed on the original bank.
+-  const upperOffset = path && generation === 7 ? [0, 92, 116][(Math.floor(round / 6) + round) % 3] : 0;
++  const upperOffset = path && generation !== 6 ? [0, 92, 116][(Math.floor(round / 6) + round) % 3] : 0;
+   const shelves = path
+     ? field(round, bank, mill, (x, half) =>
+         x + half > near && x - half < far
+@@ -101,7 +101,7 @@ export function generateTerrain(
+           : x + half > path.creek.left && x - half < path.creek.right
+             ? path.creek.floor
+             : bank,
+-        { upperOffset, landingWidth: generation === 7 ? 608 : 368 },
++        { upperOffset, landingWidth: generation !== 6 ? 608 : 368 },
+       )
+     : [];
+   const base = path ? bank - rise : bank;
