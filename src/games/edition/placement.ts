@@ -32,7 +32,6 @@ export function thermalStep(items: Prop[], layer: (item: Prop) => number) {
       (!p.needsPower || p.energized),
   );
   for (const p of items) {
-    if (p.burstTicks) p.burstTicks--;
     if (p.pickupOnly || p.miniature || !p.body.isEnabled() || (!fires.length && !p.warmth))
       continue;
     if (!p.flammable && p.material !== "ice" && !reactiveCharge(p)) continue;
