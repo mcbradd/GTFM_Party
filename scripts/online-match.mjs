@@ -402,8 +402,12 @@ try {
           await waitForLayer("↑ Bank");
           await p.keyboard.press("w", {delay:90});
         }
+        // v7 moves the flag, not the bank. Keep the gear stop at the same
+        // ground position so the first log cannot block it on shifted turns.
+        const upperOffset = [0, 92, 116][((parseInt(code, 36) % 65536) + i) % 3];
         await p.waitForFunction(
-          () => Number(document.querySelector("#raceGoal").innerText.match(/→ (\d+)/)?.[1]) < 2240,
+          (shift) => Number(document.querySelector("#raceGoal").innerText.match(/→ (\d+)/)?.[1]) - shift < 2240,
+          upperOffset,
         );
         await p.keyboard.up("d");
         await p.waitForTimeout(200);
