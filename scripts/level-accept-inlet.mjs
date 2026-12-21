@@ -26,7 +26,8 @@ const slow = (ps) => ps.filter((p) => speed(p) === "slow");
 
 // Reuse the signed Demo verifier for clock, physical routes, score and layout checks.
 export function panel(dir, ids, source, arm) {
-  const { matches, manifest: m } = readArm(dir, ids, source === original ? "control" : "candidate");
+  const mode = source === original ? "control" : source === release ? "candidate" : "bank";
+  const { matches, manifest: m } = readArm(dir, ids, mode);
   assert.equal(m.src, source);
   assert.equal(m.arm, arm);
   assert.equal(m.censor, 14400);
@@ -149,6 +150,8 @@ function rates(ps) {
     wetRate: ps.length ? wetDelta / ps.length : null,
     rejectionDiff: denom ? net / denom : null,
     rejectionOK: denom ? net * 50 <= denom : null,
+    delayTicks: sum(ps, (p) => p.delta),
+    typingTicks: sum(ps, (p) => p.b.typing - p.a.typing),
     meanDelay: ps.length ? sum(ps, (p) => p.delta) / ps.length : null,
     tail: delays[Math.ceil(ps.length * 0.95) - 1],
     max: delays.at(-1),
@@ -169,6 +172,9 @@ function detail(p) {
     bank: p.bank,
     wet: p.wet,
     creekTicks: p.waterTicks,
+    typing: p.typing,
+    mill: p.mill,
+    roof: p.roof,
     third: p.third,
     uses: p.uses,
     tool: p.tool,
@@ -177,11 +183,13 @@ function detail(p) {
     owner: p.owner,
     wordOrder: p.attempts.map((d) => ({
       phrase: d.phrase,
-      tick: d.tick,
+      drafted: [d.tick, d.x, d.y],
+      corrections: d.corrections,
       submitted: d.submitted,
       accepted: d.accepted,
       denial: d.accepted === false ? (d.attempt?.reason ?? "unknown") : undefined,
-      attempt: d.attempt,
+      positionAtSubmission: d.attempt?.position,
+      attempt: d.attempt && { ...d.attempt, tests: undefined },
     })),
     otherClaims: p.claims,
   };
@@ -229,7 +237,8 @@ export function comparison(a, b, interval = true) {
         if (
           Math.abs(delta) >= 360 ||
           p.zip !== q.zip ||
-          p.denied !== q.denied ||
+          p.denied ||
+          q.denied ||
           p.pending ||
           q.pending ||
           !p.finish ||
