@@ -2760,6 +2760,7 @@ export async function play() {
     rejected.clear();
     for (const seat of seats) seat.builtUntil = 0;
     drafts.fill(undefined);
+    summitChecked.fill(false);
     failed.forEach(set => set.clear());
     if (maker === 0 || !speeds.length) {
       const roll = randomRoll((roomSeed + rematches) ^ 0x5495ab);
@@ -3011,8 +3012,9 @@ export async function play() {
     }
     return { device, target, lock, goal, aim, route };
   }
-  type Draft = {phrase: string; words: Map<string,string>; due: number; recovery?: "ground" | "jump"};
+  type Draft = {phrase: string; words: Map<string,string>; due: number; recovery?: boolean};
   const drafts: (Draft | undefined)[] = Array(6);
+  const summitChecked = seats.map(() => false);
   const failed = seats.map(() => new Set<string>());
   let speeds: number[] = [];
   const nextBuild = Array(6).fill(0);
@@ -3034,10 +3036,8 @@ export async function play() {
         if (!runner.finished && own.length < buildLimit) {
           if (draft.recovery) {
             const site = recoverySite(scene, s.i, millRoutes[s.i]);
-            const jump = draft.recovery === "jump";
-            if (!site?.stable || site.item || site.airborne || (jump && !site.nextJump)) continue;
-            const options = jump ? jumpChoices(scene, s.i) : recoveryChoices(scene, s.i);
-            if (!options.includes(draft.phrase)) continue;
+            if (!site?.stable || site.item || site.airborne ||
+                !recoveryChoices(scene, s.i).includes(draft.phrase)) continue;
           }
           const count = own.length;
           receive(s.i, ["buildCrossing", turn(), draft.phrase]);
@@ -3070,15 +3070,15 @@ export async function play() {
       }
       const state = millRoutes[s.i];
       const site = recoverySite(scene, s.i, state);
-      // Preserve the ordinary draft opportunity scheduled on first contact
-      // with the roof. It precedes the first movement decision on that deck.
-      // If all ground choices are taken, preserve ordinary aerial equipment
-      // opportunities only while there is still a higher ledge to jump to.
-      const arrival = site?.stable && !runner.layer && !site.item && !state.reachedRoof;
-      if (site && !arrival) {
+      // Keep ordinary land choices and typing schedules on the ascent,
+      // including a first placement at the summit if no worn tool works.
+      // The host tracks that one draft opportunity separately from motion.
+      const summit = site && runner.layer === scene.terrain.ledges.length;
+      const finalDraft = summit && !summitChecked[s.i] && !site.item && !site.airborne;
+      if (summit) summitChecked[s.i] = true;
+      if (site && (state.recovering || summit) && !finalDraft) {
         if (site.airborne || !site.stable || site.item || s.direction || s.down || s.up) continue;
-        if (choose(recoveryChoices(scene, s.i), "ground")) continue;
-        if (site.nextJump) choose(jumpChoices(scene, s.i), "jump");
+        choose(recoveryChoices(scene, s.i), true);
         continue;
       }
       if (own.length && lock) {
