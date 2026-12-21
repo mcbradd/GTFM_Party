@@ -10,8 +10,8 @@ const observations = [];
 const feet = (r) => r.body.translation().y + 24;
 const near = (a, b) => Math.abs(a - b) < 1;
 const press = (changes) => idle.map((m) => ({ ...m, ...changes }));
-function race(test, stage) {
-  const s = g.river(undefined, undefined, undefined, g.courseBounds, 0);
+function race(test, stage, seed = 0) {
+  const s = g.river(undefined, undefined, undefined, g.courseBounds, seed);
   try {
     s.lineUp();
     assert.equal(s.racers.length, 6);
@@ -58,6 +58,48 @@ function land(s, kind, x, y, layer = 0) {
   return marks;
 }
 try {
+  // Check both halves of arches and stepping stones, paired trusses, and
+  // every actual cap across the six terrain profiles. Unknown kinds fail.
+  const known = new Set(["crag", "pine", "stones", "arch", "left", "viaduct", "mill"]);
+  for (let seed = 0; seed < 6; seed++) {
+    race(
+      (s) => {
+        const { shelves, path } = s.terrain;
+        for (const p of path.solids) assert(["log", "rock"].includes(p.kind), p.kind);
+        for (const p of shelves) {
+          assert(known.has(p.kind), p.kind);
+          assert(p.width > 0 && p.bearings.length);
+          for (const foot of p.bearings) {
+            assert(foot.floor > p.y);
+            if (foot.foot === "bank" || foot.foot === "bed") {
+              assert.equal(foot.floor, foot.foot === "bank" ? g.bank : g.riverbed);
+            } else {
+              assert(
+                shelves.some(
+                  (q) =>
+                    q.kind === foot.foot &&
+                    q.y === foot.floor &&
+                    q.x <= foot.x - foot.half &&
+                    q.x + q.width >= foot.x + foot.half,
+                ),
+              );
+            }
+          }
+          race(
+            (field) => {
+              const x = p.x + p.width / 2;
+              drop(field, x, p.y);
+              land(field, seed + " " + p.kind, x, p.y);
+            },
+            undefined,
+            seed,
+          );
+        }
+      },
+      undefined,
+      seed,
+    );
+  }
   for (const kind of [
     "bank",
     "log",

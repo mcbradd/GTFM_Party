@@ -520,7 +520,10 @@ export function river(
 
         return { x: shore + idea.w / 2 + 1, y: bank - idea.h / 2 };
       }
-      return { x: pos.x + racer.facing * (idea.w / 2 + 22), y: feet - idea.h / 2 - 18 };
+      // Hover above a standard crate during lineup. A flying vehicle stays
+      // in boarding reach without monopolising the other five seats' bank.
+      const clearance = staging && idea.flying ? 72 : 18;
+      return { x: pos.x + racer.facing * (idea.w / 2 + 22), y: feet - idea.h / 2 - clearance };
     }
     if (idea.climbPath === "cable")
       return { x: pos.x + racer.facing * (idea.w / 2 - 20), y: feet - 80 };
@@ -648,6 +651,15 @@ export function river(
       if (Math.abs(x - target.x) > 64 || Math.abs(y - target.y) > 32) return false;
       if (cable) return true;
       const basin = channel(x);
+      // A downward fan hangs on a short overhead frame. Its base still
+      // has to meet the bank, a shelf or the bed under the outlet.
+      if (idea.art === "fan" && idea.outlet === "down") {
+        const floor = basin === creek ? creek!.floor : riverbed;
+        const bottom = y + h;
+        return (x > basin.left && x < basin.right && floor - bottom <= 288 && !layer) ||
+          surfaces.some(s => s.layer === layer && x >= s.x && x <= s.x + s.width &&
+            s.y >= bottom && s.y - bottom <= 208);
+      }
       if ((idea.oneWay || idea.hasMagnet) && !layer && x > basin.left && x < basin.right &&
           Math.abs(y - h - bank + 16) < 0.01) return true;
       return bases.some(s => Math.abs(y + h - s.y) < 0.01 &&
@@ -707,7 +719,7 @@ export function river(
     if (idea.fixed && idea.climbPath && !planted(racer, pos)) return false;
     const target = crossingTarget(idea, racer, pos);
     let spot = nearestCrossing(idea, target, pos, shared, racer.layer);
-    if (spot && (idea.climbPath || (transport(idea) && !shoreLaunch(idea)))) {
+    if (idea.climbPath || (spot && transport(idea) && !shoreLaunch(idea))) {
       // The closest free spot can put a ride or staircase beyond a wall.
       // Try the opposite side without bypassing the normal reach check.
       const hull = geometry(idea);
@@ -722,7 +734,7 @@ export function river(
         if (contact.distance <= 0 && hull.containsPoint(at, 0, pos)) return true;
         return !reachBlocker(racer.shape, pos, contact.point2);
       };
-      if (!reachableFromHere(spot)) {
+      if (!spot || !reachableFromHere(spot)) {
         const behind = { x: 2 * pos.x - target.x, y: target.y };
         const alternate = nearestCrossing(idea, behind, pos, shared, racer.layer);
         if (alternate && reachableFromHere(alternate)) spot = alternate;
@@ -2140,7 +2152,8 @@ export function river(
       const depth = y + prop.h / 2 - water - (dive ? 44 : 0);
       // A tall, light load displaces the shallow channel before hitting bottom.
       const draft = Math.min(prop.h * 0.35, (riverbed - water) * 0.62);
-      const lift = Math.max(0, Math.min(3, depth / draft)) * (prop.heavy ? 0.45 : 1);
+      const lift = Math.max(0, Math.min(3, depth / draft)) *
+        (prop.heavy ? prop.animal ? 0.78 : 0.45 : 1);
       body.setLinvel(
         { x: v.x + (18 - v.x) * 0.02, y: v.y + (-1300 * lift - 12 * v.y) * world.timestep },
         true,
@@ -4169,7 +4182,10 @@ export function river(
           floatBody(mount, y);
         continue;
       }
-      if (mount.waterRide) {
+      // Amphibious wildlife walks on land and paddles in water without
+      // acquiring the boarding controls of a boat.
+      if (mount.waterRide || (mount.animal && mount.floating &&
+          mount.body.translation().y + mount.h / 2 > water)) {
         moveInWater(mount, true);
         continue;
       }
@@ -4235,8 +4251,10 @@ export function river(
           );
         }
       }
+      // Buoyancy is a water response. Sweeping a falling hull against rear
+      // arch supports arrests gravity even when the channel is clear.
       const flyers = [...props, ...crossings.flat()].filter(
-        (p) => !p.fixed && !p.pickupOnly && (p.flying || p.floating || p.outputs.thrust),
+        (p) => !p.fixed && !p.pickupOnly && (p.flying || p.outputs.thrust),
       );
       const impacts = flyers.map((p) => {
         if (p.blast) p.blast--;
@@ -4249,7 +4267,6 @@ export function river(
         const contacts = [...props, ...(crossings[owner] ?? [])].filter(
           (q) => q !== pilot?.cargo?.item && objectLayer(q) === objectLayer(p),
         );
-        if (!p.stalled && !p.flying && !p.outputs.thrust && pos.y + p.h / 2 >= bank - 2) return;
         const limit = pilot && pilot.rested - (pos.y + p.h / 2 + v.y * physicsStep) > ascent;
         const n = sweep(p.body, physicsStep, contacts, p);
         return { p, pilot, pos, v, limit, n };

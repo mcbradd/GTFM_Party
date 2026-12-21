@@ -1,6 +1,6 @@
 import { cablePoint } from "./actions";
 import { reactiveCharge } from "./placement";
-import { bank, water, riverbed, type Prop, type river } from "./river";
+import { bank, type Prop, type river, riverbed, water } from "./river";
 
 type Race = ReturnType<typeof river>;
 type Pen = CanvasRenderingContext2D;

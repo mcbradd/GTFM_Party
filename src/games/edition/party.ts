@@ -1533,6 +1533,10 @@ export async function play() {
       const idea = request && crossingPiece(request.phrase);
       const blocked = idea && conflictMessage(idea, request.phrase);
       if (blocked) showConflict(blocked);
+      else if (idea?.fixed && !idea.pickupOnly && idea.art !== "gust")
+        status.textContent = idea.climbPath
+          ? "Stand on solid ground with space for the climb."
+          : "Find a clear patch of ground or a ledge to support this item.";
       else status.textContent = "No room for this item. Try moving or using a smaller one.";
     }
     return true;
