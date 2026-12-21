@@ -1,0 +1,1369 @@
+{
+  "common": 252,
+  "gain": 18,
+  "loss": 3,
+  "leaderLate120": 2,
+  "leaderLate360": 0,
+  "cutoffLost": 12,
+  "gainNeedsLaterCutoff": 6,
+  "access": [
+    {
+      "starts": {
+        "left": 396,
+        "right": 1116,
+        "other": 0
+      },
+      "firstTies": 4,
+      "log": 1190,
+      "bySide": {
+        "left": {
+          "log": 325,
+          "starts": 396,
+          "firsts": 98,
+          "landingTicks": 1180506,
+          "finishTicks": 1717949
+        },
+        "right": {
+          "log": 865,
+          "starts": 1116,
+          "firsts": 154,
+          "landingTicks": 3338391,
+          "finishTicks": 4837581
+        }
+      },
+      "both": 223
+    },
+    {
+      "starts": {
+        "left": 468,
+        "right": 1044,
+        "other": 0
+      },
+      "firstTies": 4,
+      "log": 1190,
+      "bySide": {
+        "left": {
+          "log": 381,
+          "starts": 468,
+          "firsts": 118,
+          "landingTicks": 1391429,
+          "finishTicks": 2029062
+        },
+        "right": {
+          "log": 809,
+          "starts": 1044,
+          "firsts": 134,
+          "landingTicks": 3132563,
+          "finishTicks": 4532967
+        }
+      },
+      "both": 237
+    }
+  ],
+  "changes": [
+    {
+      "room": 33881,
+      "turn": 3,
+      "leaderDelay": 102,
+      "live": {
+        "first": 4316,
+        "last": 4798,
+        "sides": [
+          "right",
+          "right",
+          "left",
+          "left",
+          "left",
+          "right"
+        ],
+        "finish": [
+          4393,
+          4360,
+          4316,
+          4611,
+          4726,
+          4798
+        ],
+        "close": true
+      },
+      "trial": {
+        "first": 4418,
+        "last": 5070,
+        "sides": [
+          "right",
+          "left",
+          "left",
+          "left",
+          "left",
+          "right"
+        ],
+        "finish": [
+          4500,
+          4462,
+          4418,
+          4437,
+          5070,
+          4808
+        ],
+        "close": true
+      },
+      "trialAtLiveCutoff": false
+    },
+    {
+      "room": 33881,
+      "turn": 4,
+      "leaderDelay": 4,
+      "live": {
+        "first": 4260,
+        "last": 5229,
+        "sides": [
+          "left",
+          "left",
+          "left",
+          "right",
+          "right",
+          "left"
+        ],
+        "finish": [
+          4277,
+          4260,
+          4270,
+          4320,
+          4574,
+          5229
+        ],
+        "close": true
+      },
+      "trial": {
+        "first": 4264,
+        "last": 5226,
+        "sides": [
+          "left",
+          "left",
+          "left",
+          "left",
+          "left",
+          "left"
+        ],
+        "finish": [
+          4280,
+          4264,
+          4267,
+          4323,
+          4575,
+          5226
+        ],
+        "close": false
+      },
+      "trialAtLiveCutoff": false
+    },
+    {
+      "room": 33881,
+      "turn": 5,
+      "leaderDelay": -26,
+      "live": {
+        "first": 4326,
+        "last": 4979,
+        "sides": [
+          "right",
+          "right",
+          "right",
+          "right",
+          "left",
+          "left"
+        ],
+        "finish": [
+          4381,
+          4374,
+          4404,
+          4326,
+          4625,
+          4979
+        ],
+        "close": false
+      },
+      "trial": {
+        "first": 4300,
+        "last": 4979,
+        "sides": [
+          "left",
+          "right",
+          "right",
+          "right",
+          "left",
+          "left"
+        ],
+        "finish": [
+          4346,
+          4347,
+          4421,
+          4300,
+          4623,
+          4979
+        ],
+        "close": true
+      },
+      "trialAtLiveCutoff": true
+    },
+    {
+      "room": 33881,
+      "turn": 6,
+      "leaderDelay": 119,
+      "live": {
+        "first": 4190,
+        "last": 6571,
+        "sides": [
+          "right",
+          "right",
+          "right",
+          "left",
+          "left",
+          "left"
+        ],
+        "finish": [
+          4255,
+          4212,
+          4190,
+          4347,
+          4882,
+          6571
+        ],
+        "close": false
+      },
+      "trial": {
+        "first": 4309,
+        "last": 6590,
+        "sides": [
+          "right",
+          "right",
+          "right",
+          "left",
+          "left",
+          "left"
+        ],
+        "finish": [
+          4374,
+          4331,
+          4309,
+          4373,
+          4791,
+          6590
+        ],
+        "close": true
+      },
+      "trialAtLiveCutoff": false
+    },
+    {
+      "room": 36708,
+      "turn": 1,
+      "leaderDelay": 97,
+      "live": {
+        "first": 4178,
+        "last": 4882,
+        "sides": [
+          "right",
+          "right",
+          "right",
+          "right",
+          "right",
+          "right"
+        ],
+        "finish": [
+          4223,
+          4882,
+          4235,
+          4178,
+          4821,
+          4209
+        ],
+        "close": false
+      },
+      "trial": {
+        "first": 4275,
+        "last": 4901,
+        "sides": [
+          "right",
+          "right",
+          "left",
+          "right",
+          "right",
+          "right"
+        ],
+        "finish": [
+          4321,
+          4901,
+          4329,
+          4275,
+          4837,
+          4290
+        ],
+        "close": true
+      },
+      "trialAtLiveCutoff": false
+    },
+    {
+      "room": 40965,
+      "turn": 4,
+      "leaderDelay": 64,
+      "live": {
+        "first": 4218,
+        "last": 5048,
+        "sides": [
+          "right",
+          "right",
+          "right",
+          "right",
+          "right",
+          "right"
+        ],
+        "finish": [
+          4387,
+          5048,
+          4221,
+          4218,
+          4272,
+          4541
+        ],
+        "close": false
+      },
+      "trial": {
+        "first": 4282,
+        "last": 5063,
+        "sides": [
+          "right",
+          "right",
+          "right",
+          "right",
+          "left",
+          "right"
+        ],
+        "finish": [
+          4401,
+          5063,
+          4282,
+          4282,
+          4329,
+          4559
+        ],
+        "close": true
+      },
+      "trialAtLiveCutoff": true
+    },
+    {
+      "room": 41303,
+      "turn": 5,
+      "leaderDelay": 98,
+      "live": {
+        "first": 3918,
+        "last": 5005,
+        "sides": [
+          "right",
+          "right",
+          "right",
+          "right",
+          "left",
+          "left"
+        ],
+        "finish": [
+          4215,
+          3918,
+          4309,
+          4023,
+          4084,
+          5005
+        ],
+        "close": false
+      },
+      "trial": {
+        "first": 4016,
+        "last": 5002,
+        "sides": [
+          "right",
+          "right",
+          "right",
+          "right",
+          "left",
+          "left"
+        ],
+        "finish": [
+          4236,
+          4016,
+          4329,
+          4119,
+          4081,
+          5002
+        ],
+        "close": true
+      },
+      "trialAtLiveCutoff": false
+    },
+    {
+      "room": 42137,
+      "turn": 6,
+      "leaderDelay": 1,
+      "live": {
+        "first": 4104,
+        "last": 6063,
+        "sides": [
+          "right",
+          "right",
+          "right",
+          "right",
+          "right",
+          "right"
+        ],
+        "finish": [
+          4152,
+          4169,
+          4104,
+          4104,
+          4531,
+          6063
+        ],
+        "close": false
+      },
+      "trial": {
+        "first": 4105,
+        "last": 6067,
+        "sides": [
+          "right",
+          "right",
+          "right",
+          "left",
+          "right",
+          "right"
+        ],
+        "finish": [
+          4158,
+          4172,
+          4110,
+          4105,
+          4536,
+          6067
+        ],
+        "close": true
+      },
+      "trialAtLiveCutoff": true
+    },
+    {
+      "room": 43542,
+      "turn": 1,
+      "leaderDelay": 13,
+      "live": {
+        "first": 3833,
+        "last": 4190,
+        "sides": [
+          "right",
+          "left",
+          "right",
+          "right",
+          "right",
+          "right"
+        ],
+        "finish": [
+          3870,
+          4190,
+          3892,
+          3881,
+          3833,
+          3863
+        ],
+        "close": false
+      },
+      "trial": {
+        "first": 3846,
+        "last": 4189,
+        "sides": [
+          "right",
+          "left",
+          "left",
+          "right",
+          "right",
+          "right"
+        ],
+        "finish": [
+          3888,
+          4189,
+          3902,
+          3896,
+          3846,
+          3860
+        ],
+        "close": true
+      },
+      "trialAtLiveCutoff": true
+    },
+    {
+      "room": 44705,
+      "turn": 1,
+      "leaderDelay": 70,
+      "live": {
+        "first": 3946,
+        "last": 4373,
+        "sides": [
+          "left",
+          "right",
+          "right",
+          "right",
+          "left",
+          "left"
+        ],
+        "finish": [
+          4113,
+          4373,
+          4119,
+          4160,
+          4246,
+          3946
+        ],
+        "close": false
+      },
+      "trial": {
+        "first": 4016,
+        "last": 4381,
+        "sides": [
+          "left",
+          "right",
+          "right",
+          "right",
+          "left",
+          "left"
+        ],
+        "finish": [
+          4112,
+          4381,
+          4125,
+          4166,
+          4255,
+          4016
+        ],
+        "close": true
+      },
+      "trialAtLiveCutoff": false
+    },
+    {
+      "room": 44705,
+      "turn": 6,
+      "leaderDelay": 5,
+      "live": {
+        "first": 4008,
+        "last": 4567,
+        "sides": [
+          "right",
+          "right",
+          "right",
+          "right",
+          "right",
+          "right"
+        ],
+        "finish": [
+          4029,
+          4567,
+          4565,
+          4036,
+          4468,
+          4008
+        ],
+        "close": false
+      },
+      "trial": {
+        "first": 4013,
+        "last": 4577,
+        "sides": [
+          "left",
+          "right",
+          "right",
+          "right",
+          "right",
+          "right"
+        ],
+        "finish": [
+          4030,
+          4577,
+          4573,
+          4042,
+          4472,
+          4013
+        ],
+        "close": true
+      },
+      "trialAtLiveCutoff": true
+    },
+    {
+      "room": 47373,
+      "turn": 3,
+      "leaderDelay": 84,
+      "live": {
+        "first": 3911,
+        "last": 4426,
+        "sides": [
+          "left",
+          "right",
+          "right",
+          "right",
+          "right",
+          "right"
+        ],
+        "finish": [
+          3933,
+          3941,
+          3915,
+          3911,
+          4426,
+          3988
+        ],
+        "close": true
+      },
+      "trial": {
+        "first": 3995,
+        "last": 4434,
+        "sides": [
+          "left",
+          "right",
+          "right",
+          "right",
+          "right",
+          "right"
+        ],
+        "finish": [
+          4032,
+          4045,
+          4020,
+          4050,
+          4434,
+          3995
+        ],
+        "close": true
+      },
+      "trialAtLiveCutoff": false
+    },
+    {
+      "room": 50045,
+      "turn": 2,
+      "leaderDelay": 135,
+      "live": {
+        "first": 4245,
+        "last": 7052,
+        "sides": [
+          "right",
+          "right",
+          "right",
+          "left",
+          "right",
+          "right"
+        ],
+        "finish": [
+          4247,
+          4533,
+          7052,
+          4280,
+          4245,
+          4293
+        ],
+        "close": true
+      },
+      "trial": {
+        "first": 4380,
+        "last": 7062,
+        "sides": [
+          "right",
+          "left",
+          "right",
+          "left",
+          "right",
+          "right"
+        ],
+        "finish": [
+          4382,
+          4546,
+          7062,
+          4399,
+          4380,
+          4429
+        ],
+        "close": true
+      },
+      "trialAtLiveCutoff": false
+    },
+    {
+      "room": 50045,
+      "turn": 3,
+      "leaderDelay": -32,
+      "live": {
+        "first": 4273,
+        "last": 7033,
+        "sides": [
+          "right",
+          "right",
+          "right",
+          "right",
+          "right",
+          "right"
+        ],
+        "finish": [
+          4280,
+          4809,
+          7033,
+          4316,
+          4273,
+          4274
+        ],
+        "close": false
+      },
+      "trial": {
+        "first": 4241,
+        "last": 7042,
+        "sides": [
+          "left",
+          "right",
+          "right",
+          "right",
+          "right",
+          "right"
+        ],
+        "finish": [
+          4243,
+          4819,
+          7042,
+          4284,
+          4241,
+          4243
+        ],
+        "close": true
+      },
+      "trialAtLiveCutoff": true
+    },
+    {
+      "room": 52255,
+      "turn": 1,
+      "leaderDelay": 6,
+      "live": {
+        "first": 3800,
+        "last": 4125,
+        "sides": [
+          "right",
+          "right",
+          "left",
+          "right",
+          "left",
+          "right"
+        ],
+        "finish": [
+          4084,
+          4121,
+          3800,
+          3993,
+          4125,
+          3918
+        ],
+        "close": true
+      },
+      "trial": {
+        "first": 3806,
+        "last": 4130,
+        "sides": [
+          "right",
+          "right",
+          "left",
+          "right",
+          "left",
+          "right"
+        ],
+        "finish": [
+          4095,
+          4130,
+          3806,
+          4002,
+          4124,
+          3924
+        ],
+        "close": true
+      },
+      "trialAtLiveCutoff": false
+    },
+    {
+      "room": 52447,
+      "turn": 1,
+      "leaderDelay": -26,
+      "live": {
+        "first": 3991,
+        "last": 4297,
+        "sides": [
+          "right",
+          "right",
+          "right",
+          "right",
+          "right",
+          "right"
+        ],
+        "finish": [
+          4297,
+          3991,
+          4046,
+          3994,
+          4045,
+          4006
+        ],
+        "close": false
+      },
+      "trial": {
+        "first": 3965,
+        "last": 4307,
+        "sides": [
+          "right",
+          "right",
+          "right",
+          "left",
+          "right",
+          "right"
+        ],
+        "finish": [
+          4307,
+          3966,
+          4021,
+          3965,
+          4053,
+          3981
+        ],
+        "close": true
+      },
+      "trialAtLiveCutoff": true
+    },
+    {
+      "room": 52447,
+      "turn": 6,
+      "leaderDelay": 9,
+      "live": {
+        "first": 3820,
+        "last": 5078,
+        "sides": [
+          "right",
+          "left",
+          "left",
+          "right",
+          "right",
+          "right"
+        ],
+        "finish": [
+          5078,
+          4203,
+          3947,
+          3855,
+          4294,
+          3820
+        ],
+        "close": false
+      },
+      "trial": {
+        "first": 3829,
+        "last": 5086,
+        "sides": [
+          "right",
+          "left",
+          "left",
+          "right",
+          "right",
+          "right"
+        ],
+        "finish": [
+          5086,
+          4212,
+          3946,
+          3865,
+          4301,
+          3829
+        ],
+        "close": true
+      },
+      "trialAtLiveCutoff": false
+    },
+    {
+      "room": 54722,
+      "turn": 2,
+      "leaderDelay": 335,
+      "live": {
+        "first": 3742,
+        "last": 4898,
+        "sides": [
+          "right",
+          "right",
+          "right",
+          "right",
+          "left",
+          "right"
+        ],
+        "finish": [
+          3742,
+          4686,
+          4898,
+          3852,
+          3771,
+          3915
+        ],
+        "close": true
+      },
+      "trial": {
+        "first": 4077,
+        "last": 4908,
+        "sides": [
+          "right",
+          "right",
+          "right",
+          "right",
+          "left",
+          "right"
+        ],
+        "finish": [
+          4094,
+          4696,
+          4908,
+          4184,
+          4103,
+          4077
+        ],
+        "close": true
+      },
+      "trialAtLiveCutoff": false
+    },
+    {
+      "room": 55418,
+      "turn": 5,
+      "leaderDelay": 54,
+      "live": {
+        "first": 4188,
+        "last": 4629,
+        "sides": [
+          "right",
+          "right",
+          "right",
+          "right",
+          "right",
+          "right"
+        ],
+        "finish": [
+          4240,
+          4188,
+          4201,
+          4204,
+          4366,
+          4629
+        ],
+        "close": false
+      },
+      "trial": {
+        "first": 4242,
+        "last": 4649,
+        "sides": [
+          "left",
+          "right",
+          "right",
+          "right",
+          "right",
+          "right"
+        ],
+        "finish": [
+          4290,
+          4244,
+          4253,
+          4242,
+          4377,
+          4649
+        ],
+        "close": true
+      },
+      "trialAtLiveCutoff": true
+    },
+    {
+      "room": 55418,
+      "turn": 6,
+      "leaderDelay": 5,
+      "live": {
+        "first": 4238,
+        "last": 5055,
+        "sides": [
+          "right",
+          "right",
+          "right",
+          "right",
+          "right",
+          "right"
+        ],
+        "finish": [
+          4290,
+          4255,
+          4238,
+          4252,
+          4405,
+          5055
+        ],
+        "close": false
+      },
+      "trial": {
+        "first": 4243,
+        "last": 5058,
+        "sides": [
+          "right",
+          "right",
+          "right",
+          "left",
+          "right",
+          "right"
+        ],
+        "finish": [
+          4295,
+          4260,
+          4243,
+          4252,
+          4409,
+          5058
+        ],
+        "close": true
+      },
+      "trialAtLiveCutoff": true
+    },
+    {
+      "room": 56032,
+      "turn": 2,
+      "leaderDelay": 2,
+      "live": {
+        "first": 3878,
+        "last": 4721,
+        "sides": [
+          "right",
+          "right",
+          "right",
+          "right",
+          "right",
+          "right"
+        ],
+        "finish": [
+          3922,
+          4588,
+          4721,
+          3908,
+          3878,
+          3888
+        ],
+        "close": false
+      },
+      "trial": {
+        "first": 3880,
+        "last": 4725,
+        "sides": [
+          "right",
+          "left",
+          "right",
+          "right",
+          "left",
+          "right"
+        ],
+        "finish": [
+          3926,
+          4590,
+          4725,
+          3911,
+          3880,
+          3891
+        ],
+        "close": true
+      },
+      "trialAtLiveCutoff": true
+    },
+    {
+      "room": 56032,
+      "turn": 5,
+      "leaderDelay": 69,
+      "live": {
+        "first": 3999,
+        "last": 5900,
+        "sides": [
+          "right",
+          "left",
+          "right",
+          "right",
+          "left",
+          "right"
+        ],
+        "finish": [
+          4114,
+          5900,
+          4333,
+          4069,
+          3999,
+          4270
+        ],
+        "close": true
+      },
+      "trial": {
+        "first": 4068,
+        "last": 5900,
+        "sides": [
+          "right",
+          "left",
+          "right",
+          "right",
+          "left",
+          "right"
+        ],
+        "finish": [
+          4121,
+          5900,
+          4339,
+          4144,
+          4068,
+          4187
+        ],
+        "close": true
+      },
+      "trialAtLiveCutoff": false
+    },
+    {
+      "room": 57880,
+      "turn": 1,
+      "leaderDelay": 88,
+      "live": {
+        "first": 4032,
+        "last": 4699,
+        "sides": [
+          "right",
+          "right",
+          "right",
+          "left",
+          "right",
+          "right"
+        ],
+        "finish": [
+          4585,
+          4032,
+          4099,
+          4174,
+          4051,
+          4699
+        ],
+        "close": false
+      },
+      "trial": {
+        "first": 4120,
+        "last": 4708,
+        "sides": [
+          "right",
+          "right",
+          "right",
+          "left",
+          "right",
+          "right"
+        ],
+        "finish": [
+          4593,
+          4120,
+          4188,
+          4184,
+          4139,
+          4708
+        ],
+        "close": true
+      },
+      "trialAtLiveCutoff": false
+    },
+    {
+      "room": 58227,
+      "turn": 6,
+      "leaderDelay": 3,
+      "live": {
+        "first": 4084,
+        "last": 6555,
+        "sides": [
+          "right",
+          "left",
+          "right",
+          "right",
+          "left",
+          "right"
+        ],
+        "finish": [
+          4192,
+          6555,
+          4187,
+          4084,
+          4377,
+          5408
+        ],
+        "close": false
+      },
+      "trial": {
+        "first": 4087,
+        "last": 6552,
+        "sides": [
+          "right",
+          "left",
+          "left",
+          "right",
+          "left",
+          "right"
+        ],
+        "finish": [
+          4195,
+          6552,
+          4189,
+          4087,
+          4374,
+          5411
+        ],
+        "close": true
+      },
+      "trialAtLiveCutoff": true
+    },
+    {
+      "room": 61105,
+      "turn": 4,
+      "leaderDelay": 0,
+      "live": {
+        "first": 3991,
+        "last": 6151,
+        "sides": [
+          "left",
+          "right",
+          "left",
+          "right",
+          "right",
+          "right"
+        ],
+        "finish": [
+          3991,
+          4279,
+          4844,
+          4011,
+          4768,
+          6151
+        ],
+        "close": true
+      },
+      "trial": {
+        "first": 3991,
+        "last": 6071,
+        "sides": [
+          "left",
+          "right",
+          "left",
+          "left",
+          "right",
+          "right"
+        ],
+        "finish": [
+          3991,
+          4288,
+          4839,
+          4016,
+          4773,
+          6071
+        ],
+        "close": false
+      },
+      "trialAtLiveCutoff": false
+    },
+    {
+      "room": 64981,
+      "turn": 2,
+      "leaderDelay": -34,
+      "live": {
+        "first": 3942,
+        "last": 6242,
+        "sides": [
+          "right",
+          "left",
+          "right",
+          "left",
+          "left",
+          "left"
+        ],
+        "finish": [
+          3961,
+          3942,
+          4219,
+          4539,
+          6242,
+          3978
+        ],
+        "close": true
+      },
+      "trial": {
+        "first": 3908,
+        "last": 6238,
+        "sides": [
+          "left",
+          "left",
+          "right",
+          "left",
+          "left",
+          "left"
+        ],
+        "finish": [
+          3964,
+          3908,
+          4139,
+          4541,
+          6238,
+          3938
+        ],
+        "close": false
+      },
+      "trialAtLiveCutoff": false
+    },
+    {
+      "room": 65329,
+      "turn": 1,
+      "leaderDelay": -30,
+      "live": {
+        "first": 4123,
+        "last": 6032,
+        "sides": [
+          "right",
+          "right",
+          "right",
+          "right",
+          "right",
+          "right"
+        ],
+        "finish": [
+          4131,
+          6032,
+          4441,
+          4123,
+          4736,
+          4124
+        ],
+        "close": false
+      },
+      "trial": {
+        "first": 4093,
+        "last": 6040,
+        "sides": [
+          "right",
+          "right",
+          "right",
+          "right",
+          "right",
+          "left"
+        ],
+        "finish": [
+          4107,
+          6040,
+          4451,
+          4099,
+          4747,
+          4093
+        ],
+        "close": true
+      },
+      "trialAtLiveCutoff": true
+    }
+  ],
+  "severe": [
+    {
+      "room": 51637,
+      "turn": 1,
+      "seat": 6,
+      "delay": 504
+    }
+  ]
+}

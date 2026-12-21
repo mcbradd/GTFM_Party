@@ -1,0 +1,378 @@
+{
+  "base": {
+    "revision": "b2eb26d6eb43b889f1b44d43ecde6b391654ab06",
+    "src": "fe5c0c5bf6017ae9e4efaf0c8a2922bff2fc5004",
+    "observer": "25f0d453c90527e2c9001aaa881a824535f27959fbb4900a41d2c0e5891ab967",
+    "piers": "3cb18361ca027024b75c8ce4a5932d50a1ab933e19c280cfbab8be0e9ff8c9e0",
+    "geometryCheck": "30d6b63edef4974c31260490f4be307fa79806d200a351efea9621afba889c3e",
+    "rooms": [
+      14150,
+      19450,
+      13481,
+      14960,
+      600,
+      10577,
+      22234,
+      28622,
+      16955,
+      2963,
+      21815,
+      31017,
+      10966,
+      28985,
+      1803,
+      30672,
+      15577,
+      4021,
+      3662,
+      3233,
+      17332
+    ],
+    "arm": "original",
+    "censor": 14400,
+    "inlet": false,
+    "shore": true,
+    "attribution": true,
+    "measureWindow": 0,
+    "pathTrace": true,
+    "targetTrace": false,
+    "started": "2026-12-21T22:51:54.984Z"
+  },
+  "candidate": {
+    "revision": "d2a9048b1a8a587e897a98ff2815f9b58cdc9583",
+    "src": "bc103223829a01b3d6ac5e4d70d1fba01ec1cb4b",
+    "observer": "25f0d453c90527e2c9001aaa881a824535f27959fbb4900a41d2c0e5891ab967",
+    "piers": "3cb18361ca027024b75c8ce4a5932d50a1ab933e19c280cfbab8be0e9ff8c9e0",
+    "geometryCheck": "338fced74192a2c091bb3f5e7135432c82535f96888c3ed0a25bfabf8a168fe4",
+    "rooms": [
+      14150,
+      19450,
+      13481,
+      14960,
+      600,
+      10577,
+      22234,
+      28622,
+      16955,
+      2963,
+      21815,
+      31017,
+      10966,
+      28985,
+      1803,
+      30672,
+      15577,
+      4021,
+      3662,
+      3233,
+      17332
+    ],
+    "arm": "trial10",
+    "censor": 14400,
+    "inlet": false,
+    "shore": true,
+    "attribution": true,
+    "measureWindow": 0,
+    "pathTrace": true,
+    "targetTrace": false,
+    "started": "2026-12-21T22:50:56.704Z"
+  },
+  "comparison": {
+    "rooms": 21,
+    "scheduled": 126,
+    "observedA": 69,
+    "observedB": 98,
+    "primaryA": 69,
+    "primaryB": 98,
+    "primaryDelta": 0.23015873015873015,
+    "interval": [
+      0.15873015873015872,
+      0.30952380952380953
+    ],
+    "joint": 126,
+    "baseWinnerCutoff": 89,
+    "qualifyingFinishers": 473,
+    "fullA": 21,
+    "fullB": 21,
+    "censoredPairs": [],
+    "stalls": [],
+    "medianFirst": [
+      3931,
+      3978.5
+    ],
+    "medianLast": [
+      4848,
+      4915.5
+    ],
+    "meanDelay": 33.82275132275132,
+    "slowMeanDelay": 41.91025641025641,
+    "severe": [
+      {
+        "room": 600,
+        "turn": 5,
+        "seat": 2,
+        "delay": 364,
+        "wpm": 44.40063841064848
+      },
+      {
+        "room": 1803,
+        "turn": 5,
+        "seat": 1,
+        "delay": 391,
+        "wpm": 44.751675465890024
+      },
+      {
+        "room": 2963,
+        "turn": 4,
+        "seat": 1,
+        "delay": 696,
+        "wpm": 28.701614468083168
+      }
+    ],
+    "wetA": [
+      45626,
+      115218
+    ],
+    "wetB": [
+      45626,
+      115218
+    ],
+    "longA": [
+      113,
+      565
+    ],
+    "longB": [
+      113,
+      565
+    ],
+    "turnLong": [
+      [
+        [
+          18,
+          96
+        ],
+        [
+          18,
+          96
+        ]
+      ],
+      [
+        [
+          17,
+          102
+        ],
+        [
+          17,
+          102
+        ]
+      ],
+      [
+        [
+          20,
+          105
+        ],
+        [
+          20,
+          105
+        ]
+      ],
+      [
+        [
+          17,
+          89
+        ],
+        [
+          17,
+          89
+        ]
+      ],
+      [
+        [
+          22,
+          88
+        ],
+        [
+          22,
+          88
+        ]
+      ],
+      [
+        [
+          19,
+          85
+        ],
+        [
+          19,
+          85
+        ]
+      ]
+    ],
+    "turnN": [
+      21,
+      21,
+      21,
+      21,
+      21,
+      21
+    ],
+    "groups": {
+      "turn1": {
+        "rounds": 21,
+        "base": 16,
+        "candidate": 19
+      },
+      "width790": {
+        "rounds": 18,
+        "base": 6,
+        "candidate": 12
+      },
+      "policyAtLeast760": {
+        "rounds": 36,
+        "base": 16,
+        "candidate": 28
+      },
+      "turn2": {
+        "rounds": 21,
+        "base": 8,
+        "candidate": 15
+      },
+      "width700": {
+        "rounds": 18,
+        "base": 12,
+        "candidate": 15
+      },
+      "policyBelow760": {
+        "rounds": 90,
+        "base": 53,
+        "candidate": 70
+      },
+      "turn3": {
+        "rounds": 21,
+        "base": 11,
+        "candidate": 17
+      },
+      "width610": {
+        "rounds": 18,
+        "base": 9,
+        "candidate": 14
+      },
+      "turn4": {
+        "rounds": 21,
+        "base": 13,
+        "candidate": 16
+      },
+      "width730": {
+        "rounds": 18,
+        "base": 14,
+        "candidate": 15
+      },
+      "turn5": {
+        "rounds": 21,
+        "base": 10,
+        "candidate": 16
+      },
+      "width640": {
+        "rounds": 18,
+        "base": 9,
+        "candidate": 12
+      },
+      "turn6": {
+        "rounds": 21,
+        "base": 11,
+        "candidate": 15
+      },
+      "width760": {
+        "rounds": 18,
+        "base": 10,
+        "candidate": 16
+      },
+      "width670": {
+        "rounds": 18,
+        "base": 9,
+        "candidate": 14
+      }
+    },
+    "pierClose": [
+      69,
+      98
+    ],
+    "rejections": [
+      {
+        "accepted": 2453,
+        "not planted": 1,
+        "no reachable route": 26,
+        "no legal placement": 15
+      },
+      {
+        "accepted": 2457,
+        "not planted": 1,
+        "no reachable route": 26,
+        "no legal placement": 15
+      }
+    ],
+    "meanFirstSecond": [
+      22.706349206349206,
+      21.23015873015873
+    ],
+    "meanSpread": [
+      1032.7936507936508,
+      1052.1349206349207
+    ],
+    "meanSeatFinish": [
+      [
+        4320.8015873015875,
+        4361.444444444444
+      ],
+      [
+        4128.388888888889,
+        4156.769841269841
+      ],
+      [
+        4344.293650793651,
+        4384.396825396825
+      ],
+      [
+        4226.746031746032,
+        4259.5952380952385
+      ],
+      [
+        4162.785714285715,
+        4193.071428571428
+      ],
+      [
+        4255.714285714285,
+        4286.388888888889
+      ]
+    ],
+    "longRateChange": [
+      0,
+      0
+    ],
+    "turnLongRateChange": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ]
+  }
+}
