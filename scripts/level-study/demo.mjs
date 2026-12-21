@@ -13,6 +13,7 @@ import { observePiers } from "./piers.mjs";
 const [out, port, list, arm = "control", limit = "14400", pool = "7"] = process.argv.slice(2);
 const inlet = process.env.DEMO_INLET === "1";
 const shore = process.env.DEMO_SHORE === "1";
+const measureWindow = process.env.DEMO_WINDOW === "12" ? 12 : 0;
 const rooms = list.split(",").map(Number),
   censor = Number(limit);
 assert(rooms.every((n) => Number.isInteger(n) && n >= 0 && n < 65536));
@@ -59,6 +60,7 @@ const manifest = {
   censor,
   inlet,
   shore,
+  measureWindow,
   started: new Date().toISOString(),
 };
 mkdirSync(out);
@@ -133,7 +135,7 @@ function transform(source, id) {
       after(
         `if (use("${role}")) {`,
         `
-      if(x>terrain.near&&x<=terrain.near+${walkEnd})
+      if(x>terrain.near&&x<=terrain.near+Math.max(${walkEnd},${measureWindow}))
         (r.bankUse??=[]).push([raceTick,x,y,grounded,"${role}",wasCredited,r.assists.size]);`,
       );
     }
