@@ -2,7 +2,7 @@
 // 120s deadline. Never include these selected rooms in the acceptance estimate.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { verify } from "./analysis.mjs";
@@ -12,10 +12,23 @@ import { observePiers } from "./piers.mjs";
 const [folder, out, port = "4532"] = process.argv.slice(2);
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
 const sourceTree = git("rev-parse", "HEAD:src");
-const report = JSON.parse(readFileSync(join(folder, "45-comparison.json"), "utf8"));
-assert.equal(git("rev-parse", report.original.to + ":src"), sourceTree);
 assert.equal(git("status", "--porcelain", "--", "src"), "");
-const { lost } = JSON.parse(gunzipSync(readFileSync(join(folder, "45-exceptions.json.gz"))));
+const read = (name) => JSON.parse(readFileSync(join(folder, name), "utf8"));
+const unzip = (name) => JSON.parse(gunzipSync(readFileSync(join(folder, name))));
+function losses() {
+  if (existsSync(join(folder, "screen.json"))) {
+    assert.equal(read("screen.json").sourceTree, sourceTree);
+    return read("result.json").lost.map(([profile, block, maker, seat, finish]) => {
+      const q = unzip(profile + "-" + block + ".json.gz").rows[maker].racers[seat];
+      assert.equal(q.finish, null);
+      return { k: [profile, block, maker, seat], p: { finish }, q };
+    });
+  }
+  const report = read("45-comparison.json");
+  assert.equal(git("rev-parse", report.original.to + ":src"), sourceTree);
+  return unzip("45-exceptions.json.gz").lost;
+}
+const lost = losses();
 assert.ok(lost.length);
 mkdirSync(out);
 const browser = await startBrowser(Number(port), observePiers);
