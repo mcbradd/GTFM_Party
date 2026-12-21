@@ -1,5 +1,13 @@
 # Game art check · First ascent
 
+**Art sign-off on `db80b12`.** The overlap is resolved. I reviewed the 28 changed native images and ten lower-left touch frames in `player-db80b12/fe5c0c5b`. All 156 frame records match source `fe5c0c5bf6017ae9e4efaf0c8a2922bff2fc5004`.
+
+- In `visible-1774-P2` the stone label clears the full racer, badge and ball. It sits below the bank in both grip and both adjusted rope frames cited below. The maker's four wide placements keep the sack, bracket and alignment label visible. The six-client preview `preview-1797878908109` also shows P2's launch order, side and height in a crowd, then the ball and six doses.
+- Clearing the portrait draft removes the match suggestion. A drag across the racer at y278 can still mask the number. Repeating at y460 keeps it visible through the release cue at 2252, pointer-up at 2258 and contact at 2280.
+- I excluded the first wide P1 still in each of the 12 paired race sequences. In each, all 6,080 sampled header pixels match the paired P2 view shifted right by 75 pixels. These captures cannot verify a separate P1 camera.
+
+## Original review
+
 **Changes required on `3c4146f`.** I checked selected native frames against [v2](../spec-v2.md). All 146 PNGs in `test-results/p3/aeb1b58f` have metadata matching source `aeb1b58fe39685c9eb019a0a81d3e0169cb61f7a`.
 
 ## Blocking overlap
