@@ -89,9 +89,10 @@ const host = await startBrowser(Number(port), (s, id) => {
     const mark = "if (r.typing) t.typing++;";
     assert.equal(normal.split(mark).length, 2);
     return normal.replace(key, `
-      if (r.trace?.launch && !r.trace.touch && !r.trace.landed &&
-          r.trace.route.length === 1 && (r.rising || r.tether)) {
-        const input = r.trace.axis ??= [];
+      const observerRunner = scene.racers[s.i], traced = observerRunner.trace;
+      if (traced?.launch && !traced.touch && !traced.landed &&
+          traced.route.length === 1 && (observerRunner.rising || observerRunner.tether)) {
+        const input = traced.axis ??= [];
         if (input.at(-1)?.[1] !== move.direction) input.push([ticks + 1, move.direction]);
       }
     ` + key).replace(mark, `
