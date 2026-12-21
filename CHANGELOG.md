@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+503.1** · [5caeffd](https://github.com/mcbradd/GTFM_Party/commit/5caeffdbeee34404373f36a54653a5950ed82008) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50703066997) · Built 2026-12-21T00:46:43.318Z
+Verified **v0.1.2+504.1** · [c1c571d](https://github.com/mcbradd/GTFM_Party/commit/c1c571d3122b4730b3200ab8fab5e9437ffc13f8) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50703347092) · Built 2026-12-21T00:49:24.071Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-21 | [c1c571d](https://github.com/mcbradd/GTFM_Party/commit/c1c571d3122b4730b3200ab8fab5e9437ffc13f8) | Show busy controls through the last note and spend water jets in one burst (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [5caeffd](https://github.com/mcbradd/GTFM_Party/commit/5caeffdbeee34404373f36a54653a5950ed82008) | Make grapples one shot, share anchored ropes and complete activation cycles across six seats (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [685d6f7](https://github.com/mcbradd/GTFM_Party/commit/685d6f7880864e9464cefe5c362dc7878384c5f0) | Steer the online recovery check back from either water prompt | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [9a8b8b1](https://github.com/mcbradd/GTFM_Party/commit/9a8b8b16f9983c03ded3029afa7bd7d82c3a9388) | Reserve words and functional families across six racers, vary CPU routes and resolve contacts | [@mcbradd](https://github.com/mcbradd) | +1 |
