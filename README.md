@@ -28,12 +28,34 @@
 Host a match for 1–6 players. Start early to fill open slots with CPU racers.
 
 1. Open [GTFM_Party](https://mcbradd.github.io/GTFM_Party/) on six devices. One player chooses **Host a match**. The other five enter the six-letter room code and choose **Join**.
-2. Each player builds once. Type a phrase like `tiny crate` and place it on the course. Your first edit starts a 35-second clock. Choose **Start race** to start early.
+2. Each player builds once. Type a phrase like `tiny crate` and place it on the course. Both timers are off by default. Choose **Start race** when you’re ready.
 3. All six race at once. On phones, touch anywhere on the left half of the playfield and drag to move. Drag farther to run and tap **Jump** with your right thumb. On a keyboard, use WASD or the arrow keys. Up or Space jumps. Down drops through platforms. Beat rivals for points. Finish your own course for a bonus point or lose five if you miss.
 
-[Full instructions](docs/play.md)
+[Full instructions](docs/play.md) · [Tools and developer console](#tools-and-developer-console)
 
 [Share feedback](https://github.com/mcbradd/GTFM_Party/issues/new?template=play-feedback.md) on GitHub. Which creation made everyone change their plans? Your reply will be public.
+
+## Tools and developer console
+
+### Set the rules for your match
+
+The developer console is a small menu called **Dev panel**. You can play with the defaults or change the rules with a few clicks. No coding needed.
+
+**Try a relaxed build and a quick race.** [Open the game](https://mcbradd.github.io/GTFM_Party/), expand **Dev panel** below **Join** and leave **Building time** off. Switch on **Race time** and enter `60` seconds. Choose **Host a match**. Each maker can take their time building, and all six players get one minute to race together.
+
+| Setting | What it changes |
+| --- | --- |
+| **Items built by racers** | With **All players**, anyone can use a bridge you build during the race. With **Creator only**, only you can see and use it. Everyone still races on the same course. |
+| **Building time** | When on, the countdown starts with the maker’s first edit. When it ends, the race starts with the last valid course the host received. |
+| **Race time** | When on, the race ends when everyone finishes or time runs out. With it off, the host can choose **End race** and then **Score now**. Anyone still racing counts as a miss. |
+
+The host (P1) chooses the rules for all six players before hosting. They carry over to rematches. Reload the game to start over with both timers off.
+
+### Save a course or see what passed
+
+- **Play a course again.** Choose **Copy course** while building or on the results screen. Save or share the link. It opens the same starting layout in round one with fresh scores.
+- **See a six-player test.** Open [Online match](https://github.com/mcbradd/GTFM_Party/actions/workflows/online-match.yml) and select a completed run with a green check. Its summary shows what each player scored as six automated players took turns building and racing.
+- **Check a word.** The [item checker](docs/item-qa.md) shows how a creation looks and behaves. For example, does a shirt lift in the wind? The [repair tool](docs/item-qa.md#resolve-a-report) turns findings into tasks for a coding assistant and checks the fixes twice. Both tools run on a contributor’s computer. You can play without installing anything.
 
 ## Contribute yourself
 
