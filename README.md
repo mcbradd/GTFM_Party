@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+533.1** · [b2eb26d](https://github.com/mcbradd/GTFM_Party/commit/b2eb26d6eb43b889f1b44d43ecde6b391654ab06) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50874562602) · Built 2026-12-21T18:55:50.359Z
+Verified **v0.1.2+534.1** · [7c6144c](https://github.com/mcbradd/GTFM_Party/commit/7c6144c15a85e4c24368f471262357aeff13e4aa) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50890461552) · Built 2026-12-21T20:21:06.537Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
-| 2026-12-21 | [b7ca82e](https://github.com/mcbradd/GTFM_Party/commit/b7ca82ee78442d78ad91894859d953c23fedd734) | Verify corrected first-ascent tooltips and lower-left touch controls (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-21 | [dc63a38](https://github.com/mcbradd/GTFM_Party/commit/dc63a3818338f49937e0898896806a58cb180e8e) | Link first ascent reviews, steering evidence and paired outcomes (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-21 | [e446ad2](https://github.com/mcbradd/GTFM_Party/commit/e446ad2deffcd697860879934686598e842d4950) | Compare the first ascent against all three releases and trace the remaining summit misses (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-21 | [061f98f](https://github.com/mcbradd/GTFM_Party/commit/061f98f7387db373d9ac1ca413f932e1d4ccc5bc) | Verify label correction, lower-left touch input and unchanged online race records | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-21 | [db80b12](https://github.com/mcbradd/GTFM_Party/commit/db80b12d36dbddfca7eac9465a0a699292f97808) | Give first ascent and chalk markers room beside item labels (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-21 | [7c6144c](https://github.com/mcbradd/GTFM_Party/commit/7c6144c15a85e4c24368f471262357aeff13e4aa) | Separate starting terrain Demo evidence from prior maker studies (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-21 | [0ce56f0](https://github.com/mcbradd/GTFM_Party/commit/0ce56f0c0acbde55ec2211b219606e72b7570b1d) | Keep the six-client gear stop on the original bank when the summit moves (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-21 | [0567b6d](https://github.com/mcbradd/GTFM_Party/commit/0567b6d4bb87db9e3dfca69b071ed1d9cdf44372) | Record three-position Demo acceptance, genuine timing losses and inherited blocks | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-21 | [970b7f5](https://github.com/mcbradd/GTFM_Party/commit/970b7f58d12a1649b4a33d09164468cdb3e5fd30) | Require the new terrain version before decoding six-client course exports (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-21 | [828fd34](https://github.com/mcbradd/GTFM_Party/commit/828fd34b2f3b1f3fd1eb26b24f67b8aef5e58db7) | Check all Demo alignments, real grips, saved links and native views (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
