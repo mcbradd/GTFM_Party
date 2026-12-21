@@ -604,6 +604,7 @@ export async function play() {
   const goalBar = get("#raceGoal");
   const goalText = document.createElement("span");
   let pierDirection = 0;
+  let buildNotice = "";
   const switchName = document.createElement("button");
   switchName.hidden = true;
   switchName.title = "Next action (R) · Previous action (Shift+R)";
@@ -716,6 +717,12 @@ export async function play() {
     const summit = scene.terrain.ledges.at(-1)!;
     const position = runner.body.translation();
     const path = scene.terrain.path;
+    // At the mill the live goal replaces the old build instructions.
+    // A rejection, word hint or event may already have replaced the receipt.
+    if (racing && path && position.x > scene.terrain.mill - 50 && buildNotice) {
+      if (status.textContent === buildNotice) status.textContent = "";
+      buildNotice = "";
+    }
     const section =
       position.y > bank - 180 && path?.sections.find((s) => Math.abs(position.x - s.x) < 350);
     const height = Math.round(position.y + 24 - scene.terrain.base);
@@ -1847,6 +1854,7 @@ export async function play() {
           pieces.length +
           " created · " + (shareItems ? "All players" : "Creator only") + " · " +
           buildHint(built);
+        buildNotice = status.textContent;
       }
       return;
     }
@@ -2744,6 +2752,7 @@ export async function play() {
     pendingBuilds.length = 0;
     blockedUntil = 0;
     nextBuild.fill(0);
+    buildNotice = "";
     millRoutes = seats.map(millRoute);
     rejected.clear();
     for (const seat of seats) seat.builtUntil = 0;
