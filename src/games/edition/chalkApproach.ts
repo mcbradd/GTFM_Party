@@ -12,7 +12,7 @@ type Preview = { idea: Idea; at: Point; selected?: Prop };
 type Body = { at: Point; shape: R.Shape; angle: number };
 type Solid = Body & { left: number; right: number; top: number; word: string; moving: boolean };
 const standing = bank - 24;
-const summit = jumpSpeed * jumpSpeed / (2 * gravity);
+const jumpHeight = jumpSpeed * jumpSpeed / (2 * gravity);
 const zero = { x: 0, y: 0 };
 
 // The collector in river.ts visits world props and this seat's own crossings.
@@ -82,9 +82,13 @@ function bankPath(scene: Scene, r: Runner, from: number, to: number, edit?: Prev
   const onBank = (x: number) => ({ x, y: standing });
   const between = solids.filter(s => crosses(s, onBank(from), onBank(to)));
   const obstacle = between[0];
+  // Sweep the whole headroom, including thin beams between the start
+  // and the apex. Only a single, low, stationary obstacle can be cleared.
+  const envelope = new R.Capsule(10 + jumpHeight / 2, 14);
   const blocked = !supported || between.length > 1 || solids.some(s =>
-    s.moving || (between.includes(s) ? s.top < bank - summit + 2 :
-      crosses(s, { x: from, y: standing - summit }, { x: to, y: standing - summit })));
+    between.includes(s) ? s.moving || s.top < bank - jumpHeight + 2 :
+      envelope.castShape({ x: from, y: standing - jumpHeight / 2 }, 0,
+        { x: to - from, y: 0 }, s.shape, s.at, s.angle, zero, 0, 1, true));
   const clear = (x: number, lift: number) => !solids.some(s =>
     crosses(s, onBank(x), { x, y: standing - lift }));
   const pickup = (b: Body, x: number, lift: number) => touches(b, x, standing - lift) && clear(x, lift);
@@ -97,7 +101,9 @@ function bankPath(scene: Scene, r: Runner, from: number, to: number, edit?: Prev
     }
     return floor;
   };
-  return { supported, blocked, obstacle, pickup, clear, support };
+  const reachable = (b: Body) => !blocked && clear(b.at.x, 0) &&
+    (pickup(b, b.at.x, 0) || pickup(b, b.at.x, jumpHeight - 2));
+  return { blocked, obstacle, pickup, clear, support, reachable };
 }
 
 function normalLaunch(scene: Scene, r: Runner, x: number) {
@@ -121,6 +127,20 @@ function obstacleDistance(s: Solid, from: number, sign: number) {
   return ((sign > 0 ? s.left : s.right) - from) * sign;
 }
 
+function jumpWindow(edge: number | undefined, r: Runner) {
+  // Aim for the crest near the middle of a stone. A late jump can
+  // slide up its near face. Do not wait for a collision to start.
+  const peak = walkSpeed * (r.sprint ? 1.5 : 1) * jumpSpeed / gravity;
+  return edge !== undefined && edge > 0 && edge <= 2 * peak / 3;
+}
+
+export function releaseChalk(scene: Scene, seat: number, route: Route) {
+  if (!route.pursuing) return;
+  const r = scene.racers[seat];
+  if (!onApproach(scene, r, r.body.translation()) || chalkSupply(scene, seat) !== route.pursuing)
+    route.pursuing = undefined;
+}
+
 export function approachChalk(scene: Scene, seat: number, route: Route, tick: number, controls: Controls) {
   const r = scene.racers[seat], p = r.body.translation();
   if (!onApproach(scene, r, p) || r.typing) return;
@@ -133,18 +153,18 @@ export function approachChalk(scene: Scene, seat: number, route: Route, tick: nu
   // Keep the ordinary run until a turn, a jump or a correction matters.
   if (!budget && (p.x < Math.min(x - 40, aim - 100) || r.ascending)) return;
   const path = bankPath(scene, r, p.x, x);
-  if (path.blocked || bag.at.y < standing - summit - 38 || !path.clear(x, 0)) return;
+  if (!path.reachable(bag)) return;
   const sign = Math.sign(dx);
   const edge = path.obstacle && obstacleDistance(path.obstacle, p.x, sign);
   const high = !path.pickup(bag, x, 0);
   const ready = scene.launchReady(r, p) && !r.ascending && !r.jumpBuffer && !r.stride;
+  if (ready && (!budget || Math.abs(p.x - aim) < 10) && normalLaunch(scene, r, p.x) &&
+      (path.pickup(bag, p.x, 0) || path.pickup(bag, p.x, 32))) return;
   if (!budget) {
     if (!path.obstacle && [aim - 10, aim + 10].every(x =>
       path.pickup(bag, x, 0) || (normalLaunch(scene, r, x) && path.pickup(bag, x, 32)))) return;
     const stopped = Math.abs(p.x - aim) < 10;
     if (!stopped && (edge === undefined || edge > 85) && (!high || Math.abs(dx) > 35)) return;
-    if (ready && normalLaunch(scene, r, p.x) &&
-        (path.pickup(bag, p.x, 0) || path.pickup(bag, p.x, 32))) return;
   }
   const attempt = budget ?? { first: tick, steps: 0 };
   route.pursuits.set(item, attempt);
@@ -152,8 +172,8 @@ export function approachChalk(scene: Scene, seat: number, route: Route, tick: nu
   route.pursuing = item;
   // Ensure lateral steering is present both before and on the jump edge.
   // A neutral press would take a line or consume the runner's height kit.
-  const leap = edge !== undefined && edge > 0 && edge <= (r.sprint ? 98 : 66);
-  const reach = high && Math.abs(dx) <= 35 && path.clear(p.x, summit);
+  const leap = jumpWindow(edge, r);
+  const reach = high && Math.abs(dx) <= 35 && path.clear(p.x, jumpHeight);
   const direction = (reach && ready && Math.abs(dx) < 4 ? Math.sign(controls.direction) || 1
     : Math.abs(dx) < 4 ? 0 : sign);
   return { direction, up: !!direction && ready && !controls.up && (leap || reach) &&
@@ -187,7 +207,7 @@ export function chalkPlacement(scene: Scene, edit?: Preview, selecting = false, 
   const path = bankPath(scene, r, center, bag.at.x, edit);
   const floor = path.support(bag);
   let label = "Chalk · Check approach";
-  if (!path.blocked && path.clear(bag.at.x, 0)) {
+  if (path.reachable(bag)) {
     if (path.obstacle) label = "Chalk · beyond " + path.obstacle.word;
     else if (path.pickup(bag, bag.at.x, 0))
       label = bag.at.x <= center + 10 ? "Chalk · on the run" : "Chalk · past launch";
@@ -221,17 +241,16 @@ export function chalkAdvice(scene: Scene, seat: number, controls: Controls, mill
   const launch = normalLaunch(scene, r, p.x);
   const onLine = launch === "Rope";
   const reaches = bag && launch && path.pickup(bag, p.x, 32);
-  if (ready && (reaches || onLine)) {
+  if (ready && Math.abs(standing - p.y) <= 2 && (reaches || onLine)) {
     const action = releaseHint(controls) || "↑ " + launch;
     return action + " · " + where;
   }
   const block = path.obstacle;
   const location = where + (block ? " · " + block.word : "");
-  if (path.blocked || !path.clear(x, 0) || (bag && bag.at.y < standing - summit - 38)) return location;
+  if (path.blocked || !path.clear(x, 0) || (bag && !path.reachable(bag))) return location;
   const edge = block && obstacleDistance(block, p.x, sign);
   const raised = bag && !path.pickup(bag, x, 0);
-  const jump = (edge !== undefined && edge > 0 && edge <= (r.sprint ? 98 : 66)) ||
-    (raised && Math.abs(dx) <= 35 && path.clear(p.x, summit));
+  const jump = jumpWindow(edge, r) || (raised && Math.abs(dx) <= 35 && path.clear(p.x, jumpHeight));
   if (jump && ready) {
     const arrow = (sign || Math.sign(controls.direction) || 1) < 0 ? "←" : "→";
     if (controls.up || controls.jumpButton || controls.down)

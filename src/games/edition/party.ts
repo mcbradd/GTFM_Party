@@ -2,7 +2,7 @@ import { anchorPosition, attachmentLabel } from "./attachments";
 import { typingSpeed, typingTime } from "./typing";
 import { randomRoll, preference, choices, buildPriorities, recoveryChoices, jumpChoices, buildLimit } from "./raceChoices";
 import { advanceMillRoute, chalkCue, millRoute, recoverySite, releaseHint } from "./millRoute";
-import { approachChalk, chalkAdvice, chalkPlacement, chalkSupply } from "./chalkApproach";
+import { approachChalk, chalkAdvice, chalkPlacement, chalkSupply, releaseChalk } from "./chalkApproach";
 import { hints, highTools } from "./raceTools";
 import R from "@dimforge/rapier2d-deterministic-compat";
 import { instruments } from "../../audio/instruments";
@@ -2304,6 +2304,9 @@ export async function play() {
   };
   canvas.onpointerleave = () => {
     inspectPoint = undefined;
+    // A touch release also fires pointerleave. Keep the refused position
+    // until a new edit or cancellation replaces it.
+    if (placementAdvice()?.denied) return;
     pos = undefined;
   };
   function freeParcelAllowed(at: Point) {
@@ -2330,7 +2333,9 @@ export async function play() {
     if (phase !== "build" || input.hidden || aiming || sandbox) return;
     const idea = piece();
     if (!idea?.climbingChalk && !scene.props.some(p => p.climbingChalk)) return;
+    if (!idea && selected) return chalkPlacement(scene, undefined, true, true);
     if (!pos || !idea) return chalkPlacement(scene, undefined, idea?.climbingChalk);
+    if (!selected && !idea.climbingChalk && pos.x < scene.terrain.mill) return chalkPlacement(scene);
     const denied = !fits(pos) || !!claimLayout(editedLayout(idea)) ||
       (!!selected && scene.parcelCarrier === selected && !canCarryParcel(idea));
     return chalkPlacement(scene, { idea, at: pos, selected }, idea.climbingChalk, denied);
@@ -3359,10 +3364,7 @@ export async function play() {
       status.textContent = notices.join(" / ") + (events.length ? " / " + status.textContent : "");
     ticks++;
     scene.racers.forEach((r, i) => {
-      const mill = millRoutes[i];
-      if (mill.pursuing && (r.finished || r.rested !== bank || r.body.translation().y > bank ||
-          r.rising || r.tether || r.mode || r.cargo || chalkSupply(scene, i) !== mill.pursuing))
-        mill.pursuing = undefined;
+      releaseChalk(scene, i, millRoutes[i]);
       if (room?.seat === 0)
         targets[ticks % staleTicks][i] = [0,
           pieceId(i, r.mode?.item ?? r.target),
@@ -3516,7 +3518,7 @@ export async function play() {
     view.overview(context, display ?? scene, chalkEdit?.center);
     context.restore();
     if (touchAim !== undefined && pos && phase === "build")
-      lens(view.project(pos), aimAllowed(pos));
+      lens(view.project(pos), !chalkEdit?.denied && aimAllowed(pos));
     requestAnimationFrame(frame);
   }
   if (room) {

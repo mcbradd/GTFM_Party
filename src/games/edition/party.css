@@ -438,6 +438,22 @@ main:has(.touching) > p {
 .placement-lens[hidden] {
   display: none;
 }
+/* Keep the lens clear of the six badges, and keep the preview anchored
+   when Remove and Cancel become available during a chalk edit. */
+.play-surface:has(#chalkPlacement:not([hidden])) .placement-lens {
+  top: auto;
+  bottom: max(84px, 18dvh);
+}
+.portrait-test:has(#chalkPlacement:not([hidden])) .placement-lens {
+  bottom: 12px;
+}
+.portrait-test:has(#chalkPlacement:not([hidden])) nav {
+  gap: 3px;
+}
+.portrait-test:has(#chalkPlacement:not([hidden])) nav button {
+  padding-inline: 3px;
+  font-size: 11px;
+}
 
 #raceRoom {
   color: #fff8df;
