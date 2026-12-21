@@ -48,7 +48,7 @@ assert(
     Number.isInteger(sill) ||
     Number.isInteger(cap) ||
     Number.isInteger(shift) ||
-    ["control", "center", "mirror", "near", "far", "narrow", "wide", "span730", "span760"].includes(
+    ["control", "center", "mirror", "near", "far", "narrow", "wide", "span730", "span760", "minus120", "minus60", "log96", "log192", "log96away", "log72", "bedlog"].includes(
       arm,
     ),
 );
@@ -98,6 +98,16 @@ function transform(source, id) {
   }
   if (id.endsWith("/edition/terrain.ts")) {
     if (startX) patch("x: near - 205,", `x: extended ? ${startX} : near - 205,`);
+    if (arm === "minus120" || arm === "minus60")
+      patch("610 + ((seed * 137 + Math.floor(seed / 6)) % 7) * 30",
+        `(610 + ((seed * 137 + Math.floor(seed / 6)) % 7) * 30 - ${arm === "minus120" ? 120 : 60})`);
+    if (arm === "bedlog")
+      patch('x: log - 66, width: 132, y: bank - 46, bottom: bank',
+        'x: left + width / 2 - 66, width: 132, y: bank + 50, bottom: bank + 96');
+    if (arm === "log96" || arm === "log192" || arm === "log96away" || arm === "log72")
+      patch("const log = upstream ? left - 144 : creek.right + 176;",
+        `const log = upstream ? left - 144 + ${arm === "log96away" ? -96 : arm === "log72" ? 72 : arm === "log96" ? 96 : 192} : creek.right + 176 - ${arm === "log96away" ? -96 : arm === "log72" ? 72 : arm === "log96" ? 96 : 192};`);
+
     // Append a rock to the shared physical terrain list. It participates in
     // placement, contacts, drawing, line casts and the usual obstacle check.
     if (freight)
@@ -173,6 +183,20 @@ function transform(source, id) {
           return false;
         }`,
       );
+  }
+  if (id.endsWith("/edition/river.ts")) {
+    after("const underfoot = hit?.collider.parent()?.handle;", `
+      const log=terrain.path?.solids.find(s=>s.kind==="log");
+      const hitPos=hit?.collider.translation();
+      if(log && hitPos && Math.abs(hitPos.x-(log.x+log.width/2))<0.1 &&
+          Math.abs(hitPos.y-(log.y+log.bottom)/2)<0.1){
+        const runner=racers.find(other=>other.body===hero);
+        if(runner){
+          const record=runner.logSupport??={first:raceTick,last:raceTick,ticks:0,startX:p.x,endX:p.x};
+          record.last=raceTick;record.ticks++;record.endX=p.x;
+        }
+      }
+    `);
   }
   if (shore && id.endsWith("/edition/river.ts")) {
     // travel() sees real grounding and the pre-integration body center. A
@@ -258,6 +282,18 @@ function transform(source, id) {
           t.firstDry=[ticks,p.x];
         if(p.x>=right && !t.secondDry && r.rested===bank && scene.launchReady(r,p))
           t.secondDry=[ticks,p.x];
+        if(r.mode?.kind==="Climb" && r.mode.item.climbPath==="cable"){
+          const item=r.mode.item, progress=r.mode.progress;
+          if(!r.cableObservation || r.cableObservation.item!==item){
+            const entry=[ticks,item.name,item.creator??null,progress,progress,p.x,p.x,0,0,0];
+            (t.cables??=[]).push(entry);r.cableObservation={item,entry};
+          }
+          const e=r.cableObservation.entry;
+          if(progress>e[4])e[7]++;
+          if(progress<e[4])e[8]++;
+          if(p.x!==e[6])e[9]+=p.x-e[6];
+          e[4]=progress;e[6]=p.x;
+        }else r.cableObservation=null;
         for(const piece of [r.standing,r.mode?.item]){
           if(!piece)continue;
           const used=t.supports??=[];
@@ -303,7 +339,7 @@ function transform(source, id) {
         racers:scene.racers.map((r,i)=>({
           ...r.trace, finish:seats[i].finish,
           inlet:r.inlet,
-          bankUse:r.bankUse,
+          bankUse:r.bankUse,logSupport:r.logSupport,
           built:scene.buildsBySeat[i].map(p=>p.name),
           used:scene.buildsBySeat[i].filter(p=>r.assists.has(p.useKey)).map(p=>p.name),
           assists:r.assists.size,at:r.finished?null:[r.body.translation().x,r.body.translation().y],
@@ -428,7 +464,7 @@ async function run(room) {
     await page.addInitScript((seed) => (globalThis.demoRoom = seed), room);
     await page.goto(server.resolvedUrls.local[0]);
     await page.click("#demo");
-    timer = setTimeout(() => fail(Error(`observer timeout ${room}`)), 120000);
+    timer = setTimeout(() => fail(Error(`observer timeout ${room}`)), Number(process.env.DEMO_TIMEOUT ?? 120000));
     await done;
     verify(rows, room);
     const bytes = gzipSync(JSON.stringify({ room, arm, rows }));
