@@ -1,0 +1,86 @@
+[
+  {
+    "name": "control",
+    "sill": 0,
+    "x": 135,
+    "left": 290,
+    "reach": 247.33333333333334,
+    "legal": 126,
+    "spawns": 756,
+    "refused": [],
+    "crests": 0
+  },
+  {
+    "name": "start75",
+    "sill": 0,
+    "x": 75,
+    "left": 290,
+    "reach": 247.33333333333334,
+    "legal": 126,
+    "spawns": 756,
+    "refused": [],
+    "crests": 0
+  },
+  {
+    "name": "start105",
+    "sill": 0,
+    "x": 105,
+    "left": 290,
+    "reach": 247.33333333333334,
+    "legal": 126,
+    "spawns": 756,
+    "refused": [],
+    "crests": 0
+  },
+  {
+    "name": "start165",
+    "sill": 0,
+    "x": 165,
+    "left": 290,
+    "reach": 247.33333333333334,
+    "legal": 126,
+    "spawns": 756,
+    "refused": [],
+    "crests": 0
+  },
+  {
+    "name": "sill16",
+    "sill": 16,
+    "x": 135,
+    "left": 290,
+    "solid": {
+      "kind": "rock",
+      "attachmentPoint": "Single",
+      "rigidity": 10,
+      "x": 290,
+      "width": 50,
+      "y": 304,
+      "bottom": 320
+    },
+    "reach": 256.7290788442527,
+    "legal": 126,
+    "spawns": 756,
+    "refused": [],
+    "crests": 126
+  },
+  {
+    "name": "sill32",
+    "sill": 32,
+    "x": 135,
+    "left": 290,
+    "solid": {
+      "kind": "rock",
+      "attachmentPoint": "Single",
+      "rigidity": 10,
+      "x": 290,
+      "width": 50,
+      "y": 288,
+      "bottom": 320
+    },
+    "reach": 265.3664850947688,
+    "legal": 126,
+    "spawns": 756,
+    "refused": [],
+    "crests": 126
+  }
+]
