@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+524.1** · [0c52dc0](https://github.com/mcbradd/GTFM_Party/commit/0c52dc065fa618e472602260981d60a312594462) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50759273512) · Built 2026-12-21T08:21:57.815Z
+Verified **v0.1.2+525.1** · [efd475c](https://github.com/mcbradd/GTFM_Party/commit/efd475cf1cf19fc1442f47e50a48e3124e85209a) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50762035207) · Built 2026-12-21T08:39:34.926Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-21 | [efd475c](https://github.com/mcbradd/GTFM_Party/commit/efd475cf1cf19fc1442f47e50a48e3124e85209a) | Require hand-tied loose lines and spend each race ascent kit once (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [0c52dc0](https://github.com/mcbradd/GTFM_Party/commit/0c52dc065fa618e472602260981d60a312594462) | Hold Demo's shot inside the middle two thirds and ease group pans and zoom (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [ea3c9b2](https://github.com/mcbradd/GTFM_Party/commit/ea3c9b204d735c65e3e32480fd9e7937ed120be9) | Reopen sandbox seats after an abrupt tab disconnect (&#35;42) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [c7915ee](https://github.com/mcbradd/GTFM_Party/commit/c7915ee23586ab4c95b95f5515432e34df7d2400) | Support direct shared placement, long item lists and returning guests (&#35;42) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [b96ea94](https://github.com/mcbradd/GTFM_Party/commit/b96ea9472ccdd5cbc6746bc412f29fa2784136a2) | Format sandbox history batching (&#35;42) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-21 | [72e0c2d](https://github.com/mcbradd/GTFM_Party/commit/72e0c2d22ba56a6628ff0366c70ba6b488e1abf3) | Spawn physical sandbox objects unless a collectible is requested (&#35;42) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
