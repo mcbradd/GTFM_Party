@@ -162,9 +162,10 @@ export function transform(source, id) {
   return source;
 }
 
-export async function startBrowser(port) {
+export async function startBrowser(port, observer) {
   const config = { build: { outDir: "test-results/level-study/"+port, emptyOutDir: true }, logLevel:"error" };
-  await build({...config, plugins:[{ name:"level-study", enforce:"pre", transform }]});
+  await build({...config, plugins:[{ name:"level-study", enforce:"pre", transform },
+    ...(observer ? [{name:"level-observer",enforce:"pre",transform:observer}] : [])]});
   const server = await preview({...config, preview:{port, strictPort:true, host:"127.0.0.1"}});
   const browser = await chromium.launch();
   async function worker(seconds = 45) {
