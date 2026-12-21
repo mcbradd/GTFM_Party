@@ -2,12 +2,12 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+530.1** · [a8dddaf](https://github.com/mcbradd/GTFM_Party/commit/a8dddaf643a884286489020ef97e6d45395f59d0) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50768353822) · Built 2026-12-21T09:18:30.367Z
+Verified **v0.1.2+531.1** · [6515e70](https://github.com/mcbradd/GTFM_Party/commit/6515e701331f46fb97940c3d0ab8874729877351) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50815492654) · Built 2026-12-21T13:52:33.669Z
 
 Thanks to everyone who helped ship GTFM_Party. Each human-authored commit in this release’s history earns **one point** for its GitHub author, including code, tests, design, documentation and Studio deliveries. Merge commits and bots earn none. A squash counts once. Unlinked authors appear by commit until GitHub links their account. These credits are separate from race scores.
 
 | Contributor | Points |
 | --- | ---: |
-| [@mcbradd](https://github.com/mcbradd) | 834 |
+| [@mcbradd](https://github.com/mcbradd) | 882 |
 
 [See every point and its commit](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md)

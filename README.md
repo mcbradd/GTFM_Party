@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+530.1** · [a8dddaf](https://github.com/mcbradd/GTFM_Party/commit/a8dddaf643a884286489020ef97e6d45395f59d0) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50768353822) · Built 2026-12-21T09:18:30.367Z
+Verified **v0.1.2+531.1** · [6515e70](https://github.com/mcbradd/GTFM_Party/commit/6515e701331f46fb97940c3d0ab8874729877351) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50815492654) · Built 2026-12-21T13:52:33.669Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
-| 2026-12-21 | [a8dddaf](https://github.com/mcbradd/GTFM_Party/commit/a8dddaf643a884286489020ef97e6d45395f59d0) | Require a new jump press before spending another climbing dose (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-21 | [3e9d6b9](https://github.com/mcbradd/GTFM_Party/commit/3e9d6b9713c7af5de8a93e5c8c8f2264661ef976) | Verify finite chalk supplies and route six racers to the pickup (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-21 | [3d19d14](https://github.com/mcbradd/GTFM_Party/commit/3d19d14a0471e9f34b8f124e79787ce45a0eff71) | Require actual equipment for each terrain ascent (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-21 | [2f54637](https://github.com/mcbradd/GTFM_Party/commit/2f546376fa458e67697b920b8262bb6a7349bc57) | Wait for footing and hold CPU position through bumps while typing (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-21 | [59354b5](https://github.com/mcbradd/GTFM_Party/commit/59354b5e66fc27315082e460610f1880abddbd37) | Stop each CPU's stride, drift and queued jump while typing (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-21 | [6515e70](https://github.com/mcbradd/GTFM_Party/commit/6515e701331f46fb97940c3d0ab8874729877351) | Link the signed mill spec, independent reviews and paired results from the study index (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-21 | [79b91c9](https://github.com/mcbradd/GTFM_Party/commit/79b91c9b101bc9fe1d25cf72ae540250ada76953) | Record all paired cohorts, accepted grips and deadline tradeoffs (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-21 | [1b66b48](https://github.com/mcbradd/GTFM_Party/commit/1b66b48338f2bbcbe244e65663a9fa98f23c1073) | Follow the summit anchor prompt to a scored finish and rerun the peer checks (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-21 | [ece7c4a](https://github.com/mcbradd/GTFM_Party/commit/ece7c4afffc9c04aaf1584237478120113c22037) | Check final-word placement contact and the untried summit brake cue (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-21 | [8e64b31](https://github.com/mcbradd/GTFM_Party/commit/8e64b319583655e3099cbf213ea9a0220c8720b5) | Replay all discovery timing exceptions at the longer deadline (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
