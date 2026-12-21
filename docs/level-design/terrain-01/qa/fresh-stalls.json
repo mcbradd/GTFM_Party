@@ -1,0 +1,551 @@
+{
+  "rounds": 241,
+  "qualifying": 4,
+  "pairs": [
+    [
+      36939,
+      1,
+      [
+        2
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        6
+      ]
+    ],
+    [
+      36990,
+      6,
+      [
+        6
+      ],
+      [
+        1,
+        3,
+        6
+      ]
+    ],
+    [
+      39693,
+      5,
+      [
+        2
+      ],
+      [
+        2,
+        4
+      ]
+    ],
+    [
+      42298,
+      4,
+      [
+        2
+      ],
+      [
+        1,
+        2,
+        3,
+        4
+      ]
+    ]
+  ],
+  "stalls": [
+    {
+      "room": 42231,
+      "turn": 1,
+      "ticks": 14400,
+      "liveFinish": [
+        4112,
+        4792,
+        4391,
+        4109,
+        6310,
+        4120
+      ],
+      "stranded": [
+        {
+          "seat": 5,
+          "assists": 2,
+          "used": [
+            "equip ski",
+            "equip jet"
+          ],
+          "credits": [
+            [
+              1,
+              [],
+              0,
+              320,
+              135,
+              null
+            ],
+            [
+              848,
+              [
+                "ski"
+              ],
+              0,
+              320,
+              140.20831298828125,
+              "skate"
+            ],
+            [
+              4152,
+              [
+                "ski",
+                "jet"
+              ],
+              0,
+              320,
+              3053.515625,
+              "thrust"
+            ]
+          ],
+          "at": [
+            3102.5087890625,
+            -2328.994140625
+          ],
+          "pathTail": [
+            [
+              14370,
+              3102.5087890625,
+              -2328.994140625,
+              0,
+              10,
+              null,
+              null,
+              null,
+              2
+            ],
+            [
+              14400,
+              3102.5087890625,
+              -2328.994140625,
+              0,
+              10,
+              null,
+              null,
+              null,
+              2
+            ]
+          ],
+          "draws": [
+            {
+              "phrase": "equip ski",
+              "accepted": true,
+              "conflicts": []
+            },
+            {
+              "phrase": "equip snorkel",
+              "accepted": true,
+              "conflicts": []
+            },
+            {
+              "phrase": "equip jet",
+              "accepted": true,
+              "conflicts": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "room": 55428,
+      "turn": 4,
+      "ticks": 14400,
+      "liveFinish": [
+        4079,
+        4006,
+        4003,
+        3984,
+        4992,
+        3969
+      ],
+      "stranded": [
+        {
+          "seat": 1,
+          "assists": 2,
+          "used": [
+            "equip bicycle",
+            "equip basketball"
+          ],
+          "credits": [
+            [
+              1,
+              [],
+              0,
+              320,
+              135,
+              null
+            ],
+            [
+              374,
+              [
+                "bicycle"
+              ],
+              0,
+              320,
+              140.177490234375,
+              "pedal"
+            ],
+            [
+              2412,
+              [
+                "bicycle",
+                "basketball"
+              ],
+              0,
+              320,
+              3073.137939453125,
+              "bounce"
+            ]
+          ],
+          "at": [
+            3102.720947265625,
+            -2328.994140625
+          ],
+          "pathTail": [
+            [
+              14370,
+              3102.720947265625,
+              -2328.994140625,
+              0,
+              10,
+              null,
+              null,
+              null,
+              2
+            ],
+            [
+              14400,
+              3102.720947265625,
+              -2328.994140625,
+              0,
+              10,
+              null,
+              null,
+              null,
+              2
+            ]
+          ],
+          "draws": [
+            {
+              "phrase": "equip bicycle",
+              "accepted": true,
+              "conflicts": []
+            },
+            {
+              "phrase": "equip basketball",
+              "accepted": true,
+              "conflicts": []
+            },
+            {
+              "phrase": "long zip line",
+              "accepted": false,
+              "reason": "no reachable route",
+              "conflicts": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "room": 65145,
+      "turn": 5,
+      "ticks": 14400,
+      "liveFinish": [
+        3786,
+        3899,
+        5280,
+        5014,
+        4680,
+        4025
+      ],
+      "stranded": [
+        {
+          "seat": 3,
+          "assists": 2,
+          "used": [
+            "banana",
+            "equip pogo stick"
+          ],
+          "credits": [
+            [
+              1,
+              [],
+              0,
+              320,
+              135,
+              null
+            ],
+            [
+              1009,
+              [
+                "banana"
+              ],
+              0,
+              320,
+              137.33331298828125,
+              null
+            ],
+            [
+              3673,
+              [
+                "banana",
+                "pogo stick"
+              ],
+              0,
+              320,
+              3072.437744140625,
+              "spring"
+            ]
+          ],
+          "at": [
+            3196.087158203125,
+            -2328.994140625
+          ],
+          "pathTail": [
+            [
+              14370,
+              3196.087158203125,
+              -2328.994140625,
+              0,
+              10,
+              null,
+              null,
+              null,
+              2
+            ],
+            [
+              14400,
+              3196.087158203125,
+              -2328.994140625,
+              0,
+              10,
+              null,
+              null,
+              null,
+              2
+            ]
+          ],
+          "draws": [
+            {
+              "phrase": "bridge",
+              "accepted": false,
+              "reason": "no legal placement",
+              "conflicts": []
+            },
+            {
+              "phrase": "runway",
+              "accepted": false,
+              "reason": "no legal placement",
+              "conflicts": []
+            },
+            {
+              "phrase": "banana",
+              "accepted": true,
+              "conflicts": []
+            },
+            {
+              "phrase": "equip pogo stick",
+              "accepted": true,
+              "conflicts": []
+            },
+            {
+              "phrase": "equip suit",
+              "accepted": true,
+              "conflicts": []
+            }
+          ]
+        },
+        {
+          "seat": 4,
+          "assists": 2,
+          "used": [
+            "equip shoe",
+            "equip ladder"
+          ],
+          "credits": [
+            [
+              1,
+              [],
+              0,
+              320,
+              135,
+              null
+            ],
+            [
+              608,
+              [
+                "shoe"
+              ],
+              0,
+              320,
+              140.566650390625,
+              "stride"
+            ],
+            [
+              3384,
+              [
+                "shoe",
+                "ladder"
+              ],
+              0,
+              320,
+              3074.77001953125,
+              "step"
+            ]
+          ],
+          "at": [
+            3195.59423828125,
+            -2328.994140625
+          ],
+          "pathTail": [
+            [
+              14370,
+              3195.59423828125,
+              -2328.994140625,
+              0,
+              10,
+              null,
+              null,
+              null,
+              2
+            ],
+            [
+              14400,
+              3195.59423828125,
+              -2328.994140625,
+              0,
+              10,
+              null,
+              null,
+              null,
+              2
+            ]
+          ],
+          "draws": [
+            {
+              "phrase": "equip shoe",
+              "accepted": true,
+              "conflicts": []
+            },
+            {
+              "phrase": "equip hose",
+              "accepted": true,
+              "conflicts": []
+            },
+            {
+              "phrase": "equip ladder",
+              "accepted": true,
+              "conflicts": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "room": 65448,
+      "turn": 3,
+      "ticks": 14400,
+      "liveFinish": [
+        4312,
+        4578,
+        3948,
+        4629,
+        3991,
+        4263
+      ],
+      "stranded": [
+        {
+          "seat": 6,
+          "assists": 2,
+          "used": [
+            "equip brake",
+            "equip stairs"
+          ],
+          "credits": [
+            [
+              1,
+              [],
+              0,
+              320,
+              135,
+              null
+            ],
+            [
+              619,
+              [
+                "brake"
+              ],
+              0,
+              320,
+              738.2848510742188,
+              "brake"
+            ],
+            [
+              2528,
+              [
+                "brake",
+                "stairs"
+              ],
+              0,
+              320,
+              3051.820068359375,
+              "step"
+            ]
+          ],
+          "at": [
+            3219.796630859375,
+            -2328.994140625
+          ],
+          "pathTail": [
+            [
+              14370,
+              3219.796630859375,
+              -2328.994140625,
+              0,
+              10,
+              null,
+              null,
+              null,
+              2
+            ],
+            [
+              14400,
+              3219.796630859375,
+              -2328.994140625,
+              0,
+              10,
+              null,
+              null,
+              null,
+              2
+            ]
+          ],
+          "draws": [
+            {
+              "phrase": "equip brake",
+              "accepted": true,
+              "conflicts": []
+            },
+            {
+              "phrase": "equip stairs",
+              "accepted": true,
+              "conflicts": []
+            },
+            {
+              "phrase": "equip surfboard",
+              "accepted": true,
+              "conflicts": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

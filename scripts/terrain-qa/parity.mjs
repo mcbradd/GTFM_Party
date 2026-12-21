@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 const [np,hp,out]=process.argv.slice(2), nb=readFileSync(np),hb=readFileSync(hp);
 const n=JSON.parse(gunzipSync(nb)),h=JSON.parse(gunzipSync(hb));
 const sha=b=>createHash('sha256').update(b).digest('hex');
-assert.equal(n.src,'6381dfd48f9ac21c5e9e6b5edb8a6e7e30537a95');
+assert.equal(n.src,process.env.SRC_TREE??'6381dfd48f9ac21c5e9e6b5edb8a6e7e30537a95');
 assert.equal(n.room,h.room);assert.deepEqual(n.errors,[]);
 const canonical=a=>a.map(s=>s.replace(/^(equip |fixed |long )/,'').replace(/^wings$/,'wing')).sort();
 const checked=n.completed.map(r=>{
