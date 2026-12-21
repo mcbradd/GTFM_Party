@@ -14,20 +14,12 @@ assert.ok(["common", "fresh"].includes(panel));
 mkdirSync(destination);
 const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const json = (name, data) =>
-  writeFileSync(join(destination, name), JSON.stringify(data, null, 2) + "\n", {
-    flag: "wx",
-  });
+  writeFileSync(join(destination, name), JSON.stringify(data, null, 2) + "\n", { flag: "wx" });
 const read = (path) => JSON.parse(readFileSync(path, "utf8"));
 const digest = (x) =>
-  sha(
-    JSON.stringify(x, (k, v) =>
-      k === "intervals" || k === "startedMs" ? undefined : v,
-    ),
-  );
+  sha(JSON.stringify(x, (k, v) => (k === "intervals" || k === "startedMs" ? undefined : v)));
 const cli = (...args) =>
-  JSON.parse(
-    execFileSync(process.execPath, ["scripts/level-analysis.mjs", ...args]),
-  );
+  JSON.parse(execFileSync(process.execPath, ["scripts/level-analysis.mjs", ...args]));
 const sum = (x) => x.reduce((a, b) => a + b, 0);
 const average = (x) => (x.length ? sum(x) / x.length : null);
 const range = (values) => ({
@@ -38,8 +30,7 @@ const range = (values) => ({
 });
 const seats = [0, 1, 2, 3, 4, 5];
 const start = (r) => Math.min(...r.racers.map((p) => p.finish ?? Infinity));
-const code = (p) =>
-  JSON.stringify([p.waterTicks.map((t) => t > 0), p.route.map((e) => e[5])]);
+const code = (p) => JSON.stringify([p.waterTicks.map((t) => t > 0), p.route.map((e) => e[5])]);
 const near = (r, at = start(r)) =>
   r.racers.filter((p) => p.finish !== null && p.finish <= at + 120);
 const diverse = (r, at) => new Set(near(r, at).map(code)).size >= 2;
@@ -72,9 +63,7 @@ function paired(a, b) {
 
 function load(dir, seconds, profiles) {
   const byRoom = profiles.map((profile) => {
-    const rows = gunzipSync(
-      readFileSync(join(dir, "levels", profile + ".jsonl.gz")),
-    )
+    const rows = gunzipSync(readFileSync(join(dir, "levels", profile + ".jsonl.gz")))
       .toString()
       .trim()
       .split("\n")
@@ -101,11 +90,7 @@ function metrics(rows) {
   const all = rows.flatMap((r) =>
     r.racers.map((p, seat) => {
       const c = p.climbs.find(
-        (e) =>
-          p.route[0] &&
-          e.tick > p.route[0][0] &&
-          e.before > 0 &&
-          e.after === e.before - 1,
+        (e) => p.route[0] && e.tick > p.route[0][0] && e.before > 0 && e.after === e.before - 1,
       );
       const side = classify(p, seat, r.geometry);
       return {
@@ -139,20 +124,16 @@ function metrics(rows) {
     right: count(arr, (e) => e.side === "right"),
   });
   const families = Object.fromEntries(
-    Object.entries(Object.groupBy(rows, (r) => r.profile % 6)).map(
-      ([family, g]) => [
-        family,
-        {
-          races: g.length,
-          finished: sum(
-            g.map((r) => count(r.racers, (p) => p.finish !== null)),
-          ),
-          maker: count(g, (r) => r.racers[r.maker].finish !== null),
-          spatial: sum(g.map(closePiers)),
-          coarse: count(g, (r) => diverse(r)),
-        },
-      ],
-    ),
+    Object.entries(Object.groupBy(rows, (r) => r.profile % 6)).map(([family, g]) => [
+      family,
+      {
+        races: g.length,
+        finished: sum(g.map((r) => count(r.racers, (p) => p.finish !== null))),
+        maker: count(g, (r) => r.racers[r.maker].finish !== null),
+        spatial: sum(g.map(closePiers)),
+        coarse: count(g, (r) => diverse(r)),
+      },
+    ]),
   );
   return {
     families,
@@ -165,10 +146,7 @@ function metrics(rows) {
     classified: classified.length,
     unclassified: all.length - classified.length,
     splits,
-    tiedFirst: count(
-      rows,
-      (r) => count(r.racers, (p) => p.finish === start(r)) >= 2,
-    ),
+    tiedFirst: count(rows, (r) => count(r.racers, (p) => p.finish === start(r)) >= 2),
     tiedAnywhere: count(rows, (r) => {
       const t = r.racers.map((p) => p.finish).filter((t) => t !== null);
       return new Set(t).size < t.length;
@@ -176,13 +154,8 @@ function metrics(rows) {
     wiped: count(rows, (r) => !Number.isFinite(start(r))),
     coarse: count(rows, (r) => diverse(r)),
     refused: sum(rows.map((r) => count(r.draws, (d) => d.accepted === false))),
-    pending: sum(
-      rows.map((r) => count(r.draws, (d) => d.submitted === undefined)),
-    ),
-    summitShort: count(
-      all,
-      (e) => e.p.finish === null && e.p.roof && e.p.assists < 3,
-    ),
+    pending: sum(rows.map((r) => count(r.draws, (d) => d.submitted === undefined))),
+    summitShort: count(all, (e) => e.p.finish === null && e.p.roof && e.p.assists < 3),
   };
 }
 
@@ -200,18 +173,8 @@ function exceptions(rows, next) {
     pointChanges: [],
     laterQualifyingCredit: [],
   };
-  const splitCheck = {
-    uniqueFirst: 0,
-    unequalPair: 0,
-    slowerFirst: 0,
-    slowerAll: 0,
-  };
-  const bySeat = seats.map(() => ({
-    earlier: 0,
-    later: 0,
-    beatsGained: 0,
-    beatsLost: 0,
-  }));
+  const splitCheck = { uniqueFirst: 0, unequalPair: 0, slowerFirst: 0, slowerAll: 0 };
+  const bySeat = seats.map(() => ({ earlier: 0, later: 0, beatsGained: 0, beatsLost: 0 }));
   // Losing a point can mean an opponent caught up even as this racer improved.
   // Audit each opponent separately, in the analyzer's slowest-to-fastest order.
   const bySpeed = seats.map(() => ({
@@ -246,22 +209,15 @@ function exceptions(rows, next) {
     if (closePiers(s)) {
       const first = start(s);
       const side = s.racers.map((p, j) =>
-        p.finish !== null && p.finish <= first + 120
-          ? classify(p, j, s.geometry)
-          : null,
+        p.finish !== null && p.finish <= first + 120 ? classify(p, j, s.geometry) : null,
       );
       if (count(bt, (t) => t === first) === 1) splitCheck.uniqueFirst++;
       if (
-        side.some(
-          (a, j) =>
-            a === "left" &&
-            side.some((b, k) => b === "right" && bt[j] !== bt[k]),
-        )
+        side.some((a, j) => a === "left" && side.some((b, k) => b === "right" && bt[j] !== bt[k]))
       )
         splitCheck.unequalPair++;
       if (first > start(r)) splitCheck.slowerFirst++;
-      if (bt.every((t, j) => (t ?? Infinity) > (at[j] ?? Infinity)))
-        splitCheck.slowerAll++;
+      if (bt.every((t, j) => (t ?? Infinity) > (at[j] ?? Infinity))) splitCheck.slowerAll++;
     }
     if (diverse(r) !== diverse(s)) {
       const unchanged = r.racers.every((p, j) => code(p) === code(s.racers[j]));
@@ -286,8 +242,7 @@ function exceptions(rows, next) {
       const status = bySeat[seat];
       if ((p.finish ?? Infinity) > (q.finish ?? Infinity)) status.earlier++;
       if ((p.finish ?? Infinity) < (q.finish ?? Infinity)) status.later++;
-      const beats = (times) =>
-        count(times, (t) => (t ?? Infinity) > (times[seat] ?? Infinity));
+      const beats = (times) => count(times, (t) => (t ?? Infinity) > (times[seat] ?? Infinity));
       const delta = beats(bt) - beats(at);
       if (delta > 0) status.beatsGained += delta;
       else status.beatsLost -= delta;
@@ -308,14 +263,9 @@ function exceptions(rows, next) {
       }
       if (p.finish !== null && q.finish === null) out.lost.push({ k, p, q });
       if (p.finish === null && q.finish !== null) out.gained.push({ k, p, q });
-      if (p.finish !== null && q.finish !== null)
-        saved.push(p.finish - q.finish);
+      if (p.finish !== null && q.finish !== null) saved.push(p.finish - q.finish);
       if (r.scores[seat] !== s.scores[seat])
-        out.pointChanges.push({
-          k,
-          pair,
-          points: [r.scores[seat], s.scores[seat]],
-        });
+        out.pointChanges.push({ k, pair, points: [r.scores[seat], s.scores[seat]] });
       const missing = keys(p).filter((key) => !keys(q).includes(key));
       if (missing.length)
         out.missingKeys.push({
@@ -327,19 +277,8 @@ function exceptions(rows, next) {
           built: [p.built, q.built],
         });
       if (code(p) !== code(q))
-        out.routeChanges.push({
-          k,
-          pair,
-          route: [code(p), code(q)],
-          timing: [p.route, q.route],
-        });
-      for (const field of [
-        "farTick",
-        "bankTick",
-        "millTick",
-        "chalkTick",
-        "topTick",
-      ])
+        out.routeChanges.push({ k, pair, route: [code(p), code(q)], timing: [p.route, q.route] });
+      for (const field of ["farTick", "bankTick", "millTick", "chalkTick", "topTick"])
         if (p[field] && !q[field]) out.lostCheckpoint.push({ k, pair, field });
       const first = (x) => x.credits.find((c) => c[1].length >= 3)?.[0];
       if (first(p) && (!first(q) || first(q) > first(p)))
@@ -370,14 +309,10 @@ function exceptions(rows, next) {
       coarseIdenticalRoutes: count(out.coarse, (x) => x.unchanged),
       lostQualifyingCredit: count(out.laterQualifyingCredit, (x) => !x.at[1]),
       delayedQualifyingCredit: range(
-        out.laterQualifyingCredit
-          .filter((x) => x.at[1])
-          .map((x) => x.at[1] - x.at[0]),
+        out.laterQualifyingCredit.filter((x) => x.at[1]).map((x) => x.at[1] - x.at[0]),
       ),
       lostSuccessfulRoute: count(out.routeChanges, (x) => x.pair[0] !== null),
-      ...Object.fromEntries(
-        Object.entries(out).map(([key, entries]) => [key, entries.length]),
-      ),
+      ...Object.fromEntries(Object.entries(out).map(([key, entries]) => [key, entries.length])),
     },
   };
 }
@@ -395,10 +330,10 @@ for (const seconds of [45, 120]) {
     // The first Windows capture has one extra CR on the final newline.
     // Reproduce both digests from the exact same observer before allowing it.
     assert.equal(name, "instrument");
-    const lf = readFileSync(
-      new URL("./instrument.mjs", import.meta.url),
-      "utf8",
-    ).replaceAll("\r\n", "\n");
+    const lf = readFileSync(new URL("./instrument.mjs", import.meta.url), "utf8").replaceAll(
+      "\r\n",
+      "\n",
+    );
     assert(lf.endsWith("\n"));
     assert.deepEqual(
       [a.scripts[name], b.scripts[name]].sort(),
@@ -406,27 +341,17 @@ for (const seconds of [45, 120]) {
     );
   }
   assert.deepEqual(a.profiles, b.profiles);
-  assert.deepEqual(
-    a.profiles,
-    cli("panel", String(a.offset), seconds === 45 ? "96" : "12"),
-  );
+  assert.deepEqual(a.profiles, cli("panel", String(a.offset), seconds === 45 ? "96" : "12"));
   const profiles = [...a.profiles].sort((a, b) => a - b);
   assert.equal(a.profiles.length, seconds === 45 ? 96 : 12);
-  assert.equal(
-    profiles.length,
-    new Set(profiles.map((p) => Math.floor(p / 6))).size,
-  );
+  assert.equal(profiles.length, new Set(profiles.map((p) => Math.floor(p / 6))).size);
   const original = cli("compare", ...dirs);
   const [old, now] = dirs.map((dir) => load(dir, seconds, profiles));
   const spatial = paired(old.spatial, now.spatial);
   const { out, details } = exceptions(old.rows, now.rows);
   const [base, current] = [old, now].map((s) => metrics(s.rows));
-  const bytes = gzipSync(
-    JSON.stringify({ profiles, rooms: [old.spatial, now.spatial], ...out }),
-  );
-  writeFileSync(join(destination, seconds + "-exceptions.json.gz"), bytes, {
-    flag: "wx",
-  });
+  const bytes = gzipSync(JSON.stringify({ profiles, rooms: [old.spatial, now.spatial], ...out }));
+  writeFileSync(join(destination, seconds + "-exceptions.json.gz"), bytes, { flag: "wx" });
   const result = {
     panel,
     seconds,

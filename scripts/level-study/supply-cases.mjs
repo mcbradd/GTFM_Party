@@ -16,17 +16,7 @@ const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
 const revision = git("rev-parse", sha);
 const source = git("rev-parse", "HEAD:src");
 assert.equal(source, git("rev-parse", revision + ":src"));
-assert.equal(
-  git(
-    "status",
-    "--porcelain",
-    "--",
-    "src",
-    "package-lock.json",
-    "vite.config.ts",
-  ),
-  "",
-);
+assert.equal(git("status", "--porcelain", "--", "src", "package-lock.json", "vite.config.ts"), "");
 const controls = [
   [103175],
   [192467],
@@ -40,22 +30,13 @@ const controls = [
 ];
 const queue = [];
 if (report) {
-  const data = JSON.parse(
-    gunzipSync(readFileSync(join(report, "45-supplies.json.gz"))),
-  );
-  const meta = JSON.parse(
-    readFileSync(join(report, "45-supplies.json"), "utf8"),
-  );
+  const data = JSON.parse(gunzipSync(readFileSync(join(report, "45-supplies.json.gz"))));
+  const meta = JSON.parse(readFileSync(join(report, "45-supplies.json"), "utf8"));
   assert.equal(meta.to, revision);
-  for (const rows of Object.values(
-    Object.groupBy(data, (r) => r.id.slice(0, 2).join("-")),
-  )) {
-    if (
-      !rows.some((r) =>
-        r.seats.some((s) => s.lost || (s.a.received && !s.b.received)),
-      )
-    )
-      continue;
+  for (const rows of Object.values(Object.groupBy(data, (r) => r.id.slice(0, 2).join("-")))) {
+    const affected = (s) => s.lost || (s.a.received && !s.b.received) ||
+      (s.a.credited >= 3 && s.b.credited < 3);
+    if (!rows.some((r) => r.seats.some(affected))) continue;
     const {
       id: [profile, block],
       recipe,
@@ -88,8 +69,7 @@ try {
           const room = Math.floor(profile / 6),
             layout = profile % 6;
           const task = { profile, room, layout, block, arm: "base" };
-          if (recipe != null)
-            Object.assign(task, { recipe, site: scenario(profile, recipe) });
+          if (recipe != null) Object.assign(task, { recipe, site: scenario(profile, recipe) });
           const rows = await w.match(task);
           verify(rows, task, seconds * 120);
           for (const r of rows) {
@@ -106,10 +86,7 @@ try {
               const beats = r.racers.filter(
                 (t) => (t.finish ?? Infinity) > (p.finish ?? Infinity),
               ).length;
-              assert.equal(
-                beats + (r.maker === i ? (p.finish ? 1 : -5) : 0),
-                r.scores[i],
-              );
+              assert.equal(beats + (r.maker === i ? (p.finish ? 1 : -5) : 0), r.scores[i]);
               return {
                 i,
                 bag: p.firstBag,
@@ -150,10 +127,7 @@ try {
 }
 evidence.sort(
   (a, b) =>
-    a.profile - b.profile ||
-    a.block - b.block ||
-    a.maker - b.maker ||
-    a.seconds - b.seconds,
+    a.profile - b.profile || a.block - b.block || a.maker - b.maker || a.seconds - b.seconds,
 );
 if (!report) {
   for (let i = 0; i < evidence.length; i += 2) {
@@ -172,10 +146,6 @@ if (!report) {
 save("cases.json.gz", gzipSync(JSON.stringify(evidence)));
 save(
   "complete.json",
-  JSON.stringify(
-    { revision, source, report, races: evidence.length, hashes },
-    null,
-    2,
-  ),
+  JSON.stringify({ revision, source, report, races: evidence.length, hashes }, null, 2),
 );
 console.log(revision, source, evidence.length);
