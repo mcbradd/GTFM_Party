@@ -9,15 +9,18 @@ import { gzipSync } from "node:zlib";
 import { chromium } from "playwright";
 import { build, preview } from "vite";
 import { observePiers } from "./piers.mjs";
+import { verifyTerrain } from "./terrain-geometry.mjs";
 
 const [out, port, list, arm = "control", limit = "14400", pool = "7"] = process.argv.slice(2);
 const pathTrace = process.env.DEMO_PATH === "1";
+const targetTrace = process.env.DEMO_TARGET === "1";
 const inlet = process.env.DEMO_INLET === "1";
 const shore = process.env.DEMO_SHORE === "1";
 const attribution = process.env.DEMO_CAUSE === "1";
 const measureWindow = process.env.DEMO_WINDOW === "12" ? 12 : 0;
 const rooms = list.split(",").map(Number),
   censor = Number(limit);
+assert(["control","v6","mirrorUpper","compactUpper","wideUpper","minus120","log72"].includes(arm));
 assert(rooms.every((n) => Number.isInteger(n) && n >= 0 && n < 65536));
 assert.equal(new Set(rooms).size, rooms.length);
 assert(Number.isInteger(censor) && censor >= 14400 && !(censor % 2));
@@ -49,7 +52,7 @@ assert(
     Number.isInteger(sill) ||
     Number.isInteger(cap) ||
     Number.isInteger(shift) ||
-    ["control", "center", "mirror", "near", "far", "narrow", "wide", "span730", "span760", "minus120", "minus60", "log96", "log192", "log96away", "log72", "bedlog", "v6", "mirrorUpper"].includes(
+    ["control", "center", "mirror", "near", "far", "narrow", "wide", "span730", "span760", "minus120", "minus60", "log96", "log192", "log96away", "log72", "bedlog", "v6", "mirrorUpper", "compactUpper", "wideUpper"].includes(
       arm,
     ),
 );
@@ -69,6 +72,7 @@ const manifest = {
   attribution,
   measureWindow,
   pathTrace,
+  targetTrace,
   started: new Date().toISOString(),
 };
 mkdirSync(out);
@@ -106,8 +110,13 @@ function transform(source, id) {
       );
     return source;
   }
+  if (arm === "wideUpper" && id.endsWith("/edition/collapse.ts")) {
+    patch("first ? tower.landingWidth : 368", "first ? tower.landingWidth : 440");
+    return source;
+  }
   if (id.endsWith("/edition/terrain.ts")) {
     if (arm === "mirrorUpper") patch("[0, 92, 116]", "[0, -92, -116]");
+    if (arm === "compactUpper") patch("[0, 92, 116]", "[0, 68, 92]");
     if (startX) patch("x: near - 205,", `x: extended ? ${startX} : near - 205,`);
     if (arm === "minus120" || arm === "minus60")
       patch("610 + ((seed * 137 + Math.floor(seed / 6)) % 7) * 30",
@@ -275,6 +284,9 @@ function transform(source, id) {
         if(seats[i].finish!==null)return;
         const p=r.body.translation();
         const t = r.trace ??= {route:[], actions:{}, waterTicks:[0,0], typing:0, chalk:0};
+        if(${targetTrace} && ticks%12===0)
+          (t.targets??=[]).push([ticks,p.x,p.y,r.layer,r.cpuObservedTarget??null,
+            r.mode?.kind??null,r.grace,r.body.linvel().x,r.body.linvel().y]);
         if(${pathTrace} && ticks%30===0)
           (t.path??=[]).push([ticks,p.x,p.y,r.layer,r.grace,r.mode?.kind??null,
             r.mode?.item?.name??null,r.activeTool??null,r.assists.size]);
@@ -363,11 +375,28 @@ function transform(source, id) {
   after(
     "scene.startRace();\n    for (const prop of scene.props) playInstrument(prop);",
     `scene.draws=[];
+    (${verifyTerrain.toString()})(scene.terrain,scene.terrain.seed,${JSON.stringify(arm)});
     scene.openingState={props:scene.props.length,parcel:!!scene.parcel,
       switch:scene.requireSwitch,snacks:scene.snackGoal,
       builds:scene.buildsBySeat.map(a=>a.length)};
     if(scene.openingState.props || scene.openingState.parcel || scene.openingState.switch ||
       scene.openingState.snacks || scene.openingState.builds.some(Boolean))throw Error("nonempty opening");`,
+  );
+  if(targetTrace) after(
+    "s.direction = direction;",
+    `const observed=scene.racers[s.i].trace;
+    if(observed){
+      const state=[direction,move.jump,down,move.use,move.take,cpuTyping];
+      const key=JSON.stringify(state);
+      if(key!==scene.racers[s.i].observedControlKey){
+        (observed.controls??=[]).push([ticks,...state]);
+        scene.racers[s.i].observedControlKey=key;
+      }
+    }`,
+  );
+  if(targetTrace) after(
+    "const { target, device, goal, aim, route } = cpuTarget(s.i);",
+    "r.cpuObservedTarget=[goal.x,goal.y,aim,route];",
   );
   after(
     'receive(s.i, ["buildCrossing", turn(), draft.phrase]);',

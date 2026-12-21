@@ -33,7 +33,9 @@ for(const group of groups){
         racers:r.racers.map(p=>({finish:p.finish,at:p.at,assists:p.assists,used:p.used,
           waterTicks:p.waterTicks,route:p.route,supports:p.supports,cables:p.cables,
           nearTick:p.nearTick,farTick:p.farTick,creekTick:p.creekTick,bankTick:p.bankTick,
-          millTick:p.millTick,firstDry:p.firstDry,secondDry:p.secondDry,samples:p.samples}))});
+          millTick:p.millTick,firstDry:p.firstDry,secondDry:p.secondDry,samples:p.samples,
+          path:p.path?.filter((v,i,a)=>i%4===0 || v[3]!==a[i-1]?.[3] ||
+            v[5]!==a[i-1]?.[5] || v[6]!==a[i-1]?.[6]),targets:p.targets}))});
     }
   }
 }
