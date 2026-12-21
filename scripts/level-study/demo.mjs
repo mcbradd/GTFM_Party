@@ -28,7 +28,8 @@ const shift = {
 }[arm];
 const rotated = arm === "rotation" || arm === "varied";
 const startX = { start75: 75, start105: 105, start165: 165 }[arm];
-const sill = { sill16: 16, sill32: 32 }[arm];
+const sill = { sill16: 16, sill32: 32, wide16: 16, wide32: 32 }[arm];
+const upstream = arm.startsWith("wide") ? 280 : 290;
 const terrace = rotated || arm === "landing" || arm === "terrace92" || arm === "terrace116";
 function distance(key) {
   const phase = `(Math.floor(${key} / 6) + ${key})`;
@@ -93,7 +94,7 @@ function transform(source, id) {
       patch(
         "] as const;\n  return { sections, creek, solids };",
         `  { kind: "rock", attachmentPoint: "Single" as const, rigidity: 10,
-      x: 290, width: 50, y: bank - ${sill}, bottom: bank },
+      x: ${upstream}, width: ${340 - upstream}, y: bank - ${sill}, bottom: bank },
       ] as const;
       return { sections, creek, solids };`,
       );
