@@ -1,0 +1,1021 @@
+{
+  "first": [
+    3930,
+    3921
+  ],
+  "last": [
+    4974.5,
+    4969.5
+  ],
+  "firstDelta": -0.0022900763358778553,
+  "lastDelta": -0.0010051261433310366,
+  "severe": [
+    {
+      "room": 41399,
+      "turn": 3,
+      "seat": 2,
+      "delay": 374,
+      "live": {
+        "finish": 3890,
+        "waterTicks": [
+          0,
+          196
+        ],
+        "supports": [
+          [
+            "fixed bridge",
+            0,
+            469,
+            133,
+            320.3997802734375,
+            699.8997802734375
+          ]
+        ],
+        "firstDry": [
+          621,
+          747.8167724609375
+        ],
+        "secondDry": [
+          1719,
+          1896.69775390625
+        ],
+        "millTick": 2145,
+        "roof": {
+          "tick": 3700,
+          "credits": 3,
+          "x": 2931.3916015625
+        },
+        "credits": [
+          2324,
+          [
+            "snowboard",
+            "mask",
+            "windmill"
+          ],
+          0,
+          -1,
+          3065.669189453125,
+          "fan"
+        ],
+        "climbs": [
+          {
+            "tick": 2500,
+            "cleared": 2708,
+            "landed": 2733
+          },
+          {
+            "tick": 2734,
+            "cleared": 2942,
+            "landed": 2967
+          },
+          {
+            "tick": 2968,
+            "cleared": 3176,
+            "landed": 3201
+          },
+          {
+            "tick": 3202,
+            "cleared": 3410,
+            "landed": 3435
+          },
+          {
+            "tick": 3436,
+            "cleared": 3674,
+            "landed": 3700
+          }
+        ],
+        "lastRoute": [
+          [
+            2968,
+            2931.3916015625,
+            -1151.818603515625,
+            "climbing chalk",
+            4,
+            "chalk"
+          ],
+          [
+            3202,
+            2931.3916015625,
+            -1526.818603515625,
+            "climbing chalk",
+            4,
+            "chalk"
+          ],
+          [
+            3436,
+            2931.3916015625,
+            -1901.818603515625,
+            "climbing chalk",
+            4,
+            "chalk"
+          ]
+        ]
+      },
+      "candidate": {
+        "finish": 4264,
+        "waterTicks": [
+          0,
+          7
+        ],
+        "supports": [
+          [
+            "fixed bridge",
+            0,
+            469,
+            133,
+            320.3997802734375,
+            699.8997802734375
+          ]
+        ],
+        "firstDry": [
+          621,
+          747.8167724609375
+        ],
+        "secondDry": [
+          1769,
+          1895.79931640625
+        ],
+        "millTick": 2183,
+        "roof": {
+          "tick": 4074,
+          "credits": 3,
+          "x": 2957.56640625
+        },
+        "credits": [
+          2365,
+          [
+            "snowboard",
+            "tank",
+            "windmill"
+          ],
+          0,
+          -1,
+          3066.485107421875,
+          "fan"
+        ],
+        "climbs": [
+          {
+            "tick": 2640,
+            "cleared": 2848,
+            "landed": 2873
+          },
+          {
+            "tick": 2874,
+            "cleared": 3082,
+            "landed": 3107
+          },
+          {
+            "tick": 3108,
+            "cleared": 3316,
+            "landed": 3341
+          },
+          {
+            "tick": 3342,
+            "cleared": 3550,
+            "landed": 3575
+          },
+          {
+            "tick": 3576,
+            "cleared": 3784,
+            "landed": 3809
+          },
+          {
+            "tick": 3810,
+            "cleared": 4048,
+            "landed": 4074
+          }
+        ],
+        "lastRoute": [
+          [
+            3342,
+            2957.56640625,
+            -1151.818603515625,
+            "climbing chalk",
+            4,
+            "chalk"
+          ],
+          [
+            3576,
+            2957.56640625,
+            -1526.818603515625,
+            "climbing chalk",
+            4,
+            "chalk"
+          ],
+          [
+            3810,
+            2957.56640625,
+            -1901.818603515625,
+            "climbing chalk",
+            4,
+            "chalk"
+          ]
+        ]
+      }
+    },
+    {
+      "room": 37397,
+      "turn": 3,
+      "seat": 5,
+      "delay": 502,
+      "live": {
+        "finish": 4691,
+        "waterTicks": [
+          23,
+          766
+        ],
+        "firstDry": [
+          2232,
+          2639.93603515625
+        ],
+        "secondDry": [
+          2232,
+          2639.93603515625
+        ],
+        "millTick": 2910,
+        "roof": {
+          "tick": 4498,
+          "credits": 3,
+          "x": 2931.995361328125
+        },
+        "credits": [
+          3120,
+          [
+            "brake",
+            "tire",
+            "windmill"
+          ],
+          0,
+          -1,
+          3085.046630859375,
+          "fan"
+        ],
+        "climbs": [
+          {
+            "tick": 3298,
+            "cleared": 3506,
+            "landed": 3531
+          },
+          {
+            "tick": 3532,
+            "cleared": 3740,
+            "landed": 3765
+          },
+          {
+            "tick": 3766,
+            "cleared": 3974,
+            "landed": 3999
+          },
+          {
+            "tick": 4000,
+            "cleared": 4208,
+            "landed": 4233
+          },
+          {
+            "tick": 4234,
+            "cleared": 4472,
+            "landed": 4498
+          }
+        ],
+        "lastRoute": [
+          [
+            3766,
+            2931.995361328125,
+            -1151.818603515625,
+            "climbing chalk",
+            2,
+            "chalk"
+          ],
+          [
+            4000,
+            2931.995361328125,
+            -1526.818603515625,
+            "climbing chalk",
+            2,
+            "chalk"
+          ],
+          [
+            4234,
+            2931.995361328125,
+            -1901.818603515625,
+            "climbing chalk",
+            2,
+            "chalk"
+          ]
+        ]
+      },
+      "candidate": {
+        "finish": 5193,
+        "waterTicks": [
+          23,
+          766
+        ],
+        "firstDry": [
+          2232,
+          2639.93603515625
+        ],
+        "secondDry": [
+          2232,
+          2639.93603515625
+        ],
+        "millTick": 2910,
+        "roof": {
+          "tick": 5000,
+          "credits": 3,
+          "x": 3206.430419921875
+        },
+        "credits": [
+          3123,
+          [
+            "brake",
+            "tire",
+            "windmill"
+          ],
+          0,
+          -1,
+          3085.046630859375,
+          "fan"
+        ],
+        "climbs": [
+          {
+            "tick": 3566,
+            "cleared": 3774,
+            "landed": 3799
+          },
+          {
+            "tick": 3800,
+            "cleared": 4008,
+            "landed": 4033
+          },
+          {
+            "tick": 4034,
+            "cleared": 4242,
+            "landed": 4267
+          },
+          {
+            "tick": 4268,
+            "cleared": 4476,
+            "landed": 4501
+          },
+          {
+            "tick": 4502,
+            "cleared": 4710,
+            "landed": 4735
+          },
+          {
+            "tick": 4736,
+            "cleared": 4974,
+            "landed": 5000
+          }
+        ],
+        "lastRoute": [
+          [
+            4268,
+            3206.430419921875,
+            -1151.818603515625,
+            "climbing chalk",
+            2,
+            "chalk"
+          ],
+          [
+            4502,
+            3206.430419921875,
+            -1526.818603515625,
+            "climbing chalk",
+            2,
+            "chalk"
+          ],
+          [
+            4736,
+            3206.430419921875,
+            -1901.818603515625,
+            "climbing chalk",
+            2,
+            "chalk"
+          ]
+        ]
+      }
+    },
+    {
+      "room": 41003,
+      "turn": 5,
+      "seat": 1,
+      "delay": 376,
+      "live": {
+        "finish": 7142,
+        "waterTicks": [
+          0,
+          9
+        ],
+        "supports": [
+          [
+            "fixed tree trunk",
+            1,
+            1606,
+            129,
+            318.70526123046875,
+            698.3753662109375
+          ]
+        ],
+        "firstDry": [
+          1823,
+          909.2620849609375
+        ],
+        "secondDry": [
+          3769,
+          2121.692626953125
+        ],
+        "millTick": 5351,
+        "roof": {
+          "tick": 6957,
+          "credits": 3,
+          "x": 3102.488525390625
+        },
+        "credits": [
+          5392,
+          [
+            "shoes",
+            "tank",
+            "stairs"
+          ],
+          0,
+          320,
+          3072.159423828125,
+          "step"
+        ],
+        "climbs": [
+          {
+            "tick": 5523,
+            "cleared": 5731,
+            "landed": 5756
+          },
+          {
+            "tick": 5757,
+            "cleared": 5965,
+            "landed": 5990
+          },
+          {
+            "tick": 5991,
+            "cleared": 6199,
+            "landed": 6224
+          },
+          {
+            "tick": 6225,
+            "cleared": 6433,
+            "landed": 6458
+          },
+          {
+            "tick": 6459,
+            "cleared": 6667,
+            "landed": 6692
+          },
+          {
+            "tick": 6693,
+            "cleared": 6931,
+            "landed": 6957
+          }
+        ],
+        "lastRoute": [
+          [
+            6225,
+            3102.488525390625,
+            -1151.818603515625,
+            "climbing chalk",
+            3,
+            "chalk"
+          ],
+          [
+            6459,
+            3102.488525390625,
+            -1526.818603515625,
+            "climbing chalk",
+            3,
+            "chalk"
+          ],
+          [
+            6693,
+            3102.488525390625,
+            -1901.818603515625,
+            "climbing chalk",
+            3,
+            "chalk"
+          ]
+        ]
+      },
+      "candidate": {
+        "finish": 7518,
+        "waterTicks": [
+          0,
+          7
+        ],
+        "supports": [
+          [
+            "fixed tree trunk",
+            1,
+            1606,
+            129,
+            318.70526123046875,
+            698.3753662109375
+          ]
+        ],
+        "firstDry": [
+          1823,
+          909.2620849609375
+        ],
+        "secondDry": [
+          3701,
+          1954.8995361328125
+        ],
+        "millTick": 5711,
+        "roof": {
+          "tick": 7333,
+          "credits": 3,
+          "x": 3127.217041015625
+        },
+        "credits": [
+          5761,
+          [
+            "shoes",
+            "tank",
+            "stairs"
+          ],
+          0,
+          320,
+          3074.254150390625,
+          "step"
+        ],
+        "climbs": [
+          {
+            "tick": 5899,
+            "cleared": 6107,
+            "landed": 6132
+          },
+          {
+            "tick": 6133,
+            "cleared": 6341,
+            "landed": 6366
+          },
+          {
+            "tick": 6367,
+            "cleared": 6575,
+            "landed": 6600
+          },
+          {
+            "tick": 6601,
+            "cleared": 6809,
+            "landed": 6834
+          },
+          {
+            "tick": 6835,
+            "cleared": 7043,
+            "landed": 7068
+          },
+          {
+            "tick": 7069,
+            "cleared": 7307,
+            "landed": 7333
+          }
+        ],
+        "lastRoute": [
+          [
+            6601,
+            3127.217041015625,
+            -1151.818603515625,
+            "climbing chalk",
+            3,
+            "chalk"
+          ],
+          [
+            6835,
+            3127.217041015625,
+            -1526.818603515625,
+            "climbing chalk",
+            3,
+            "chalk"
+          ],
+          [
+            7069,
+            3127.217041015625,
+            -1901.818603515625,
+            "climbing chalk",
+            3,
+            "chalk"
+          ]
+        ]
+      }
+    },
+    {
+      "room": 48400,
+      "turn": 2,
+      "seat": 3,
+      "delay": 579,
+      "live": {
+        "finish": 4004,
+        "waterTicks": [
+          0,
+          197
+        ],
+        "supports": [
+          [
+            "fixed plank",
+            5,
+            442,
+            466,
+            554.2605590820312,
+            728.5078735351562
+          ]
+        ],
+        "firstDry": [
+          995,
+          933.8340454101562
+        ],
+        "secondDry": [
+          2150,
+          2926.431396484375
+        ],
+        "millTick": 2195,
+        "roof": {
+          "tick": 3816,
+          "credits": 3,
+          "x": 2955.290283203125
+        },
+        "credits": [
+          2208,
+          [
+            "parachute",
+            "ship",
+            "balloon"
+          ],
+          0,
+          320,
+          3040.74951171875,
+          "lift"
+        ],
+        "climbs": [
+          {
+            "tick": 2382,
+            "cleared": 2590,
+            "landed": 2615
+          },
+          {
+            "tick": 2616,
+            "cleared": 2824,
+            "landed": 2849
+          },
+          {
+            "tick": 2850,
+            "cleared": 3058,
+            "landed": 3083
+          },
+          {
+            "tick": 3084,
+            "cleared": 3292,
+            "landed": 3317
+          },
+          {
+            "tick": 3318,
+            "cleared": 3526,
+            "landed": 3551
+          },
+          {
+            "tick": 3552,
+            "cleared": 3790,
+            "landed": 3816
+          }
+        ],
+        "lastRoute": [
+          [
+            3084,
+            2955.290283203125,
+            -1151.818603515625,
+            "climbing chalk",
+            4,
+            "chalk"
+          ],
+          [
+            3318,
+            2955.290283203125,
+            -1526.818603515625,
+            "climbing chalk",
+            4,
+            "chalk"
+          ],
+          [
+            3552,
+            2955.290283203125,
+            -1901.818603515625,
+            "climbing chalk",
+            4,
+            "chalk"
+          ]
+        ]
+      },
+      "candidate": {
+        "finish": 4583,
+        "waterTicks": [
+          0,
+          417
+        ],
+        "supports": [
+          [
+            "fixed plank",
+            5,
+            442,
+            466,
+            554.2605590820312,
+            728.5078735351562
+          ]
+        ],
+        "firstDry": [
+          995,
+          933.8340454101562
+        ],
+        "secondDry": [
+          2427,
+          2679.241943359375
+        ],
+        "millTick": 2555,
+        "roof": {
+          "tick": 4395,
+          "credits": 4,
+          "x": 2975.764404296875
+        },
+        "credits": [
+          2691,
+          [
+            "parachute",
+            "barrel",
+            "skis",
+            "balloon"
+          ],
+          0,
+          -1,
+          3055.5498046875,
+          "lift"
+        ],
+        "climbs": [
+          {
+            "tick": 2961,
+            "cleared": 3169,
+            "landed": 3194
+          },
+          {
+            "tick": 3195,
+            "cleared": 3403,
+            "landed": 3428
+          },
+          {
+            "tick": 3429,
+            "cleared": 3637,
+            "landed": 3662
+          },
+          {
+            "tick": 3663,
+            "cleared": 3871,
+            "landed": 3896
+          },
+          {
+            "tick": 3897,
+            "cleared": 4105,
+            "landed": 4130
+          },
+          {
+            "tick": 4131,
+            "cleared": 4369,
+            "landed": 4395
+          }
+        ],
+        "lastRoute": [
+          [
+            3663,
+            2975.764404296875,
+            -1151.818603515625,
+            "climbing chalk",
+            4,
+            "chalk"
+          ],
+          [
+            3897,
+            2975.764404296875,
+            -1526.818603515625,
+            "climbing chalk",
+            4,
+            "chalk"
+          ],
+          [
+            4131,
+            2975.764404296875,
+            -1901.818603515625,
+            "climbing chalk",
+            4,
+            "chalk"
+          ]
+        ]
+      }
+    },
+    {
+      "room": 53966,
+      "turn": 6,
+      "seat": 1,
+      "delay": 370,
+      "live": {
+        "finish": 4166,
+        "waterTicks": [
+          0,
+          53
+        ],
+        "supports": [
+          [
+            "fixed plank",
+            2,
+            435,
+            131,
+            320.4688720703125,
+            699.35205078125
+          ]
+        ],
+        "firstDry": [
+          585,
+          747.59423828125
+        ],
+        "secondDry": [
+          2185,
+          2888.271728515625
+        ],
+        "millTick": 2245,
+        "roof": {
+          "tick": 3971,
+          "credits": 3,
+          "x": 3194.230712890625
+        },
+        "credits": [
+          2365,
+          [
+            "roller",
+            "orange",
+            "soccer ball"
+          ],
+          0,
+          320,
+          3072.927001953125,
+          "bounce"
+        ],
+        "climbs": [
+          {
+            "tick": 2537,
+            "cleared": 2745,
+            "landed": 2770
+          },
+          {
+            "tick": 2771,
+            "cleared": 2979,
+            "landed": 3004
+          },
+          {
+            "tick": 3005,
+            "cleared": 3213,
+            "landed": 3238
+          },
+          {
+            "tick": 3239,
+            "cleared": 3447,
+            "landed": 3472
+          },
+          {
+            "tick": 3473,
+            "cleared": 3681,
+            "landed": 3706
+          },
+          {
+            "tick": 3707,
+            "cleared": 3945,
+            "landed": 3971
+          }
+        ],
+        "lastRoute": [
+          [
+            3239,
+            3194.230712890625,
+            -1151.818603515625,
+            "climbing chalk",
+            1,
+            "chalk"
+          ],
+          [
+            3473,
+            3194.230712890625,
+            -1526.818603515625,
+            "climbing chalk",
+            1,
+            "chalk"
+          ],
+          [
+            3707,
+            3194.230712890625,
+            -1901.818603515625,
+            "climbing chalk",
+            1,
+            "chalk"
+          ]
+        ]
+      },
+      "candidate": {
+        "finish": 4536,
+        "waterTicks": [
+          0,
+          469
+        ],
+        "supports": [
+          [
+            "fixed plank",
+            2,
+            435,
+            131,
+            320.4688720703125,
+            699.35205078125
+          ]
+        ],
+        "firstDry": [
+          585,
+          747.59423828125
+        ],
+        "secondDry": [
+          2709,
+          2878.245849609375
+        ],
+        "millTick": 2769,
+        "roof": {
+          "tick": 4341,
+          "credits": 4,
+          "x": 3206.4599609375
+        },
+        "credits": [
+          2962,
+          [
+            "roller",
+            "water gun",
+            "car",
+            "soccer ball"
+          ],
+          0,
+          -1,
+          3054.9033203125,
+          "bounce"
+        ],
+        "climbs": [
+          {
+            "tick": 3141,
+            "cleared": 3349,
+            "landed": 3374
+          },
+          {
+            "tick": 3375,
+            "cleared": 3583,
+            "landed": 3608
+          },
+          {
+            "tick": 3609,
+            "cleared": 3817,
+            "landed": 3842
+          },
+          {
+            "tick": 3843,
+            "cleared": 4051,
+            "landed": 4076
+          },
+          {
+            "tick": 4077,
+            "cleared": 4315,
+            "landed": 4341
+          }
+        ],
+        "lastRoute": [
+          [
+            3609,
+            3206.4599609375,
+            -1151.818603515625,
+            "climbing chalk",
+            1,
+            "chalk"
+          ],
+          [
+            3843,
+            3206.4599609375,
+            -1526.818603515625,
+            "climbing chalk",
+            1,
+            "chalk"
+          ],
+          [
+            4077,
+            3206.4599609375,
+            -1901.818603515625,
+            "climbing chalk",
+            1,
+            "chalk"
+          ]
+        ]
+      }
+    }
+  ]
+}

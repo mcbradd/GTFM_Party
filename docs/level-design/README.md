@@ -1,10 +1,33 @@
 # Six-player level experiments
 
-[Issue #3](https://github.com/mcbradd/GTFM_Party/issues/3) covers this prototype. The question is whether a maker and five rivals can compete and improvise on one generated course without one opening doing all the work. A course that stalls the maker or forces everyone into one route undermines that proof.
+[Issue #3](https://github.com/mcbradd/GTFM_Party/issues/3) covers this prototype. The bare-terrain study below examines whether six racers can use competing routes on one generated course.
 
-## Starting terrain · Six-CPU Demo
+## Bare starting terrain · Six-CPU Demo
 
-This series changes only the initial generated terrain. Each comparison uses the default Demo with six computer racers, automatic starting layouts, both timers off and normal in-race word creation. There is no editing phase or fixed study duration. The public six-client match checks delivery separately. Earlier maker experiments below do not count toward this series.
+The active study uses the system-generated empty course with six stock computer
+racers, both timers off and no maker, building phase, pre-placed props or
+objectives. Ordinary in-race creation and the natural finish remain enabled.
+The live terrain is `7c6144c`. These experiments study physical access, pace,
+water and stalls. They do not measure human enjoyment or online delivery.
+
+| Study | Decision and evidence |
+| --- | --- |
+| Terrain 01 | [Rejected v9 closeout](terrain-01/closeout.md) · [Replay](terrain-01/replay.md) · [Local v9 patch](terrain-01/trial-v9.patch) |
+| Terrain 02 | [Held v10 evidence](terrain-02/acceptance.md) · [Comparator adjudication](terrain-02/adjudication.md) · [Replay](terrain-02/replay.md) · [Local v10 patch](terrain-02/acceptance/trial-v10.patch) |
+| Terrain 03 | [Cross-build comparison and decision](terrain-03/comparison.md) · [Discovery findings](terrain-03/findings.md) · [Protocol](terrain-03/protocol.md) · [Diagnostic spec](terrain-03/spec-v2.md) · [Replay](terrain-03/replay.md) · [Local diagnostic v11 patch](terrain-03/evidence/trial-v11.patch) |
+
+The live course broadens competitive upper access against the original on both
+new panels. Held v10 shows a further repeated fixed-cutoff gain, while losing
+the narrower v9 water benefit. Diagnostic v11 misses the fresh practical gain
+and the water guard. The signed rejections stand. The reported v10 online
+shared traversal failures remain a separate concern. The distance-to-moving-flag assertion can change meaning with terrain offsets, and the cause is unconfirmed. The evidence
+does not establish saturation or authorize publication.
+
+## Historical starting-terrain studies
+
+These studies remain historical context for the bare-terrain series above.
+The public six-player match checks delivery separately. Earlier maker experiments
+do not count toward the bare-terrain stopping rule.
 
 | Study | Baseline | Evidence |
 | --- | --- | --- |
