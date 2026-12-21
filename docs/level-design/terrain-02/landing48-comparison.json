@@ -1,0 +1,356 @@
+{
+  "base": {
+    "revision": "e743e772e8d15c96f3530c4c4b8052ca420ee61b",
+    "src": "6381dfd48f9ac21c5e9e6b5edb8a6e7e30537a95",
+    "observer": "6b10c89d75074f39055af90e651963e64c03c6f10731cd87aa34fe4750d6e1a0",
+    "piers": "3cb18361ca027024b75c8ce4a5932d50a1ab933e19c280cfbab8be0e9ff8c9e0",
+    "geometryCheck": "85e5adf1045a48a1c0dfe053ac80443a454ced7813c557d73a46d76c5a7086ab",
+    "rooms": [
+      14150,
+      19450,
+      13481,
+      14960,
+      600,
+      10577,
+      22234,
+      28622,
+      16955,
+      2963,
+      21815,
+      31017,
+      10966,
+      28985,
+      1803,
+      30672,
+      15577,
+      4021,
+      3662,
+      3233,
+      17332
+    ],
+    "arm": "live",
+    "censor": 14400,
+    "inlet": false,
+    "shore": true,
+    "attribution": true,
+    "measureWindow": 0,
+    "pathTrace": true,
+    "targetTrace": false,
+    "started": "2026-12-21T22:26:54.459Z"
+  },
+  "candidate": {
+    "revision": "cbf15a01760faec91fa39b9576a7d12953ff9572",
+    "src": "6381dfd48f9ac21c5e9e6b5edb8a6e7e30537a95",
+    "observer": "bc83bc9a2a9974cbfc66beb569ad59e3d1f0326fcac083e677f4952cbb2b0dc2",
+    "piers": "3cb18361ca027024b75c8ce4a5932d50a1ab933e19c280cfbab8be0e9ff8c9e0",
+    "geometryCheck": "add052e9d55a28b45517e735e3a0e7f69ceb7ab8f8f604e629ae056d41904bdd",
+    "rooms": [
+      14150,
+      19450,
+      13481,
+      14960,
+      600,
+      10577,
+      22234,
+      28622,
+      16955,
+      2963,
+      21815,
+      31017,
+      10966,
+      28985,
+      1803,
+      30672,
+      15577,
+      4021,
+      3662,
+      3233,
+      17332
+    ],
+    "arm": "landing48",
+    "censor": 14400,
+    "inlet": false,
+    "shore": true,
+    "attribution": true,
+    "measureWindow": 0,
+    "pathTrace": true,
+    "targetTrace": false,
+    "started": "2026-12-21T22:32:36.895Z"
+  },
+  "comparison": {
+    "rooms": 21,
+    "scheduled": 126,
+    "observedA": 95,
+    "observedB": 93,
+    "primaryA": 95,
+    "primaryB": 93,
+    "primaryDelta": -0.015873015873015872,
+    "interval": [
+      -0.031746031746031744,
+      0
+    ],
+    "joint": 126,
+    "originalCutoff": 93,
+    "riders": 474,
+    "fullA": 21,
+    "fullB": 21,
+    "censoredPairs": [],
+    "stalls": [],
+    "medianFirst": [
+      3974.5,
+      3975.5
+    ],
+    "medianLast": [
+      4896,
+      4881
+    ],
+    "meanDelay": -0.37566137566137564,
+    "slowMeanDelay": -4.717948717948718,
+    "severe": [],
+    "wetA": [
+      45626,
+      115218
+    ],
+    "wetB": [
+      45626,
+      115218
+    ],
+    "longA": [
+      113,
+      565
+    ],
+    "longB": [
+      113,
+      565
+    ],
+    "turnLong": [
+      [
+        [
+          18,
+          96
+        ],
+        [
+          18,
+          96
+        ]
+      ],
+      [
+        [
+          17,
+          102
+        ],
+        [
+          17,
+          102
+        ]
+      ],
+      [
+        [
+          20,
+          105
+        ],
+        [
+          20,
+          105
+        ]
+      ],
+      [
+        [
+          17,
+          89
+        ],
+        [
+          17,
+          89
+        ]
+      ],
+      [
+        [
+          22,
+          88
+        ],
+        [
+          22,
+          88
+        ]
+      ],
+      [
+        [
+          19,
+          85
+        ],
+        [
+          19,
+          85
+        ]
+      ]
+    ],
+    "turnN": [
+      21,
+      21,
+      21,
+      21,
+      21,
+      21
+    ],
+    "groups": {
+      "turn1": {
+        "rounds": 21,
+        "base": 19,
+        "candidate": 19
+      },
+      "width790": {
+        "rounds": 18,
+        "base": 11,
+        "candidate": 11
+      },
+      "policyAtLeast760": {
+        "rounds": 36,
+        "base": 27,
+        "candidate": 27
+      },
+      "turn2": {
+        "rounds": 21,
+        "base": 14,
+        "candidate": 14
+      },
+      "width700": {
+        "rounds": 18,
+        "base": 14,
+        "candidate": 14
+      },
+      "policyBelow760": {
+        "rounds": 90,
+        "base": 68,
+        "candidate": 66
+      },
+      "turn3": {
+        "rounds": 21,
+        "base": 16,
+        "candidate": 16
+      },
+      "width610": {
+        "rounds": 18,
+        "base": 13,
+        "candidate": 12
+      },
+      "turn4": {
+        "rounds": 21,
+        "base": 17,
+        "candidate": 16
+      },
+      "width730": {
+        "rounds": 18,
+        "base": 15,
+        "candidate": 15
+      },
+      "turn5": {
+        "rounds": 21,
+        "base": 15,
+        "candidate": 14
+      },
+      "width640": {
+        "rounds": 18,
+        "base": 11,
+        "candidate": 10
+      },
+      "turn6": {
+        "rounds": 21,
+        "base": 14,
+        "candidate": 14
+      },
+      "width760": {
+        "rounds": 18,
+        "base": 16,
+        "candidate": 16
+      },
+      "width670": {
+        "rounds": 18,
+        "base": 15,
+        "candidate": 15
+      }
+    },
+    "pierClose": [
+      95,
+      93
+    ],
+    "rejections": [
+      {
+        "accepted": 2456,
+        "not planted": 1,
+        "no reachable route": 26,
+        "no legal placement": 15
+      },
+      {
+        "accepted": 2456,
+        "not planted": 1,
+        "no reachable route": 26,
+        "no legal placement": 15
+      }
+    ],
+    "meanFirstSecond": [
+      23.30952380952381,
+      25.96031746031746
+    ],
+    "meanSpread": [
+      1056.888888888889,
+      1050.6190476190477
+    ],
+    "meanSeatFinish": [
+      [
+        4358.8015873015875,
+        4360.769841269841
+      ],
+      [
+        4154.785714285715,
+        4155.111111111111
+      ],
+      [
+        4377.706349206349,
+        4377.6349206349205
+      ],
+      [
+        4257.119047619048,
+        4257.9047619047615
+      ],
+      [
+        4192.055555555556,
+        4191.9682539682535
+      ],
+      [
+        4283.753968253968,
+        4278.579365079365
+      ]
+    ],
+    "longRateChange": [
+      0,
+      0
+    ],
+    "turnLongRateChange": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ]
+  }
+}
