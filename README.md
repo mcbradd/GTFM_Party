@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+505.1** · [8e60af4](https://github.com/mcbradd/GTFM_Party/commit/8e60af4d5cef996eaef5dfe781e7b97665ccc157) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50703568858) · Built 2026-12-21T00:51:24.726Z
+Verified **v0.1.2+506.1** · [4346e76](https://github.com/mcbradd/GTFM_Party/commit/4346e766d9869d4b0c09e21b5c727aaffa5fbfed) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50706740551) · Built 2026-12-21T01:20:08.545Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -40,11 +40,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-21 | [4346e76](https://github.com/mcbradd/GTFM_Party/commit/4346e766d9869d4b0c09e21b5c727aaffa5fbfed) | Share traversal families across six racers and plan distinct routes through seeded terrain (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [5c672b8](https://github.com/mcbradd/GTFM_Party/commit/5c672b8ea1581cf56a3a38715967181c3cd30533) | Confirm a stationary landing cue after releasing fast footwear | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [c1c571d](https://github.com/mcbradd/GTFM_Party/commit/c1c571d3122b4730b3200ab8fab5e9437ffc13f8) | Show busy controls through the last note and spend water jets in one burst (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [5caeffd](https://github.com/mcbradd/GTFM_Party/commit/5caeffdbeee34404373f36a54653a5950ed82008) | Make grapples one shot, share anchored ropes and complete activation cycles across six seats (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [685d6f7](https://github.com/mcbradd/GTFM_Party/commit/685d6f7880864e9464cefe5c362dc7878384c5f0) | Steer the online recovery check back from either water prompt | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-21 | [9a8b8b1](https://github.com/mcbradd/GTFM_Party/commit/9a8b8b16f9983c03ded3029afa7bd7d82c3a9388) | Reserve words and functional families across six racers, vary CPU routes and resolve contacts | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
