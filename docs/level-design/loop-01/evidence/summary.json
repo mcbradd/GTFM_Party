@@ -1,0 +1,803 @@
+{
+  "revision": "8949e2f9f33e74f029e5aa4c1f72735e835769be",
+  "seconds": 45,
+  "completion": {
+    "type": "complete",
+    "at": "2026-12-21T12:14:24.055Z",
+    "activeMs": 3601091.3029785156,
+    "count": 615,
+    "races": 29292,
+    "leaders": 29,
+    "ascentLeaders": 285
+  },
+  "baseline": {
+    "finished": 0.9485998193315258,
+    "makerFinished": 0.9482384823848243,
+    "wipeout": 0.00013550135501355014,
+    "allFinished": 0.7326558265582661,
+    "tiedFirst": 0.05677506775067748,
+    "distinctRoutes": 5.6915989159891565,
+    "closeRoutes": 0.9184281842818429,
+    "firstSeconds": 32.95217931345978,
+    "lastSeconds": 40.51879177958448,
+    "racerSeconds": 35.459020249924684,
+    "rejectedPerRace": 0.14200542005420055,
+    "pendingPerRace": 0.019512195121951216,
+    "noFirstChannel": 0,
+    "noSecondBank": 0.0008130081300813008,
+    "noMill": 0.003455284552845528,
+    "noAscent": 0.004042457091237576,
+    "noSummit": 0.03608852755194227,
+    "chalkContact": 0.9960478771454377,
+    "slow": 0.12330623306233068,
+    "slowFinished": 0.07707768744354103,
+    "chalk5": 0.9764001806684726,
+    "typingSeconds": 10.25489611562782,
+    "makerPoints": 3.1649051490514886,
+    "seat1Finished": 0.949457994579946,
+    "seat1Beats": 2.4903794037940417,
+    "seat1First": 0.18238482384823834,
+    "speedRank3Finished": 0.9891598915989155,
+    "speedRank3Beats": 2.444173441734418,
+    "equip fins finished": 0.9372628726287265,
+    "equip fins beats": 2.1653116531165315,
+    "equip fins first": 0.1333333333333334,
+    "equip fins used": 1,
+    "seat2Finished": 0.9474254742547432,
+    "seat2Beats": 2.492140921409215,
+    "seat2First": 0.17601626016260175,
+    "speedRank2Finished": 0.9524390243902441,
+    "speedRank2Beats": 1.4624661246612478,
+    "equip boat finished": 0.941327913279132,
+    "equip boat beats": 2.354200542005424,
+    "equip boat first": 0.15487804878048775,
+    "equip boat used": 1,
+    "seat3Finished": 0.9478319783197832,
+    "seat3Beats": 2.457317073170733,
+    "seat3First": 0.17222222222222222,
+    "speedRank5Finished": 0.9983739837398374,
+    "speedRank5Beats": 3.5895663956639554,
+    "equip car finished": 0.95840108401084,
+    "equip car beats": 2.6483739837398383,
+    "equip car first": 0.20027100271002715,
+    "equip car used": 1,
+    "seat4Finished": 0.9567750677506772,
+    "seat4Beats": 2.5067750677506755,
+    "seat4First": 0.17588075880758794,
+    "speedRank6Finished": 0.9995934959349594,
+    "speedRank6Beats": 3.8382113821138213,
+    "coffee finished": 0.9636856368563691,
+    "coffee beats": 2.8195121951219506,
+    "coffee first": 0.22601626016260154,
+    "coffee used": 1,
+    "seat5Finished": 0.9375338753387534,
+    "seat5Beats": 2.4490514905149046,
+    "seat5First": 0.18184281842818417,
+    "speedRank1Finished": 0.7544715447154478,
+    "speedRank1Beats": 0.38130081300813,
+    "equip wheel finished": 0.9418699186991865,
+    "equip wheel beats": 2.365853658536581,
+    "equip wheel first": 0.16449864498644987,
+    "equip wheel used": 1,
+    "seat6Finished": 0.9525745257452574,
+    "seat6Beats": 2.463956639566394,
+    "seat6First": 0.1695121951219511,
+    "speedRank4Finished": 0.9975609756097561,
+    "speedRank4Beats": 3.143902439024389,
+    "equip board finished": 0.9490514905149049,
+    "equip board beats": 2.5063685636856357,
+    "equip board first": 0.17886178861788632,
+    "equip board used": 1,
+    "topGap": 0.3505420054200543,
+    "dominant": 0.04715447154471545,
+    "ascentDominant": 0.4634146341463415
+  },
+  "family": {
+    "0": {
+      "rooms": 87,
+      "finished": 0.9621647509578544,
+      "makerFinished": 0.9607279693486588,
+      "makerPoints": 3.240421455938697,
+      "wipeout": 0,
+      "allFinished": 0.7749042145593869,
+      "closeRoutes": 0.9616858237547895,
+      "distinctRoutes": 5.7729885057471275,
+      "tiedFirst": 0.06513409961685825,
+      "topGap": 0.30363984674329514,
+      "dominant": 0.034482758620689655,
+      "ascentDominant": 0.40229885057471265,
+      "firstSeconds": 32.76257183908046,
+      "lastSeconds": 40.370202745849305,
+      "racerSeconds": 35.096547733077905,
+      "rejectedPerRace": 0.17528735632183903,
+      "pendingPerRace": 0.0019157088122605363,
+      "noFirstChannel": 0,
+      "noSecondBank": 0,
+      "noMill": 0.0009578544061302681,
+      "noAscent": 0.0009578544061302681,
+      "noSummit": 0.029693486590038305,
+      "chalkContact": 0.99904214559387,
+      "slow": 0.1302681992337164,
+      "slowFinished": 0.09323116219667946,
+      "chalk5": 0.982758620689655
+    },
+    "1": {
+      "rooms": 113,
+      "finished": 0.937930186823992,
+      "makerFinished": 0.9358407079646016,
+      "makerPoints": 3.0892330383480835,
+      "wipeout": 0,
+      "allFinished": 0.6991150442477876,
+      "closeRoutes": 0.8834808259587021,
+      "distinctRoutes": 5.627581120943953,
+      "tiedFirst": 0.05235988200589971,
+      "topGap": 0.3362831858407079,
+      "dominant": 0.035398230088495575,
+      "ascentDominant": 0.36283185840707965,
+      "firstSeconds": 33.161399950835786,
+      "lastSeconds": 40.928662733529976,
+      "racerSeconds": 35.870678670927575,
+      "rejectedPerRace": 0.23008849557522124,
+      "pendingPerRace": 0.04056047197640118,
+      "noFirstChannel": 0,
+      "noSecondBank": 0.0020894788593903636,
+      "noMill": 0.005039331366764994,
+      "noAscent": 0.006268436578171091,
+      "noSummit": 0.04264995083579154,
+      "chalkContact": 0.9942232055063913,
+      "slow": 0.13421828908554567,
+      "slowFinished": 0.07976892822025564,
+      "chalk5": 0.9712389380530972
+    },
+    "2": {
+      "rooms": 102,
+      "finished": 0.952069716775599,
+      "makerFinished": 0.9534313725490193,
+      "makerPoints": 3.1732026143790835,
+      "wipeout": 0,
+      "allFinished": 0.7352941176470589,
+      "closeRoutes": 0.9493464052287582,
+      "distinctRoutes": 5.712418300653594,
+      "tiedFirst": 0.065359477124183,
+      "topGap": 0.35539215686274495,
+      "dominant": 0.06862745098039216,
+      "ascentDominant": 0.49019607843137253,
+      "firstSeconds": 32.98172657952069,
+      "lastSeconds": 40.138677832244014,
+      "racerSeconds": 35.267877405591875,
+      "rejectedPerRace": 0.08741830065359477,
+      "pendingPerRace": 0.005718954248366013,
+      "noFirstChannel": 0,
+      "noSecondBank": 0.0012254901960784314,
+      "noMill": 0.005038126361655774,
+      "noAscent": 0.005310457516339869,
+      "noSummit": 0.037037037037037035,
+      "chalkContact": 0.9948257080610023,
+      "slow": 0.11928104575163392,
+      "slowFinished": 0.07203159041394339,
+      "chalk5": 0.9771241830065358
+    },
+    "3": {
+      "rooms": 110,
+      "finished": 0.9391414141414145,
+      "makerFinished": 0.9378787878787879,
+      "makerPoints": 3.0772727272727276,
+      "wipeout": 0,
+      "allFinished": 0.696212121212121,
+      "closeRoutes": 0.940909090909091,
+      "distinctRoutes": 5.6348484848484865,
+      "tiedFirst": 0.06287878787878785,
+      "topGap": 0.3681818181818181,
+      "dominant": 0.05454545454545454,
+      "ascentDominant": 0.42727272727272725,
+      "firstSeconds": 33.18327020202021,
+      "lastSeconds": 40.642196969696954,
+      "racerSeconds": 35.718527988215484,
+      "rejectedPerRace": 0.1962121212121212,
+      "pendingPerRace": 0.028030303030303027,
+      "noFirstChannel": 0,
+      "noSecondBank": 0.000505050505050505,
+      "noMill": 0.004166666666666667,
+      "noAscent": 0.005808080808080807,
+      "noSummit": 0.042171717171717166,
+      "chalkContact": 0.9953282828282829,
+      "slow": 0.12727272727272726,
+      "slowFinished": 0.07146464646464648,
+      "chalk5": 0.9720959595959597
+    },
+    "4": {
+      "rooms": 102,
+      "finished": 0.9633714596949889,
+      "makerFinished": 0.9648692810457515,
+      "makerPoints": 3.290032679738562,
+      "wipeout": 0,
+      "allFinished": 0.8088235294117647,
+      "closeRoutes": 0.9705882352941176,
+      "distinctRoutes": 5.780228758169935,
+      "tiedFirst": 0.07843137254901962,
+      "topGap": 0.2875816993464052,
+      "dominant": 0.0392156862745098,
+      "ascentDominant": 0.6764705882352942,
+      "firstSeconds": 32.73105255991285,
+      "lastSeconds": 39.88944035947713,
+      "racerSeconds": 34.89987404684096,
+      "rejectedPerRace": 0,
+      "pendingPerRace": 0.00326797385620915,
+      "noFirstChannel": 0,
+      "noSecondBank": 0,
+      "noMill": 0.00394880174291939,
+      "noAscent": 0.00394880174291939,
+      "noSummit": 0.031998910675381256,
+      "chalkContact": 0.9960511982570807,
+      "slow": 0.11928104575163395,
+      "slowFinished": 0.08265250544662309,
+      "chalk5": 0.9754901960784312
+    },
+    "5": {
+      "rooms": 101,
+      "finished": 0.940731573157316,
+      "makerFinished": 0.9405940594059408,
+      "makerPoints": 3.145214521452146,
+      "wipeout": 0.000825082508250825,
+      "allFinished": 0.6938943894389439,
+      "closeRoutes": 0.811881188118812,
+      "distinctRoutes": 5.644389438943895,
+      "tiedFirst": 0.017326732673267325,
+      "topGap": 0.4463696369636965,
+      "dominant": 0.04950495049504951,
+      "ascentDominant": 0.42574257425742573,
+      "firstSeconds": 32.823219196919695,
+      "lastSeconds": 41.073274202420244,
+      "racerSeconds": 35.78576618078475,
+      "rejectedPerRace": 0.1542904290429043,
+      "pendingPerRace": 0.03217821782178218,
+      "noFirstChannel": 0,
+      "noSecondBank": 0.000825082508250825,
+      "noMill": 0.0009625962596259625,
+      "noAscent": 0.0011001100110011,
+      "noSummit": 0.030803080308030792,
+      "chalkContact": 0.9975247524752475,
+      "slow": 0.10891089108910887,
+      "slowFinished": 0.06573157315731575,
+      "chalk5": 0.9815731573157318
+    }
+  },
+  "openingLeaders": {
+    "none": 586,
+    "equip fins": 2,
+    "equip car": 7,
+    "coffee": 20
+  },
+  "ascentLeaders": {
+    "none": 330,
+    "step": 153,
+    "vault": 30,
+    "flap": 20,
+    "bounce": 49,
+    "fan": 11,
+    "lift": 6,
+    "spring": 10,
+    "thrust": 5,
+    "line": 1
+  },
+  "winners": 7807,
+  "winnersUsingChalkFiveTimes": 7807,
+  "byAscent": {
+    "step": {
+      "rooms": 153,
+      "baseline": {
+        "makerFinished": 0.9515250544662311,
+        "finished": 0.9519789397240382,
+        "closeRoutes": 0.9640522875816991,
+        "topGap": 0.42592592592592604
+      },
+      "held": {
+        "h3": 104,
+        "h4": 49,
+        "h5": 69,
+        "h6": 113
+      }
+    },
+    "vault": {
+      "rooms": 30,
+      "baseline": {
+        "makerFinished": 0.9444444444444444,
+        "finished": 0.9486111111111111,
+        "closeRoutes": 0.7833333333333334,
+        "topGap": 0.2694444444444445
+      },
+      "held": {
+        "h3": 26,
+        "h4": 2,
+        "h5": 3,
+        "h6": 19
+      }
+    },
+    "flap": {
+      "rooms": 20,
+      "baseline": {
+        "makerFinished": 0.925,
+        "finished": 0.9131944444444444,
+        "closeRoutes": 0.9083333333333334,
+        "topGap": 0.24583333333333335
+      },
+      "held": {
+        "h3": 17,
+        "h4": 2,
+        "h5": 0,
+        "h6": 17
+      }
+    },
+    "bounce": {
+      "rooms": 49,
+      "baseline": {
+        "makerFinished": 0.9438775510204082,
+        "finished": 0.9435941043083901,
+        "closeRoutes": 0.9200680272108842,
+        "topGap": 0.27380952380952384
+      },
+      "held": {
+        "h3": 38,
+        "h4": 9,
+        "h5": 13,
+        "h6": 36
+      }
+    },
+    "fan": {
+      "rooms": 11,
+      "baseline": {
+        "makerFinished": 0.9090909090909091,
+        "finished": 0.9116161616161617,
+        "closeRoutes": 0.8106060606060607,
+        "topGap": 0.340909090909091
+      },
+      "held": {
+        "h3": 10,
+        "h4": 0,
+        "h5": 0,
+        "h6": 7
+      }
+    },
+    "lift": {
+      "rooms": 6,
+      "baseline": {
+        "makerFinished": 0.9444444444444445,
+        "finished": 0.9583333333333334,
+        "closeRoutes": 0.5416666666666666,
+        "topGap": 0.3888888888888889
+      },
+      "held": {
+        "h3": 6,
+        "h4": 0,
+        "h5": 0,
+        "h6": 4
+      }
+    },
+    "spring": {
+      "rooms": 10,
+      "baseline": {
+        "makerFinished": 0.9666666666666668,
+        "finished": 0.9402777777777777,
+        "closeRoutes": 0.7749999999999999,
+        "topGap": 0.5166666666666667
+      },
+      "held": {
+        "h3": 7,
+        "h4": 0,
+        "h5": 0,
+        "h6": 5
+      }
+    },
+    "thrust": {
+      "rooms": 5,
+      "baseline": {
+        "makerFinished": 0.8666666666666666,
+        "finished": 0.8694444444444445,
+        "closeRoutes": 0.8166666666666667,
+        "topGap": 0.23333333333333334
+      },
+      "held": {
+        "h3": 5,
+        "h4": 0,
+        "h5": 0,
+        "h6": 5
+      }
+    },
+    "line": {
+      "rooms": 1,
+      "baseline": {
+        "makerFinished": 1,
+        "finished": 1,
+        "closeRoutes": 1,
+        "topGap": 2.0833333333333335
+      },
+      "held": {
+        "h3": 1,
+        "h4": 1,
+        "h5": 1,
+        "h6": 1
+      }
+    }
+  },
+  "tests": {
+    "h1": {
+      "tested": 29,
+      "held": 0,
+      "failed": 29,
+      "heldExamples": [],
+      "failedExamples": [
+        1458,
+        6691,
+        17543,
+        24247
+      ]
+    },
+    "h2": {
+      "tested": 29,
+      "held": 19,
+      "failed": 10,
+      "heldExamples": [
+        17543,
+        24247,
+        29978,
+        31343
+      ],
+      "failedExamples": [
+        1458,
+        6691,
+        55150,
+        84135
+      ]
+    },
+    "h3": {
+      "tested": 285,
+      "held": 214,
+      "failed": 71,
+      "heldExamples": [
+        5639,
+        6664,
+        7025,
+        7384
+      ],
+      "failedExamples": [
+        2476,
+        10622,
+        12473,
+        28560
+      ]
+    },
+    "h4": {
+      "tested": 285,
+      "held": 63,
+      "failed": 222,
+      "heldExamples": [
+        6664,
+        13986,
+        15258,
+        17543
+      ],
+      "failedExamples": [
+        2476,
+        5639,
+        7025,
+        7384
+      ]
+    },
+    "h5": {
+      "tested": 285,
+      "held": 86,
+      "failed": 199,
+      "heldExamples": [
+        2476,
+        6664,
+        7384,
+        13986
+      ],
+      "failedExamples": [
+        5639,
+        7025,
+        8932,
+        10622
+      ]
+    },
+    "h6": {
+      "tested": 285,
+      "held": 207,
+      "failed": 78,
+      "heldExamples": [
+        2476,
+        6664,
+        7384,
+        8932
+      ],
+      "failedExamples": [
+        5639,
+        7025,
+        12473,
+        13986
+      ]
+    }
+  },
+  "effects": {
+    "short": {
+      "rooms": 29,
+      "deltaFromSameRooms": {
+        "finished": 0.0023946360153256543,
+        "makerFinished": 0.00862068965517241,
+        "makerPoints": -0.031609195402298784,
+        "wipeout": 0.005747126436781609,
+        "allFinished": 0.04022988505747126,
+        "closeRoutes": 0.002873563218390802,
+        "distinctRoutes": 0.014367816091953972,
+        "tiedFirst": 0.06034482758620689,
+        "topGap": -0.6666666666666666,
+        "firstSeconds": -0.46199712643678226,
+        "lastSeconds": -1.057543103448277,
+        "racerSeconds": -0.6375279374201794,
+        "rejectedPerRace": -0.020114942528735625,
+        "pendingPerRace": -0.017241379310344827,
+        "noFirstChannel": 0,
+        "noSecondBank": 0,
+        "noMill": -0.0047892720306513415,
+        "noAscent": -0.0038314176245210726,
+        "noSummit": 0.001436781609195403,
+        "chalkContact": -0.001915708812260541,
+        "slow": 0,
+        "slowFinished": 0.006226053639846744,
+        "chalk5": -0.0028735632183908176
+      }
+    },
+    "wide": {
+      "rooms": 29,
+      "deltaFromSameRooms": {
+        "finished": -0.01484674329501915,
+        "makerFinished": -0.014367816091954021,
+        "makerPoints": -0.1063218390804598,
+        "wipeout": 0.005747126436781609,
+        "allFinished": -0.04310344827586207,
+        "closeRoutes": -0.03735632183908046,
+        "distinctRoutes": -0.08908045977011496,
+        "tiedFirst": 0.005747126436781612,
+        "topGap": -0.20689655172413793,
+        "firstSeconds": -0.035919540229885465,
+        "lastSeconds": 0.23800287356321778,
+        "racerSeconds": 0.13985871647509568,
+        "rejectedPerRace": 0.017241379310344827,
+        "pendingPerRace": 0.0028735632183908046,
+        "noFirstChannel": 0,
+        "noSecondBank": 0,
+        "noMill": -0.0009578544061302677,
+        "noAscent": 0.0009578544061302681,
+        "noSummit": 0.010057471264367816,
+        "chalkContact": -0.009578544061302678,
+        "slow": 0,
+        "slowFinished": -0.0038314176245210726,
+        "chalk5": -0.010057471264367823
+      }
+    },
+    "narrow": {
+      "rooms": 29,
+      "deltaFromSameRooms": {
+        "finished": 0.004789272030651316,
+        "makerFinished": 0.011494252873563223,
+        "makerPoints": 0.12931034482758624,
+        "wipeout": 0,
+        "allFinished": 0.022988505747126436,
+        "closeRoutes": 0.022988505747126436,
+        "distinctRoutes": 0.028735632183908035,
+        "tiedFirst": 0.008620689655172414,
+        "topGap": -0.20977011494252876,
+        "firstSeconds": -0.023227969348660584,
+        "lastSeconds": -0.39655172413793277,
+        "racerSeconds": -0.2114862707535115,
+        "rejectedPerRace": -0.005747126436781608,
+        "pendingPerRace": -0.005747126436781609,
+        "noFirstChannel": 0,
+        "noSecondBank": 0.0009578544061302681,
+        "noMill": 0.0009578544061302681,
+        "noAscent": 0.0009578544061302681,
+        "noSummit": -0.0038314176245210717,
+        "chalkContact": -0.0009578544061302686,
+        "slow": 0,
+        "slowFinished": 0.0019157088122605365,
+        "chalk5": 0.003831417624521059
+      }
+    },
+    "long": {
+      "rooms": 29,
+      "deltaFromSameRooms": {
+        "finished": -0.00670498084291188,
+        "makerFinished": 0.011494252873563216,
+        "makerPoints": 0.028735632183908073,
+        "wipeout": 0,
+        "allFinished": -0.020114942528735632,
+        "closeRoutes": -0.014367816091954033,
+        "distinctRoutes": -0.04022988505747128,
+        "tiedFirst": 0.022988505747126433,
+        "topGap": -0.8793103448275865,
+        "firstSeconds": 0.32298850574712484,
+        "lastSeconds": 0.5296934865900369,
+        "racerSeconds": 0.4258660600255423,
+        "rejectedPerRace": -0.022988505747126433,
+        "pendingPerRace": 0.002873563218390806,
+        "noFirstChannel": 0,
+        "noSecondBank": 0.0019157088122605363,
+        "noMill": 0.0009578544061302681,
+        "noAscent": 0.0009578544061302681,
+        "noSummit": 0.004310344827586207,
+        "chalkContact": -0.0033524904214559306,
+        "slow": 0,
+        "slowFinished": -0.000957854406130266,
+        "chalk5": -0.0009578544061302648
+      }
+    },
+    "quick": {
+      "rooms": 285,
+      "deltaFromSameRooms": {
+        "finished": -0.003411306042884987,
+        "makerFinished": -0.003216374269005849,
+        "makerPoints": -0.0064327485380117014,
+        "wipeout": 0,
+        "allFinished": -0.015789473684210534,
+        "closeRoutes": -0.2026315789473685,
+        "distinctRoutes": -0.020467836257309937,
+        "tiedFirst": -0.046783625730994156,
+        "topGap": -0.054093567251461964,
+        "firstSeconds": -1.7171052631578947,
+        "lastSeconds": 0.04284600389863582,
+        "racerSeconds": -0.680776478232618,
+        "rejectedPerRace": 0,
+        "pendingPerRace": 0.0014619883040935676,
+        "noFirstChannel": 0,
+        "noSecondBank": -0.000048732943469785574,
+        "noMill": -0.00009746588693957117,
+        "noAscent": 0.000048732943469785547,
+        "noSummit": -0.00038986354775828437,
+        "chalkContact": 0.00024366471734892702,
+        "slow": 0,
+        "slowFinished": 0.00004873294346978601,
+        "chalk5": 0.00048732943469785594
+      }
+    },
+    "cross2": {
+      "rooms": 285,
+      "deltaFromSameRooms": {
+        "finished": 0.0041423001949317745,
+        "makerFinished": 0.0035087719298245623,
+        "makerPoints": 0.01812865497076025,
+        "wipeout": 0,
+        "allFinished": 0.015497076023391811,
+        "closeRoutes": 0.013157894736842105,
+        "distinctRoutes": 0.024853801169590652,
+        "tiedFirst": -0.0017543859649122838,
+        "topGap": -0.13304093567251474,
+        "firstSeconds": -0.22292884990253373,
+        "lastSeconds": -0.37480994152046704,
+        "racerSeconds": -0.3326571637426895,
+        "rejectedPerRace": 0.02046783625730994,
+        "pendingPerRace": 2.921639538487254e-19,
+        "noFirstChannel": 0,
+        "noSecondBank": -0.0002436647173489279,
+        "noMill": -0.0010233918128654971,
+        "noAscent": -0.0010721247563352826,
+        "noSummit": -0.003508771929824561,
+        "chalkContact": 0.0011695906432748536,
+        "slow": 0,
+        "slowFinished": 0.004434697855750487,
+        "chalk5": 0.0026315789473684227
+      }
+    },
+    "cross1": {
+      "rooms": 285,
+      "deltaFromSameRooms": {
+        "finished": 0.004337231968810915,
+        "makerFinished": 0.0026315789473684193,
+        "makerPoints": 0.05789473684210523,
+        "wipeout": 0,
+        "allFinished": 0.017251461988304094,
+        "closeRoutes": 0.01052631578947368,
+        "distinctRoutes": 0.02602339181286549,
+        "tiedFirst": -0.002631578947368421,
+        "topGap": -0.13187134502923967,
+        "firstSeconds": -0.23170565302144225,
+        "lastSeconds": -0.3705896686159843,
+        "racerSeconds": -0.32900625406107914,
+        "rejectedPerRace": 0.021052631578947364,
+        "pendingPerRace": 2.921639538487254e-19,
+        "noFirstChannel": 0,
+        "noSecondBank": -0.00009746588693957117,
+        "noMill": -0.00029239766081871346,
+        "noAscent": -0.0004385964912280702,
+        "noSummit": -0.003996101364522415,
+        "chalkContact": 0.0002923976608187155,
+        "slow": 0,
+        "slowFinished": 0.004093567251461989,
+        "chalk5": 0.0025828460038986346
+      }
+    },
+    "foot": {
+      "rooms": 285,
+      "deltaFromSameRooms": {
+        "finished": -0.012378167641325532,
+        "makerFinished": -0.011988304093567256,
+        "makerPoints": -0.07543859649122805,
+        "wipeout": 0,
+        "allFinished": -0.048830409356725155,
+        "closeRoutes": -0.37748538011695915,
+        "distinctRoutes": -0.07426900584795323,
+        "tiedFirst": -0.06345029239766081,
+        "topGap": -0.05,
+        "firstSeconds": -2.2227022417153997,
+        "lastSeconds": 0.22317251461988316,
+        "racerSeconds": -0.6957354613385311,
+        "rejectedPerRace": 0,
+        "pendingPerRace": 0.0020467836257309947,
+        "noFirstChannel": 0,
+        "noSecondBank": -0.000048732943469785574,
+        "noMill": -0.00009746588693957112,
+        "noAscent": 0.0001461988304093566,
+        "noSummit": -0.0001949317738791418,
+        "chalkContact": 0.00009746588693957002,
+        "slow": 0,
+        "slowFinished": 0.0003411306042884992,
+        "chalk5": 0.0008284600389863526
+      }
+    },
+    "slow": {
+      "rooms": 285,
+      "deltaFromSameRooms": {
+        "finished": 0.0008771929824561387,
+        "makerFinished": 0.00029239766081871394,
+        "makerPoints": -0.007017543859649119,
+        "wipeout": 0,
+        "allFinished": 0.0032163742690058473,
+        "closeRoutes": 0.02982456140350877,
+        "distinctRoutes": 0.00526315789473685,
+        "tiedFirst": 0.00994152046783626,
+        "topGap": 0.022222222222222237,
+        "firstSeconds": 0.6492519493177393,
+        "lastSeconds": 0.029948830409357086,
+        "racerSeconds": 0.35008771929824556,
+        "rejectedPerRace": 0,
+        "pendingPerRace": 0.0002923976608187136,
+        "noFirstChannel": 0,
+        "noSecondBank": -0.000048732943469785594,
+        "noMill": -0.000048732943469785594,
+        "noAscent": -4.86939923081209e-20,
+        "noSummit": 0.0002436647173489279,
+        "chalkContact": 0,
+        "slow": 0,
+        "slowFinished": 0.0003411306042884991,
+        "chalk5": 0.00009746588693957081
+      }
+    },
+    "early": {
+      "rooms": 285,
+      "deltaFromSameRooms": {
+        "finished": -0.2280214424951267,
+        "makerFinished": -0.23274853801169573,
+        "makerPoints": -1.5935672514619885,
+        "wipeout": 0,
+        "allFinished": -0.542982456140351,
+        "closeRoutes": -0.48128654970760243,
+        "distinctRoutes": -1.3681286549707605,
+        "tiedFirst": -0.06578947368421054,
+        "topGap": -0.08771929824561402,
+        "firstSeconds": -1.886196393762184,
+        "lastSeconds": 3.2085550682261195,
+        "racerSeconds": 1.6811111111111101,
+        "rejectedPerRace": 0.008187134502923979,
+        "pendingPerRace": 0.0032163742690058486,
+        "noFirstChannel": 0,
+        "noSecondBank": -0.000048732943469785574,
+        "noMill": 0.0002436647173489279,
+        "noAscent": 0.00034113060428849894,
+        "noSummit": 0.21788499025341138,
+        "chalkContact": -0.22353801169590645,
+        "slow": 0,
+        "slowFinished": -0.022270955165692,
+        "chalk5": -0.22080896686159834
+      }
+    }
+  }
+}

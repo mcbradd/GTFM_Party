@@ -1,0 +1,108 @@
+{
+  "sourceTree": "ef27223ba653bc93f2f1c4cb022e94db67e89fe9",
+  "seconds": [
+    45,
+    120
+  ],
+  "levels": 48,
+  "layouts": [
+    9,
+    7,
+    8,
+    7,
+    9,
+    8
+  ],
+  "races": 576,
+  "draws": 11195,
+  "launches": 24046,
+  "groups": {
+    "all": {
+      "starts": 3456,
+      "finished": 3323,
+      "late": 130,
+      "stillMissing": 3,
+      "latestTick": 8459
+    },
+    "atLeast30": {
+      "starts": 3012,
+      "finished": 3006,
+      "late": 4,
+      "stillMissing": 2,
+      "latestTick": 6195
+    },
+    "maker": {
+      "starts": 576,
+      "finished": 557,
+      "late": 19,
+      "stillMissing": 0,
+      "latestTick": 8356
+    },
+    "under30": {
+      "starts": 444,
+      "finished": 317,
+      "late": 126,
+      "stillMissing": 1,
+      "latestTick": 8459
+    },
+    "pending_flag": {
+      "starts": 125,
+      "finished": 0,
+      "late": 125,
+      "stillMissing": 0,
+      "latestTick": 8356
+    },
+    "pending_items 2/3": {
+      "starts": 7,
+      "finished": 0,
+      "late": 4,
+      "stillMissing": 3,
+      "latestTick": 6612
+    },
+    "pending_items 1/3": {
+      "starts": 1,
+      "finished": 0,
+      "late": 1,
+      "stillMissing": 0,
+      "latestTick": 8459
+    }
+  },
+  "misses": [
+    {
+      "profile": 165103,
+      "block": 0,
+      "maker": 5,
+      "seat": 1,
+      "wpm": 16.670330359731352,
+      "at": [
+        3053,
+        -2584
+      ],
+      "reason": "items 2/3"
+    },
+    {
+      "profile": 243839,
+      "block": 0,
+      "maker": 1,
+      "seat": 5,
+      "wpm": 50.759388722751105,
+      "at": [
+        2968,
+        -2546
+      ],
+      "reason": "items 2/3"
+    },
+    {
+      "profile": 80849,
+      "block": 1,
+      "maker": 3,
+      "seat": 4,
+      "wpm": 47.034098718582435,
+      "at": [
+        2970,
+        -2557
+      ],
+      "reason": "items 2/3"
+    }
+  ]
+}
