@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+527.1** · [59354b5](https://github.com/mcbradd/GTFM_Party/commit/59354b5e66fc27315082e460610f1880abddbd37) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50764503970) · Built 2026-12-21T08:55:22.684Z
+Verified **v0.1.2+528.1** · [2f54637](https://github.com/mcbradd/GTFM_Party/commit/2f546376fa458e67697b920b8262bb6a7349bc57) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50765155475) · Built 2026-12-21T08:59:27.549Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-21 | [2f54637](https://github.com/mcbradd/GTFM_Party/commit/2f546376fa458e67697b920b8262bb6a7349bc57) | Wait for footing and hold CPU position through bumps while typing (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [59354b5](https://github.com/mcbradd/GTFM_Party/commit/59354b5e66fc27315082e460610f1880abddbd37) | Stop each CPU's stride, drift and queued jump while typing (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [b186322](https://github.com/mcbradd/GTFM_Party/commit/b1863220e703e2f78dc3c405d0c2ea5d907cd037) | Share the course geometry and word illustrations with the Chibinauts renderer (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [0ad2675](https://github.com/mcbradd/GTFM_Party/commit/0ad267504d097a02af5360252d29383d72a30a1c) | Use the Chibinauts crew, scenery, lettering and vector props across game modes (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
