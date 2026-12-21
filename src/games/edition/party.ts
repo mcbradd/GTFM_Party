@@ -639,13 +639,17 @@ export async function play() {
   }
   function recoveryHint(seat: number) {
     const site = recoverySite(scene, seat, millRoutes[seat]);
-    if (!site || site.airborne) return;
+    if (!site || (site.airborne && !site.summitJump)) return;
     const r = scene.racers[seat];
     const controls = seats[seat];
     if (controls.down) return "Release ↓";
     if (!site.stable) return "Landing";
     const release = releaseHint(controls);
     if (release) return release;
+    if (site.airborne) {
+      const tool = r.tools.get("brake") ?? r.tools.get("glide");
+      if (tool) return "Jump with " + tool.word;
+    }
     if (!site.item) {
       if (pendingBuilds.length) return "Checking word";
       function available(phrase: string) {
@@ -655,7 +659,7 @@ export async function play() {
       }
       const ground = recoveryChoices(scene, seat).find(available);
       if (ground) return "Try " + ground;
-      const air = site.nextJump && jumpChoices(scene, seat).find(available);
+      const air = (site.nextJump || site.summitJump) && jumpChoices(scene, seat).find(available);
       return air ? "For jumps · Try " + air : "Need another item use";
     }
     if (r.layer) return site.safeDrop ? "Tap ↓ · Mill roof" : "No safe drop here";

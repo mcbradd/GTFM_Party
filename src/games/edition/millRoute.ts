@@ -83,13 +83,14 @@ export function recoverySite(scene: Race, seat: number, route: Route) {
   // requires lateral steering on the way to the flag. Never loop a jump.
   const fresh = !r.descending && (r.ascending || r.layer > route.jumpedFrom);
   const nextJump = fresh && r.layer < terrain.ledges.length;
+  const summitJump = fresh && !r.ascending && r.layer === terrain.ledges.length;
   const airborne = fresh &&
     (["sail", "brake", "glide"] as const).some(role => {
       if (role === "sail" && !nextJump) return false;
       const tool = r.tools.get(role);
       return tool?.creator === seat && !r.assists.has(tool.useKey);
     });
-  return { stable, safeDrop, item, direction, airborne, nextJump };
+  return { stable, safeDrop, item, direction, airborne, nextJump, summitJump };
 }
 
 // Called once per ordered step on every peer, before creating the controls.
@@ -127,11 +128,11 @@ export function advanceMillRoute(scene: Race, seat: number, route: Route, contro
   }
   if (!site || site.airborne) return;
   const { stable, safeDrop, item, direction } = site;
-  // Let the first ordinary ascent reach its landing and placement windows.
-  // A failed jump, the summit, exhausted options or a usable roof step
-  // ends that attempt. No new ascent while still missing the use.
-  if (!route.recovering && site.nextJump && (r.layer || !item) &&
-      (r.ascending || hasLandOption(scene, seat))) return;
+  // Check ordinary opportunities before leaving the roof. Once underway
+  // a placement can still pay off on a higher landing even after the last
+  // claim. A failed jump or the summit ends this first ascent.
+  if (!route.recovering && site.nextJump &&
+      (r.layer || r.ascending || (!item && hasLandOption(scene, seat)))) return;
   route.recovering = true;
   route.key = item?.useKey;
   if (controls.down) route.phase = "release";

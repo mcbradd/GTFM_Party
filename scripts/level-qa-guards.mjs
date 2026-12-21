@@ -65,8 +65,10 @@ function diagnostics(patch, after) {
     "function tick(inputs?: Controls[]) {",
     `
   // One rival issues an ordinary request during the focal draft.
+  if (globalThis.study?.mode==="claim" && scene.guard && focused(0) && drafts[0]?.phrase==="equip anchor")
+    scene.guard.observed??=ticks;
   if (globalThis.study?.mode==="claim" && scene.guard && focused(0) && !scene.guard.claim &&
-      drafts[0]?.recovery==="jump" && ticks>=scene.guard.start+120) {
+      drafts[0]?.phrase==="equip anchor" && ticks>scene.guard.observed) {
     const phrase=drafts[0].phrase, own=scene.buildsBySeat[1], n=own.length;
     if(scene.racers[1].finished || drafts[1] || n>=7) throw Error("Unavailable rival");
     receive(1,["buildCrossing",turn(),phrase]);
@@ -99,8 +101,16 @@ function diagnostics(patch, after) {
   patch(
     "// Reach is first known after physics tick one.",
     `
-    if(focused(s.i)&&scene.guard&&globalThis.study.mode==="stride" && ticks-scene.guard.start<17)
-      direction=-1;
+    if(focused(s.i)&&scene.guard) {
+      if(globalThis.study.mode==="stride" && ticks-scene.guard.start<17) {
+        direction=-1;
+        up=down=false;
+      }
+      if(globalThis.study.mode.startsWith("seven") && scene.buildsBySeat[s.i].length<7) {
+        direction=0;
+        up=down=false;
+      }
+    }
     // Reach is first known after physics tick one.`,
   );
   after("recordTick();", "if (globalThis.study?.seat!==undefined) logMill(globalThis.study.seat);");
@@ -134,6 +144,10 @@ const cases = [
   ["jump-anchor", 344513, 0, 0, 0],
   ["jump-brake", 351671, 0, 1, 4],
   ["claim", 344513, 0, 0, 0],
+  ["summit-pickup", 319205, 0, 1, 5],
+  ["ledge-pickup", 319205, 1, 1, 5],
+  ["ledge-anchor", 320399, 1, 5, 1],
+  ["worn-flag", 348611, 0, 3, 3],
 ];
 try {
   const worker = await browser.worker(seconds);
@@ -272,6 +286,22 @@ for (const { task, guard, builds, credits, times, draws } of reports) {
       [3, 2, 1],
     );
     assert(credits.includes("equip skis"));
+  }
+  if (mode.endsWith("-pickup") || mode === "ledge-anchor" || mode === "worn-flag") {
+    const [phrase, start, done, firstFinish] = {
+      "summit-pickup": ["wings", 3894, 4074, 4075],
+      "ledge-pickup": ["wings", 3822, 4002, 4069],
+      "ledge-anchor": ["equip anchor", 4338, 4992, 5060],
+      "worn-flag": ["equip flag", 2940, 3600, 5235],
+    }[mode];
+    assert.equal(finish, firstFinish);
+    const last = draws.at(-1);
+    assert.deepEqual(
+      [last.phrase, last.tick, last.submitted, last.accepted],
+      [phrase, start, done, true],
+    );
+    assert(credits.includes(phrase));
+    assert(steps.every((s) => s.phase !== "drop" && s.phase !== "walk"));
   }
 }
 console.log("Verified", reports.length, "six-racer cases at", rev, "in", output);
