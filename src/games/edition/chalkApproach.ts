@@ -1,8 +1,8 @@
 import R from "@dimforge/rapier2d-deterministic-compat";
-import { anchor, hasGrip } from "./airspace";
+import { anchor, ascent, hasGrip } from "./airspace";
 import { type millRoute, releaseHint } from "./millRoute";
 import { firesLine, highTools } from "./raceTools";
-import { bank, geometry, gravity, jumpSpeed, walkSpeed, type Idea, type Point, type Prop, type river } from "./river";
+import { bank, geometry, gravity, jumpSpeed, riseVelocity, walkSpeed, type FirstAscent, type Idea, type Point, type Prop, type river } from "./river";
 
 type Scene = ReturnType<typeof river>;
 type Runner = Scene["racers"][number];
@@ -103,7 +103,24 @@ function bankPath(scene: Scene, r: Runner, from: number, to: number, edit?: Prev
   };
   const reachable = (b: Body) => !blocked && clear(b.at.x, 0) &&
     (pickup(b, b.at.x, 0) || pickup(b, b.at.x, jumpHeight - 2));
-  return { blocked, obstacle, pickup, clear, support, reachable };
+  // One-way shelves permit the upward crossing. Sweep the whole capsule
+  // between two stances against solids in this seat's collision mask.
+  const clearRise = (a: Point, b: Point) => {
+    const shape = new R.Capsule(10 + Math.abs(a.y - b.y) / 2, 14);
+    const y = (a.y + b.y) / 2;
+    return !solids.some(s => shape.castShape({ x: a.x, y }, 0, { x: b.x - a.x, y: 0 },
+      s.shape, s.at, s.angle, zero, 0, 1, true));
+  };
+  return { blocked, obstacle, pickup, clear, support, reachable, clearRise, touches };
+}
+
+function firstCap(scene: Scene) {
+  return scene.terrain.shelves.find(s => s.kind === "viaduct" &&
+    s.bearings.some(b => b.foot === "bank" || b.foot === "bed"));
+}
+
+function onCap(cap: NonNullable<ReturnType<typeof firstCap>>, x: number) {
+  return x >= cap.x + 14 && x <= cap.x + cap.width - 14;
 }
 
 function normalLaunch(scene: Scene, r: Runner, x: number) {
@@ -185,6 +202,7 @@ export type ChalkPlacement = {
   center: number;
   bag?: Point;
   floor?: number;
+  upright?: boolean;
   denied?: boolean;
 };
 
@@ -194,8 +212,7 @@ export function chalkPlacement(scene: Scene, edit?: Preview, selecting = false, 
   if (!selecting && !placed && !moved) return;
   const center = departure(scene);
   const r = scene.racers[0];
-  const deck = scene.terrain.shelves.find(s => s.kind === "viaduct" &&
-    s.bearings.some(b => b.foot === "bank" || b.foot === "bed"));
+  const deck = firstCap(scene);
   if (!deck || !scene.terrain.path || !r) return;
   const bag = moved ? { at: edit.at, shape: geometry(edit.idea), angle: 0 }
     : placed ? physical(placed) : undefined;
@@ -207,6 +224,23 @@ export function chalkPlacement(scene: Scene, edit?: Preview, selecting = false, 
   const path = bankPath(scene, r, center, bag.at.x, edit);
   const floor = path.support(bag);
   let label = "Chalk · Check approach";
+  const offset = bag.at.x - center;
+  if (!path.pickup(bag, bag.at.x, 0) && bag.at.y < standing &&
+      Math.abs(offset) <= reach(scene, moved ? edit!.idea : placed!)) {
+    const side = offset < 0 ? "Chalk left" : offset > 0 ? "Chalk right" : "Chalk";
+    const samples = [center - 10, center, center + 10];
+    const clear = samples.every(x => {
+      const p = { x, y: standing };
+      const hook = anchor(scene.terrain, p, 0);
+      return x >= scene.terrain.path!.creek.right + 14 && onCap(deck, x) &&
+        hook?.y === deck.y - 24 && Math.abs(hook.x - x) < 32 &&
+        bankPath(scene, r, x, x, edit).clearRise(p, { x, y: hook.y });
+    });
+    const hits = samples.filter(x => path.touches(bag, x, bag.at.y)).length;
+    label = !clear ? side + " · Check approach" : hits === samples.length ? "Chalk · above launch"
+      : side + (hits ? " · start matters" : " · lines may miss");
+    return { center, label, bag: bag.at, floor, upright: true };
+  }
   if (path.reachable(bag)) {
     if (path.obstacle) label = "Chalk · beyond " + path.obstacle.word;
     else if (path.pickup(bag, bag.at.x, 0))
@@ -222,6 +256,155 @@ function distance(target: string, dx: number, dy: number) {
   const height = Math.round(dy);
   return target + (horizontal ? (dx < 0 ? " ← " : " → ") + horizontal : " here") +
     (height > 10 ? " · " + height + " above" : height < -15 ? " · " + -height + " below" : "");
+}
+
+// Ten scheduled ticks plus the slower display and a response. The player's
+// release travels through the same queue. A late edge can cost another window.
+export const inputDelay = 10;
+const edgeTicks = inputDelay + 9;
+const windowTicks = 12;
+const band = 12;
+const reach = (scene: Scene, item: Pick<Idea, "w">) =>
+  14 + item.w / 2 + windowTicks * walkSpeed * scene.dt;
+type Motion = Pick<NonNullable<Runner["rising"]>, "hook" | "start" | "tick" | "tool" | "rise">;
+
+function risePlan(scene: Scene, r: Runner, p: Point, item: Prop, motion: Motion) {
+  const deck = firstCap(scene), bag = physical(item);
+  const dx = bag.at.x - p.x;
+  if (!deck || !onCap(deck, p.x) || motion.hook.y !== deck.y - 24 ||
+      bag.at.y < deck.y || bag.at.y >= standing || Math.abs(dx) > reach(scene, item)) return;
+  const path = bankPath(scene, r, p.x, bag.at.x);
+  const up = { x: p.x, y: motion.hook.y };
+  if (!path.clearRise(p, up)) return;
+  if (path.touches(bag, p.x, Math.min(p.y, bag.at.y))) return { direction: 0, safe: true };
+  if (p.y <= bag.at.y) return;
+  const sign = Math.sign(dx);
+  const speed = scene.dt * walkSpeed;
+  const finish = p.x + sign * Math.max(0, Math.abs(dx) - band + speed);
+  if (!onCap(deck, finish) || !path.clearRise(p, { x: finish, y: up.y })) return;
+
+  // Predict only to the bag, using the active motion's own clock. Compression
+  // on the bank does not consume height. A late bag may leave no usable lead.
+  const { start, tool, rise } = motion;
+  let y = p.y, vy = r.body.linvel().y;
+  const heights = [y];
+  for (let t = motion.tick; y > bag.at.y && t <= 320; t++) {
+    vy = riseVelocity(tool, rise, start - y, t, vy);
+    if (t > 36 && vy > 0 && tool !== "flap") break;
+    vy += gravity * scene.dt;
+    y = Math.min(standing, y + vy * scene.dt);
+    heights.push(y);
+  }
+  const steps = heights.length - 1;
+  const x = p.x + sign * Math.min(Math.abs(dx), steps * speed);
+  if (!path.touches(bag, x, y)) return;
+  const late = p.x + sign * (Math.max(Math.abs(dx), speed * edgeTicks) + speed * windowTicks);
+  let safe = steps >= edgeTicks * 2 && onCap(deck, late);
+  if (safe) {
+    // A distant low obstacle may already be below our feet by the time
+    // the earliest scheduled press reaches it. Sweep each slice in turn.
+    const space = bankPath(scene, r, p.x, late);
+    if (!space.clearRise(p, { x: late, y: up.y })) {
+      let from = p;
+      for (let i = 1; i < heights.length; i++) {
+        const travel = Math.min(Math.abs(late - p.x), Math.max(0, i - inputDelay) * speed);
+        const to = { x: p.x + sign * travel, y: heights[i] };
+        if (!space.clearRise(from, to)) { safe = false; break; }
+        from = to;
+      }
+      if (!space.clearRise(from, { x: late, y: up.y })) safe = false;
+    }
+  }
+  return { direction: sign, safe };
+}
+
+// Ordered movement owns the window. Neither a browser frame nor a queued
+// jump may start, reverse or reopen it. A late first supply can still bind.
+export function sampleAscent(scene: Scene, seat: number, tick: number, direction: number) {
+  const r = scene.racers[seat], a = r.firstAscent;
+  if (!a || a.end) return;
+  const end = (why: FirstAscent["end"]) => {
+    a.end = why;
+    a.stop = tick;
+  };
+  if (a.supplied) return end("supplied");
+  if (r.chalk) {
+    a.first ??= tick;
+    a.target ??= r.chalk.item;
+    return end(a.target === r.chalk.item ? "contact" : "lost");
+  }
+  const motion = r.rising;
+  if (r.finished || r.mode || r.cargo || r.layer || r.rested !== bank ||
+      a.item !== (r.tether?.tool ?? motion?.item)) return end("ended");
+  const item = chalkSupply(scene, seat);
+  if (a.target && a.target !== item) return end("lost");
+  if (!item) return;
+  const p = r.body.translation(), at = item.body.translation();
+  if (!a.target) {
+    a.first = tick;
+    a.target = item;
+  }
+  if (p.y < at.y - 40 || (p.y < at.y && !r.shape.contactCollider(item.body.collider(0), 1)))
+    return end("past");
+  if (!motion || a.tool === "line" || a.tool === "climb" || a.tool === "step") return;
+  if (a.direction === undefined) {
+    const plan = risePlan(scene, r, p, item, motion);
+    if (!plan) return end("unsafe");
+    a.direction = plan.direction;
+    a.advice = !plan.safe ? undefined : plan.direction ? "steer" : "straight";
+  }
+  const dx = at.x - p.x;
+  const step = scene.dt * walkSpeed;
+  const remaining = a.direction * dx;
+  if (a.neutral === undefined && (remaining <= band || remaining <= step)) a.neutral = tick;
+  if (a.advice === "steer" && (a.neutral !== undefined || direction &&
+      (Math.sign(direction) !== a.direction || remaining <= step * edgeTicks))) a.advice = "release";
+}
+
+export function ascentDirection(r: Runner) {
+  const a = r.firstAscent;
+  if (!a || a.end || a.direction === undefined || !r.rising || r.rising.item !== a.item) return;
+  return a.neutral !== undefined ? 0 : a.direction;
+}
+
+export function riseAdvice(scene: Scene, seat: number) {
+  const r = scene.racers[seat], a = r.firstAscent;
+  if (!a || a.end || !a.target || a.target !== chalkSupply(scene, seat)) return;
+  if (r.tether) {
+    const name = a.item.creator !== undefined && a.item.creator !== seat ? "Shared rope"
+      : r.tether.hit ? "Rope" : "Fire line";
+    return name + " · no steering";
+  }
+  if (!r.rising) return;
+  if (a.tool === "step") return "Steps · keep straight";
+  if (a.tool === "climb") return "Stay on pier";
+  if (!a.advice) return;
+  const cue = a.advice === "steer" ? "steer " + (a.direction! > 0 ? "right" : "left")
+    : a.advice === "release" ? "release sides" : "stay straight";
+  return a.item.word + " · Chalk · " + cue;
+}
+
+function launchAdvice(scene: Scene, seat: number, item: Prop, controls: Controls, where: string) {
+  const r = scene.racers[seat], p = r.body.translation();
+  const at = item.body.translation(), dx = at.x - p.x;
+  if (r.firstAscent || at.y >= standing || Math.abs(dx) > reach(scene, item)) return;
+  const release = releaseHint(controls);
+  const rope = scene.ropeAt(p, r);
+  const action = (verb: string) => (release ? release + " · " : "↑ ") + verb;
+  if (rope) return action(rope.tool.creator !== undefined && rope.tool.creator !== seat ?
+    "Shared rope" : "Rope") + " · no steering · " + where;
+  const hook = anchor(scene.terrain, p, 0);
+  if (!hook || r.rested - hook.y - 24 > ascent) return;
+  if (r.rig && firesLine(r.rig.name)) return action("Fire line") + " · no steering · " + where;
+  const tool = r.rig ? "climb" : [...r.tools.keys()].find(k => highTools.has(k));
+  if (!tool || Math.abs(hook.x - p.x) >= 32) return;
+  if (tool === "climb") return hasGrip(scene.terrain, p, hook)
+    ? action("Stay on pier") + " · " + where : "Find pier · " + where;
+  if (tool === "step") return action("Steps") + " · keep straight · " + where;
+  const plan = risePlan(scene, r, p, item, { tool, tick: 0, hook, start: p.y, rise: p.y - hook.y });
+  if (!plan?.safe) return (release ? release + " · " : "") + where + " · Align first";
+  const then = plan.direction ? "then " + (plan.direction > 0 ? "right" : "left") + " to chalk" : "stay straight";
+  return (release || "↑ Launch · " + then) + " · " + where;
 }
 
 // A player may launch wherever they choose. Test their current departure,
@@ -241,6 +424,10 @@ export function chalkAdvice(scene: Scene, seat: number, controls: Controls, mill
   const launch = normalLaunch(scene, r, p.x);
   const onLine = launch === "Rope";
   const reaches = bag && launch && path.pickup(bag, p.x, 32);
+  if (item && ready && Math.abs(standing - p.y) <= 2 && (reaches || onLine || !path.reachable(bag!))) {
+    const advice = launchAdvice(scene, seat, item, controls, where);
+    if (advice) return advice;
+  }
   if (ready && Math.abs(standing - p.y) <= 2 && (reaches || onLine)) {
     const action = releaseHint(controls) || "↑ " + launch;
     return action + " · " + where;

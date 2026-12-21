@@ -266,6 +266,35 @@ const midstream = 500;
 export const jumpSpeed = 455;
 export const gravity = 1300;
 export const walkSpeed = 280;
+export type FirstAscent = {
+  tick: number;
+  tool: Tool | "line";
+  item: Prop;
+  supplied: boolean;
+  target?: Prop;
+  first?: number;
+  direction?: number;
+  neutral?: number;
+  advice?: "steer" | "release" | "straight";
+  stop?: number;
+  end?: "miss" | "closed" | "contact" | "lost" | "past" | "ended" | "unsafe" | "supplied";
+};
+
+// Use the same compression, impulse and powered speeds when checking how
+// much time remains for an input. The forecast never steps a physics body.
+export function riseVelocity(tool: Tool, rise: number, moved: number, t: number, vy: number) {
+  const impulse = Math.sqrt(2 * gravity * (rise + 26));
+  switch (tool) {
+    case "bounce": return t < 23 ? 0 : t === 23 ? -impulse : vy;
+    case "vault": return t < 30 ? -120 : t === 30 ? -Math.sqrt(2 * gravity * (rise - moved + 22)) : vy;
+    case "spring": return t < 18 ? 0 : t === 18 ? -impulse * 1.026 : vy;
+    case "thrust": return t < 48 ? -Math.min(795, 110 + t * 28) : vy;
+    case "flap": return moved < rise && t % 26 === 0 ? -516 : vy;
+    case "lift": return -Math.min(412, 64 + t * 7);
+    case "fan": return Math.max(-376, vy - 31);
+    default: return vy;
+  }
+}
 const actionReach = 44;
 const physicsStep = 1 / 120;
 const jumpReach = walkSpeed * ((2 * jumpSpeed) / gravity + 10 * physicsStep) + 2 * 14;
@@ -510,6 +539,7 @@ export function river(
       powered: false,
       typing: false,
       tether: undefined as Line | undefined,
+      firstAscent: undefined as FirstAscent | undefined,
       ridden: new Set<Prop>(),
       tieGround: undefined as Point | undefined,
       chalk: undefined as { item: Prop; doses: number } | undefined,
@@ -3891,6 +3921,12 @@ export function river(
     return !!r.grace && planted(r, pos);
   }
 
+  function commitAscent(r: Racer, p: Point, tool: FirstAscent["tool"], item: Prop) {
+    if (!sandbox && !r.firstAscent && !r.layer && r.rested === bank &&
+        p.x >= terrain.mill && p.y > bank - 140 && p.y <= bank)
+      r.firstAscent = { tick: raceTick, tool, item, supplied: !!r.chalk };
+  }
+
   // The next deck supplies height only.
   // The body must still travel there and land on its one-way collider.
   function ascend(r: Racer, seat: number, direction: number, jump: boolean, down: boolean, up: boolean) {
@@ -3941,6 +3977,7 @@ export function river(
           if (Math.hypot(p.x - knot.x, target.y + 24 - knot.y) > link.length) return;
         }
         r.rising = { tool, item, tick: 0, rise, start: p.y, x: p.x, hook: target };
+        commitAscent(r, p, tool, item);
         r.grace = r.jumpBuffer = r.liftTicks = 0;
         if (gear) {
           if (!r.rig) applyTool(r, seat, gear);
@@ -3958,28 +3995,8 @@ export function river(
     const { tool, rise, start } = motion;
     const t = motion.tick++;
     const moved = start - p.y;
-    let vy = r.body.linvel().y;
-    const impulse = Math.sqrt(2 * gravity * (rise + 26));
+    let vy = riseVelocity(tool, rise, moved, t, r.body.linvel().y);
     switch (tool) {
-      case "bounce":
-        // Compress the ball before releasing its stored energy.
-        if (t < 23) vy = 0;
-        else if (t === 23) vy = -impulse;
-        break;
-      case "vault":
-        if (t < 30) vy = -120;
-        else if (t === 30) vy = -Math.sqrt(2 * gravity * (rise - moved + 22));
-        break;
-      case "spring":
-        if (t < 18) vy = 0;
-        else if (t === 18) vy = -impulse * 1.026;
-        break;
-      case "thrust":
-        if (t < 48) vy = -Math.min(795, 110 + t * 28);
-        break;
-      case "flap":
-        if (moved < rise && t % 26 === 0) vy = -516;
-        break;
       case "climb":
         vy = motion.item.climbingChalk ? -225 : motion.item.fieldTool ? -348 - 170 * Math.sin(t / 6) :
           -climbSpeed(motion.item.name, t);
@@ -3987,12 +4004,6 @@ export function river(
         break;
       case "step":
         vy = t % 24 < 16 ? -545 : 0;
-        break;
-      case "lift":
-        vy = -Math.min(412, 64 + t * 7);
-        break;
-      case "fan":
-        vy = Math.max(-376, vy - 31);
         break;
     }
     if (moved >= rise + 3 || (t > 36 && vy > 0 && tool !== "flap" && tool !== "climb") || t > 320) {
@@ -4216,6 +4227,7 @@ export function river(
           }
         }
         if (r.tether) {
+          commitAscent(r, pos, "line", r.tether.tool);
           if (!sandbox) r.ridden.add(r.tether.tool);
           r.liftTicks = r.jumpBuffer = r.grace = 0;
           r.powered = false;
@@ -4245,6 +4257,10 @@ export function river(
             // A collision spends the shot. A loose or carried object cannot
             // hold a racer's weight or turn into a new overhead anchor.
             if (!item.body.isFixed() || !item.rigidity || item.attachmentPoint === "Multiple") {
+              if (r.firstAscent?.item === line.tool && !r.firstAscent.end) {
+                r.firstAscent.end = "miss";
+                r.firstAscent.stop = raceTick;
+              }
               r.tether = undefined;
               return;
             }
@@ -4267,6 +4283,10 @@ export function river(
         line.ticks++;
         if (d < 2 || (item && d < 36) ||
             line.ticks > 4 / physicsStep || pos.y + 24 < r.rested - ascent) {
+          if (r.firstAscent?.item === line.tool && !r.firstAscent.end) {
+            r.firstAscent.end = "closed";
+            r.firstAscent.stop = raceTick;
+          }
           if (d < 2 && !item && !exiting) r.body.setTranslation({x: top.x, y: top.y - 24}, true);
           r.tether = undefined;
           r.body.setLinvel({ x: 0, y: 0 }, true);
@@ -5351,6 +5371,7 @@ export function river(
       syncMachines(false);
       if (flagCarrier) flag = flagSpot(flagCarrier);
       for (const r of racers) {
+        r.firstAscent = undefined;
         r.facing = Math.sign(openingGoal().x - start.x) || 1;
         r.spawn = { ...start };
         r.body.setTranslation(start, true);
