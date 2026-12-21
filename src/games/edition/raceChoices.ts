@@ -2,7 +2,7 @@ import counts from "./spoken.json";
 import { required } from "./collapse";
 import { bank, crossingPiece, type river } from "./river";
 import { creationWords } from "./words";
-import { highTools, hooks, slot, tools, type Tool } from "./raceTools";
+import { firesLine, highTools, slot, tools, type Tool } from "./raceTools";
 
 function equipped(...roles: Tool[]) {
   return roles.flatMap((role) => tools[role].map((word) => "equip " + word));
@@ -42,9 +42,7 @@ export const choices = {
       "flap",
       "step",
     ),
-    "grappling hook",
-    "rope gun",
-    "harpoon",
+    "grappling gun",
   ],
   span: [
     "plank",
@@ -141,7 +139,7 @@ export function* buildPriorities(scene: Race, seat: number, lane: number, openin
   }
 
   const { x, y } = runner.body.translation();
-  const kit = own.find(item => hooks.includes(item.name) ||
+  const kit = own.find(item => firesLine(item.name) ||
     (item.fieldTool && highTools.has(item.fieldTool)));
   // A shared span may arrive later. Use a swimming tool while actually
   // in the water instead of betting on an uncovered second crossing.
