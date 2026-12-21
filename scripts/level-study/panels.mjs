@@ -11,7 +11,8 @@ import { verify, observe, dominant } from "./analysis.mjs";
 import { ascentLeader, ascentStats } from "./ascent.mjs";
 import { observePiers } from "./piers.mjs";
 
-const [out, sha, port = "4527", fresh = "96", common = "0"] = process.argv.slice(2);
+const [out, sha, port = "4527", fresh = "96", common = "0", panel = "both"] = process.argv.slice(2);
+assert.ok(["both", "common", "fresh"].includes(panel));
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
 const sourceTree = git("rev-parse", "HEAD:src");
 const revision = git("rev-parse", sha);
@@ -52,12 +53,14 @@ assert.equal(
   ).size,
   192,
 );
-writeFileSync(join(out, "freeze.json"), JSON.stringify({ ...manifest, plans }, null, 2));
+writeFileSync(join(out, "freeze.json"), JSON.stringify({ ...manifest, plans, panel }, null, 2));
 const b = await startBrowser(Number(port), observePiers);
 try {
   for (const seconds of [45, 120]) {
     const workers = await Promise.all(Array.from({ length: 12 }, () => b.worker(seconds)));
-    for (const plan of plans.filter((t) => t.seconds === seconds)) {
+    for (const plan of plans.filter(
+      (t) => t.seconds === seconds && (panel === "both" || t.name === panel),
+    )) {
       const dir = join(out, plan.name + "-" + seconds);
       mkdirSync(join(dir, "levels"), { recursive: true });
       const record = (type, entry) =>
@@ -128,7 +131,12 @@ try {
   }
   writeFileSync(
     join(out, "complete.json"),
-    JSON.stringify({ completed: new Date().toISOString(), revision, sourceTree, races: 2592 }),
+    JSON.stringify({
+      completed: new Date().toISOString(),
+      revision,
+      sourceTree,
+      races: panel === "both" ? 2592 : 1296,
+    }),
   );
 } finally {
   await b.close();
