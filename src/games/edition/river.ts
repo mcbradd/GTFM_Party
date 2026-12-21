@@ -1,4 +1,5 @@
 import { cycleChassis } from "./raceFamilies";
+import { discharge, thermalStep } from "./placement";
 import { impacts } from "./impacts";
 import { toolNames, highTools, slot, type Tool } from "./raceTools";
 import R from "@dimforge/rapier2d-deterministic-compat";
@@ -160,6 +161,8 @@ export function outlet(idea: Idea) {
   };
 }
 export type Prop = Idea & {
+  warmth?: number;
+  burstTicks?: number;
   spent?: boolean;
   rewardsTaken?: boolean;
   readyAt?: number;
@@ -449,7 +452,7 @@ export function river(
       rig: undefined as Prop | undefined,
       tools: new Map<Tool, Prop>(),
       activeTool: undefined as Tool | undefined,
-      rising: undefined as { tool: Tool; tick: number; rise: number; start: number } | undefined,
+      rising: undefined as { tool: Tool; tick: number; rise: number; start: number; x: number; hook: Point } | undefined,
       momentum: 0,
       strokes: 0,
       jetTicks: 0,
@@ -543,7 +546,18 @@ export function river(
     return { x: beside, y: feet - idea.h / 2 };
   }
 
-  function nearestCrossing(idea: Idea, target: Point, owner: Point, shared: boolean) {
+  const surfaces = [
+    ...banks.map(([x, end]) => ({ x, width: end - x, y: bank, layer: 0 })),
+    ...[...(terrain.path?.solids ?? []), ...terrain.shelves].map(s => ({ ...s, layer: 0 })),
+    ...terrain.ledges,
+  ];
+  function planted(r: Racer, pos: Point) {
+    if (!staging && (r.descending || r.dropShelf >= 0 || r.dropping !== undefined ||
+        r.mode || Math.abs(r.body.linvel().y) > 16)) return false;
+    return surfaces.some(s => s.layer === r.layer && pos.x >= s.x && pos.x <= s.x + s.width &&
+      Math.abs(pos.y + 24 - s.y) <= 2);
+  }
+  function nearestCrossing(idea: Idea, target: Point, owner: Point, shared: boolean, layer: number) {
     const w = idea.w / 2,
       h = idea.h / 2;
     const left = bounds.left + w,
@@ -618,13 +632,34 @@ export function river(
       if (box.top >= top && box.top <= bottom) ys.push(box.top);
       if (box.bottom >= top && box.bottom <= bottom) ys.push(box.bottom);
     }
+    const rooted = idea.fixed && !idea.pickupOnly && idea.art !== "gust";
+    const cable = idea.climbPath === "cable";
+    const overlap = Math.min(12, w);
+    const bases = rooted && !cable ? surfaces.filter(s =>
+      s.layer === layer && Math.abs(s.y - h - target.y) <= 32 &&
+      s.x <= target.x + w + 64 && s.x + s.width >= target.x - w - 64) : [];
+    for (const s of bases) {
+      ys.push(s.y - h);
+      xs.push(s.x - w + overlap, s.x + s.width + w - overlap);
+    }
+    function supported(x: number, y: number) {
+      if (!rooted) return true;
+      if (Math.abs(x - target.x) > 64 || Math.abs(y - target.y) > 32) return false;
+      if (cable) return true;
+      const basin = channel(x);
+      if ((idea.oneWay || idea.hasMagnet) && !layer && x > basin.left && x < basin.right &&
+          Math.abs(y - h - bank + 16) < 0.01) return true;
+      return bases.some(s => Math.abs(y + h - s.y) < 0.01 &&
+        x + w >= s.x + overlap && x - w <= s.x + s.width - overlap);
+    }
     let best: Point | undefined;
     let distance = Infinity;
     for (const x of xs)
       for (const y of ys) {
         const d = (x - target.x) ** 2 + (y - target.y) ** 2;
         if (
-          d >= distance ||
+          d >= distance || x < left || x > right || y < top || y > bottom ||
+          !supported(x, y) ||
           blocked.some((b) => x > b.left && x < b.right && y > b.top && y < b.bottom)
         )
           continue;
@@ -668,8 +703,9 @@ export function river(
     const idea = crossingPiece(phrase);
     if (!idea) return false;
     const pos = staging ? start : racer.body.translation();
+    if (idea.fixed && idea.climbPath && !planted(racer, pos)) return false;
     const target = crossingTarget(idea, racer, pos);
-    let spot = nearestCrossing(idea, target, pos, shared);
+    let spot = nearestCrossing(idea, target, pos, shared, racer.layer);
     if (spot && (idea.climbPath || (transport(idea) && !shoreLaunch(idea)))) {
       // The closest free spot can put a ride or staircase beyond a wall.
       // Try the opposite side without bypassing the normal reach check.
@@ -687,12 +723,15 @@ export function river(
       };
       if (!reachableFromHere(spot)) {
         const behind = { x: 2 * pos.x - target.x, y: target.y };
-        const alternate = nearestCrossing(idea, behind, pos, shared);
+        const alternate = nearestCrossing(idea, behind, pos, shared, racer.layer);
         if (alternate && reachableFromHere(alternate)) spot = alternate;
+        else if (idea.fixed && idea.climbPath) return false;
       }
     }
     if (!spot || !words.claim(seat, creationWords(idea, phrase))) return false;
     addRaceItem(seat, idea, spot, shared);
+    if (shared && idea.fixed && !idea.pickupOnly && idea.art !== "gust" && idea.climbPath !== "cable")
+      impact.mark({ x: spot.x, y: spot.y + idea.h / 2 }, "solid");
     // A newly built wall can shorten an existing stream.
     if (idea.fixed)
       for (const source of shared ? props : crossings[seat])
@@ -2484,7 +2523,10 @@ export function river(
       const v = item.body.linvel();
       const target = pad.launchSpeed / Math.sqrt(Math.max(1, item.density));
       const change = target - (v.x * dx + v.y * dy);
-      if (change > 0) item.body.setLinvel({ x: v.x + dx * change, y: v.y + dy * change }, true);
+      if (change > 0) {
+        discharge(pad);
+        item.body.setLinvel({ x: v.x + dx * change, y: v.y + dy * change }, true);
+      }
     }
   }
   // Both modes commit object effects once per fixed physics frame.
@@ -2631,6 +2673,7 @@ export function river(
     } else if (pad && launchCooldown <= 0 && landing) {
       vy = -(terrain.path ? 1100 : 785) * Math.cos(padAngle);
       launchDrift = 785 * Math.sin(padAngle);
+      discharge(support);
       launchCooldown = 30;
       grace = 0;
     } else if (jump && grace && !hit && !stride) {
@@ -3623,6 +3666,18 @@ export function river(
   // The body must still travel there and land on its one-way collider.
   function ascend(r: Racer, seat: number, direction: number, jump: boolean, down: boolean) {
     const p = r.body.translation();
+    let alignment = 0;
+    if (r.rising?.tool === "step") {
+      const { start, rise, x, hook } = r.rising;
+      const axis = x + (hook.x - x) * Math.max(0, Math.min(1, (start - p.y) / rise));
+      if (down || Math.abs(axis - p.x) > 24) {
+        r.rising = undefined;
+        r.grace = r.jumpBuffer = 0;
+        r.body.setLinvel({ x: direction * walkSpeed, y: Math.max(0, r.body.linvel().y) }, true);
+        return true;
+      }
+      alignment = Math.max(-walkSpeed, Math.min(walkSpeed, (axis - p.x) * 30));
+    }
     if (down || r.mode || r.cargo || r.layer) {
       r.rising = undefined;
       return;
@@ -3635,7 +3690,8 @@ export function river(
       const tool = r.rig ? "climb" : [...r.tools.keys()].find(k => highTools.has(k));
       if (target && Math.abs(target.x - p.x) < 32 && tool && r.rested - target.y - 24 <= ascent) {
         const rise = p.y - target.y;
-        r.rising = { tool, tick: 0, rise, start: p.y };
+        if (tool === "step" && !planted(r, p)) return;
+        r.rising = { tool, tick: 0, rise, start: p.y, x: p.x, hook: target };
         r.grace = r.jumpBuffer = r.liftTicks = 0;
         if (r.rig) {
           if (r.rig.creator === seat) r.assists.add(r.rig.useKey);
@@ -3688,7 +3744,7 @@ export function river(
       if (moved >= rise && !["bounce","vault","spring","thrust"].includes(tool))
         vy = Math.max(vy, -125);
     }
-    r.body.setLinvel({ x: direction * walkSpeed, y: vy }, true);
+    r.body.setLinvel({ x: direction ? direction * walkSpeed : alignment, y: vy }, true);
     return true;
   }
   function race(
@@ -3830,7 +3886,7 @@ export function river(
         r.grace = r.jumpBuffer = 0;
         return;
       }
-      if (ascend(r, i, m.direction, m.jump && (at.y < bank-140 || !ropeAt(at)), m.down)) return;
+      if (ascend(r, i, m.direction, m.jump && (at.y < bank-140 || !ropeAt(at)), m.down || m.dropPressed)) return;
       if (m.down || r.mode || r.cargo) {
         r.tether = undefined;
 
@@ -4248,6 +4304,8 @@ export function river(
       }
     }
     impact.bump(racers);
+    thermalStep(props, objectLayer);
+    for (const items of crossings) if (items.length) thermalStep(items, objectLayer);
     integrateRace();
     for (const item of [...props, ...crossings.flat()]) {
       if (item.fixed || item.pickupOnly || !item.body.isEnabled()) continue;
