@@ -1,4 +1,4 @@
-import { brass, brush, type Canvas, ink, ivory, paper, red } from "./brush";
+import { brass, brush, type Canvas, ink, ivory, paper, red } from "./brush.ts";
 /** Object bounds follow the live body, bottom center at x, y. */
 export function drawItem(c: Canvas, x: number, y: number, w: number, h: number, phrase: string) {
   const q = phrase.toLowerCase();

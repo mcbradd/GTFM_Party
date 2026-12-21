@@ -16,7 +16,16 @@ export function courier(
   holding = false,
   moving = false,
 ) {
-  drawCourier(c, p.x, p.y + 24, 54, seat, seconds, holding ? "grab" : moving ? "run" : "idle", facing);
+  drawCourier(
+    c,
+    p.x,
+    p.y + 24,
+    54,
+    seat,
+    seconds,
+    holding ? "grab" : moving ? "run" : "idle",
+    facing,
+  );
   if (wet) {
     c.save();
     const { dot } = brush(c);

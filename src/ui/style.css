@@ -36,11 +36,11 @@ header {
 }
 i {
   display: inline-block;
-  background: #60ffbd;
+  background: #8ae2df;
   width: 9px;
   height: 9px;
   margin-right: 8px;
-  box-shadow: 0 0 12px #60ffbd;
+  box-shadow: 0 0 12px #8ae2df;
 }
 button {
   font: inherit;
@@ -57,7 +57,7 @@ button {
 }
 button:hover,
 button[aria-pressed="true"] {
-  color: #7affdf;
+  color: #8ae2df;
   border-color: currentColor;
 }
 b {
@@ -66,7 +66,7 @@ b {
 }
 footer {
   bottom: 3.5%;
-  color: #cec1ed;
+  color: #fff1cd;
   font-size: 13px;
 }
 h1 {
@@ -79,12 +79,12 @@ h1 {
     clamp(30px, min(19vw, 13vh), 190px) / 1 "Lilita One",
     monospace;
   letter-spacing: -0.055em;
-  color: #fff4cb;
+  color: #fff1cd;
   text-shadow:
     0 0.045em #ffb057,
-    0 0.09em #fa577c,
-    0 0.14em #941d79,
-    0 0.19em #240c42;
+    0 0.09em #ee4731,
+    0 0.14em #a63831,
+    0 0.19em #162d38;
   transform: rotate(-4deg);
 }
 em {
@@ -96,11 +96,11 @@ em {
     sans-serif;
   letter-spacing: 0.04em;
   color: #f5ba4e;
-  -webkit-text-stroke: 0.055em #250c42;
+  -webkit-text-stroke: 0.055em #162d38;
   paint-order: stroke fill;
   text-shadow:
-    0 0.035em #bf146e,
-    0 0.075em #260d49;
+    0 0.035em #a63831,
+    0 0.075em #162d38;
   transform: rotate(-5deg) translateX(0.2em);
 }
 @media (max-width: 580px) {

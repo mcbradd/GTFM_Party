@@ -13,7 +13,7 @@
 
 Choose **Sandbox** to build freely without CPUs or timers. Reuse any word. Friends can drop in anytime by entering the four-digit code and choosing **Join**.
 
-**[Play Chibinauts](https://mcbradd.github.io/Chibinauts/)** — Chibinauts extends GTFM_Party with a distinct visual style drawn from the character studies. Six racers in expedition suits take turns building courses with words, then race together. Everyone in a room should open the same link.
+**[Play Chibinauts](https://mcbradd.github.io/Chibinauts/)** — Every GTFM_Party mode uses the [Chibinauts artwork](src/chibinauts/art/README.md), including the six expedition suits, illustrated scenery and word creations. The link opens the original Chibinauts demo. Everyone in a room should open the same link.
 
 ### Other ways to play
 

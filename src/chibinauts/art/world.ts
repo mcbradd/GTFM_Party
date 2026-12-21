@@ -1,5 +1,5 @@
-import { brass, brush, type Canvas, ink, ivory, paper, red, reduced } from "./brush";
-import { drawItem } from "./items";
+import { brass, brush, type Canvas, ink, ivory, paper, red, reduced } from "./brush.ts";
+import { drawItem } from "./items.ts";
 
 // sky, mist, ridge, settlement, shadow, glint, local enamel
 const worlds = [

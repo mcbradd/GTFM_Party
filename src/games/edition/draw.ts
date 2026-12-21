@@ -4740,7 +4740,7 @@ export function painter(c: CanvasRenderingContext2D) {
     const held = scene.held();
     const person = scene.hero.translation();
     if (held) facing = Math.sign(held.body.translation().x - person.x) || facing;
-    if (!scene.racers.length) expedition(c, 0, person, facing, time / 1000, 0, false, Math.abs(vx) > 5);
+    if (!scene.racers.length) expedition(c, 0, person, facing, time / 1000, Number(person.y > water - 8), !!held, Math.abs(vx) > 5);
     else {
       const loose = scene.carryables(viewer);
       if (loose.length > 1)
@@ -4985,10 +4985,10 @@ export function painter(c: CanvasRenderingContext2D) {
       c.strokeStyle = ink;
       c.stroke();
       c.lineWidth = 5;
-      c.strokeStyle = "#ffae35";
+      c.strokeStyle = cream;
       c.stroke();
       disk(handX, handY, 6, ink);
-      disk(handX, handY, 4, cream);
+      disk(handX, handY, 4, "#385966");
       c.restore();
     }
     if (scene.staging) {

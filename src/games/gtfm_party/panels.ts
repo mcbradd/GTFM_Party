@@ -1,4 +1,4 @@
-import { portrait } from "../../chibinauts/art/crew";
+import { portrait } from "../../chibinauts/art/crew.ts";
 import { raceScores } from "../../core/raceScores.ts";
 import { maps } from "./maps.ts";
 import type { State } from "./types.ts";

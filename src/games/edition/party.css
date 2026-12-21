@@ -574,7 +574,8 @@ nav[hidden] {
     background-position: left center;
     background-repeat: no-repeat;
     background-size: min(4vw, 52px);
-    padding-left: 3.6vw;
+    padding-left: min(3.6vw, 48px);
+    font-size: 0.9em;
   }
   .play-surface article::after {
     display: block;
@@ -706,7 +707,7 @@ nav[hidden] {
 #raceRoom output:not(:empty) {
   color: #a63831;
 }
-@media (max-height: 500px) {
+@media (max-height: 610px) {
   #raceRoom {
     font-size: 12px;
     width: min(96vw, 620px);

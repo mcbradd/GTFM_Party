@@ -1,13 +1,13 @@
 #editor {
-  --editor-ink: #21142e;
-  --editor-paper: #fff4e4;
+  --editor-ink: #162d38;
+  --editor-paper: #fff1cd;
   --editor-mint: #a9f0cc;
   box-sizing: border-box;
   overflow: auto;
   padding: clamp(8px, 1.4vw, 18px);
-  border: 2px solid #685078;
+  border: 2px solid #24586a;
   border-radius: 14px;
-  background: #271936;
+  background: #162d38;
   color: var(--editor-paper);
   font-family: "Nunito Sans", sans-serif, monospace;
   scrollbar-width: thin;
@@ -44,7 +44,7 @@
   flex: none;
   border-radius: 20px;
   padding: 3px 6px;
-  background: #4a355a;
+  background: #24586a;
   color: var(--editor-mint);
   font-size: 11px;
 }
@@ -68,7 +68,7 @@
 #editor .gtfm-editor-picker {
   flex: 1;
   min-width: 0;
-  color: #e5d5ef;
+  color: #fff1cd;
   font-size: 11px;
 }
 

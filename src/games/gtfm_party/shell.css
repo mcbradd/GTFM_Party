@@ -35,7 +35,7 @@ footer {
     clamp(19px, 3.7vh, 38px) "Lilita One",
     sans-serif;
   letter-spacing: 0.05em;
-  text-shadow: 0 3px #24113d;
+  text-shadow: 0 3px #162d38;
 }
 #menu small,
 #lobby small,
@@ -43,7 +43,7 @@ footer {
   display: block;
   font-size: clamp(10px, 1.6vh, 15px);
   text-align: center;
-  background: #170f35e6;
+  background: #162d38e6;
   padding: 4px 10px;
   border-radius: 10px;
 }
@@ -54,10 +54,10 @@ footer {
 }
 .actions button,
 #lobby button {
-  background: #fcdf75;
-  color: #251643;
+  background: #f5ba4e;
+  color: #162d38;
   justify-content: center;
-  border: 2px solid #271540;
+  border: 2px solid #162d38;
   border-radius: 13px;
   box-shadow: 0 4px #be5b49;
   font:
@@ -70,12 +70,12 @@ footer {
 #host,
 #connect,
 #start {
-  background: #60ffbd;
+  background: #8ae2df;
   box-shadow: 0 4px #148989;
 }
 #watch {
-  background: #d3c2ff;
-  box-shadow: 0 4px #8253cc;
+  background: #fff1cd;
+  box-shadow: 0 4px #24586a;
 }
 #lobby button:hover,
 #menu .actions button:hover {
@@ -83,7 +83,7 @@ footer {
   transform: translateY(-2px);
 }
 #lobby {
-  background: #120b2de8;
+  background: #162d38e8;
   gap: 2.5vh;
   z-index: 3;
   padding: 5vw;
@@ -104,7 +104,7 @@ footer {
 #rotate {
   display: none;
   z-index: 20;
-  background: #1c103b;
+  background: #162d38;
   font:
     9vw "Lilita One",
     sans-serif;
@@ -127,7 +127,7 @@ body:has(#game) header {
   left: auto;
 }
 #game {
-  background: #120c29ed;
+  background: #162d38ed;
   gap: 1.4vh;
   padding: 1vh 1vw;
   justify-content: flex-start;
@@ -155,7 +155,7 @@ body:has(#game) header {
   font:
     bold clamp(14px, 3vh, 28px) "Nunito Sans", sans-serif,
     monospace;
-  color: #73ffcc;
+  color: #8ae2df;
 }
 #scores {
   display: flex;
@@ -167,7 +167,7 @@ body:has(#game) header {
 }
 #scores span {
   border-radius: 9px;
-  background: #37235b;
+  background: #24586a;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -177,10 +177,10 @@ body:has(#game) header {
   white-space: nowrap;
 }
 #scores .local {
-  outline: 2px solid #6dffd5;
+  outline: 2px solid #8ae2df;
 }
 #scores .maker {
-  background: #773058;
+  background: #a63831;
 }
 #stage {
   display: flex;
@@ -226,7 +226,7 @@ body:has(#game) header {
 }
 #rail #pad button {
   justify-content: center;
-  background: #50367f;
+  background: #24586a;
   border-radius: 14px;
   font: bold 5vh sans-serif;
   height: min(9vw, 11vh);
@@ -234,7 +234,7 @@ body:has(#game) header {
   touch-action: none;
 }
 #rail #pad button:active {
-  background: #c5307a;
+  background: #a63831;
 }
 #rail #pad button:first-child {
   grid-column: 2;
@@ -286,7 +286,7 @@ body:has(#game) header {
 }
 #rules {
   padding: 5px 14px;
-  background: #160f31de;
+  background: #162d38de;
   font-size: clamp(11px, 1.7vh, 18px);
 }
 .guide {
@@ -295,7 +295,7 @@ body:has(#game) header {
   text-align: left;
 }
 .guide b {
-  color: #65ffce;
+  color: #8ae2df;
 }
 .guide p {
   margin: 0.6em 0;

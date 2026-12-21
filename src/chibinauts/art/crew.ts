@@ -1,4 +1,4 @@
-import { brass, brush, type Canvas, ink, ivory, red, reduced } from "./brush";
+import { brass, brush, type Canvas, ink, ivory, red, reduced } from "./brush.ts";
 
 export const colors = ["#b42622", "#1752bd", "#006960", "#8b3080", "#3b6c13", "#aa4610"];
 const enamel = [red, "#429cff", "#4ad9bd", "#cd60be", "#91ce3d", "#ffa657"];

@@ -1,4 +1,6 @@
-import { drawSky, drawPlatform } from "../../chibinauts/art/world";
+import { painter } from "../edition/draw";
+import { describe } from "../edition/words";
+import { drawSky, drawPlatform } from "../../chibinauts/art/world.ts";
 import { maps } from "./maps.ts";
 import type { Effect, State } from "./types.ts";
 import { effect } from "./words.ts";
@@ -38,18 +40,9 @@ function paper(c: Context) {
       c.stroke();
     }
   }
-  return { shape, box };
+  return { shape, box, c };
 }
 type Paper = ReturnType<typeof paper>;
-const star = "M40 12L48 28L66 31L53 44L56 61L40 53L24 61L27 44L14 31L32 28Z";
-const motifs = [
-  "M21 26H59V35Q49 40 59 45V52H21V45Q31 40 21 35ZM44 29V34M44 38V42M44 46V50",
-  "M34 26H46M34 50H46M40 50V56M30 30Q20 38 30 46H50Q60 38 50 30ZM37 31Q33 38 37 45M43 31Q47 38 43 45",
-  "M40 20L55 38L40 56L25 38ZM40 30L47 38L40 46L33 38Z",
-  "M21 24L61 31L37 54L35 41ZM35 41L61 31L42 46L37 54",
-  "M46 21Q47 31 58 33Q47 35 46 45Q44 35 34 33Q44 31 46 21ZM34 40L23 51M42 46L33 55",
-  "M48 23A16 16 0 1 0 56 44Q36 46 48 23ZM55 24V34M50 29H60",
-];
 function gate({ box, shape }: Paper, entry: boolean) {
   const color = entry ? mint : gold;
   box(1, 1, 78, 78, 13, color, 2);
@@ -81,69 +74,45 @@ const marks: Record<Effect, string> = {
   slide: "M19 58H30L38 65L30 72H19L27 65ZM39 58H50L58 65L50 72H39L47 65Z",
   clear: "M24 62L34 69L56 54L34 61Z",
 };
-function stamp({ box, shape }: Paper, word: string, kind: Effect) {
-  const noun = word.split(" ").at(-1);
+const icons = new Map<string, HTMLCanvasElement>();
+function stamp({ box, shape, c }: Paper, word: string, kind: Effect) {
+  const noun = word.split(" ").at(-1)!;
   const color = tones[kind];
   box(3, 4, 74, 73, 16, color, 4);
   box(9, 10, 62, 58, 12, ink);
   if (word.includes(" ")) shape("M9 23L23 10H57L71 23V52H9Z", `${color}80`);
   if (kind === "clear") {
     shape("M23 47C34 39 13 34 25 23M39 46C54 34 28 30 42 13M55 45C65 37 48 32 58 24", "", 6, cream);
-  } else
-    switch (noun) {
-      case "rock":
-        shape("M13 46L22 23L43 14L60 23L67 46L52 55H26Z", "#827bb4", 3);
-        shape("M13 46L22 23L43 14L60 23L35 28Z", "#d1cafa");
-        shape("M35 28L60 23L51 47L26 53Z", "#aba7df");
-        break;
-      case "tree":
-        box(34, 33, 12, 24, 2, "#dc8a51", 3);
-        shape("M40 10L62 34H54L67 48H13L26 34H18Z", "#45d593", 3);
-        shape("M40 13L23 32H30L20 45H40Z", "#c6ef68");
-        break;
-      case "crate":
-        box(17, 13, 46, 41, 5, "#f69c49", 3);
-        box(24, 20, 32, 27, 1, "#a45132", 2);
-        shape("M23 19L57 48M23 48L57 19", "", 6, "#ffcb78");
-        break;
-      case "fire":
-        shape("M39 55Q9 52 24 22L32 32Q42 21 35 8Q51 11 53 29L60 20Q72 55 39 55Z", "#ff4a35", 3);
-        shape("M40 30Q60 54 40 54Q24 54 40 30Z", gold);
-        break;
-      case "spike":
-        shape("M12 51L22 22L30 42L40 11L50 42L58 22L68 51Z", cream, 3);
-        shape("M22 30L29 49H22ZM40 21L50 49H40ZM58 30L65 49H58Z", "#a0a6e9");
-        break;
-      case "water":
-        shape("M40 11Q79 55 40 55Q1 55 40 11Z", "#39befc", 3);
-        shape("M30 37Q28 44 36 47", "", 5, cream);
-        break;
-      case "mud":
-        shape(
-          "M13 40Q11 31 27 31Q31 19 45 25Q55 20 57 33Q78 44 55 51H25Q12 51 13 40Z",
-          "#bb6539",
-          3,
-        );
-        shape("M23 40L30 38M37 32H43M47 43H54", "", 5, "#ffc07d");
-        box(22, 17, 9, 9, 5, "#d88e50");
-        break;
-      case "ice":
-        shape("M18 23L32 13H62V42L48 52H18Z", "#409ce1", 3);
-        shape("M18 23H48V52H18Z", "#8ce9fc");
-        shape("M18 23L32 13H62L48 23ZM18 38L33 23H40L18 45Z", cream);
-        break;
-      case "spring":
-        shape("M24 49L56 42L24 34L56 25", "", 7, cream);
-        box(15, 13, 50, 13, 5, "#f65d87", 3);
-        break;
-      case "star":
-        shape(star, gold, 3);
-        shape("M40 17V38L19 32L34 30Z", cream);
+  } else {
+    // Classic encodes modifiers in the frame and effect strip. Use the same
+    // underlying noun artwork as creation menus and the river playfield.
+    let icon = icons.get(noun);
+    if (!icon) {
+      icon = document.createElement("canvas");
+      icon.width = icon.height = 96;
+      painter(icon.getContext("2d")!).icon(describe(noun));
+      icons.set(noun, icon);
     }
+    c.drawImage(icon, 16, 8, 48, 48);
+  }
   box(12, 54, 56, 20, 8, ink);
   shape(marks[kind], color);
 }
+let board: HTMLCanvasElement | undefined;
+let lastLayout = "";
 export function drawCourse(c: Context, s: State): void {
+  const key = JSON.stringify([s.turn, s.phase, s.start, s.end, s.stamps]);
+  if (!board || key !== lastLayout) {
+    board = document.createElement("canvas");
+    board.width = 1040;
+    board.height = 560;
+    paintBoard(board.getContext("2d")!, s);
+    lastLayout = key;
+  }
+  c.drawImage(board, 0, 0);
+}
+
+export function paintBoard(c: Context, s: State): void {
   const p = paper(c);
   const map = maps[s.turn % maps.length];
   c.save();
@@ -164,8 +133,10 @@ export function drawCourse(c: Context, s: State): void {
         "#ffffff12",
       );
     if (i % 5 === 1) p.shape("M48 65L65 48M60 65L65 60", "", 3, "#ffffff12");
-    if (map.walls.includes(i)) drawPlatform(c, 2, 2, 76, 76, s.turn % maps.length);
-    else if (i === s.start || i === s.end) gate(p, i === s.start);
+    if (map.walls.includes(i)) {
+      drawPlatform(c, 2, 2, 76, 76, s.turn % maps.length);
+      p.box(8, 11, 64, 7, 3, map.color, 2);
+    } else if (i === s.start || i === s.end) gate(p, i === s.start);
     else {
       const word = s.stamps.find((a) => a.cell === i)?.word;
       if (word) stamp(p, word, effect(s.stamps, i));

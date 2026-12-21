@@ -1,7 +1,7 @@
 import type { State } from "./types.ts";
 
-import { drawCourier, colors } from "../../chibinauts/art/crew";
-import { ink, ivory as mint, brush } from "../../chibinauts/art/brush";
+import { drawCourier, colors } from "../../chibinauts/art/crew.ts";
+import { ink, ivory as mint, brush } from "../../chibinauts/art/brush.ts";
 
 function label(
   ctx: CanvasRenderingContext2D,
@@ -65,7 +65,15 @@ export function drawCast(
         y + (crowded ? 43 : 49) + Math.floor(slot / columns) * 19 + bob,
       );
       ctx.scale(scale, scale);
-      drawCourier(ctx, 0, 11, 35, index, reduced ? 0 : time / 1000, s.runners[index].done ? "win" : "idle");
+      drawCourier(
+        ctx,
+        0,
+        11,
+        35,
+        index,
+        reduced ? 0 : time / 1000,
+        s.runners[index].done ? "win" : "idle",
+      );
       brush(ctx).dot(9, 7, 6, colors[index], index === seat ? mint : ink, 1);
       label(ctx, String(index + 1), mint, 10, 9, 7);
       ctx.restore();

@@ -3,6 +3,16 @@ import { test } from "node:test";
 import { drawCast } from "../../src/games/gtfm_party/cast.ts";
 import type { State } from "../../src/games/gtfm_party/types.ts";
 
+Object.defineProperty(globalThis, "Path2D", {
+  value: class {
+    d: string;
+    constructor(d: string) {
+      this.d = d;
+    }
+  },
+});
+
+const gradient = { addColorStop() {} };
 function record(
   time: number,
   reduced: boolean,
@@ -18,7 +28,7 @@ function record(
       get:
         (_, key) =>
         (...args: unknown[]) =>
-          calls.push([key, ...args]),
+          key === "createLinearGradient" ? gradient : calls.push([key, ...args]),
       set: (_, key, value) => {
         calls.push([key, value]);
         return true;
@@ -59,7 +69,14 @@ test("numbers every courier and draws the local face atop a six-seat overlap", (
 
 test("keeps the gate band clear and preserves local and finish marks without motion", () => {
   const calls = record(0, true);
-  assert.ok(calls.filter(([method]) => method === "translate").every(([, , y]) => Number(y) >= 40));
+  let depth = 0;
+  const origins = calls.filter(([method]) => {
+    if (method === "save") depth++;
+    if (method === "restore") depth--;
+    return method === "translate" && depth === 1;
+  });
+  assert.equal(origins.length, 6);
+  assert.ok(origins.every(([, , y]) => Number(y) >= 40));
   assert.notDeepEqual(calls, record(0, true, false, true, -1));
   assert.notDeepEqual(calls, record(0, true, true));
   assert.deepEqual(record(0, true, true), record(404, true, true));
@@ -69,11 +86,17 @@ test("keeps the gate band clear and preserves local and finish marks without mot
 
 test("each courier has a different silhouette", () => {
   const calls = record(0, true, false, false, -1);
-  const paths = calls.flatMap(([method], start) => {
-    if (method !== "beginPath" || calls[start + 1][0] !== "moveTo") return [];
-    const end = calls.findIndex(([name], index) => index > start && name === "closePath");
-    return [JSON.stringify(calls.slice(start, end))];
-  });
+  // Compare the actual vector outlines for each courier, excluding the seat labels.
+  const paths: string[] = [];
+  let outline: unknown[] = [];
+  for (const [method, data] of calls) {
+    if (method === "fill" && data) outline.push(data);
+    if (method === "fillText") {
+      assert.ok(outline.length);
+      paths.push(JSON.stringify(outline));
+      outline = [];
+    }
+  }
   assert.equal(paths.length, 6);
   assert.equal(new Set(paths).size, 6);
 });
