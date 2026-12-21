@@ -1,32 +1,31 @@
 // A family is a gameplay action, not the sprite, material or parser template.
 // All aliases of a tool reserve its action as well as its underlying noun.
+const launchers = new Set([
+  "rope gun",
+  "grappling gun",
+  "grapple gun",
+  "harpoon gun",
+  "speargun",
+  "spear gun",
+]);
+
 export const hooks = [
-  "grappling hook",
+  ...launchers,
   "climbing harness",
   "ascender",
   "climbing claws",
   "ice axe",
-  "rope gun",
   "pitons",
-  "grapnel",
   "climbing spikes",
   "belay device",
-  "grappling gun",
-  "grapple gun",
-  "grappling line",
   "crampons",
   "ice ax",
   "ice pick",
   "piton",
-  "tether",
-  "harpoon",
-  "harpoon gun",
-  "speargun",
-  "spear gun",
 ];
 
 export function firesLine(name: string) {
-  return hooks.includes(name) && /grappl|grapnel|rope gun|harpoon|spear|tether/.test(name);
+  return launchers.has(name);
 }
 
 // Equip is an explicit wearable/handheld form. Plain nouns still build their

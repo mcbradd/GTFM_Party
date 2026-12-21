@@ -683,6 +683,9 @@ refine("stew|chowder", { dish: "soup", vessel: undefined, w: 50, h: 40, lure: "m
 refine("plate of food", { dish: "plate" });
 refine("gravy", { lure: "meat", flavor: "meat" });
 addEnglish(nouns);
+// Without a launcher these are hand-carried lines, including the hooked ends.
+for (const name of ["grappling hook", "grapnel", "grappling line", "tether", "harpoon"])
+  nouns.set(name, nouns.get("rope")!);
 // Some dictionary entries inherit a mechanism or silhouette unrelated to their substance.
 refine("gas|air|steam|smoke|cloud|water|fire|mist|vapor|oxygen|hydrogen|nitrogen|wind", { rigidity: 0 });
 refine("rubber|rubber raft|rubber boat|foam pad|cushion|spring|spring washer", { rigidity: 5 });
@@ -2561,7 +2564,7 @@ export function describe(text: string, selected?: Existing, course = false) {
                 : has("dry")
                   ? 1.1
                   : (base.gripFactor ?? (applied.some((w) => markings.has(w)) ? 1.25 : 0.85)),
-    attachmentPoint: attachmentPoint(useName(word), has("sticky")),
+    attachmentPoint: attachmentPoint(useName(word), has("sticky"), base.art),
     rigidity: rigidity(),
     density: heavy ? 5 : has("light") ? 0.2 : 1,
     floating:
@@ -3577,6 +3580,7 @@ function resolvePiece(
     if (!base) return;
     if (
       issued &&
+      piece.attachmentPoint !== "Multiple" &&
       base.art === "ladder" &&
       !base.pinned &&
       !piece.fixed &&
@@ -3599,7 +3603,7 @@ function resolvePiece(
       piece = describe("normally-on", piece, true);
     const modifiers = piece.modifiers.map((m) => traits.get(m));
     const motorized = modifiers.includes("motorized");
-    const fastener = attachmentPoint(piece.useKey, false) !== "Held";
+    const fastener = attachmentPoint(piece.useKey, false, base.art) !== "Held";
     if (modifiers.includes("collectible") || (!fastener && !raceNoun(base) && cardSubject(piece.word, base))) {
       if (
         personal ||
@@ -3631,6 +3635,34 @@ function resolvePiece(
         pickupOnly: true,
         lootKind: "card",
         miniature: base.lootKind ? { ...piece, lootKind: base.lootKind } : piece,
+      };
+    }
+    if (piece.attachmentPoint === "Multiple") {
+      // A flexible line has no support until its end is tied in the world.
+      // Start with an inert coil so fixed, powered and climbing variants can't
+      // inherit a rigid fixture, motor or other traversal action.
+      const scale = modifiers.includes("tiny") ? 0.7 : modifiers.includes("giant") ? 1.5 : 1;
+      return {
+        ...describe("rope"),
+        name: piece.name,
+        word: piece.word,
+        useKey: piece.useKey,
+        modifiers: piece.modifiers,
+        color: piece.color,
+        opacity: piece.opacity,
+        material: piece.material,
+        metal: piece.metal,
+        conductive: piece.conductive,
+        electrical: piece.electrical,
+        heavy: piece.heavy,
+        density: piece.density,
+        rigidity: Math.min(3, piece.rigidity) as Rigidity,
+        art: undefined,
+        fixed: false,
+        climbPath: undefined,
+        handling: "carry",
+        w: 28 * scale,
+        h: 16 * scale,
       };
     }
     if (!fastener && !raceNoun(base)) return;
@@ -3939,15 +3971,10 @@ function resolvePiece(
       return;
     const flight = modifiers.includes("flying") || modifiers.includes("winged");
     if (flight && !piece.flying) return;
-    // Coil loose lines into a hand-sized load. Explicit fixtures stay climbable.
     if (!piece.fixed && !piece.trigger && !piece.pickupOnly && !piece.mountAction &&
-        !piece.flying && !piece.launchSpeed && piece.attachmentPoint !== "Held") {
-      const line = piece.attachmentPoint === "Multiple";
-      const scale = modifiers.includes("tiny") ? 0.7 : modifiers.includes("giant") ? 1.5 : 1;
-      if (line || (piece.w <= 100 && piece.h <= 96 && piece.w * piece.h <= 6500))
-        return { ...piece, handling: "carry", climbPath: undefined, oneWay: false,
-          w: line ? 22 * scale : piece.w, h: line ? 26 * scale : piece.h };
-    }
+        !piece.flying && !piece.launchSpeed && piece.attachmentPoint === "Single" &&
+        piece.w <= 100 && piece.h <= 96 && piece.w * piece.h <= 6500)
+      return { ...piece, handling: "carry", climbPath: undefined, oneWay: false };
     // Cargo pins are deliberate and survive changes of material and weight.
     const normallyLoose = base.courseCargo;
     const anchor = modifiers.indexOf("stationary");
