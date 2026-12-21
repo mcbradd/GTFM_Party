@@ -2,10 +2,13 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+508.1** · [ab426d2](https://github.com/mcbradd/GTFM_Party/commit/ab426d28dc08569a6063b327703c6a7d30faa3ac) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50709033270) · Built 2026-12-21T01:40:48.592Z
+Verified **v0.1.2+509.1** · [3bd50ec](https://github.com/mcbradd/GTFM_Party/commit/3bd50ec3959156ebdc404b87fdbeb0d65209d580) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50728434686) · Built 2026-12-21T04:30:04.588Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-21 | [3bd50ec](https://github.com/mcbradd/GTFM_Party/commit/3bd50ec3959156ebdc404b87fdbeb0d65209d580) | Verify shared platform repair, exercise additional race actions and test refusal paths (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-21 | [b577758](https://github.com/mcbradd/GTFM_Party/commit/b577758e83f5fc8fc7668e6be27b3811f91f4431) | Capture and verify scoped recognition repairs with blind race evidence (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-21 | [dcf0ff0](https://github.com/mcbradd/GTFM_Party/commit/dcf0ff027c6855f813249f84d787e2fd94b91f25) | Specify recognition repairs after three adversarial design, code and art reviews (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [ab426d2](https://github.com/mcbradd/GTFM_Party/commit/ab426d28dc08569a6063b327703c6a7d30faa3ac) | Record vector fills alongside rectangles in the object reaction check | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [6ac5b7b](https://github.com/mcbradd/GTFM_Party/commit/6ac5b7bc07051378ef8f5a8875e654f220fb3d8f) | Illustrate the most-used gear from 100 six-racer games and distinguish six airframes (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [d1f66c9](https://github.com/mcbradd/GTFM_Party/commit/d1f66c9d7e22fefb4617ff3562ebe8d14c7abd3e) | Keep state changes visible and compare every targeted sprite without labels (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
