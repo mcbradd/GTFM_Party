@@ -90,8 +90,8 @@
       0.031746031746031744
     ],
     "joint": 126,
-    "originalCutoff": 81,
-    "riders": 489,
+    "baseWinnerCutoff": 81,
+    "qualifyingFinishers": 489,
     "fullA": 21,
     "fullB": 21,
     "censoredPairs": [],

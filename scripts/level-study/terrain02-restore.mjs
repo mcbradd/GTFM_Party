@@ -11,7 +11,7 @@ const versions = JSON.parse(gunzipSync(readFileSync(archive)));
 const manifest = JSON.parse(readFileSync(manifestPath));
 for (const hash of [manifest.observer, manifest.geometryCheck]) {
   const { name, base64 } = versions[hash] ?? {};
-  assert(["terrain02-probe.mjs", "terrain02-geometry.mjs"].includes(name));
+  assert(["terrain02-probe.mjs", "terrain02-geometry.mjs", "terrain02-accept.mjs", "terrain02-accept-geometry.mjs"].includes(name));
   const bytes = Buffer.from(base64, "base64");
   assert.equal(createHash("sha256").update(bytes).digest("hex"), hash);
   writeFileSync(join(destination, name), bytes);

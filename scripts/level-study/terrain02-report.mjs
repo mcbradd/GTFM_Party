@@ -28,7 +28,7 @@ function assess(r,cutoff){
  const sides=r.racers.map((p,i)=>p.finish!==null&&p.finish<=(cutoff??first+120)?classify(p,i,r.geometry):null);
  const observed=sides.includes("left")&&sides.includes("right");
  return {close:!r.censored&&observed,observed,first,last:Math.max(...r.racers.map(p=>p.finish??0)),
-   riders:sides.filter(Boolean).length,piers:!r.censored?closePiers(r):0};
+   qualifyingFinishers:sides.filter(Boolean).length,piers:!r.censored?closePiers(r):0};
 }
 const median=a=>{if(!a.length)return null;let b=[...a].sort((x,y)=>x-y);return (b[(b.length-1)>>1]+b[b.length>>1])/2;};
 const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
@@ -46,7 +46,7 @@ function wet(r){
 function compare(a,b){
  const rooms=[...a.rooms.keys()].sort((x,y)=>x-y);
  assert.deepEqual(rooms,[...b.rooms.keys()].sort((x,y)=>x-y));
- let observedA=0,observedB=0,joint=0,pa=0,pb=0,cut=0,fullA=0,fullB=0,riders=0;
+ let observedA=0,observedB=0,joint=0,pa=0,pb=0,cut=0,fullA=0,fullB=0,qualifyingFinishers=0;
  const roomEffects=[],firstA=[],firstB=[],lastA=[],lastB=[],delay=[],slow=[],severe=[],wetA=[0,0],wetB=[0,0],
   longA=[0,0],longB=[0,0],turnLong=Array.from({length:6},()=>[[0,0],[0,0]]),groups={};
  const stalls=[],censoredPairs=[],firstSecond=[[],[]],spread=[[],[]],
@@ -63,7 +63,7 @@ function compare(a,b){
     const g=groups[key]??={rounds:0,base:0,candidate:0};
     g.rounds++;g.base+=Number(u.close);g.candidate+=Number(v.close);
    }
-   observedA+=Number(u.observed);observedB+=Number(v.observed);riders+=v.riders??0;
+   observedA+=Number(u.observed);observedB+=Number(v.observed);qualifyingFinishers+=v.qualifyingFinishers??0;
    if(y?.censored&&v.observed)censoredPairs.push([room,t+1]);
    if(y?.censored&&!x?.censored)stalls.push([room,t+1]);
    for(const [idx,row] of [x,y].entries())if(row)for(const d of row.draws){
@@ -104,7 +104,7 @@ function compare(a,b){
  }
  boot.sort((x,y)=>x-y);
  return {rooms:rooms.length,scheduled:rooms.length*6,observedA,observedB,primaryA:pa,primaryB:pb,
-  primaryDelta:(pb-pa)/(rooms.length*6),interval:[boot[62],boot[2437]],joint,originalCutoff:cut,riders,
+  primaryDelta:(pb-pa)/(rooms.length*6),interval:[boot[62],boot[2437]],joint,baseWinnerCutoff:cut,qualifyingFinishers,
   fullA,fullB,censoredPairs,stalls,medianFirst:[median(firstA),median(firstB)],
   medianLast:[median(lastA),median(lastB)],meanDelay:mean(delay),slowMeanDelay:mean(slow),
   severe,wetA,wetB,longA,longB,turnLong,turnN,groups,pierClose,rejections,
