@@ -11,7 +11,9 @@ import { observePiers } from "./piers.mjs";
 import { verify } from "./analysis.mjs";
 import { startBrowser } from "./instrument.mjs";
 
-const [out, sha, port = "4546", report, mode = "losses"] = process.argv.slice(2);
+const [out, sha, port = "4546", requested, mode = "losses"] = process.argv.slice(2);
+const rise = requested === "rise";
+const report = rise ? undefined : requested;
 assert(["losses", "misses"].includes(mode));
 if (mode === "misses") assert(report);
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
@@ -19,7 +21,17 @@ const revision = git("rev-parse", sha);
 const source = git("rev-parse", "HEAD:src");
 assert.equal(source, git("rev-parse", revision + ":src"));
 assert.equal(git("status", "--porcelain", "--", "src", "package-lock.json", "vite.config.ts"), "");
-const controls = [
+const controls = rise ? [
+  // Same generated geometry, accepted supply positions and objectives as
+  // discovery. Record the actual six ordinary policies, not pilot steering.
+  [301712, 2],
+  [81603, 22, 3080, 175],
+  [140843, 7, 3108, 237],
+  [147731, 50, 3088, 52],
+  [240279, 44, 3116, 78],
+  [91918, 53, 3116, 52],
+  [185536, 53, 3116, 52],
+] : [
   [103175],
   [192467],
   [280874, 4],
@@ -48,8 +60,8 @@ if (report) {
     queue.push({ profile, block, recipe, check: rows });
   }
 } else
-  for (const [profile, recipe] of controls)
-    for (const block of [0, 1]) queue.push({ profile, block, recipe });
+  for (const [profile, recipe, bag, y] of controls)
+    for (const block of [0, 1]) queue.push({ profile, block, recipe, bag, y });
 assert(queue.length);
 mkdirSync(out);
 const evidence = [],
@@ -61,6 +73,35 @@ const save = (name, data) => {
 const host = await startBrowser(Number(port), (s, id) => {
   const pier = observePiers(s, id);
   const normal = observeSupply(pier ?? s, id) ?? pier;
+  if (rise && id.endsWith("/edition/river.ts")) {
+    const key = "r.rested = landing?.y ?? bank;";
+    assert.equal(normal.split(key).length, 2);
+    return normal.replace(key, key + `
+      if (r.trace?.launch && !r.trace.landed && landing)
+        r.trace.landed = [raceTick, terrain.shelves.indexOf(landing), x, r.rested];
+    `);
+  }
+  if (rise && id.endsWith("/edition/party.ts")) {
+    const key = "s.direction = direction;\n        return move;";
+    assert.equal(normal.split(key).length, 2);
+    // Post-controller request and actual applied host axis before movement.
+    // Only count the bag window, not subsequent lane steering after contact.
+    const mark = "if (r.typing) t.typing++;";
+    assert.equal(normal.split(mark).length, 2);
+    return normal.replace(key, `
+      const observerRunner = scene.racers[s.i], traced = observerRunner.trace;
+      if (traced?.launch && !traced.touch && !traced.landed &&
+          traced.route.length === 1 && (observerRunner.rising || observerRunner.tether)) {
+        const input = traced.axis ??= [];
+        if (input.at(-1)?.[1] !== move.direction) input.push([ticks + 1, move.direction]);
+      }
+    ` + key).replace(mark, `
+      if (r.firstAscent && !t.window?.end) {
+        const {tick,tool,first,direction,neutral,stop,end} = r.firstAscent;
+        t.window = {tick,tool,first,direction,neutral,stop,end};
+      }
+    ` + mark);
+  }
   if (mode !== "misses" || !id.endsWith("/edition/party.ts")) return normal;
   const key = "const seek = approachChalk(scene, s.i, mill, ticks + 1, s);";
   assert.equal(normal.split(key).length, 2);
@@ -80,14 +121,15 @@ try {
   for (const seconds of report ? [120] : [45, 120]) {
     const order = [...queue];
     await Promise.all(
-      Array.from({ length: Math.min(order.length, 8) }, async () => {
+      Array.from({ length: Math.min(order.length, report || rise ? 2 : 8) }, async () => {
         const w = await host.worker(seconds);
         while (order.length) {
-          const { profile, block, recipe, check } = order.shift();
+          const { profile, block, recipe, bag, y, check } = order.shift();
           const room = Math.floor(profile / 6),
             layout = profile % 6;
           const task = { profile, room, layout, block, arm: "base" };
           if (recipe != null) Object.assign(task, { recipe, site: scenario(profile, recipe) });
+          if (bag) task.site = { stone: 3170, bag, y };
           const rows = await w.match(task);
           verify(rows, task, seconds * 120);
           for (const r of rows) {
@@ -111,6 +153,7 @@ try {
                 touch: p.touch,
                 pursuits: p.pursuits,
                 launch: p.route[0],
+                ...(rise && { position: p.launch, axis: p.axis, window: p.window, landed: p.landed }),
                 funded: p.chalk,
                 top: p.roof,
                 used: p.used,
@@ -165,6 +208,6 @@ if (!report) {
 save("cases.json.gz", gzipSync(JSON.stringify(evidence)));
 save(
   "complete.json",
-  JSON.stringify({ revision, source, report, mode, races: evidence.length, hashes }, null, 2),
+  JSON.stringify({ revision, source, report, mode: rise ? "rise" : mode, races: evidence.length, hashes }, null, 2),
 );
 console.log(revision, source, evidence.length);
