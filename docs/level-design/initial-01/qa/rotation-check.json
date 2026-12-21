@@ -1,0 +1,123 @@
+{
+  "src": "6381dfd48f9ac21c5e9e6b5edb8a6e7e30537a95",
+  "journals": {
+    "rotation": "96d18e3af7878edb7070207430de1273211f89ac1de6c9698473622b570824b8",
+    "control": "f27d1b9a8e4622d10bf4e4a7523ad2a6179e9d8885d346b824f5fc1d76dfafc1",
+    "candidate-1d54414-discovery": "6801db61cfe456588467bf505002af14e7500da4aee854822cfa373971258f29"
+  },
+  "rooms": 21,
+  "races": 126,
+  "ticks": 640412,
+  "drafts": 2472,
+  "allStarts": 756,
+  "landings": {
+    "0": [
+      {
+        "left": 40,
+        "right": 179
+      },
+      {
+        "left": 44,
+        "right": 208
+      },
+      {
+        "left": 44,
+        "right": 208
+      },
+      {
+        "left": 44,
+        "right": 208
+      },
+      {
+        "left": 44,
+        "right": 208
+      },
+      {
+        "left": 44,
+        "right": 208
+      }
+    ],
+    "92": [
+      {
+        "left": 61,
+        "right": 153
+      },
+      {
+        "left": 70,
+        "right": 182
+      },
+      {
+        "left": 70,
+        "right": 182
+      },
+      {
+        "left": 70,
+        "right": 182
+      },
+      {
+        "left": 70,
+        "right": 182
+      },
+      {
+        "left": 70,
+        "right": 182
+      }
+    ],
+    "116": [
+      {
+        "left": 70,
+        "right": 130
+      },
+      {
+        "left": 78,
+        "right": 174
+      },
+      {
+        "left": 78,
+        "right": 174
+      },
+      {
+        "left": 78,
+        "right": 174
+      },
+      {
+        "left": 78,
+        "right": 174
+      },
+      {
+        "left": 78,
+        "right": 174
+      }
+    ]
+  },
+  "overlaps": {
+    "0": {
+      "profiles": 43,
+      "bearing": 124,
+      "adjacent": 76,
+      "sky": 145,
+      "floor": 63,
+      "outer": 318
+    },
+    "92": {
+      "profiles": 42,
+      "bearing": 32,
+      "adjacent": 76,
+      "sky": 145,
+      "floor": 63,
+      "outer": 250
+    },
+    "116": {
+      "profiles": 42,
+      "bearing": 8,
+      "adjacent": 75,
+      "sky": 145,
+      "floor": 63,
+      "outer": 226
+    }
+  },
+  "bankComparisons": 7874,
+  "gripBoundaries": 7620,
+  "casts": 3556,
+  "leftBlocked": 40
+}
