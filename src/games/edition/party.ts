@@ -3108,11 +3108,12 @@ export async function play() {
     displayedTick = ticks;
     hud();
     const density = frameWorld();
-    if (phase === "ready" || phase === "race") {
-      if (demo) view.followDemo(scene, hudSpace.getBoundingClientRect(), dt);
-      else view.follow(scene.racers[room?.seat ?? 0].body.translation());
-    }
-    const hudBottom = hudEdge();
+    const following = phase === "ready" || phase === "race";
+    const demoSpace = following && demo ? hudSpace.getBoundingClientRect() : undefined;
+    if (demoSpace) view.followDemo(scene, demoSpace, dt);
+    else if (following) view.follow(scene.racers[room?.seat ?? 0].body.translation());
+    // In portrait the status message sits above the race. Keep badges and the map below it.
+    const hudBottom = demoSpace?.top ?? hudEdge();
     const mapScale = view.overviewScale() * density;
     context.save();
     view.apply(context);
