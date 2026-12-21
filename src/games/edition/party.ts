@@ -25,6 +25,7 @@ import {
   replayProfile,
 } from "./raceLink";
 import { raceRoom } from "./raceRoom";
+import { sandboxCatchUp, sandboxHistory } from "./sandboxReplay";
 import {
   bank,
   courseBounds,
@@ -37,6 +38,7 @@ import {
   type Point,
   type Prop,
   river,
+  sandboxPiece,
   water,
 } from "./river";
 import { raceSeconds as defaultRaceSeconds } from "./terrain";
@@ -326,8 +328,11 @@ export async function play() {
   let maker = 0;
   let rematches = 0,
     roomSeed = 0;
+  let sandbox = false;
+  let historyLog: ReturnType<typeof sandboxHistory> | undefined;
+  let catchingUp: ReturnType<typeof sandboxCatchUp> | undefined;
   const courseRiver = (profile = ((roomSeed + rematches) % 65536) * 6 + maker) =>
-    river(undefined, undefined, playInstrument, courseBounds, profile);
+    river(undefined, undefined, playInstrument, courseBounds, profile, sandbox);
   let scene = courseRiver(),
     dual = false,
     padFirst = false,
@@ -762,8 +767,19 @@ export async function play() {
           : "You finished " + placing(seat)
         : "Each player · " + label;
     if (goalText.textContent !== text) goalText.textContent = text;
+    showAction(seat, devices);
+    if (racing) {
+      const finished = seats.filter((s) => s.finish !== null).length;
+      const heading = waitingForHost
+        ? "Waiting for P1 to resume"
+        : "Round " + (maker + 1) + "/6 · " + finished + "/6 finished";
+      if (title.textContent !== heading) title.textContent = heading;
+    }
+  }
+  function showAction(seat: number, devices: ReturnType<typeof scene.raceDevices>) {
+    const runner = scene.racers[seat];
     const target =
-      racing && seats[seat].finish === null && runner.deviceOptions.length > 1 && runner.target;
+      phase === "race" && seats[seat].finish === null && runner.deviceOptions.length > 1 && runner.target;
     switchName.hidden = demo || !target;
     if (target) {
       const name =
@@ -774,13 +790,6 @@ export async function play() {
         (target.issuedFrom ? target.name : target.word) +
         " ↻";
       if (switchName.textContent !== name) switchName.textContent = name;
-    }
-    if (racing) {
-      const finished = seats.filter((s) => s.finish !== null).length;
-      const heading = waitingForHost
-        ? "Waiting for P1 to resume"
-        : "Round " + (maker + 1) + "/6 · " + finished + "/6 finished";
-      if (title.textContent !== heading) title.textContent = heading;
     }
   }
   function raceAction(item: Prop, aboard: boolean, seat: number) {
@@ -820,7 +829,12 @@ export async function play() {
       if (switchRule.getAttribute("aria-pressed") !== String(scene.requireSwitch))
         switchRule.setAttribute("aria-pressed", String(scene.requireSwitch));
     }
-    if (room) onlineGoal(room.seat, devices);
+    if (room && sandbox) {
+      showAction(room.seat, devices);
+      const message = waitingForHost ? "Waiting for P1 to resume" : "";
+      if (goalText.textContent !== message) goalText.textContent = message;
+      goalBar.hidden = !message && switchName.hidden;
+    } else if (room) onlineGoal(room.seat, devices);
     else if (phase === "race") {
       const finished = seats.filter((s) => s.finish !== null).length;
       const objectives = [];
@@ -852,6 +866,7 @@ export async function play() {
       );
     }
     seats.forEach(({ card, control: binding, i, score }) => {
+      if (card.hidden) return;
       const control = touchScreen && binding === "WASD" ? "Touch" : binding;
       const target = scene.racers[i].target;
       const key =
@@ -930,7 +945,7 @@ export async function play() {
           : binding === "CPU" && (phase === "race" || phase === "ready")
             ? cpuStatus(i)
             : binding === "Online"
-              ? remote || (phase === "race" ? "Racing" : "Online")
+              ? remote || (phase === "race" && !sandbox ? "Racing" : "Online")
               : seats[i].offline
                 ? "Reconnect · Start"
                 : [grab, prompt, mode && key + " Exit"].filter(Boolean).join(" / ");
@@ -950,10 +965,14 @@ export async function play() {
       const rising = phase === "race" && finish === null && scene.racers[i].liftTicks;
       const glide = phase === "race" && finish === null && scene.racers[i].glide;
       const fuel = phase === "race" && finish === null ? scene.racers[i].fuel.length : 0;
-      card.classList.toggle("maker", i === maker);
-      const label = `P${i + 1}${i === maker ? " ★" : ""} · ${score} pt${task ? " / " + task : ""}<small>${fuel ? "Jet ×" + fuel + " · " : ""}${sprint ? "⚡ " : ""}${rising ? "Rising · " : glide ? (glide.open ? "Gliding · " : "Packed · ") : ""}${state}</small>`;
+      card.classList.toggle("maker", !sandbox && i === maker);
+      const summary = sandbox
+        ? `P${i + 1} · ${scene.buildsBySeat[i].length} made`
+        : `P${i + 1}${i === maker ? " ★" : ""} · ${score} pt${task ? " / " + task : ""}`;
+      const label = `${summary}<small>${fuel ? "Jet ×" + fuel + " · " : ""}${sprint ? "⚡ " : ""}${rising ? "Rising · " : glide ? (glide.open ? "Gliding · " : "Packed · ") : ""}${state}</small>`;
       if (card.innerHTML !== label) card.innerHTML = label;
     });
+    if (sandbox) return;
     const label =
       phase === "race" && ticks * scene.dt < 0.45
         ? "GO!"
@@ -1159,6 +1178,8 @@ export async function play() {
     raceSeconds = defaultRaceSeconds;
   const room = online
     ? raceRoom(receive, (humans, settings) => {
+        const code = room!.sandboxCode;
+        sandbox = !!code;
         shareItems = settings.shareItems;
         buildSeconds = settings.building;
         raceSeconds = settings.race || Infinity;
@@ -1166,14 +1187,17 @@ export async function play() {
         demo = humans.length === 0;
         if (demo) get(".modes").insertAdjacentHTML("beforeend", '<a href="?online">Exit demo</a>');
         get("h1").textContent = demo ? "GTFM_Party · Demo" : "GTFM_Party · P" + (room!.seat + 1);
-        seats.forEach((s) => {
-          s.control = !humans.includes(s.i) ? "CPU" : s.i === room!.seat ? "WASD" : "Online";
-          s.card.classList.toggle("mine", !demo && s.i === room!.seat);
-        });
-        build();
+        if (code) startSandbox(code);
+        else {
+          seats.forEach((s) => {
+            s.control = !humans.includes(s.i) ? "CPU" : s.i === room!.seat ? "WASD" : "Online";
+            s.card.classList.toggle("mine", !demo && s.i === room!.seat);
+          });
+          build();
+        }
         last = performance.now();
         requestAnimationFrame(frame);
-      })
+      }, changeSeat)
     : undefined;
   const portrait = landscapePrompt(
     () => {
@@ -1298,6 +1322,74 @@ export async function play() {
   const validMask = (n: unknown): n is number =>
     typeof n === "number" && Number.isInteger(n) && n >= 0 && n <= 0x3fffffff && (n & 0xffe00) === 0;
 
+  function startSandbox(code: string) {
+    get("main").classList.add("sandbox");
+    canvas.setAttribute("aria-label", "Shared sandbox playfield");
+    clock.hidden = true;
+    title.innerHTML = 'Sandbox <span>code</span> <b id="sandboxCode"></b> <span id="sandboxCount"></span>';
+    get("#sandboxCode").textContent = code;
+    const exit = document.createElement("button");
+    exit.id = "exitSandbox";
+    exit.textContent = "Exit sandbox";
+    exit.onclick = () => room!.leave();
+    title.after(exit);
+    get("nav").hidden = input.hidden = true;
+    crossingInput.labels![0].firstChild!.textContent = "Create item ";
+    crossingInput.setAttribute("aria-label", "Create item");
+    crossingInput.placeholder = "red crate, dog, bell…";
+    get("#crossingWords").setAttribute("aria-label", "Items");
+    scene.dispose();
+    scene = courseRiver();
+    scene.lineUp();
+    scene.startRace();
+    view.startRace();
+    phase = "race";
+    remaining = raceSeconds = Infinity;
+    lastQueued.fill(0);
+    offsets.fill(NaN);
+    lastHostStep = raceStart = performance.now();
+    // Every peer starts with only P1. Older seat assignments are part of
+    // the timeline and must run before the new player takes over a slot.
+    for (const seat of seats) setSandboxSeat(seat.i, seat.i === 0);
+    if (room!.seat) {
+      catchingUp = sandboxCatchUp();
+      status.textContent = "Joining sandbox…";
+    } else {
+      historyLog = sandboxHistory();
+      enableSandbox();
+    }
+  }
+  function enableSandbox() {
+    crossingForm.hidden = false;
+    touch.show(portraitTest || touchScreen);
+    status.textContent = touchScreen || portraitTest
+      ? "Type an item and tap Build. Reuse any word."
+      : "Type an item and press Enter. Reuse any word. · WASD to move · E to use · F to grab";
+  }
+  function setSandboxSeat(i: number, active: boolean) {
+    const seat = seats[i];
+    scene.setSandboxSeat(i, active);
+    seat.control = !active ? "" : i === room!.seat ? "WASD" : "Online";
+    seat.card.hidden = !active;
+    seat.card.classList.toggle("mine", i === room!.seat);
+    seat.nextCargo = seat.nextDevice = seat.use = seat.take = seat.up = seat.down = seat.jumpButton = false;
+    masks[i] = neutral;
+    lastQueued[i] = ticks;
+    lastSample[i] = -1;
+    for (const changes of queued.values()) changes.delete(i);
+    for (const row of targets) row[i] = neutral;
+    get("#sandboxCount").textContent = seats.filter((s) => s.control).length + "/6";
+  }
+  function broadcast(packet: unknown[]) {
+    historyLog?.record(packet);
+    room!.send(packet);
+  }
+  function changeSeat(i: number, active: boolean) {
+    if (active) historyLog!.sendTo((packet) => room!.sendTo(i, packet));
+    setSandboxSeat(i, active);
+    broadcast(["presence", turn(), i, active]);
+  }
+
   // Rebuild draft claims from surviving pieces so moves, Undo and Remove
   // stay editable. At race start keep the same claims for all six seats.
   function claimLayout(layout: readonly Idea[], claims = levelWords()) {
@@ -1390,6 +1482,7 @@ export async function play() {
   }
   const crossingForm = get<HTMLFormElement>("#crossing");
   const crossingInput = get<HTMLInputElement>("#crossing input");
+  const resolveItem = (phrase: string) => sandbox ? sandboxPiece(phrase) : crossingPiece(phrase);
   let draftId = 0;
   const pendingBuilds: { phrase: string; draft?: number }[] = [];
   if (portraitTest) itemKeyboard(get("main"), input, crossingInput, crossingForm);
@@ -1403,7 +1496,7 @@ export async function play() {
     get("#crossingWords"),
     status,
     () => undefined,
-    crossingPiece,
+    resolveItem,
     conflictMessage,
   );
   crossingInput.onkeydown = (event) => {
@@ -1427,6 +1520,7 @@ export async function play() {
 
   get<HTMLButtonElement>("#rig").onclick = () => {
     if (!room) return;
+    if (sandbox) return requestCrossing("grappling hook");
     const available = ["grappling hook", ...preference(scene.terrain.seed, "height")]
       .find((name) => !scene.words.conflicts(creationWords(crossingPiece(name)!, name)).length);
     if (available) requestCrossing(available);
@@ -1470,7 +1564,7 @@ export async function play() {
       if (built.thrust) return actionLabel(built) + ", then jump again in midair";
       if (built.balloonLift) return "Down releases lift · Watch for beams overhead";
       if (built.fallSpeed) return actionLabel(built) + ", then jump to glide. Down dives";
-      return actionLabel(built) + " for speed. Only the maker’s snacks count";
+      return actionLabel(built) + (sandbox ? "" : " for speed. Only the maker’s snacks count");
     }
     if (built.art === "hearth") return "Light or put out your fire";
     if (manualSprayer(built)) return shareItems ? "Spray a nearby fire" : "Spray when your own burning build is in reach";
@@ -1504,6 +1598,7 @@ export async function play() {
     return "Up jumps back, Down drops forward";
   }
   function conflictMessage(idea: Idea, phrase?: string, claims = scene.words) {
+    if (sandbox) return "";
     return wordConflict(claims, creationWords(idea, phrase));
   }
   function wordConflict(claims: ReturnType<typeof levelWords>, requested: Map<string, string>) {
@@ -1526,7 +1621,7 @@ export async function play() {
   function requestCrossing(phrase: string) {
     if (!room || crossingForm.hidden) return;
     blockedUntil = 0;
-    const idea = crossingPiece(phrase);
+    const idea = resolveItem(phrase);
     // A known adjective may also make this combination unsuitable for
     // racing. Report its owner before the general placement error.
     let blocked = "";
@@ -1547,7 +1642,7 @@ export async function play() {
     // even when the player chooses the same word again.
     const draft = crossingInput.value.trim() === phrase ? draftId : undefined;
     const last = pendingBuilds.at(-1);
-    if (last?.phrase === phrase && last.draft === draft) return;
+    if (!sandbox && last?.phrase === phrase && last.draft === draft) return;
     crossingInput.blur();
     pendingBuilds.push({ phrase, draft });
     if (portraitTest && draft === draftId) crossingInput.value = "";
@@ -1563,7 +1658,7 @@ export async function play() {
     }
     if (!accepted) {
       // Ordered delivery has already replayed the winner of a simultaneous request.
-      const idea = request && crossingPiece(request.phrase);
+      const idea = request && resolveItem(request.phrase);
       const blocked = idea && conflictMessage(idea, request.phrase);
       if (blocked) showConflict(blocked);
       else if (idea?.fixed && !idea.pickupOnly && idea.art !== "gust")
@@ -1576,7 +1671,7 @@ export async function play() {
   }
 
   function updateControls() {
-    if (!room || demo) return;
+    if (!room || demo || catchingUp) return;
     const mask = onlineKeys.reduce(
       (n, codes, i) => n | (codes.some((code) => held(code) || taps.has(code)) ? 1 << i : 0),
       (document.activeElement === crossingInput ? typingBit : 0) |
@@ -1599,9 +1694,19 @@ export async function play() {
   // Only the host advances the race clock. Clients replay ordered frame batches.
   function receive(from: number, packet: unknown[]) {
     if (!room?.live) return;
+    if (catchingUp) catchingUp.enqueue(packet);
+    else applyPacket(from, packet);
+  }
+  function applyPacket(from: number, packet: unknown[]) {
+    if (!room?.live) return;
     const [kind, round, value, ...values] = packet;
     if (round !== turn()) return;
     const host = room.seat === 0;
+    if (sandbox && !host && kind === "presence" && typeof value === "number" &&
+        Number.isInteger(value) && value >= 1 && value < seats.length && typeof values[0] === "boolean") {
+      setSandboxSeat(value, values[0]);
+      return;
+    }
     // Only the host assigns the owner. Ordered delivery puts each construction
     // between the same two step packets on all six devices.
     if (!host && kind === "rejectCrossing" && value === room.seat) {
@@ -1619,14 +1724,15 @@ export async function play() {
         value.length > 64 ||
         !scene.buildCrossing(seat, value, shareItems)
       ) {
-        if (seat === room.seat) buildReply(false);
+        if (sandbox && !host) room.fail("Could not sync sandbox items. Rejoin with the same code.");
+        else if (seat === room.seat) buildReply(false);
         else if (host) room.send(["rejectCrossing", turn(), seat]);
         return;
       }
       // One continuous notice per accepted build, never a fallback between tool uses.
       seats[seat].builtUntil = ticks + Math.ceil(1 / scene.dt);
-      if (host) room.send(["buildCrossing", turn(), value, seat]);
-      if (seat === room.seat && !demo) {
+      if (host) broadcast(["buildCrossing", turn(), value, seat]);
+      if (seat === room.seat && !demo && !catchingUp) {
         const pieces = scene.buildsBySeat[seat];
 
         if (!buildReply(true)) return;
@@ -1727,7 +1833,7 @@ export async function play() {
       remaining = raceSeconds - ticks * scene.dt;
     } else if (
       !host &&
-      kind === "finish" &&
+      !sandbox && kind === "finish" &&
       phase === "race" &&
       Array.isArray(value) &&
       value.length === 6 &&
@@ -2600,7 +2706,8 @@ export async function play() {
   };
   window.onkeydown = (e) => {
     if (e.target === buildButton && e.code === "Space") return;
-    if (e.target instanceof Element && e.target.closest("#raceRoom, #scoreNow, #endRace")) return;
+    if (e.target instanceof Element && e.target.closest("#raceRoom, #scoreNow, #endRace, #exitSandbox")) return;
+    if (catchingUp) return;
     if (e.target === crossingInput) {
       if (e.key === "Escape") crossingInput.blur();
       return;
@@ -2999,6 +3106,10 @@ export async function play() {
     // A guest can replay host steps between a quick tap and the next frame.
     // Only updateControls consumes that guest's pending input.
     if (!inputs) taps.clear();
+    if (catchingUp) {
+      ticks++;
+      return;
+    }
     if (scene.racers.some((r, i) => r.cargo && !priorCargo[i]) && remaining > 3)
       sound("drum", "fabric");
     for (const { device } of events) playInstrument(device);
@@ -3028,7 +3139,7 @@ export async function play() {
         targets[ticks % staleTicks][i] = [0,
           pieceId(i, r.mode?.item ?? r.target),
           pieceId(i, r.mode ? r.target : (r.cargo?.item ?? r.nearby))];
-      if (r.finished) seats[i].finish ??= ticks;
+      if (!sandbox && r.finished) seats[i].finish ??= ticks;
     });
   }
   let last = performance.now();
@@ -3039,6 +3150,15 @@ export async function play() {
     if (phase === "race" && now - last > 100) raceStart += now - last - 100;
     last = now;
     if (room && !room.live) return;
+    if (catchingUp) {
+      if (!catchingUp.advance((packet) => applyPacket(0, packet))) {
+        requestAnimationFrame(frame);
+        return;
+      }
+      catchingUp = undefined;
+      displayedTick = ticks;
+      enableSandbox();
+    }
     if (!room && portrait()) {
       requestAnimationFrame(frame);
       return;
@@ -3088,7 +3208,7 @@ export async function play() {
     } else if (phase === "race" && !room?.seat) {
       lag += dt;
       while (lag >= scene.dt && ticks * scene.dt < raceSeconds) {
-        if (room && ticks % 6 === 0) buildForCPUs();
+        if (room && !sandbox && ticks % 6 === 0) buildForCPUs();
         const before = ticks;
         const changes = queued.get(ticks);
         if (changes) {
@@ -3109,7 +3229,7 @@ export async function play() {
           lag -= scene.dt;
         } while (lag >= scene.dt && ticks * scene.dt < raceSeconds && !queued.has(ticks) &&
           (!room || ticks % 6 !== 0));
-        room?.send(["step", turn(), ticks - before, ...masks]);
+        if (room) broadcast(["step", turn(), ticks - before, ...masks]);
       }
       remaining = raceSeconds - ticks * scene.dt;
       if (remaining <= 0 || scene.racers.every((r) => r.finished)) {

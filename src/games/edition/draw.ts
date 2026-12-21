@@ -4712,6 +4712,7 @@ export function painter(c: CanvasRenderingContext2D) {
           path("#ffd66a", x, top - 9, x + 8, top, x, top + 9, x - 8, top);
         } else box(x - 25, top - 6, 50, 12, ink, 6);
         scene.racers.forEach((runner, i) => {
+          if (scene.sandbox && runner.finished) return;
           // Splash resets fuel, but a collected edible boost stays credited.
           const used = gear && !counts ? runner.usedPickups : runner.snacks;
           const offset = counts ? (i < 3 ? -11 : 11) : 0;
@@ -4837,7 +4838,7 @@ export function painter(c: CanvasRenderingContext2D) {
       }
       c.restore();
     }
-    if (!scene.taskFinish) flag(scene.flag, time, edition?.tagTop);
+    if (!scene.sandbox && !scene.taskFinish) flag(scene.flag, time, edition?.tagTop);
     c.globalAlpha = 1;
     for (const goal of [scene.flagSwitch, scene.secondTask]) {
       if (!goal) continue;

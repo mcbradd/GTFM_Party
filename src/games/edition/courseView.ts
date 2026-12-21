@@ -165,7 +165,7 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
     };
     mark(scene.startPoint, "#71ffb8");
     if (scene.parcel && !scene.collected) mark(scene.parcel, "#ffcc46");
-    mark(scene.flag, "#ff5261");
+    if (!scene.sandbox) mark(scene.flag, "#ff5261");
     ctx.strokeStyle = "#fff1cd";
     ctx.lineWidth = 1;
     const w = ((canvas.clientWidth / arena.getBoundingClientRect().width) * 1000) / zoom;

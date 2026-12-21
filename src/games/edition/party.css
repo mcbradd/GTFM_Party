@@ -630,6 +630,57 @@ nav[hidden] {
   padding: 1em 0;
   border-block: 1px solid #b5a88c;
 }
+#raceRoom .joinRoom {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+#raceRoom #sandbox {
+  background: #116958;
+}
+#raceRoom #sandbox:hover {
+  background: #90f2c2;
+}
+.sandbox header strong {
+  white-space: nowrap;
+}
+.sandbox header strong span {
+  font: 700 0.58em system-ui;
+  letter-spacing: normal;
+  text-transform: uppercase;
+  vertical-align: 0.15em;
+}
+#sandboxCode {
+  color: #ffd66a;
+  font: 900 0.94em system-ui;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+}
+#sandboxCount {
+  color: #90f2c2;
+}
+#exitSandbox {
+  padding: 0.4em 0.7em;
+  min-height: 36px;
+}
+.sandbox article {
+  max-width: 22em;
+}
+@media (max-width: 720px) {
+  .sandbox header h1 {
+    display: none;
+  }
+  .sandbox .modes {
+    width: auto;
+    margin: 0;
+  }
+  .sandbox header strong span {
+    font-size: 12px;
+  }
+  #exitSandbox {
+    max-width: none;
+  }
+}
 #raceRoom button {
   border-radius: 4px;
   background: #24586a;
