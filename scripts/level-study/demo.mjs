@@ -11,6 +11,7 @@ import { build, preview } from "vite";
 import { observePiers } from "./piers.mjs";
 
 const [out, port, list, arm = "control", limit = "14400", pool = "7"] = process.argv.slice(2);
+const inlet = process.env.DEMO_INLET === "1";
 const rooms = list.split(",").map(Number),
   censor = Number(limit);
 assert(rooms.every((n) => Number.isInteger(n) && n >= 0 && n < 65536));
@@ -48,6 +49,7 @@ const manifest = {
   rooms,
   arm,
   censor,
+  inlet,
   started: new Date().toISOString(),
 };
 mkdirSync(out);
@@ -97,6 +99,28 @@ function transform(source, id) {
         x: mill + offset + 218 - biome.profiles[index].at(-1)![0] - biome.profiles[index].at(-1)![2] / 2,`,
       );
     return source;
+  }
+  if (inlet && id.endsWith("/edition/river.ts")) {
+    // Read the exact ray already used by drive, plus the solver's touching
+    // colliders. A capsule can be in contact while the vertical ray misses.
+    after(
+      "const underfoot = hit?.collider.parent()?.handle;",
+      `
+      if (raceTick && racers.length && Math.abs(p.x-terrain.near)<60 &&
+          (raceTick < 1200 || raceTick % 600 === 0)) {
+        const runner=racers.find(other=>other.body===hero);
+        if (runner) {
+          const bodies=[];
+          world.contactPairsWith(courier, other=>{
+            const key=other.parent()?.handle;
+            const item=buildsBySeat.flat().find(piece=>piece.body.handle===key);
+            const center=other.translation();
+            bodies.push([item?.name??null,center.x,center.y,item?.w,item?.h]);
+          });
+          (runner.inlet??=[]).push([raceTick,p.x,p.y,v.x,v.y,grace,direction,jump,hit?.timeOfImpact??null,bodies]);
+        }
+      }`,
+    );
   }
   if (!id.endsWith("/edition/party.ts")) return observePiers(source, id);
   after(
@@ -162,6 +186,7 @@ function transform(source, id) {
         totals:censored?null:seats.map(s=>s.score),
         racers:scene.racers.map((r,i)=>({
           ...r.trace, finish:seats[i].finish,
+          inlet:r.inlet,
           built:scene.buildsBySeat[i].map(p=>p.name),
           used:scene.buildsBySeat[i].filter(p=>r.assists.has(p.useKey)).map(p=>p.name),
           assists:r.assists.size,at:r.finished?null:[r.body.translation().x,r.body.translation().y],

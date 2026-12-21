@@ -86,7 +86,8 @@ export function observePiers(source, id) {
     "globalThis.emitRace({",
     `
     geometry:{base:terrain.base,mill:terrain.mill,ledges:terrain.ledges,path:terrain.path,
-      shelves:terrain.shelves,start:terrain.start,flag:terrain.flag},
+      shelves:terrain.shelves,start:terrain.start,flag:terrain.flag,
+      generation:terrain.generation,upperOffset:terrain.upperOffset},
   `,
   );
   after(
