@@ -69,7 +69,7 @@ async function buildCrossing(p, phrase, selection) {
 
 const starts = ["plank", "wings", "key", "jetpack", "equip shoe", "equip bike"];
 const gear = ["equip paddle", "equip swimsuit", "equip boat", "equip pump", "equip mask", "equip tube"];
-const kits = ["grappling hook", "equip ball", "equip fan", "equip glove", "equip pole", "equip balloon"];
+const kits = ["grappling hook", "equip ball", "equip fan", "equip steps", "equip pole", "equip balloon"];
 
 async function blocked(p, phrase, messages) {
   const input = p.getByLabel("Your crossing");
@@ -174,9 +174,12 @@ try {
   await blocked(shared.seats[3], "kayak", ["Pearl has already created the Speedboat"]);
   await buildCrossing(shared.seats[0], "equip fan");
   await blocked(shared.seats[3], "ceiling fan", ["Pip has already created the Fan"]);
-  for (const alias of ["rope gun", "grappling gun", "grapnel", "harpoon gun"])
+  for (const alias of ["rope gun", "grappling gun", "grapnel", "harpoon gun", "equip gloves"])
     await blocked(shared.seats[3], alias, ["Snip has already created the Zip line"]);
-  console.log("Verified boat, fan and tether exclusions");
+  await buildCrossing(shared.seats[0], "equip bike");
+  for (const alias of ["cargo bicycle", "motorized scooter", "equip cycle"])
+    await blocked(shared.seats[3], alias, ["Pip has already created the Bike"]);
+  console.log("Verified boat, fan, tether, climbing glove and bike exclusions");
   await shared.all((p) => p.close());
   // The recovery course below deliberately requires a player to fall
   // through other players' crossings. Select that rule explicitly.

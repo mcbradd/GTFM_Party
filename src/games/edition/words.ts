@@ -1,4 +1,5 @@
-import { hooks, toolNames, type Tool } from "./raceTools.ts";
+import { traversalFamilies } from "./raceFamilies.ts";
+import type { Tool } from "./raceTools.ts";
 import { isEscalator, transport } from "./actions.ts";
 import {
   addEnglish,
@@ -496,6 +497,7 @@ for (const nounFamily of ["car", "truck", "train", "bus", "plane", "helicopter",
   refine(nounFamily, { nounFamily });
 }
 extendLibrary(nouns);
+refine("motorized scooter|quad bike", { nounFamily: "bike" });
 // Only cargo variants inherit the lift's ability to keep a held load.
 refine(
   "truck|pickup|pickup truck|pick up truck|lorry|delivery truck|moving van|delivery van|moving truck|cargo truck|freight truck|cargo van|freight van|flatbed|flatbed truck|mail truck|postal truck|tractor trailer|semi|semi truck|big rig|moving lorry|box truck|forklift|forklift truck|cargo bike|cargo bicycle|freight bicycle|delivery bike|delivery bicycle|cargo plane|freighter plane|transport plane|cargo helicopter|transport helicopter|cargo ship|cargo boat|container ship|freighter|barge|freight train",
@@ -1426,31 +1428,9 @@ export function creationWords(piece: CoursePiece, phrase?: string) {
   const footwear = /(?:^| )(?:boot|shoe|sneaker|trainer|skate|slipper|sandal|footwear)s?$/;
   if (piece.art === "jetBoots" || (requested.noun !== "fish" && footwear.test(noun)))
     claim("footwear");
-  // Matching equipment and world objects compete even when the noun differs.
-  // A plain car reserves vehicles, not its passenger's wearable effects.
-  const effect = (key: string) => claim("effect/" + key);
-  if (hooks.includes(piece.name) || piece.art === "rope" || piece.climbPath === "cable" ||
-      /(?:^| )(?:rope|tether|grapnel|harpoon)(?: |$)/.test(noun)) effect("tether");
-  const tool = piece.fieldTool ?? toolNames.get(noun);
-  if (tool) effect(tool);
-  if (piece.thrust || piece.rocketMotor || piece.fieldTool === "thrust") effect("thrust");
-  if ((piece.edible || piece.drinkable) && piece.pickupOnly) effect("sprint");
-  if (piece.climbPath === "vertical" || piece.climbPath === "steps") effect("step");
-  if (piece.noun === "boat" || (piece.waterRide && !piece.roadRide) ||
-      /(?:boat|(?:^| )raft|canoe|kayak)$/.test(noun)) effect("ferry");
-  if (piece.roadRide && !piece.waterRide && !piece.flying) effect("race");
-  if (piece.flying && !piece.pickupOnly && piece.mountAction) effect("flight");
-  if (piece.balloonLift) effect("lift");
-  if (piece.fallSpeed && piece.pickupOnly) effect("glide");
-  if (piece.hasWind || piece.art === "fan" || piece.nounFamily === "helicopter" ||
-      piece.nounFamily === "drone" || /(?:^|[ -])(?:fan|rotor|propeller|turbine|airboat|hovercraft)(?:[ -]|$)/.test(noun))
-    effect("fan");
-  if (piece.launchSpeed || piece.bouncy) effect("spring");
-  if (piece.hasBelt) effect("conveyor");
-  if (piece.oneWay && !piece.climbPath && !piece.waterRide && !piece.roadRide &&
-      !piece.hasBelt && !piece.bouncy && piece.w >= 320) effect("span");
+  for (const family of traversalFamilies(piece, noun)) claim("effect/" + family);
   const stock = lookup(requested.word);
-  if (stock?.art === "bike") claim("bike");
+  if (stock?.nounFamily === "bike") claim("bike");
   if (stock?.canopy === "chute") claim("parachute");
   if (stock?.canopy === "umbrella") claim("umbrella");
   if (stock?.canopy === "wing") claim("glider");

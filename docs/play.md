@@ -26,7 +26,9 @@ Choose your own approach. A raft or dolphin can use the long basin. Cars and rol
 
 Launch in open sky. Beams, trestles, rock, water and builds in your layer can stop you. A balloon pops, a winged animal rebounds, a plane falls and a jet blows its engine. Stand on a terrain ledge to refresh your 600 units of lift. Switching vehicles or stacking boosts keeps the same limit.
 
-Each word is claimed for the round. Grappling guns, hooks, harpoons, climbing kits and zip lines all spend the same claim. Stop on solid footing and jump to fire once. The shot catches the first solid surface. A miss spends the shot too. The gold rope stays for everyone while the anchor holds. Stop at its lower end and jump to climb. Down releases your grip.
+The first accepted build reserves its words and movement families until the next round, even if the item is used up. A cargo bicycle rules out a motorcycle and `equip bike`. A rocket bike also spends the rocket family. A ball and a trampoline compete for the same rebound. A racer keeps their own equipped tools.
+
+Grappling guns, hooks, harpoons, climbing gloves, climbing kits and zip lines all spend the same claim. Stop on solid footing and jump to fire once. The shot catches the first solid surface. A miss spends the shot too. The gold rope stays for everyone while the anchor holds. Stop at its lower end and jump to climb. Down releases your grip.
 
 Try `equip fins` to swim or `equip bike` to pedal. For a single ascent, try `equip fan`, `equip ball` or `equip pole`. Stop on a ledge and jump.
 
@@ -136,9 +138,9 @@ During a race, touch anywhere on the left half of the playfield to center the st
 
 Keep steering while you tap **Jump** with your right thumb, or drag diagonally up to jump and return to horizontal to keep running. Drag down to drop through a platform. Tap **Build** to create your item. Tapping the terrain leaves your word alone. A jump alone cannot clear the channel. Build a plank, run across, then jump from the stone arches to the waterwheel deck and the copper flume.
 
-In **Course piece**, type `a car for each player`, `one bike per racer` or `give every racer a flying carpet`. Place it once within reach. Each placement makes one shared vehicle, including older courses that say “each”. A driver keeps control until they exit. Everyone keeps all seven personal builds and must still meet the building goal.
+In **Course piece**, type `a car for each player`, `one bike per racer` or `give every racer a flying carpet`. Place it once within reach. Each placement makes one vehicle, including older courses that say “each”. The first driver of a course bike keeps it for the round. A bike built during the race belongs to its creator. Other vehicles change drivers after an exit. Everyone keeps all seven personal builds and must still meet the building goal.
 
-Try `a bike or a horse for each racer`. Place one on each side of the start, close enough to reach both. Tap **Next action** to choose, then **Drive** or **Ride**. Tap **Exit** to switch rides. Both are shared. Mix a ride and a shared obstacle with `a car each and a ramp`.
+Try `a bike or a horse for each racer`. Place one on each side of the start, close enough to reach both. Tap **Next action** to choose, then **Drive** or **Ride**. Tap **Exit** to switch rides. The horse can change riders. Mix a ride and a shared obstacle with `a car each and a ramp`.
 
 Try `a tiger or a bear with saddles for each racer`. Place one on each side of the start. Tap **Next action** to pick a mount, then **Ride**. For a driving challenge, try `a tiny couch and a crate with motors and steering wheels each`. Both rides get the equipment, and each fitting uses one word for the whole list. For wheels alone, say `a box and a chair both with wheels each`.
 

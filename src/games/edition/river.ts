@@ -1,3 +1,4 @@
+import { cycleChassis } from "./raceFamilies";
 import { impacts } from "./impacts";
 import { toolNames, highTools, slot, type Tool } from "./raceTools";
 import R from "@dimforge/rapier2d-deterministic-compat";
@@ -3319,6 +3320,16 @@ export function river(
       },
     );
   }
+  // Assign an unowned course cycle only after tie and boarding checks succeed.
+  const cycleOwners = new WeakMap<Prop, Racer>();
+  function canOperate(item: Prop, racer: Racer) {
+    if (item.pickupOnly && (item.fieldTool || rigs.includes(item.name)))
+      return item.creator === undefined || racers[item.creator] === racer;
+    if (!cycleChassis(item, item.useKey)) return true;
+    const owner = item.creator === undefined ? cycleOwners.get(item) : racers[item.creator];
+    return !owner || owner === racer;
+  }
+
   function activateModes(
     inputs: readonly { use: boolean; requestedDevice?: Prop }[],
     notices: string[],
@@ -3337,7 +3348,7 @@ export function river(
       }
       const item = r.target;
       // An Open press cannot also board the lift it just exposed.
-      if (!item || item.stalled || item === r.cargo?.item || (item.doorway && switches[i] === item))
+      if (!item || !canOperate(item, r) || item.stalled || item === r.cargo?.item || (item.doorway && switches[i] === item))
         return;
       const kind = modeFor(item);
       if (!kind) return;
@@ -3404,6 +3415,7 @@ export function river(
             continue;
           }
         }
+        if (cycleChassis(item, item.useKey)) cycleOwners.set(item, r);
         r.mode = boarding;
         if (item.trip) item.trip.direction = progress >= 0.5 ? -1 : 1;
         r.jumpBuffer = 0;
@@ -3589,20 +3601,24 @@ export function river(
           if (++r.jetTicks >= 24) r.tools.delete("waterjet");
         }
         if (use("dive")) {
-          vx = direction * 380;
+          vx = direction * 354;
           if (grounded && vy > -20) vy = -262;
         }
       }
     } else if (grounded && direction && !r.layer) {
       r.momentum = Math.min(120, r.momentum + 1);
       if (use("roll")) vx += direction * r.momentum * 0.65;
-      if (r.momentum % 30 < 12 && use("stride")) vx += direction * 122;
+      if (r.momentum % 30 < 12 && use("stride")) vx += direction * 108;
       if (use("race")) vx += direction * Math.min(67, r.momentum * 1.6);
       if (use("pedal")) vx += direction * (54 + 44 * Math.sin(r.momentum / 6));
       if (use("skate")) vx += direction * 65;
     } else if (!direction) r.momentum = 0;
     if (!grounded && vy > 30) {
-      if (vy > 170 && use("brake")) vy = 170;
+      if (vy > 170 && use("brake")) {
+        // Carry the arrested fall into a short run on landing.
+        vy = 170;
+        r.sprint = Math.max(r.sprint, Math.round(0.45 / world.timestep));
+      }
       if (direction && use("sail")) vx += direction * 89;
       if (vy > 118 && use("glide")) vy = Math.min(vy, 118);
     }
@@ -4305,7 +4321,7 @@ export function river(
     for (const item of props) {
       const prize = item.lootContainer && item.rewards && !item.rewardsTaken;
       if (!prize && (item.spent || !item.pickupOnly || activationKind(item) !== "once" || isCollectible(item))) continue;
-      const candidates = racers.filter((r, seat) => !r.finished && r.layer === objectLayer(item) &&
+      const candidates = racers.filter((r, seat) => !r.finished && canOperate(item, r) && r.layer === objectLayer(item) &&
         (!prize || (!r.snacks.has(item) && activated[seat] === item && (!item.locked || hasKey(r, item)))) &&
         (!rigs.includes(item.name) || !r.rig) &&
         (activated[seat] === item || (item.creator === seat && reachDistance(item, r.shape, r.body) <= actionReach) || ((item.creator === undefined || item.creator === seat) &&
@@ -4373,7 +4389,8 @@ export function river(
           continue;
         }
         // Running past somebody else's gear must not silently equip it.
-        // Rivals can still select and activate the shared pickup.
+        // Consumables can be shared. A personal kit stays with its builder.
+        if (!canOperate(item, r)) continue;
         if (item.pickupOnly && !item.keyType && item.creator !== undefined &&
             item.creator !== seat && activated[seat] !== item) continue;
         const claimed = item.creator === seat && item.pickupOnly && !r.usedPickups.has(item)
@@ -4529,6 +4546,7 @@ export function river(
       );
       const available = actions.filter(
         (p) =>
+          canOperate(p, r) &&
           // Everyone can use an open route. The lock still needs a key.
           (!p.locked || (!r.mode && p.doorway && p.passage && p.climbPath) || hasKey(r, p)) &&
           (!r.mode || p.pickupOnly || devices.includes(p)) &&

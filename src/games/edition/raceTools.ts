@@ -77,7 +77,7 @@ export const hints: Record<Tool, string> = {
   stride: "Take longer strides on the ground",
   sail: "Catch a tailwind on the way down",
   pedal: "Pedal faster in pulses",
-  brake: "Stop your fall before impact",
+  brake: "Brake your fall and sprint on landing",
   race: "Accelerate along the ground",
   glide: "Glide on descent",
   skate: "Slide over flat ground",

@@ -55,16 +55,17 @@ export const trailLength = 3 * reachWidth;
 
 // The bed remains continuous. Vary the order of the deep basin,
 // the dry bluff and the timber, reserving a long run-out on one bank.
-function trail(far: number, bank: number, index: number) {
+function trail(far: number, bank: number, index: number, seed: number) {
   const upstream = index % 2 === 0;
   const left = far + (upstream ? 330 : 1280) + (index % 3) * 38;
-  const creek = { left, right: left + 790, floor: bank + bedDepth };
+  const width = 610 + ((seed * 137 + Math.floor(seed / 6)) % 7) * 30;
+  const creek = { left, right: left + width, floor: bank + bedDepth };
   const land = upstream ? creek.right : far;
   const bluff = land + (upstream ? 240 : 1010);
   const log = upstream ? left - 144 : creek.right + 176;
   const height = 50 + index * 2;
   const sections = [
-    { kind: "creek", x: left + 395 },
+    { kind: "creek", x: left + width / 2 },
     { kind: "log", x: log },
     { kind: "bluff", x: bluff },
   ] as const;
@@ -86,7 +87,7 @@ export function generateTerrain(
   const index = round % biome.profiles.length;
   const near = 500 - gap / 2,
     far = 500 + gap / 2;
-  const path = extended ? trail(far, bank, index) : undefined;
+  const path = extended ? trail(far, bank, index, round) : undefined;
   const mill = far + (path ? trailLength : 0);
   const shelves = path
     ? field(round, bank, mill, (x, half) =>
@@ -102,10 +103,25 @@ export function generateTerrain(
   const routes = shelves.filter(p => p.kind === "viaduct" || p.kind === "mill").map((p, i) => {
     const center = p.x + p.width / 2;
     const side = (round + i) % 2 ? 1 : -1;
+    // Keep the second launch clear of a second jump at the rope landing.
+    const inset = i === 1 ? 44 : 40 + ((round + i * 13) % 5) * 8;
     // The high-water seed puts the fallen log across the west pier.
     if (!i) return { ladder: center + 80, spring: center + 156, bottom: bank, top: p.y };
-    return { ladder: center + side * 52, spring: center - side * 126,
+    return { ladder: center + side * inset, spring: center - side * (170 - inset),
       bottom: p.bearings[0].floor, top: p.y };
+  });
+  // Split the six upper galleries into six distinct itineraries. Each
+  // gallery gets two ladder approaches and four spring approaches. Keep
+  // both fixtures accessible to everyone, including racers without gear.
+  const ladderPairs = [[0,1], [2,3], [4,5], [0,3], [1,4], [2,5]];
+  const approaches = ladderPairs.map((_, lane) => {
+    // Rotate the gallery plan independently of the opening build order.
+    const pair = ladderPairs[(lane + Math.floor(round / 7)) % 6];
+    return {
+      useFixtures: lane === (2 + Math.floor(round / 11) % 4),
+      onFoot: !!path && lane === round % 2 && path.creek.right - path.creek.left < 760,
+      ladders: routes.map((_, i) => pair.includes((Math.max(0, i - 1) + round) % 6)),
+    };
   });
   const base = path ? bank - rise : bank;
   const ledges = biome.profiles[index].map(([offset, height, width], i) => ({
@@ -142,6 +158,7 @@ export function generateTerrain(
     path,
     shelves,
     routes,
+    approaches,
     base,
     mill,
     jumpAhead,

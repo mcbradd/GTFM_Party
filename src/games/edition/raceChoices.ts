@@ -1,5 +1,8 @@
 import counts from "./spoken.json";
-import { hooks, toolNames, tools, type Tool } from "./raceTools";
+import { required } from "./collapse";
+import { bank, crossingPiece, type river } from "./river";
+import { creationWords } from "./words";
+import { highTools, hooks, slot, tools, type Tool } from "./raceTools";
 
 function equipped(...roles: Tool[]) {
   return roles.flatMap((role) => tools[role].map((word) => "equip " + word));
@@ -72,38 +75,92 @@ export function frequency(word: string) {
   const term = word.replace(/^(?:equip|fixed|long) /, "");
   return 1 + (counts[term as keyof typeof counts] ?? 0);
 }
-export function preference(
-  seed: number,
-  seat: number,
-  phase: keyof typeof choices,
-) {
-  const random = randomRoll(
-    seed * 97 + seat * 7 + Object.keys(choices).indexOf(phase),
-  );
-  // Give the field a different style each race. Rotate one family
-  // to the back of the CPU queue, keeping them as legal fallbacks.
-  const family = (word: string) =>
-    toolNames.get(word.replace(/^equip /, "")) ??
-    (hooks.includes(word) || word === "long zip line"
-      ? "tether"
-      : word === "speedboat" || word === "kayak"
-        ? "ferry"
-        : phase);
-  const rotate = randomRoll(seed * 773 + Object.keys(choices).indexOf(phase));
-  const last = new Set(
-    [...new Set(choices[phase].map(family))]
-      .map((key) => ({ key, weight: rotate() }))
-      .sort((a, b) => a.weight - b.weight)
-      .slice(0, phase === "span" || rotate() < 0.35 ? 0 : 1)
-      .map((item) => item.key),
-  );
-  return choices[phase]
-    .map((word) => ({
-      word,
-      order:
-        (last.has(family(word)) ? 100 : 0) +
-        -Math.log(1 - random()) / frequency(word),
-    }))
-    .sort((a, b) => a.order - b.order)
-    .map((o) => o.word);
+type Phase = keyof typeof choices;
+const pools = new Map<Phase, string[][]>();
+
+// Resolve through the same parser and component rules as a host submission.
+// Cache only static membership. Availability still changes on every build.
+function families(phase: Phase) {
+  const cached = pools.get(phase);
+  if (cached) return cached;
+  const groups = new Map<string, string[]>();
+  for (const phrase of choices[phase]) {
+    const piece = crossingPiece(phrase);
+    if (!piece) continue;
+    const keys = [...creationWords(piece, phrase).keys()];
+    const family = keys.find(k => k.startsWith("noun:effect/")) ?? keys[0];
+    const group = groups.get(family) ?? [];
+    group.push(phrase);
+    groups.set(family, group);
+  }
+  const pool = [...groups.values()];
+  pools.set(phase, pool);
+  return pool;
+}
+
+export function preference(seed: number, phase: Phase) {
+  const index = Object.keys(choices).indexOf(phase);
+  const match = Math.floor(seed / 6);
+  const turn = seed % 6;
+  // Deal from a common shuffled family order for all six maker turns.
+  // Advance the opening by half a field each round, so the unused families
+  // get early picks next time. Only weight speech within a family.
+  const shuffle = randomRoll(match * 773 + index);
+  const order = families(phase)
+    .map(group => ({ group, rank: shuffle() }))
+    .sort((a, b) => a.rank - b.rank);
+  const start = (turn * 3) % order.length;
+  return [...order.slice(start), ...order.slice(0, start)].flatMap(({ group }) => {
+    // Rotate through siblings before repeating a phrase, even when a
+    // different seat wins the family on the following turn.
+    const random = randomRoll(match * 97 + choices[phase].indexOf(group[0]) * 7 + index);
+    const words = group.map(word => ({ word, rank: -Math.log(1 - random()) / frequency(word) }))
+      .sort((a, b) => a.rank - b.rank)
+      .map(entry => entry.word);
+    const first = turn % words.length;
+    return [...words.slice(first), ...words.slice(0, first)];
+  });
+}
+
+type Race = ReturnType<typeof river>;
+
+// Yield fallbacks in travel order. A placement refusal or a rival's
+// earlier claim can exhaust a whole phase without spending a build.
+export function* buildPriorities(scene: Race, seat: number, lane: number, opening: boolean) {
+  const { terrain } = scene;
+  const plan = terrain.approaches[lane];
+  const own = scene.buildsBySeat[seat];
+  const runner = scene.racers[seat];
+  const pick = (phase: Phase) => preference(terrain.seed, phase);
+  const swim = () => pick("river").filter(word => word.startsWith("equip "));
+  if (!own.length) {
+    const bridge = randomRoll(terrain.seed)() < 0.5;
+    if (opening && bridge) yield pick("span");
+    if (!bridge && plan.useFixtures) yield swim();
+    yield pick("land");
+    return;
+  }
+
+  const { x, y } = runner.body.translation();
+  const creek = terrain.path?.creek;
+  const kit = own.find(item => hooks.includes(item.name) ||
+    (item.fieldTool && highTools.has(item.fieldTool)));
+  if (x > terrain.far + 20 + lane * 25 && own.length < required) {
+    if (plan.useFixtures && own.length === 1) yield pick("land");
+    if (!kit && !plan.useFixtures) yield pick("height");
+  }
+  if (!creek) return;
+  if (x > creek.left - 84 && x < creek.left && own.length < required) {
+    if (plan.onFoot) yield pick("land");
+    yield pick("river");
+    return;
+  }
+  // Reserve credit for a future launch. Count a missed crossing only
+  // after the actual physics effect, and recover before leaving the bank.
+  const pending = kit && !runner.assists.has(kit.useKey);
+  if (runner.assists.size + (pending ? 1 : 0) >= required) return;
+  if (x > creek.left + 100 && x < creek.right - 110 && y > bank &&
+      ![...runner.tools.keys()].some(tool => slot(tool) === "water"))
+    yield swim();
+  else if (x > creek.right + 35) yield pick("land");
 }

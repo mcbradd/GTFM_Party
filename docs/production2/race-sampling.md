@@ -1,5 +1,23 @@
 # Six CPU racers and shared word claims
 
+## Family and course refactor
+
+Issue #3 covers the host claims in `words.ts` and `raceFamilies.ts`, inherited vehicle traits in `transport.ts`, ownership and movement in `river.ts`, generated approaches in `terrain.ts` and CPU choices in `raceChoices.ts` and `party.ts`. The host orders builds as before. A placement must succeed before it consumes its claims. The planner groups the resolved phrases by primary action and checks every claim again at build time. A hybrid can consume several families. Equipment slots still govern replacement on a single racer.
+
+Each match shuffles the family order and rotates which families get first pick each round. Speech counts weight the initial order of siblings. Later turns rotate the words. This trades a closer match to ordinary speech for less repetition. The second channel varies in width. One racer plans to use the built-in tower fixtures without a personal ascent kit. Every upper gallery offers two physical approaches. The six racers aim for different sequences of those approaches, independent of build order. Missed placements, collisions and shared ropes can change what they actually use.
+
+| Six-CPU sample | Finishes | Races with six distinct upper routes | Most frequent exact build | Distinct normalized names |
+| --- | ---: | ---: | --- | ---: |
+| 8e60af4, match index 0 | 600/600 | 0/100 | equip fan, 88 | 93 |
+| Refactor, same seeds | 600/600 | 96/100 | equip anchor, 43 | 104 |
+| Refactor, match index 40 | 600/600 | 98/100 | equip anchor and wings, 39 each | 104 |
+
+The sampler records the ascent state 140 units above each gallery floor. The route comparison omits the opening ascent, where most single-use kits fire. Unassisted ballistic motion is grouped with springs. The baseline used the same sampling instrumentation. All six remaining races in the two new samples had five distinct upper routes. Both batches had zero overlapping claims among racer builds. The most common winning family appeared on 24 winning racers in the first batch and 26 in the second. Several families contribute to each finish. Ties count each winner. These observations measure variety and outcomes, not universal strategy balance or enjoyment.
+
+Use the reproduction commands below with tags `final` and `holdout`. The online workflow separately checks real host ordering, conflicts, scoring and rotation with six clients.
+
+## Earlier sampling
+
 The previous Demo (7395d8d) created 700 tether-family items in 100 races, including zip lines. Every racer had a climbing kit. The revised host reserves all the requested nouns, modifiers and functional families together, including equipment in containers. Removing or consuming the item leaves the claim in force. Sharing one creation remains legal.
 
 ## Results

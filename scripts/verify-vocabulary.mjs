@@ -70,7 +70,9 @@ export async function verifyVocabulary(server) {
   }
   for (const [first, ...variants] of [
     ["shoe", "sneakers", "boot", "large boots", "jet boots", "equip sneakers"],
-    ["grappling hook", "tether", "pitons", "rope gun", "ascender", "ice axe", "climbing rope", "harpoon"],
+    ["equip bike", "bike", "cargo bicycle", "motorcycle", "motorized scooter", "rocket bike", "quad bike", "unicycle", "equip cycle"],
+    ["equip ball", "equip trampoline", "equip spring"],
+    ["grappling hook", "equip gloves", "equip claws", "tether", "pitons", "rope gun", "ascender", "ice axe", "climbing rope", "harpoon"],
     ["speedboat", "raft", "boat", "kayak", "canoe", "sailboat", "ship", "houseboat", "equip boat"],
     ["equip fan", "hand fan", "ceiling fan", "fan", "drone", "helicopter", "equip propeller"],
     ["plank", "bridge", "road", "platform"],

@@ -76,7 +76,7 @@ await build({
       console.log("SAMPLE "+JSON.stringify({seed:scene.terrain.seed,maker,draws:scene.draws,racers:scene.racers.map((r,i)=>({
         finish:seats[i].finish, built:scene.buildsBySeat[i].map(p=>p.name),
         used:scene.buildsBySeat[i].filter(p=>r.assists.has(p.useKey)).map(p=>p.name),
-        actions:[...r.history??[]], at:r.finished?null:[Math.round(r.body.translation().x),Math.round(r.body.translation().y)]
+        route:r.pathTaken, actions:[...r.history??[]], at:r.finished?null:[Math.round(r.body.translation().x),Math.round(r.body.translation().y)]
       }))}));`,
         );
         return inject(
@@ -84,6 +84,12 @@ await build({
           "    ticks++;",
           `    for(const r of scene.racers) {
         r.history ??= new Set();
+        r.pathTaken ??= [];
+        const pos = r.body.translation();
+        for(const [i, stage] of scene.terrain.routes.entries()){
+          if(r.pathTaken[i] || pos.y + 24 > stage.bottom - 140 || pos.y + 24 < stage.top) continue;
+          r.pathTaken[i] = r.tether ? "line" : r.ladder ? "ladder" : r.rising?.tool ?? "spring";
+        }
         for(const item of [r.mode?.item,r.standing,r.cargo?.item,r.tether?.hit && r.tether.tool,r.tools?.get(r.activeTool) ?? Array.from(r.usedPickups).find(o=>r.activeTool && o.fieldTool===r.activeTool),...Array.from(r.usedPickups).filter(o=>!o.fieldTool && !rigs.includes(o.name))])
           if(item?.name) r.history.add(item.name);
       }

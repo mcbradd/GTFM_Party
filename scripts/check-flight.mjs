@@ -28,6 +28,25 @@ try {
     nextCargo: false,
     nextDevice: false,
   };
+  // Six simultaneous requests for a shared racer build. Ownership
+  // survives dismount and cannot be reassigned to a closer rival.
+  {
+    const s = start();
+    assert.ok(s.buildCrossing(5, "cargo bicycle", true));
+    const bike = s.buildsBySeat[5][0];
+    const tick = (use) => s.race(s.racers.map((_, i) => ({ ...idle, use: use(i) })));
+    for (let i = 0; i < 5; i++) tick(() => false);
+    assert.ok(s.racers[5].target === bike);
+    assert.ok(s.racers.slice(0, 5).every(r => r.target !== bike));
+    tick(() => true);
+    assert.ok(s.racers[5].mode?.item === bike);
+    tick(() => false);
+    tick(i => i === 5);
+    assert.ok(!s.racers[5].mode);
+    tick(i => i !== 5);
+    assert.ok(s.racers.every(r => !r.mode));
+    s.dispose();
+  }
   const { airspace } = await server.ssrLoadModule("/src/games/edition/airspace.ts");
   const { coursePiece } = await server.ssrLoadModule("/src/games/edition/words.ts");
   {
@@ -201,7 +220,7 @@ try {
   const spans = ["plank", "equip wheel", "equip bike", "equip shoe", "equip ski", "equip brake"];
   const gear = ["equip paddle", "equip swimsuit", "equip boat", "equip pump", "equip mask", "equip tube"];
   const craft = ["plane", "helicopter", "blimp", "drone", "magic carpet", "ufo"];
-  const kits = ["grappling hook", "equip ball", "equip spring", "equip glove", "equip pole", "equip balloon"];
+  const kits = ["grappling hook", "equip ball", "equip steps", "equip wing", "equip pole", "equip balloon"];
 
   const average = [];
   for (const fly of [false, true]) {

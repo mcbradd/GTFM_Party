@@ -160,6 +160,7 @@ export function transport(inherit: Inherit) {
     {
       wheels: true,
       art: "bike",
+      nounFamily: "bike",
       waitForDriver: true,
       w: 108,
       h: 62,
@@ -171,13 +172,14 @@ export function transport(inherit: Inherit) {
   inherit(
     "bike",
     "wheelchair|power chair|electric wheelchair|mobility scooter|baby carriage|stroller|pram|pushchair|baby buggy",
-    { w: 81, h: 64, speed: 63, color: "#538dc8" },
+    { nounFamily: undefined, w: 81, h: 64, speed: 63, color: "#538dc8" },
   );
   inherit(
     "bike",
     "wheel barrow|shopping cart|shopping trolley|cart|hand cart|pushcart|hand truck|dolly|luggage cart|baggage cart|garden cart|rickshaw|chariot|wagon|red wagon|carriage|coach carriage|horse cart|covered wagon",
     {
       art: "cart",
+      nounFamily: undefined,
       w: 117,
       h: 62,
       speed: 74,

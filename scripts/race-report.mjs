@@ -49,6 +49,7 @@ try {
       effects = {},
       wins = {},
       actionUsers = {};
+    const itineraries = {}, seatWins = {};
     let conflicts = 0,
       finishes = 0,
       seconds = 0;
@@ -65,7 +66,16 @@ try {
         }
       }
       const best = Math.min(...game.racers.map((p) => p.finish ?? Infinity));
-      for (const racer of game.racers) {
+      if (game.racers.every(r => r.route)) {
+        for (const racer of game.racers) {
+          assert.equal(racer.route.length, 7);
+          assert(racer.route.every(Boolean));
+        }
+        // Exclude the first launch to measure divergence after single-use gear.
+        add(itineraries, new Set(game.racers.map(r => r.route.slice(1).join("/"))).size);
+      }
+      for (const [seat, racer] of game.racers.entries()) {
+        if (racer.finish === best) add(seatWins, seat + 1);
         if (racer.finish) finishes++;
         for (const word of racer.built) {
           add(built, norm(word));
@@ -91,6 +101,8 @@ try {
       used: total(used),
       vocabulary: Object.keys(built).length,
       conflicts,
+      itineraries,
+      seatWins,
       ...(total(expected)
         ? {
             speechTV: tv(built, expected),

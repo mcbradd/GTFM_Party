@@ -1,5 +1,5 @@
-import { preference, choices, randomRoll } from "./raceChoices";
-import { hints, highTools, slot } from "./raceTools";
+import { preference, choices, buildPriorities } from "./raceChoices";
+import { hints, highTools } from "./raceTools";
 import R from "@dimforge/rapier2d-deterministic-compat";
 import { instruments } from "../../audio/instruments";
 import { raceScores } from "../../core/raceScores";
@@ -1397,7 +1397,7 @@ export async function play() {
 
   get<HTMLButtonElement>("#rig").onclick = () => {
     if (!room) return;
-    const available = ["grappling hook", ...preference(scene.terrain.seed, room.seat, "height")]
+    const available = ["grappling hook", ...preference(scene.terrain.seed, "height")]
       .find((name) => !scene.words.conflicts(creationWords(crossingPiece(name)!, name)).length);
     if (scene.racers[room.seat].rig) showConflict("Use your equipped climbing kit first");
     else if (available) requestCrossing(available);
@@ -2719,7 +2719,7 @@ export async function play() {
     if (goal === scene.flag && stage) {
       // Trade a longer run-up for a faster spring. Spend climbing gear
       // on one ladder before choosing the next gallery independently.
-      const bounce = !r.rig && (route + scene.terrain.routes.indexOf(stage)) % 3 !== 0;
+      const bounce = !r.rig && !scene.terrain.approaches[route].ladders[scene.terrain.routes.indexOf(stage)];
       aim = bounce ? stage.spring : stage.ladder;
     }
     return { device, target, lock, goal, aim, route };
@@ -2731,11 +2731,10 @@ export async function play() {
       const runner = scene.racers[s.i];
       const own = scene.buildsBySeat[s.i];
       if (runner.finished || runner.mode || runner.rising || runner.ladder || runner.tether || runner.liftTicks || own.length >= builds) continue;
-      const offset = (s.i - maker + 6) % 6;
+      const { goal, lock, route } = cpuTarget(s.i);
+      const offset = (route + Math.floor(scene.terrain.seed / 13)) % 6;
       if (ticks < 42 + offset * 12 || ticks < nextBuild[s.i]) continue;
       nextBuild[s.i] = ticks + 18;
-      const { goal, lock, route } = cpuTarget(s.i);
-      const pick = (phase: keyof typeof choices) => preference(scene.terrain.seed, s.i, phase);
       const p = runner.body.translation();
       function choose(options: string[]) {
         for (const phrase of options) {
@@ -2746,40 +2745,14 @@ export async function play() {
           if (own.length > count) return true;
         }
       }
-      if (!own.length) {
-        if (offset === 0 && randomRoll(scene.terrain.seed)() < 0.55 && choose(pick("span")))
-          continue;
-        choose(pick("land"));
-        continue;
-      }
-      if (lock) {
+      if (own.length && lock) {
         const phrase = availableKey(s.i, lock);
         if (phrase) receive(s.i, ["buildCrossing", turn(), phrase]);
         continue;
       }
-      if (goal !== scene.flag && p.y - goal.y <= 96) continue;
-      const creek = scene.terrain.path?.creek;
-      const height = own.some(item => rigs.includes(item.name) || (item.fieldTool && highTools.has(item.fieldTool)));
-      if (!height && p.x > 680 + route * 25) {
-        choose(pick("height"));
-        continue;
-      }
-      const crossOnFoot = randomRoll(scene.terrain.seed * 17 + s.i)() < .2;
-      if (creek && p.x > creek.left - 84 && own.length < required && p.x < creek.left && !own.some(item =>
-        item.climbPath || item.waterRide || choices.river.includes(item.name))) {
-        if (!crossOnFoot || !choose(pick("land"))) choose(pick("river"));
-        continue;
-      }
-      const pending = own.some(item => (rigs.includes(item.name) ||
-        (item.fieldTool && highTools.has(item.fieldTool))) && !runner.assists.has(item.useKey));
-      if (creek && runner.assists.size < required - Number(pending)) {
-        // Missed the launch or failed to board? Switch to a swimming
-        // tool while there is still water, then try land gear on shore.
-        if (p.x > creek.left + 100 && p.x < creek.right - 110 && p.y > bank &&
-            ![...runner.tools.keys()].some(tool => slot(tool) === "water"))
-          choose(pick("river").filter(word => word.startsWith("equip ")));
-        else if (p.x > creek.right + 35) choose(pick("land"));
-      }
+      if (own.length && goal !== scene.flag && p.y - goal.y <= 96) continue;
+      for (const options of buildPriorities(scene, s.i, route, offset === 0))
+        if (choose(options)) break;
     }
   }
   function tick(inputs?: number[]) {
@@ -2860,7 +2833,7 @@ export async function play() {
             up = true;
           // Sprinters stay grounded for the food bonus. Gliders launch at the bank.
           const creekEdge = scene.terrain.path?.creek.left;
-          if (creekEdge && r.grace && route !== 1 && route !== 4 && (r.glide || r.fuel.length) &&
+          if (creekEdge && r.grace && scene.terrain.approaches[route].onFoot && (r.glide || r.fuel.length) &&
             p.x > creekEdge - 65 && p.x < creekEdge) up = true;
           if (!r.mode && (goal === scene.flag || p.y - goal.y > 96)) {
             const creek = scene.terrain.path?.creek;
