@@ -560,14 +560,18 @@ try {
       );
     });
     const link = agree(await all((p) => copy(p, "Copy course")), "Course disagreement");
-    const layout = JSON.parse(decodeURIComponent(new URL(link).hash.split(".").slice(1).join(".")));
+    const hash = new URL(link).hash;
+    assert.ok(hash.startsWith("#race=7."), "All six clients must export the new terrain");
+    const layout = JSON.parse(decodeURIComponent(hash.slice("#race=7.".length)));
     assert.ok(
+      layout.length === 5 &&
       layout[0] === (parseInt(code, 36) % 65536) * 6 + i &&
         layout[2].length === 2 &&
         layout[2].some(([name]) => name === "climbing chalk") &&
         layout[2].some(([name]) => name === phrase),
       "Expected chalk and " + phrase + JSON.stringify(layout[2]),
     );
+    console.log("All six clients exported #race=7. for profile", layout[0]);
     const cards = agree(
       await all((p) => p.locator("section article").allInnerTexts()),
       "Scoreboard disagreement",
