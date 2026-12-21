@@ -138,13 +138,13 @@ export function approachChalk(scene: Scene, seat: number, route: Route, tick: nu
   const edge = path.obstacle && obstacleDistance(path.obstacle, p.x, sign);
   const high = !path.pickup(bag, x, 0);
   const ready = scene.launchReady(r, p) && !r.ascending && !r.jumpBuffer && !r.stride;
+  if (ready && Math.abs(p.x - aim) < 10 && normalLaunch(scene, r, p.x) &&
+      (path.pickup(bag, p.x, 0) || path.pickup(bag, p.x, 32))) return;
   if (!budget) {
     if (!path.obstacle && [aim - 10, aim + 10].every(x =>
       path.pickup(bag, x, 0) || (normalLaunch(scene, r, x) && path.pickup(bag, x, 32)))) return;
     const stopped = Math.abs(p.x - aim) < 10;
     if (!stopped && (edge === undefined || edge > 85) && (!high || Math.abs(dx) > 35)) return;
-    if (ready && normalLaunch(scene, r, p.x) &&
-        (path.pickup(bag, p.x, 0) || path.pickup(bag, p.x, 32))) return;
   }
   const attempt = budget ?? { first: tick, steps: 0 };
   route.pursuits.set(item, attempt);

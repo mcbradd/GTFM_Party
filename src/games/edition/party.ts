@@ -2304,6 +2304,9 @@ export async function play() {
   };
   canvas.onpointerleave = () => {
     inspectPoint = undefined;
+    // A touch release also fires pointerleave. Keep the refused position
+    // until a new edit or cancellation replaces it.
+    if (placementAdvice()?.denied) return;
     pos = undefined;
   };
   function freeParcelAllowed(at: Point) {
@@ -2330,7 +2333,9 @@ export async function play() {
     if (phase !== "build" || input.hidden || aiming || sandbox) return;
     const idea = piece();
     if (!idea?.climbingChalk && !scene.props.some(p => p.climbingChalk)) return;
+    if (!idea && selected) return chalkPlacement(scene, undefined, true, true);
     if (!pos || !idea) return chalkPlacement(scene, undefined, idea?.climbingChalk);
+    if (!selected && !idea.climbingChalk && pos.x < scene.terrain.mill) return chalkPlacement(scene);
     const denied = !fits(pos) || !!claimLayout(editedLayout(idea)) ||
       (!!selected && scene.parcelCarrier === selected && !canCarryParcel(idea));
     return chalkPlacement(scene, { idea, at: pos, selected }, idea.climbingChalk, denied);
@@ -3516,7 +3521,7 @@ export async function play() {
     view.overview(context, display ?? scene, chalkEdit?.center);
     context.restore();
     if (touchAim !== undefined && pos && phase === "build")
-      lens(view.project(pos), aimAllowed(pos));
+      lens(view.project(pos), !chalkEdit?.denied && aimAllowed(pos));
     requestAnimationFrame(frame);
   }
   if (room) {
