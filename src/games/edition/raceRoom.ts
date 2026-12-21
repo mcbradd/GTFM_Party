@@ -1,16 +1,25 @@
-import { devPanel, validSettings, type MatchSettings } from "./devPanel";
-import { portraitTest } from "./landscape";
 import Peer, { type DataConnection } from "peerjs";
+import { devPanel, type MatchSettings, validSettings } from "./devPanel";
+import { portraitTest } from "./landscape";
 import { names, portrait } from "./millwater";
 
 declare const __BUILD__: { sha: string };
 const address = (code: string) => "gtfm-river-" + code;
 const mismatch = "Different game versions. Reload the game and ask P1 for a new code.";
+const sandboxSettings: MatchSettings = { building: 0, race: 0, shareItems: true };
+function newSandboxCode() {
+  return String(crypto.getRandomValues(new Uint32Array(1))[0] % 10000).padStart(4, "0");
+}
 type Receive = (seat: number, packet: unknown[]) => void;
 
 // Like Classic, the host binds each connection to a seat. Only that connection
-// can provide the seat's controls. Freeze the roster at launch so every peer simulates the same CPU seats.
-export function raceRoom(receive: Receive, begin: (humans: number[], settings: MatchSettings) => void) {
+// can provide the seat's controls. Matches freeze the roster at launch. In a
+// sandbox P1 sequences seat changes alongside creation and movement.
+export function raceRoom(
+  receive: Receive,
+  begin: (humans: number[], settings: MatchSettings) => void,
+  changeSeat: (seat: number, active: boolean) => void,
+) {
   const dialog = document.createElement("dialog");
   dialog.id = "raceRoom";
   dialog.setAttribute("aria-labelledby", "roomTitle");
@@ -20,10 +29,13 @@ export function raceRoom(receive: Receive, begin: (humans: number[], settings: M
     <p>Take turns placing obstacles. The river is too wide to jump.<br>Each racer creates a crossing with words and races to the flag.<br>
     Finish your own challenge or lose 5 points.</p>
     <form><button type="button">Host a match</button><button type="button" id="soloRace">Solo</button><button type="button" id="demo">Demo</button>
-    <input aria-label="Room code" maxlength="6" placeholder="CODE" required pattern="[A-Za-z]{6}" autocapitalize="characters" spellcheck="false" autocomplete="off">
-    <button>Join</button></form>
+    <button type="button" id="sandbox">Sandbox</button>
+    <span class="joinRoom"><input aria-label="Room code" maxlength="6" placeholder="CODE" required pattern="[A-Za-z]{6}|[0-9]{4}"
+      title="4 digits for Sandbox or 6 letters for a match" autocapitalize="characters" spellcheck="false" autocomplete="off">
+    <button>Join</button></span></form>
     <output aria-live="polite"></output><button id="startRoom" hidden>Start match</button>
-    <p id="roomHelp">CPU racers fill empty slots. Demo plays all six.</p>
+    <p id="roomHelp">CPU racers fill matches. Demo plays all six. Build freely in Sandbox without CPUs.<br>
+    Join with 4 digits for Sandbox or 6 letters for a match.</p>
     <a id="retryRoom" href="?online" hidden>Try again</a> <a id="leaveRoom" href="?party">Other modes</a>`;
   document.body.append(dialog);
   dialog.oncancel = (e) => e.preventDefault();
@@ -43,16 +55,21 @@ export function raceRoom(receive: Receive, begin: (humans: number[], settings: M
     active = false,
     closed = false;
   let seat = -1;
+  let sandboxCode: string | undefined;
   let deadline: ReturnType<typeof setTimeout>;
-  function fail(reason: string) {
-    if (closed) return;
+  function close() {
     closed = true;
-    start.hidden = true;
     clearTimeout(deadline);
     peer?.destroy();
+  }
+  function fail(reason: string) {
+    if (closed) return;
+    close();
+    start.hidden = true;
     output.textContent = reason;
     help.hidden = true;
     retry.hidden = false;
+    if (active && sandboxCode) retry.textContent = "Back to menu";
     leave.hidden = true;
     if (!dialog.open) dialog.showModal();
   }
@@ -122,6 +139,8 @@ export function raceRoom(receive: Receive, begin: (humans: number[], settings: M
   }
   dialog.querySelector<HTMLButtonElement>("#demo")!.onclick = () => local([]);
   dialog.querySelector<HTMLButtonElement>("#soloRace")!.onclick = () => local([0]);
+  dialog.querySelector<HTMLButtonElement>("#sandbox")!.onclick = () =>
+    connect(newSandboxCode(), true);
   start.onclick = () => {
     if (seat !== 0 || closed || active) return;
     const humans = [0, ...wires.keys()];
@@ -129,21 +148,26 @@ export function raceRoom(receive: Receive, begin: (humans: number[], settings: M
     send(["begin", humans, hostSettings]);
     launch(humans, hostSettings);
   };
-  function connect(code: string, host: boolean) {
+  function connect(code: string, host: boolean, attempt = 0) {
+    const sandbox = /^[0-9]{4}$/.test(code);
+    sandboxCode = sandbox ? code : undefined;
     if (host) {
-      hostSettings = panel.read();
+      hostSettings = sandbox ? sandboxSettings : panel.read();
       if (!hostSettings) return;
     }
-    panel.lock(host);
+    panel.lock(host && !sandbox);
     seed = parseInt(code, 36) % 65536;
     form.hidden = true;
     leave.textContent = "Leave room";
     leave.href = lobbyUrl;
-    help.textContent = host
-      ? "Share the code. Start anytime with CPU racers or wait for six."
-      : "Keep this tab active. P1 starts the match.";
+    help.textContent = sandbox
+      ? "Up to six players can join the sandbox at any time."
+      : host
+        ? "Share the code. Start anytime with CPU racers or wait for six."
+        : "Keep this tab active. P1 starts the match.";
     output.textContent = "Connecting…";
-    deadline = setTimeout(() => fail("Room unavailable. Check the code or network."), 20000);
+    if (!attempt)
+      deadline = setTimeout(() => fail("Room unavailable. Check the code or network."), 20000);
     const p = host ? new Peer(address(code)) : new Peer();
     peer = p;
     function report() {
@@ -159,26 +183,29 @@ export function raceRoom(receive: Receive, begin: (humans: number[], settings: M
       const lost = () => {
         if (closed) return;
         if (!host) {
-          if (!active && seat > 0) void versionHelp("lost");
+          if (sandbox && active) fail("Sandbox closed. P1 disconnected.");
+          else if (!active && seat > 0) void versionHelp("lost");
           else fail("Host disconnected or room full.");
           return;
         }
         if (wires.get(id) !== wire) return;
         wires.delete(id);
-        if (active) fail("P" + (id + 1) + " disconnected. Match stopped.");
+        if (sandbox) changeSeat(id, false);
+        else if (active) fail("P" + (id + 1) + " disconnected. Match stopped.");
         else report();
       };
       wire.on("close", lost);
       wire.on("error", lost);
       wire.on("open", () => {
+        if (closed || p !== peer) return wire.close();
         if (!host) {
           wires.set(0, wire);
           return;
         }
-        const full = active || wires.size >= 5;
+        const full = (!sandbox && active) || wires.size >= 5;
         if (full || wire.metadata !== __BUILD__.sha) {
           wire.send(full ? ["reject", "Room full."] : ["reject", mismatch, __BUILD__.sha]);
-          if (!full) void versionHelp("host");
+          if (!full && !sandbox) void versionHelp("host");
           setTimeout(() => wire.close(), 500);
           return;
         }
@@ -186,7 +213,12 @@ export function raceRoom(receive: Receive, begin: (humans: number[], settings: M
         while (wires.has(id)) id++;
         wires.set(id, wire);
         wire.send(["seat", id]);
-        report();
+        if (sandbox) {
+          // Every guest starts from P1 alone. Its ordered replay follows
+          // begin and ends with the new seat entering the running world.
+          wire.send(["begin", [0], sandboxSettings]);
+          changeSeat(id, true);
+        } else report();
       });
       wire.on("data", (raw) => {
         if (closed || !Array.isArray(raw) || raw.length > 10) return;
@@ -199,7 +231,7 @@ export function raceRoom(receive: Receive, begin: (humans: number[], settings: M
           else fail(String(raw[1]).slice(0, 80));
         } else if (raw[0] === "seat" && Number.isInteger(raw[1]) && raw[1] >= 1 && raw[1] <= 5) {
           seat = raw[1];
-          clearTimeout(deadline);
+          if (!sandbox) clearTimeout(deadline);
         } else if (seat > 0 && raw[0] === "count" && Number.isInteger(raw[1]))
           output.textContent = "Room " + code + " · P" + (seat + 1) + " · " + raw[1] + "/6";
         else if (
@@ -207,17 +239,22 @@ export function raceRoom(receive: Receive, begin: (humans: number[], settings: M
           raw[0] === "begin" &&
           Array.isArray(raw[1]) &&
           raw[1].includes(0) &&
-          raw[1].includes(seat) &&
+          (sandbox || raw[1].includes(seat)) &&
           validSettings(raw[2])
-        )
-          launch(raw[1], raw[2]);
+        ) {
+          clearTimeout(deadline);
+          if (sandbox) launch([0], sandboxSettings);
+          else launch(raw[1], raw[2]);
+        }
       });
     }
     p.on("open", () => {
+      if (closed || peer !== p || active) return;
       if (host) {
         seat = 0;
         clearTimeout(deadline);
-        report();
+        if (sandbox) launch([0], sandboxSettings);
+        else report();
       } else
         attach(
           p.connect(address(code), {
@@ -229,6 +266,14 @@ export function raceRoom(receive: Receive, begin: (humans: number[], settings: M
     });
     p.on("connection", (wire) => (host ? attach(wire) : wire.close()));
     p.on("error", (e) => {
+      if (closed || peer !== p) return;
+      // The signalling server reserves the code. A colliding host must
+      // choose another before entering play or showing the code to anyone.
+      if (sandbox && host && !active && e.type === "unavailable-id" && attempt < 5) {
+        connect(newSandboxCode(), true, attempt + 1);
+        p.destroy();
+        return;
+      }
       if (!active || p.destroyed || p.disconnected)
         fail(
           e.type === "peer-unavailable"
@@ -236,9 +281,18 @@ export function raceRoom(receive: Receive, begin: (humans: number[], settings: M
             : "Could not connect. Try hosting again.",
         );
     });
-    p.on("close", () => fail("Connection closed."));
+    p.on("close", () => {
+      if (peer === p) fail("Connection closed.");
+    });
     p.on("disconnected", () => {
+      if (closed || peer !== p) return;
       if (!active) fail("Room disconnected.");
+      // Existing data channels survive a signalling interruption. Restore
+      // the host's registration so new players can still find this sandbox.
+      else if (sandbox && host)
+        setTimeout(() => {
+          if (!closed && !p.destroyed && p.disconnected) p.reconnect();
+        }, 1500);
     });
   }
   form.querySelector("button")!.onclick = () => {
@@ -260,6 +314,17 @@ export function raceRoom(receive: Receive, begin: (humans: number[], settings: M
     },
     get live() {
       return active && !closed;
+    },
+    get sandboxCode() {
+      return sandboxCode;
+    },
+    sendTo(id: number, packet: unknown[]) {
+      const wire = wires.get(id);
+      if (!closed && wire?.open) wire.send(packet);
+    },
+    leave() {
+      close();
+      location.replace(lobbyUrl);
     },
     send,
     fail,
