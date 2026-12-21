@@ -4695,7 +4695,16 @@ export function painter(c: CanvasRenderingContext2D) {
         const { x, y } = device.body.translation();
         c.save();
         const on = linked && scene.staging ? scene.poweredByControl(device) : !device.switchedOff;
-        const top = Math.min(451, y + device.h / 2 + 6);
+        // Put the control above a stacked device if its label would cover
+        // a reaction or another machine directly underneath.
+        const below = Math.min(451, y + device.h / 2 + 6);
+        const crowded = scene.props.some(other => {
+          if (other === device || other.pickupOnly) return false;
+          const q = other.body.translation();
+          return Math.abs(q.x - x) < other.w / 2 + 32 &&
+            q.y - other.h / 2 < below + 23 && q.y + other.h / 2 > below;
+        });
+        const top = crowded ? y - device.h / 2 - 39 : below;
         const state = device.doorway
           ? on
             ? device.art === "drawbridge"

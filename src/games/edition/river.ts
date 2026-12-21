@@ -2138,7 +2138,9 @@ export function river(
         !prop.sleeping &&
         (!prop.needsPower || prop.energized);
       const depth = y + prop.h / 2 - water - (dive ? 44 : 0);
-      const lift = Math.max(0, Math.min(3, depth / (prop.h * 0.35))) * (prop.heavy ? 0.45 : 1);
+      // A tall, light load displaces the shallow channel before hitting bottom.
+      const draft = Math.min(prop.h * 0.35, (riverbed - water) * 0.62);
+      const lift = Math.max(0, Math.min(3, depth / draft)) * (prop.heavy ? 0.45 : 1);
       body.setLinvel(
         { x: v.x + (18 - v.x) * 0.02, y: v.y + (-1300 * lift - 12 * v.y) * world.timestep },
         true,
@@ -3786,6 +3788,7 @@ export function river(
       }
     });
     raceTick++;
+    for (const item of [...props, ...crossings.flat()]) if (item.burstTicks) item.burstTicks--;
     // Retry a linked output only after its previous transition finishes.
     if (props.some(p => p.linked)) syncMachines();
     // Snapshot before entry or exit changes the meaning of the two buttons.
