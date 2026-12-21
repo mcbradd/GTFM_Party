@@ -65,7 +65,7 @@ await build({
           s,
           "if (own.length > count) return true;",
           `if (own.length > count) {
-          (scene.draws ??= []).push({seat:s.i,phrase,eligible});
+          (scene.draws ??= []).push({seat:s.i,phrase,eligible,tick:ticks});
           return true;
         }`,
         );

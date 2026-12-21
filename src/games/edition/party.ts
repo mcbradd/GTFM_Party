@@ -2726,14 +2726,17 @@ export async function play() {
   }
   const nextBuild = Array(6).fill(0);
   function buildForCPUs() {
-    for (const s of seats) {
+    // Rotate priority for same-tick requests without delaying anyone's start.
+    const seed = scene.terrain.seed;
+    const first = (seed + Math.floor(seed / 6) + Math.floor(seed / 13) + ticks / 6) % seats.length;
+    for (let offset = 0; offset < seats.length; offset++) {
+      const s = seats[(seats.length + offset - first) % seats.length];
       if (s.control !== "CPU") continue;
       const runner = scene.racers[s.i];
       const own = scene.buildsBySeat[s.i];
       if (runner.finished || runner.mode || runner.rising || runner.ladder || runner.tether || runner.liftTicks || own.length >= builds) continue;
       const { goal, lock, route } = cpuTarget(s.i);
-      const offset = (route + Math.floor(scene.terrain.seed / 13)) % 6;
-      if (ticks < 42 + offset * 12 || ticks < nextBuild[s.i]) continue;
+      if (ticks < nextBuild[s.i]) continue;
       nextBuild[s.i] = ticks + 18;
       const p = runner.body.translation();
       function choose(options: string[]) {

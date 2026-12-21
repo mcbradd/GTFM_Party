@@ -56,6 +56,8 @@ try {
     for (const game of games) {
       assert.equal(game.racers.length, 6);
       seconds += Math.max(...game.racers.map((p) => p.finish ?? 7200)) / 120;
+      if (game.draws?.[0]?.tick !== undefined)
+        assert.equal(new Set(game.draws.filter(d => d.tick === 0).map(d => d.seat)).size, 6);
       const spent = new Set();
       for (const { eligible, phrase } of game.draws ?? []) {
         assert(eligible.includes(phrase));

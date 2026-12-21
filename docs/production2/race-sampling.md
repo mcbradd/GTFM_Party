@@ -9,10 +9,10 @@ Each match shuffles the family order and rotates which families get first pick e
 | Six-CPU sample | Finishes | Races with six distinct upper routes | Most frequent exact build | Distinct normalized names |
 | --- | ---: | ---: | --- | ---: |
 | 8e60af4, match index 0 | 600/600 | 0/100 | equip fan, 88 | 93 |
-| Refactor, same seeds | 600/600 | 96/100 | equip anchor, 43 | 104 |
-| Refactor, match index 40 | 600/600 | 98/100 | equip anchor and wings, 39 each | 104 |
+| Refactor, same seeds | 600/600 | 95/100 | equip anchor, 41 | 104 |
+| Refactor, match index 40 | 600/600 | 99/100 | equip brake, 38 | 104 |
 
-The sampler records the ascent state 140 units above each gallery floor. The route comparison omits the opening ascent, where most single-use kits fire. Unassisted ballistic motion is grouped with springs. The baseline used the same sampling instrumentation. All six remaining races in the two new samples had five distinct upper routes. Both batches had zero overlapping claims among racer builds. The most common winning family appeared on 24 winning racers in the first batch and 26 in the second. Several families contribute to each finish. Ties count each winner. These observations measure variety and outcomes, not universal strategy balance or enjoyment.
+The sampler records the ascent state 140 units above each gallery floor. The route comparison omits the opening ascent, where most single-use kits fire. Unassisted ballistic motion is grouped with springs. The baseline used the same sampling instrumentation. All six remaining races in the two new samples had five distinct upper routes. Both batches had zero overlapping claims among racer builds. All six CPUs built on tick zero in every race. The host rotates priority within the tick so racers can leave together. The most common winning family appeared on 24 winning racers in the first batch and 27 in the second. Several families contribute to each finish. Ties count each winner. These observations measure variety and outcomes, not universal strategy balance or enjoyment.
 
 Use the reproduction commands below with tags `final` and `holdout`. The online workflow separately checks real host ordering, conflicts, scoring and rotation with six clients.
 
