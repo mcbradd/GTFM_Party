@@ -132,14 +132,21 @@ try {
   for (let i = 0; i < 3; i++) await build(guest, list);
   await check(pages, [4, 10, 1, 1, 1, 1]);
   console.log("A replacement guest built three long lists, reusing nouns and adjectives");
+  await guest.close();
+  await expect(host.locator("#sandboxCount")).toHaveText("5/6", { timeout: 20000 });
+  const replacement = await client();
+  await join(replacement, code);
+  pages[1] = replacement;
+  await check(pages, [4, 0, 1, 1, 1, 1]);
+  console.log("A closed tab freed its seat and another browser joined the running world");
   await exit(host);
   await Promise.all(
     pages
       .slice(1)
       .map((p) => expect(p.locator("#raceRoom output")).toContainText("Sandbox closed")),
   );
-  await guest.click("#retryRoom");
-  await guest.locator("#raceRoom #sandbox").waitFor();
+  await replacement.click("#retryRoom");
+  await replacement.locator("#raceRoom #sandbox").waitFor();
   assert.deepEqual(errors, []);
   console.log("P2 exited and rejoined. Host exit closed the sandbox for all five guests");
 } finally {

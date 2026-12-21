@@ -62,6 +62,12 @@ export function raceRoom(
     clearTimeout(deadline);
     peer?.destroy();
   }
+  window.addEventListener("pagehide", () => {
+    if (sandboxCode && !closed) close();
+  });
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted && sandboxCode && closed) location.replace(lobbyUrl);
+  });
   function fail(reason: string) {
     if (closed) return;
     close();
@@ -180,7 +186,9 @@ export function raceRoom(
     }
     function attach(wire: DataConnection) {
       let id = -1;
+      let disconnectTimer: ReturnType<typeof setTimeout>;
       const lost = () => {
+        clearTimeout(disconnectTimer);
         if (closed) return;
         if (!host) {
           if (sandbox && active) fail("Sandbox closed. P1 disconnected.");
@@ -196,6 +204,14 @@ export function raceRoom(
       };
       wire.on("close", lost);
       wire.on("error", lost);
+      // Abrupt tab closure can leave the data channel open long after ICE
+      // disconnects. Give transient network changes time to recover first.
+      if (sandbox)
+        wire.on("iceStateChanged", (state) => {
+          clearTimeout(disconnectTimer);
+          if (state === "disconnected" && wire.open)
+            disconnectTimer = setTimeout(() => wire.close(), 3000);
+        });
       wire.on("open", () => {
         if (closed || p !== peer) return wire.close();
         if (!host) {
