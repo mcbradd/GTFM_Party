@@ -1,0 +1,892 @@
+{
+  "control": {
+    "revision": "766251bf0ac58794c70c7cc3acf6344b72dbde37",
+    "src": "fe5c0c5bf6017ae9e4efaf0c8a2922bff2fc5004",
+    "arm": "control",
+    "journal": "f27d1b9a8e4622d10bf4e4a7523ad2a6179e9d8885d346b824f5fc1d76dfafc1",
+    "rooms": 21,
+    "races": 126,
+    "censored": [],
+    "finishes": 756,
+    "ties": 22,
+    "after45": 43,
+    "draws": 2471,
+    "submitted": 2471,
+    "accepted": 2440,
+    "credit": 2439,
+    "bankRight": 126,
+    "bankLeft": 87,
+    "stockAim": 126,
+    "changedFoot": 0,
+    "upperPairs": 756,
+    "closeRaces": 60,
+    "unclassified": 0,
+    "chosenLeft": 103,
+    "chosenRight": 653,
+    "secondMargin": 4,
+    "firstChalk": 0,
+    "firstLine": 218,
+    "firstHigh": 538,
+    "touches": 756,
+    "left": 598,
+    "right": 3804,
+    "gap": 195,
+    "foundations": 4,
+    "bound": 342
+  },
+  "offset76": {
+    "revision": "d261a3b5a1f3e7024c03441c72931590daec04c3",
+    "src": "fe5c0c5bf6017ae9e4efaf0c8a2922bff2fc5004",
+    "arm": "offset76",
+    "journal": "a02e8960093398f5577c7b1d7c181b560df9ffba78b6ccb8d4f5bf862ddaaadf",
+    "rooms": 21,
+    "races": 126,
+    "censored": [],
+    "finishes": 756,
+    "ties": 11,
+    "after45": 43,
+    "draws": 2474,
+    "submitted": 2474,
+    "accepted": 2443,
+    "credit": 2442,
+    "bankRight": 126,
+    "bankLeft": 96,
+    "stockAim": 0,
+    "changedFoot": 3,
+    "upperPairs": 756,
+    "closeRaces": 61,
+    "unclassified": 0,
+    "chosenLeft": 113,
+    "chosenRight": 643,
+    "secondMargin": 4,
+    "firstChalk": 0,
+    "firstLine": 218,
+    "firstHigh": 538,
+    "touches": 756,
+    "left": 657,
+    "right": 3745,
+    "gap": 271,
+    "foundations": 4,
+    "bound": 266
+  },
+  "offset92": {
+    "revision": "d261a3b5a1f3e7024c03441c72931590daec04c3",
+    "src": "fe5c0c5bf6017ae9e4efaf0c8a2922bff2fc5004",
+    "arm": "offset92",
+    "journal": "535448afc82090f09a3c2669d6631380f4e577a3f7f084e30ef81c0b5c01780f",
+    "rooms": 21,
+    "races": 126,
+    "censored": [],
+    "finishes": 756,
+    "ties": 7,
+    "after45": 43,
+    "draws": 2474,
+    "submitted": 2474,
+    "accepted": 2443,
+    "credit": 2442,
+    "bankRight": 126,
+    "bankLeft": 99,
+    "stockAim": 0,
+    "changedFoot": 3,
+    "upperPairs": 756,
+    "closeRaces": 67,
+    "unclassified": 0,
+    "chosenLeft": 132,
+    "chosenRight": 624,
+    "secondMargin": 4,
+    "firstChalk": 0,
+    "firstLine": 218,
+    "firstHigh": 538,
+    "touches": 756,
+    "left": 771,
+    "right": 3631,
+    "gap": 287,
+    "foundations": 4,
+    "bound": 250
+  },
+  "offset116": {
+    "revision": "d261a3b5a1f3e7024c03441c72931590daec04c3",
+    "src": "fe5c0c5bf6017ae9e4efaf0c8a2922bff2fc5004",
+    "arm": "offset116",
+    "journal": "dd902dc9c6a9c82f369a06f7139356962a41ea797dc4112f1b359f24f747405f",
+    "rooms": 21,
+    "races": 126,
+    "censored": [],
+    "finishes": 756,
+    "ties": 22,
+    "after45": 43,
+    "draws": 2474,
+    "submitted": 2474,
+    "accepted": 2443,
+    "credit": 2441,
+    "bankRight": 126,
+    "bankLeft": 108,
+    "stockAim": 0,
+    "changedFoot": 3,
+    "upperPairs": 756,
+    "closeRaces": 88,
+    "unclassified": 0,
+    "chosenLeft": 188,
+    "chosenRight": 568,
+    "secondMargin": 4,
+    "firstChalk": 0,
+    "firstLine": 218,
+    "firstHigh": 538,
+    "touches": 756,
+    "left": 1108,
+    "right": 3294,
+    "gap": 311,
+    "foundations": 4,
+    "bound": 226
+  },
+  "center": {
+    "revision": "d261a3b5a1f3e7024c03441c72931590daec04c3",
+    "src": "fe5c0c5bf6017ae9e4efaf0c8a2922bff2fc5004",
+    "arm": "center",
+    "journal": "bc3d9c1e7fef5875166c206c2b21d1d7979a3ba4a9c0ba79d7bc4569fa232be9",
+    "rooms": 21,
+    "races": 126,
+    "censored": [],
+    "finishes": 756,
+    "ties": 22,
+    "after45": 43,
+    "draws": 2469,
+    "submitted": 2469,
+    "accepted": 2438,
+    "credit": 2437,
+    "bankRight": 126,
+    "bankLeft": 87,
+    "stockAim": 126,
+    "changedFoot": 0,
+    "upperPairs": 756,
+    "closeRaces": 60,
+    "unclassified": 0,
+    "chosenLeft": 105,
+    "chosenRight": 651,
+    "secondMargin": 4,
+    "firstChalk": 0,
+    "firstLine": 223,
+    "firstHigh": 533,
+    "touches": 756,
+    "left": 609,
+    "right": 3788,
+    "gap": 195,
+    "foundations": 4,
+    "bound": 342
+  },
+  "mirror": {
+    "revision": "d261a3b5a1f3e7024c03441c72931590daec04c3",
+    "src": "fe5c0c5bf6017ae9e4efaf0c8a2922bff2fc5004",
+    "arm": "mirror",
+    "journal": "01aff35b1cc004dea264073d7dd895c111338ea45f14e3a625dd4520b91f33c3",
+    "rooms": 21,
+    "races": 126,
+    "censored": [],
+    "finishes": 756,
+    "ties": 19,
+    "after45": 43,
+    "draws": 2468,
+    "submitted": 2468,
+    "accepted": 2437,
+    "credit": 2436,
+    "bankRight": 126,
+    "bankLeft": 87,
+    "stockAim": 126,
+    "changedFoot": 0,
+    "upperPairs": 756,
+    "closeRaces": 58,
+    "unclassified": 0,
+    "chosenLeft": 105,
+    "chosenRight": 651,
+    "secondMargin": 4,
+    "firstChalk": 0,
+    "firstLine": 218,
+    "firstHigh": 538,
+    "touches": 756,
+    "left": 609,
+    "right": 3793,
+    "gap": 195,
+    "foundations": 4,
+    "bound": 342
+  },
+  "narrow": {
+    "revision": "d261a3b5a1f3e7024c03441c72931590daec04c3",
+    "src": "fe5c0c5bf6017ae9e4efaf0c8a2922bff2fc5004",
+    "arm": "narrow",
+    "journal": "06ebf6a36db7bb7f2a37371f7541f73c166b9efda55988a5adbd31589eed724c",
+    "rooms": 21,
+    "races": 126,
+    "censored": [],
+    "finishes": 756,
+    "ties": 24,
+    "after45": 43,
+    "draws": 2479,
+    "submitted": 2479,
+    "accepted": 2449,
+    "credit": 2446,
+    "bankRight": 126,
+    "bankLeft": 105,
+    "stockAim": 126,
+    "changedFoot": 0,
+    "upperPairs": 756,
+    "closeRaces": 58,
+    "unclassified": 0,
+    "chosenLeft": 103,
+    "chosenRight": 653,
+    "secondMargin": 4,
+    "firstChalk": 0,
+    "firstLine": 224,
+    "firstHigh": 532,
+    "touches": 756,
+    "left": 596,
+    "right": 3800,
+    "gap": 195,
+    "foundations": 4,
+    "bound": 342
+  },
+  "wide": {
+    "revision": "d261a3b5a1f3e7024c03441c72931590daec04c3",
+    "src": "fe5c0c5bf6017ae9e4efaf0c8a2922bff2fc5004",
+    "arm": "wide",
+    "journal": "369b7778d8ae579cfa5d2d81734913f85b2c04b8ce68c3e963bb7988ee7bf365",
+    "rooms": 21,
+    "races": 126,
+    "censored": [],
+    "finishes": 756,
+    "ties": 19,
+    "after45": 46,
+    "draws": 2460,
+    "submitted": 2460,
+    "accepted": 2427,
+    "credit": 2424,
+    "bankRight": 126,
+    "bankLeft": 105,
+    "stockAim": 126,
+    "changedFoot": 0,
+    "upperPairs": 756,
+    "closeRaces": 56,
+    "unclassified": 0,
+    "chosenLeft": 100,
+    "chosenRight": 656,
+    "secondMargin": 4,
+    "firstChalk": 0,
+    "firstLine": 209,
+    "firstHigh": 547,
+    "touches": 756,
+    "left": 581,
+    "right": 3825,
+    "gap": 195,
+    "foundations": 4,
+    "bound": 342
+  },
+  "near": {
+    "revision": "d261a3b5a1f3e7024c03441c72931590daec04c3",
+    "src": "fe5c0c5bf6017ae9e4efaf0c8a2922bff2fc5004",
+    "arm": "near",
+    "journal": "0790d47c9e483ed7abdc8d891a339e9ab00c93ca18bd591ff0a554ef1a014846",
+    "rooms": 21,
+    "races": 126,
+    "censored": [],
+    "finishes": 756,
+    "ties": 18,
+    "after45": 44,
+    "draws": 2463,
+    "submitted": 2463,
+    "accepted": 2435,
+    "credit": 2434,
+    "bankRight": 126,
+    "bankLeft": 87,
+    "stockAim": 126,
+    "changedFoot": 0,
+    "upperPairs": 756,
+    "closeRaces": 59,
+    "unclassified": 0,
+    "chosenLeft": 102,
+    "chosenRight": 654,
+    "secondMargin": 4,
+    "firstChalk": 0,
+    "firstLine": 224,
+    "firstHigh": 532,
+    "touches": 756,
+    "left": 592,
+    "right": 3808,
+    "gap": 195,
+    "foundations": 4,
+    "bound": 342
+  },
+  "far": {
+    "revision": "d261a3b5a1f3e7024c03441c72931590daec04c3",
+    "src": "fe5c0c5bf6017ae9e4efaf0c8a2922bff2fc5004",
+    "arm": "far",
+    "journal": "626eefdb2a46a562fc7e0a151770b730b4c1d49467659e160aee48e4e9593508",
+    "rooms": 21,
+    "races": 124,
+    "censored": [
+      [
+        2065,
+        5,
+        [
+          [
+            [
+              3097.458984375,
+              296.0095520019531
+            ],
+            2,
+            null
+          ],
+          [
+            [
+              3097.556640625,
+              296.0095520019531
+            ],
+            2,
+            null
+          ],
+          [
+            [
+              3096.343505859375,
+              296.0095520019531
+            ],
+            2,
+            null
+          ],
+          [
+            [
+              3096.758056640625,
+              296.0095520019531
+            ],
+            2,
+            null
+          ],
+          [
+            [
+              3098.159423828125,
+              296.0095520019531
+            ],
+            2,
+            null
+          ],
+          [
+            [
+              3097.688720703125,
+              296.0095520019531
+            ],
+            2,
+            null
+          ]
+        ]
+      ],
+      [
+        32487,
+        5,
+        [
+          [
+            [
+              3097.8837890625,
+              296.0095520019531
+            ],
+            2,
+            null
+          ],
+          [
+            [
+              3097.903076171875,
+              296.0095520019531
+            ],
+            2,
+            null
+          ],
+          [
+            [
+              3097.095458984375,
+              296.0095520019531
+            ],
+            2,
+            null
+          ],
+          [
+            [
+              3097.489990234375,
+              296.0095520019531
+            ],
+            2,
+            null
+          ],
+          [
+            [
+              3096.38134765625,
+              296.0095520019531
+            ],
+            2,
+            null
+          ],
+          [
+            [
+              3099.519775390625,
+              296.0095520019531
+            ],
+            2,
+            null
+          ]
+        ]
+      ],
+      [
+        30310,
+        5,
+        [
+          [
+            [
+              3097.9248046875,
+              296.0095520019531
+            ],
+            2,
+            null
+          ],
+          [
+            [
+              3098.02392578125,
+              296.0095520019531
+            ],
+            2,
+            null
+          ],
+          [
+            [
+              3097.974365234375,
+              296.0095520019531
+            ],
+            2,
+            null
+          ],
+          [
+            [
+              3096.328125,
+              296.0095520019531
+            ],
+            2,
+            null
+          ],
+          [
+            [
+              3097.98779296875,
+              296.0095520019531
+            ],
+            2,
+            null
+          ],
+          [
+            [
+              3096.34521484375,
+              296.0095520019531
+            ],
+            1,
+            null
+          ]
+        ]
+      ],
+      [
+        3091,
+        3,
+        [
+          [
+            [
+              3103.106689453125,
+              -2328.994140625
+            ],
+            2,
+            "lift"
+          ],
+          4002,
+          4010,
+          4050,
+          4059,
+          4046
+        ]
+      ]
+    ],
+    "finishes": 725,
+    "ties": 22,
+    "after45": 41,
+    "draws": 2432,
+    "submitted": 2432,
+    "accepted": 2404,
+    "credit": 2379,
+    "bankRight": 124,
+    "bankLeft": 89,
+    "stockAim": 124,
+    "changedFoot": 0,
+    "upperPairs": 744,
+    "closeRaces": 57,
+    "unclassified": 18,
+    "chosenLeft": 101,
+    "chosenRight": 625,
+    "secondMargin": 4,
+    "firstChalk": 0,
+    "firstLine": 200,
+    "firstHigh": 526,
+    "touches": 726,
+    "left": 586,
+    "right": 3646,
+    "gap": 195,
+    "foundations": 4,
+    "bound": 342
+  },
+  "landing": {
+    "revision": "affc855bd567fbfe096601a74c86a8d553720e5f",
+    "src": "fe5c0c5bf6017ae9e4efaf0c8a2922bff2fc5004",
+    "arm": "landing",
+    "journal": "2bb5a0fac72646add3140bf98f1e5cd6924e80ee3ff36ba07b1a5af7343bfcd9",
+    "rooms": 21,
+    "races": 126,
+    "censored": [],
+    "finishes": 756,
+    "ties": 16,
+    "after45": 43,
+    "draws": 2471,
+    "submitted": 2471,
+    "accepted": 2440,
+    "credit": 2439,
+    "bankRight": 126,
+    "bankLeft": 87,
+    "stockAim": 126,
+    "changedFoot": 0,
+    "upperPairs": 756,
+    "closeRaces": 70,
+    "unclassified": 0,
+    "chosenLeft": 118,
+    "chosenRight": 638,
+    "secondMargin": 124,
+    "firstChalk": 0,
+    "firstLine": 218,
+    "firstHigh": 538,
+    "touches": 756,
+    "left": 686,
+    "right": 3724,
+    "gap": 75,
+    "foundations": 4,
+    "bound": 318
+  },
+  "terrace92": {
+    "revision": "affc855bd567fbfe096601a74c86a8d553720e5f",
+    "src": "fe5c0c5bf6017ae9e4efaf0c8a2922bff2fc5004",
+    "arm": "terrace92",
+    "journal": "407a3f3e8eaf01c7fc4d794a7e26ed889d302e647124dd9baaedfb71b17367d2",
+    "rooms": 21,
+    "races": 126,
+    "censored": [],
+    "finishes": 756,
+    "ties": 10,
+    "after45": 45,
+    "draws": 2474,
+    "submitted": 2474,
+    "accepted": 2443,
+    "credit": 2442,
+    "bankRight": 126,
+    "bankLeft": 87,
+    "stockAim": 126,
+    "changedFoot": 0,
+    "upperPairs": 756,
+    "closeRaces": 93,
+    "unclassified": 0,
+    "chosenLeft": 206,
+    "chosenRight": 550,
+    "secondMargin": 32,
+    "firstChalk": 0,
+    "firstLine": 221,
+    "firstHigh": 535,
+    "touches": 756,
+    "left": 1212,
+    "right": 3197,
+    "gap": 75,
+    "foundations": 4,
+    "bound": 250
+  },
+  "terrace116": {
+    "revision": "affc855bd567fbfe096601a74c86a8d553720e5f",
+    "src": "fe5c0c5bf6017ae9e4efaf0c8a2922bff2fc5004",
+    "arm": "terrace116",
+    "journal": "287f3569e3b8bfa79fcc2c12fe636812a1469627ce498a9d427fcfb38de2f7ab",
+    "rooms": 21,
+    "races": 126,
+    "censored": [],
+    "finishes": 756,
+    "ties": 14,
+    "after45": 47,
+    "draws": 2474,
+    "submitted": 2474,
+    "accepted": 2443,
+    "credit": 2442,
+    "bankRight": 126,
+    "bankLeft": 87,
+    "stockAim": 126,
+    "changedFoot": 0,
+    "upperPairs": 756,
+    "closeRaces": 104,
+    "unclassified": 0,
+    "chosenLeft": 263,
+    "chosenRight": 493,
+    "secondMargin": 8,
+    "firstChalk": 0,
+    "firstLine": 222,
+    "firstHigh": 534,
+    "touches": 756,
+    "left": 1562,
+    "right": 2855,
+    "gap": 75,
+    "foundations": 4,
+    "bound": 226
+  },
+  "far-long": {
+    "revision": "d261a3b5a1f3e7024c03441c72931590daec04c3",
+    "src": "fe5c0c5bf6017ae9e4efaf0c8a2922bff2fc5004",
+    "arm": "far",
+    "journal": "8d47fae920cd19156e07f8bbb5d5208354cf660ba6266e5278cf0cc724aed143",
+    "rooms": 3,
+    "races": 18,
+    "censored": [
+      [
+        32487,
+        5,
+        [
+          [
+            [
+              3097.8837890625,
+              296.0095520019531
+            ],
+            2,
+            null
+          ],
+          [
+            [
+              3097.903076171875,
+              296.0095520019531
+            ],
+            2,
+            null
+          ],
+          [
+            [
+              3097.095458984375,
+              296.0095520019531
+            ],
+            2,
+            null
+          ],
+          [
+            [
+              3097.489990234375,
+              296.0095520019531
+            ],
+            2,
+            null
+          ],
+          [
+            [
+              3096.38134765625,
+              296.0095520019531
+            ],
+            2,
+            null
+          ],
+          [
+            [
+              3099.519775390625,
+              296.0095520019531
+            ],
+            2,
+            null
+          ]
+        ]
+      ],
+      [
+        2065,
+        5,
+        [
+          [
+            [
+              3097.458984375,
+              296.0095520019531
+            ],
+            2,
+            null
+          ],
+          [
+            [
+              3097.556640625,
+              296.0095520019531
+            ],
+            2,
+            null
+          ],
+          [
+            [
+              3096.343505859375,
+              296.0095520019531
+            ],
+            2,
+            null
+          ],
+          [
+            [
+              3096.758056640625,
+              296.0095520019531
+            ],
+            2,
+            null
+          ],
+          [
+            [
+              3098.159423828125,
+              296.0095520019531
+            ],
+            2,
+            null
+          ],
+          [
+            [
+              3097.688720703125,
+              296.0095520019531
+            ],
+            2,
+            null
+          ]
+        ]
+      ],
+      [
+        30310,
+        5,
+        [
+          [
+            [
+              3097.9248046875,
+              296.0095520019531
+            ],
+            2,
+            null
+          ],
+          [
+            [
+              3098.02392578125,
+              296.0095520019531
+            ],
+            2,
+            null
+          ],
+          [
+            [
+              3097.974365234375,
+              296.0095520019531
+            ],
+            2,
+            null
+          ],
+          [
+            [
+              3096.328125,
+              296.0095520019531
+            ],
+            2,
+            null
+          ],
+          [
+            [
+              3097.98779296875,
+              296.0095520019531
+            ],
+            2,
+            null
+          ],
+          [
+            [
+              3096.34521484375,
+              296.0095520019531
+            ],
+            1,
+            null
+          ]
+        ]
+      ]
+    ],
+    "finishes": 90,
+    "ties": 3,
+    "after45": 3,
+    "draws": 354,
+    "submitted": 354,
+    "accepted": 348,
+    "credit": 324,
+    "bankRight": 18,
+    "bankLeft": 15,
+    "stockAim": 18,
+    "changedFoot": 0,
+    "upperPairs": 108,
+    "closeRaces": 6,
+    "unclassified": 18,
+    "chosenLeft": 11,
+    "chosenRight": 79,
+    "secondMargin": 4,
+    "firstChalk": 0,
+    "firstLine": 22,
+    "firstHigh": 68,
+    "touches": 90,
+    "left": 64,
+    "right": 464,
+    "gap": 199,
+    "foundations": 4,
+    "bound": 342
+  },
+  "far-3091-long": {
+    "revision": "d261a3b5a1f3e7024c03441c72931590daec04c3",
+    "src": "fe5c0c5bf6017ae9e4efaf0c8a2922bff2fc5004",
+    "arm": "far",
+    "journal": "763ab75d8d8fdec2c7e333368273bf33e961558a1009844a33ed2cb88f7850cf",
+    "rooms": 1,
+    "races": 4,
+    "censored": [
+      [
+        3091,
+        3,
+        [
+          [
+            [
+              3103.106689453125,
+              -2328.994140625
+            ],
+            2,
+            "lift"
+          ],
+          4002,
+          4010,
+          4050,
+          4059,
+          4046
+        ]
+      ]
+    ],
+    "finishes": 23,
+    "ties": 1,
+    "after45": 0,
+    "draws": 78,
+    "submitted": 78,
+    "accepted": 76,
+    "credit": 76,
+    "bankRight": 4,
+    "bankLeft": 4,
+    "stockAim": 4,
+    "changedFoot": 0,
+    "upperPairs": 24,
+    "closeRaces": 2,
+    "unclassified": 0,
+    "chosenLeft": 3,
+    "chosenRight": 21,
+    "secondMargin": 4,
+    "firstChalk": 0,
+    "firstLine": 7,
+    "firstHigh": 17,
+    "touches": 24,
+    "left": 18,
+    "right": 122,
+    "gap": 196,
+    "foundations": 4,
+    "bound": 342
+  }
+}
