@@ -5115,7 +5115,8 @@ export function painter(c: CanvasRenderingContext2D) {
         (scene.crossings[viewer]?.findLast((item) => item.body.collider(0).containsPoint(point)) ??
           scene.carrierAt(point));
       const focus = underPointer ?? selected ?? racer?.target ?? racer?.nearby;
-      if (focus && focus.body.isValid() && focus.opacity >= 1)
+      // The active sack has its own cue. The attachment label would cover it and the seat badge.
+      if (focus && focus !== edition.chalk && focus.body.isValid() && focus.opacity >= 1)
         focusedTag(c, focus, edition.tagTop ?? 0);
     }
   };
