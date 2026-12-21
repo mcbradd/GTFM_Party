@@ -19,3 +19,7 @@ The initial lower-24 preflight had a sign error. Its failed output was excluded 
 The right-shifted probe gained five and lost two close opposite-pier rounds. At 17332 turn 5, the live left finisher was at 4,362 and the first at 4,270. The trial left finisher was at 4,370 and the first at 4,232, outside the 120-tick window. At 600 turn 4, the live left and right finished at 3,684 and 3,734. The trial left finished at 3,710 and the earliest right at 3,917. Both sides physically landed, but their finishes separated. These are missed close catches, not proof of a physical grip failure. All 756 first-climb records classified on each arm. No failed climb was recorded in either arm. Inspect these losses again on the implemented candidate.
 
 [Independent sampling](qa/sampling.json), [log](qa/log72.json), [landing](qa/landing48.json) and [native parity](qa/parity14150.json) record checks on the bare setup and physical probe. The native check uses 14150. Keep all six stock racers and their individual routes in the comparison. The result does not establish enjoyment or prove a general route improvement.
+
+## Interval reconciliation
+
+The archived [comparison](rightShift-comparison.json) uses the canonical report PRNG and gives −0.79 to +6.35 percentage points. The earlier exploratory paired script used a different seed and gave −1.59 to +5.56. Both use 2,500 paired whole-room draws within modulo-seven strata and both are inconclusive. [V2](spec-v2.md) pins the report seed, ordering and quantiles for future comparisons. The point estimate remains +2.38 points.
