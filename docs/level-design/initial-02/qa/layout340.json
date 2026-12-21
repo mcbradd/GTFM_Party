@@ -1,0 +1,142 @@
+[
+  {
+    "name": "outer12",
+    "sill": 0,
+    "x": 135,
+    "left": 340,
+    "solid": {
+      "kind": "rock",
+      "attachmentPoint": "Single",
+      "rigidity": 10,
+      "x": 340,
+      "width": 12,
+      "y": 320,
+      "bottom": 416
+    },
+    "reach": 247.33333333333334,
+    "legal": 126,
+    "spawns": 756,
+    "refused": [],
+    "crests": 126
+  },
+  {
+    "name": "cap12",
+    "sill": 0,
+    "x": 135,
+    "left": 340,
+    "solid": {
+      "kind": "rock",
+      "attachmentPoint": "Single",
+      "rigidity": 10,
+      "x": 340,
+      "width": 12,
+      "y": 320,
+      "bottom": 344
+    },
+    "reach": 247.33333333333334,
+    "legal": 126,
+    "spawns": 756,
+    "refused": [],
+    "crests": 126
+  },
+  {
+    "name": "cap8",
+    "sill": 0,
+    "x": 135,
+    "left": 340,
+    "solid": {
+      "kind": "rock",
+      "attachmentPoint": "Single",
+      "rigidity": 10,
+      "x": 340,
+      "width": 8,
+      "y": 320,
+      "bottom": 344
+    },
+    "reach": 247.33333333333334,
+    "legal": 126,
+    "spawns": 756,
+    "refused": [],
+    "crests": 126
+  },
+  {
+    "name": "cap6",
+    "sill": 0,
+    "x": 135,
+    "left": 340,
+    "solid": {
+      "kind": "rock",
+      "attachmentPoint": "Single",
+      "rigidity": 10,
+      "x": 340,
+      "width": 6,
+      "y": 320,
+      "bottom": 344
+    },
+    "reach": 247.33333333333334,
+    "legal": 126,
+    "spawns": 756,
+    "refused": [],
+    "crests": 126
+  },
+  {
+    "name": "cap1",
+    "sill": 0,
+    "x": 135,
+    "left": 340,
+    "solid": {
+      "kind": "rock",
+      "attachmentPoint": "Single",
+      "rigidity": 10,
+      "x": 340,
+      "width": 1,
+      "y": 320,
+      "bottom": 344
+    },
+    "reach": 247.33333333333334,
+    "legal": 126,
+    "spawns": 756,
+    "refused": [],
+    "crests": 126
+  },
+  {
+    "name": "cap4",
+    "sill": 0,
+    "x": 135,
+    "left": 340,
+    "solid": {
+      "kind": "rock",
+      "attachmentPoint": "Single",
+      "rigidity": 10,
+      "x": 340,
+      "width": 4,
+      "y": 320,
+      "bottom": 344
+    },
+    "reach": 247.33333333333334,
+    "legal": 126,
+    "spawns": 756,
+    "refused": [],
+    "crests": 126
+  },
+  {
+    "name": "lip12",
+    "sill": 10,
+    "x": 135,
+    "left": 340,
+    "solid": {
+      "kind": "rock",
+      "attachmentPoint": "Single",
+      "rigidity": 10,
+      "x": 340,
+      "width": 12,
+      "y": 310,
+      "bottom": 344
+    },
+    "reach": 253.30522302547004,
+    "legal": 126,
+    "spawns": 756,
+    "refused": [],
+    "crests": 126
+  }
+]
