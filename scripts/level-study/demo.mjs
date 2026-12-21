@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { chromium } from "playwright";
@@ -58,6 +58,8 @@ assert.equal(git("status", "--porcelain", "--", "src", "package-lock.json", "vit
 const manifest = {
   revision: git("rev-parse", "HEAD"),
   src: git("rev-parse", "HEAD:src"),
+  observer: sha(readFileSync(new URL(import.meta.url))),
+  piers: sha(readFileSync(new URL("./piers.mjs", import.meta.url))),
   rooms,
   arm,
   censor,
@@ -271,7 +273,7 @@ function transform(source, id) {
       });
     }
     function reportDemo(censored){
-      if(!demo || raceSeconds!==Infinity || !shareItems || rematches || seats.some(s=>s.control!=="CPU"))throw Error("wrong room");
+      if(!demo || buildSeconds!==0 || raceSeconds!==Infinity || !shareItems || rematches || seats.some(s=>s.control!=="CPU"))throw Error("wrong room");
       const {terrain}=scene;
       const finishes=seats.map(s=>s.finish);
       globalThis.emitRace({
