@@ -4,7 +4,7 @@ import { art } from "./motifs";
 import { props } from "./props";
 
 export function propArt(c: CanvasRenderingContext2D, o: Idea, time: number) {
-  if (!Object.hasOwn(props, o.word) || o.sampleColor) return false;
+  if (!Object.hasOwn(props, o.word) || o.sampleColor || (o.lootContainer && o.open)) return false;
   const [subject, detail] = props[o.word];
   const t = o.switchedOff ? 0 : time;
   const beat = Math.sin(t / (o.noise ? 82 : 234));

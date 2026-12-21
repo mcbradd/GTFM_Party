@@ -32,7 +32,7 @@ export function foodArt(c: CanvasRenderingContext2D, o: Idea, time: number) {
   c.save();
   c.translate(overlay ? 0 : -6, plated ? -3 : 0);
   c.scale(wide ? 1.38 : 1.08, 1);
-  cutout(c, art[base], 0, 0, plated ? 26 : 30);
+  cutout(c, art[base], 0, 0, plated ? 26 : 30, 0, o.sampleColor ? o.color : undefined);
   c.restore();
   if (plated) {
     c.scale(1.5, 1);

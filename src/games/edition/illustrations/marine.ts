@@ -2,9 +2,10 @@ import type { Idea } from "../river";
 import { cutout } from "./cutout";
 import { art, type Motif } from "./motifs";
 
+const hullPaths = new Map<string, Path2D>();
 const fleet: Record<string, [string, string, Motif, number]> = {
   boat: ["M2 12H154L129 32H20Z", "#d99243", "paddle", 1],
-  ship: ["M2 14H159L140 31H17ZM35 14V6H99V14M48 6V1H64V6", "#316080", "flag", 5],
+  ship: ["M2 14H159L140 31H17ZM35 14V6H99V14M48 6V1H64V6", "#316080", "flag", 1],
   tanker: ["M1 14H157L137 31H12ZM10 14V3H34V14", "#c35743", "tank", 4],
   "oil tanker": ["M2 13H158L145 31H15ZM20 13V2H46V13", "#465462", "barrel", 5],
   "viking ship": ["M2 3Q29 28 153 4L137 29H29Z", "#9f5538", "shield", 6],
@@ -27,7 +28,7 @@ const fleet: Record<string, [string, string, Motif, number]> = {
     "wing",
     2,
   ],
-  lifeboat: ["M4 12H154L141 29H24ZM54 12V3H103V12Z", "#ffa139", "ring", 3],
+  lifeboat: ["M4 12H154L141 29H24ZM54 12V3H103V12Z", "#ffa139", "life", 3],
   "fishing trawler": ["M2 15L157 12 138 31H21ZM75 15V4H120L126 14Z", "#4a9691", "fish", 3],
 };
 export function marineArt(c: CanvasRenderingContext2D, o: Idea, time: number, facing?: number) {
@@ -38,8 +39,9 @@ export function marineArt(c: CanvasRenderingContext2D, o: Idea, time: number, fa
   c.scale((facing ?? o.speed) < 0 ? -1 : 1, 1);
   c.save();
   c.scale(o.w / 160, o.h / 34);
-  c.translate(80, 17);
-  const path = new Path2D(hull);
+  c.translate(-80, -17);
+  const path = hullPaths.get(hull) ?? new Path2D(hull);
+  hullPaths.set(hull, path);
   c.lineWidth = 3;
   c.strokeStyle = "#162d3a";
   c.fillStyle = tint;

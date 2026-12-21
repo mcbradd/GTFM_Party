@@ -22,6 +22,7 @@ export function cutout(
   y: number,
   size: number,
   angle = 0,
+  tint?: string,
 ) {
   let parts = layers.get(art);
   if (!parts) {
@@ -40,8 +41,10 @@ export function cutout(
   c.strokeStyle = inks.k;
   c.lineWidth = 2.3;
   c.lineCap = c.lineJoin = "round";
+  let first = true;
   for (const { path, fill, line } of parts) {
-    c.fillStyle = fill;
+    c.fillStyle = first && tint ? tint : fill;
+    first = false;
     c.fill(path);
     if (line) c.stroke(path);
   }

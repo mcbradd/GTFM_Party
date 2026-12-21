@@ -78,7 +78,7 @@ const profiles: Record<string, [string, string, string, string]> = {
 };
 const paths = new Map<string, Path2D>();
 export function motorArt(c: CanvasRenderingContext2D, o: Idea, time: number, facing?: number) {
-  if (!Object.hasOwn(profiles, o.word) || o.sampleColor) return false;
+  if (!Object.hasOwn(profiles, o.word) || o.respondsToFire) return false;
   const [body, glass, trim, paint] = profiles[o.word];
   c.save();
   c.scale((((facing ?? o.speed) < 0 ? -1 : 1) * o.w) / 160, o.h / 56);
@@ -97,7 +97,7 @@ export function motorArt(c: CanvasRenderingContext2D, o: Idea, time: number, fac
     c.fill(path);
     if (stroke) c.stroke(path);
   }
-  draw(body, paint);
+  draw(body, o.sampleColor ? (o.color ?? paint) : paint);
   draw(glass, "#ace8f2");
   draw(trim, "#fff5d4", false);
   if (o.word === "cement mixer") {

@@ -52,14 +52,14 @@ export function drinkArt(c: CanvasRenderingContext2D, o: Idea, time: number) {
   c.save();
   c.scale(size / 32, o.h / 32);
   const pulse = Math.sin(time / 300);
-  const color = o.sampleColor && o.color ? o.color : base;
+  const color = o.sampleColor ? (o.color ?? base) : base;
   if (name === "water") {
-    cutout(c, art.drop, 0, 0, 33);
+    cutout(c, art.drop, 0, 0, 33, 0, color);
     cutout(c, art.starry, 6, 2 + pulse, 11 + 2 * pulse);
-  } else if (word === "wine") {
+  } else if (word === "wine" && !o.sampleColor) {
     cutout(c, "cM6 2h20q4 16-10 18Q2 18 6 2ZM16 20v9M9 29h14|vM7 9h18q-1 9-9 9T7 9Z", 0, 0, 32);
     cutout(c, art.leaf, 9, -10, 12, pulse * 0.2);
-  } else if (word === "beer") {
+  } else if (word === "beer" && !o.sampleColor) {
     cutout(
       c,
       "cM19 9h10v15H19Z|yM3 5h20v24H3Z|cM3 10Q0 1 9 4q4-6 8 0 9-4 6 7l-5-1v7h-4v-7Z|oM8 15v10M18 20v5",
@@ -107,8 +107,7 @@ export function drinkArt(c: CanvasRenderingContext2D, o: Idea, time: number) {
       }
     }
   }
-  if (name === "water" && o.modifiers.some((x) => /potable|undrinkable/.test(x)))
-    cutout(c, art.alert, 5, 3, 15);
+  if (name === "water" && !o.drinkable) cutout(c, art.alert, 5, 3, 15);
   if (name === "coffee" && !o.caffeinated) cutout(c, art.moon, 7, -6, 15);
   c.restore();
   return true;

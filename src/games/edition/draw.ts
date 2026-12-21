@@ -387,28 +387,10 @@ export function painter(c: CanvasRenderingContext2D) {
     c.translate(p.x, p.y);
     c.rotate(angle);
     finishProp(c, o, time);
+    if (o.h <= 32 && !o.sampleColor) surfaceArt(c, o.word, o.w, o.h, time);
+    if (o.modifiers.length) traitArt(c, o, time);
+    if (o.concept === "time" && o.hasBelt) timeDials(c, o.word, o.w, o.h, time);
     c.restore();
-    if (o.h <= 32) {
-      c.save();
-      c.translate(p.x, p.y);
-      c.rotate(angle);
-      surfaceArt(c, o.word, o.w, o.h, time);
-      c.restore();
-    }
-    if (o.modifiers.length) {
-      c.save();
-      c.translate(p.x, p.y);
-      c.rotate(angle);
-      traitArt(c, o, time);
-      c.restore();
-    }
-    if (o.concept === "time" && o.hasBelt) {
-      c.save();
-      c.translate(p.x, p.y);
-      c.rotate(angle);
-      timeDials(c, o.word, o.w, o.h, time);
-      c.restore();
-    }
     const pair = !o.miniature && illustration(o.concept, o.word);
     if (pair) {
       c.save();
@@ -488,8 +470,11 @@ export function painter(c: CanvasRenderingContext2D) {
   function cardArt(model: Idea, time: number) {
     const gold = model.sampleColor ? (model.color ?? "#ffbf32") : "#ffbf32";
     if (model.word === "star") {
+      c.rotate(Math.sin(time / 340) * 0.14);
+      path(cream, 13, -13, 15, -19, 17, -13, 22, -11, 17, -9, 15, -4, 13, -9, 8, -11);
       path(ink, 0, -20, 6, -7, 20, -6, 10, 4, 12, 18, 0, 11, -12, 18, -10, 4, -20, -6, -6, -7);
       path(gold, 0, -14, 4, -5, 14, -4, 7, 3, 8, 13, 0, 8, -8, 13, -7, 3, -14, -4, -4, -5);
+      disk(-3, -3, 2 + Math.sin(time / 170), cream);
     } else if (model.word === "crown" || model.word === "royal crown") {
       path(ink, -19, 14, -24, -13, -11, -5, 0, -17, 11, -5, 24, -13, 19, 14);
       path(gold, -16, 11, -20, -7, -10, 0, 0, -12, 10, 0, 20, -7, 16, 11);

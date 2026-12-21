@@ -52,7 +52,7 @@ export function fullProp(c: CanvasRenderingContext2D, o: Idea, time: number) {
 // Place detail on an existing moving part or a clear panel on the body.
 // Leave the live actuator, flight, sound, heat and race overlays in the painter.
 export function finishProp(c: CanvasRenderingContext2D, o: Idea, time: number) {
-  if (!Object.hasOwn(details, o.word) || full.has(o.word)) return;
+  if (o.passage || !Object.hasOwn(details, o.word) || full.has(o.word)) return;
   if (o.word === "block" && o.modifiers.some((m) => m !== "fixed")) return;
   const { w, h, word, art: kind } = o;
   const pair = details[word];
@@ -86,12 +86,46 @@ export function finishProp(c: CanvasRenderingContext2D, o: Idea, time: number) {
   } else if (kind === "fan") {
     cutout(c, art[pair[0]], -w * 0.32, -h * 0.31, 19, pulse * 0.13);
     cutout(c, art[pair[1]], w * 0.32, h * 0.31, 17);
+  } else if (word === "tallboy") {
+    for (let i = 0; i < 4; i++) {
+      c.fillStyle = "#162d3a";
+      c.fillRect(-w * 0.43, -h * 0.45 + i * h * 0.22, w * 0.86, h * 0.22);
+      c.fillStyle = i % 2 ? "#ad683f" : "#c47d48";
+      c.fillRect(-w * 0.4, -h * 0.43 + i * h * 0.22, w * 0.8, h * 0.19);
+      c.fillStyle = "#ffcb53";
+      c.fillRect(-8, -h * 0.38 + i * h * 0.22, 16, 5);
+    }
+    cutout(c, art.shirt, w * 0.25, h * 0.25, 24, pulse * 0.1);
+  } else if (kind === "table" && word !== "table") {
+    const pew = word.includes("pew");
+    c.fillStyle = "#162d3a";
+    c.fillRect(-w * 0.36, -h * 0.28, w * 0.72, h * 0.32);
+    c.fillStyle = pew ? "#845437" : "#e1a46e";
+    c.fillRect(-w * 0.34, -h * 0.25, w * 0.68, h * 0.26);
+    const x = pew ? 0 : -w * 0.22;
+    c.translate(x, -h * 0.29);
+    c.scale(0.77, 0.77);
+    vignette(c, pair, time);
   } else if (kind === "table") {
     // Draw a place setting on the front apron.
     c.translate(-w * 0.23, -h * 0.5 + 10);
     c.scale(0.58, 0.58);
     vignette(c, pair, time);
   } else if (kind === "sofa" || kind === "bed") {
+    if (word === "chaise longue") {
+      c.fillStyle = "#162d3a";
+      c.beginPath();
+      c.roundRect(-w * 0.41, -h * 0.09, w * 0.89, h * 0.31, 9);
+      c.fill();
+      c.fillStyle = "#ffdc85";
+      c.beginPath();
+      c.roundRect(-w * 0.39, -h * 0.06, w * 0.85, h * 0.24, 7);
+      c.fill();
+      for (let i = 0; i < 4; i++) {
+        c.fillStyle = "#c68148";
+        c.fillRect(i * w * 0.17 - w * 0.15, -h * 0.05, 4, h * 0.23);
+      }
+    }
     c.translate(-w * 0.3, -h * 0.1);
     c.scale(0.82, 0.82);
     vignette(c, pair, time);
@@ -119,6 +153,16 @@ export function finishProp(c: CanvasRenderingContext2D, o: Idea, time: number) {
     c.translate(-w * 0.16, -h * 0.29);
     vignette(c, pair, time);
   } else if (kind === "ramp") {
+    c.strokeStyle = "#1784b2";
+    c.lineWidth = 4;
+    c.beginPath();
+    c.moveTo(-w * 0.45, h * 0.45);
+    c.lineTo(w * 0.46, -h * 0.4);
+    c.stroke();
+    for (let i = 0; i < 5; i++) {
+      const a = (time / 1450 + i / 5) % 1;
+      cutout(c, art.drop, w * (0.44 - 0.89 * a), h * (-0.43 + 0.84 * a), 15);
+    }
     c.translate(w * 0.29, h * 0.23);
     vignette(c, pair, time);
   } else if (kind === "bike" || kind === "cart" || kind === "tractor") {
@@ -140,7 +184,13 @@ export function finishProp(c: CanvasRenderingContext2D, o: Idea, time: number) {
     c.scale(0.52, 0.52);
     vignette(c, pair, time);
   } else if (word === "button") {
-    cutout(c, art[o.switchedOff ? "play" : "hand"], 0, 0, 18 + pulse);
+    cutout(
+      c,
+      art[o.switchedOff ? "play" : "hand"],
+      -w * 0.3,
+      o.switchedOff ? -h * 0.18 : h * 0.13,
+      14 + pulse,
+    );
   } else {
     const size = Math.min(1, w / 54, h / 46);
     c.scale(size, size);
