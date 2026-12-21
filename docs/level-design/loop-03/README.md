@@ -1,6 +1,6 @@
 # Loop 03 · Reading the six-player evidence
 
-The [discovery protocol](protocol.md) at `488ab57` was frozen before the timed host began at `b700085`. [Post-launch controls](rising-protocol.md) at `b4839ba` cover a separate mechanism check. [Panel size and spacing](comparison.md) at `f61cb71` fix the larger fresh sample before candidate comparison. All three use issue #3's simultaneous maker race. The control is the game released as `161b435`.
+The [discovery protocol](protocol.md) at `488ab57` was frozen before the timed host began at `b700085`. [Post-launch controls](rising-protocol.md) at `b4839ba` cover a [separate mechanism check](rising.md). [Panel size and spacing](comparison.md) at `f61cb71` fix the larger fresh sample before candidate comparison. All three use issue #3's simultaneous maker race. The control is the game released as `161b435`.
 
 ## Discovery records
 
