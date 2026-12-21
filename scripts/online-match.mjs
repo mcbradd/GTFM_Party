@@ -402,9 +402,10 @@ try {
           await waitForLayer("↑ Bank");
           await p.keyboard.press("w", {delay:90});
         }
-        // v7 moves the flag, not the bank. Keep the gear stop at the same
+        // v10 moves the flag, not the bank. Keep the gear stop at the same
         // ground position so the first log cannot block it on shifted turns.
-        const upperOffset = [0, 92, 116][((parseInt(code, 36) % 65536) + i) % 3];
+        const profile = (parseInt(code, 36) % 65536) * 6 + i;
+        const upperOffset = [24, 104, 124][(Math.floor(profile / 6) + profile) % 3];
         await p.waitForFunction(
           (shift) => Number(document.querySelector("#raceGoal").innerText.match(/→ (\d+)/)?.[1]) - shift < 2240,
           upperOffset,
@@ -565,8 +566,8 @@ try {
     });
     const link = agree(await all((p) => copy(p, "Copy course")), "Course disagreement");
     const hash = new URL(link).hash;
-    assert.ok(hash.startsWith("#race=7."), "All six clients must export the new terrain");
-    const layout = JSON.parse(decodeURIComponent(hash.slice("#race=7.".length)));
+    assert.ok(hash.startsWith("#race=10."), "All six clients must export the new terrain");
+    const layout = JSON.parse(decodeURIComponent(hash.slice("#race=10.".length)));
     assert.ok(
       layout.length === 5 &&
       layout[0] === (parseInt(code, 36) % 65536) * 6 + i &&
@@ -575,7 +576,7 @@ try {
         layout[2].some(([name]) => name === phrase),
       "Expected chalk and " + phrase + JSON.stringify(layout[2]),
     );
-    console.log("All six clients exported #race=7. for profile", layout[0]);
+    console.log("All six clients exported #race=10. for profile", layout[0]);
     const cards = agree(
       await all((p) => p.locator("section article").allInnerTexts()),
       "Scoreboard disagreement",
