@@ -4603,6 +4603,7 @@ export function painter(c: CanvasRenderingContext2D) {
       }
     }
     const markers: RaceMarker[] = [];
+    const keepClear: RaceMarker[] = [];
     // Pin a small chalk sack to the live pickup. Reserve its space when
     // arranging player numbers, even when all six cross the same spot.
     const supply = edition?.chalk?.body.translation() ?? edition?.chalkEdit?.bag;
@@ -4610,6 +4611,8 @@ export function painter(c: CanvasRenderingContext2D) {
       const unit = Math.max(1, (edition?.pixel ?? 1) * 0.88);
       const y = supply.y - 17 - 13 * unit;
       markers.push({ x: supply.x, y, left: 14 * unit, right: 14 * unit, height: 15 * unit });
+      keepClear.push({ x: supply.x, y, left: 18 * unit, right: 18 * unit, height: 15 * unit },
+        { x: supply.x, y: supply.y, left: 20, right: 20, height: 17 });
       c.save();
       c.translate(supply.x, y);
       c.scale(unit, unit);
@@ -4996,6 +4999,12 @@ export function painter(c: CanvasRenderingContext2D) {
       }
       if (edition?.seat !== undefined) drawRacer(edition.seat);
       const tags = raceTags(scene, markers, edition?.tagTop);
+      const local = tags.find(tag => tag.i === edition?.seat);
+      if (local && !scene.staging && !scene.sandbox && scene.terrain.path &&
+          local.p.x >= scene.terrain.mill && local.r.rested === bank) {
+        keepClear.push({ x: local.x, y: local.y, left: 32, right: 48, height: 18 },
+          { x: local.p.x, y: local.p.y, left: 36, right: 36, height: 46 });
+      }
       // Paint every connector before any badge so lines never cross the digits.
       c.save();
       c.lineWidth = 2;
@@ -5137,7 +5146,7 @@ export function painter(c: CanvasRenderingContext2D) {
       const focus = underPointer ?? selected ?? racer?.target ?? racer?.nearby;
       // The active sack has its own cue. The attachment label would cover it and the seat badge.
       if (focus && focus !== edition.chalk && focus.body.isValid() && focus.opacity >= 1)
-        focusedTag(c, focus, edition.tagTop ?? 0);
+        focusedTag(c, focus, edition.tagTop ?? 0, keepClear);
     }
   };
   return Object.assign(drawScene, {
