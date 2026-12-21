@@ -11,3 +11,53 @@
 The simulation owner runs `scripts/level-study/` and writes append-only events and compressed race records outside the deployable game. The analysis owner maintains this directory and `scripts/level-analysis.mjs`. The shared interface is the profile ID, the ordered six-seat race records, arm and block labels, and the hypothesis and verdict events. Independent QA checks fidelity against the real game. Runtime changes require a reviewed spec, a separate owner and the [public six-client proof](../production2/verification.md). No change to scoring, inputs or the lobby is implied by an experimental control.
 
 A recorded race is an automated observation. Calling a route readable or interesting is a design judgment. These runs cannot measure human enjoyment, typing or network behavior.
+
+## Read and reproduce a study
+
+Use the repository's Node version, npm ci and Playwright Chromium. Run commands from the checkout root. The example paths use the first loop. Each run and archive writes a **new** directory. Leave earlier evidence intact.
+
+```powershell
+$raw = 'C:\Projects\GTFM-level-evidence\loop-01'
+$archive = 'docs/level-design/loop-01/evidence'
+node scripts/level-analysis.mjs sample $raw
+node scripts/level-analysis.mjs summary $raw
+node scripts/level-analysis.mjs archive $raw $archive
+```
+
+Only `sample` reads an unfinished run. It reports the last completed level and ignores any later work. Summaries and archives require a terminal record, enough active time, matching record hashes and complete paired blocks. The analysis independently derives both dominance decisions and the six hypothesis outcomes from raw races. Independent QA covers host fidelity, clock accounting and scoring.
+
+The archive stores the exact chronological event ledger in `events.jsonl.gz`. It includes every hypothesis, test observation, note, verdict and raw file digest. The index identifies the source, seed, settings, script hashes and gameplay fingerprints. Detailed traces remain in the local raw directory under `levels/<profile>.jsonl.gz`. Read an individual case or regenerate it from its profile.
+
+```powershell
+$profiles = Get-Content "$archive/profiles.json" -Raw | ConvertFrom-Json
+$profile = $profiles[0]
+node scripts/level-analysis.mjs records $archive $profile
+New-Item -ItemType Directory -Force test-results | Out-Null
+"[$profile]" | Set-Content test-results/replay.json
+```
+
+Run the production simulator at the archived revision. If working in another checkout, use absolute paths for the profile file and new output directory. For an archived benchmark, add `--baseline`. Use the timer recorded in the index. Pass the entire archived profile list to regenerate every case.
+
+```powershell
+node scripts/level-study/run.mjs --profiles test-results/replay.json --seconds 45 --out test-results/replay --port 4551
+node scripts/level-analysis.mjs replay $archive test-results/replay
+```
+
+Use the analysis script from the reporting checkout for the second command. It checks the source tree and all supplied gameplay fingerprints. The fingerprint sorts arm and block order and omits only the machine-dependent wall timestamps and active intervals. The original raw digest still covers those fields. A single case establishes replay for that case alone.
+
+## Compare two builds
+
+Use identical profile files and timer settings on both revisions. Build each panel once. Reuse the common panel across all loops and allocate disjoint fresh offsets. Reserve later panels until the spec and implementation are frozen.
+
+```powershell
+node scripts/level-analysis.mjs panel 0 96 > test-results/common.json
+node scripts/level-analysis.mjs panel 96 96 > test-results/fresh-01.json
+node scripts/level-analysis.mjs panel 96 12 > test-results/long-01.json
+node scripts/level-study/run.mjs --profiles test-results/fresh-01.json --baseline --seconds 45 --out test-results/before --port 4552
+```
+
+Repeat on the candidate in its own checkout, using another port and output path. Repeat for the common panel and the fixed 12-room subsets of both panels at 120 seconds. Compare each pair of output directories with `node scripts/level-analysis.mjs compare <before> <after>`.
+
+The comparison refuses different timers, opening sets, layouts, seats, typing speeds or profile lists. It reports candidate minus reference, with 2,500 paired whole-room bootstrap resamples and a central 95% interval. Positive completion or close-route deltas and negative top-gap deltas point in the desired direction. Inspect changes in both directions, including outlier IDs. A zero interval on an unchanged sample cannot rule out rare effects elsewhere.
+
+All ratios are fractions. The baseline belongs to all rooms. Each diagnostic effect compares only rooms with that intervention against their paired baseline. Both `slow` and `slowFinished` use all seats in the denominator. Divide the latter by the former for the finish rate among racers below 30 WPM. Speed ranks run from slowest to fastest. Winner counts include ties. `closeRoutes` requires two different realized routes finishing within one second of first. `topGap` uses mean strict opponents beaten. The protocol specifies the other conditions and controls.
