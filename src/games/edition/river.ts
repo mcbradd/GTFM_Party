@@ -2722,6 +2722,7 @@ export function river(
     dropPressed: boolean,
     cargo = held(),
     sprint = false,
+    cpuTyping = false,
   ): Motion & { grounded: boolean } {
     // Exit marks a support for pass-through before the next collision mask
     // update. A ray inside its body must not launch a departing climber.
@@ -2899,7 +2900,9 @@ export function river(
     const knot = link && anchorPosition(link.first);
     const swinging = !hit && link && knot && link.first.body.isFixed() &&
       Math.hypot(p.x - knot.x, p.y - knot.y) >= link.length - 1;
-    const vx = swinging ? Math.max(-2 * pace, Math.min(2 * pace, v.x + direction * pace * 0.035))
+    // A typing CPU stands still relative to its support, even on ice.
+    const vx = cpuTyping ? ride + surface
+      : swinging ? Math.max(-2 * pace, Math.min(2 * pace, v.x + direction * pace * 0.035))
       : support?.friction === 0 ? v.x + (target - v.x) * 0.012 : target;
     hero.setLinvel({ x: vx, y: vy }, true);
     // Drive both sides of the grip so inertia doesn't add a second speed penalty.
@@ -3990,6 +3993,7 @@ export function river(
   }
   function race(
     inputs: readonly {
+      cpuTyping?: boolean;
       direction: number;
       vertical?: number;
       jump: boolean;
@@ -4156,6 +4160,11 @@ export function river(
     racers.forEach((r, i) => {
       if (r.finished) return;
       const m = inputs[i];
+      if (m.cpuTyping) {
+        r.stride = 0;
+        r.jumpBuffer = 0;
+        r.launchDrift = 0;
+      }
       if (r.impactTicks) r.impactTicks--;
       r.activeTool = r.rising?.manual ? undefined : r.rising?.tool;
       // Push off the riverbed against a bank. Exiting the basin cannot
@@ -4340,6 +4349,7 @@ export function river(
         m.dropPressed,
         r.cargo?.item,
         r.sprint > 0,
+        m.cpuTyping,
       );
       if (r.jumpBuffer && !waitForLanding && (grounded || r.grace || r.fuel.length)) r.jumpBuffer = 0;
       else if (r.jumpBuffer) r.jumpBuffer--;

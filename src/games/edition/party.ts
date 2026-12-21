@@ -2996,6 +2996,7 @@ export async function play() {
           down = false;
         const racer = scene.racers[s.i];
         racer.typing = !!(inputs && inputs[s.i][0] & typingBit);
+        const cpuTyping = s.control === "CPU" && racer.typing;
         if (inputs && s.control !== "CPU") {
           const mask = inputs[s.i][0];
           direction = Number(!!(mask & 2)) - (mask & 1);
@@ -3005,7 +3006,9 @@ export async function play() {
           take = !!(mask & 32);
           nextCargo = !!(mask & 64);
           nextDevice = !!(mask & (128 | previousDevice));
-        } else if (s.control === "CPU" && !racer.typing) {
+        } else if (cpuTyping) {
+          // Keep controls neutral until the draft is submitted.
+        } else if (s.control === "CPU") {
           const r = scene.racers[s.i],
             p = r.body.translation();
           const started = scene.buildsBySeat[s.i].length > 0;
@@ -3113,8 +3116,6 @@ export async function play() {
               ? dock === scene.terrain.far || dock === scene.terrain.path?.creek.right
               : ride.progress >= 1);
           }
-        } else if (racer.typing) {
-          // Neutral controls preserve momentum, gravity and moving platforms.
         } else if (s.pad >= 0) {
           const pad = devices[s.pad];
           if (pad?.mapping === "standard") {
@@ -3151,6 +3152,7 @@ export async function play() {
           (Number(down) - Number(up)) * strength(stick ? Math.abs(touch.y) : (mask >> 25) & 15);
         const button = !!(mask & jumpButton);
         const move = {
+          cpuTyping,
           vertical,
           nextCargo: actionEdge(nextCargo, s.nextCargo),
           nextDevice: actionEdge(nextDevice, s.nextDevice),
