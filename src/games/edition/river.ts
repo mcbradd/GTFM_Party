@@ -277,6 +277,7 @@ export function crossingPiece(text: string) {
     if (!gear) return;
     return {
       ...gear,
+      rigidity: coursePiece(word)?.rigidity ?? gear.rigidity,
       name,
       word,
       fieldTool,

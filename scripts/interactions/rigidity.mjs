@@ -18,6 +18,14 @@ try {
     count++;
   }
   console.log(count, "placeable catalog entries checked");
+  const { toolNames, hooks } = await g.server.ssrLoadModule("/src/games/edition/raceTools.ts");
+  for (const word of [...toolNames.keys(), ...hooks]) {
+    const item = g.crossingPiece(toolNames.has(word) ? "equip " + word : word);
+    check(item);
+    const source = g.coursePiece(word);
+    if (source) assert.equal(item.rigidity, source.rigidity, word);
+  }
+  assert.equal(g.crossingPiece("equip spring").rigidity, 5);
   const scene = g.river(undefined, undefined, undefined, g.courseBounds);
   try {
     scene.lineUp();
