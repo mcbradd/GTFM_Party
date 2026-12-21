@@ -179,16 +179,20 @@ try {
   console.log("Undo and Remove freed the ladder. The race build blocked its maker and five rivals");
   await buildCrossing(shared.seats[2], "plank");
   await buildCrossing(shared.seats[4], "long zip line");
+  // The goal distance includes the summit's generation-specific offset.
+  const firstProfile = (parseInt(shared.code, 36) % 65536) * 6;
+  const alignment = (Math.floor(firstProfile / 6) + firstProfile) % 3;
+  const goalShift = [24, 104, 124][alignment] - [0, 92, 116][alignment];
   await shared.all(async (p, seat) => {
     // Neither creator takes their own route. Verify both action targeting
     // and physical support on a rival's build without a jump.
     await p.locator("article.mine small").filter({ hasText: "Zip" }).waitFor({ timeout: 5000 });
     if (seat < 3) await p.keyboard.press("e", { delay: 90 });
     else await p.keyboard.down("d");
-    await p.waitForFunction(() => {
+    await p.waitForFunction((shift) => {
       const distance = document.querySelector("#raceGoal").innerText.match(/→ (\d+)/);
-      return distance && Number(distance[1]) < 2400;
-    }, undefined, { timeout: 6000 });
+      return distance && Number(distance[1]) - shift < 2400;
+    }, goalShift, { timeout: 6000 });
   });
   console.log("P1–3 rode P5's zip line and P4–6 crossed P3's plank in the default room");
   await buildCrossing(shared.seats[1], "rocket boots");
