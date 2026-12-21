@@ -147,6 +147,10 @@ export function* buildPriorities(scene: Race, seat: number, lane: number, openin
       !own.some(item => item.fieldTool && slot(item.fieldTool) === "water"))
     yield swim();
   if (x > terrain.far + 20 + lane * 25 && !kit) yield pick("height");
+  // Meet at the foot of the mill before launching. The first accepted
+  // bag supplies all six by contact under shared builds.
+  if (!runner.chalk && runner.rested === bank && Math.abs(x - terrain.mill - 298) < 10 &&
+      scene.launchReady(runner, { x, y })) yield ["climbing chalk"];
   if (!creek) return;
   if (x > creek.left - 84 && x < creek.left && own.length < required) {
     if (onFoot) yield pick("land");

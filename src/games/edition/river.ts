@@ -512,10 +512,11 @@ export function river(
       tether: undefined as Line | undefined,
       ridden: new Set<Prop>(),
       tieGround: undefined as Point | undefined,
+      chalk: undefined as { item: Prop; doses: number } | undefined,
       rig: undefined as Prop | undefined,
       tools: new Map<Tool, Prop>(),
       activeTool: undefined as Tool | undefined,
-      rising: undefined as { tool: Tool; item?: Prop; manual: boolean; tick: number; rise: number; start: number; x: number; hook: Point } | undefined,
+      rising: undefined as { tool: Tool; item: Prop; tick: number; rise: number; start: number; x: number; hook: Point } | undefined,
       momentum: 0,
       strokes: 0,
       jetTicks: 0,
@@ -3899,7 +3900,7 @@ export function river(
       const { start, rise, x, hook } = r.rising;
       const axis = x + (hook.x - x) * Math.max(0, Math.min(1, (start - p.y) / rise));
       const grip = r.rising.tool === "climb";
-      if (down || (r.rising.manual && !up) ||
+      if (down || (r.rising.item.climbingChalk && !up) ||
           (grip ? !hasGrip(terrain, p, hook) : Math.abs(axis - p.x) > 24)) {
         r.rising = undefined;
         r.grace = r.jumpBuffer = 0;
@@ -3909,18 +3910,20 @@ export function river(
       if (!grip) alignment = Math.max(-walkSpeed, Math.min(walkSpeed, (axis - p.x) * 30));
     }
     const carryingLine = r.cargo?.item.attachmentPoint === "Multiple";
-    if (down || r.mode || (r.cargo && (!carryingLine || (r.rising && !r.rising.manual))) || r.layer) {
+    if (down || r.mode || (r.cargo && (!carryingLine || (r.rising && !r.rising.item.climbingChalk))) || r.layer) {
       r.rising = undefined;
       return;
     }
     if (!r.rising && r.grace && (jump || up) && !direction && !r.tether &&
         p.y + 24 > terrain.base + 5 && terrain.path) {
-      // Carrying the free end occupies the hand. Only the actual masonry
-      // can support that climb. With empty hands, Up does the same work.
+      // Terrain supplies geometry only. A loose end occupies the hands
+      // and never supplies grip, even after its first knot is tied.
       const gear = carryingLine ? undefined :
         r.rig ? "climb" : [...r.tools.keys()].find(k => highTools.has(k));
       if (gear && (!jump || (r.rig && firesLine(r.rig.name)))) return;
-      if (!gear && (!up || (!carryingLine && ((r.fuel.length && jump) || r.liftTicks)))) return;
+      if (!gear && (!up || (r.fuel.length && jump) || r.liftTicks)) return;
+      const item = gear ? r.rig ?? r.tools.get(gear) : r.chalk?.item;
+      if (!item) return;
       const tool = gear ?? "climb";
       const target = anchor(terrain, p, 0);
       if (target && Math.abs(target.x - p.x) < 32) {
@@ -3935,8 +3938,7 @@ export function river(
           const knot = anchorPosition(link.first);
           if (Math.hypot(p.x - knot.x, target.y + 24 - knot.y) > link.length) return;
         }
-        const item = gear ? r.rig ?? r.tools.get(gear) : undefined;
-        r.rising = { tool, item, manual: !gear, tick: 0, rise, start: p.y, x: p.x, hook: target };
+        r.rising = { tool, item, tick: 0, rise, start: p.y, x: p.x, hook: target };
         r.grace = r.jumpBuffer = r.liftTicks = 0;
         if (gear) {
           if (!r.rig) applyTool(r, seat, gear);
@@ -3944,6 +3946,8 @@ export function river(
             r.rig = undefined;
             r.tools.delete(gear);
           }
+        } else if (r.chalk && --r.chalk.doses === 0) {
+          r.chalk = undefined;
         }
       }
     }
@@ -3975,9 +3979,9 @@ export function river(
         if (moved < rise && t % 26 === 0) vy = -516;
         break;
       case "climb":
-        vy = !motion.item ? -225 : motion.item.fieldTool ? -348 - 170 * Math.sin(t / 6) :
+        vy = motion.item.climbingChalk ? -225 : motion.item.fieldTool ? -348 - 170 * Math.sin(t / 6) :
           -climbSpeed(motion.item.name, t);
-        if (vy < 0 && motion.item?.creator === seat) r.assists.add(motion.item.useKey);
+        if (vy < 0 && motion.item.creator === seat) r.assists.add(motion.item.useKey);
         break;
       case "step":
         vy = t % 24 < 16 ? -545 : 0;
@@ -4173,7 +4177,7 @@ export function river(
         r.launchDrift = 0;
       }
       if (r.impactTicks) r.impactTicks--;
-      r.activeTool = r.rising?.manual ? undefined : r.rising?.tool;
+      r.activeTool = r.rising?.tool;
       // Push off the riverbed against a bank. Exiting the basin cannot
       // depend on any particular build still being available.
       const at = r.body.translation();
@@ -4727,6 +4731,16 @@ export function river(
         if (single && !personal && winners.get(item) !== r) continue;
         if (personal && (!item.pickupOnly || r.usedPickups.has(item))) continue;
         if (objectLayer(item) !== r.layer) continue;
+        // A chalk bag supplies each racer once, including simultaneous
+        // contacts. Keep the prop for attribution after the final dose.
+        if (item.climbingChalk) {
+          if (!r.usedPickups.has(item) && r.shape.contactCollider(item.body.collider(0), 1)) {
+            r.usedPickups.add(item);
+            r.chalk = { item, doses: 6 };
+            impact.mark(item.body.translation(), "pickup");
+          }
+          continue;
+        }
         if (item.pickupOnly && (item.lootContainer || item.lootKind)) {
           if (
             !personal &&
@@ -4803,7 +4817,7 @@ export function river(
       // Only a used personal object counts, once. Shared props and
       // another player's creations never satisfy this requirement.
       for (const item of buildsBySeat[seat]) {
-        if (item.fieldTool) continue;
+        if (item.fieldTool || item.climbingChalk) continue;
         if (
           item === r.standing ||
           item === r.mode?.item ||

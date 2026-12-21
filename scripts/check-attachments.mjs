@@ -182,7 +182,12 @@ try {
       const start = r.body.translation();
       const up = { vertical: -1 };
       tick({ ...up, jump: true });
-      assert.ok(r.rising?.manual && !r.tether);
+      tick(up, 180);
+      assert.ok(!r.rising && !r.tether && r.rested === bank, "A loose end is not climbing gear");
+      assert.ok(s.buildCrossing(0, "climbing chalk", shared));
+      tick({}, 18);
+      tick({ ...up, jump: true });
+      assert.equal(r.rising?.item.word, "climbing chalk");
       for (let n = 0; n < 315 && r.rising; n++) tick(up);
       tick({}, 60);
       assert.ok(r.cargo?.item === coil && r.tieGround && r.body.translation().y < start.y - 300,
@@ -199,7 +204,7 @@ try {
         assert.ok(s.racers.every(p => p.rested === r.rested));
         assert.ok(s.racers.slice(1).every(p => !s.ropeAt(start, p) && !p.assists.size));
       }
-      assert.equal(r.assists.size, 1);
+      assert.equal(r.assists.size, 2);
     } finally {
       s.dispose();
     }

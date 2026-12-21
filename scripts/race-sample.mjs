@@ -100,7 +100,12 @@ await build({
         const ascent = r.tether ?? r.rising;
         if (ascent && ascent !== r.lastAscent) {
           const tool = r.tether?.tool ?? r.rising.item;
-          if (tool) {
+          if (!tool) throw Error("Unaided ascent at " + ticks);
+          if (tool.climbingChalk) {
+            if (!r.usedPickups.has(tool) || (r.chalk?.doses ?? 0) !== (r.lastDoses ?? 6) - 1)
+              throw Error("Missing chalk use at " + ticks);
+            r.lastDoses = r.chalk?.doses ?? 0;
+          } else {
             r.launched ??= new Set();
             if (r.launched.has(tool)) throw Error("Reused " + tool.name + " at " + ticks);
             r.launched.add(tool);

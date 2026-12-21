@@ -209,10 +209,20 @@ try {
     for (let i = 0; i < 12; i++) s.race(s.racers.map(() => idle));
     for (let i = 0; i < 30; i++)
       s.race(s.racers.map(() => ({ ...idle, vertical: -1, jump: i === 0 })));
-    assert.equal(pier.rising?.tool, "climb");
-    assert.ok(!air.rising && !air.tether && !pier.assists.size);
-    s.race(s.racers.map(() => idle));
-    assert.ok(!pier.rising, "A hand climb ends when Up is released");
+    assert.ok(!pier.rising && !air.rising && !air.tether && !pier.assists.size,
+      "Bare hands cannot climb a pier or an opening");
+    for (let i = 0; i < 720; i++) {
+      s.race(s.racers.map((_, seat) => ({ ...idle, vertical: -1, jump: i % 12 === seat })));
+      assert.ok(s.racers.every(r => !r.rising && !r.tether && r.rested === bank));
+    }
+    assert.ok(s.buildCrossing(0, "equip gloves"));
+    for (let i = 0; i < 120; i++) s.race(s.racers.map(() => idle));
+    s.race(s.racers.map(() => ({ ...idle, jump: true })));
+    assert.equal(pier.rising?.item, s.buildsBySeat[0][0]);
+    const landing = pier.rising.hook.y + 24;
+    for (let i = 0; i < 480; i++) s.race(s.racers.map(() => ({ ...idle, vertical: -1 })));
+    assert.equal(pier.rested, landing, "Spent gloves cannot climb a second pier");
+    assert.ok(!pier.rising);
     s.dispose();
   }
   // Press at the first possible grace tick, including the few frames
@@ -222,6 +232,9 @@ try {
     const tools = ["fan", "balloon", "wing", "pole", "ball", "rocket"];
     const launches = tools.map(() => 0);
     const climbs = tools.map(() => 0);
+    const chalk = coursePiece("climbing chalk");
+    assert.ok(chalk?.pickupOnly);
+    s.drop(chalk, { x: s.terrain.mill + 350, y: bank - 24 });
     for (const [i, r] of s.racers.entries()) {
       r.body.setTranslation({ x: s.terrain.mill + 350, y: bank - 24 }, true);
       assert.ok(s.buildCrossing(i, "equip " + tools[i]));
@@ -237,6 +250,7 @@ try {
         if (r.rising?.tick !== 1) continue;
         if (r.rising.tool === "climb") {
           assert.ok(hasGrip(s.terrain, r.body.translation(), r.rising.hook));
+          assert.equal(r.rising.item.word, "climbing chalk");
           climbs[i]++;
         } else launches[i]++;
         assert.equal(r.rested, floors[i], tools[i] + " refreshed lift during takeoff");
@@ -304,6 +318,7 @@ try {
       // each course, comparing each flight with that seat on foot.
       for (let pilotSeat = 0; pilotSeat < (fly ? 6 : 1); pilotSeat++) {
       const s = start(seed);
+      s.drop(coursePiece("climbing chalk"), s.startPoint);
       const rests = s.racers.map(() => new Set());
       const times = Array(6).fill(null);
       const log = Array(6).fill("");

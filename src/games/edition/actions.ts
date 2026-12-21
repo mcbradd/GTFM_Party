@@ -50,6 +50,7 @@ export function manualSprayer(item: Idea) {
 // Riding, carrying, standing and climbing are movement. Passive scenery
 // and checkpoints can serve all six seats without firing an action.
 export function activationKind(item: Idea): "once" | "passive" | "toggle" {
+  if (item.climbingChalk) return "passive";
   if (manualSprayer(item) || (item.pickupOnly && !item.keyType &&
       !item.lootKind && !item.lootContainer)) return "once";
   if (item.courseControl === "plate") return "passive";

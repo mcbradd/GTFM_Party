@@ -560,6 +560,7 @@ refine(
 );
 refine("canvas|sketchbook", { art: "canvas" });
 refine("paintbrush", { paint: "brush", color: "#fb6590" });
+nouns.set("climbing chalk", { ...nouns.get("chalk")!, w: 36, h: 30, color: "#fffbe5" });
 refine("pencil|chalk", { paint: "pen", color: "#484559" });
 refine("artist|painter|illustrator", { paint: "brush" });
 refine(
@@ -2870,6 +2871,7 @@ export function legacyPlaceName(name: string, version: number) {
 }
 
 export type CoursePiece = ReturnType<typeof describe> & {
+  climbingChalk?: boolean;
   // Maker suggestions only. Each placed object has its own saved name.
   nextBuilds?: string[];
   // Retain the maker's words before matching colors and wiring are added.
@@ -3603,6 +3605,10 @@ function resolvePiece(
       piece = describe("normally-on", piece, true);
     const modifiers = piece.modifiers.map((m) => traits.get(m));
     const motorized = modifiers.includes("motorized");
+    if (piece.word === "climbing chalk") {
+      if (piece.modifiers.length) return;
+      return { ...piece, fixed: true, handling: "anchored", pickupOnly: true, climbingChalk: true };
+    }
     const fastener = attachmentPoint(piece.useKey, false, base.art) !== "Held";
     if (modifiers.includes("collectible") || (!fastener && !raceNoun(base) && cardSubject(piece.word, base))) {
       if (
