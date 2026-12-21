@@ -1,0 +1,56 @@
+{
+  "tree": "9153133e2164e919a8401a205e56f808baf36a3d",
+  "observer": "8442a9a2839a8dbe18f308f16043fe7cc071407de96c0cb8ea8cf17969b0b959",
+  "matches": 6,
+  "exact": 6,
+  "races": 36,
+  "eligible": 30,
+  "receipts": 184,
+  "maxDistance": 0.9270105361938477,
+  "launches": 1013,
+  "makers": 32,
+  "finish": 183,
+  "matched": {
+    "base": 12,
+    "trial": 12,
+    "stock": 12
+  },
+  "pairs": [
+    [
+      192467,
+      "base",
+      0,
+      "5afb0132d4acd93bcd92ff648ae57df18214f3cdfdb8194d90d4131c709dd10a"
+    ],
+    [
+      192467,
+      "base",
+      1,
+      "906a5c7f95f5b4766bf059ea68739dfcf0b8150614f64447a7607b66ac3eeb65"
+    ],
+    [
+      192467,
+      "stock",
+      0,
+      "e22d3c3746031f40c01a796331a6e5d81c9f1667e379b9fb21658b7c0656209e"
+    ],
+    [
+      192467,
+      "stock",
+      1,
+      "6f56aebdb9ad66e4b2980aa1734218e95b5b896dbf3e90f1857bf076cbe095cb"
+    ],
+    [
+      192467,
+      "trial",
+      0,
+      "b7de2d31492645691e0bf49e53fe752dd45c2ea556c438072046643c181889a6"
+    ],
+    [
+      192467,
+      "trial",
+      1,
+      "6945e724cbc0aa80443a18e58a068e78001066f973029dba84ccd6c27f350733"
+    ]
+  ]
+}
