@@ -1,0 +1,33 @@
+{
+  "src": "051a0e8216a733550eefba8738e053962584c6a7",
+  "shapes": 126,
+  "crests": 63,
+  "starts": 756,
+  "footRays": 1008,
+  "claims": 105,
+  "gripChecks": 882,
+  "parcelCycles": [
+    [
+      7,
+      true,
+      true,
+      true,
+      true
+    ],
+    [
+      8,
+      false,
+      true,
+      false,
+      true
+    ],
+    [
+      7,
+      true,
+      true,
+      true,
+      true
+    ]
+  ],
+  "bare": 63
+}
