@@ -462,9 +462,12 @@ try {
             continue;
           }
           const climb = !key && (pier || /↑ (Fire|Launch|Rope)/.test(goal));
+          // A log on the final bank can replace ↑ Leap with a directional
+          // jump. Keep steering through that input to avoid spending a kit.
+          const jump = key && goal.includes(key === "a" ? "Jump ←" : "Jump →");
           if (
             !climbing &&
-            (climb || goal.includes("↑ Bank") || goal.includes("↑ Leap")) &&
+            (climb || jump || goal.includes("↑ Bank") || goal.includes("↑ Leap")) &&
             Date.now() - lastJump > 400
           ) {
             if (climb) {
