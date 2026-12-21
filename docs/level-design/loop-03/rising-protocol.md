@@ -1,0 +1,19 @@
+# Can a committed launch still change course?
+
+This is a paired mechanism check on the third discovery stream. It contributes zero time to the hour and cannot change the [dominance rule or release standard](protocol.md). Early discovery included cases in which the ordinary approach collected the bag before launching while the two alternative approaches skipped it. Other misses involved a line whose departure moved a few units. The ordinary CPU also steers four tools toward a future landing. Preserve that approach and every original input through the launch to separate the steering effect.
+
+## Selection and controls
+
+Skip the first 48 rooms in the frozen discovery journal. Take the first three subsequently **completed** rooms per prior recipe 0–7 in order, regardless of launch, finish or intervention eligibility. That gives 24 rooms. Run their original ordinary course, challenge recipe and diagnostic raised course separately. Replay both blocks and all six seats through the simultaneous 45-second host with the original objectives, validated links, opening assignment, WPM, priorities, collision and scoring. The control must match every deterministic field in each archived `base`, `prior` and `stock` race. Track all six entrants through every contrast, including anyone who never steers, never launches, uses someone else's equipment or misses the flag.
+
+Only the **first** already recorded rising motion can be steered. Apply the existing flight study’s eligibility, step alignment bound and termination rules after launch. Require a present eligible shared bag on the same layer. Do not interrupt tethers, lines, wall climbing, receipt, a spent or unavailable pickup, a completed rise or a body more than 40 units above it. Change only horizontal requests. Preserve launch, typing, all other controls and ordinary landing decisions. All six seats adopt each policy in parallel. A changed rival can still alter a later arrival or shared claim. Record changes to actual launches and drafts, repeated placements and all lost contacts and finishes.
+
+* **Stock** reproduces the published controller.
+* **Straight** withholds horizontal steering during the eligible interval.
+* **Track** points toward the bag each tick, neutral within three units. This is a high-information upper comparison, with no assumption that a person can reproduce it.
+* **Cue** uses only a coarse left, center or right decision from the bag relative to the racer, sampled immediately at the start of the rise and then every 12 ticks. Hold that input between samples, neutral within 12 units. This matches the existing landing controller's dead zone. Aim ends on the same physical conditions as tracking.
+* **Late cue** follows ordinary steering for the first 12 ticks after launch before taking that first coarse reading, then acts like cue. This tests the cost of one missed input window at 120 ticks per second. Neither timing is a measured human response.
+
+## Predictions
+
+On the diagnostic set, track should recover more contacts **and** finishes than straight. Against stock, cue should retain at least half of track's positive net gain in **both** contacts and finishes there. A zero or negative gain for track on either outcome fails this second test. A 12-tick delay should reduce cue's net finish gain. On each of the ordinary and challenge sets, test separately whether cue leaves contacts, overall finishes and maker finishes at least level with stock. Report individual losses even with a positive total. Report prior-recipe and first-tool breakdowns, including fixed-line cases, to explain exceptions. Thresholds here judge these simulations only. The cue is a control input proxy. Testing whether an actual player can see and act on the target on a device would require a separate player-facing implementation check.
