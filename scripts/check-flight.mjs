@@ -223,6 +223,19 @@ try {
     for (let i = 0; i < 480; i++) s.race(s.racers.map(() => ({ ...idle, vertical: -1 })));
     assert.equal(pier.rested, landing, "Spent gloves cannot climb a second pier");
     assert.ok(!pier.rising);
+    // A private bag cannot equip a rival. Interrupted climbs spend a
+    // dose, and returning to the bag cannot refill the same racer.
+    assert.ok(s.buildCrossing(0, "climbing chalk", false));
+    for (let i = 0; i < 12; i++) s.race(s.racers.map(() => idle));
+    for (let dose = 6; dose > 0; dose--) {
+      assert.equal(pier.chalk?.doses, dose);
+      s.race(s.racers.map(() => ({ ...idle, vertical: -1 })));
+      assert.equal(pier.rising?.item, s.buildsBySeat[0][1]);
+      for (let i = 0; i < 60; i++) s.race(s.racers.map(() => idle));
+      assert.ok(!pier.rising && pier.rested === landing);
+    }
+    for (let i = 0; i < 240; i++) s.race(s.racers.map(() => ({ ...idle, vertical: -1 })));
+    assert.ok(!pier.chalk && !pier.rising && pier.rested === landing);
     s.dispose();
   }
   // Press at the first possible grace tick, including the few frames
@@ -259,7 +272,7 @@ try {
       if (s.racers.every(r => r.rested <= s.terrain.base)) break;
     }
     assert.deepEqual(launches, tools.map(() => 1), "Each kit gives exactly one launch");
-    assert.ok(climbs.every(n => n >= 6), "Each remaining rise requires physical grip");
+    assert.ok(climbs.every(n => n === 6), "Each remaining rise requires physical grip");
     assert.ok(s.racers.every(r => r.assists.size === 1 && r.rested <= s.terrain.base));
     s.dispose();
   }

@@ -182,10 +182,13 @@ try {
       const start = r.body.translation();
       const up = { vertical: -1 };
       tick({ ...up, jump: true });
+      assert.ok(!r.rising && !r.tether, "A single knot cannot start an ascent");
       tick(up, 180);
       assert.ok(!r.rising && !r.tether && r.rested === bank, "A loose end is not climbing gear");
       assert.ok(s.buildCrossing(0, "climbing chalk", shared));
       tick({}, 18);
+      assert.ok(s.racers.slice(1).every(p => !!p.chalk === shared));
+      assert.equal(r.assists.size, 1, "Collecting chalk alone gives no climbing credit");
       tick({ ...up, jump: true });
       assert.equal(r.rising?.item.word, "climbing chalk");
       for (let n = 0; n < 315 && r.rising; n++) tick(up);

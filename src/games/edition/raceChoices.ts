@@ -146,17 +146,18 @@ export function* buildPriorities(scene: Race, seat: number, lane: number, openin
   if (x > terrain.near && x < terrain.far - 60 && y > bank &&
       !own.some(item => item.fieldTool && slot(item.fieldTool) === "water"))
     yield swim();
+  // Secure a crossing before reserving a launch on the last short log.
+  if (creek && x > creek.left - 160 && x < creek.left && own.length < required &&
+      !own.some(item => item.fieldTool && slot(item.fieldTool) === "water")) {
+    if (onFoot) yield pick("land");
+    yield pick("river");
+  }
   if (x > terrain.far + 20 + lane * 25 && !kit) yield pick("height");
   // Meet at the foot of the mill before launching. The first accepted
   // bag supplies all six by contact under shared builds.
-  if (!runner.chalk && runner.rested === bank && Math.abs(x - terrain.mill - 298) < 10 &&
+  if (!runner.chalk && runner.rested === bank && Math.abs(x - terrain.mill - 320) < 10 &&
       scene.launchReady(runner, { x, y })) yield ["climbing chalk"];
   if (!creek) return;
-  if (x > creek.left - 84 && x < creek.left && own.length < required) {
-    if (onFoot) yield pick("land");
-    yield pick("river");
-    return;
-  }
   // Reserve credit for a future launch. Count a missed crossing only
   // after the actual physics effect, and recover before leaving the bank.
   const pending = kit && !runner.assists.has(kit.useKey);

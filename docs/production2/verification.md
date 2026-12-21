@@ -23,9 +23,9 @@ Investigate failed runs using the reported round and assertion. Separate connect
 
 Run `node scripts/check-build-claims.mjs` for class conflicts across maker placements, equipment, modified items, containers and both visibility settings. Replay the six-CPU fan and pump case with `node scripts/race-sample.mjs builds 1 3`. The sampler fails on duplicate build announcements or a second ascent using the same item.
 
-Run `node scripts/check-attachments.mjs` for coil physics, reach, ties and shared climbs. The online match checks one launch per finisher and the subsequent hand climb. In the rematch P2 ties a climbing rope on the quay, retrieves it, climbs the rock and fastens the other end.
+Run `node scripts/check-attachments.mjs` for coil physics, reach, ties and shared climbs. The online match checks contact with the maker’s climbing chalk, one launch per finisher and subsequent chalk use. In the rematch P2 ties a climbing rope on the quay, retrieves it, fails to climb with the loose end alone, then builds climbing chalk, climbs and fastens the other end.
 
-Run `node scripts/check-flight.mjs` to compare six seats on six seeds. The former diagonal flight attempt must hit terrain, recover and finish without beating the mean grounded time by more than 5%. The diagnostic also checks clear-air ascent, distinct impact responses and early jump presses before touchdown.
+Run `node scripts/check-flight.mjs` to compare six seats on six seeds. The former diagonal flight attempt must hit terrain, recover and finish without beating the mean grounded time by more than 5%. The diagnostic also checks bare hands, spent gloves, interrupted climbs, chalk depletion, clear-air ascent, distinct impact responses and early jump presses before touchdown.
 
 See [CPU race sampling](race-sampling.md) for the accelerated replay comparison, word counts and family checks.
 

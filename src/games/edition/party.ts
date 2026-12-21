@@ -765,6 +765,7 @@ export async function play() {
           scene.launchReady(runner, position) && target)
         hint += action;
     }
+    if (runner.chalk && !hint.includes("Hold ↑ Chalk")) hint += " · Chalk ×" + runner.chalk.doses;
     if (runner.impactTicks) hint += " · " + runner.impact;
     if (craft?.flying || runner.liftTicks || runner.powered) {
       const left = Math.max(0, Math.floor(ascent - runner.rested + position.y + 24));
@@ -2926,7 +2927,10 @@ export async function play() {
     let aim = goal.x;
     if (goal === scene.flag && r.rested > scene.terrain.base + 5) {
       const { grip, x } = ascentRoute(r);
-      aim = grip || !r.chalk ? x : x + (route - 2) * 12;
+      // Keep the rendezvous clear of the longest creek's log.
+      aim = grip ? x : !r.chalk ? scene.terrain.mill + 320 : x + (route - 2) * 12;
+      const log = scene.terrain.path?.solids.find(p => p.kind === "log");
+      if (log) aim = Math.max(aim, log.x + log.width + 22);
     }
     return { device, target, lock, goal, aim, route };
   }
@@ -2935,6 +2939,7 @@ export async function play() {
   const failed = seats.map(() => new Set<string>());
   let speeds: number[] = [];
   const nextBuild = Array(6).fill(0);
+  const chalkClaim = creationWords(crossingPiece("climbing chalk")!);
   function buildForCPUs() {
     // Rotate priority for same-tick requests without delaying anyone's start.
     const seed = scene.terrain.seed;
@@ -3108,7 +3113,10 @@ export async function play() {
             else if (Math.abs(aim - p.x) < 10 && r.grace) {
               direction = 0;
               const atMill = goal === scene.flag && r.rested > scene.terrain.base + 5;
-              up = !s.up && scene.launchReady(r, p) && (!atMill || !!r.chalk || !!scene.ropeAt(p, r));
+              const waiting = atMill && r.rested === bank && !r.chalk && !scene.ropeAt(p, r) &&
+                (drafts.some(d => d?.phrase === "climbing chalk") ||
+                  !scene.words.conflicts(chalkClaim).length);
+              up = !s.up && !waiting && scene.launchReady(r, p);
             }
           }
           if (p.y > bank && (r.grace || r.body.linvel().y >= -1) && Math.abs(scene.terrain.far - p.x) < 120)

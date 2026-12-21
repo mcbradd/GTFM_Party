@@ -403,6 +403,7 @@ try {
         );
         await p.keyboard.up("d");
         await p.waitForTimeout(200);
+        assert.match(await hud.innerText(), /Chalk ×6/, "Missed the maker’s chalk");
         await buildCrossing(p, gear[j]);
         await buildCrossing(p, kits[j]);
         let key = "";
