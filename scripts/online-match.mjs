@@ -411,10 +411,11 @@ try {
         let lastJump = 0, launches = 0, climbedPier = false, rodeLine = false;
         while (Date.now() < until) {
           const goal = await hud.innerText();
-          const distance = Number(goal.match(/[→←] (\d+)/)?.[1]);
+          const bearing = goal.match(/([→←]) (\d+)/);
+          const distance = Number(bearing?.[2]);
           const climbing = goal.includes("Climbing");
           const pier = goal.includes("Hold ↑ Chalk");
-          const mill = goal.includes("Mill");
+          const mill = goal.includes("Mill") || goal.includes("pier");
           const tolerance = mill ? 9 : 14;
           if ((mill || goal.includes("Heights")) && !climbing && !pier &&
               distance > tolerance && distance < 80) {
@@ -422,19 +423,20 @@ try {
               await p.keyboard.up(key);
               key = "";
             } else {
-              await p.keyboard.press(goal.includes("←") ? "a" : "d", {
+              await p.keyboard.press(bearing[1] === "←" ? "a" : "d", {
                 delay: Math.max(45, Math.min(145, distance * 2)),
               });
             }
             await p.waitForTimeout(210);
             continue;
           }
+          // Landings, stop and release prompts replace the horizontal bearing.
+          // Keep moving through the bank jump. At a true midpoint either mark works.
           const next =
             climbing || pier || goal.includes("↑ Rope") || goal.includes("↑ Jump") || distance <= tolerance
               ? ""
-              : goal.includes("←")
-                ? "a"
-                : "d";
+              : bearing ? (bearing[1] === "←" ? "a" : "d")
+                : goal.includes("↑ Bank") || goal.includes("Both piers · Stop at mark") ? "d" : "";
           if (next !== key) {
             if (key) await p.keyboard.up(key);
             if (next) await p.keyboard.down(next);
