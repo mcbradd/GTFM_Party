@@ -123,9 +123,14 @@ function transform(source,id){
   after("showCourse(maker);","reportDemo(false);");
   patch("const dt = Math.max(0, Math.min(0.1, (now - last) / 1000));","const dt = 1/60;");
   patch("}, 4000);","}, 1);");
+  // A rendered frame can straddle the observation boundary. Stop after
+  // the exact 120 Hz step. A natural last finish still reaches endRound.
+  after("tick(room ? masks : undefined);",`
+    if(demo && ticks===${censor} && !scene.racers.every(r=>r.finished)){
+      reportDemo(true);return;
+    }`);
   patch("const density = frameWorld();",`
     if(demo){
-      if(phase==="race"&&ticks>=${censor}){reportDemo(true);return;}
       if(phase==="race"||phase==="ready")queueMicrotask(()=>frame(performance.now()));
       else if(!(phase==="result"&&maker===5))setTimeout(()=>frame(performance.now()),1);
       return;
