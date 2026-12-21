@@ -759,7 +759,7 @@ export async function play() {
       const name =
         (devices.includes(target)
           ? String.fromCharCode(65 + devices.indexOf(target))
-          : actionLabel(target, !!runner.mode)) +
+          : raceAction(target, !!runner.mode)) +
         " · " +
         (target.issuedFrom ? target.name : target.word) +
         " ↻";
@@ -772,6 +772,10 @@ export async function play() {
         : "Round " + (maker + 1) + "/6 · " + finished + "/6 finished";
       if (title.textContent !== heading) title.textContent = heading;
     }
+  }
+  function raceAction(item: Prop, aboard: boolean) {
+    if (scene.busy(item) && (aboard || !modeFor(item) || item.liftRate)) return "Wait";
+    return actionLabel(item, aboard);
   }
   function hud() {
     if (phase === "result") return;
@@ -813,7 +817,7 @@ export async function play() {
     if (touchScreen) {
       const r = scene.racers[room?.seat ?? 0];
       const active = phase === "race" && !r.finished;
-      const action = active && r.target ? actionLabel(r.target, !!r.mode) : "";
+      const action = active && r.target ? raceAction(r.target, !!r.mode) : "";
       const cargo = r.cargo ? "Drop" : r.nearby ? "Grab" : "";
       touch.update(
         active && r.mode ? "Exit" : action,
@@ -874,7 +878,7 @@ export async function play() {
         phase === "race" && target
           ? actionKey +
             " " +
-            actionLabel(target, !!mode) +
+            raceAction(target, !!mode) +
             (device ? " " + device : "") +
             cycleHint(deviceOptions.length, "R", ".", "RB")
           : grab || mode
@@ -1400,7 +1404,7 @@ export async function play() {
     else showConflict("All climbing kits have been claimed");
   };
   function buildHint(built: Prop) {
-    if (built.fieldTool) return hints[built.fieldTool] + (highTools.has(built.fieldTool) ? " · One use" : " · Passive");
+    if (built.fieldTool) return hints[built.fieldTool] + (highTools.has(built.fieldTool) || built.fieldTool === "waterjet" ? " · One use" : " · Passive");
     if (firesLine(built.name)) return "One shot · Stop + Jump to hook · Everyone can climb the rope";
     if (rigs.includes(built.name)) return "One fast ladder climb · Jump at the rungs";
 

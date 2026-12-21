@@ -455,6 +455,7 @@ export function river(
       rising: undefined as { tool: Tool; tick: number; rise: number; start: number } | undefined,
       momentum: 0,
       strokes: 0,
+      jetTicks: 0,
       impact: "",
       impactTicks: 0,
 
@@ -1190,14 +1191,19 @@ export function river(
     if (item.doorway && item.passage === item.switchedOff) return true;
     return !!item.trip?.direction && (!item.switchedOff || item.doorway);
   }
+  function busy(item: Prop) {
+    return inTransit(item) || raceTick < (item.readyAt ?? 0);
+  }
   function toggleDevice(item: Prop) {
-    if (racers.length && !staging && (activationKind(item) !== "toggle" ||
-        inTransit(item) || raceTick < (item.readyAt ?? 0))) return false;
+    if (racers.length && !staging && (activationKind(item) !== "toggle" || busy(item))) return false;
     if (!changeState(item)) return false;
     // A switch has a press/release stroke. A sounding device also waits
     // for its note. Mechanical travel can keep the lock past this tick.
-    if (racers.length && !staging)
-      item.readyAt = raceTick + Math.ceil((item.instrument ? 0.6 : 0.25) / physicsStep);
+    if (racers.length && !staging) {
+      // The longest voice (gong) ends at 0.636s, including its final oscillator.
+      const duration = item.noise ? 0.65 : 0.25;
+      item.readyAt = raceTick + Math.ceil(duration / physicsStep);
+    }
     return true;
   }
   function changeState(item: Prop) {
@@ -3359,7 +3365,7 @@ export function river(
       if (item.liftRate) {
         // One car per shaft. Empty calls run to completion too. If both
         // ends call an unused lift together, start at the lower landing.
-        if (inTransit(item)) continue;
+        if (busy(item)) continue;
         const bottom = item.body.translation().y + item.h / 2;
         const lowest = Math.max(...list.map(({r}) => r.body.translation().y + 24));
         const from = Math.max(0, Math.min(1, (bottom - lowest) / item.h));
@@ -3578,7 +3584,10 @@ export function river(
         if (use("paddle")) vx = direction * (335 + 96 * Math.sin(t / 9));
         if (use("swim")) vx = direction * (358 + 30 * Math.cos(t / 4));
         if (use("float")) { vy = Math.min(vy, -188); vx += direction * 46; }
-        if (use("waterjet")) vx = direction * (t % 75 < 24 ? 554 : 266);
+        if (use("waterjet")) {
+          vx = direction * 554;
+          if (++r.jetTicks >= 24) r.tools.delete("waterjet");
+        }
         if (use("dive")) {
           vx = direction * 380;
           if (grounded && vy > -20) vy = -262;
@@ -3723,8 +3732,7 @@ export function river(
     const switches = activated.map((item, i) => {
       if (item && manualSprayer(item)) {
         const target = reachableFire(item, crossings[i].includes(item) ? crossings[i] : props);
-        if (!target || item.spent || fired.has(item) ||
-            (target.art === "hearth" && raceTick < (target.readyAt ?? 0))) return;
+        if (!target || item.spent || (target.art === "hearth" && busy(target))) return;
         item.spent = true;
         fired.add(item);
         showSpray(item, target);
@@ -4849,6 +4857,7 @@ export function river(
     },
     bounds,
     ropes,
+    busy,
     ropeAt,
     towerRoute,
     racers,

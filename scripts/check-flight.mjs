@@ -103,7 +103,7 @@ try {
   }
   {
     const s = start();
-    const bell = coursePiece("fixed tiny triggered bell");
+    const bell = coursePiece("fixed tiny triggered gong");
     s.drop(bell, {x:191, y:246});
     const tick = (use = false) => s.race(s.racers.map(() => ({ ...idle, use })));
     for (let i = 0; i < 12; i++) tick();
@@ -111,7 +111,11 @@ try {
     assert.equal(first.events.length, 1);
     assert.equal(first.events[0].users.length, 6);
     assert.equal(tick(true).events.length, 0);
-    for (let i = 0; i < 120; i++) tick();
+    for (let i = 0; i < 72; i++) tick();
+    assert.ok(s.busy(s.props[0]));
+    assert.equal(tick(true).events.length, 0, "Wait for the gong to finish");
+    for (let i = 0; i < 5; i++) tick();
+    assert.ok(!s.busy(s.props[0]));
     assert.equal(tick(true).events.length, 1);
     s.dispose();
   }
@@ -134,6 +138,22 @@ try {
     assert.equal(car.trip.progress, 1);
     tick({use:true});
     assert.equal(car.trip.direction, -1);
+    s.dispose();
+  }
+  {
+    const s = start();
+    const { ladder, bottom } = s.terrain.routes[0];
+    const r = s.racers[0];
+    r.body.setTranslation({ x: ladder, y: bottom - 24 }, true);
+    const tick = (jump = false) => s.race(s.racers.map((_,i) => ({ ...idle, jump: !i && jump })));
+    assert.ok(s.buildCrossing(0, "equip fan", true));
+    for (let i=0;i<12;i++) tick();
+    tick(true);
+    assert.equal(r.rising.tool, "fan");
+    assert.ok(!r.tools.has("fan"));
+    for (let i=0;i<240;i++) tick();
+    tick(true);
+    assert.ok(!r.rising, "No second launch after landing");
     s.dispose();
   }
   // Isolate contact at the truss, then clear sky off the starting bank.
