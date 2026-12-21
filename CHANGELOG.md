@@ -2,10 +2,18 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+510.1** · [99f2065](https://github.com/mcbradd/GTFM_Party/commit/99f2065530cabd568611a92664690c4cda1783d3) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50732470132) · Built 2026-12-21T05:04:49.226Z
+Verified **v0.1.2+511.1** · [9df5667](https://github.com/mcbradd/GTFM_Party/commit/9df5667b0053e31c1bfcbf8bf75a86664b741aae) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50736511815) · Built 2026-12-21T05:37:03.475Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-21 | [9df5667](https://github.com/mcbradd/GTFM_Party/commit/9df5667b0053e31c1bfcbf8bf75a86664b741aae) | Validate every placement role and terrain profile, free swimmers from aircraft barriers (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-21 | [830b579](https://github.com/mcbradd/GTFM_Party/commit/830b579730d98ed2ed6f4ca3f1ff0b544d72dbc1) | Exercise six-seat placement art, heat, clipping and ownership in Chromium (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-21 | [4f22e8f](https://github.com/mcbradd/GTFM_Party/commit/4f22e8f8c64e87c86dab1bd9bfccca4fabc9a2ec) | Exercise supported builds, planted steps, heat and shared launches with six racers (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-21 | [a603457](https://github.com/mcbradd/GTFM_Party/commit/a6034573f5bb8b74fb307ca251988de8bbc5c84b) | Keep stacked reactions visible and displace water before tall loads bottom out (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-21 | [dadd34a](https://github.com/mcbradd/GTFM_Party/commit/dadd34a0678b1b390e480ba75c8c557524077ae1) | Exercise six-seat terrain contacts, rooted crossings and step dismounts (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-21 | [6f4c4b8](https://github.com/mcbradd/GTFM_Party/commit/6f4c4b8e1b81f6bd534ac0e346fc4336a3773e2d) | Seat creek piers at the lip and show first bed contact (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-21 | [78a6e15](https://github.com/mcbradd/GTFM_Party/commit/78a6e15be40b636862c042aff0911f73e44f3543) | Draw rooted supports, world-space ladder rails and placement reactions (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-21 | [b4aee63](https://github.com/mcbradd/GTFM_Party/commit/b4aee63c894f72773d7dd1885aa2e65afa131f48) | Audit placement roles and require grounded race builds and step gear (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [99f2065](https://github.com/mcbradd/GTFM_Party/commit/99f2065530cabd568611a92664690c4cda1783d3) | Allow gear swaps and replace the CPU course sprint pickup with a parcel (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [7896ea3](https://github.com/mcbradd/GTFM_Party/commit/7896ea30f1940b82953eea0bbc3d686924e03ac2) | Let all six racers build without quotas and type on the shared clock (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [3bd50ec](https://github.com/mcbradd/GTFM_Party/commit/3bd50ec3959156ebdc404b87fdbeb0d65209d580) | Verify shared platform repair, exercise additional race actions and test refusal paths (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
