@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+512.1** · [7c1b24e](https://github.com/mcbradd/GTFM_Party/commit/7c1b24e7ecd6016d0f1a723b34f50770dd298b67) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50737571850) · Built 2026-12-21T05:45:09.837Z
+Verified **v0.1.2+513.1** · [847cf56](https://github.com/mcbradd/GTFM_Party/commit/847cf561b48c142b17916508697a1d509fceb102) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50739001075) · Built 2026-12-21T05:56:49.246Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-21 | [847cf56](https://github.com/mcbradd/GTFM_Party/commit/847cf561b48c142b17916508697a1d509fceb102) | Release draft word claims on Undo and Remove before racing (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [7c1b24e](https://github.com/mcbradd/GTFM_Party/commit/7c1b24e7ecd6016d0f1a723b34f50770dd298b67) | Keep each creation and its related words spent for the entire six-player level (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [9df5667](https://github.com/mcbradd/GTFM_Party/commit/9df5667b0053e31c1bfcbf8bf75a86664b741aae) | Validate every placement role and terrain profile, free swimmers from aircraft barriers (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-21 | [830b579](https://github.com/mcbradd/GTFM_Party/commit/830b579730d98ed2ed6f4ca3f1ff0b544d72dbc1) | Exercise six-seat placement art, heat, clipping and ownership in Chromium (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
