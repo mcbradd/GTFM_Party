@@ -31,6 +31,7 @@ const rotated = arm === "rotation" || arm === "varied";
 const startX = { start75: 75, start105: 105, start165: 165 }[arm];
 const sill = { sill16: 16, sill32: 32, wide16: 16, wide32: 32 }[arm];
 const cap = { cap1: 1, cap4: 4, cap8: 8, cap12: 12, lip12: 12 }[arm];
+const freight = arm === "freight";
 const upstream = arm.startsWith("wide") ? 280 : 290;
 const terrace = rotated || arm === "landing" || arm === "terrace92" || arm === "terrace116";
 function distance(key) {
@@ -41,6 +42,7 @@ function distance(key) {
 }
 assert(
   rotated ||
+    freight ||
     Number.isInteger(startX) ||
     Number.isInteger(sill) ||
     Number.isInteger(cap) ||
@@ -94,6 +96,14 @@ function transform(source, id) {
     if (startX) patch("x: near - 205,", `x: extended ? ${startX} : near - 205,`);
     // Append a rock to the shared physical terrain list. It participates in
     // placement, contacts, drawing, line casts and the usual obstacle check.
+    if (freight)
+      patch(
+        "] as const;\n  return { sections, creek, solids };",
+        `  ...([0, 4, 5].includes(index) ? [{ kind: "rock", attachmentPoint: "Single" as const,
+          rigidity: 10, x: 280, width: 60, y: bank - 16, bottom: bank }] : []),
+      ] as const;
+      return { sections, creek, solids };`,
+      );
     if (sill || cap)
       patch(
         "] as const;\n  return { sections, creek, solids };",
