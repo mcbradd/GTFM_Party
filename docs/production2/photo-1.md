@@ -1,5 +1,8 @@
 # Photo 1 race corrections · #3
 
+> [Generation 11](landscape.md) supersedes the earlier geography, traversal, finish conditions and route checks below. Preserve seed authority, replay, shared claims, camera and HUD requirements. Use the [current verification guide](verification.md) for fresh rounds. Millwater belongs to archived course links.
+
+
 ## Reference and scope
 
 The goal references **Photo 1.jpg** (1280 × 589, SHA-256

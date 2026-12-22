@@ -1,5 +1,8 @@
 # Round seeds and procedural Millwater · #3
 
+> [Generation 11](landscape.md) supersedes the earlier geography, traversal, finish conditions and route checks below. Preserve seed authority, replay, shared claims, camera and HUD requirements. Use the [current verification guide](verification.md) for fresh rounds. Millwater belongs to archived course links.
+
+
 The maker and five opponents need one new shared world for every automatic
 round. All six see the same banks, objects, supported routes, pickups and
 nonexclusive flag from their own cameras. They start together on one tick,

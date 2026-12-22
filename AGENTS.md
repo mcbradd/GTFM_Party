@@ -46,6 +46,8 @@ Preserve the [generated race rules and HUD budgets](docs/production2/race-creati
 
 Reuse existing systems only where they directly resolve a critical-path blocker. Local or two-player results cannot establish the multiplayer proof of concept.
 
+For terrain, movement, word effects or course links, follow the [landscape contract](docs/production2/landscape.md). Fresh and restarted rounds use the current generator. Keep old geometry behind explicit versioned links. Use the real slope and local water bounds for drawing, contacts, placement, navigation and recovery. Never assume a bank height or a tower. Compare normalized silhouettes across the seed range. Changing a hash, palette or position alone proves no variety. Keep actual movement tests for multiple solutions, denied one-item shortcuts, shared chains and all six finishers. A new effect needs a relevant environmental response and a check for unintended credit. Confirm the release with the [online proof](docs/production2/verification.md).
+
 Follow the [proof of concept plan](docs/production2/production.md) and [game spec](docs/production2/product.md) on #3. They supersede the old assignment lock, work queues and qualification gates. Build one playable interaction at a time. Until Alpha, keep verification to the unattended online match, required release checks and focused diagnostics for observed errors.
 
 Claim one issue per prototype. Record the intended behavior, paths you own and shared interfaces. Give each developer or agent a separate checkout. For example, in PowerShell from the main checkout

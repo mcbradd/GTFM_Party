@@ -1,5 +1,8 @@
 # Generated race creation and HUD · #3
 
+> [Generation 11](landscape.md) supersedes the earlier geography, traversal, finish conditions and route checks below. Preserve seed authority, replay, shared claims, camera and HUD requirements. Use the [current verification guide](verification.md) for fresh rounds. Millwater belongs to archived course links.
+
+
 The maker and five opponents race at once. Each controls a private draft,
 camera, actions and view of the standings. One host orders requests and
 physics on a common clock. Opening scores, typing, getting a refusal or

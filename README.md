@@ -31,7 +31,7 @@ Host a match for 1–6 players. Start early to fill open slots with CPU racers.
 
 1. Open [GTFM_Party](https://mcbradd.github.io/GTFM_Party/) on six devices. One player chooses **Host a match**. The other five enter the six-letter room code and choose **Join**.
 2. Each player takes one turn as maker. Type a phrase like `tiny crate` and place it on the course. Both timers are off by default. Choose **Start race** when you’re ready.
-3. All six race at once. Create as often as you like. Use three different creations of your own and complete the maker’s tasks to unlock the flag. Open the finish count for scores and your item list. On phones, touch anywhere on the left half of the playfield and drag to move. Drag farther to run and tap **Jump** with your right thumb. On a keyboard, use WASD or the arrow keys. Up or Space jumps. Down drops through platforms. Beat rivals for points. Finish your own course for a bonus point or lose five if you miss.
+3. All six race at once. Create as often as you like. Use a different creation of your own on each marked obstacle. Try `equip bike` on a hill, `equip paddle` in a lake or `equip fan` at a cliff. Complete the maker’s tasks and reach the right platform. Open the finish count for scores and your item list. On phones, touch anywhere on the left half of the playfield and drag to move. Drag farther to run and tap **Jump** with your right thumb. On a keyboard, use WASD or the arrow keys. Up or Space jumps. Down drops through platforms. Beat rivals for points. Finish your own course for a bonus point or lose five if you miss.
 
 [Full instructions](docs/play.md) · [Tools and developer console](#tools-and-developer-console)
 
