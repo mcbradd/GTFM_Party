@@ -62,7 +62,7 @@ export function raceRoom(
     <output aria-live="polite"></output><button id="startRoom" hidden>Start match</button>
     <p id="roomHelp">CPUs fill matches. Demo plays all six. Sandbox is free play without CPUs.<br>
     Join with 4 digits for Sandbox or 6 letters for a match.</p>
-    <a id="retryRoom" href="?online" hidden>Try again</a> <a id="leaveRoom" href="?party">Other modes</a>`;
+    <a href="?studio">Studio</a> <a id="retryRoom" href="?online" hidden>Try again</a> <a id="leaveRoom" href="?party">Other modes</a>`;
   document.body.append(dialog);
   dialog.oncancel = (e) => e.preventDefault();
   const form = dialog.querySelector("form")!;

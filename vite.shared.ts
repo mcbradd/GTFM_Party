@@ -62,7 +62,11 @@ export function gameConfig({
           return adapter ? "export { default } from " + JSON.stringify(adapter) : "export default {}";
         },
         transformIndexHtml(html, { path }) {
-          if (path.endsWith("/index.html")) return html.replaceAll("%GAME_PRODUCT%", product);
+          if (path.endsWith("/index.html")) {
+            return html
+              .replaceAll("%GAME_PRODUCT%", product)
+              .replace("%GAME_HEADING%", product === "GTFM_Party" ? "GTFM_<em>Party</em>" : product);
+          }
         },
         generateBundle() {
           this.emitFile({ type: "asset", fileName: "build.json", source: JSON.stringify(build) });

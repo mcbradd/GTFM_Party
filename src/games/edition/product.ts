@@ -22,6 +22,5 @@ export type PartyOptions = {
     portrait: (seat: number) => string;
     draw?: typeof courier;
   };
-  saveCourse?: (hash: string) => string;
   onResult?: (record: RoundRecord) => void;
 };

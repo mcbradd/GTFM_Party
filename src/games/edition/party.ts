@@ -30,6 +30,7 @@ import {
 } from "./raceLink";
 import { raceRoom } from "./raceRoom";
 import { sandboxCatchUp, sandboxHistory } from "./sandboxReplay";
+import { clearScene, pinnedWords, pinWord, saveScene, sceneSlots, unpinWord } from "./studioStorage";
 import {
   bank,
   courseBounds,
@@ -255,6 +256,12 @@ export async function play(options: PartyOptions = {}) {
    <button type="submit">Build</button><button type="button" data-piece="plank">Plank</button><button type="button" id="rig">Climb kit</button>
  </form>
  <p role="status"></p>
+ <dialog id="studioLibrary" aria-labelledby="studioTitle">
+   <h2 id="studioTitle">Saved Studio scenes</h2>
+   <p id="studioSlots"></p>
+   <ul aria-label="Saved scenes"></ul>
+   <form method="dialog"><button>Close</button></form>
+ </dialog>
  </main>`;
   document.body.hidden = false;
   const get = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
@@ -1126,33 +1133,100 @@ export async function play(options: PartyOptions = {}) {
 
   // Store each opening layout with the results awarded on that course.
   let opening = "";
+  let studioOpening = "";
   const rounds: RoundRecord[] = [];
   const resume = get<HTMLButtonElement>("#resumeMatch");
   // Preserve explicit editor, word preview and course links.
   const params = new URLSearchParams(location.search);
-  const studio = params.has("studio") && !!options.saveCourse;
+  const studio = params.has("studio");
   const online =
     studio || params.has("online") ||
     (!location.hash.startsWith("#race=") &&
       !["party", "object", "adjective"].some((key) => params.has(key)));
-  const saveScene = document.createElement("button");
-  saveScene.textContent = "Save scene";
-  saveScene.hidden = true;
+  const saveSceneButton = document.createElement("button");
+  saveSceneButton.textContent = "Save scene";
+  saveSceneButton.hidden = true;
+  const studioLibrary = get<HTMLDialogElement>("#studioLibrary");
+  const studioSlots = get("#studioSlots");
+  const savedScenes = studioLibrary.querySelector("ul")!;
+  const openStudio = document.createElement("button");
+  openStudio.textContent = "Saved scenes";
+  openStudio.hidden = !studio;
+  const pinDraft = document.createElement("button");
+  pinDraft.textContent = "Pin word";
+  pinDraft.hidden = true;
+  const pinned = document.createElement("select");
+  pinned.setAttribute("aria-label", "Pinned words");
+  pinned.hidden = true;
   const rewindScene = document.createElement("button");
   rewindScene.textContent = "Rewind scene";
   rewindScene.hidden = true;
   const routeSupplies = document.createElement("select");
   routeSupplies.setAttribute("aria-label", "Atlas supplies");
   routeSupplies.hidden = true;
-  copy.before(saveScene, rewindScene, routeSupplies);
-  saveScene.onclick = () => {
-    if (!saveScene.hidden && options.saveCourse) {
-      const hash = new URL(raceLink(display ?? scene)).hash;
-      status.textContent = options.saveCourse(hash);
-    }
+  copy.before(saveSceneButton, rewindScene, openStudio, routeSupplies, pinDraft, pinned);
+  function listSavedScenes() {
+    savedScenes.replaceChildren();
+    const slots = sceneSlots();
+    studioSlots.textContent = slots.filter(Boolean).length + " of " + slots.length + " slots used";
+    slots.forEach((entry, index) => {
+      if (!entry) return;
+      const row = document.createElement("li");
+      const title = entry.title || "Studio slot " + (index + 1);
+      const open = document.createElement("a");
+      open.href = "?studio" + entry.course;
+      open.textContent = "Open " + title;
+      const clear = document.createElement("button");
+      clear.textContent = "Clear";
+      clear.setAttribute("aria-label", "Clear " + title);
+      clear.onclick = () => {
+        clearScene(index);
+        listSavedScenes();
+      };
+      row.append(open, clear);
+      savedScenes.append(row);
+    });
+  }
+  openStudio.onclick = () => {
+    listSavedScenes();
+    studioLibrary.showModal();
+  };
+  saveSceneButton.onclick = () => {
+    if (!saveSceneButton.hidden) status.textContent = saveScene(new URL(raceLink(display ?? scene)).hash);
   };
   rewindScene.onclick = () => {
-    if (!rewindScene.hidden) location.assign("?studio" + new URL(opening).hash);
+    if (rewindScene.hidden) return;
+    const url = new URL(location.href);
+    url.hash = new URL(opening || studioOpening).hash;
+    history.replaceState(null, "", url);
+    location.reload();
+  };
+  function updatePins() {
+    const words = pinnedWords();
+    pinned.replaceChildren(new Option("Pinned words", ""), ...words.map((word) => new Option(word)));
+    pinned.hidden = !studio || phase !== "build" || !words.length;
+    pinDraft.textContent = words.includes(input.value.trim()) ? "Unpin word" : "Pin word";
+  }
+  input.addEventListener("input", () => {
+    if (studio) pinDraft.textContent = pinnedWords().includes(input.value.trim()) ? "Unpin word" : "Pin word";
+  });
+  pinDraft.onclick = () => {
+    if (pinDraft.hidden) return;
+    const phrase = input.value.trim();
+    if (!coursePiece(phrase)) {
+      status.textContent = "Type a valid course word to pin it.";
+      return;
+    }
+    if (pinnedWords().includes(phrase)) unpinWord(phrase);
+    else pinWord(phrase);
+    updatePins();
+  };
+  pinned.onchange = () => {
+    if (!pinned.value) return;
+    input.value = pinned.value;
+    input.dispatchEvent(new Event("input"));
+    input.focus();
+    pinned.selectedIndex = 0;
   };
   routeSupplies.onchange = () => {
     if (routeSupplies.hidden || !routeSupplies.value) return;
@@ -2054,7 +2128,7 @@ export async function play(options: PartyOptions = {}) {
     display = undefined;
     if (!maker) rounds.length = 0;
     cpuBriefing = "";
-    copy.hidden = manual.hidden = saveScene.hidden = rewindScene.hidden = routeSupplies.hidden = true;
+    copy.hidden = manual.hidden = saveSceneButton.hidden = rewindScene.hidden = routeSupplies.hidden = pinDraft.hidden = pinned.hidden = true;
     scene.dispose();
     scene = courseRiver();
     scene.lineUp();
@@ -2098,7 +2172,11 @@ export async function play(options: PartyOptions = {}) {
     second.textContent = dual ? "Remove arrows" : "Add arrows";
     parcel.hidden = input.hidden = undo.hidden = false;
     copy.hidden = false;
-    saveScene.hidden = !studio;
+    saveSceneButton.hidden = rewindScene.hidden = pinDraft.hidden = !studio;
+    if (studio) {
+      studioOpening = raceLink(scene);
+      updatePins();
+    }
     routeSupplies.hidden = routeSupplies.options.length < 2;
     const source = reuse
       ? new URL(reuse).hash
@@ -2114,6 +2192,7 @@ export async function play(options: PartyOptions = {}) {
         scene.lineUp();
       }
       if (room ? loadLayout(source) : openRace(scene, source)) {
+        if (studio) studioOpening = raceLink(scene);
         view.fit(scene);
         for (const p of scene.props) edits.push(() => scene.remove(p));
         if (scene.snackGoal) edits.push(() => (scene.snackGoal = 0));
@@ -2845,7 +2924,7 @@ export async function play(options: PartyOptions = {}) {
       checkpoint([], [], rematches);
     }
     opening = raceLink(scene);
-    copy.hidden = manual.hidden = saveScene.hidden = routeSupplies.hidden = true;
+    copy.hidden = manual.hidden = saveSceneButton.hidden = routeSupplies.hidden = rewindScene.hidden = pinDraft.hidden = pinned.hidden = true;
     deselect();
     closeEditor();
     view.clear();
@@ -2954,7 +3033,7 @@ export async function play(options: PartyOptions = {}) {
   window.onkeydown = (e) => {
     if (room?.watching) return;
     if (e.target === buildButton && e.code === "Space") return;
-    if (e.target instanceof Element && e.target.closest("#raceRoom, #scoreNow, #endRace, #exitSandbox")) return;
+    if (e.target instanceof Element && e.target.closest("#raceRoom, #scoreNow, #endRace, #exitSandbox, #studioLibrary")) return;
     if (catchingUp) return;
     if (e.target === crossingInput) {
       if (e.key === "Escape") crossingInput.blur();
@@ -3084,7 +3163,7 @@ export async function play(options: PartyOptions = {}) {
       "+1 per rival beaten. Ties give no advantage. Maker gets +1 for finishing or −5 for missing.";
     get("nav").hidden = false;
     go.hidden = !!room?.seat || studio;
-    saveScene.hidden = rewindScene.hidden = !studio;
+    saveSceneButton.hidden = rewindScene.hidden = !studio;
     copyMatch.hidden = !room || rounds.length !== 6;
     if (room?.seat) status.textContent += " P1 advances the match.";
     showCourse(maker);

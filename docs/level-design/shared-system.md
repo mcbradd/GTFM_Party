@@ -1,6 +1,6 @@
 # Shared environment and course tools
 
-The six-player match in GTFM_Party and Chibinauts runs the same world and handles every maker action through the same editor. Both releases use the entry at `src/main.ts` and the maker loop in `src/games/edition/party.ts`. The Chibinauts adapter supplies its feature pages, artwork and crew presentation, room route choices and Studio library. Those pages enter the common room or editor to play, inspect, save and rewind a course.
+The six-player match in GTFM_Party and Chibinauts runs the same world and handles every maker action through the same editor. Both releases use the entry at `src/main.ts` and the maker loop in `src/games/edition/party.ts`. The Chibinauts adapter supplies its feature pages, artwork and crew presentation, room route choices and Studio library. Those pages enter the common room or editor to play, inspect, save and rewind a course. Open **Studio** in either lobby to edit a course, pin phrases and save scenes to twelve browser slots. The slots are local to the current site. Copy a course link to move the scene to the other product.
 
 | Change | Source |
 | --- | --- |

@@ -95,7 +95,7 @@ canvas {
 main > :not(.field) {
   pointer-events: none;
 }
-main :is(button, a, input, textarea, #pieces, #crossingWords) {
+main :is(button, a, input, select, textarea, #pieces, #crossingWords) {
   pointer-events: auto;
 }
 .hud-space {
@@ -976,4 +976,26 @@ main:has(.touching):has(#crossing:not([hidden])) {
 }
 #scoreNow button {
   margin: 0.4em;
+}
+
+#studioLibrary {
+  width: min(28rem, 90vw);
+  max-height: 80dvh;
+  border: 1px solid #fff8df77;
+  border-radius: 10px;
+  background: #102636;
+  color: #fff8df;
+}
+
+#studioLibrary ul {
+  padding: 0;
+  list-style: none;
+}
+
+#studioLibrary li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  margin-block: 0.4em;
 }
