@@ -91,8 +91,8 @@ function point(value: unknown): Point {
   return { x: value[0], y: value[1] };
 }
 
-// Only a standalone replay reads its generated profile from the link.
-// In an online match all peers have already chosen it from the maker turn.
+// Only an explicit replay can select its map from the link. Online layouts
+// must match the seed already sent by P1 for the current turn.
 export function replayProfile(hash: string) {
   try {
     const index = layoutFrom(hash)?.data[0];

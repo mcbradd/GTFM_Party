@@ -2,7 +2,8 @@ import Peer, { type DataConnection } from "peerjs";
 import { devPanel, type MatchSettings, validSettings } from "./devPanel";
 import { portraitTest } from "./landscape";
 import { takeMapSeed } from "./mapSeed";
-import { courseProfile } from "./terrain";
+import { replayProfile } from "./raceLink";
+import { courseProfile, isCourseProfile } from "./terrain";
 import { names, portrait } from "./millwater";
 import type { PartyOptions, PartyRoute } from "./product";
 
@@ -56,7 +57,7 @@ type Receive = (seat: number, packet: unknown[]) => void;
 // sandbox P1 sequences seat changes alongside creation and movement.
 export function raceRoom(
   receive: Receive,
-  begin: (humans: number[], settings: MatchSettings) => void,
+  begin: (humans: number[], settings: MatchSettings & { mapSeed: number }) => void,
   changeSeat: (seat: number, active: boolean) => void,
   options: Options = {},
 ) {
@@ -97,7 +98,7 @@ export function raceRoom(
   dialog.querySelector("h2")!.textContent = options.title ?? "GTFM_Party";
   const atlas = dialog.querySelector<HTMLLabelElement>("#roomAtlas")!;
   const routeChoice = atlas.querySelector("select")!;
-  routeChoice.add(new Option("Room seed", "-1"));
+  routeChoice.add(new Option("Automatic", "-1"));
   for (const [i, route] of routes.entries()) routeChoice.add(new Option(route.name, String(i)));
   routeChoice.value = String(preferred);
   atlas.hidden = routes.length === 0;
@@ -227,9 +228,13 @@ export function raceRoom(
   }
   function launch(humans: number[], settings: MatchSettings) {
     if (closed || active) return;
+    // Sandbox retains its code-derived field. Every race, including a
+    // recovered seat or spectator, must receive P1's concrete selection.
+    const mapSeed = sandboxCode ? courseProfile(seed, 0) : settings.mapSeed;
+    if (!isCourseProfile(mapSeed)) return fail("Missing map seed. Refresh and rejoin.");
     active = true;
     dialog.close();
-    begin(humans, settings);
+    begin(humans, { ...settings, mapSeed });
   }
   let seed = 0;
   function selectedRoute(): number {
@@ -246,13 +251,18 @@ export function raceRoom(
     if (routeIndex >= 0) seed = routes[routeIndex].seed;
   }
   let hostSettings: MatchSettings | undefined;
-  function local(humans: number[], replay = false) {
-    const settings = panel.read(!replay);
+  const replay = replayProfile(location.hash);
+  function firstMap() {
+    return takeMapSeed({ replay, route: routeIndex >= 0 ? courseProfile(seed, 0) : undefined });
+  }
+  function local(humans: number[]) {
+    if (active || closed) return;
+    const settings = panel.read(replay === undefined);
     if (!settings) return;
     seed = Math.floor(Math.random() * 65536);
     setRoute(Number(routeChoice.value));
     seat = 0;
-    launch(humans, replay ? settings : { ...settings, mapSeed: takeMapSeed(courseProfile(seed, 0)) });
+    launch(humans, { ...settings, mapSeed: firstMap() });
   }
   dialog.querySelector<HTMLButtonElement>("#demo")!.onclick = () => local([]);
   dialog.querySelector<HTMLButtonElement>("#soloRace")!.onclick = () => local([0]);
@@ -272,7 +282,7 @@ export function raceRoom(
     }
     reservations.clear();
     setRoute(selectedRoute());
-    const settings = { ...hostSettings, mapSeed: takeMapSeed(courseProfile(seed, 0)) };
+    const settings = { ...hostSettings, mapSeed: firstMap() };
     beginPacket = ["begin", humans, settings, seed, routeIndex];
     send(beginPacket);
     for (const wire of observers) if (wire.open) wire.send(beginPacket);
@@ -283,7 +293,7 @@ export function raceRoom(
     sandboxCode = sandbox ? code : undefined;
     const key = !host && !sandbox && !watching ? matchingSeatKey(code) : undefined;
     if (host) {
-      hostSettings = sandbox ? sandboxSettings : panel.read();
+      hostSettings = sandbox ? sandboxSettings : panel.read(replay === undefined);
       if (!hostSettings) return;
     }
     panel.lock(host && !sandbox);
@@ -622,7 +632,7 @@ export function raceRoom(
   if (selector) queueMicrotask(() => dialog.querySelector<HTMLButtonElement>(selector)?.click());
   return {
     startStudio() {
-      local([0], location.hash.startsWith("#race="));
+      local([0]);
     },
     get route() {
       return routes[routeIndex];

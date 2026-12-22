@@ -48,7 +48,6 @@ import {
 } from "./river";
 import {
   type CourseGeneration,
-  courseProfile,
   currentCourseGeneration,
   isCourseProfile,
   raceSeconds as defaultRaceSeconds,
@@ -369,12 +368,13 @@ export async function play(options: PartyOptions = {}) {
   let maker = 0;
   let rematches = 0,
     roomSeed = wordPreview ? 0 : Math.floor(Math.random() * roomSeedCount);
-  let mapSeed: number | undefined;
+  // The lobby backdrop and word preview never consume a map selection.
+  let mapSeed = 0;
   let sandbox = false;
   let historyLog: ReturnType<typeof sandboxHistory> | undefined;
   let catchingUp: ReturnType<typeof sandboxCatchUp> | undefined;
   const courseRiver = (
-    profile = courseProfile(roomSeed, maker, rematches),
+    profile: number,
     generation: CourseGeneration = currentCourseGeneration,
   ) => river(undefined, undefined, playInstrument, courseBounds, profile, sandbox, generation);
   let scene = courseRiver(mapSeed),
@@ -1805,8 +1805,7 @@ export async function play(options: PartyOptions = {}) {
     return "";
   }
   function loadLayout(hash: string, previewOnly = false) {
-    const profile = studio ? replayProfile(hash) : mapSeed;
-    let fresh = courseRiver(profile, replayGeneration(hash));
+    let fresh = courseRiver(mapSeed, replayGeneration(hash));
     fresh.lineUp();
     if (!openRace(fresh, hash) || claimLayout(fresh.props, fresh.words)) {
       fresh.dispose();
@@ -1818,7 +1817,7 @@ export async function play(options: PartyOptions = {}) {
     if (fresh.terrain.generation !== currentCourseGeneration) {
       const upgraded = new URL(raceLink(fresh, currentCourseGeneration)).hash;
       fresh.dispose();
-      fresh = courseRiver(profile);
+      fresh = courseRiver(mapSeed);
       fresh.lineUp();
       if (!openRace(fresh, upgraded) || claimLayout(fresh.props, fresh.words)) {
         fresh.dispose();
@@ -2291,10 +2290,10 @@ export async function play(options: PartyOptions = {}) {
         return;
       }
       finish();
-    } else if (
-      !host && kind === "next" && phase === "result" &&
-      (value == null || isCourseProfile(value))
-    ) advance(undefined, value ?? undefined);
+    } else if (!host && kind === "next" && phase === "result") {
+      if (!isCourseProfile(value)) return room.fail("Invalid map seed. Refresh and rejoin.");
+      advance(value);
+    }
   }
   function launchRace() {
     lastHostStep = performance.now();
@@ -2371,7 +2370,7 @@ export async function play(options: PartyOptions = {}) {
     routeSupplies.hidden = routeSupplies.options.length < 2;
     const source = reuse
       ? new URL(reuse).hash
-      : !maker && location.hash.startsWith("#race=")
+      : turn() === 0 && location.hash.startsWith("#race=")
         ? location.hash
         : "";
     if (source) {
@@ -3210,7 +3209,7 @@ export async function play(options: PartyOptions = {}) {
         .join(" | ");
     else if (scene.snackGoal) status.textContent = snackBriefing();
   }
-  function advance(reuse?: string, seed?: number) {
+  function advance(seed: number, reuse?: string) {
     if (phase !== "result") return;
     mapSeed = seed;
     maker = (maker + 1) % 6;
@@ -3222,16 +3221,16 @@ export async function play(options: PartyOptions = {}) {
     build(reuse);
   }
   remix.onclick = () => {
-    if (!remix.hidden) advance(rounds[viewed].url);
+    if (remix.hidden || phase !== "result") return;
+    const url = rounds[viewed].url;
+    advance(takeMapSeed({ replay: replayProfile(new URL(url).hash) }), url);
   };
   go.onclick = () => {
     if (phase === "build") submitCourse();
     else if (phase === "result" && !room?.seat) {
-      const nextMaker = (maker + 1) % seats.length;
-      const nextMatch = rematches + Number(nextMaker === 0);
-      const seed = takeMapSeed(courseProfile(roomSeed, nextMaker, nextMatch));
-      room?.send(["next", turn(), seed ?? null]);
-      advance(undefined, seed);
+      const seed = takeMapSeed();
+      room?.send(["next", turn(), seed]);
+      advance(seed);
     }
   };
   window.onkeydown = (e) => {
@@ -3935,7 +3934,7 @@ export async function play(options: PartyOptions = {}) {
     if (studio) room.startStudio();
   } else {
     addFeatureLink();
-    if (!wordPreview && !location.hash.startsWith("#race=")) mapSeed = takeMapSeed(courseProfile(roomSeed, maker, rematches));
+    if (!wordPreview) mapSeed = takeMapSeed({ replay: replayProfile(location.hash) });
     build();
     requestAnimationFrame(frame);
   }
