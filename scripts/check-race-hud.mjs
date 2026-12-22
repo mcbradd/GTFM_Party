@@ -13,51 +13,8 @@ const site = new URL(process.env.SITE ?? server.resolvedUrls.local[0]);
 const browser = await chromium.launch();
 const failures = [];
 
-// The clipped inset draws the viewport, six exact position dots and six
-// displaced labels. Project the first dot back to the world canvas to check
-// the followed player's position even when every badge has moved aside.
-function observeMap() {
-  const ctx = CanvasRenderingContext2D.prototype;
-  const { rect, strokeRect, fillRect, fillText, restore } = ctx;
-  let area;
-  ctx.rect = function (x, y, w, h) {
-    if (this.canvas.id === "worldView") {
-      const { a, d, e, f } = this.getTransform();
-      area = {
-        left: a * x + e,
-        top: d * y + f,
-        right: a * (x + w) + e,
-        bottom: d * (y + h) + f,
-        dots: [],
-        labels: [],
-      };
-    }
-    return rect.call(this, x, y, w, h);
-  };
-  ctx.strokeRect = function (x, y, w, h) {
-    if (area) area.view = { x, y, w, h };
-    return strokeRect.call(this, x, y, w, h);
-  };
-  ctx.fillRect = function (x, y, w, h) {
-    if (area?.view && w === 3 && h === 3)
-      area.dots.push({
-        x: (x + w / 2 - area.view.x) / area.view.w,
-        y: (y + h / 2 - area.view.y) / area.view.h,
-      });
-    return fillRect.call(this, x, y, w, h);
-  };
-  ctx.fillText = function (text, ...args) {
-    if (area?.view) area.labels.push(text);
-    return fillText.call(this, text, ...args);
-  };
-  ctx.restore = function () {
-    if (this.canvas.id === "worldView" && area) {
-      if (area.view) window.raceMap = area;
-      area = undefined;
-    }
-    return restore.call(this);
-  };
-}
+import { generateLandscape } from "../src/games/edition/landform.ts";
+import { observeMap } from "./observe-race-map.mjs";
 
 const overlays = [
   "header",
@@ -122,7 +79,7 @@ async function exercise(width, height, minimum, demo = false) {
     );
     if (phase === "open" || phase === "rivals")
       assert.ok(ratio >= minimum, `${stamp} expected at least ${minimum * 100}% clear`);
-    assert.deepEqual(map.labels.sort(), ["1", "2", "3", "4", "5", "6"]);
+    assert.deepEqual(map.marks.map((m) => m.text).sort(), ["1", "2", "3", "4", "5", "6"]);
     assert.equal(map.dots.length, 6);
     const separated = (a, b) =>
       !a ||
@@ -211,14 +168,16 @@ async function exercise(width, height, minimum, demo = false) {
     assert.match(await goal.innerText(), /Made 0\b/);
     assert.doesNotMatch(await goal.innerText(), /Made \d+\s*\//);
     assert.match(await goal.innerText(), /Used 0\/3/);
-    // On 294336 the first bank starts just 175 units ahead. Five racers
-    // can legitimately occupy the brick's footprint at different frames.
-    // Walk onto clear quay behind the pack before testing a fixed build.
-    const distance = Number((await goal.innerText()).match(/→ (\d+)/)?.[1]);
+    // Move away from the pack using the local seat's exact map dot.
+    // On an unsolved obstacle the HUD gives a creation hint, not a distance.
+    const land = generateLandscape(294336);
+    const from = await page.evaluate(() => window.raceMap.dots[0].u);
     await page.keyboard.down("a");
-    await page.waitForFunction((from) =>
-      Number(document.querySelector("#raceGoal").innerText.match(/→ (\d+)/)?.[1]) > from + 90,
-      distance, { timeout: 3500 });
+    await page.waitForFunction(
+      (limit) => window.raceMap.dots[0].u < limit,
+      from - 90 / (land.right - land.left),
+      { timeout: 3500 },
+    );
     await page.keyboard.up("a");
     const input = page.getByLabel("Your crossing");
     if (portrait) {
@@ -285,8 +244,13 @@ try {
     [390, 844, 0.6],
     [1280, 720, 0.75],
   ]) {
-    await exercise(w, h, target);
-    if (w > h) await exercise(w, h, 0.7, true);
+    for (const demo of w > h ? [false, true] : [false]) {
+      try {
+        await exercise(w, h, demo ? 0.7 : target, demo);
+      } catch (error) {
+        failures.push(error.stack);
+      }
+    }
   }
   assert.deepEqual(failures, []);
 } finally {

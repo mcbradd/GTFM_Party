@@ -6,9 +6,11 @@ import { preview } from "vite";
 import { terrainReceipt } from "../src/games/edition/courseInspector.ts";
 import { bank, gap, generateTerrain, mapSeedCount } from "../src/games/edition/terrain.ts";
 
-const server = process.env.SITE ? undefined : await preview({
-  preview: { host: "127.0.0.1", port: 4518, strictPort: true },
-});
+const server = process.env.SITE
+  ? undefined
+  : await preview({
+      preview: { host: "127.0.0.1", port: 4518, strictPort: true },
+    });
 const site = new URL(process.env.SITE ?? server.resolvedUrls.local[0]);
 const browser = await chromium.launch();
 
@@ -16,7 +18,9 @@ const browser = await chromium.launch();
 // open in another tab must not overwrite the inspector with an older value.
 async function demoControls() {
   const context = await browser.newContext({
-    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
   });
   const phone = await context.newPage();
   const lobby = await context.newPage();
@@ -34,7 +38,25 @@ async function demoControls() {
     await phone.tap("#inspectTerrain");
     const seed = Number(await phone.innerText("#terrainMapSeed"));
     const field = generateTerrain(seed, bank, gap);
-    assert.equal(await phone.innerText("#terrainId"), terrainReceipt(field).id, "Demo rebuilt the wrong field");
+    assert.equal(
+      await phone.innerText("#terrainId"),
+      terrainReceipt(field).id,
+      "Demo rebuilt the wrong field",
+    );
+    const land = field.landscape;
+    assert.ok(land, "A fresh Demo must use the current landscape");
+    const inspector = phone.locator("#terrainInspector");
+    assert.match(await inspector.innerText(), /Lake width/i);
+    assert.doesNotMatch(await inspector.innerText(), /upper pier|creek/i);
+    assert.equal(
+      await phone.innerText("#terrainRiver"),
+      `${land.lake.right - land.lake.left} units`,
+    );
+    assert.equal(await phone.innerText("#terrainCreek"), `${land.start.y - land.finish.y} units`);
+    assert.equal(
+      await phone.innerText("#terrainOffset"),
+      land.challenges.map((c) => c.kind).join(" → "),
+    );
     return seed;
   };
   await inspect();
@@ -52,7 +74,7 @@ async function demoControls() {
   await lock.check();
   await restart.tap();
   assert.equal(await inspect(), 123456);
-  assert.ok(await stale.evaluate(el => el === document.activeElement));
+  assert.ok(await stale.evaluate((el) => el === document.activeElement));
   await lobby.bringToFront();
   await lobby.click("#demo");
   await lobby.click("#inspectTerrain");
@@ -90,6 +112,7 @@ try {
   const build = await page.request.get(new URL("build.json?verify=" + Date.now(), site).href);
   assert.ok(build.ok());
   const { sha, courseGeneration } = await build.json();
+  assert.equal(courseGeneration, 11);
   if (process.env.RELEASE_SHA) assert.equal(sha, process.env.RELEASE_SHA);
   site.searchParams.set("rev", sha);
   await demoControls();
@@ -135,9 +158,11 @@ try {
   const replay = new URL(site);
   replay.searchParams.set("online", "");
   replay.searchParams.set("action", "solo");
-  replay.hash = "race=" + courseGeneration + "." + encodeURIComponent(JSON.stringify([
-    77881, null, [], false, 0,
-  ]));
+  replay.hash =
+    "race=" +
+    courseGeneration +
+    "." +
+    encodeURIComponent(JSON.stringify([77881, null, [], false, 0]));
   await page.goto(replay.href);
   assert.equal(await inspect(), 77881);
   assert.equal(await page.getByRole("button", { name: "Restart demo" }).count(), 0);
@@ -159,7 +184,9 @@ try {
       assert.equal(seed, maximum, "Typed seed must apply to the next fresh map");
       assert.equal(await editor.locator(field).inputValue(), "");
       assert.equal(await draws(), 0, "Replays and explicit values must not draw");
-      await page.evaluate((n) => { window.numbers = [77881, 0, n, 10741, 25134]; }, maximum);
+      await page.evaluate((n) => {
+        window.numbers = [77881, 0, n, 10741, 25134];
+      }, maximum);
     } else {
       if (round === 3) assert.equal(seed, 25134, "Reject recent selections after unlocking");
       assert.ok(!seen.includes(seed), "Stuck entropy reused " + seed + " in turn " + (round + 1));
@@ -179,12 +206,19 @@ try {
   assert.equal(await draws(), 0);
   const demo = new URL(replay);
   demo.searchParams.set("action", "demo");
-  demo.hash = "race=8." + encodeURIComponent(JSON.stringify([
-    294336, null, [["fixed tiny triggered bell", 228, 84]], true, 0,
-  ]));
+  demo.hash =
+    "race=8." +
+    encodeURIComponent(
+      JSON.stringify([294336, null, [["fixed tiny triggered bell", 228, 84]], true, 0]),
+    );
   await page.goto(demo.href);
   await page.locator("time").filter({ hasText: "Ready" }).waitFor();
   assert.equal(await inspect(), 294336);
+  assert.equal(
+    await page.innerText("#terrainId"),
+    terrainReceipt(generateTerrain(294336, bank, gap, undefined, true, 8)).id,
+    "Replay must retain the explicit switch course, even if a fallback also uses a switch",
+  );
   await close();
   assert.match(await page.innerText("#raceGoal"), /switch/i, "Demo must honor explicit objectives");
   assert.equal(await draws(), 0);
@@ -198,6 +232,10 @@ try {
   await page.getByRole("button", { name: "Restart demo" }).click();
   await page.locator("header strong").filter({ hasText: "Round 1/6" }).waitFor();
   assert.equal(await inspect(), 1002, "Explicit restart must supersede the launch link");
+  assert.equal(
+    await page.innerText("#terrainId"),
+    terrainReceipt(generateTerrain(1002, bank, gap)).id,
+  );
   assert.ok(await editor.locator(lock).isChecked());
   for (const card of await page.locator("#standings article").allInnerTexts())
     assert.match(card, /· 0 pt/);
