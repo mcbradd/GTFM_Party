@@ -123,7 +123,10 @@ game. These cases changed the implementation and its checks.
   current ones. Derive the house and wheel collision volumes from the same
   generated dimensions as the drawing. Verify a real line hit. On a shorter
   crossing, dismount the zip line and reach the dry landing before checking
-  anchored builds. The live match on seed 41274 showed that wings can
+  anchored builds. On seed 236267 a fixed brick could be rejected when
+  other racers stopped on the same patch. Stop walkers at the bank
+  and place the smaller fixed brick on foot before equipping the bike.
+  The live match on seed 41274 showed that wings can
   clear a short channel without a bank prompt. Check actual progress
   beyond the far edge or jump at the prompt. Retain P6’s separate
   forced water recovery, grip, flight and summit checks.

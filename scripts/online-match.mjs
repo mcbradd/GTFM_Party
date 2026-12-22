@@ -280,6 +280,9 @@ try {
         const distance = document.querySelector("#raceGoal").innerText.match(/→ (\d+)/);
         return flag - Number(distance?.[1]) >= edge + 1;
       }, { flag: ground.flag.x, edge: ground.far }, { timeout: 8000 });
+      // Stop each walker as soon as they cross. Leaving right held through
+      // the claim tests can park a rival in the host's building space.
+      if (seat >= 3) await p.keyboard.up("d");
     } catch (error) {
       const detail = await p.locator("#raceGoal").innerText();
       throw Error("P" + (seat + 1) + " failed the shared crossing on profile " + ground.seed + " · " + detail, { cause: error });
@@ -303,12 +306,7 @@ try {
   });
   for (const alias of ["rope gun", "grappling gun", "grapnel", "harpoon gun", "equip gloves", "climbing rope", "fixed rope ladder"])
     await blocked(shared.seats[3], alias, ["Snip has already created the Zip line"]);
-  await buildCrossing(shared.seats[0], "equip bike");
-  for (const alias of ["cargo bicycle", "motorized scooter", "equip cycle"])
-    await blocked(shared.seats[3], alias, ["Pip has already created the Bike"]);
   // Exercise both the host and a guest beyond the CPU planning budget.
-  // Stop running before building so a placement stays on dry ground.
-  await shared.all((p) => p.keyboard.up("d"));
   // A short river can put the zip stop above the plank, still aboard.
   // Dismount and use the reserved clear landing for anchored builds.
   if ((await shared.host.innerText("#raceGoal small")).includes("Exit"))
@@ -316,9 +314,15 @@ try {
   await shared.host.keyboard.down("d");
   await shared.host.waitForFunction((limit) =>
     Number(document.querySelector("#raceGoal").innerText.match(/→ (\d+)/)?.[1]) <= limit,
-    ground.flag.x - ground.far - 95, { timeout: 3500 });
+    ground.flag.x - ground.far - 82, { timeout: 3500 });
   await shared.host.keyboard.up("d");
-  for (const phrase of ["brick", "bucket", "nail", "screw", "hinge", "latch"])
+  // The first log can start only 195 units from the bank. Place the
+  // smaller fixed brick on foot before equipping the faster bike.
+  await buildCrossing(shared.host, "tiny brick");
+  await buildCrossing(shared.seats[0], "equip bike");
+  for (const alias of ["cargo bicycle", "motorized scooter", "equip cycle"])
+    await blocked(shared.seats[3], alias, ["Pip has already created the Bike"]);
+  for (const phrase of ["bucket", "nail", "screw", "hinge", "latch"])
     await buildCrossing(shared.host, phrase);
   await blocked(shared.seats[5], "latch", ["Pip has already created the Latch"]);
   for (const phrase of ["ingot", "bolt", "staple", "washer", "rivet", "tape", "doubloon", "opal", "medal", "trophy"])
