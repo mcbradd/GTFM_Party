@@ -1,8 +1,9 @@
+import { generateLandscape, type Landscape } from "./landform.ts";
 import { rangeFor } from "./random.ts";
 import { field, galleries, pitch, rise } from "./collapse.ts";
-export const courseGenerations = [6, 7, 8, 9, 10] as const;
+export const courseGenerations = [6, 7, 8, 9, 10, 11] as const;
 export type CourseGeneration = (typeof courseGenerations)[number];
-export const currentCourseGeneration = 10;
+export const currentCourseGeneration = 11;
 export const roomSeedCount = 65_536;
 export type Biome = {
   name: string;
@@ -268,6 +269,23 @@ export function generateTerrain(
   extended = true,
   generation: CourseGeneration = currentCourseGeneration,
 ) {
+  if (extended && generation === 11) {
+    const landscape = generateLandscape(round);
+    const { start, finish, lake } = landscape;
+    return {
+      landscape, generation, biome, seed: round, index: round % biome.profiles.length,
+      start: { x: start.x + Math.floor(start.width / 2), y: start.y - 26 },
+      flag: { attachmentPoint: "Single" as const, rigidity: 3,
+        x: finish.x + Math.floor(finish.width / 2), y: finish.y - 50 },
+      bank: start.y, water: lake.water, riverbed: lake.floor, near: lake.left, far: lake.right,
+      // Older course adapters still use horizontal layers and mill parts.
+      path: undefined, shelves: [], ledges: [], shoals: [],
+      base: finish.y, mill: finish.x, upperOffset: 0,
+      house: { x: 0, y: 0, width: 0, height: 0, windows: 0 },
+      wheel: { x: 0, bottom: 0, size: 0 },
+      jumpAhead: () => false, layerBelow: () => 0,
+    };
+  }
   const index = round % biome.profiles.length;
   const procedural = extended && generation >= 9;
   const quay = rangeFor(round, 1);
@@ -355,6 +373,7 @@ export function generateTerrain(
     return false;
   }
   return {
+    landscape: undefined as Landscape | undefined,
     path,
     shelves,
     generation,

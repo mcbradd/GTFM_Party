@@ -9,6 +9,7 @@ export function terrainReceipt(terrain: Terrain) {
   const geometry = JSON.stringify([start, flag, near, far, path, shelves, ledges,
     ...(generation >= 9 ? [terrain.water, terrain.riverbed, terrain.house, terrain.wheel] : []),
     ...(generation >= 10 ? [terrain.shoals] : []),
+    ...(terrain.landscape ? [terrain.landscape] : []),
   ]);
   let checksum = 0x811c9dc5;
   for (let i = 0; i < geometry.length; i++) {

@@ -19,6 +19,7 @@ export type Landscape = {
   ground: Point[];
   lake: { left: number; right: number; water: number; floor: number };
   features: Feature[];
+  challenges: { kind: "hill" | "lake" | "cliff"; left: number; right: number; y: number }[];
 };
 
 // The upper lip owns an exact cliff coordinate. Check the whole footprint
@@ -65,6 +66,7 @@ export function generateLandscape(seed: number): Landscape {
   const weights = parts.map(() => shape(1, 12));
   let slack = finish.x - x - lengths.reduce((a, b) => a + b, 0);
   let weight = weights.reduce((a, b) => a + b, 0);
+  const challenges: Landscape["challenges"] = [];
   let lake!: Landscape["lake"];
   function plant(kind: Feature["kind"], centre: number, w: number) {
     const height = kind === "building" ? flora(132, 338) : flora(100, 285);
@@ -81,6 +83,7 @@ export function generateLandscape(seed: number): Landscape {
       const a = x + shelf, b = end - shelf;
       lake = { left: a, right: b, water: lip + shape(12, 36), floor: shape(402, 535) };
       vertex(x, lip);
+      challenges.push({ kind, left: a - 32, right: b, y: lip });
       vertex(a, lip);
       vertex(a, lake.floor);
       vertex(b, lake.floor);
@@ -91,6 +94,7 @@ export function generateLandscape(seed: number): Landscape {
       const high = shape(-1790, 190 - drop);
       const downhill = shape(0, 1);
       vertex(x, downhill ? high : high + drop);
+      challenges.push({ kind, left: x, right: end, y });
       vertex(end, downhill ? high + drop : high);
     } else if (kind === "village") {
       vertex(x, shape(-1730, 148));
@@ -104,6 +108,7 @@ export function generateLandscape(seed: number): Landscape {
       vertex(end, y);
     } else if (kind === "ridge") {
       const foot = shape(-740, 230);
+      challenges.push({ kind: "cliff", left: x, right: end, y: foot });
       vertex(x, foot);
       vertex(x + Math.floor(run * shape(28, 60) / 100), foot);
       vertex(x, foot - shape(310, 1050));
@@ -122,5 +127,5 @@ export function generateLandscape(seed: number): Landscape {
   }
   vertex(finish.x, finish.y);
   vertex(right, finish.y);
-  return { seed, left, right, top, bottom, start, finish, ground, lake, features };
+  return { seed, left, right, top, bottom, start, finish, ground, lake, features, challenges };
 }
