@@ -6,7 +6,7 @@
 
 [Critical-path work only](../../AGENTS.md#critical-path-only) is mandatory. **Two-player mode and local multiplayer are excluded.** Do not allocate time to them, even in parallel. Each player has an independent camera in the shared world. Sharing a device is optional and outside this milestone.
 
-The proof requires six independent online clients to join the same match, take turns creating challenges with words and objects, compete simultaneously on the same course and clock, and agree on individual results and the next maker through six rounds. Verify this unattended against the public build. CPU fill and single-browser demonstrations cannot establish online agreement.
+The proof requires six independent online clients in the same match. They must build their own solutions while competing simultaneously, then agree on the generated field, first finish, deadline, placements and misses through six rounds and a rematch. Verify this unattended against the public build. CPU fill and single-browser demonstrations cannot establish online agreement.
 
 Before selecting a task, identify what currently prevents the group from completing or evaluating that loop. Work only on a necessary step to remove that blocker. If none is established, investigate the core loop before scheduling changes. Apply the same rule to verification and delivery.
 
@@ -16,9 +16,9 @@ Before selecting a task, identify what currently prevents the group from complet
 | --- | --- | --- |
 | 1. Cross | Player camera, run and jump, gravity, solid plank, free placement, flag and instant reset. Start with crude shapes. | Can someone make the first crossing without being told where to click? |
 | 2. Improvise | Add a crate and change one property at a time. Add water motion, bounce, word combinations and editing in place. Try players’ own phrases beyond the examples. Use shared properties and specific exceptions from [the language research](language.md). Ship each necessary change separately. | Does someone try a second route by choice? What did they expect a word to do? |
-| 3. Interfere | Six players share one course and clock with individual cameras. Give each player independent control and finish credit. Rotate the maker and score against five rivals. | Can everyone read the race and act at once? Can the maker's invention backfire? Does the group want another round? |
+| 3. Race | Put six players on one generated course with individual cameras. Start together, require three distinct personal solutions and reverse the clock on the first valid finish. | Can everyone read the race and act at once? Can at least one racer finish each course? Which solutions work when a rival claims a tool first? |
 
-Build on the six couriers and individual finishes in the shared crossing. Reuse Classic's match and seat systems where applicable. Consult the [scoring baseline and timing evidence](scoring.md) when changing movement, input, objects or the clock. Bring objects into the shared round with clear ownership and attribution. Avoid dependencies on the handoff mode's single courier, target or global win state.
+Follow the [permanent race rules](scoring.md) when changing movement, input, objects or the clock. Preserve clear ownership and attribution. Leave the host and CPUs out of course editing.
 
 When an outcome is unclear, compare automated strategies and have agents independently assess the available cues. Use observed failures to select the next change. If one object wins every time, change its tradeoff or the terrain. Only add an interaction if its absence blocks the proof.
 
@@ -32,7 +32,7 @@ Stop the old work queues, including W003, qualification fixtures, staffing appro
 
 ## What would demonstrate the concept?
 
-Use the [unattended online match](verification.md) to establish maker rotation, simultaneous competition, independent objective credit, scoring and rematch. Compare strategies on word-built courses. Record when a combined property changes the action required, which alternatives work and when a maker's own plan backfires. Independently derive points from the observed finishes.
+Use the [unattended online match](verification.md) to establish simultaneous competition, independent objective credit, timing, seed rotation and rematch. Compare strategies on generated courses. Record when a combined property changes the action required and which alternatives work. Independently derive the deadline and places from the observed finishes.
 
 Use reproducible multiplayer evidence to decide what belongs in a vertical slice. Evaluate readability and replay potential through independent agent critique. Never wait for human participation. A scripted rematch shows that replay works. Enjoyment and purchase intent remain judgments. The final quality decision still requires all ten stakeholder agents to review the playable build.
 

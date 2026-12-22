@@ -9,7 +9,7 @@
 
 ## Live versions
 
-**[Play GTFM_Party online](https://mcbradd.github.io/GTFM_Party/)** — Start here for the current six-player proof of concept. Take turns building a course with words, then race all six players at once. Choose **Demo** to watch or **Solo** to race five CPU players.
+**[Play GTFM_Party online](https://mcbradd.github.io/GTFM_Party/)** — Start here for the current six-player proof of concept. Race across a changing landscape with five rivals. Type what you need to get over the hill, across the lake and up the cliff. Choose **Demo** to watch or **Solo** to race five CPU players.
 
 Choose **Sandbox** to build freely without CPUs or timers. Reuse any word. Friends can drop in anytime by entering the four-digit code and choosing **Join**.
 
@@ -30,8 +30,9 @@ Choose **Sandbox** to build freely without CPUs or timers. Reuse any word. Frien
 Host a match for 1–6 players. Start early to fill open slots with CPU racers.
 
 1. Open [GTFM_Party](https://mcbradd.github.io/GTFM_Party/) on six devices. One player chooses **Host a match**. The other five enter the six-letter room code and choose **Join**.
-2. Each player takes one turn as maker. Type a phrase like `tiny crate` and place it on the course. Both timers are off by default. Choose **Start race** when you’re ready.
-3. All six race at once. Create as often as you like. Use a different creation of your own on each marked obstacle. Try `equip bike` on a hill, `equip paddle` in a lake or `equip fan` at a cliff. Complete the maker’s tasks and reach the right platform. Open the finish count for scores and your item list. On phones, touch anywhere on the left half of the playfield and drag to move. Drag farther to run and tap **Jump** with your right thumb. On a keyboard, use WASD or the arrow keys. Up or Space jumps. Down drops through platforms. Beat rivals for points. Finish your own course for a bonus point or lose five if you miss.
+2. Read the bell or parcel task during **Ready**. All six start together on the left. Use WASD, the arrow keys or the floating thumbstick. Up or Space jumps. On a phone, drag on the left side to move and tap **Jump** on the right.
+3. Use a different creation of your own on each marked obstacle. Try `equip bike` on a hill, `equip paddle` in a lake or `equip gloves` at a cliff. Climbing requires your own gear. If another racer claims your idea, try another way up.
+4. Complete your tasks and reach the right platform. The clock counts up until the first finish, then down from that time. Finish before or at zero to place. After each race a fresh seed changes the course unless **Lock seed** is checked.
 
 [Full instructions](docs/play.md) · [Tools and developer console](#tools-and-developer-console)
 
@@ -41,22 +42,14 @@ Host a match for 1–6 players. Start early to fill open slots with CPU racers.
 
 ### Set the rules for your match
 
-The developer console is a small menu called **Dev panel**. You can play with the defaults or change the rules with a few clicks. No coding needed.
+Open **Dev panel** before hosting. Under **Items built by racers**, **All players** lets others use a bridge you build. **Creator only** keeps it private. In either case, climbing gear and personal progress belong to the creator.
 
-**Try a relaxed build and a quick race.** [Open the game](https://mcbradd.github.io/GTFM_Party/), expand **Dev panel** below **Join** and leave **Building time** off. Switch on **Race time** and enter `60` seconds. Choose **Host a match**. Each maker can take their time building, and all six players get one minute to race together.
-
-| Setting | What it changes |
-| --- | --- |
-| **Items built by racers** | With **All players**, anyone can use a bridge you build during the race. With **Creator only**, only you can see and use it. Everyone still races on the same course. |
-| **Building time** | When on, the countdown starts with the maker’s first edit. When it ends, the race starts with the last valid course the host received. |
-| **Race time** | When on, the race ends when everyone finishes or time runs out. With it off, the host can choose **End race** and then **Score now**. Anyone still racing counts as a miss. |
-
-The host (P1) chooses the rules for all six players before hosting. They carry over to rematches. Reload the game to start over with both timers off.
+Enter a **Map seed** to choose an opening course. Check **Lock seed** to repeat it across rounds and rematches. Leave it unchecked to get a new random course after each race.
 
 ### Save a course or see what passed
 
-- **Play a course again.** Choose **Copy course** while building or on the results screen. Save or share the link. It opens the same starting layout in round one with fresh scores.
-- **See a six-player test.** Open [Online match](https://github.com/mcbradd/GTFM_Party/actions/workflows/online-match.yml) and select a completed run with a green check. Its summary shows what each player scored as six automated players took turns building and racing.
+- **Play a course again.** Choose **Copy course** on the results screen to save the starting layout.
+- **See a six-player test.** Open [Online match](https://github.com/mcbradd/GTFM_Party/actions/workflows/online-match.yml) and select a completed run with a green check. Its summary records the results from six automated players racing together.
 - **Check a word.** The [item checker](docs/item-qa.md) shows how a creation looks and behaves. For example, does a shirt lift in the wind? The [repair tool](docs/item-qa.md#resolve-a-report) turns findings into tasks for a coding assistant and checks the fixes twice. Both tools run on a contributor’s computer. You can play without installing anything.
 
 ## Contribute yourself
@@ -89,7 +82,7 @@ Copy this into a GitHub-connected assistant. **Using a chat-only LLM?** Post `/j
 Contribute one missing noun or adjective to GTFM_Party for me using my GitHub account.
 Read https://raw.githubusercontent.com/mcbradd/GTFM_Party/main/docs/AI-CONTRIBUTOR.md
 and follow the connected assistant steps through public verification.
-Only proceed if the word is essential to proving the six-player maker loop.
+Only proceed if the word is essential to proving the six-player race.
 If that dependency is unclear or only serves two-player or local multiplayer,
 stop and explain why the assignment is out of scope. This overrides delivery steps.
 Use /join object on issue #5. Take the highest-ranked assignment the bot confirms.

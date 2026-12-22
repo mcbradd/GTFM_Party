@@ -1,5 +1,7 @@
 # Six CPU racers and shared word claims
 
+> These samples describe earlier courses and claim rules. For current generated races follow the [landscape](landscape.md), [timing and results](scoring.md) and [online proof](verification.md). Measure actual paths and successful finishes. A six-finisher sample does not make six finishes mandatory.
+
 For the current tower use the [Photo 1 checks](photo-1.md). Count actual landings and powered motion after the first launch. Early jumps at the river cannot identify an upper route.
 
 ## Historical family and course refactor
@@ -16,7 +18,7 @@ Each match shuffles the family order and rotates which families get first pick e
 
 The sampler records the ascent state 140 units above each gallery floor. The route comparison omits the opening ascent, where most single-use kits fire. Unassisted ballistic motion is grouped with springs. The baseline used the same sampling instrumentation. All six remaining races in the two new samples had five distinct upper routes. Both batches had zero overlapping claims among racer builds. All six CPUs built on tick zero in every race. The host rotates priority within the tick so racers can leave together. The most common winning family appeared on 24 winning racers in the first batch and 27 in the second. Several families contribute to each finish. Ties count each winner. These observations measure variety and outcomes, not universal strategy balance or enjoyment.
 
-Use the reproduction commands below with tags `final` and `holdout`. The online workflow separately checks real host ordering, conflicts, scoring and rotation with six clients.
+Use the reproduction commands below with tags `final` and `holdout`. The online workflow separately checks real host ordering, conflicts, finish times and seed changes with six clients.
 
 ## Earlier sampling
 

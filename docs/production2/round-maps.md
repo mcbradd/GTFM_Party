@@ -1,14 +1,6 @@
-# Round seeds and procedural Millwater · #3
+# Round seeds and generated courses · #3
 
-> [Generation 11](landscape.md) supersedes the earlier geography, traversal, finish conditions and route checks below. Preserve seed authority, replay, shared claims, camera and HUD requirements. Use the [current verification guide](verification.md) for fresh rounds. Millwater belongs to archived course links.
-
-
-The maker and five opponents need one new shared world for every automatic
-round. All six see the same banks, objects, supported routes, pickups and
-nonexclusive flag from their own cameras. They start together on one tick,
-control independent racers, compete for shared objects under existing ownership
-rules and receive individual finish credit. A draw never changes the maker,
-build budget, word claims, clock, three personal uses or scoring rules.
+All six race in one [shared landscape](landscape.md) with independent controls, cameras, objective credit and results. Use [the permanent race rules](scoring.md) for every new online, Solo and Demo round. Generation 11 supersedes the Millwater layouts below. Preserve earlier generators for explicit replay links.
 
 ## Audit of 8e8bbed4
 
@@ -49,32 +41,37 @@ Show **Next seed** separately from the finished course. Changing the lock
 on the results screen updates this preview. Advancing uses the preview
 without drawing again. Use
 [Web Crypto random values](https://www.w3.org/TR/webcrypto/#Crypto-method-getRandomValues)
-over the full existing 0–393215 range independently of room, maker and clock.
+over the full existing 0–393215 range independently of room and clock.
 Exclude the last twelve selections in the active session, including the
 previous round across match boundaries. Bound retries even with stuck entropy.
 An unlocked typed seed applies to a fresh launch or explicit Demo restart.
 It cannot override random rotation. A route selection applies only at launch. Locked
 Automatic captures the first draw. A locked value, including zero, repeats
 until changed or unlocked. Changes apply to future maps. An explicit saved
-course or remix uses its own seed and generation, independent of preferences.
+course replay uses its own seed and generation, independent of preferences.
 Do not silently reapply a launch link on rematch.
 
 Save valid numeric input even before blur. An invalid edit cannot commit
 a partial number. An idle lobby must observe newer preferences. In Demo,
 open **Seed**, enter a value and press **Restart demo** to start round one
-immediately with a clean scoreboard. Clearing the field requests a new
+immediately with fresh results. Clearing the field requests a new
 draw. Restart supersedes the opening replay. Hold automatic handoff while
 the inspector is open. The six-player lobby never exposes the Demo restart
 to a player in an ongoing shared race.
 
 Send the resolved integer with begin and ordered advances. Validate before
-changing worlds. Followers, spectators, recovered seats, previews, edits,
+changing worlds. Followers, spectators, recovered seats, previews,
 Ready, play, results and export reuse the agreed course. No local rerolls.
-Preserve the existing standalone legacy decoder and validate both old and
-upgraded placements on admission to a current race. A failed import must
-leave its source intact. Leave shared sandbox behavior alone.
+Validate historical placements against their original generation for replay.
+A failed import must leave its source intact. Leave shared sandbox behavior alone.
 
 ## 2. Generate the complete map
+
+Use the seed for the full [landscape](landscape.md), visible layers and [course objectives](../../src/games/edition/cpuCourses.ts). Every seat must agree on the hill, lake, cliff, scenery, left start, right finish and bell or parcel tasks. A fresh round must never fall back to a hand-authored obstacle layout. Compare the visible opening, normalized profile, obstacle order and destination across seeds. Check actual contacts, multiple legal solutions and at least one possible finisher. Verify all six clients on the [published revision](verification.md#round-maps) through results, seed change and rematch.
+
+## Historical generation 10 requirements
+
+The rest of this document records the Millwater implementation and its tests. Its maker workflow, traversal and scoring apply only to that historical record.
 
 Generation 10 uses the environment rules and full seed. Keep generations
 6–9 reproducible for old links. Reuse the existing
