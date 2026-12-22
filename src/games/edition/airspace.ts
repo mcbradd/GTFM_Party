@@ -1,6 +1,6 @@
 import { archRadius, foundation } from "./foundations";
 import R from "@dimforge/rapier2d-deterministic-compat";
-import { ceiling, pitch, rise, type Shelf } from "./collapse";
+import { ceiling, pitch, type Shelf } from "./collapse";
 import type { Point, Prop } from "./river";
 import type { Binding } from "./attachments";
 import type { generateTerrain } from "./terrain";
@@ -89,7 +89,7 @@ export function millGrips(t: Terrain, floorY: number, contact?: Point): Grips {
     if (cap.kind !== "mill" && cap.kind !== "viaduct") continue;
     for (const b of cap.bearings) {
       const ground = b.foot === "bank" || b.foot === "bed";
-      if ((ground ? t.base + rise : b.floor) !== floorY || floorY - cap.y > ascent) continue;
+      if ((ground ? t.bank : b.floor) !== floorY || floorY - cap.y > ascent) continue;
       for (const side of ["left", "right"] as const) {
         const center = b.x + (side === "left" ? -1 : 1) * pierOffset(cap);
         const at = contact ?? { x: center, y: floorY - 24 };
@@ -155,7 +155,7 @@ export function airspace(
 
   box(bounds.left, water, bounds.right - bounds.left, creek.floor - water, true);
   box(bounds.left, creek.floor, bounds.right - bounds.left, 60);
-  for (const p of path.solids) box(p.x, p.y, p.width, p.bottom - p.y);
+  for (const p of [...path.solids, ...t.shoals]) box(p.x, p.y, p.width, p.bottom - p.y);
   for (const p of t.ledges) box(p.x, p.y, p.width, 24);
   const [gates, deck, channel] = t.ledges;
   box(gates.x, gates.y, gates.width, t.base - gates.y);

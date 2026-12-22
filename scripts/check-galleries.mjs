@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { bank, checkCreationGap, gap, generateTerrain, mapSeedCount } from "../src/games/edition/terrain.ts";
 // On 53 the top rock provides a second launch surface. The former
 // 150-unit bank check accepts a shelf an ordinary jump from that rock.
-const close = generateTerrain(53, bank, gap);
+const close = generateTerrain(53, bank, gap, undefined, true, 9);
 const step = { y: Math.min(...close.path.solids.map(p => p.y)) - 70 };
 assert.ok(step.y < bank - 150);
 for (const lowShelf of [true, false]) {
@@ -43,7 +43,7 @@ for (const seed of [53, 294336, 294337, mapSeedCount - 1, ...Array.from({ length
   for (const generation of [6,7])
     assert.ok(!generateTerrain(seed, bank, gap, undefined, true, generation).shelves.some(p => p.kind === "balcony"));
 }
-console.log("Both sides of all six bays reachable after the first launch. Old geometries preserved.");
+console.log("Both sides of every generated bay reachable after the first launch. Old geometries preserved.");
 
 // For a movement or geometry change, exercise the admission check on
 // every supported seed and report the smallest margin.

@@ -661,7 +661,10 @@ try {
         }
         assert.match(await hud.innerText(), /↑ Jump/);
         assert.equal(launches, 1, "Expected one launch with " + kits[j]);
-        assert.ok(hops >= 20, "Expected actual upper gallery landings");
+        // The generated mill has three to six bays above the launch.
+        // Allow one supplied chalk climb to skip a bay.
+        const bays = field.shelves.filter(p => p.kind === "viaduct").length;
+        assert.ok(hops >= (bays - 1) * 4, "Expected actual upper gallery landings");
         assert.match(await hud.innerText(), /Used 3\/3/);
         assert.match(await hud.innerText(), /Reach the red flag/);
         if (j < 2) console.log("P" + (j + 1), "reached the upper mill with one", kits[j], "and", hops, "balcony jumps");

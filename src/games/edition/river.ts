@@ -474,7 +474,7 @@ export function river(
         creek.floor + 120,
       ),
     );
-    for (const { x, y, width, bottom } of terrain.path.solids)
+    for (const { x, y, width, bottom } of [...terrain.path.solids, ...terrain.shoals])
       world.createCollider(
         R.ColliderDesc.cuboid(width / 2, (bottom - y) / 2).setTranslation(
           x + width / 2,
@@ -678,7 +678,7 @@ export function river(
 
   const surfaces = [
     ...banks.map(([x, end]) => ({ x, width: end - x, y: bank, layer: 0 })),
-    ...[...(terrain.path?.solids ?? []), ...terrain.shelves].map(s => ({ ...s, layer: 0 })),
+    ...[...(terrain.path?.solids ?? []), ...terrain.shoals, ...terrain.shelves].map(s => ({ ...s, layer: 0 })),
     ...terrain.ledges,
   ];
   // A zip line includes two short end posts. Neither post can float over
@@ -725,7 +725,7 @@ export function river(
       top: bankLimit,
       bottom: Infinity,
     }));
-    for (const s of terrain.path?.solids ?? [])
+    for (const s of [...(terrain.path?.solids ?? []), ...terrain.shoals])
       blocked.push({
         left: s.x - w,
         right: s.x + s.width + w,

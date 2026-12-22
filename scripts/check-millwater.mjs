@@ -4,15 +4,24 @@ const seeds = process.argv.includes("--all-seeds") ? mapSeedCount : 128;
 let count = 0,
   surfaces = 0;
 for (let seed = 0; seed < seeds; seed++) {
-  const { shelves, near, far, water, riverbed, start, path, ledges, flag, mill } = generateTerrain(seed, bank, gap);
+  const { shelves, near, far, water, riverbed, shoals, start, path, ledges, flag, mill } = generateTerrain(seed, bank, gap);
   const check = (ok, p) => {
     if (!ok) throw Error(JSON.stringify({ seed, p }));
   };
   const seen = [];
+  const roots = shelves.filter(p => p.bearings[0].floor >= bank && p.x < 980);
+  check(!roots.map(s => s.kind).join().startsWith("crag,pine,crag"), "retired opening");
+  check(shoals.length >= 4 && shoals.every(s => s.x >= near && s.x + s.width <= far &&
+    s.y > water && s.y < riverbed && s.bottom === riverbed &&
+    (s.x + s.width < (near + far) / 2 || s.x > (near + far) / 2)), "shoreline");
   check(start.x < near && near < far && far < path.creek.left && path.creek.right < mill, path);
-  check(far - near > 280 * (2 * jumpSpeed / gravity + 10 / 120) + 28 && far - near <= 320, "span");
-  check(bank < water && water < riverbed && path.creek.floor === riverbed &&
+  check(far - near > 280 * (2 * jumpSpeed / gravity + 10 / 120) + 28 && far - near <= 342, "span");
+  check(water - bank > 44 && water < riverbed && path.creek.floor === riverbed &&
     riverbed - bank < recoverySpeed ** 2 / (2 * gravity) - 4, "recovery");
+  check(far - start.x <= 530 && near - start.x >= 175, "crossing and start space");
+  check(path.creek.left - far >= 200 && path.creek.right - path.creek.left >= 610 &&
+    path.creek.right - path.creek.left <= 790, "dock and creek");
+  check(path.sections.every((s, i) => !i || s.x > path.sections[i - 1].x), "section order");
   check(shelves.some(p => p.kind === "crag" && p.bearings.some(b =>
     b.foot === "bank" && Math.abs(start.x - b.x) <= 63)), "quay grip");
   check(path.solids.every(s => s.x > far + 184 && s.x + s.width < mill), "approaches");
@@ -61,7 +70,7 @@ for (let seed = 0; seed < seeds; seed++) {
     shelves.some((p) => p.kind === "arch" && p.bearings[0].floor - p.y === 144),
     seed,
   );
-  let floor = seen.at(-1);
+  let floor = seen.find(s => s.kind === "mill");
   check(floor.kind === "mill", floor);
   for (const p of ledges) {
     check(

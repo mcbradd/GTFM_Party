@@ -34,7 +34,12 @@ export function galleryStep(scene: Race, seat: number, route?: Route) {
   const r = scene.racers[seat];
   const { terrain } = scene;
   if (terrain.generation < 8 || r.layer || r.rested >= bank || r.rested <= terrain.base ||
-      r.rising || r.tether || r.mode || r.finished || hasAscentKit(r)) return;
+      r.rising || r.tether || r.mode || r.finished) return;
+  // A contested chalk pickup can arrive on a projecting balcony after
+  // takeoff. Walk the actual gallery until a main pier is available.
+  // Aiming for the ground-level pier out here can walk straight off it.
+  if (hasAscentKit(r) && !(r.chalk && terrain.shelves.some(s =>
+      s.kind === "balcony" && s.y === r.rested))) return;
   const p = r.body.translation();
   const cap = terrain.shelves.find(s => (s.kind === "mill" || s.kind === "viaduct") &&
     s.y < r.rested && s.bearings[0].floor >= r.rested);

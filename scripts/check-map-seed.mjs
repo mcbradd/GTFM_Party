@@ -3,7 +3,8 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { preview } from "vite";
-import { mapSeedCount } from "../src/games/edition/terrain.ts";
+import { terrainReceipt } from "../src/games/edition/courseInspector.ts";
+import { bank, gap, generateTerrain, mapSeedCount } from "../src/games/edition/terrain.ts";
 
 const server = process.env.SITE ? undefined : await preview({
   preview: { host: "127.0.0.1", port: 4518, strictPort: true },
@@ -31,7 +32,10 @@ async function demoControls() {
   const restart = phone.getByRole("button", { name: "Restart demo" });
   const inspect = async () => {
     await phone.tap("#inspectTerrain");
-    return Number(await phone.innerText("#terrainMapSeed"));
+    const seed = Number(await phone.innerText("#terrainMapSeed"));
+    const field = generateTerrain(seed, bank, gap);
+    assert.equal(await phone.innerText("#terrainId"), terrainReceipt(field).id, "Demo rebuilt the wrong field");
+    return seed;
   };
   await inspect();
   await field.fill("1000");
@@ -50,6 +54,15 @@ async function demoControls() {
   await field.fill(String(mapSeedCount));
   await restart.tap();
   assert.ok(await field.isVisible(), "Invalid seed cannot restart Demo");
+  // Photo 1. Repeat the actual landscape restart and verify geometry,
+  // including the same seed after intervening maps.
+  await phone.setViewportSize({ width: 804, height: 368 });
+  for (const seed of [1, 2, 8, 1]) {
+    await field.fill(String(seed));
+    await restart.tap();
+    assert.equal(await inspect(), seed);
+    assert.equal(await field.inputValue(), "");
+  }
   await field.fill("0");
   await restart.tap();
   assert.equal(await inspect(), 0);

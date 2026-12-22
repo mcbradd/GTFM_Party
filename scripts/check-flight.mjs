@@ -11,7 +11,9 @@ const server = await createServer({
 });
 try {
   const { river, courseBounds, bank } = await server.ssrLoadModule("/src/games/edition/river.ts");
-  const start = (seed = 1, generation) => {
+  // This map has an open left margin, a quay grip and a midstream
+  // trestle, the contacts used by the isolated aircraft and line tests.
+  const start = (seed = 135, generation) => {
     const s = river(undefined, undefined, undefined, courseBounds, seed, false, generation);
     s.lineUp();
     s.startRace();
@@ -102,7 +104,7 @@ try {
   const { coursePiece } = await server.ssrLoadModule("/src/games/edition/words.ts");
   // On seed 113910 P4 landed with the capsule supported just past the
   // lip after a jet launch. The center ray alone still reported the bank.
-  for (const version of [8, undefined]) {
+  for (const version of [8, 9, undefined]) {
     const s = start(113910, version);
     const r = s.racers[3];
     const lip = s.terrain.shelves.find(p => p.kind === "balcony" &&
@@ -120,8 +122,8 @@ try {
   }
   // On this course the last timber projects beyond the next deck on
   // opposite sides of two galleries. A vertical jump alone lands back on it.
-  for (const version of [8, undefined]) {
-    const s = start(294336, version);
+  for (const version of [8, 9, undefined]) {
+    const s = start(version === undefined ? 1 : 294336, version);
     const edges = version === 8 ? [
       { seat: 0, x: 3188, timber: -314, cap: -376 },
       { seat: 5, x: 2769, timber: -1064, cap: -1126 },
@@ -166,7 +168,14 @@ try {
     s.drop(coursePiece("fixed crate"), { x: -90, y: 190 });
     const nearest = s.props.at(-1);
     assert.ok(castLine(from, to, s.props, false, 0)?.item === nearest, "Near crate must win");
-    const above = { x: 450, y: water - 10 }, below = { x: 450, y: riverbed + 10 };
+    const middle = (s.terrain.near + s.terrain.far) / 2;
+    const above = { x: middle, y: water - 10 }, below = { x: middle, y: riverbed + 10 };
+    // The far shore also carries the submerged trestle. Cast on the open side.
+    for (const tread of s.terrain.shoals.filter(p => p.x < middle)) {
+      const x = tread.x + tread.width / 2;
+      const hit = castLine({ x, y: water }, { x, y: riverbed + 5 }, [], true, 0);
+      assert.equal(Math.round(hit.point.y), tread.y, "Submerged step contact");
+    }
     assert.equal(Math.round(castLine(above, below, [], false, 0)?.point.y), water);
     assert.equal(Math.round(castLine(above, below, [], true, 0)?.point.y), riverbed);
     const r = s.racers[0];
@@ -528,8 +537,8 @@ try {
             return idle;
           }
           if (r.rested < 0) rests[i].add(r.rested);
-          if (x > 752 && own.length === 1) s.buildCrossing(i, gear[i]);
-          if (x > 1040 && own.length === 2) s.buildCrossing(i, pilot ? craft[i] : kits[i]);
+          if (x > s.terrain.far + 56 && own.length === 1) s.buildCrossing(i, gear[i]);
+          if (x > s.terrain.far + 132 && own.length === 2) s.buildCrossing(i, pilot ? craft[i] : kits[i]);
           if (
             ["Crash landing", "Engine blew", "Bounced off", "Lift spent · find a ledge"].includes(
               r.impact,

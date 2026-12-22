@@ -3,6 +3,7 @@ import { build, preview } from "vite";
 import { chromium } from "playwright";
 import { writeFileSync, appendFileSync, mkdirSync } from "node:fs";
 import assert from "node:assert/strict";
+import { generateTerrain, bank, gap } from "../src/games/edition/terrain.ts";
 // PHOTO_PROOF=1 node scripts/race-sample.mjs photo-1
 // Reproduce six fixed maps starting at 294336 for Photo 1. The instrumented
 // sampler controls map draws separately from the room's CPU typing seed.
@@ -18,12 +19,13 @@ function checkPhotoRound({ seed, maker, refusal, racers }, round) {
   assert.equal(seed, roomSeed * 6 + round, "Unexpected profile");
   assert.equal(maker, round);
   assert.equal(racers.length, 6);
+  const tiers = generateTerrain(seed, bank, gap).shelves.filter(s => s.kind === "viaduct" || s.kind === "mill").length;
   assert.ok(refusal?.rejected, "Did not exercise P1's rejected duplicate");
   for (const [seat, r] of racers.entries()) {
     const who = "Map " + seed + " P" + (seat + 1);
     assert.ok(Number.isInteger(r.finish) && r.finish > 0, who + " missed the flag");
     assert.ok(new Set(r.personal).size >= 3, who + " needs three distinct personal uses");
-    assert.equal(r.route.length, 7, who + " incomplete ascent");
+    assert.equal(r.route.length, tiers, who + " incomplete ascent");
     assert.ok(r.route.every(Boolean), who + " missing physical route evidence");
     assert.ok(r.launches.some(l => l.action === r.route[0]), who + " unverified first launch");
   }

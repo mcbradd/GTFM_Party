@@ -1,6 +1,8 @@
 // Inspect the public Demo at the game-area size in Photo 1. No simulated inputs
 // or test-only state in the game. Use SITE for a published build.
 import assert from "node:assert/strict";
+import { bank, gap, generateTerrain } from "../src/games/edition/terrain.ts";
+import { ceiling } from "../src/games/edition/collapse.ts";
 import { chromium } from "playwright";
 import { preview } from "vite";
 
@@ -110,11 +112,18 @@ try {
   checkMap(frame.map);
   assert.notDeepEqual(frame.map.marks, readyMap.marks, "The map must track the moving racers");
   // The fixed first draw exercises the old convergence. The normal second
-  // draw must reach the upper-right tower with P2 as maker before scoring.
+  // draw must reach the generated tower with P2 as maker before scoring.
   await page.waitForFunction(() => window.demoAudit.error ||
-    (document.querySelector("header strong").textContent.startsWith("Round 2/6") &&
-      window.demoMap.x > 0.72 && window.demoMap.y < 0.40),
-    undefined, { timeout: 210000 });
+    document.querySelector("header strong").textContent.startsWith("Round 2/6"),
+    undefined, { timeout: 150000 });
+  assert.equal(await page.evaluate(() => window.demoAudit.error), undefined);
+  const nextMap = generateTerrain(Number((await seed.innerText()).match(/\d+/)[0]), bank, gap);
+  // Check arrival at this mill. A shorter mill never reaches the old
+  // fixed upper-right corner, even while the camera is on the summit.
+  await page.waitForFunction(({ x, y }) => window.demoAudit.error ||
+    (window.demoMap.x > x && window.demoMap.y < y),
+    { x: (nextMap.mill + 500) / 4100, y: (nextMap.base + 450 - ceiling) / (480 - ceiling) },
+    { timeout: 120000 });
   assert.equal(await page.evaluate(() => window.demoAudit.error), undefined);
   checkMap(await page.evaluate(() => window.demoMap));
   assert.match(await cards.nth(1).innerText(), /P2 ★/);
@@ -131,7 +140,7 @@ try {
   assert.equal(await page.innerText("time"), "6/6 finished");
   // A shared maker layout that predates one-use chalk must still have
   // usable landings and its original objective when admitted to a race.
-  for (const generation of [6, 7, 8]) {
+  for (const generation of [6, 7, 8, 9]) {
     const saved = new URL(site);
     saved.searchParams.set("studio", "");
     saved.hash = "race=" + generation + "." + encodeURIComponent(JSON.stringify([

@@ -162,6 +162,11 @@ export function millwater(
   if (bottom > bank) {
     rect(left, riverbed, width, Math.max(0, bottom - riverbed), ink);
     channel(near, far, riverbed);
+    for (const step of terrain.shoals) {
+      if (!visible(step.x, step.width)) continue;
+      rect(step.x, step.y, step.width, step.bottom - step.y, "#195467db", 2, "#113c52", 1);
+      line("#7ed6ca", 2, step.x, step.y, step.x + step.width, step.y);
+    }
     if (path) channel(path.creek.left, path.creek.right, path.creek.floor);
     platform(Math.min(left - 10, near - 10), bank, Math.max(10, near - left + 10), 120);
     const end = path?.creek.left ?? Math.max(right + 10, far + 10);

@@ -1,13 +1,14 @@
 import { rangeFor } from "./random.ts";
-import { field, galleries, rise } from "./collapse.ts";
-export const courseGenerations = [6, 7, 8, 9] as const;
+import { field, galleries, pitch, rise } from "./collapse.ts";
+export const courseGenerations = [6, 7, 8, 9, 10] as const;
 export type CourseGeneration = (typeof courseGenerations)[number];
-export const currentCourseGeneration = 9;
+export const currentCourseGeneration = 10;
 export const roomSeedCount = 65_536;
 export type Biome = {
   name: string;
   layers: readonly { name: string; color: string; parallax: number }[];
   ground: typeof ground;
+  floodplain: typeof floodplain;
   summit: typeof summitSteps;
   // Legacy course links and the short river retain their original steps.
   profiles: readonly (readonly [offset: number, height: number, width: number][])[];
@@ -16,6 +17,7 @@ export type Biome = {
 export const millwaterTerrain: Biome = {
   name: "Millwater",
   ground,
+  floodplain,
   summit: summitSteps,
   layers: [
     { name: "Quay", color: "#fff1cd", parallax: 0 },
@@ -161,6 +163,85 @@ function ground(seed: number, bank: number, far: number, mill: number, floor: nu
   return { sections, creek, solids };
 }
 
+// Budget the entire valley before choosing positions. This lets the creek,
+// timber and rock formations trade places, including water immediately
+// after the first landing. Every bank retains space to dock and recover.
+function floodplain(seed: number, bank: number, far: number, mill: number, floor: number) {
+  const draw = rangeFor(seed, 13);
+  const length = mill - far;
+  const count = draw(2, length < 1760 ? 3 : 4);
+  const kinds: ("creek" | "log" | "bluff")[] = ["creek", "log", "bluff"];
+  while (kinds.length <= count) kinds.push(draw(0, 1) ? "log" : "bluff");
+  for (let i = count; i > 0; i--) {
+    const j = draw(0, i);
+    [kinds[i], kinds[j]] = [kinds[j], kinds[i]];
+  }
+  const widths = kinds.map(k => k === "creek" ? 610 : k === "log" ? 92 : 120);
+  const spaces = [200, ...Array<number>(count).fill(100), 90];
+  let slack = length - [...widths, ...spaces].reduce((a, b) => a + b);
+  if (slack < 0) throw Error("Insufficient shore clearance");
+  const basin = kinds.indexOf("creek");
+  const extra = draw(0, Math.min(180, slack));
+  widths[basin] += extra;
+  slack -= extra;
+  // Draw an independent proportion for each remaining gap and formation.
+  const weights = Array.from({ length: widths.length + spaces.length }, () => draw(1, 12));
+  weights[basin] = 0;
+  const total = weights.reduce((a, b) => a + b);
+  const share = (i: number) => Math.floor(slack * weights[i] / total);
+  const solids = [];
+  const sections = [];
+  let x = far, left = far;
+  for (const [i, kind] of kinds.entries()) {
+    x += spaces[i] + share(i + widths.length);
+    const width = widths[i] + share(i);
+    sections.push({ kind, x: x + width / 2 });
+    if (kind === "creek") left = x;
+    else if (kind === "log") {
+      solids.push({ kind, attachmentPoint: "Single", rigidity: 8,
+        x, width, y: bank - draw(44, 62), bottom: bank } as const);
+    } else {
+      // Narrow isolated stacks or a pair of offset outcrops. Each face
+      // is below a single jump and supported all the way to the bank.
+      const stone = (at: number, span: number, h: number) => solids.push({
+        kind: "rock", attachmentPoint: "Single", rigidity: 10,
+        x: at, width: span, y: bank - h, bottom: bank,
+      } as const);
+      const h = draw(47, 68);
+      if (width < 148 || draw(0, 2) === 0) stone(x, width, h);
+      else {
+        const split = draw(64, width - 64);
+        const high = draw(0, 1);
+        stone(x, split, high ? h : draw(21, 36));
+        stone(x + split, width - split, high ? draw(21, 36) : h);
+      }
+    }
+    x += width;
+  }
+  const creek = { attachmentPoint: "Held" as const, rigidity: 0, left, right: left + widths[basin], floor };
+  return { sections, creek, solids };
+}
+
+// Cut an asymmetric stair profile into both shores, keeping the entire
+// middle clear for hulls. Walkers can step up the submerged treads before
+// pushing off. Their top stays below the dock and the water surface.
+function shoals(seed: number, near: number, far: number, floor: number, water: number) {
+  const draw = rangeFor(seed, 14);
+  const rocks = [];
+  for (const side of [-1, 1]) {
+    const count = draw(2, 4);
+    const depth = Math.min(count * 14, floor - water - 10);
+    let x = side < 0 ? near : far;
+    for (let i = 0; i < count; i++) {
+      const width = draw(11, 26);
+      const y = floor - Math.round(depth * (count - i) / count);
+      rocks.push({ x: side < 0 ? x : x - width, width, y, bottom: floor });
+      x -= side * width;
+    }
+  }
+  return rocks;
+}
+
 // Nest each step inside the one below. Keep their overlap broad enough
 // to steer, recover a missing use and drop through either side.
 function summitSteps(seed: number) {
@@ -190,18 +271,27 @@ export function generateTerrain(
   const index = round % biome.profiles.length;
   const procedural = extended && generation >= 9;
   const quay = rangeFor(round, 1);
+  const varied = extended && generation >= 10;
+  const coast = rangeFor(round, 15);
+  const span = coast(264, 342);
   // Keep the shared origin within reach of the starting rock. The channel
   // exceeds the jump envelope but remains within the ordinary plank span.
-  const spawn = procedural ? quay(130, 170) : 500 - gap / 2 - 205;
-  const near = procedural ? spawn + quay(188, 216) : 500 - gap / 2;
-  const far = procedural ? near + quay(284, 320) : 500 + gap / 2;
-  const surface = procedural ? bank + quay(46, 59) : water;
-  const riverbed = bank + (procedural ? quay(90, 102) : bedDepth);
+  const spawn = varied ? coast(74, 238) : procedural ? quay(130, 170) : 500 - gap / 2 - 205;
+  const near = varied ? spawn + coast(175, Math.min(274, 530 - span)) : procedural ? spawn + quay(188, 216) : 500 - gap / 2;
+  const far = varied ? near + span : procedural ? near + quay(284, 320) : 500 + gap / 2;
+  // Surfing holds the body 34 units above the water. Leave more
+  // than 10 below the quay so bank recovery stays available in motion.
+  const surface = varied ? bank + coast(46, 64) : procedural ? bank + quay(46, 59) : water;
+  const riverbed = bank + (varied ? coast(94, 119) : procedural ? quay(90, 102) : bedDepth);
   const tower = rangeFor(round, 6);
-  const mill = procedural ? tower(2730, 2840) : far + (extended ? trailLength : 0);
-  const path = procedural ? biome.ground(round, bank, far, mill, riverbed)
+  const mill = varied ? coast(2420, 2900) : procedural ? tower(2730, 2840) : far + (extended ? trailLength : 0);
+  const layout = varied ? {
+    tiers: coast(4, 7), mill, quay: Math.min(212, Math.max(90, spawn + coast(-35, 35))),
+  } : undefined;
+  const path = varied ? biome.floodplain(round, bank, far, mill, riverbed)
+    : procedural ? biome.ground(round, bank, far, mill, riverbed)
     : extended ? legacyTrail(far, bank, index, round) : undefined;
-  const upperOffset = procedural ? tower(0, 108)
+  const upperOffset = varied ? tower(-90, 105) : procedural ? tower(0, 108)
     : path && generation >= 7 ? [0, 92, 116][(Math.floor(round / 6) + round) % 3] : 0;
   const shelves = path
     ? field(round, bank, mill, (x, half) =>
@@ -210,11 +300,11 @@ export function generateTerrain(
           : x + half > path.creek.left && x - half < path.creek.right
             ? path.creek.floor
             : bank,
-        { upperOffset, landingWidth: procedural ? tower(294, 316) * 2 : generation >= 7 ? 608 : 368, procedural },
+        { layout, upperOffset, landingWidth: procedural ? tower(294, 316) * 2 : generation >= 7 ? 608 : 368, procedural },
       )
     : [];
   if (generation >= 8) galleries(shelves, round, procedural);
-  const base = path ? bank - rise : bank;
+  const base = layout ? bank - pitch * layout.tiers : path ? bank - rise : bank;
   const profile = procedural ? biome.summit(round) : biome.profiles[index];
   const ledges = profile.map(([offset, height, width], i) => ({
     x: mill + offset + upperOffset,
@@ -268,6 +358,8 @@ export function generateTerrain(
     path,
     shelves,
     generation,
+    bank,
+    shoals: varied ? shoals(round, near, far, riverbed, surface) : [],
     upperOffset,
     house,
     wheel,

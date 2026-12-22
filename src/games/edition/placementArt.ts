@@ -42,7 +42,7 @@ export function brace(c: Pen, scene: Race, p: Prop) {
         : creek && x > creek.left && x < creek.right
           ? creek.floor
           : bank;
-    for (const surface of [...t.shelves, ...t.ledges, ...(t.path?.solids ?? [])]) {
+    for (const surface of [...t.shelves, ...t.ledges, ...(t.path?.solids ?? []), ...t.shoals]) {
       if (x >= surface.x && x <= surface.x + surface.width && surface.y >= y - 1)
         floor = Math.min(floor, surface.y);
     }

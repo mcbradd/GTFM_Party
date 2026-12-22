@@ -8,6 +8,7 @@ export function terrainReceipt(terrain: Terrain) {
   // This checksum covers the starting course and excludes maker props and renderer state.
   const geometry = JSON.stringify([start, flag, near, far, path, shelves, ledges,
     ...(generation >= 9 ? [terrain.water, terrain.riverbed, terrain.house, terrain.wheel] : []),
+    ...(generation >= 10 ? [terrain.shoals] : []),
   ]);
   let checksum = 0x811c9dc5;
   for (let i = 0; i < geometry.length; i++) {
