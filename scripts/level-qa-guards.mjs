@@ -1,4 +1,7 @@
-// node scripts/level-qa-guards.mjs
+// Historical mill study. Run node scripts/level-qa-guards.mjs at ece7c4af
+// for the original terrain and instrumentation. The seven-build cases
+// constrain CPU planning only. For current race rules and human hints,
+// run node scripts/check-build-claims.mjs.
 // Build a temporary instrumented host under test-results. Ordinary physics,
 // equipment, word claims, CPU timing, six active seats and scoring stay live.
 import assert from "node:assert/strict";
@@ -48,10 +51,10 @@ function diagnostics(patch, after) {
       if (sample.used) record.contact??=sample;
       if (sample.credited && !sample.used) throw Error("Credit before contact");
     }
-    if(count>7)throw Error("Eighth accepted build");
+    if(count>7)throw Error("CPU exceeded its planning budget");
     if (count===7) {
       record.capSamples++;
-      if (drafts[i] || recoveryChoices(scene,i).length || jumpChoices(scene,i).length || hint?.includes('Try equip'))throw Error("New draft at 7");
+      if (drafts[i])throw Error("New CPU draft at 7");
     }
     if (site?.item) {
       if (r.assists.has(site.item.useKey)||site.item.creator!==i) throw Error("Unavailable gear");
@@ -225,7 +228,6 @@ for (const { task, guard, builds, credits, times, draws } of reports) {
   if (mode.includes("seven")) {
     assert.equal(builds.length, 7);
     assert(capSamples > 100);
-    assert(steps.filter((s) => s.count === 7).every((s) => !s.hint?.startsWith("Try ")));
   }
   if (mode === "stride") {
     assert.deepEqual(
@@ -252,7 +254,6 @@ for (const { task, guard, builds, credits, times, draws } of reports) {
     if (mode === "seven-no-gear") {
       assert.equal(credits.length, 2);
       assert.equal(steps.at(-1).phase, "hold");
-      assert.equal(steps.at(-1).hint, "Need another item use");
       assert.equal(capSamples, seconds * 120 - steps.at(-1).tick + 1);
     } else {
       assert(

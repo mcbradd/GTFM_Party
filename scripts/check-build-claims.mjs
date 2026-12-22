@@ -12,13 +12,49 @@ try {
   const load = (name) => server.ssrLoadModule("/src/games/edition/" + name + ".ts");
   const { river, courseBounds, crossingPiece } = await load("river");
   const { tools, hooks, firesLine } = await load("raceTools");
-  const { coursePiece, creationWords, makerWords, levelWords } = await load("words");
+  const { courseNames, coursePiece, creationWords, makerWords, levelWords } = await load("words");
+  const { recoveryChoices, jumpChoices } = await load("raceChoices");
   const request = (phrase) => {
     const piece = crossingPiece(phrase);
     assert.ok(piece, phrase);
     return creationWords(piece, phrase);
   };
   for (const shared of [false, true]) {
+    // Use real, unclaimed loose objects. Interleave all six seats across GO,
+    // the old seven-build cutoff and the old six-bit shared object ID range.
+    const race = river(undefined, undefined, undefined, courseBounds, 68346);
+    race.lineUp();
+    try {
+      const available = (word) => !race.words.conflicts(request(word)).length;
+      const idle = race.racers.map(() => ({ direction: 0, jump: false, use: false, take: false }));
+      let count = 0;
+      for (const word of courseNames) {
+        if (!/^[a-z]{3,10}$/.test(word)) continue;
+        const piece = crossingPiece(word);
+        if (!piece || piece.fixed || piece.pickupOnly || piece.w > 88 || piece.h > 80 ||
+            !["crate", "ball", "rock"].includes(piece.noun) || !available(word)) continue;
+        const seat = count % 6;
+        const own = race.buildsBySeat[seat];
+        assert.ok(race.buildCrossing(seat, word, shared), `P${seat + 1} build ${own.length + 1}: ${word}`);
+        assert.equal(own.at(-1).creator, seat);
+        if (shared) assert.equal(race.sharedBuilds[count], own.at(-1));
+        if (own.length >= 7) {
+          assert.equal(race.buildCrossing((seat + 1) % 6, word, shared), false);
+          assert.equal(race.words.conflicts(request(word))[0].seat, seat);
+          assert.ok(recoveryChoices(race, seat).some(available), "Ground advice stopped at " + own.length);
+          assert.ok(jumpChoices(race, seat).some(available), "Jump advice stopped at " + own.length);
+        }
+        count++;
+        if (count === 6) race.startRace();
+        if (count % 6 === 0) race.race(idle);
+        if (count === 66) break;
+      }
+      assert.deepEqual(race.buildsBySeat.map(items => items.length), [11, 11, 11, 11, 11, 11]);
+      assert.equal(race.sharedBuilds.length, shared ? 66 : 0);
+    } finally {
+      race.dispose();
+    }
+
     const s = river(undefined, undefined, undefined, courseBounds, 68346);
     s.lineUp();
     s.startRace();
@@ -97,7 +133,7 @@ try {
   assert.ok(level.claim(5, request("jetpack")), "A plane does not inherit a jet's second action");
   assert.ok(level.claim(3, request("climbing chalk")));
   assert.ok(level.claim(4, request("climbing rope")), "A loose coil does not supply grip");
-  console.log("Six seats, both visibility settings and", groups.length, "build groups passed");
+  console.log("Six seats, 11 builds each, late claims and hints, both visibility settings and", groups.length, "build groups passed");
 } finally {
   await server.close();
 }

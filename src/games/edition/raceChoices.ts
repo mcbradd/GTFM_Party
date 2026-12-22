@@ -124,8 +124,10 @@ export function hasAscentKit(r: Race["racers"][number]) {
   return !!(r.rig || r.chalk) || [...r.tools.keys()].some(role => highTools.has(role));
 }
 
-export const buildLimit = 7;
-// Movement may see only shared claims. A host's pending requests and
+// Bound CPU planning only. Human requests and recovery advice remain
+// available for the whole race, however many creations have been accepted.
+export const cpuBuildLimit = 7;
+// CPU movement may see only shared claims. A host's pending requests and
 // refusals never change whether the first ascent is still available.
 let landClaims: Map<string, string>[] | undefined;
 export function hasLandOption(scene: Race, seat: number) {
@@ -134,7 +136,7 @@ export function hasLandOption(scene: Race, seat: number) {
   const own = scene.buildsBySeat[seat], r = scene.racers[seat];
   if (own.some(item => item.pickupOnly && !item.spent && !r.usedPickups.has(item) &&
       !r.assists.has(item.useKey) && scene.objectLayer(item) > r.layer)) return true;
-  if (own.length >= buildLimit) return false;
+  if (own.length >= cpuBuildLimit) return false;
   landClaims ??= choices.land.flatMap(phrase => {
     const piece = crossingPiece(phrase);
     return piece ? [creationWords(piece, phrase)] : [];
@@ -146,7 +148,6 @@ export function hasLandOption(scene: Race, seat: number) {
 export const groundRoles = ["skate", "pedal", "stride", "roll", "race"] as const;
 const groundChoices = [...new Set(["equip skis", "equip bicycle", "equip boots", ...equipped(...groundRoles)])];
 export function recoveryChoices(scene: Race, seat: number) {
-  if (scene.buildsBySeat[seat].length >= buildLimit) return [];
   const used = scene.racers[seat].assists;
   return groundChoices.filter(phrase => !used.has(phrase.slice(6)));
 }
@@ -156,7 +157,6 @@ export function recoveryChoices(scene: Race, seat: number) {
 const jumpEquipment = new Set(equipped("brake", "sail"));
 const brakeEquipment = new Set(equipped("brake"));
 export function jumpChoices(scene: Race, seat: number) {
-  if (scene.buildsBySeat[seat].length >= buildLimit) return [];
   const { assists, layer } = scene.racers[seat];
   const options = layer === scene.terrain.ledges.length ? brakeEquipment : jumpEquipment;
   return preference(scene.terrain.seed, "land").filter(phrase =>
