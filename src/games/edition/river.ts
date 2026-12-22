@@ -22,12 +22,10 @@ import { accepts } from "./food";
 import { react } from "./objects";
 import { distributePower } from "./power";
 import { glowReaches, plateHeight } from "./sensors";
-import { bedDepth, type CourseGeneration, currentCourseGeneration, generateTerrain, trailLength } from "./terrain";
+import { bank, bedDepth, type CourseGeneration, currentCourseGeneration, gap, generateTerrain, trailLength, water } from "./terrain";
 
-export const bank = 320,
-  water = 376,
-  riverbed = bank + bedDepth,
-  gap = 320;
+export { bank, gap, water };
+export const riverbed = bank + bedDepth;
 export type Point = { x: number; y: number };
 export type Idea = CoursePiece;
 

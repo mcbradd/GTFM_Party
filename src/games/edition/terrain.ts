@@ -65,6 +65,9 @@ export function isCourseProfile(profile: unknown): profile is number {
   );
 }
 
+export const bank = 320;
+export const water = 376;
+export const gap = 320;
 export const bedDepth = 96;
 export const raceSeconds = 45;
 export const reachWidth = 700;

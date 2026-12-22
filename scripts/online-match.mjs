@@ -1,7 +1,14 @@
 import assert from "node:assert/strict";
 import { appendFileSync } from "node:fs";
 import { chromium } from "playwright";
-import { courseProfile, currentCourseGeneration, roomSeedCount } from "../src/games/edition/terrain.ts";
+import {
+  bank,
+  courseProfile,
+  currentCourseGeneration,
+  gap,
+  generateTerrain,
+  roomSeedCount,
+} from "../src/games/edition/terrain.ts";
 
 const site = new URL(process.env.LIVE_URL || "https://mcbradd.github.io/GTFM_Party/");
 async function releaseAt(site) {
@@ -197,16 +204,41 @@ try {
   console.log("Undo and Remove freed the ladder. The race build blocked its maker and five rivals");
   await buildCrossing(shared.seats[2], "plank");
   await buildCrossing(shared.seats[4], "long zip line");
+  const profile = courseProfile(parseInt(shared.code, 36) % roomSeedCount, 0);
+  const ground = generateTerrain(profile, bank, gap);
   await shared.all(async (p, seat) => {
-    // Neither creator takes their own route. Verify both action targeting
-    // and physical support on a rival's build without a jump.
-    await p.locator("article.mine small").filter({ hasText: "Zip" }).waitFor({ timeout: 5000 });
-    if (seat < 3) await p.keyboard.press("e", { delay: 90 });
-    else await p.keyboard.down("d");
-    await p.waitForFunction(() => {
-      const distance = document.querySelector("#raceGoal").innerText.match(/→ (\d+)/);
-      return distance && Number(distance[1]) < 2400;
-    }, undefined, { timeout: 6000 });
+    // Neither creator takes their own route. P4–6 hold right with no jump,
+    // ride or item use. The plank is the only above-water support midriver.
+    const action = p.locator("article.mine small");
+    try {
+      await action.filter({ hasText: "Zip" }).waitFor({ timeout: 5000 });
+      if (seat < 3) {
+        await p.keyboard.press("e", { delay: 90 });
+        await action.filter({ hasText: "Exit" }).waitFor({ timeout: 5000 });
+      } else {
+        await p.keyboard.down("d");
+        await p.waitForFunction(({ flag, near, far, feet }) => {
+          const hud = document.querySelector("#raceGoal").innerText;
+          const position = hud.match(/→ (\d+) · ↑ (\d+)/);
+          const x = flag - Number(position?.[1]);
+          return x >= near && x <= far && Number(position?.[2]) <= feet;
+        }, {
+          flag: ground.flag.x,
+          near: ground.near + gap / 4,
+          far: ground.far - gap / 4,
+          feet: bank + 2 - ground.base,
+        }, { timeout: 8000 });
+      }
+      // Convert the rounded HUD distance back to the shared course coordinate.
+      // Account for rounding by requiring a whole unit beyond the real bank.
+      await p.waitForFunction(({ flag, edge }) => {
+        const distance = document.querySelector("#raceGoal").innerText.match(/→ (\d+)/);
+        return flag - Number(distance?.[1]) >= edge + 1;
+      }, { flag: ground.flag.x, edge: ground.far }, { timeout: 8000 });
+    } catch (error) {
+      const detail = await p.locator("#raceGoal").innerText();
+      throw Error("P" + (seat + 1) + " failed the shared crossing on profile " + profile + " · " + detail, { cause: error });
+    }
   });
   console.log("P1–3 rode P5's zip line and P4–6 crossed P3's plank in the default room");
   await buildCrossing(shared.seats[1], "rocket boots");
