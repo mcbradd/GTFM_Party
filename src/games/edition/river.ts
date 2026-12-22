@@ -412,7 +412,7 @@ export function river(
   bounds = { left: 0, right: 1000 },
   round = 0,
   sandbox = false,
-  generation: CourseGeneration = 7,
+  generation: CourseGeneration = 12,
 ) {
   const terrain = generateTerrain(round, bank, gap, undefined, bounds.right >= courseBounds.right, generation);
   const sky = terrain.path ? airspace(terrain, bounds, bank, water) : undefined;

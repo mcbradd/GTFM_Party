@@ -338,7 +338,7 @@ export async function play() {
   let sandbox = false;
   let historyLog: ReturnType<typeof sandboxHistory> | undefined;
   let catchingUp: ReturnType<typeof sandboxCatchUp> | undefined;
-  const courseRiver = (profile = ((roomSeed + rematches) % 65536) * 6 + maker, generation: CourseGeneration = 7) =>
+  const courseRiver = (profile = ((roomSeed + rematches) % 65536) * 6 + maker, generation: CourseGeneration = 12) =>
     river(undefined, undefined, playInstrument, courseBounds, profile, sandbox, generation);
   let scene = courseRiver(),
     dual = false,
