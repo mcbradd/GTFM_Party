@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+551.1** · [acc8ae3](https://github.com/mcbradd/GTFM_Party/commit/acc8ae34a1619a9b0f6dfbfb061e67026956ec27) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51047865742) · Built 2026-12-22T11:39:17.511Z
+Verified **v0.1.2+552.1** · [f0141f9](https://github.com/mcbradd/GTFM_Party/commit/f0141f9acd2a35984325ef6c65fbf2789c2dce4e) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51048670798) · Built 2026-12-22T11:43:32.395Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-22 | [f0141f9](https://github.com/mcbradd/GTFM_Party/commit/f0141f9acd2a35984325ef6c65fbf2789c2dce4e) | Keep one-way roof and treetop contacts through a full falling step (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-22 | [acc8ae3](https://github.com/mcbradd/GTFM_Party/commit/acc8ae34a1619a9b0f6dfbfb061e67026956ec27) | Fit both ladder checks within the usable half of every start platform (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-22 | [e7d31b5](https://github.com/mcbradd/GTFM_Party/commit/e7d31b50f8445698739b63930b5b20ed68f336e5) | Observe the bell cooldown across six independent network inputs before leaving (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-22 | [3aa4bec](https://github.com/mcbradd/GTFM_Party/commit/3aa4bec90418a467efed210782a349e75364bddd) | Retain touch and keyboard suggestion coverage on the six-seat landscape (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
