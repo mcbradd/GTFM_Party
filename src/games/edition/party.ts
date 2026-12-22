@@ -12,6 +12,7 @@ import { anchor, hasGrip, ascent, firesLine, millGrips, nearerPier, rigs } from 
 import { ceiling, pitch, required } from "./collapse";
 import { controller, gamepads } from "./controller";
 import { courseView } from "./courseView";
+import { terrainReceipt } from "./courseInspector";
 import { courseWordMenu } from "./courseWordMenu";
 import { cpuCourse } from "./cpuCourses";
 import { buildingSeconds } from "./devPanel";
@@ -248,13 +249,23 @@ export async function play(options: PartyOptions = {}) {
  <aside id="roster"><button id="resumeMatch" hidden></button><span id="count"></span><button id="first" hidden>P1 gamepad</button><button id="second">Add arrows</button></aside>
  <span id="padHelp" hidden></span>
  <nav><div class="word-entry"><input maxlength="128" role="combobox" autocomplete="off" aria-controls="pieces" aria-autocomplete="list" aria-expanded="false" aria-label="Course piece" value="tiny crate"><div id="pieces" role="listbox" aria-label="Race words" hidden></div></div>
- <button id="parcel">Add parcel</button><button id="snackRule" hidden>Require snacks</button><button id="switchRule" hidden>Require switch</button><button id="removePiece" hidden>Remove</button><button id="undo">Undo</button><div id="review" hidden><button id="prior" aria-label="Previous course">&#9664;</button> <span id="courseName" aria-live="polite"></span> <button id="later" aria-label="Next course">&#9654;</button></div><button id="remix" hidden>Remix</button><button id="copyCourse">Copy course</button><input id="manualCourse" aria-label="Course link" readonly hidden><button id="go">Start race</button></nav>
+ <button id="parcel">Add parcel</button><button id="snackRule" hidden>Require snacks</button><button id="switchRule" hidden>Require switch</button><button id="removePiece" hidden>Remove</button><button id="undo">Undo</button><div id="review" hidden><button id="prior" aria-label="Previous course">&#9664;</button> <span id="courseName" aria-live="polite"></span> <button id="later" aria-label="Next course">&#9654;</button></div><button id="remix" hidden>Remix</button><button id="copyCourse">Copy course</button><button id="inspectTerrain" hidden>Inspect terrain</button><input id="manualCourse" aria-label="Course link" readonly hidden><button id="go">Start race</button></nav>
  <form id="crossing" hidden>
    <label><span>Your crossing</span> <input aria-label="Your crossing" role="combobox" aria-autocomplete="list" aria-controls="crossingWords" aria-expanded="false" maxlength="64" autocomplete="off" placeholder="plank, equip ball…"></label>
    <div id="crossingWords" role="listbox" tabindex="-1" aria-label="Crossing words" hidden></div>
    <button type="submit">Build</button><button type="button" data-piece="plank">Plank</button><button type="button" id="rig">Climb kit</button>
  </form>
  <p role="status"></p>
+ <dialog id="terrainInspector" aria-labelledby="terrainHeading">
+   <h2 id="terrainHeading">Starting terrain</h2>
+   <dl>
+     <dt>Terrain ID</dt><dd><code id="terrainId"></code></dd>
+     <dt>First river</dt><dd id="terrainRiver"></dd>
+     <dt>Second creek</dt><dd id="terrainCreek"></dd>
+     <dt>Upper pier offset</dt><dd id="terrainOffset"></dd>
+   </dl>
+   <form method="dialog"><button>Close</button></form>
+ </dialog>
  </main>`;
   document.body.hidden = false;
   const get = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
@@ -1122,6 +1133,17 @@ export async function play(options: PartyOptions = {}) {
   }
   const copy = get<HTMLButtonElement>("#copyCourse");
   const manual = get<HTMLInputElement>("#manualCourse");
+  const inspectTerrain = get<HTMLButtonElement>("#inspectTerrain");
+  const terrainInspector = get<HTMLDialogElement>("#terrainInspector");
+  inspectTerrain.onclick = () => {
+    if (inspectTerrain.hidden) return;
+    const receipt = terrainReceipt((display ?? scene).terrain);
+    get("#terrainId").textContent = receipt.id;
+    get("#terrainRiver").textContent = receipt.river + " units";
+    get("#terrainCreek").textContent = receipt.creek === undefined ? "None" : receipt.creek + " units";
+    get("#terrainOffset").textContent = receipt.offset + " units";
+    terrainInspector.showModal();
+  };
   let cpuBriefing = "";
 
   // Store each opening layout with the results awarded on that course.
@@ -1249,7 +1271,7 @@ export async function play(options: PartyOptions = {}) {
       display.dispose();
       display = undefined;
       courseName.textContent = "Course unavailable";
-      remix.hidden = copy.hidden = true;
+      remix.hidden = copy.hidden = inspectTerrain.hidden = true;
       return;
     }
     view.fit(display);
@@ -1261,7 +1283,7 @@ export async function play(options: PartyOptions = {}) {
       (display.requireSwitch ? " + switch" : "") +
       (display.parcel ? " + parcel" : "") +
       (display.snackGoal ? " · " + collectionGoal(display) : "");
-    copy.hidden = false;
+    copy.hidden = inspectTerrain.hidden = false;
     const next = (maker + 1) % 6;
     remix.hidden = !!room || seats[next].control === "CPU";
     remix.textContent = next ? "P" + (next + 1) + " remix" : "Remix in rematch";
@@ -2054,6 +2076,8 @@ export async function play(options: PartyOptions = {}) {
     display = undefined;
     if (!maker) rounds.length = 0;
     cpuBriefing = "";
+    terrainInspector.close();
+    inspectTerrain.hidden = true;
     copy.hidden = manual.hidden = saveScene.hidden = rewindScene.hidden = routeSupplies.hidden = true;
     scene.dispose();
     scene = courseRiver();
@@ -2097,7 +2121,7 @@ export async function play(options: PartyOptions = {}) {
     }
     second.textContent = dual ? "Remove arrows" : "Add arrows";
     parcel.hidden = input.hidden = undo.hidden = false;
-    copy.hidden = false;
+    copy.hidden = inspectTerrain.hidden = false;
     saveScene.hidden = !studio;
     routeSupplies.hidden = routeSupplies.options.length < 2;
     const source = reuse
@@ -2845,6 +2869,8 @@ export async function play(options: PartyOptions = {}) {
       checkpoint([], [], rematches);
     }
     opening = raceLink(scene);
+    terrainInspector.close();
+    inspectTerrain.hidden = true;
     copy.hidden = manual.hidden = saveScene.hidden = routeSupplies.hidden = true;
     deselect();
     closeEditor();
@@ -2954,7 +2980,7 @@ export async function play(options: PartyOptions = {}) {
   window.onkeydown = (e) => {
     if (room?.watching) return;
     if (e.target === buildButton && e.code === "Space") return;
-    if (e.target instanceof Element && e.target.closest("#raceRoom, #scoreNow, #endRace, #exitSandbox")) return;
+    if (e.target instanceof Element && e.target.closest("#raceRoom, #scoreNow, #endRace, #exitSandbox, #terrainInspector")) return;
     if (catchingUp) return;
     if (e.target === crossingInput) {
       if (e.key === "Escape") crossingInput.blur();
