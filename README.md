@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+540.1** · [999585b](https://github.com/mcbradd/GTFM_Party/commit/999585bda9ea22f237a72a6651e7164f3b6ce828) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50970136216) · Built 2026-12-22T04:14:20.215Z
+Verified **v0.1.2+541.1** · [8e8bbed](https://github.com/mcbradd/GTFM_Party/commit/8e8bbed4db0de3ca043326f2c3aff87e2bf7c527) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50978160374) · Built 2026-12-22T05:08:34.946Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
-| 2026-12-22 | [999585b](https://github.com/mcbradd/GTFM_Party/commit/999585bda9ea22f237a72a6651e7164f3b6ce828) | Record Photo 1 challenges, acceptance evidence and ongoing six-player guidance (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-22 | [0201df9](https://github.com/mcbradd/GTFM_Party/commit/0201df99f64c0d479068fca08352d24987a30c3b) | Recognize supported edge landings and exercise optional single-use chalk in Demo (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-22 | [3319125](https://github.com/mcbradd/GTFM_Party/commit/331912563009e6b3258678398325ee0233c9189f) | Check the Photo 1 regression alongside the six-client release match (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-22 | [8b98329](https://github.com/mcbradd/GTFM_Party/commit/8b983298c1a13f1f516fa0b93d263ee29ce10342) | Exercise both Demo rounds through the Photo 1 tower and monitor all six cards (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-22 | [cbf7700](https://github.com/mcbradd/GTFM_Party/commit/cbf7700f45d23be601918d7519410d875e9c62cd) | Prove real personal uses and balcony landings through six Demo rounds (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-22 | [8e8bbed](https://github.com/mcbradd/GTFM_Party/commit/8e8bbed4db0de3ca043326f2c3aff87e2bf7c527) | Clear abandoned typing prompts and separate rivals with player input in the HUD check (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-22 | [7b4713a](https://github.com/mcbradd/GTFM_Party/commit/7b4713a58ff5fae45266d66475636ea632bf107e) | Resolve conflicting build guidance and retain the adversarial race and HUD checks (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-22 | [1ed57dc](https://github.com/mcbradd/GTFM_Party/commit/1ed57dc83b95ce90661402c668ebc767f3a973be) | Show actual creation progress, defer standings and keep the local racer clear of overlays (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-22 | [1bcf9b9](https://github.com/mcbradd/GTFM_Party/commit/1bcf9b907a3c93b02042ec3207f8d203537312bd) | Check visible personal progress, standings and race HUD clearance on the deployed game (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-22 | [2c6fe79](https://github.com/mcbradd/GTFM_Party/commit/2c6fe796f7aea0b055dfaa29fc634d5fc19a4760) | Check every generated ascent and count only a racer's own used builds at the flag (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
