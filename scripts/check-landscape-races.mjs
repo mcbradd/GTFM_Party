@@ -1,0 +1,110 @@
+// Test real simultaneous controls and collisions. race-sample exercises the
+// host clock, draft timing and network handler separately in the Demo.
+import assert from "node:assert/strict";
+import R from "@dimforge/rapier2d-deterministic-compat";
+import { createServer } from "vite";
+
+await R.init();
+const server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: "custom" });
+try {
+  const load = file => server.ssrLoadModule("/src/games/edition/" + file + ".ts");
+  const { river, courseBounds } = await load("river");
+  const { cpuCourse } = await load("cpuCourses");
+  const { openRace } = await load("raceLink");
+  const { landscapePlans, landscapeMove, landscapeHint } = await load("landscapeRoute");
+  const idle = { direction: 0, vertical: 0, jump: false, use: false, take: false,
+    down: false, dropPressed: false, nextDevice: false, nextCargo: false };
+  const make = seed => river(undefined, undefined, undefined, courseBounds, seed);
+  const orders = new Set();
+  const tasks = new Set();
+  // Extremes among the first 1024 draws: drop, rise, lake depth, lake
+  // width, total uphill travel. 294339 completes all six challenge orders.
+  for (const seed of [878, 815, 736, 54, 497, 294339]) {
+    const race = make(seed);
+    const { landscape } = race.terrain;
+    const order = landscape.challenges.map(c => c.kind);
+    orders.add(order.join("/"));
+    const course = cpuCourse(race.terrain);
+    tasks.add(course.briefing);
+    assert.ok(openRace(race, course.hash), "Inadmissible maker course " + seed);
+    const grid = race.racers.map(r => r.body.translation());
+    assert.equal(new Set(grid.map(p => p.x)).size, 6);
+    assert.ok(grid.every(p => p.x >= landscape.start.x + 14 &&
+      p.x <= landscape.start.x + landscape.start.width - 14 &&
+      Math.abs(p.y + 24 - landscape.start.y) < 4));
+    race.startRace();
+    const { racers } = race;
+    assert.equal(new Set(racers.map(r => r.body.translation().x)).size, 1);
+    // Rotate first choice. Wait a tick for the actual pickups after each
+    // wave of claims so later requests can inspect the worn equipment.
+    for (let phase = 0; phase < 3; phase++) {
+      for (let i = 0; i < 6; i++) {
+        const seat = (i + phase + seed) % 6;
+        const options = landscapePlans(race, seat).next().value;
+        assert.ok(options?.some(word => race.buildCrossing(seat, word, !!(seed % 2))),
+          "No available tool on " + seed + " for P" + (seat + 1));
+      }
+      race.race(racers.map(() => idle));
+    }
+    const prior = racers.map(() => ({ ...idle, up: false }));
+    const solved = racers.map(() => []);
+    for (let tick = 0; tick < 120 / race.dt && racers.some(r => !r.finished); tick++) {
+      race.race(racers.map((r, i) => {
+        const last = prior[i];
+        const move = landscapeMove(race, i, last, tick);
+        prior[i] = move;
+        return { ...idle, ...move, vertical: Number(move.down) - Number(move.up),
+          jump: move.up && !last.up, dropPressed: move.down && !last.down,
+          use: move.use && !last.use, nextDevice: move.nextDevice && !last.nextDevice };
+      }));
+      for (const [seat, r] of racers.entries()) {
+        if (r.solved.size > solved[seat].length) {
+          const pending = order[solved[seat].length];
+          assert.ok(r.solved.has(pending), "Skipped " + pending);
+          solved[seat].push(pending);
+        }
+      }
+    }
+    for (const [seat, r] of racers.entries()) {
+      const message = seed + " P" + (seat + 1) + " " + JSON.stringify({
+        at: r.body.translation(), solved: solved[seat], tools: [...r.tools.keys()],
+        uses: [...r.assists], hint: landscapeHint(race, seat, prior[seat]),
+      });
+      assert.ok(r.finished, message);
+      assert.deepEqual(solved[seat], order, message);
+      assert.equal(r.assists.size, 3, message);
+      assert.ok(race.buildsBySeat[seat].every(item =>
+        item.creator === seat && r.assists.has(item.useKey)), message);
+      assert.ok(!race.requireSwitch || r.switched, message);
+      assert.ok(!race.parcel || r.collected, message);
+    }
+    race.dispose();
+    console.log(seed, order.join("/"), "6 finishes", course.briefing);
+  }
+  assert.equal(orders.size, 6);
+  assert.equal(tasks.size, 4);
+
+  // Attempt to bypass the terrain with one tool, including a powered
+  // launch. A missing creation has to stop progress before the flag.
+  for (const seed of [815, 736, 497]) {
+    const race = make(seed);
+    race.lineUp();
+    race.startRace();
+    const words = ["equip rocket", "equip bike", "equip boat", "equip ladder", "equip fan"];
+    for (const [seat, word] of words.entries()) assert.ok(race.buildCrossing(seat, word, true));
+    for (let tick = 0; tick < 45 / race.dt; tick++) {
+      race.race(race.racers.map((r, i) => ({
+        ...idle, direction: 1, vertical: -1, jump: tick % (24 + i) === 0,
+      })));
+    }
+    for (const [i, r] of race.racers.entries()) {
+      assert.ok(!r.finished && r.solved.size <= (i === words.length ? 0 : 1));
+      const missing = race.terrain.landscape.challenges.find(c => !r.solved.has(c.kind));
+      assert.ok(r.body.translation().x <= missing.right + 1, "Bypassed " + missing.kind);
+    }
+    race.dispose();
+  }
+  console.log("Bare and single-tool runners blocked on hill, lake and cliff.");
+} finally {
+  await server.close();
+}
