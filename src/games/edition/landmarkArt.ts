@@ -37,33 +37,19 @@ function tree(c: Canvas, n: Landmark, p: Season, rand: ReturnType<typeof rangeFo
     }
   }
   const pineRows = pine ? Math.max(2, Math.round(((h * 0.43) / crown) * 1.7)) : 1;
-  for (let i = pineRows - 1; i >= 0; i--) {
+  for (let i = pineRows - 1; i > 0; i--) {
     c.save();
     c.translate(0, -h + i * crown * 0.52);
-    const radius = crown * (pine ? 0.79 + (i / pineRows) * 0.22 : 0.95);
+    const radius = crown * (0.79 + (i / pineRows) * 0.22);
     c.scale(radius / 44, radius / 44);
-    if (pine) {
-      path(
-        "M-44 51Q-19 30 -11 5Q0 -3 10 5Q20 31 44 51L27 50L34 60L14 55L8 64L-6 58L-29 61L-24 52Z",
-        grad(0, 61, light, base),
-        ink,
-        3,
-      );
-      path("M-36 48Q-15 27 -10 6Q0 -3 9 6L28 38L6 27L-1 34L-6 24Z", light);
-      path("M-19 43L-17 48M2 39L0 46M18 41L20 46", "", `${ink}82`, 2.5);
-    } else {
-      path(
-        "M-39 43Q-48 20 -24 18C-21 -5 15 -4 20 10Q40 9 37 33C56 57 30 73 15 70Q1 87 -19 72C-45 78 -53 51 -39 43Z",
-        grad(3, 78, light, base),
-        ink,
-        3,
-      );
-      path(
-        "M-39 40Q-44 22 -23 20Q-17 -4 7 4Q18 7 19 16Q7 10 2 25Q-18 16 -21 36Q-28 31 -39 40Z",
-        light,
-      );
-      path("M-34 57Q-21 69 -15 54Q-3 67 7 52Q13 61 28 51", "", `${ink}4b`, 3);
-    }
+    path(
+      "M-44 51Q-19 30 -11 5Q0 -3 10 5Q20 31 44 51L27 50L34 60L14 55L8 64L-6 58L-29 61L-24 52Z",
+      grad(0, 61, light, base),
+      ink,
+      3,
+    );
+    path("M-36 48Q-15 27 -10 6Q0 -3 9 6L28 38L6 27L-1 34L-6 24Z", light);
+    path("M-19 43L-17 48M2 39L0 46M18 41L20 46", "", `${ink}82`, 2.5);
     for (let j = 0; j < 5; j++) {
       const x = rand(-22, 22),
         y = rand(26, 49);
@@ -71,6 +57,25 @@ function tree(c: Canvas, n: Landmark, p: Season, rand: ReturnType<typeof rangeFo
     }
     c.restore();
   }
+  // The one-way treetop has the full width of the crown. Carry the
+  // foliage right up to both corners so a racer never lands in empty air.
+  c.save();
+  c.translate(0, -h);
+  c.scale(w / 100, crown / 40);
+  path(
+    pine
+      ? "M-45 1.5H45Q51 1.5 47 11L31 24L46 40L26 39L31 50L14 46L5 56L-7 49L-28 55L-24 42L-45 38L-33 23Q-53 12 -45 1.5Z"
+      : "M-43 1.5H43Q54 4 44 24Q52 43 41 51Q37 66 17 60Q0 75 -15 64Q-38 68 -42 51Q-54 42 -44 28Q-54 9 -43 1.5Z",
+    grad(0, 49, light, base),
+    ink,
+    3,
+  );
+  path("M-42 6H40Q36 12 22 11Q2 5 -13 14Q-30 8 -42 12Z", light);
+  line(ivory, 1.8, -38, 5, 16, 5);
+  path("M-33 37Q-22 44 -11 36Q3 44 13 36Q23 41 30 34", "", `${ink}44`, 3);
+  for (const x of [-26, -21, 10, 28]) dot(x, rand(22, 32), rand(2, 4), "#fff9bd98");
+  for (const x of [-34, -14, 4, 23, 36]) line(`${ink}54`, 2, x, 14, x + 3, 17, x + 6, 12);
+  c.restore();
 }
 
 function building(

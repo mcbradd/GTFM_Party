@@ -64,6 +64,13 @@ try {
           if (racers.length && before !== digest(345, 95, 150, 220))
             throw Error("Foreground covered racers");
         }
+        const tree = features.find((n) => n.kind === "tree");
+        paint(tree.x, tree.y - tree.height);
+        for (const offset of [-0.38, 0, 0.38]) {
+          const pixel = ctx.getImageData(Math.round(420 + offset * tree.width), 241, 1, 1).data;
+          if (pixel.slice(0, 3).join() !== "22,45,56")
+            throw Error(`Missing treetop contact ${seed}`);
+        }
         const village = (r = [], n = features) => paint(center, floor - 132, r, n);
         village();
         const facade = digest(355, 372 - house.height, 130, house.height);
