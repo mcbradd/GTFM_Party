@@ -4,10 +4,10 @@ import { bank } from "./river";
 import { coursePiece } from "./words";
 import { courseHash, type RaceLayout } from "./raceLink";
 
-function onBank(name: string, x: number): RaceLayout[2][number] {
+function onBank(name: string, x: number, y = bank): RaceLayout[2][number] {
   const piece = coursePiece(name);
   if (!piece) throw Error("Unknown bank prop " + name);
-  return [name, x, bank - piece.h / 2];
+  return [name, x, y - piece.h / 2];
 }
 
 // The same seed must admit the same layout on any maker turn. Keep the
@@ -16,6 +16,26 @@ function onBank(name: string, x: number): RaceLayout[2][number] {
 export function cpuCourse(terrain: ReturnType<typeof generateTerrain>) {
   const { seed, near, far, start } = terrain;
   const draw = rangeFor(seed, 10);
+  const land = terrain.landscape;
+  if (land) {
+    // A level approach in front of the grid, and another just before the
+    // flag. No required item can lose its support when a building burns.
+    const task = draw(0, 3);
+    const bell = task === 0 || task === 1;
+    const { x, width, y } = land.start;
+    const beforeDrop = draw(start.x + 115, x + width - 40);
+    const pieces: RaceLayout[2] = bell ? [onBank("fixed tiny triggered bell", beforeDrop, y)] : [];
+    const parcel: RaceLayout[1] = task === 0 ? null : task === 2
+      ? [beforeDrop, y - draw(28, 52)]
+      : [land.finish.x + draw(80, 150), land.finish.y - (task === 3 ? 86 : 34)];
+    const briefing = [
+      "Ring the bell before leaving the starting platform.",
+      "Ring the bell, then collect the parcel on the final platform.",
+      "Grab the parcel before leaving the starting platform.",
+      "Jump for the parcel on the final platform.",
+    ][task];
+    return course(briefing, parcel, pieces, bell);
+  }
   const task = draw(0, 4);
   const quay = draw(start.x + 82, near - 64);
   const landing = Math.min(...terrain.path!.solids.map(p => p.x), terrain.path!.creek.left);
