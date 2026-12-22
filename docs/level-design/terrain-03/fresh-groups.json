@@ -1,0 +1,1298 @@
+{
+  "fresh-live:fresh-actual11": [
+    {
+      "scheduled": 36,
+      "joint": 36,
+      "fixed": [
+        17,
+        18
+      ],
+      "own": [
+        17,
+        19
+      ],
+      "stats": [
+        {
+          "starts": 216,
+          "access": 216,
+          "left": 50,
+          "right": 166,
+          "roof": 216,
+          "wet": [
+            15774,
+            27708
+          ],
+          "long": [
+            36,
+            172
+          ],
+          "finish": 216
+        },
+        {
+          "starts": 216,
+          "access": 216,
+          "left": 58,
+          "right": 158,
+          "roof": 216,
+          "wet": [
+            15774,
+            27708
+          ],
+          "long": [
+            36,
+            172
+          ],
+          "finish": 216
+        }
+      ]
+    },
+    {
+      "scheduled": 36,
+      "joint": 36,
+      "fixed": [
+        23,
+        27
+      ],
+      "own": [
+        23,
+        26
+      ],
+      "stats": [
+        {
+          "starts": 216,
+          "access": 216,
+          "left": 61,
+          "right": 155,
+          "roof": 216,
+          "wet": [
+            13681,
+            27627
+          ],
+          "long": [
+            29,
+            164
+          ],
+          "finish": 216
+        },
+        {
+          "starts": 216,
+          "access": 216,
+          "left": 70,
+          "right": 146,
+          "roof": 216,
+          "wet": [
+            13681,
+            27627
+          ],
+          "long": [
+            29,
+            164
+          ],
+          "finish": 216
+        }
+      ]
+    },
+    {
+      "scheduled": 36,
+      "joint": 36,
+      "fixed": [
+        20,
+        24
+      ],
+      "own": [
+        20,
+        25
+      ],
+      "stats": [
+        {
+          "starts": 216,
+          "access": 216,
+          "left": 57,
+          "right": 159,
+          "roof": 216,
+          "wet": [
+            15635,
+            32381
+          ],
+          "long": [
+            32,
+            168
+          ],
+          "finish": 216
+        },
+        {
+          "starts": 216,
+          "access": 216,
+          "left": 69,
+          "right": 147,
+          "roof": 216,
+          "wet": [
+            15635,
+            32381
+          ],
+          "long": [
+            32,
+            168
+          ],
+          "finish": 216
+        }
+      ]
+    },
+    {
+      "scheduled": 36,
+      "joint": 36,
+      "fixed": [
+        25,
+        24
+      ],
+      "own": [
+        25,
+        23
+      ],
+      "stats": [
+        {
+          "starts": 216,
+          "access": 216,
+          "left": 63,
+          "right": 153,
+          "roof": 216,
+          "wet": [
+            8658,
+            33126
+          ],
+          "long": [
+            25,
+            158
+          ],
+          "finish": 216
+        },
+        {
+          "starts": 216,
+          "access": 216,
+          "left": 72,
+          "right": 144,
+          "roof": 216,
+          "wet": [
+            8658,
+            25294
+          ],
+          "long": [
+            25,
+            153
+          ],
+          "finish": 216
+        }
+      ]
+    },
+    {
+      "scheduled": 36,
+      "joint": 36,
+      "fixed": [
+        23,
+        22
+      ],
+      "own": [
+        23,
+        23
+      ],
+      "stats": [
+        {
+          "starts": 216,
+          "access": 216,
+          "left": 64,
+          "right": 152,
+          "roof": 216,
+          "wet": [
+            12432,
+            38485
+          ],
+          "long": [
+            33,
+            161
+          ],
+          "finish": 216
+        },
+        {
+          "starts": 216,
+          "access": 216,
+          "left": 72,
+          "right": 144,
+          "roof": 216,
+          "wet": [
+            12432,
+            26290
+          ],
+          "long": [
+            33,
+            152
+          ],
+          "finish": 216
+        }
+      ]
+    },
+    {
+      "scheduled": 36,
+      "joint": 36,
+      "fixed": [
+        26,
+        24
+      ],
+      "own": [
+        26,
+        24
+      ],
+      "stats": [
+        {
+          "starts": 216,
+          "access": 216,
+          "left": 54,
+          "right": 162,
+          "roof": 216,
+          "wet": [
+            10130,
+            33536
+          ],
+          "long": [
+            22,
+            143
+          ],
+          "finish": 216
+        },
+        {
+          "starts": 216,
+          "access": 216,
+          "left": 65,
+          "right": 151,
+          "roof": 216,
+          "wet": [
+            10046,
+            25081
+          ],
+          "long": [
+            22,
+            146
+          ],
+          "finish": 216
+        }
+      ]
+    },
+    {
+      "scheduled": 36,
+      "joint": 36,
+      "fixed": [
+        23,
+        26
+      ],
+      "own": [
+        23,
+        26
+      ],
+      "stats": [
+        {
+          "starts": 216,
+          "access": 216,
+          "left": 69,
+          "right": 147,
+          "roof": 216,
+          "wet": [
+            9601,
+            39505
+          ],
+          "long": [
+            21,
+            162
+          ],
+          "finish": 216
+        },
+        {
+          "starts": 216,
+          "access": 216,
+          "left": 82,
+          "right": 134,
+          "roof": 216,
+          "wet": [
+            9601,
+            39505
+          ],
+          "long": [
+            21,
+            162
+          ],
+          "finish": 216
+        }
+      ]
+    }
+  ],
+  "fresh-original:fresh-actual11": [
+    {
+      "scheduled": 36,
+      "joint": 36,
+      "fixed": [
+        14,
+        18
+      ],
+      "own": [
+        13,
+        19
+      ],
+      "stats": [
+        {
+          "starts": 216,
+          "access": 216,
+          "left": 34,
+          "right": 182,
+          "roof": 216,
+          "wet": [
+            15774,
+            27708
+          ],
+          "long": [
+            36,
+            172
+          ],
+          "finish": 216
+        },
+        {
+          "starts": 216,
+          "access": 216,
+          "left": 58,
+          "right": 158,
+          "roof": 216,
+          "wet": [
+            15774,
+            27708
+          ],
+          "long": [
+            36,
+            172
+          ],
+          "finish": 216
+        }
+      ]
+    },
+    {
+      "scheduled": 36,
+      "joint": 36,
+      "fixed": [
+        15,
+        27
+      ],
+      "own": [
+        14,
+        26
+      ],
+      "stats": [
+        {
+          "starts": 216,
+          "access": 216,
+          "left": 30,
+          "right": 186,
+          "roof": 216,
+          "wet": [
+            13681,
+            27627
+          ],
+          "long": [
+            29,
+            164
+          ],
+          "finish": 216
+        },
+        {
+          "starts": 216,
+          "access": 216,
+          "left": 70,
+          "right": 146,
+          "roof": 216,
+          "wet": [
+            13681,
+            27627
+          ],
+          "long": [
+            29,
+            164
+          ],
+          "finish": 216
+        }
+      ]
+    },
+    {
+      "scheduled": 36,
+      "joint": 36,
+      "fixed": [
+        14,
+        24
+      ],
+      "own": [
+        14,
+        25
+      ],
+      "stats": [
+        {
+          "starts": 216,
+          "access": 216,
+          "left": 33,
+          "right": 183,
+          "roof": 216,
+          "wet": [
+            15635,
+            32381
+          ],
+          "long": [
+            32,
+            168
+          ],
+          "finish": 216
+        },
+        {
+          "starts": 216,
+          "access": 216,
+          "left": 69,
+          "right": 147,
+          "roof": 216,
+          "wet": [
+            15635,
+            32381
+          ],
+          "long": [
+            32,
+            168
+          ],
+          "finish": 216
+        }
+      ]
+    },
+    {
+      "scheduled": 36,
+      "joint": 36,
+      "fixed": [
+        20,
+        24
+      ],
+      "own": [
+        19,
+        23
+      ],
+      "stats": [
+        {
+          "starts": 216,
+          "access": 216,
+          "left": 35,
+          "right": 181,
+          "roof": 216,
+          "wet": [
+            8658,
+            33126
+          ],
+          "long": [
+            25,
+            158
+          ],
+          "finish": 216
+        },
+        {
+          "starts": 216,
+          "access": 216,
+          "left": 72,
+          "right": 144,
+          "roof": 216,
+          "wet": [
+            8658,
+            25294
+          ],
+          "long": [
+            25,
+            153
+          ],
+          "finish": 216
+        }
+      ]
+    },
+    {
+      "scheduled": 36,
+      "joint": 36,
+      "fixed": [
+        14,
+        22
+      ],
+      "own": [
+        13,
+        23
+      ],
+      "stats": [
+        {
+          "starts": 216,
+          "access": 216,
+          "left": 27,
+          "right": 189,
+          "roof": 216,
+          "wet": [
+            12432,
+            38485
+          ],
+          "long": [
+            33,
+            161
+          ],
+          "finish": 216
+        },
+        {
+          "starts": 216,
+          "access": 216,
+          "left": 72,
+          "right": 144,
+          "roof": 216,
+          "wet": [
+            12432,
+            26290
+          ],
+          "long": [
+            33,
+            152
+          ],
+          "finish": 216
+        }
+      ]
+    },
+    {
+      "scheduled": 36,
+      "joint": 36,
+      "fixed": [
+        19,
+        24
+      ],
+      "own": [
+        16,
+        24
+      ],
+      "stats": [
+        {
+          "starts": 216,
+          "access": 216,
+          "left": 30,
+          "right": 186,
+          "roof": 216,
+          "wet": [
+            10130,
+            33536
+          ],
+          "long": [
+            22,
+            143
+          ],
+          "finish": 216
+        },
+        {
+          "starts": 216,
+          "access": 216,
+          "left": 65,
+          "right": 151,
+          "roof": 216,
+          "wet": [
+            10046,
+            25081
+          ],
+          "long": [
+            22,
+            146
+          ],
+          "finish": 216
+        }
+      ]
+    },
+    {
+      "scheduled": 36,
+      "joint": 36,
+      "fixed": [
+        15,
+        26
+      ],
+      "own": [
+        15,
+        26
+      ],
+      "stats": [
+        {
+          "starts": 216,
+          "access": 216,
+          "left": 33,
+          "right": 183,
+          "roof": 216,
+          "wet": [
+            9601,
+            39505
+          ],
+          "long": [
+            21,
+            162
+          ],
+          "finish": 216
+        },
+        {
+          "starts": 216,
+          "access": 216,
+          "left": 82,
+          "right": 134,
+          "roof": 216,
+          "wet": [
+            9601,
+            39505
+          ],
+          "long": [
+            21,
+            162
+          ],
+          "finish": 216
+        }
+      ]
+    }
+  ],
+  "fresh-prior9:fresh-actual11": [
+    {
+      "scheduled": 36,
+      "joint": 34,
+      "fixed": [
+        15,
+        18
+      ],
+      "own": [
+        19,
+        19
+      ],
+      "stats": [
+        {
+          "starts": 204,
+          "access": 204,
+          "left": 49,
+          "right": 155,
+          "roof": 204,
+          "wet": [
+            15029,
+            11618
+          ],
+          "long": [
+            34,
+            98
+          ],
+          "finish": 204
+        },
+        {
+          "starts": 204,
+          "access": 204,
+          "left": 54,
+          "right": 150,
+          "roof": 204,
+          "wet": [
+            15029,
+            25741
+          ],
+          "long": [
+            34,
+            163
+          ],
+          "finish": 204
+        }
+      ]
+    },
+    {
+      "scheduled": 36,
+      "joint": 35,
+      "fixed": [
+        21,
+        27
+      ],
+      "own": [
+        18,
+        26
+      ],
+      "stats": [
+        {
+          "starts": 210,
+          "access": 210,
+          "left": 55,
+          "right": 155,
+          "roof": 210,
+          "wet": [
+            13681,
+            14996
+          ],
+          "long": [
+            29,
+            126
+          ],
+          "finish": 210
+        },
+        {
+          "starts": 210,
+          "access": 210,
+          "left": 67,
+          "right": 143,
+          "roof": 210,
+          "wet": [
+            13681,
+            27217
+          ],
+          "long": [
+            29,
+            159
+          ],
+          "finish": 210
+        }
+      ]
+    },
+    {
+      "scheduled": 36,
+      "joint": 35,
+      "fixed": [
+        16,
+        24
+      ],
+      "own": [
+        19,
+        25
+      ],
+      "stats": [
+        {
+          "starts": 210,
+          "access": 210,
+          "left": 56,
+          "right": 154,
+          "roof": 210,
+          "wet": [
+            14525,
+            20452
+          ],
+          "long": [
+            30,
+            141
+          ],
+          "finish": 210
+        },
+        {
+          "starts": 210,
+          "access": 210,
+          "left": 68,
+          "right": 142,
+          "roof": 210,
+          "wet": [
+            14525,
+            31101
+          ],
+          "long": [
+            30,
+            162
+          ],
+          "finish": 210
+        }
+      ]
+    },
+    {
+      "scheduled": 36,
+      "joint": 35,
+      "fixed": [
+        20,
+        24
+      ],
+      "own": [
+        22,
+        23
+      ],
+      "stats": [
+        {
+          "starts": 210,
+          "access": 210,
+          "left": 62,
+          "right": 148,
+          "roof": 210,
+          "wet": [
+            8007,
+            26945
+          ],
+          "long": [
+            24,
+            149
+          ],
+          "finish": 210
+        },
+        {
+          "starts": 210,
+          "access": 210,
+          "left": 71,
+          "right": 139,
+          "roof": 210,
+          "wet": [
+            8007,
+            24920
+          ],
+          "long": [
+            24,
+            149
+          ],
+          "finish": 210
+        }
+      ]
+    },
+    {
+      "scheduled": 36,
+      "joint": 35,
+      "fixed": [
+        19,
+        22
+      ],
+      "own": [
+        21,
+        23
+      ],
+      "stats": [
+        {
+          "starts": 210,
+          "access": 210,
+          "left": 61,
+          "right": 149,
+          "roof": 210,
+          "wet": [
+            11509,
+            28433
+          ],
+          "long": [
+            31,
+            152
+          ],
+          "finish": 210
+        },
+        {
+          "starts": 210,
+          "access": 210,
+          "left": 71,
+          "right": 139,
+          "roof": 210,
+          "wet": [
+            11509,
+            25920
+          ],
+          "long": [
+            31,
+            147
+          ],
+          "finish": 210
+        }
+      ]
+    },
+    {
+      "scheduled": 36,
+      "joint": 35,
+      "fixed": [
+        26,
+        24
+      ],
+      "own": [
+        28,
+        24
+      ],
+      "stats": [
+        {
+          "starts": 210,
+          "access": 210,
+          "left": 57,
+          "right": 153,
+          "roof": 210,
+          "wet": [
+            10046,
+            29706
+          ],
+          "long": [
+            22,
+            147
+          ],
+          "finish": 210
+        },
+        {
+          "starts": 210,
+          "access": 210,
+          "left": 65,
+          "right": 145,
+          "roof": 210,
+          "wet": [
+            10046,
+            24331
+          ],
+          "long": [
+            22,
+            140
+          ],
+          "finish": 210
+        }
+      ]
+    },
+    {
+      "scheduled": 36,
+      "joint": 35,
+      "fixed": [
+        18,
+        26
+      ],
+      "own": [
+        22,
+        26
+      ],
+      "stats": [
+        {
+          "starts": 210,
+          "access": 210,
+          "left": 64,
+          "right": 146,
+          "roof": 210,
+          "wet": [
+            9007,
+            35316
+          ],
+          "long": [
+            20,
+            164
+          ],
+          "finish": 210
+        },
+        {
+          "starts": 210,
+          "access": 210,
+          "left": 78,
+          "right": 132,
+          "roof": 210,
+          "wet": [
+            9007,
+            38520
+          ],
+          "long": [
+            20,
+            158
+          ],
+          "finish": 210
+        }
+      ]
+    }
+  ],
+  "fresh-trial10:fresh-actual11": [
+    {
+      "scheduled": 36,
+      "joint": 36,
+      "fixed": [
+        18,
+        18
+      ],
+      "own": [
+        19,
+        19
+      ],
+      "stats": [
+        {
+          "starts": 216,
+          "access": 216,
+          "left": 58,
+          "right": 158,
+          "roof": 216,
+          "wet": [
+            15774,
+            27708
+          ],
+          "long": [
+            36,
+            172
+          ],
+          "finish": 216
+        },
+        {
+          "starts": 216,
+          "access": 216,
+          "left": 58,
+          "right": 158,
+          "roof": 216,
+          "wet": [
+            15774,
+            27708
+          ],
+          "long": [
+            36,
+            172
+          ],
+          "finish": 216
+        }
+      ]
+    },
+    {
+      "scheduled": 36,
+      "joint": 36,
+      "fixed": [
+        27,
+        27
+      ],
+      "own": [
+        26,
+        26
+      ],
+      "stats": [
+        {
+          "starts": 216,
+          "access": 216,
+          "left": 70,
+          "right": 146,
+          "roof": 216,
+          "wet": [
+            13681,
+            27627
+          ],
+          "long": [
+            29,
+            164
+          ],
+          "finish": 216
+        },
+        {
+          "starts": 216,
+          "access": 216,
+          "left": 70,
+          "right": 146,
+          "roof": 216,
+          "wet": [
+            13681,
+            27627
+          ],
+          "long": [
+            29,
+            164
+          ],
+          "finish": 216
+        }
+      ]
+    },
+    {
+      "scheduled": 36,
+      "joint": 36,
+      "fixed": [
+        24,
+        24
+      ],
+      "own": [
+        25,
+        25
+      ],
+      "stats": [
+        {
+          "starts": 216,
+          "access": 216,
+          "left": 69,
+          "right": 147,
+          "roof": 216,
+          "wet": [
+            15635,
+            32381
+          ],
+          "long": [
+            32,
+            168
+          ],
+          "finish": 216
+        },
+        {
+          "starts": 216,
+          "access": 216,
+          "left": 69,
+          "right": 147,
+          "roof": 216,
+          "wet": [
+            15635,
+            32381
+          ],
+          "long": [
+            32,
+            168
+          ],
+          "finish": 216
+        }
+      ]
+    },
+    {
+      "scheduled": 36,
+      "joint": 36,
+      "fixed": [
+        25,
+        24
+      ],
+      "own": [
+        28,
+        23
+      ],
+      "stats": [
+        {
+          "starts": 216,
+          "access": 216,
+          "left": 75,
+          "right": 141,
+          "roof": 216,
+          "wet": [
+            8658,
+            33126
+          ],
+          "long": [
+            25,
+            158
+          ],
+          "finish": 216
+        },
+        {
+          "starts": 216,
+          "access": 216,
+          "left": 72,
+          "right": 144,
+          "roof": 216,
+          "wet": [
+            8658,
+            25294
+          ],
+          "long": [
+            25,
+            153
+          ],
+          "finish": 216
+        }
+      ]
+    },
+    {
+      "scheduled": 36,
+      "joint": 36,
+      "fixed": [
+        24,
+        22
+      ],
+      "own": [
+        26,
+        23
+      ],
+      "stats": [
+        {
+          "starts": 216,
+          "access": 216,
+          "left": 72,
+          "right": 144,
+          "roof": 216,
+          "wet": [
+            12432,
+            38485
+          ],
+          "long": [
+            33,
+            161
+          ],
+          "finish": 216
+        },
+        {
+          "starts": 216,
+          "access": 216,
+          "left": 72,
+          "right": 144,
+          "roof": 216,
+          "wet": [
+            12432,
+            26290
+          ],
+          "long": [
+            33,
+            152
+          ],
+          "finish": 216
+        }
+      ]
+    },
+    {
+      "scheduled": 36,
+      "joint": 36,
+      "fixed": [
+        27,
+        24
+      ],
+      "own": [
+        28,
+        24
+      ],
+      "stats": [
+        {
+          "starts": 216,
+          "access": 216,
+          "left": 64,
+          "right": 152,
+          "roof": 216,
+          "wet": [
+            10130,
+            33536
+          ],
+          "long": [
+            22,
+            143
+          ],
+          "finish": 216
+        },
+        {
+          "starts": 216,
+          "access": 216,
+          "left": 65,
+          "right": 151,
+          "roof": 216,
+          "wet": [
+            10046,
+            25081
+          ],
+          "long": [
+            22,
+            146
+          ],
+          "finish": 216
+        }
+      ]
+    },
+    {
+      "scheduled": 36,
+      "joint": 36,
+      "fixed": [
+        26,
+        26
+      ],
+      "own": [
+        26,
+        26
+      ],
+      "stats": [
+        {
+          "starts": 216,
+          "access": 216,
+          "left": 82,
+          "right": 134,
+          "roof": 216,
+          "wet": [
+            9601,
+            39505
+          ],
+          "long": [
+            21,
+            162
+          ],
+          "finish": 216
+        },
+        {
+          "starts": 216,
+          "access": 216,
+          "left": 82,
+          "right": 134,
+          "roof": 216,
+          "wet": [
+            9601,
+            39505
+          ],
+          "long": [
+            21,
+            162
+          ],
+          "finish": 216
+        }
+      ]
+    }
+  ]
+}

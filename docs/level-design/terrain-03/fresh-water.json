@@ -1,0 +1,202 @@
+{
+  "fresh-live:fresh-actual11": {
+    "joint": 252,
+    "seatStarts": 1512,
+    "stats": [
+      {
+        "wetTicks": [
+          85911,
+          232368
+        ],
+        "swimmers": [
+          875,
+          1369
+        ],
+        "supports": [
+          627,
+          88
+        ],
+        "wetWithSupport": [
+          6,
+          68
+        ],
+        "longUnsupported": [
+          198,
+          1128
+        ]
+      },
+      {
+        "wetTicks": [
+          85827,
+          203886
+        ],
+        "swimmers": [
+          875,
+          1373
+        ],
+        "supports": [
+          627,
+          80
+        ],
+        "wetWithSupport": [
+          6,
+          60
+        ],
+        "longUnsupported": [
+          198,
+          1117
+        ]
+      }
+    ]
+  },
+  "fresh-prior9:fresh-actual11": {
+    "joint": 244,
+    "seatStarts": 1464,
+    "stats": [
+      {
+        "wetTicks": [
+          81804,
+          167466
+        ],
+        "swimmers": [
+          843,
+          1289
+        ],
+        "supports": [
+          611,
+          124
+        ],
+        "wetWithSupport": [
+          6,
+          61
+        ],
+        "longUnsupported": [
+          190,
+          977
+        ]
+      },
+      {
+        "wetTicks": [
+          81804,
+          197750
+        ],
+        "swimmers": [
+          843,
+          1329
+        ],
+        "supports": [
+          611,
+          80
+        ],
+        "wetWithSupport": [
+          6,
+          60
+        ],
+        "longUnsupported": [
+          190,
+          1078
+        ]
+      }
+    ]
+  },
+  "fresh-original:fresh-actual11": {
+    "joint": 252,
+    "seatStarts": 1512,
+    "stats": [
+      {
+        "wetTicks": [
+          85911,
+          232368
+        ],
+        "swimmers": [
+          875,
+          1369
+        ],
+        "supports": [
+          627,
+          88
+        ],
+        "wetWithSupport": [
+          6,
+          68
+        ],
+        "longUnsupported": [
+          198,
+          1128
+        ]
+      },
+      {
+        "wetTicks": [
+          85827,
+          203886
+        ],
+        "swimmers": [
+          875,
+          1373
+        ],
+        "supports": [
+          627,
+          80
+        ],
+        "wetWithSupport": [
+          6,
+          60
+        ],
+        "longUnsupported": [
+          198,
+          1117
+        ]
+      }
+    ]
+  },
+  "fresh-trial10:fresh-actual11": {
+    "joint": 252,
+    "seatStarts": 1512,
+    "stats": [
+      {
+        "wetTicks": [
+          85911,
+          232368
+        ],
+        "swimmers": [
+          875,
+          1369
+        ],
+        "supports": [
+          627,
+          88
+        ],
+        "wetWithSupport": [
+          6,
+          68
+        ],
+        "longUnsupported": [
+          198,
+          1128
+        ]
+      },
+      {
+        "wetTicks": [
+          85827,
+          203886
+        ],
+        "swimmers": [
+          875,
+          1373
+        ],
+        "supports": [
+          627,
+          80
+        ],
+        "wetWithSupport": [
+          6,
+          60
+        ],
+        "longUnsupported": [
+          198,
+          1117
+        ]
+      }
+    ]
+  }
+}
