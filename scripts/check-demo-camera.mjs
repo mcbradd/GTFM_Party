@@ -1,6 +1,42 @@
 // Replay a jump, a pan and a leader swap without a browser or a random course.
 import assert from "node:assert/strict";
 import { demoCamera } from "../src/games/edition/demoCamera.ts";
+import { raceTags } from "../src/games/edition/raceTags.ts";
+
+// Photo 1, measured relative to the right-hand lip. P3's overhead
+// number used to cover the platform just as they approached from below.
+const shelf = { x: 2800, y: -1000, width: 368 };
+const scene = {
+  bounds: { left: -120, right: 3460 },
+  terrain: { shelves: [shelf], ledges: [] },
+  flag: { x: 3150, y: -2430 },
+  racers: [[0, 0], [327, -40], [315, 62], [0, 0], [58, 0], [0, 0]].map(([x, y]) => ({
+    finished: !x, fuel: [], body: { translation: () => ({ x: shelf.x + x, y: shelf.y + y }) },
+  })),
+};
+const tags = raceTags(scene, [], shelf.y - 160);
+assert.deepEqual(tags.map(t => t.i), [1, 2, 4]);
+function checkTags(tags) {
+  for (const tag of tags) {
+    for (const edge of scene.terrain.shelves)
+      assert.ok(tag.x + tag.right <= edge.x || tag.x - tag.left >= edge.x + edge.width ||
+        tag.y + tag.height < edge.y - 1 || tag.y - tag.height > edge.y + 22, "Badge covered a landing edge");
+    assert.ok(tags.every(t => t === tag || Math.hypot(t.x - tag.x, t.y - tag.y) >= t.height + tag.height));
+  }
+}
+checkTags(tags);
+scene.terrain.shelves.push({ ...shelf, y: -1068 }, { ...shelf, y: -932 });
+for (const unit of [1, 2, 5]) {
+  for (const y of [0, 18, 36, 44, 62, 89]) {
+    const crowded = { ...scene, racers: Array.from({ length: 6 }, () => ({
+      fuel: [], body: { translation: () => ({ x: shelf.x + 305, y: shelf.y + y }) },
+    })) };
+    const view = { left: 3000 - 440 * unit, right: 3000 + 440 * unit, bottom: shelf.y + 160 * unit };
+    const group = raceTags(crowded, [], shelf.y - 160 * unit, view, unit);
+    assert.equal(group.length, 6);
+    checkTags(group);
+  }
+}
 
 const viewport = { width: 900, height: 360, centerY: 240, maxScale: 3 };
 const pack = (x, y = 0, gap = 50) => [

@@ -12,7 +12,10 @@ const worlds = [
   ["#659acd", "#f5d79c", "#899eaa", "#577ca3", "#253957", "#a9cfff", "#397bea"],
   ["#73b6d8", "#f5efdb", "#badce2", "#68b6bb", "#305c71", "#fffdfa", "#57c8c6"],
 ];
-function backdrop(c: Canvas, land: number, atlas = false) {
+// Extra sky in the same cached painting keeps the horizon continuous
+// as the camera rises from the quay to the flume.
+const headroom = 260;
+function backdrop(c: Canvas, land: number, atlas: boolean, extra: number) {
   const [sky, mist, ridge, town, shadow, glint, paint] = worlds[land];
   const { rect, dot, path, line, grad, star } = brush(c);
   let seed = 5144 + land;
@@ -20,11 +23,13 @@ function backdrop(c: Canvas, land: number, atlas = false) {
     seed = (seed * 16807) % 2147483647;
     return seed / 2147483647;
   }
-  rect(0, 0, 1000, 500, grad(0, 350, sky, mist, mist));
+  rect(0, -extra, 1000, extra + 500, extra
+    ? grad(-extra, 390, "#286993", sky, mist, mist)
+    : grad(0, 350, sky, mist, mist));
   const dark = land === 5 || land === 2;
   const moon = dark ? "#fff9c3" : "#fff4c0";
   for (let i = 0; i < 70; i++)
-    star(random() * 1000, random() * 240, random() * 5 + 0.5, "#fffae699");
+    star(random() * 1000, random() * (240 + extra) - extra, random() * 5 + 0.5, "#fffae699");
   c.save();
   c.translate(755, 112);
   c.rotate(-0.22);
@@ -37,7 +42,7 @@ function backdrop(c: Canvas, land: number, atlas = false) {
   c.restore();
   for (let i = 0; i < 17; i++) {
     const x = random() * 1100 - 100,
-      y = random() * 170 + 50;
+      y = random() * (170 + extra) + 50 - extra;
     c.save();
     c.translate(x, y);
     c.scale(0.35 + random() * 0.9, 0.35 + random() * 0.65);
@@ -79,11 +84,12 @@ function backdrop(c: Canvas, land: number, atlas = false) {
     line(town, 4, 0, 0, 0, 165);
     line(town, 3, -12, 0, 12, 0);
     path("M0 0 Q160 95 300 0 M0 5 Q160 100 300 5", "", `${shadow}99`, 1.5);
-    for (let j = 0; j < 3; j++) {
-      c.save();
-      c.translate(88 + j * 30, 40 + j * 4);
-      path("M0 0H17L0 19Z", j === 1 ? moon : paint);
-      c.restore();
+    // Lanterns hang from the lower cable. Reserve pennants for the goal.
+    for (const t of [0.3, 0.5, 0.7]) {
+      const x = 320 * t - 20 * t * t, y = 5 + 190 * t * (1 - t);
+      line(town, 2, x, y, x, y + 8);
+      rect(x - 5, y + 6, 10, 12, moon, 4, town, 2);
+      line(town, 3, x - 6, y + 6, x + 6, y + 6);
     }
     c.restore();
   }
@@ -142,35 +148,38 @@ function backdrop(c: Canvas, land: number, atlas = false) {
   if (atlas) rect(0, 0, 1000, 500, `${shadow}55`);
   // Sparse flecks printed once in the background layer.
   for (let i = 0; i < 14600; i++)
-    rect(random() * 1000, random() * 500, random() * 3, 0.85, i % 2 ? "#fff7df35" : "#14243912");
+    rect(random() * 1000, random() * (500 + extra) - extra, random() * 3, 0.85, i % 2 ? "#fff7df35" : "#14243912");
 }
 const cache = new Map<number, HTMLCanvasElement>();
-function skyLayer(c: Canvas, w: number, h: number, land: number, atlas = false) {
-  const key = atlas ? land + 10 : land;
+function skyLayer(c: Canvas, w: number, h: number, land: number, atlas = false, altitude?: number) {
+  const extra = altitude === undefined ? 0 : headroom;
+  const key = extra ? land + 20 : atlas ? land + 10 : land;
   let layer = cache.get(key);
   if (!layer) {
     layer = document.createElement("canvas");
     layer.width = 1800;
-    layer.height = 900;
+    layer.height = (500 + extra) * 1.8;
     const ctx = layer.getContext("2d");
     if (ctx) {
       ctx.scale(1.8, 1.8);
-      backdrop(ctx, land, atlas);
+      ctx.translate(0, extra);
+      backdrop(ctx, land, atlas, extra);
     }
     if (cache.size >= 3) cache.delete(cache.keys().next().value as number);
     cache.set(key, layer);
   }
-  c.drawImage(layer, 0, 0, w, h);
+  c.drawImage(layer, 0, extra * (1 - (altitude ?? 0)) * 1.8, layer.width, 900, 0, 0, w, h);
 }
-export function drawSky(c: Canvas, w: number, h: number, land: number, t: number) {
+export function drawSky(c: Canvas, w: number, h: number, land: number, t: number, altitude?: number) {
   c.save();
-  skyLayer(c, w, h, land);
+  const elevation = (altitude ?? 0) * headroom;
+  skyLayer(c, w, h, land, false, altitude);
   const { dot, line, star } = brush(c);
   c.scale(w / 1000, h / 500);
   const clock = reduced() ? 0 : t;
   for (let i = 0; i < 21; i++) {
     const x = ((i * 380 + clock * 41) % 1080) - 40;
-    const y = 421 + ((i * 7) % 69) + Math.sin(i + clock * 4) * 3;
+    const y = 421 + elevation + ((i * 7) % 69) + Math.sin(i + clock * 4) * 3;
     line(`${worlds[land][5]}cc`, 2, x, y, x + 28, y);
     if (land === 5 || land === 7 || land === 4)
       star(
@@ -181,7 +190,7 @@ export function drawSky(c: Canvas, w: number, h: number, land: number, t: number
       );
   }
   const x = ((clock * 13) % 1120) - 80;
-  c.translate(x, 120 + 7 * Math.sin(clock));
+  c.translate(x, 120 + elevation / 3 + 7 * Math.sin(clock));
   dot(0, 0, 31, "#ffffff56", "", 0, 10);
   dot(0, 10, 8, worlds[land][3], "", 0, 4);
   line(worlds[land][3], 1, -10, 5, -4, 12, 6, 12, 12, 5);

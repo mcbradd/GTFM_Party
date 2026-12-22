@@ -15,6 +15,7 @@ export function courier(
   wet = 0,
   holding = false,
   moving = false,
+  motion?: "jump" | "climb" | "chalk" | "grip",
 ) {
   drawCourier(
     c,
@@ -23,7 +24,7 @@ export function courier(
     54,
     seat,
     seconds,
-    holding ? "grab" : moving ? "run" : "idle",
+    motion === "jump" && holding ? "carry-jump" : motion ?? (holding ? "grab" : moving ? "run" : "idle"),
     facing,
   );
   if (wet) {

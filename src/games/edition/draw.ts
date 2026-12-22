@@ -1,7 +1,7 @@
 import { anchorPosition } from "./attachments";
 import { brace, rails, response } from "./placementArt";
 import type { ChalkPlacement } from "./chalkApproach";
-import type { Tool } from "./raceTools";
+import { highTools, type Tool } from "./raceTools";
 import {
   cablePoint,
   faceOffset,
@@ -35,7 +35,6 @@ import { type RaceMarker, raceTags } from "./raceTags";
 import { recognitionArt } from "./recognitionArt";
 import {
   bank,
-  gap,
   type Idea,
   outlet,
   type Point,
@@ -458,6 +457,28 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
         for(const d of [-1,1]) rod(d*8,0,d*15,4+wave*3,6,water);
     }
   }
+  function chalkBag(x: number, y: number, unit: number) {
+    c.save();
+    c.translate(x, y);
+    c.scale(unit, unit);
+    c.lineJoin = "round";
+    c.beginPath();
+    c.moveTo(-7, -10);
+    c.lineTo(7, -10);
+    c.lineTo(4, -5);
+    c.bezierCurveTo(13, 2, 12, 10, 3, 10);
+    c.lineTo(-3, 10);
+    c.bezierCurveTo(-12, 10, -13, 2, -4, -5);
+    c.closePath();
+    c.fillStyle = cream;
+    c.fill();
+    c.strokeStyle = ink;
+    c.lineWidth = 3;
+    c.stroke();
+    box(-6, -6, 12, 3, ink, 1);
+    box(-5, 0, 10, 5, "#278478", 2);
+    c.restore();
+  }
   function coil(o: Idea, p: Point, angle: number, selected = false) {
     c.save();
     c.translate(p.x, p.y);
@@ -493,6 +514,7 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
     riderFacing?: number,
   ) {
     if (o.attachmentPoint === "Multiple") return coil(o, p, angle, selected);
+    if (o.climbingChalk) return chalkBag(p.x, p.y, Math.min(o.w, o.h) / 22);
     if (o.fieldTool) {
       c.save();
       c.translate(p.x,p.y);
@@ -4455,9 +4477,8 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
     const stowed =
       driver?.mode?.loadSide && driver.mode.kind !== "Climb" ? driver.cargo?.item : undefined;
     for (const crossing of scene.crossings[viewer]) {
-      if (crossing === stowed || (driver.usedPickups.has(crossing) && !crossing.climbingChalk)) continue;
+      if (crossing === stowed || driver.usedPickups.has(crossing)) continue;
       c.save();
-      if (crossing.climbingChalk && driver.usedPickups.has(crossing)) c.globalAlpha *= 0.22;
       if (scene.objectLayer(crossing) !== scene.racers[edition?.seat ?? 0].layer)
         c.globalAlpha *= 0.45;
       object(
@@ -4475,10 +4496,9 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
     }
     for (const prop of scene.props) {
       if ((prop.spent && prop.pickupOnly) ||
-          (prop.creator !== undefined && driver?.usedPickups.has(prop) && !prop.climbingChalk) ||
+          (prop.creator !== undefined && driver?.usedPickups.has(prop)) ||
           (edition?.chalkEdit && preview && pos && prop === selected)) continue;
       c.save();
-      if (prop.climbingChalk && driver?.usedPickups.has(prop)) c.globalAlpha *= 0.22;
       if (
         edition &&
         !scene.staging &&
@@ -4616,26 +4636,7 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
       markers.push({ x: supply.x, y, left: 14 * unit, right: 14 * unit, height: 15 * unit });
       keepClear.push({ x: supply.x, y, left: 18 * unit, right: 18 * unit, height: 15 * unit },
         { x: supply.x, y: supply.y, left: 20, right: 20, height: 17 });
-      c.save();
-      c.translate(supply.x, y);
-      c.scale(unit, unit);
-      c.lineJoin = "round";
-      c.beginPath();
-      c.moveTo(-7, -10);
-      c.lineTo(7, -10);
-      c.lineTo(4, -5);
-      c.bezierCurveTo(13, 2, 12, 10, 3, 10);
-      c.lineTo(-3, 10);
-      c.bezierCurveTo(-12, 10, -13, 2, -4, -5);
-      c.closePath();
-      c.fillStyle = cream;
-      c.fill();
-      c.strokeStyle = ink;
-      c.lineWidth = 3;
-      c.stroke();
-      box(-6, -6, 12, 3, ink, 1);
-      box(-5, 0, 10, 5, "#278478", 2);
-      c.restore();
+      chalkBag(supply.x, y, unit);
     }
     if (scene.racers.length) {
       for (const item of scene.props) {
@@ -4901,25 +4902,30 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
         // Wading retains equipment and progress.
         const wet = edition.reduced ? 0 : Number(r.body.translation().y > water - 8);
         const p = r.body.translation();
-        if (r.activeTool && r.activeTool !== "step" && !r.mode) {
-          const role = r.activeTool;
-          const side = ["vault","step","paddle","thrust","waterjet"].includes(role);
-          const y = role === "lift" ? -39 : side || role === "climb" || role === "flap" ? 0 : 21;
+        // A launch spends its inventory slot immediately. Only the motion
+        // owns the source until landing, cancellation or loss of contact.
+        const rise = r.rising;
+        const role = rise?.tool ?? (r.activeTool && !highTools.has(r.activeTool) ? r.activeTool : undefined);
+        if (role && role !== "step" && role !== "climb" && !r.mode) {
+          const side = ["vault","paddle","thrust","waterjet"].includes(role);
+          const y = role === "lift" ? -39 : side || role === "flap" ? 0 : 21;
+          if (role === "lift") markers.push({ x: p.x, y: p.y + y, left: 21, right: 21, height: 26 });
           c.save();
           c.translate(p.x + (side ? r.facing * 18 : 0),p.y + y);
           c.scale(r.facing,1);
-          const word = r.tools.get(role)?.word ?? "";
+          const word = rise?.item.word ?? r.tools.get(role)?.word ?? "";
           const clock = edition.reduced ? 0 : time;
           // Dive gear sits in front of the face and is drawn after the rider.
           if (word !== "mask" && word !== "goggles" && word !== "suit" && !equipment(c, word, clock, seatColors[i], true))
-            toolArt(role, clock, seatColors[i], Math.min(55, (r.rising?.start ?? p.y) - p.y));
+            toolArt(role, clock, seatColors[i], Math.min(55, (rise?.start ?? p.y) - p.y));
           c.restore();
         }
         if (i === edition.seat) {
           if (edition.reduced || scene.staging || r.mode || wet) lastFooting = undefined;
           else footwork(r, p, velocity, time);
         }
-        if (r.standing || (Math.abs(p.y + 24 - bank) < 1 && Math.abs(p.x - 500) > gap / 2)) {
+        const grounded = !rise && !r.tether && ((r.standing && r.grace) || scene.launchReady(r, p));
+        if (grounded) {
           box(p.x - 13, p.y + 23, 26, 3, "#162d3899", 2);
         }
         if (r.mode?.item.ballStyle === "shell" && r.mode.item.round) {
@@ -4976,7 +4982,14 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
             c.rotate(0.28);
             expedition(c, i, { x: 0, y: -24 }, -1, 0, wet, true);
             c.restore();
-          } else expedition(c, i, p, r.facing, seconds, wet, !!r.cargo, moving || !!r.mode);
+          } else {
+            const motion = rise?.item.climbingChalk ? "chalk"
+              : role === "climb" ? "grip"
+              : role === "step" || r.tether?.hit ? "climb"
+              : !grounded && !r.mode && !scene.staging ? "jump" : undefined;
+            expedition(c, i, p, r.facing, seconds, wet, !!r.cargo, moving || !!r.mode, motion);
+            if (motion === "chalk") chalkBag(p.x - r.facing * 18, p.y + 13, 0.8);
+          }
         }
         if (!r.mode && r.activeTool === "swim" && r.tools.get("swim")?.word === "suit") {
           c.save();
@@ -5001,26 +5014,35 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
         if (i !== edition?.seat) drawRacer(i);
       }
       if (edition?.seat !== undefined) drawRacer(edition.seat);
-      const tags = raceTags(scene, markers, edition?.tagTop);
-      const local = tags.find(tag => tag.i === edition?.seat);
-      if (local && !scene.staging && !scene.sandbox && scene.terrain.path &&
-          local.p.x >= scene.terrain.mill && local.r.rested === bank) {
-        keepClear.push({ x: local.x, y: local.y, left: 32, right: 48, height: 18 },
-          { x: local.p.x, y: local.p.y, left: 36, right: 36, height: 46 });
+      const camera = c.getTransform();
+      // Keep numbers readable when the leaders span many floors. Size
+      // the marker collision boxes in the same world units as the paint.
+      const unit = scene.staging ? 1 : Math.max(1, (edition?.pixel ?? 1) * 0.62);
+      const tags = raceTags(scene, markers, edition?.tagTop, {
+        left: Math.max(scene.bounds.left, -camera.e / camera.a),
+        right: Math.min(scene.bounds.right, (c.canvas.width - camera.e) / camera.a),
+        bottom: Math.min(480, (c.canvas.height - camera.f) / camera.d),
+      }, unit);
+      for (const tag of tags) {
+        keepClear.push(tag, { x: tag.p.x, y: tag.p.y, left: 36, right: 36, height: 46 });
       }
       // Paint every connector before any badge so lines never cross the digits.
       c.save();
-      c.lineWidth = 2;
+      c.lineWidth = 2 * unit;
       for (const { x, y, p, i } of tags) {
         c.strokeStyle = seatColors[i];
         c.beginPath();
         c.moveTo(x, y);
-        c.lineTo(p.x, p.y + (y > p.y ? 24 : -26));
+        if (Math.abs(p.y - y) < 25) c.lineTo(p.x + Math.sign(x - p.x) * 19, p.y);
+        else c.lineTo(p.x, p.y + (y > p.y ? 24 : -26));
         c.stroke();
       }
       c.restore();
       tags.forEach(({ x, y, r, i }) => {
         c.save();
+        c.translate(x, y);
+        c.scale(unit, unit);
+        c.translate(-x, -y);
         if (r.fuel.length || r.exhaust) {
           c.save();
           c.translate(x - 21, y);

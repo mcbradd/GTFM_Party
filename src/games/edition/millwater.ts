@@ -21,12 +21,14 @@ export function millwater(
     height = c.canvas.height / a;
   const right = left + width,
     bottom = top + height;
-  // Anchor the distant settlement to the camera even at the full-course zoom.
+  // Track the camera center, with enough overscan for the whole crossing.
+  // The far settlement drifts more slowly than the physical supports.
   c.save();
-  c.translate(left, top);
-  const span = Math.max(width, height * 2);
-  c.translate((width - span) / 2, 0);
-  drawSky(c, span, height, 0, time / 1000);
+  const span = Math.max(width * 1.16, height * 2);
+  const progress = Math.max(0, Math.min(1, (left + width / 2) / terrain.mill));
+  const altitude = Math.max(0, Math.min(1, (bank - top - height / 2) / Math.max(1, bank - terrain.base)));
+  c.translate(left + (width - span) / 2 + width * 0.16 * (0.5 - progress), top);
+  drawSky(c, span, height, 0, time / 1000, altitude);
   c.restore();
 
   const { rect, grad, line, dot } = brush(c);

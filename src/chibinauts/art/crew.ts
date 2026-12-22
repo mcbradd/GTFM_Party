@@ -30,12 +30,13 @@ export function drawCourier(
   const color = enamel[seat],
     dark = colors[seat],
     skin = complexions[seat];
-  const jump = pose === "jump",
+  const jump = pose === "jump" || pose === "carry-jump",
+    climb = pose === "climb" || pose === "chalk" || pose === "grip",
     hit = pose === "hit",
     win = pose === "win",
     run = pose === "run",
     printing = pose === "print",
-    reach = printing || pose === "grab";
+    reach = printing || pose === "grab" || pose === "carry-jump";
   const clock = reduced() ? 0 : t;
   // Stagger the poses so the whole line never performs a flourish at once.
   const land = pose === "land";
@@ -44,6 +45,7 @@ export function drawCourier(
   const lean = [0.15, -0.08, -0.055, 0.09, 0.035, -0.08][seat] * habit;
   const folded = hit || land;
   const handling = pose === "grab";
+  const pull = climb ? (reduced() ? 0.8 : Math.sin(clock * 13 + seat)) : 0;
   const phase = clock * 3 + seat,
     stride = run ? (reduced() ? 0.65 : Math.sin(clock * 16)) : 0;
   const bounce = land
@@ -57,7 +59,7 @@ export function drawCourier(
           : Math.sin(phase) * 1.4;
   const anticipation = printing ? Math.sin(clock * 16) : 0;
   const suit = grad(-43, -14, ivory, "#fffae7", "#acc6c7");
-  if (!jump) dot(0, 0, 24, "#0e233952", "", 0, 4);
+  if (!jump && !climb) dot(0, 0, 24, "#0e233952", "", 0, 4);
   if (seat === 4) {
     c.save();
     c.translate(-12, -40);
@@ -70,7 +72,8 @@ export function drawCourier(
   for (const side of [-1, 1]) {
     const step = side * stride;
     c.save();
-    c.translate(10 * side + step * 12, jump ? (side === 1 ? -1 : -11) : step < 0 ? step * 9 : 0);
+    const knee = climb ? -7 + side * pull * 7 : 0;
+    c.translate(10 * side + step * 12, jump ? (side === 1 ? -1 : -11) : step < 0 ? step * 9 : knee);
     c.rotate(jump ? side * -0.3 : step * 0.2);
     rect(-7, -24, 15, 20, suit, 5, ink, 2.6);
     path("M-8 -14 H7 L8 -10 Q15 -9 14 -2 Q12 0 -8 -1Z", "#314655", ink, 3);
@@ -107,8 +110,8 @@ export function drawCourier(
   dot(8, -32, 2, ivory);
   function arm(side: number) {
     const swing = side * stride;
-    let gx = side * (24 + (folded || jump ? 9 : 0)) - 11 * swing;
-    let gy = win ? -61 : jump ? -43 + side * 7 : hit ? -45 : -24 - 8 * Math.abs(swing);
+    let gx = side * (24 + (folded || jump || climb ? 9 : 0)) - 11 * swing;
+    let gy = climb ? -43 - side * pull * 14 : win ? -61 : jump ? -43 + side * 7 : hit ? -45 : -24 - 8 * Math.abs(swing);
     if (side < 0) {
       // Pip leans into the launch. Tack tests the air, Pearl wipes her visor,
       // Quill points, Snip checks the cape, Mallow tips the survey brim.
@@ -152,9 +155,15 @@ export function drawCourier(
       line(brass, 3, 3, 2, 16, 5);
       path("M15 0L26 6L15 10Z", brass, ink, 1.7);
     }
-    dot(0, 0, 9, "#34495c", ink, 3);
+    dot(0, 0, 9, pose === "grip" ? brass : "#34495c", ink, 3);
     dot(-side * 7, -3, 4, "#526e78", ink, 1.5);
     line("#8599a3", 2, 0, -5, 4, -4);
+    if (pose === "chalk") {
+      // Powder clings to the palms, with flecks just below each contact.
+      dot(side * 3, -2, 6, ivory);
+      dot(side * 9, 8 + side * pull * 3, 3, ivory);
+      dot(side * 14, 17 + side * pull * 6, 2, ivory);
+    }
     c.restore();
   }
   arm(1);
