@@ -2,10 +2,17 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+544.1** · [6b1d9f4](https://github.com/mcbradd/GTFM_Party/commit/6b1d9f4244d7db4642a10cbef22d2e70595fafe1) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50988230325) · Built 2026-12-22T06:14:17.020Z
+Verified **v0.1.2+545.1** · [f1c5cf2](https://github.com/mcbradd/GTFM_Party/commit/f1c5cf2cb8cd2686319f153f5cf29323be137239) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51006281005) · Built 2026-12-22T08:03:16.247Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-22 | [f1c5cf2](https://github.com/mcbradd/GTFM_Party/commit/f1c5cf2cb8cd2686319f153f5cf29323be137239) | Guard mobile Demo restarts, stale lobbies and visible map variety (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-22 | [74d4b7b](https://github.com/mcbradd/GTFM_Party/commit/74d4b7b9d04d4e390dc16181950a157db191c79b) | Keep newer map selections when a focused lobby comes back (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-22 | [1094418](https://github.com/mcbradd/GTFM_Party/commit/10944186a551ffdaa67ae19f2de171aa05db1524) | Keep bank recovery available when a delayed jump meets a submerged step (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-22 | [5ac1034](https://github.com/mcbradd/GTFM_Party/commit/5ac1034e4c589ce19c7198f84527b230af45642d) | Generate solid retaining walls under each Millwater bank (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-22 | [61d38a2](https://github.com/mcbradd/GTFM_Party/commit/61d38a232411e32338dde47485fbe81dae2ba114) | Retire the fixed opening and generate the river profile, section order and tower height in each race (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-22 | [068ece6](https://github.com/mcbradd/GTFM_Party/commit/068ece6589716009c8779c9a3f6c9b248a0741b2) | Open up the generated Millwater approach with seeded trestles and skylines (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-22 | [64f4af6](https://github.com/mcbradd/GTFM_Party/commit/64f4af6c098ce975cb29e6523138b9fd975815e4) | Apply focused seed edits and restart a Demo from its terrain inspector (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-22 | [6b1d9f4](https://github.com/mcbradd/GTFM_Party/commit/6b1d9f4244d7db4642a10cbef22d2e70595fafe1) | Reserve shared build space on the generated dry landing in the six-client test (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-22 | [fd9d7a1](https://github.com/mcbradd/GTFM_Party/commit/fd9d7a1d547699f174258f42f2420cb32dbd6855) | Recognize a wing landing beyond a generated short river in the online proof (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-22 | [93b7a61](https://github.com/mcbradd/GTFM_Party/commit/93b7a6150960a7c3c1a870ca9c5deef86cef3981) | Share summit contacts, honor Demo imports and enforce per-round map checks on release (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
