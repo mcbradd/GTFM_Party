@@ -1,0 +1,87 @@
+# Round seeds and procedural Millwater · #3
+
+The maker and five opponents need one new shared world for every automatic
+round. All six see the same banks, objects, supported routes, pickups and
+nonexclusive flag from their own cameras. They start together on one tick,
+control independent racers, compete for shared objects under existing ownership
+rules and receive individual finish credit. A draw never changes the maker,
+build budget, word claims, clock, three personal uses or scoring rules.
+
+## Audit of 8e8bbed4
+
+* Unlocked Automatic returned undefined. Launch omitted the profile and Next
+  sent null. The fallback used six times the room number plus the maker, then
+  incremented the room number on rematch. Holding room randomness at 0.25
+  produced 98304 then 98305. Even the online proof expected that sequence.
+* Across seeds 0–1023 the opening, spawn, mill and log dimensions each had
+  one value. Only 42 ground paths and 18 summit layouts appeared, despite
+  1024 different whole fields. The six legacy ledge tables, CPU maker list
+  and fixed drawing inputs bypassed the generator. Sky and quay pixels at
+  a fixed camera and time were identical on 0, 1, 6 and 294336.
+* The simulation also assumed a center of 500 and an opening of 320 for
+  water, construction and recovery. Changing just the generator would
+  separate visible terrain from what the racers can touch.
+
+## 1. Choose the seed once
+
+Only the authority (host, Solo or Demo, or the standalone builder) draws at
+fresh creation, each next round and rematch. Use
+[Web Crypto random values](https://www.w3.org/TR/webcrypto/#Crypto-method-getRandomValues)
+over the full existing 0–393215 range independently of room, maker and clock.
+Exclude the last twelve selections in the active session, including the
+previous round across match boundaries. Bound retries even with stuck entropy.
+A typed unlocked number or explicit Atlas selection applies once. Locked
+Automatic captures the first draw. A locked value, including zero, repeats
+until changed or unlocked. Changes apply to future maps. An explicit saved
+course or remix uses its own seed and generation, independent of preferences.
+Do not silently reapply a launch link on rematch.
+
+Send the resolved integer with begin and ordered advances. Validate before
+changing worlds. Followers, spectators, recovered seats, previews, edits,
+Ready, play, results and export reuse the agreed course. No local rerolls.
+Preserve the existing standalone legacy decoder and validate both old and
+upgraded placements on admission to a current race. A failed import must
+leave its source intact. Leave shared sandbox behavior alone.
+
+## 2. Generate the complete map
+
+Generation 9 uses the environment rules and full seed. Keep generations
+6–8 reproducible for old links. Reuse the existing
+[tiled constraint solver](https://github.com/mxgmn/WaveFunctionCollapse)
+and independent seeded choices for each subsystem. The same inputs must
+rebuild the same map regardless of room, maker, viewport, draw order, other
+maps, frame time or device. Animation can advance without changing layout.
+Human edits remain authored data and travel with the course.
+
+* Generate the common spawn, near and far banks, channel span, waterline
+  and bed, creek position and width, grounded timber and stepped rocks,
+  section order and run-out into the mill. Maintain jump and recovery
+  limits and room for normal crossings. Keep a continuous bed.
+* Vary the field, foundations, tree and rock details, mill placement, tier
+  dimensions, supported balcony paths, summit steps and flag. Keep the
+  8 × 8 lattice, 375 pitch, flight valley, load paths, 710 road, 144 ladder
+  step, quay datum, physical material rules and four named layers.
+  These are environment and movement constraints. Both upper paths must
+  work after the unaided gap without free movement or a mandatory word.
+* Generate CPU maker objectives and placements from the seeded environment
+  using normal word and placement rules. Bind physics, water effects,
+  placement, grips, advice, CPU navigation, overview and artwork to the
+  generated contacts. Seed foreground details and distant scenery. Include
+  the course in visual cache identity and bound cache retention.
+* Test layer variation separately, including local dimensions after removing
+  translation. Reject a new number attached to stable geometry, a sequence
+  indexed by maker, or a stale rendering after returning to a previous map.
+
+## Ownership and acceptance
+
+Seed authority owns mapSeed, raceRoom, packet handling in party and the
+diagnostic sampler. Art owns millwater, world art and placement drawing.
+The integrator owns terrain, collapse, river physics, CPU courses, consumers,
+shared interfaces, online verification, guidance and deployment. Review
+independently before and after implementation. Check forced repeat draws,
+manual and locked zero, unlock, rematch, old imports, identical replay,
+per-layer diversity, every supported seed for physical invariants, actual
+six-seat routes and prior Photo 1 failures. On the published SHA compare
+all six clients' actual terrain receipts to regenerated geometry from build
+through export, all maker turns, scoring and rematch. Keep diagnostic
+fixtures separate from automatic play.
