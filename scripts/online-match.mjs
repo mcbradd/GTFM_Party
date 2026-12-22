@@ -278,18 +278,18 @@ try {
   for (const alias of ["cargo bicycle", "motorized scooter", "equip cycle"])
     await blocked(shared.seats[3], alias, ["Pip has already created the Bike"]);
   for (const phrase of ["bucket", "nail", "screw", "hinge", "latch"])
-    await buildCrossing(shared.host, phrase);
+    await buildCrossing(shared.host, phrase, phrase === "bucket" ? "tap" : undefined);
   await blocked(shared.seats[5], "latch", ["Pip has already created the Latch"]);
   for (const phrase of ["ingot", "bolt", "staple", "washer", "rivet", "tape", "doubloon", "opal", "medal", "trophy"])
-    await buildCrossing(shared.seats[5], phrase);
+    await buildCrossing(shared.seats[5], phrase, phrase === "trophy" ? "highlight" : undefined);
   await blocked(shared.host, "trophy", ["Mallow has already created the Trophy"]);
   for (const seat of [0, 5]) assert.match(await shared.seats[seat].innerText("#raceGoal"), /Made 10\b/);
   console.log("Host and guest each built ten items. Their last claims agreed across devices.");
   console.log("All six seats blocked repeated builds, sprayers, fan variants and amphibious craft");
   console.log("Verified tether, climbing glove and bike exclusions");
   await shared.all((p) => p.close());
-  // The recovery course below deliberately requires a player to fall
-  // through other players' crossings. Select that rule explicitly.
+  // Exercise creator-only equipment after shared builds. The landscape,
+  // goals, claim ledger and clock remain shared by all six clients.
   const { host, seats, all } = await connectRoom(true);
   const draws = [];
   const records = [];
