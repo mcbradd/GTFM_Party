@@ -1111,3 +1111,14 @@ main:has(.touching):has(#crossing:not([hidden])) {
     margin: 0;
   }
 }
+
+@media (orientation: landscape) and (max-width: 640px) {
+  .play-surface article:has(> span) {
+    padding-inline: 1px;
+  }
+  .play-surface article:has(> span) > span {
+    font-size: 10px;
+    letter-spacing: -0.18px;
+    line-height: 1.04;
+  }
+}
