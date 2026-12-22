@@ -85,3 +85,46 @@ six-seat routes and prior Photo 1 failures. On the published SHA compare
 all six clients' actual terrain receipts to regenerated geometry from build
 through export, all maker turns, scoring and rematch. Keep diagnostic
 fixtures separate from automatic play.
+
+## Adversarial review and resolutions
+
+Independent reviews challenged the selection boundary, map coverage, drawing
+and six-client proof before implementation, then tried to break the integrated
+game. These cases changed the implementation and its checks.
+
+* **Could six distinct numbers pass with the old algorithm?** Yes. The new
+  browser proof rejected six consecutive numbers on the old published game.
+  Check the actual entropy source separately with a rejected high word,
+  forced repeats and zero. The selection order is explicit replay, stored
+  value, voted route, fresh draw. Replays leave pending preferences intact.
+  A fresh automatic draw skips the last twelve selections in this tab.
+  The window survives a reload when session storage is available. Locks
+  persist across visits where local storage is available. Both have a
+  memory fallback. Recent protection applies only to automatic draws.
+* **Can a guest substitute another map?** Five different local locks must
+  lose to the authority. Require a concrete valid selection for begin
+  and next. Ignore stale turns. A late observer and seats reconnecting
+  during build and results reproduced the host field in a seven-browser
+  diagnostic. Only the public six-client run counts for release proof.
+* **Can a new seed leave most of the map unchanged?** Compare dimensions,
+  feature positions relative to their parents and actual canvas pixels.
+  Hold the old maker index constant. Hold geometry and camera fixed when
+  testing texture variation. Revisit the first field after other seeds
+  evict it. Test actual water edges against pixels in both channels.
+* **Will an arbitrary maker fit an arbitrary map?** The old second maker's
+  parcel landed inside the log on seed zero. Twelve of 216 seed and seat
+  combinations failed admission. Give generated makers the actual field,
+  keep the first landing clear and test the saved hash with real physics.
+  A Demo replay also replaced a saved bell with a generated parcel. Check
+  the switch objective itself after migration.
+* **Can the new field be traversed?** A capsule resting just past a stone
+  lip could reverse before regaining support. Require a step onto the stone
+  before steering back. Retain the original edge and overhang cases alongside
+  current ones. Derive the house and wheel collision volumes from the same
+  generated dimensions as the drawing. Verify a real line hit. On a shorter
+  crossing, dismount the zip line and reach the dry landing before checking
+  anchored builds. Keep the required grip, flight, recovery and summit tests.
+
+For future changes follow [the automated checks](verification.md#round-maps).
+A structural sweep covers geometry. Only the played cases measure actual
+traversal. Neither establishes subjective variety or enjoyment.

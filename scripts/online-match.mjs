@@ -309,6 +309,15 @@ try {
   // Exercise both the host and a guest beyond the CPU planning budget.
   // Stop running before building so a placement stays on dry ground.
   await shared.all((p) => p.keyboard.up("d"));
+  // A short river can put the zip stop above the plank, still aboard.
+  // Dismount and use the reserved clear landing for anchored builds.
+  if ((await shared.host.innerText("#raceGoal small")).includes("Exit"))
+    await shared.host.keyboard.press("e", { delay: 90 });
+  await shared.host.keyboard.down("d");
+  await shared.host.waitForFunction((limit) =>
+    Number(document.querySelector("#raceGoal").innerText.match(/→ (\d+)/)?.[1]) <= limit,
+    ground.flag.x - ground.far - 95, { timeout: 3500 });
+  await shared.host.keyboard.up("d");
   for (const phrase of ["brick", "bucket", "nail", "screw", "hinge", "latch"])
     await buildCrossing(shared.host, phrase);
   await blocked(shared.seats[5], "latch", ["Pip has already created the Latch"]);

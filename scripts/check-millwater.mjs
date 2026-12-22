@@ -18,7 +18,7 @@ for (let seed = 0; seed < seeds; seed++) {
   check(path.solids.every(s => s.x > far + 184 && s.x + s.width < mill), "approaches");
   check(
     path.solids.every((s, _i, list) =>
-      s.bottom === 320
+      s.bottom === bank
         ? s.x + s.width <= path.creek.left || s.x >= path.creek.right
         : list.some((q) => q.y === s.bottom && q.x <= s.x && q.x + q.width >= s.x + s.width),
     ),
@@ -37,7 +37,7 @@ for (let seed = 0; seed < seeds; seed++) {
         check(!["left", "pine"].includes(b.foot), p);
       const l = b.x - b.half,
         r = b.x + b.half;
-      if (b.floor >= 320)
+      if (b.floor >= bank)
         check(
           b.floor ===
             ((l < far && r > near) || (l < path.creek.right && r > path.creek.left) ? riverbed : bank),

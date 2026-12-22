@@ -7,12 +7,16 @@ export const roomSeedCount = 65_536;
 export type Biome = {
   name: string;
   layers: readonly { name: string; color: string; parallax: number }[];
-  // Distance from the far lip, height above the water-side path and span.
+  ground: typeof ground;
+  summit: typeof summitSteps;
+  // Legacy course links and the short river retain their original steps.
   profiles: readonly (readonly [offset: number, height: number, width: number][])[];
 };
 
 export const millwaterTerrain: Biome = {
   name: "Millwater",
+  ground,
+  summit: summitSteps,
   layers: [
     { name: "Quay", color: "#fff1cd", parallax: 0 },
     { name: "Sluice", color: "#f5ba4e", parallax: 0.08 },
@@ -53,11 +57,14 @@ export const millwaterTerrain: Biome = {
   ],
 };
 
-export function courseProfile(roomSeed: number, maker: number, rematches = 0) {
-  return ((roomSeed + rematches) % roomSeedCount) * millwaterTerrain.profiles.length + maker;
-}
+// Keep the public seed domain stable even when legacy terrain tables change.
+export const mapSeedCount = 393_216;
 
-export const mapSeedCount = roomSeedCount * millwaterTerrain.profiles.length;
+// Only explicit Atlas routes and sandbox codes use this historical conversion.
+// Fresh race rounds always receive a concrete selection from takeMapSeed.
+export function legacyRoomMap(code: number) {
+  return (code % roomSeedCount) * 6;
+}
 
 export function isCourseProfile(profile: unknown): profile is number {
   return (
@@ -192,7 +199,7 @@ export function generateTerrain(
   const riverbed = bank + (procedural ? quay(90, 102) : bedDepth);
   const tower = rangeFor(round, 6);
   const mill = procedural ? tower(2730, 2840) : far + (extended ? trailLength : 0);
-  const path = procedural ? ground(round, bank, far, mill, riverbed)
+  const path = procedural ? biome.ground(round, bank, far, mill, riverbed)
     : extended ? legacyTrail(far, bank, index, round) : undefined;
   const upperOffset = procedural ? tower(0, 108)
     : path && generation >= 7 ? [0, 92, 116][(Math.floor(round / 6) + round) % 3] : 0;
@@ -208,7 +215,7 @@ export function generateTerrain(
     : [];
   if (generation >= 8) galleries(shelves, round, procedural);
   const base = path ? bank - rise : bank;
-  const profile = procedural ? summitSteps(round) : biome.profiles[index];
+  const profile = procedural ? biome.summit(round) : biome.profiles[index];
   const ledges = profile.map(([offset, height, width], i) => ({
     x: mill + offset + upperOffset,
     y: base - height,
@@ -217,7 +224,23 @@ export function generateTerrain(
     layer: i + 1,
   }));
   if (path) checkCreationGap(bank, path.solids, shelves, ledges);
-  const summit = ledges[ledges.length - 1];
+  const [gates, deck, summit] = ledges;
+  // The same footprint supplies both the painting and the solid hit by
+  // aircraft and cast lines. The wheel turns inside its swept square.
+  const machinery = rangeFor(round, 11);
+  const windows = procedural ? machinery(2, 3) : 3;
+  const width = windows * 36 + 14;
+  const top = summit.y - (procedural ? machinery(64, 92) : 66);
+  const house = {
+    x: summit.x + summit.width - (procedural ? width : 91),
+    y: top, width, height: base - top, windows,
+  };
+  const room = Math.min(deck.y - summit.y, gates.y - deck.y);
+  const size = procedural ? Math.round(room * machinery(158, 184) / 100) : 122;
+  const wheel = {
+    x: summit.x + (procedural ? size / 2 : 44),
+    bottom: deck.y + (procedural ? size / 2 : 55), size,
+  };
   // Project the footprint downwards. A fixed object uses the very same
   // first contact as a falling one, without changing its world position.
   function layerBelow(x: number, bottom: number, width = 0) {
@@ -246,6 +269,8 @@ export function generateTerrain(
     shelves,
     generation,
     upperOffset,
+    house,
+    wheel,
     base,
     mill,
     jumpAhead,

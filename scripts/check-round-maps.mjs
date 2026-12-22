@@ -31,6 +31,7 @@ function parts(t) {
     field: t.shelves.filter(p => !tower.includes(p) && p.kind !== "balcony"),
     tower: tower.map(p => [p.width, p.y]),
     alignment: t.upperOffset,
+    machinery: [t.house.width, t.house.height, t.wheel.size],
     galleries: t.shelves.filter(p => p.kind === "balcony").map(p => [p.width, p.x - p.bearings[0].x]),
     ledges: t.ledges.map(p => [p.x - t.mill - t.upperOffset, p.width, p.y - t.base]),
     flag: [t.flag.x - t.ledges.at(-1).x, t.flag.y - t.base],

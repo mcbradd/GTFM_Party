@@ -3,7 +3,7 @@ import { devPanel, type MatchSettings, validSettings } from "./devPanel";
 import { portraitTest } from "./landscape";
 import { takeMapSeed } from "./mapSeed";
 import { replayProfile } from "./raceLink";
-import { courseProfile, isCourseProfile } from "./terrain";
+import { isCourseProfile, legacyRoomMap } from "./terrain";
 import { names, portrait } from "./millwater";
 import type { PartyOptions, PartyRoute } from "./product";
 
@@ -230,7 +230,7 @@ export function raceRoom(
     if (closed || active) return;
     // Sandbox retains its code-derived field. Every race, including a
     // recovered seat or spectator, must receive P1's concrete selection.
-    const mapSeed = sandboxCode ? courseProfile(seed, 0) : settings.mapSeed;
+    const mapSeed = sandboxCode ? legacyRoomMap(seed) : settings.mapSeed;
     if (!isCourseProfile(mapSeed)) return fail("Missing map seed. Refresh and rejoin.");
     active = true;
     dialog.close();
@@ -253,7 +253,7 @@ export function raceRoom(
   let hostSettings: MatchSettings | undefined;
   const replay = replayProfile(location.hash);
   function firstMap() {
-    return takeMapSeed({ replay, route: routeIndex >= 0 ? courseProfile(seed, 0) : undefined });
+    return takeMapSeed({ replay, route: routeIndex >= 0 ? legacyRoomMap(seed) : undefined });
   }
   function local(humans: number[]) {
     if (active || closed) return;

@@ -1,7 +1,7 @@
 // Check physical access on the seeded mill, including the unwinnable unaided start.
 import assert from "node:assert/strict";
 import { bank, checkCreationGap, gap, generateTerrain, mapSeedCount } from "../src/games/edition/terrain.ts";
-// On 53 the highest rock is already 116 above the bank. The former
+// On 53 the top rock provides a second launch surface. The former
 // 150-unit bank check accepts a shelf an ordinary jump from that rock.
 const close = generateTerrain(53, bank, gap);
 const step = { y: Math.min(...close.path.solids.map(p => p.y)) - 70 };

@@ -2343,15 +2343,24 @@ export async function play(options: PartyOptions = {}) {
     previewTime = buildDeadline = 0;
     go.hidden = false;
     get("nav").hidden = false;
+    const source = reuse
+      ? new URL(reuse).hash
+      : turn() === 0 && location.hash.startsWith("#race=")
+        ? location.hash
+        : "";
     if (room) {
       lastSecond = 0;
       goalBar.hidden = false;
       if (seats[maker].control === "CPU" || room.seat !== maker) {
         get("nav").hidden = true;
         input.hidden = true;
-        if (!room.seat && seats[maker].control === "CPU")
-          startSharedCourse(cpuCourse(scene.terrain).hash);
-        else if (room.watching) status.textContent = "Watching P" + (maker + 1) + " build";
+        if (!room.seat && seats[maker].control === "CPU") {
+          // Admit an explicit Demo link with its original maker edits and goal.
+          const replay = source && loadLayout(source, true);
+          startSharedCourse(replay ? source : cpuCourse(scene.terrain).hash);
+          if (source && !replay)
+            status.textContent = "Saved layout does not fit. The original link is unchanged. Showing a generated course.";
+        } else if (room.watching) status.textContent = "Watching P" + (maker + 1) + " build";
         else
           status.textContent = touchScreen
             ? "Move with the arrows. Jump or drop through platforms."
@@ -2368,11 +2377,6 @@ export async function play(options: PartyOptions = {}) {
       updatePins();
     }
     routeSupplies.hidden = routeSupplies.options.length < 2;
-    const source = reuse
-      ? new URL(reuse).hash
-      : turn() === 0 && location.hash.startsWith("#race=")
-        ? location.hash
-        : "";
     if (source) {
       const replay = !room ? replayProfile(source) : undefined;
       const generation = replayGeneration(source);

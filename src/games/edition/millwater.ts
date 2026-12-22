@@ -116,21 +116,15 @@ export function millwater(
   if (layered) {
     const [gates, deck, flume] = ledges;
     support(gates.x, gates.y, gates.width, terrain.base - gates.y);
-    const random = texture(flume.x, flume.y);
-    const windows = random ? 2 + Math.floor(random() * 2) : 3;
-    const tower = flume.x + flume.width - (random ? windows * 36 + 14 : 91);
-    const towerHeight = random ? 64 + Math.round(random() * 28) : 66;
-    support(tower, flume.y - towerHeight, windows * 36 + 14, terrain.base - flume.y + towerHeight);
-    for (let i = 0; i < windows; i++)
-      rect(tower + 12 + i * 36, flume.y - towerHeight + 14, 26, towerHeight - 26, "#ffdc86", 12, ink, 3);
+    const { house, wheel } = terrain;
+    support(house.x, house.y, house.width, house.height);
+    for (let i = 0; i < house.windows; i++)
+      rect(house.x + 12 + i * 36, house.y + 14, 26, flume.y - house.y - 26, "#ffdc86", 12, ink, 3);
     for (const p of [flume, deck]) {
       const floor = p === flume ? deck : gates;
       for (const x of [p.x, p.x + p.width - 64]) support(x, p.y, 64, floor.y - p.y);
     }
-    // Fit rotating blades between the generated steps, clear of the flag.
-    const room = Math.min(deck.y - flume.y, gates.y - deck.y);
-    const wheel = random ? room * (1.58 + random() * 0.26) : 122;
-    drawMachine(c, flume.x + (random ? wheel / 2 : 44), deck.y + (random ? wheel / 2 : 55), wheel, 0, time / 1000);
+    drawMachine(c, wheel.x, wheel.bottom, wheel.size, 0, time / 1000);
     for (const p of ledges) platform(p.x, p.y, p.width, 24, true);
   }
   for (const p of shelves) {

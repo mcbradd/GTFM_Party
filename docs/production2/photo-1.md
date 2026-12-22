@@ -86,9 +86,9 @@ integration. These challenges changed the design and the evidence.
   refusal handler without changing the spectator status or the inventory.
 * **What about a saved tower?** Preserve the old generators for inspection.
   Validate the original layout, then revalidate the migrated pieces and
-  goal against generation 8 before racing in a room. Reject any invalid
+  goal against the [current generator](round-maps.md) before racing in a room. Reject any invalid
   layout visibly and leave the source link intact. The browser check imports
-  a bell and its switch requirement from versions 6 and 7.
+  a bell and its switch requirement from versions 6, 7 and 8.
 
 ## Repeatable evidence
 

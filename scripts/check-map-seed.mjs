@@ -101,6 +101,17 @@ try {
   await page.click("#soloRace");
   assert.equal(await inspect(), seen.at(-1), "Lock current must survive a fresh match");
   assert.equal(await draws(), 0);
+  const demo = new URL(replay);
+  demo.searchParams.set("action", "demo");
+  demo.hash = "race=8." + encodeURIComponent(JSON.stringify([
+    294336, null, [["fixed tiny triggered bell", 228, 84]], true, 0,
+  ]));
+  await page.goto(demo.href);
+  await page.locator("time").filter({ hasText: "Ready" }).waitFor();
+  assert.equal(await inspect(), 294336);
+  await close();
+  assert.match(await page.innerText("#raceGoal"), /switch/i, "Demo must honor explicit objectives");
+  assert.equal(await draws(), 0);
   console.log(sha, "six rounds and rematch with replay, lock, manual and repeated draws", seen);
 } finally {
   await browser.close();

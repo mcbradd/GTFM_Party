@@ -29,6 +29,31 @@ Run `node scripts/check-flight.mjs` to compare six seats on six seeds. The forme
 
 The [Photo 1 checks](photo-1.md) run alongside the six-client match on every successful main release. They exercise the original landscape failure, simultaneous pickup, interrupted use, both sides of the mill, CPU refusal and actual routes. Keep these diagnostics separate from the real lobby proof.
 
+### Round maps
+
+Follow the [round map specification and review](round-maps.md). The Release
+build runs these focused diagnostics before publishing.
+
+* `node scripts/check-round-maps.mjs` compares individual generated features
+  on 256 seeds with the same legacy maker index and freezes prior receipts.
+* `node scripts/check-millwater.mjs` checks the banks, movement limits,
+  supported structures, launch access and summit. For generator changes run
+  this and `node scripts/check-galleries.mjs` with `--all-seeds` to exercise
+  every supported map, including the two balcony paths.
+* `node scripts/check-cpu-maps.mjs` admits the generated maker course under
+  the actual placement rules, checks the tower hit, both grips and six starts.
+
+The Online match workflow checks the published build. Five guests lock
+different values before joining. Each device's reported seed and geometry
+must agree with regenerated terrain before building and after racing. Check
+Ready, exports, scores, six different automatic draws and the rematch.
+`node scripts/check-map-seed.mjs` separately controls browser entropy for
+lock, one-shot, repeat, explicit replay and rematch cases. Set `SITE` and
+`RELEASE_SHA` for Pages or run it after a local build.
+`node scripts/check-map-scenery.mjs` compares isolated canvas layers at the
+same time, revisiting a seed before and after cache eviction. The accelerated
+Photo 1 sampler injects its historical sequence in a diagnostic bundle only.
+
 ### Generated race regressions
 
 Follow the [race specification and review](race-creation.md). The automated match builds ten items each on P1 and P6, then challenges the final claims from the opposite device. It checks pickup completion separately from flag eligibility and requires the three personal uses before each final ascent. All six clients must agree on the results.

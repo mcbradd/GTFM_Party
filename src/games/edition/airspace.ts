@@ -159,8 +159,11 @@ export function airspace(
   for (const p of t.ledges) box(p.x, p.y, p.width, 24);
   const [gates, deck, channel] = t.ledges;
   box(gates.x, gates.y, gates.width, t.base - gates.y);
-  box(channel.x + channel.width - 91, channel.y - 66, 122, t.base - channel.y + 66);
-  box(channel.x - 4, channel.y, 100, deck.y + 55 - channel.y);
+  const { house, wheel } = t;
+  box(house.x, house.y, house.width, house.height);
+  if (t.generation >= 9)
+    box(wheel.x - wheel.size / 2, wheel.bottom - wheel.size, wheel.size, wheel.size);
+  else box(channel.x - 4, channel.y, 100, deck.y + 55 - channel.y);
   for (const p of [channel, deck]) {
     const floor = p === channel ? deck : gates;
     for (const edge of [p.x, p.x + p.width - 64]) box(edge, p.y, 64, floor.y - p.y);
