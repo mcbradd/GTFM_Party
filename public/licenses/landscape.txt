@@ -1,0 +1,6 @@
+GTFM_Party
+Original landscape, landmark and sky illustrations created for GTFM_Party with Codex assistance.
+The source and runtime drawing instructions are in src/games/edition/landscapeArt.ts,
+landmarkArt.ts and landscapeSky.ts. They use the shared Chibinauts drawing primitives.
+The project owner retains rights where applicable. No separate license to redistribute the
+artwork is granted. No third-party artwork or reference cutouts are bundled.

@@ -1,6 +1,7 @@
 import { anchorPosition, attachmentLabel } from "./attachments";
 import { typingSpeed, typingTime } from "./typing";
 import { randomRoll, preference, choices, buildPriorities, hasAscentKit, recoveryChoices, jumpChoices, cpuBuildLimit } from "./raceChoices";
+import { landscapeMove, landscapePlans, landscapeHint } from "./landscapeRoute";
 import { advanceMillRoute, galleryStep, chalkCue, millRoute, recoverySite, releaseHint } from "./millRoute";
 import { approachChalk, ascentDirection, chalkAdvice, chalkPlacement, chalkSupply, inputDelay, releaseChalk, riseAdvice, sampleAscent } from "./chalkApproach";
 import { hints, highTools } from "./raceTools";
@@ -755,7 +756,8 @@ export async function play(options: PartyOptions = {}) {
       const done = racers.filter((r) => r.finished || met(r)).length;
       if (done < racers.length) pending.push(label + " (" + done + "/" + racers.length + " racers)");
     }
-    progress("Use " + required + " different builds", (r) => r.assists.size >= required);
+    if (scene.terrain.landscape) progress("Solve 3 obstacles with different builds", r => r.solved.size === 3);
+    else progress("Use " + required + " different builds", (r) => r.assists.size >= required);
     if (scene.snackGoal) progress(collectionGoal(scene), (r) => scene.snackCount(r) >= scene.snackGoal);
     if (scene.requireSwitch) progress(switchTask(devices), (r) => r.switched);
     if (scene.parcel) progress("Touch the parcel", (r) => r.collected);
@@ -768,7 +770,8 @@ export async function play(options: PartyOptions = {}) {
     const runner = scene.racers[seat];
     const tasks: string[] = [];
     const own = scene.buildsBySeat[seat];
-    const used = runner.assists.size;
+    const land = scene.terrain.landscape;
+    const used = land ? runner.solved.size : runner.assists.size;
     const active = racing || phase === "ready";
     const player = active && !demo && !room?.watching;
     let keyStep: Prop | string | undefined;
@@ -827,7 +830,7 @@ export async function play(options: PartyOptions = {}) {
     const onRoof = !runner.layer && scene.launchReady(runner, position) &&
       scene.terrain.shelves.some(s => s.kind === "mill" && s.y === runner.rested &&
         Math.abs(position.y + 24 - s.y) <= 2 && position.x >= s.x && position.x <= s.x + s.width);
-    const location = onRoof ? "Mill roof" : runner.layer
+    const location = land ? "" : onRoof ? "Mill roof" : runner.layer
       ? scene.terrain.biome.layers[runner.layer].name
       : section
         ? { log: "Fallen tree", bluff: "Rock bluff", creek: "Creek" }[section.kind]
@@ -836,7 +839,7 @@ export async function play(options: PartyOptions = {}) {
           : "Quay";
     let hint = (dx > 0 ? "→ " : "← ") + Math.round(Math.abs(dx));
     if (height > 3) hint += " · ↑ " + height;
-    if (craft?.flying && Math.abs(dx) <= 26 && height < ascent - 200) {
+    if (!land && craft?.flying && Math.abs(dx) <= 26 && height < ascent - 200) {
       if (runner.layer === summit.layer && tasks.length) hint = "";
       else
         hint = craft.body.translation().y + craft.h / 2 > summit.y + 1 ? "↑ Fly higher" : "↓ Land";
@@ -874,11 +877,13 @@ export async function play(options: PartyOptions = {}) {
     pierDirection = 0;
     const controls = seats[seat];
     const typing = document.activeElement === crossingInput || runner.typing;
-    const recovery = racing && !typing && recoveryHint(seat);
-    const supply = racing && !typing && !tasks.length && (riseAdvice(scene, seat) ||
+    const recovery = !land && racing && !typing && recoveryHint(seat);
+    const supply = !land && racing && !typing && !tasks.length && (riseAdvice(scene, seat) ||
       chalkAdvice(scene, seat, controls, ascentRoute(runner).x));
     if (typing) {
       hint = "Finish typing";
+    } else if (land) {
+      hint = landscapeHint(scene, seat, controls);
     } else if (runner.tether || runner.rising) {
       const line = runner.tether;
       const source = line ? (line.tool.creator === seat ? line.tool.word : "Shared rope")
@@ -952,14 +957,18 @@ export async function play(options: PartyOptions = {}) {
     }
     if (runner.chalk && !hint.includes("Hold ↑ Chalk")) hint += " · Chalk ×" + runner.chalk.doses;
     if (runner.impactTicks) hint += " · " + runner.impact;
-    if (craft?.flying || runner.liftTicks || runner.powered) {
+    if (!land && (craft?.flying || runner.liftTicks || runner.powered)) {
       const left = Math.max(0, Math.floor(ascent - runner.rested + position.y + 24));
       hint += left < 100 ? " · Stand on a ledge to recharge" : " · Lift left " + left;
     }
     if (runner.liftTicks) hint += " · Lift " + Math.ceil(runner.liftTicks / 120) + "s";
     // Keep maker objectives separate from the personal creation requirement.
     // In particular, collecting a snack cannot make the flag ready at 1/3.
-    if (!active) tasks.unshift("Use " + required + " of your own builds");
+    if (land) {
+      if (used < required) tasks.unshift(!active ? "Different builds for " +
+        land.challenges.map(c => c.kind).join(" → ") : "Next " +
+        land.challenges.find(c => !runner.solved.has(c.kind))!.kind);
+    } else if (!active) tasks.unshift("Use " + required + " of your own builds");
     else if (used < required) {
       if (!own.length && position.x < scene.terrain.far) tasks.unshift("Build your crossing");
       else if (own.length === used) tasks.unshift("Build & use " + (required - used) + (used ? " more" : " items"));
@@ -1197,8 +1206,8 @@ export async function play(options: PartyOptions = {}) {
         }
         if (scene.parcel && !racer.collected) tasks.push("Parcel");
         if (room) {
-          if (!tasks.length && racer.assists.size >= required) tasks.push("Flag");
-          const used = racer.assists.size;
+          const used = scene.terrain.landscape ? racer.solved.size : racer.assists.size;
+          if (!tasks.length && used >= required) tasks.push("Flag");
           tasks.unshift("Used " + used + (used > required ? "" : "/" + required));
         } else if (!tasks.length && (scene.snackGoal || scene.requireSwitch || scene.parcel)) tasks.push("Flag");
       }
@@ -1267,6 +1276,15 @@ export async function play(options: PartyOptions = {}) {
     get("#terrainRiver").textContent = receipt.river + " units";
     get("#terrainCreek").textContent = receipt.creek === undefined ? "None" : receipt.creek + " units";
     get("#terrainOffset").textContent = receipt.offset + " units";
+    const land = terrain.landscape;
+    const rows = ["#terrainRiver", "#terrainCreek", "#terrainOffset"].map(id => get(id));
+    const labels = land ? ["Lake width", "Elevation change", "Obstacles"] :
+      ["First river", "Second creek", "Upper pier offset"];
+    rows.forEach((row, i) => row.previousElementSibling!.textContent = labels[i]);
+    if (land) {
+      rows[1].textContent = (land.start.y - land.finish.y) + " units";
+      rows[2].textContent = land.challenges.map(c => c.kind).join(" → ");
+    }
     terrainInspector.showModal();
   };
   copyMapSeed.onclick = async () => {
@@ -1748,7 +1766,7 @@ export async function play(options: PartyOptions = {}) {
     scene = courseRiver(mapSeed);
     scene.lineUp();
     scene.startRace();
-    view.startRace();
+    view.startRace(scene);
     phase = "race";
     remaining = raceSeconds = Infinity;
     lastQueued.fill(0);
@@ -1960,7 +1978,7 @@ export async function play(options: PartyOptions = {}) {
     if (built.climbingChalk) return "One pickup, one climb · Hold Up against a wall or pier";
     if (built.fieldTool) {
       const usage = highTools.has(built.fieldTool)
-        ? sandbox ? "Stop first" : "Stop first · One use"
+        ? scene.terrain.landscape ? "Jump on the cliff" : sandbox ? "Stop first" : "Stop first · One use"
         : built.fieldTool === "waterjet" ? "One use" : "Passive";
       return hints[built.fieldTool] + " · " + usage;
     }
@@ -2334,7 +2352,7 @@ export async function play(options: PartyOptions = {}) {
     });
     closeEditor();
     view.clear();
-    view.reset();
+    view.reset(scene);
     phase = "build";
     remaining = 0;
     pos = undefined;
@@ -2443,7 +2461,7 @@ export async function play(options: PartyOptions = {}) {
         : "Click to place. Click the map to travel. Drag to pan or move a piece. Scroll to zoom.";
     if (room && !source)
       status.textContent =
-        "Map or drag to explore · Use 3 different items to reach the high flag · " +
+        "Explore the map · Use a different creation at each obstacle · " +
         (buildSeconds ? buildSeconds + "s on edit" : "Start when ready");
     hud();
   }
@@ -2679,7 +2697,7 @@ export async function play(options: PartyOptions = {}) {
     return idea && !boundaryHint(at, idea) && scene.fits(idea, at, selected) ? idea : undefined;
   }
   function placementAdvice() {
-    if (phase !== "build" || input.hidden || aiming || sandbox) return;
+    if (scene.terrain.landscape || phase !== "build" || input.hidden || aiming || sandbox) return;
     const idea = piece();
     if (!idea?.climbingChalk && !scene.props.some(p => p.climbingChalk)) return;
     if (!idea && selected) return chalkPlacement(scene, undefined, true, true);
@@ -3129,7 +3147,7 @@ export async function play(options: PartyOptions = {}) {
     deselect();
     closeEditor();
     view.clear();
-    view.startRace();
+    view.startRace(scene);
     phase = "ready";
     if (room) raceHud(true);
     crossingInput.value = "";
@@ -3348,7 +3366,9 @@ export async function play(options: PartyOptions = {}) {
       const collected = scene.snackCount(r);
       if (collected < scene.snackGoal)
         pending.push(room ? collectionProgress(collected) : collectionName(scene));
-      if (room && r.assists.size < required)
+      if (room && scene.terrain.landscape && r.solved.size < required)
+        pending.push("obstacles " + r.solved.size + "/" + required);
+      else if (room && r.assists.size < required)
         pending.push("items " + r.assists.size + "/" + required);
       return pending.join(" + ") || "flag";
     });
@@ -3423,7 +3443,7 @@ export async function play(options: PartyOptions = {}) {
     const route = (seat + scene.terrain.seed + Math.floor(scene.terrain.seed / 6)) % 6;
     const goal = device ?? target ?? scene.flag;
     let aim = goal.x;
-    if (goal === scene.flag && r.rested > scene.terrain.base + 5) {
+    if (!scene.terrain.landscape && goal === scene.flag && r.rested > scene.terrain.base + 5) {
       const { grip, x } = ascentRoute(r);
       // Aim under the actual deck. A shot needs an open arch, while
       // unbound takeoffs can spread out across the supported span.
@@ -3491,6 +3511,12 @@ export async function play(options: PartyOptions = {}) {
           return true;
         }
       }
+      if (scene.terrain.landscape) {
+        const key = lock && availableKey(s.i, lock);
+        if (key) choose([key]);
+        else for (const options of landscapePlans(scene, s.i)) if (choose(options)) break;
+        continue;
+      }
       const state = millRoutes[s.i];
       const site = recoverySite(scene, s.i, state);
       // Keep ordinary land choices and typing schedules on the ascent,
@@ -3541,7 +3567,7 @@ export async function play(options: PartyOptions = {}) {
         const racer = scene.racers[s.i];
         racer.typing = !!(inputs && inputs[s.i][0] & typingBit);
         const mill = millRoutes[s.i];
-        if (room && !sandbox) advanceMillRoute(scene, s.i, mill, s, s.control === "CPU");
+        if (room && !sandbox && !scene.terrain.landscape) advanceMillRoute(scene, s.i, mill, s, s.control === "CPU");
         const cpuTyping = s.control === "CPU" && racer.typing;
         if (inputs && s.control !== "CPU") {
           const mask = inputs[s.i][0];
@@ -3554,6 +3580,8 @@ export async function play(options: PartyOptions = {}) {
           nextDevice = !!(mask & (128 | previousDevice));
         } else if (cpuTyping) {
           // Keep controls neutral until the draft is submitted.
+        } else if (s.control === "CPU" && scene.terrain.landscape) {
+          ({ direction, up, down, use, take, nextDevice } = landscapeMove(scene, s.i, s, ticks));
         } else if (s.control === "CPU" && mill.phase) {
           down = mill.phase === "drop";
           direction = mill.direction;
@@ -3742,7 +3770,7 @@ export async function play(options: PartyOptions = {}) {
         return move;
       }),
     );
-    if (room && !sandbox)
+    if (room && !sandbox && !scene.terrain.landscape)
       seats.forEach(s => sampleAscent(scene, s.i, ticks + 1, s.direction));
     // A guest can replay host steps between a quick tap and the next frame.
     // Only updateControls consumes that guest's pending input.
@@ -3781,7 +3809,7 @@ export async function play(options: PartyOptions = {}) {
     if (room && !sandbox && announce && (events.length || notices.length)) expireNotice(3);
     ticks++;
     scene.racers.forEach((r, i) => {
-      releaseChalk(scene, i, millRoutes[i]);
+      if (!scene.terrain.landscape) releaseChalk(scene, i, millRoutes[i]);
       if (room?.seat === 0)
         targets[ticks % staleTicks][i] = [0,
           pieceId(i, r.mode?.item ?? r.target),
@@ -3892,6 +3920,8 @@ export async function play(options: PartyOptions = {}) {
     const following = phase === "ready" || phase === "race";
     const seedLabel = (following && room && !sandbox ? "Seed " : "Map seed ") + (display ?? scene).terrain.seed;
     if (inspectTerrain.textContent !== seedLabel) inspectTerrain.textContent = seedLabel;
+    const focus = demo || room?.watching ? scene.racers.reduce((a, r, i) =>
+      r.solved.size > scene.racers[a].solved.size ? i : a, maker) : viewedSeat();
     const density = frameWorld();
     const raceSpace = following && room && !sandbox ? hudSpace.getBoundingClientRect() : undefined;
     const demoSpace = demo ? raceSpace : undefined;
@@ -3915,13 +3945,13 @@ export async function play(options: PartyOptions = {}) {
       undefined,
       0,
       {
-        seat: demo || room?.watching ? maker : room?.seat,
+        seat: scene.terrain.landscape ? focus : demo || room?.watching ? maker : room?.seat,
         maker: display ? viewed : maker,
         reduced: reduced.matches,
         tagTop,
         identify: inspectPoint,
         chalkEdit,
-        chalk: phase === "race" && !sandbox && !display ? chalkSupply(scene, demo ? maker : viewedSeat()) : undefined,
+        chalk: !scene.terrain.landscape && phase === "race" && !sandbox && !display ? chalkSupply(scene, demo ? maker : viewedSeat()) : undefined,
         pixel: density / camera.a,
         pierDirection: phase === "race" && !demo && !sandbox && !display ? pierDirection : 0,
       },
@@ -3936,7 +3966,7 @@ export async function play(options: PartyOptions = {}) {
       raceSpace ? view.mapLeft(raceSpace) * density : canvas.width / 2 - 500 * mapScale,
       hudBottom * density,
     );
-    view.overview(context, display ?? scene, chalkEdit?.center, following ? seatColors : undefined);
+    view.overview(context, display ?? scene, chalkEdit?.center, following ? seatColors : undefined, focus);
     context.restore();
     if (touchAim !== undefined && pos && phase === "build")
       lens(view.project(pos), !chalkEdit?.denied && aimAllowed(pos));
