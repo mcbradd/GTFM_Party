@@ -1814,13 +1814,17 @@ export function river(
   function sprayReaches(source: Prop, target: Prop, course?: Prop[]) {
     const from = source.body.translation();
     const point = target.body.translation();
-    const dx = point.x - from.x,
-      dy = point.y - from.y;
-    const distance = Math.hypot(dx, dy);
+    const distance = Math.hypot(point.x - from.x, point.y - from.y);
     if (!distance || distance > source.spray + Math.hypot(target.w, target.h) / 2) return false;
-    const hit = world.castRay(
+    const hit = sprayHit(source, from, point, course, source.spray);
+    return hit?.collider.parent()?.handle === target.body.handle;
+  }
+  function sprayHit(source: Prop, from: Point, point: Point, course?: Prop[], reach?: number) {
+    const dx = point.x - from.x, dy = point.y - from.y;
+    const distance = Math.hypot(dx, dy);
+    return world.castRay(
       new R.Ray(from, { x: dx / distance, y: dy / distance }),
-      source.spray,
+      reach ?? distance,
       true,
       undefined,
       undefined,
@@ -1840,7 +1844,9 @@ export function river(
           );
         }),
     );
-    return hit?.collider.parent()?.handle === target.body.handle;
+  }
+  function sprayLandscape(source: Prop, course: Prop[], fire = false) {
+    return ecology.aim(source, objectLayer, (from, to) => !sprayHit(source, from, to, course), fire);
   }
   function showSpray(source: Prop, target: Prop) {
     const { x, y } = source.body.translation();
@@ -4126,10 +4132,13 @@ export function river(
     const fired = new Set<Prop>();
     const switches = activated.map((item, i) => {
       if (item && manualSprayer(item)) {
-        const target = reachableFire(item, crossings[i].includes(item) ? crossings[i] : props);
-        if (!target || item.spent || (target.art === "hearth" && busy(target))) return;
+        const course = crossings[i].includes(item) ? crossings[i] : props;
+        const target = reachableFire(item, course);
+        if (item.spent || (target?.art === "hearth" && busy(target))) return;
+        if (!target && !sprayLandscape(item, course, true)) return;
         item.spent = true;
         fired.add(item);
+        if (!target) return;
         showSpray(item, target);
         if (target.art === "hearth") return target;
         const users = sprays.get(target) ?? [];
@@ -4491,7 +4500,7 @@ export function river(
         if (target) {
           showSpray(mount, target);
           extinguish(target, ["P" + (seat + 1)]);
-        }
+        } else sprayLandscape(mount, course, true);
       }
       const m = inputs[seat];
       steer(mount, m.direction, m.vertical ?? (m.down ? 1 : m.jump ? -1 : 0), seat);
@@ -4991,7 +5000,7 @@ export function river(
       (item) => !item.bound && !item.binding && !item.spent && (
         (manualSprayer(item) &&
           !racers.some((r) => r.cargo?.item === item) &&
-          reachableFire(item, props)) ||
+          (reachableFire(item, props) || sprayLandscape(item, props))) ||
         (devices.includes(item) && item.courseControl !== "plate") ||
         item.pickupOnly ||
         (modeFor(item) &&
@@ -5043,7 +5052,7 @@ export function river(
         held &&
         props.includes(held) &&
         !held.spent && manualSprayer(held) &&
-        reachableFire(held, props)
+        (reachableFire(held, props) || sprayLandscape(held, props))
       )
         available.push(held);
       for (const support of crossings[seat]) {
@@ -5055,7 +5064,8 @@ export function river(
           support.trigger === "device" ||
           (!r.mode &&
             ((support !== held && modeFor(support)) ||
-              (manualSprayer(support) && reachableFire(support, crossings[seat]))))
+              (manualSprayer(support) &&
+                (reachableFire(support, crossings[seat]) || sprayLandscape(support, crossings[seat])))))
         )
           available.push(support);
       }
