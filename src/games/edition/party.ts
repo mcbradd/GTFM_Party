@@ -708,6 +708,21 @@ export async function play(options: PartyOptions = {}) {
     if (!site.direction || r.momentum) return "Stop";
     return "Walk with " + site.item.word + (site.direction > 0 ? " →" : " ←");
   }
+  // A spectator has no personal goal. Keep each instruction until all
+  // remaining racers have satisfied it, even after the maker has finished.
+  function spectatorGoal(devices: ReturnType<typeof scene.raceDevices>) {
+    const pending: string[] = [];
+    const racers = scene.racers;
+    function progress(label: string, met: (r: (typeof racers)[number]) => boolean) {
+      const done = racers.filter((r) => r.finished || met(r)).length;
+      if (done < racers.length) pending.push(label + " (" + done + "/" + racers.length + " racers)");
+    }
+    progress("Use " + required + " different builds", (r) => r.assists.size >= required);
+    if (scene.snackGoal) progress(collectionGoal(scene), (r) => scene.snackCount(r) >= scene.snackGoal);
+    if (scene.requireSwitch) progress(switchTask(devices), (r) => r.switched);
+    if (scene.parcel) progress("Touch the parcel", (r) => r.collected);
+    return [...pending, "Reach the red flag"].join(" · ");
+  }
   // Read the same restored layout that determines finish eligibility. Never
   // trust a maker-supplied label or count another runner's progress as ours.
   function onlineGoal(seat: number, devices: ReturnType<typeof scene.raceDevices>) {
@@ -919,7 +934,9 @@ export async function play(options: PartyOptions = {}) {
         ? seats[seat].finish === null
           ? "P" + (seat + 1) + " · " + location + " · " + (hint ? hint + " · " : "") + label
           : "You finished " + placing(seat)
-        : "Each player · " + label;
+        : (demo || room?.watching) && (racing || phase === "ready")
+          ? spectatorGoal(devices)
+          : "Each player · " + label;
     if (goalText.textContent !== text) goalText.textContent = text;
     showAction(seat, devices);
     if (racing) {
@@ -956,16 +973,24 @@ export async function play(options: PartyOptions = {}) {
   }
   function cpuStatus(i: number) {
     const runner = scene.racers[i];
-    const last = scene.buildsBySeat[i].at(-1);
-    if (last && ticks < seats[i].builtUntil) return "Built " + last.word;
-    if (runner.typing) return "Typing…";
-    if (runner.tether) return runner.tether.hit ? "Climbing rope" : "Firing " + runner.tether.tool.word;
-    if (runner.rising) return "Using " + runner.rising.item.word;
-    if (runner.activeTool) {
-      const item = runner.tools.get(runner.activeTool) ?? (runner.activeTool === "climb" ? runner.rig : undefined);
-      return "Using " + (item?.word ?? runner.activeTool);
+    const current = runner.rising?.item ?? (runner.activeTool && runner.tools.get(runner.activeTool));
+    const name = (item: Prop) => shareItems || item.creator === undefined ? item.word : "gear";
+    const speed = runner.body.linvel();
+    const action = runner.typing ? "Typing…"
+      : runner.tether ? runner.tether.hit ? "Climbing rope" : "Firing " + name(runner.tether.tool)
+      : current ? "Using " + name(current)
+      : runner.mode ? runner.mode.kind + " · " + name(runner.mode.item)
+      : runner.cargo ? "Holding " + name(runner.cargo.item)
+      : speed.y < -16 ? "Jumping" : speed.y > 16 ? "Falling"
+      : Math.abs(speed.x) > 5 ? "Running" : "";
+    if (action) {
+      // Do not announce the previous build again after the action ends.
+      seats[i].builtUntil = 0;
+      return action;
     }
-    return last ? "Racing" : "Building…";
+    const last = scene.buildsBySeat[i].at(-1);
+    if (last && ticks < seats[i].builtUntil) return "Built " + name(last);
+    return phase === "ready" ? "Ready" : last ? "Racing" : "Preparing";
   }
   function hud() {
     if (phase === "result") return;
@@ -1106,18 +1131,18 @@ export async function play(options: PartyOptions = {}) {
               : seats[i].offline
                 ? "Reconnect · Start"
                 : [grab, prompt, mode && key + " Exit"].filter(Boolean).join(" / ");
-      const task =
-        (scene.snackGoal || scene.requireSwitch || scene.parcel) &&
-        phase !== "build" &&
-        finish === null
-          ? scene.snackGoal && scene.snackCount(scene.racers[i]) < scene.snackGoal
-            ? collectionProgress(scene.snackCount(scene.racers[i]))
-            : scene.requireSwitch && !scene.racers[i].switched
-              ? "Switch"
-              : scene.parcel && !scene.racers[i].collected
-                ? "Parcel"
-                : "Flag"
-          : "";
+      const racer = scene.racers[i];
+      const tasks: string[] = [];
+      if (!sandbox && phase !== "build" && finish === null) {
+        const collected = scene.snackGoal && scene.snackCount(racer);
+        if (collected < scene.snackGoal) tasks.push("◆ " + collected + "/" + scene.snackGoal);
+        if (scene.requireSwitch && !racer.switched) tasks.push("Switch");
+        if (scene.parcel && !racer.collected) tasks.push("Parcel");
+        if (room) {
+          if (!tasks.length && racer.assists.size >= required) tasks.push("Flag");
+          tasks.unshift("Used " + Math.min(required, racer.assists.size) + "/" + required);
+        } else if (!tasks.length && (scene.snackGoal || scene.requireSwitch || scene.parcel)) tasks.push("Flag");
+      }
       const sprint = phase === "race" && finish === null && scene.racers[i].sprint > 0;
       const rising = phase === "race" && finish === null && scene.racers[i].liftTicks;
       const glide = phase === "race" && finish === null && scene.racers[i].glide;
@@ -1125,7 +1150,8 @@ export async function play(options: PartyOptions = {}) {
       card.classList.toggle("maker", !sandbox && i === maker);
       const summary = sandbox
         ? `P${i + 1} · ${scene.buildsBySeat[i].length} made`
-        : `P${i + 1}${i === maker ? " ★" : ""} · ${score} pt${task ? " / " + task : ""}`;
+        : `P${i + 1}${i === maker ? " ★" : ""} · ${score} pt` +
+          (tasks.length ? "<span>" + tasks.join(" · ") + "</span>" : "");
       const label = `${summary}<small>${fuel ? "Jet ×" + fuel + " · " : ""}${sprint ? "⚡ " : ""}${rising ? "Rising · " : glide ? (glide.open ? "Gliding · " : "Packed · ") : ""}${state}</small>`;
       if (card.innerHTML !== label) card.innerHTML = label;
     });

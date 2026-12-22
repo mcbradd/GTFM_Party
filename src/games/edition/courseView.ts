@@ -107,7 +107,12 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
     cancel();
     return true;
   }
-  function overview(ctx: CanvasRenderingContext2D, scene: ReturnType<typeof river>, bankX?: number) {
+  function overview(
+    ctx: CanvasRenderingContext2D,
+    scene: ReturnType<typeof river>,
+    bankX?: number,
+    colors?: readonly string[],
+  ) {
     const { left, top, width, height } = strip;
     const sx = width / (courseBounds.right - courseBounds.left),
       sy = height / (480 - ceiling);
@@ -139,9 +144,7 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
       ctx.fillStyle = color;
       ctx.fillRect(mx(p.x) - 2, my(p.y) - 2, 4, 4);
     };
-    mark(scene.startPoint, "#71ffb8");
-    if (scene.parcel && !scene.collected) mark(scene.parcel, "#ffcc46");
-    if (!scene.sandbox) mark(scene.flag, "#ff5261");
+    const parcel = scene.collected ? undefined : scene.parcel;
     ctx.strokeStyle = "#fff1cd";
     ctx.lineWidth = 1;
     const w = ((canvas.clientWidth / arena.getBoundingClientRect().width) * 1000) / zoom;
@@ -157,6 +160,16 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
       ctx.lineWidth = 3;
       ctx.stroke();
     }
+    if (colors && !scene.sandbox) {
+      const project = (p: Point) => ({ x: mx(p.x), y: my(p.y) });
+      const anchors = scene.racers.map((r) => project(r.body.translation()));
+      const goals = [project(scene.startPoint), project(scene.flag)];
+      if (parcel) goals.push(project(parcel));
+      mapSeats(ctx, anchors, goals, colors, overviewScale());
+    }
+    mark(scene.startPoint, "#71ffb8");
+    if (parcel) mark(parcel, "#ffcc46");
+    if (!scene.sandbox) mark(scene.flag, "#ff5261");
     ctx.restore();
   }
   function apply(ctx: CanvasRenderingContext2D) {
@@ -298,4 +311,58 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
       cancel();
     },
   };
+}
+
+// A badge may move aside when racers coincide. Its line still ends at the
+// exact projected position. Keep the whole number inside the map at corners.
+function mapSeats(
+  ctx: CanvasRenderingContext2D,
+  anchors: Point[],
+  goals: Point[],
+  colors: readonly string[],
+  scale: number,
+) {
+  const { left, top, width, height } = strip;
+  const radius = clamp(6 / scale, 5, 9);
+  const columns = Math.floor(width / (2 * radius + 1));
+  const rows = Math.floor(height / (2 * radius + 1));
+  const slots = Array.from({ length: rows * columns }, (_, index) => ({
+    x: left + ((index % columns) + 0.5) * width / columns,
+    y: top + (Math.floor(index / columns) + 0.5) * height / rows,
+  }));
+  const labels = anchors.map((p) => {
+    let best = Infinity;
+    let slot = 0;
+    for (const [index, candidate] of slots.entries()) {
+      const distance = (q: Point) => (candidate.x - q.x) ** 2 + (candidate.y - q.y) ** 2;
+      const cost = distance(p);
+      if (cost >= best || goals.some((q) => distance(q) < (radius + 4) ** 2)) continue;
+      const penalty = anchors.some((q) => distance(q) < (radius + 2) ** 2) ? 10000 : 0;
+      if (cost + penalty < best) {
+        best = cost + penalty;
+        slot = index;
+      }
+    }
+    return slots.splice(slot, 1)[0];
+  });
+  ctx.lineWidth = 1.2;
+  ctx.strokeStyle = "#fff1cd";
+  ctx.beginPath();
+  labels.forEach(({ x, y }, i) => {
+    ctx.moveTo(x, y);
+    ctx.lineTo(anchors[i].x, anchors[i].y);
+  });
+  ctx.stroke();
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = "bold " + radius * 1.65 + "px system-ui";
+  labels.forEach(({ x, y }, i) => {
+    ctx.fillStyle = colors[i];
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#fff";
+    ctx.fillText(String(i + 1), x, y);
+  });
 }

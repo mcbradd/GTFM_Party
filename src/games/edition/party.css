@@ -571,6 +571,17 @@ nav[hidden] {
   border: 1px solid #fff1cd80;
   font-variant-numeric: tabular-nums;
 }
+.play-surface section:has(article > span) {
+  align-items: stretch;
+}
+.play-surface article > span {
+  display: block;
+  font-weight: 750;
+}
+.play-surface article:has(> span) small {
+  line-height: 1.2;
+  text-wrap: balance;
+}
 .play-surface article.maker {
   border-color: #f5ba4e;
 }
@@ -710,6 +721,41 @@ nav[hidden] {
   }
   #exitSandbox {
     max-width: none;
+  }
+}
+/* Keep the map seed, round and actions on one line above the score strip. */
+@media (orientation: landscape) {
+  .play-surface:has(article > span) > header {
+    gap: 0.65vw;
+  }
+  .play-surface:has(article > span) > header :is(h1, strong) {
+    font-size: clamp(13px, 2vw, 27px);
+    letter-spacing: 0.3px;
+  }
+  .play-surface:has(article > span) > header button {
+    padding-inline: 0.45em;
+  }
+}
+@media (max-height: 500px) {
+  .play-surface article:has(> span) small {
+    font-size: 11px;
+  }
+}
+@media (orientation: landscape) and (max-width: 768px) {
+  .play-surface:has(article > span) > header h1 {
+    display: none;
+  }
+  .play-surface:has(article > span) > header .modes {
+    gap: 4px;
+  }
+  .play-surface article > span {
+    font-size: 10px;
+  }
+}
+@media (orientation: portrait) and (max-width: 560px) {
+  .play-surface > section:has(article > span) {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 #raceRoom button {
