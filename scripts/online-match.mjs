@@ -1,15 +1,33 @@
 import assert from "node:assert/strict";
 import { appendFileSync } from "node:fs";
 import { chromium } from "playwright";
+import { courseProfile, currentCourseGeneration, roomSeedCount } from "../src/games/edition/terrain.ts";
 
 const site = new URL(process.env.LIVE_URL || "https://mcbradd.github.io/GTFM_Party/");
-const response = await fetch(new URL("build.json?run=" + Date.now(), site), {
-  signal: AbortSignal.timeout(15000),
-});
-assert.ok(response.ok, "Unable to read published build");
-const { sha } = await response.json();
+async function releaseAt(site) {
+  const response = await fetch(new URL("build.json?run=" + Date.now(), site), {
+    signal: AbortSignal.timeout(15000),
+  });
+  assert.ok(response.ok, "Unable to read build at " + site);
+  return response.json();
+}
+
+const build = await releaseAt(site);
+const { product, sha, upstream } = build;
+assert.ok(["GTFM_Party", "Chibinauts"].includes(product), "Unknown game product");
+assert.equal(build.courseGeneration, currentCourseGeneration, "Unexpected course generator");
 if (process.env.RELEASE_SHA) assert.equal(sha, process.env.RELEASE_SHA, "Unexpected live build");
+if (process.env.RELEASE_UPSTREAM)
+  assert.equal(upstream, process.env.RELEASE_UPSTREAM, "Unexpected upstream build");
 site.searchParams.set("rev", sha);
+const peerSite = process.env.COURSE_PEER_URL ? new URL(process.env.COURSE_PEER_URL) : undefined;
+if (peerSite) {
+  const peer = await releaseAt(peerSite);
+  assert.notEqual(peer.product, product, "Replay peer must be the other product");
+  assert.equal(peer.upstream ?? peer.sha, upstream ?? sha, "Products must share an upstream build");
+  assert.equal(peer.courseGeneration, currentCourseGeneration, "Unexpected peer generator");
+  peerSite.searchParams.set("rev", peer.sha);
+}
 const browser = await chromium.launch({
   args: [
     "--disable-background-timer-throttling",
@@ -218,6 +236,7 @@ try {
   // through other players' crossings. Select that rule explicitly.
   const { host, seats, code, all } = await connectRoom(true);
   const records = [];
+  let firstCourse;
   for (const [i, [phrase, x, y]] of courses.entries()) {
     console.log("Maker", i + 1, phrase);
     const maker = seats[i];
@@ -565,17 +584,19 @@ try {
     });
     const link = agree(await all((p) => copy(p, "Copy course")), "Course disagreement");
     const hash = new URL(link).hash;
-    assert.ok(hash.startsWith("#race=7."), "All six clients must export the new terrain");
-    const layout = JSON.parse(decodeURIComponent(hash.slice("#race=7.".length)));
+    const prefix = "#race=" + currentCourseGeneration + ".";
+    assert.ok(hash.startsWith(prefix), "All six clients must export the live terrain");
+    if (!firstCourse) firstCourse = hash;
+    const layout = JSON.parse(decodeURIComponent(hash.slice(prefix.length)));
     assert.ok(
       layout.length === 5 &&
-      layout[0] === (parseInt(code, 36) % 65536) * 6 + i &&
+      layout[0] === courseProfile(parseInt(code, 36) % roomSeedCount, i) &&
         layout[2].length === 2 &&
         layout[2].some(([name]) => name === "climbing chalk") &&
         layout[2].some(([name]) => name === phrase),
       "Expected chalk and " + phrase + JSON.stringify(layout[2]),
     );
-    console.log("All six clients exported #race=7. for profile", layout[0]);
+    console.log("All six clients exported " + prefix + " for profile", layout[0]);
     const cards = agree(
       await all((p) => p.locator("section article").allInnerTexts()),
       "Scoreboard disagreement",
@@ -597,7 +618,7 @@ try {
     if (i < 5) await host.click("#go");
   }
   const report = agree(await all((p) => copy(p, "Copy match")), "Export disagreement");
-  assert.ok(report.startsWith("GTFM_Party " + sha.slice(0, 7)));
+  assert.ok(report.startsWith(product + " " + sha.slice(0, 7)));
   assert.ok(report.endsWith("| Total | " + totals.join(" | ") + " |"));
   const rows = report.split("\n").filter((line) => line.startsWith("| P"));
   assert.deepEqual(
@@ -640,6 +661,16 @@ try {
   await carrier.keyboard.press("e", { delay: 90 });
   await carrier.locator("[role=status]").filter({ hasText: "tied the free end here" }).waitFor({ timeout: 3500 });
   console.log("P2 tied a climbing rope on the quay, picked up the coil and carried the free end up the rock");
+  if (peerSite) {
+    const replay = await client(undefined, 1);
+    peerSite.hash = firstCourse;
+    await replay.goto(peerSite.href);
+    await replay.locator("[role=status]").filter({ hasText: "Shared course." }).waitFor();
+    const saved = await copy(replay, "Copy course");
+    assert.equal(new URL(saved).hash, firstCourse, "Cross-product replay changed the course");
+    console.log("Reopened and re-exported the same course at " + peerSite.origin + peerSite.pathname);
+    await replay.close();
+  }
   assert.deepEqual(errors, []);
   console.log(report);
   if (process.env.GITHUB_STEP_SUMMARY)

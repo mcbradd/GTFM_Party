@@ -1,5 +1,8 @@
-import { field, rise } from "./collapse";
-export type CourseGeneration = 6 | 7;
+import { field, rise } from "./collapse.ts";
+export const courseGenerations = [6, 7] as const;
+export type CourseGeneration = (typeof courseGenerations)[number];
+export const currentCourseGeneration = 7;
+export const roomSeedCount = 65_536;
 export type Biome = {
   name: string;
   layers: readonly { name: string; color: string; parallax: number }[];
@@ -49,6 +52,19 @@ export const millwaterTerrain: Biome = {
   ],
 };
 
+export function courseProfile(roomSeed: number, maker: number, rematches = 0) {
+  return ((roomSeed + rematches) % roomSeedCount) * millwaterTerrain.profiles.length + maker;
+}
+
+export function isCourseProfile(profile: unknown): profile is number {
+  return (
+    typeof profile === "number" &&
+    Number.isInteger(profile) &&
+    profile >= 0 &&
+    profile < roomSeedCount * millwaterTerrain.profiles.length
+  );
+}
+
 export const bedDepth = 96;
 export const raceSeconds = 45;
 export const reachWidth = 700;
@@ -84,7 +100,7 @@ export function generateTerrain(
   gap: number,
   biome = millwaterTerrain,
   extended = true,
-  generation: CourseGeneration = 7,
+  generation: CourseGeneration = currentCourseGeneration,
 ) {
   const index = round % biome.profiles.length;
   const near = 500 - gap / 2,

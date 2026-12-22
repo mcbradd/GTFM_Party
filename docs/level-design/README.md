@@ -2,6 +2,8 @@
 
 [Issue #3](https://github.com/mcbradd/GTFM_Party/issues/3) covers this prototype. The bare-terrain study below examines whether six racers can use competing routes on one generated course.
 
+Both products use the [shared environment and course tools](shared-system.md).
+
 ## Current decision
 
 [Starting terrain decision and developer guide](terrain-04/closeout.md) retains live v7.

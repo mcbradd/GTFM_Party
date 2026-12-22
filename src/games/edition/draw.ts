@@ -27,7 +27,8 @@ import { propArt } from "./illustrations/propArt";
 import { marineArt } from "./illustrations/marine";
 import { finishProp, fullProp } from "./illustrations/finishing";
 import { focusedTag } from "./itemIdentity";
-import { courier as expedition, millwater, pressColors } from "./millwater";
+import { courier, millwater, pressColors } from "./millwater";
+import type { PartyOptions } from "./product";
 import { drawItem } from "../../chibinauts/art/items";
 import { ink, ivory as cream, red } from "../../chibinauts/art/brush";
 import { type RaceMarker, raceTags } from "./raceTags";
@@ -47,7 +48,9 @@ import {
 import { glowReaches } from "./sensors";
 
 export const seatColors = pressColors;
-export function painter(c: CanvasRenderingContext2D) {
+export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]) {
+  const seatColors = crew?.colors ?? pressColors;
+  const expedition = crew?.draw ?? courier;
   function box(x: number, y: number, w: number, h: number, color: string | CanvasPattern, r = 0) {
     c.fillStyle = color;
     c.beginPath();

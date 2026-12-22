@@ -22,7 +22,7 @@ import { accepts } from "./food";
 import { react } from "./objects";
 import { distributePower } from "./power";
 import { glowReaches, plateHeight } from "./sensors";
-import { bedDepth, type CourseGeneration, generateTerrain, trailLength } from "./terrain";
+import { bedDepth, type CourseGeneration, currentCourseGeneration, generateTerrain, trailLength } from "./terrain";
 
 export const bank = 320,
   water = 376,
@@ -412,7 +412,7 @@ export function river(
   bounds = { left: 0, right: 1000 },
   round = 0,
   sandbox = false,
-  generation: CourseGeneration = 7,
+  generation: CourseGeneration = currentCourseGeneration,
 ) {
   const terrain = generateTerrain(round, bank, gap, undefined, bounds.right >= courseBounds.right, generation);
   const sky = terrain.path ? airspace(terrain, bounds, bank, water) : undefined;

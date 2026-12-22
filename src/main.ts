@@ -1,4 +1,5 @@
 import "./chibinauts/art/fonts.css";
+import adapter from "virtual:game-product";
 const params = new URLSearchParams(location.search);
 if (
   params.get("game") === "classic" ||
@@ -16,11 +17,16 @@ if (
     if (location.hash.startsWith("#race=") || (!handoff && location.hash.startsWith("#challenge=")))
       location.reload();
   });
-  (handoff ? import("./games/edition/crossing.ts") : import("./games/edition/party.ts"))
-    .then(({ play }) => play())
-    .catch(() => {
+  if (!location.hash.startsWith("#race=") && adapter.mountPage?.()) {
+    document.body.hidden = false;
+  } else {
+    const start = handoff
+      ? import("./games/edition/crossing.ts").then(({ play }) => play())
+      : import("./games/edition/party.ts").then(({ play }) => play(adapter));
+    start.catch(() => {
       document.body.innerHTML =
         'Could not load the crossing. <a href="">Retry</a> or <a href="?classic">play Classic</a>.';
       document.body.hidden = false;
     });
+  }
 }

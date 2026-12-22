@@ -1,22 +1,27 @@
 import { ceiling } from "./collapse";
 import { courseBounds, type Idea, type Point, type Prop, type river } from "./river";
-import { type CourseGeneration, millwaterTerrain } from "./terrain";
+import {
+  type CourseGeneration,
+  courseGenerations,
+  currentCourseGeneration,
+  isCourseProfile,
+} from "./terrain";
 import { coursePiece, legacyPlaceName, legacySharedPiece } from "./words";
 
 type Scene = ReturnType<typeof river>;
-const prefix = /^#race=([4567])\./;
+const prefix = /^#race=([1-9]\d*)\./;
 
 // Versions 4 and 5 need word migration, but all three older formats
 // reconstruct the same tower. Choose it before creating any colliders.
 export function replayGeneration(hash: string): CourseGeneration | undefined {
   const header = prefix.exec(hash);
-  if (header) return header[1] === "7" ? 7 : 6;
+  const version = Number(header?.[1]);
+  return version === 4 || version === 5 ? 6 : courseGenerations.find((generation) => generation === version);
 }
 
 function layoutFrom(hash: string) {
-
   const header = prefix.exec(hash);
-  if (!header) return;
+  if (!header || replayGeneration(hash) === undefined) return;
   const data = JSON.parse(decodeURIComponent(hash.slice(header[0].length)));
   if (Array.isArray(data) && data.length === 5) return { version: Number(header[1]), data };
 }
@@ -62,7 +67,7 @@ export function parcelClear(scene: Scene, at: Point) {
   );
 }
 
-export function courseHash(layout: RaceLayout, switches = false, snacks = 0, generation: CourseGeneration = 7) {
+export function courseHash(layout: RaceLayout, switches = false, snacks = 0, generation: CourseGeneration = currentCourseGeneration) {
   return "#race=" + generation + "." + encodeURIComponent(JSON.stringify([...layout, switches, snacks]));
 }
 
@@ -91,8 +96,7 @@ function point(value: unknown): Point {
 export function replayProfile(hash: string) {
   try {
     const index = layoutFrom(hash)?.data[0];
-    if (Number.isInteger(index) && index >= 0 && index < 65536 * millwaterTerrain.profiles.length)
-      return index;
+    if (isCourseProfile(index)) return index;
   } catch {
     return;
   }

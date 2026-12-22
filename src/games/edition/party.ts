@@ -15,8 +15,9 @@ import { courseView } from "./courseView";
 import { courseWordMenu } from "./courseWordMenu";
 import { cpuCourse } from "./cpuCourses";
 import { buildingSeconds } from "./devPanel";
-import { painter, seatColors } from "./draw";
-import { names, portrait as pressPass } from "./millwater";
+import { painter, seatColors as defaultSeatColors } from "./draw";
+import { names as defaultNames, portrait as defaultPortrait } from "./millwater";
+import { gameProduct, type PartyOptions, productFeatureUrl, productRevision } from "./product";
 import { checkpoint, type RoundRecord, readMatch } from "./raceHistory";
 import {
   boundaryHint,
@@ -45,7 +46,12 @@ import {
   sandboxPiece,
   water,
 } from "./river";
-import { type CourseGeneration, raceSeconds as defaultRaceSeconds } from "./terrain";
+import {
+  type CourseGeneration,
+  courseProfile,
+  currentCourseGeneration,
+  raceSeconds as defaultRaceSeconds,
+} from "./terrain";
 import {
   communityAdjectives,
   communityObjects,
@@ -62,8 +68,6 @@ import { itemKeyboard } from "./itemKeyboard";
 import { landscapePrompt, portraitTest, touchScreen } from "./landscape";
 import { placementLens } from "./placementLens";
 import { touchControls } from "./touch";
-
-declare const __BUILD__: { sha: string };
 
 const pieces = [
   ...new Set([
@@ -227,10 +231,14 @@ function animalHint(idea: ReturnType<typeof describe>) {
     ? "Try " + bait[idea.seeks] + " to lead it."
     : "Try playful or hungry to make it follow a lure.";
 }
-export async function play() {
+export async function play(options: PartyOptions = {}) {
+  const crew = options.crew;
+  const names = crew?.names ?? defaultNames;
+  const seatColors = crew?.colors ?? defaultSeatColors;
+  const pressPass = crew?.portrait ?? defaultPortrait;
   await R.init();
   document.body.innerHTML = `<main class="play-surface">
- <header><h1>GTFM_Party</h1><strong></strong><time></time><button id="endRace" hidden>End race</button><dialog id="scoreNow" aria-label="End race">Unfinished racers will miss this round. <button>Score now</button><button>Cancel</button></dialog><div class="modes"><button data-fullscreen>Fullscreen</button><button id="sound" aria-pressed="false">Sound off</button><a href="?online">Online</a><a href="?handoff">2-player handoff</a><a href="?solo">Solo</a><a href="?classic">Classic</a></div></header>
+ <header><h1>${gameProduct}</h1><strong></strong><time></time><button id="endRace" hidden>End race</button><dialog id="scoreNow" aria-label="End race">Unfinished racers will miss this round. <button>Score now</button><button>Cancel</button></dialog><div class="modes"><button data-fullscreen>Fullscreen</button><button id="sound" aria-pressed="false">Sound off</button><a href="?online">Online</a><a href="?handoff">2-player handoff</a><a href="?solo">Solo</a><a href="?classic">Classic</a></div></header>
  <section></section>
  <div id="dispatch" hidden></div>
  <div id="raceGoal" hidden></div>
@@ -257,7 +265,7 @@ export async function play() {
   }
   const canvas = get<HTMLCanvasElement>("canvas"),
     context = canvas.getContext("2d")!,
-    draw = painter(context);
+    draw = painter(context, crew);
   const arena = get(".arena");
   const hudSpace = get(".hud-space");
   // Use the same logical frame for placement, the controller cursor and the overview.
@@ -338,8 +346,10 @@ export async function play() {
   let sandbox = false;
   let historyLog: ReturnType<typeof sandboxHistory> | undefined;
   let catchingUp: ReturnType<typeof sandboxCatchUp> | undefined;
-  const courseRiver = (profile = ((roomSeed + rematches) % 65536) * 6 + maker, generation: CourseGeneration = 7) =>
-    river(undefined, undefined, playInstrument, courseBounds, profile, sandbox, generation);
+  const courseRiver = (
+    profile = courseProfile(roomSeed, maker, rematches),
+    generation: CourseGeneration = currentCourseGeneration,
+  ) => river(undefined, undefined, playInstrument, courseBounds, profile, sandbox, generation);
   let scene = courseRiver(),
     dual = false,
     padFirst = false,
@@ -870,7 +880,7 @@ export async function play() {
     else hint = count + " · " + hint;
     if (racing && runner.finished) crossingForm.hidden = true;
     const text =
-      racing && !demo
+      racing && !demo && !room?.watching
         ? seats[seat].finish === null
           ? "P" + (seat + 1) + " · " + location + " · " + (hint ? hint + " · " : "") + label
           : "You finished " + placing(seat)
@@ -889,7 +899,7 @@ export async function play() {
     const runner = scene.racers[seat];
     const target =
       phase === "race" && seats[seat].finish === null && runner.deviceOptions.length > 1 && runner.target;
-    switchName.hidden = demo || !target;
+    switchName.hidden = demo || !!room?.watching || !target;
     if (target) {
       const name =
         (devices.includes(target)
@@ -924,7 +934,7 @@ export async function play() {
   }
   function hud() {
     if (phase === "result") return;
-    const devices = scene.raceDevices(room?.seat);
+    const devices = scene.raceDevices(room?.watching ? viewedSeat() : room?.seat);
     snackRule.hidden = phase !== "build" || !scene.snackCount() || seats[maker].control === "CPU";
     if (!snackRule.hidden) {
       const label = scene.snackGoal
@@ -946,7 +956,7 @@ export async function play() {
       const message = waitingForHost ? "Waiting for P1 to resume" : "";
       if (goalText.textContent !== message) goalText.textContent = message;
       goalBar.hidden = !message && switchName.hidden;
-    } else if (room) onlineGoal(room.seat, devices);
+    } else if (room) onlineGoal(viewedSeat(), devices);
     else if (phase === "race") {
       const finished = seats.filter((s) => s.finish !== null).length;
       const objectives = [];
@@ -964,8 +974,8 @@ export async function play() {
       const text = finished ? finished + "/6 finished · " + goal : goal;
       if (title.textContent !== text) title.textContent = text;
     }
-    if (touchScreen) {
-      const r = scene.racers[room?.seat ?? 0];
+    if (touchScreen && !room?.watching) {
+      const r = scene.racers[viewedSeat()];
       const active = phase === "race" && !r.finished;
       const action = active ? raceAction(r.target, !!r.mode, room?.seat ?? 0) : "";
       const cargo = r.cargo ? "Drop" : r.nearby ? "Grab" : "";
@@ -1120,11 +1130,45 @@ export async function play() {
   const resume = get<HTMLButtonElement>("#resumeMatch");
   // Preserve explicit editor, word preview and course links.
   const params = new URLSearchParams(location.search);
+  const studio = params.has("studio") && !!options.saveCourse;
   const online =
-    params.has("online") ||
+    studio || params.has("online") ||
     (!location.hash.startsWith("#race=") &&
       !["party", "object", "adjective"].some((key) => params.has(key)));
+  const saveScene = document.createElement("button");
+  saveScene.textContent = "Save scene";
+  saveScene.hidden = true;
+  const rewindScene = document.createElement("button");
+  rewindScene.textContent = "Rewind scene";
+  rewindScene.hidden = true;
+  const routeSupplies = document.createElement("select");
+  routeSupplies.setAttribute("aria-label", "Atlas supplies");
+  routeSupplies.hidden = true;
+  copy.before(saveScene, rewindScene, routeSupplies);
+  saveScene.onclick = () => {
+    if (!saveScene.hidden && options.saveCourse) {
+      const hash = new URL(raceLink(display ?? scene)).hash;
+      status.textContent = options.saveCourse(hash);
+    }
+  };
+  rewindScene.onclick = () => {
+    if (!rewindScene.hidden) location.assign("?studio" + new URL(opening).hash);
+  };
+  routeSupplies.onchange = () => {
+    if (routeSupplies.hidden || !routeSupplies.value) return;
+    input.value = routeSupplies.value;
+    input.dispatchEvent(new Event("input"));
+    input.focus();
+    routeSupplies.selectedIndex = 0;
+  };
   const saved = online ? undefined : readMatch();
+  const addFeatureLink = () => {
+    if (!productFeatureUrl) return;
+    const link = document.createElement("a");
+    link.href = productFeatureUrl;
+    link.textContent = gameProduct + " features";
+    get(".modes").append(link);
+  };
   if (saved) {
     resume.textContent = "Resume after round " + saved.rounds.length;
     resume.hidden = false;
@@ -1257,7 +1301,7 @@ export async function play() {
     const match = rematches;
     // Only include public scoring data. A course may contain private choices.
     const lines = [
-      "GTFM_Party " + __BUILD__.sha.slice(0, 7) + " · Online · Results and points earned",
+      gameProduct + " " + productRevision.slice(0, 7) + " · Online · Results and points earned",
       "",
       "| Maker | P1 | P2 | P3 | P4 | P5 | P6 |",
       "| --- | --- | --- | --- | --- | --- | --- |",
@@ -1299,7 +1343,17 @@ export async function play() {
         roomSeed = room!.seed;
         demo = humans.length === 0;
         if (demo) get(".modes").insertAdjacentHTML("beforeend", '<a href="?online">Exit demo</a>');
-        get("h1").textContent = demo ? "GTFM_Party · Demo" : "GTFM_Party · P" + (room!.seat + 1);
+        get("h1").textContent = studio
+          ? gameProduct + " · Studio"
+          : demo
+            ? gameProduct + " · Demo"
+            : room!.watching
+              ? gameProduct + " · Watch"
+              : gameProduct + " · P" + (room!.seat + 1);
+        routeSupplies.replaceChildren(
+          new Option("Atlas supplies", ""),
+          ...(room!.route?.supplies ?? []).filter((phrase) => coursePiece(phrase)).map((phrase) => new Option(phrase)),
+        );
         if (code) startSandbox(code);
         else {
           seats.forEach((s) => {
@@ -1310,8 +1364,9 @@ export async function play() {
         }
         last = performance.now();
         requestAnimationFrame(frame);
-      }, changeSeat)
+      }, changeSeat, { title: gameProduct, crew, home: location.pathname, routes: options.routes })
     : undefined;
+  const viewedSeat = () => (room?.watching ? maker : (room?.seat ?? 0));
   const portrait = landscapePrompt(
     () => {
       view.clear();
@@ -1512,7 +1567,7 @@ export async function play() {
     return "";
   }
   function loadLayout(hash: string, previewOnly = false) {
-    const fresh = courseRiver(undefined, replayGeneration(hash));
+    const fresh = courseRiver(studio ? replayProfile(hash) : undefined, replayGeneration(hash));
     fresh.lineUp();
     if (!openRace(fresh, hash) || claimLayout(fresh.props, fresh.words)) {
       fresh.dispose();
@@ -1797,7 +1852,7 @@ export async function play() {
   }
 
   function updateControls() {
-    if (!room || demo || catchingUp) return;
+    if (!room || room.watching || demo || catchingUp) return;
     const mask = onlineKeys.reduce(
       (n, codes, i) => n | (codes.some((code) => held(code) || taps.has(code)) ? 1 << i : 0),
       (document.activeElement === crossingInput ? typingBit : 0) |
@@ -1999,7 +2054,7 @@ export async function play() {
     display = undefined;
     if (!maker) rounds.length = 0;
     cpuBriefing = "";
-    copy.hidden = manual.hidden = true;
+    copy.hidden = manual.hidden = saveScene.hidden = rewindScene.hidden = routeSupplies.hidden = true;
     scene.dispose();
     scene = courseRiver();
     scene.lineUp();
@@ -2043,6 +2098,8 @@ export async function play() {
     second.textContent = dual ? "Remove arrows" : "Add arrows";
     parcel.hidden = input.hidden = undo.hidden = false;
     copy.hidden = false;
+    saveScene.hidden = !studio;
+    routeSupplies.hidden = routeSupplies.options.length < 2;
     const source = reuse
       ? new URL(reuse).hash
       : !maker && location.hash.startsWith("#race=")
@@ -2788,7 +2845,7 @@ export async function play() {
       checkpoint([], [], rematches);
     }
     opening = raceLink(scene);
-    copy.hidden = manual.hidden = true;
+    copy.hidden = manual.hidden = saveScene.hidden = routeSupplies.hidden = true;
     deselect();
     closeEditor();
     view.clear();
@@ -2810,10 +2867,10 @@ export async function play() {
       const roll = randomRoll((roomSeed + rematches) ^ 0x5495ab);
       speeds = seats.map(() => typingSpeed(roll));
     }
-    crossingForm.hidden = !room || demo;
+    crossingForm.hidden = !room || demo || room.watching;
     if (!room) for (const seat of seats) scene.buildCrossing(seat.i, spans[seat.i]);
     input.blur();
-    const onScreen = (portraitTest || touchScreen) && seats[room?.seat ?? 0].control === "WASD";
+    const onScreen = (portraitTest || touchScreen) && !room?.watching && seats[viewedSeat()].control === "WASD";
     const cargoCount = scene.props.filter((p) => p.handling === "carry").length;
     const controls = scene.raceDevices();
     const deviceCount = controls.filter((item) => item.courseControl !== "plate").length;
@@ -2853,7 +2910,8 @@ export async function play() {
                       ? "Jump aboard with W, Up or gamepad A. Release left or right to ride."
                       : "Left / Right to run · Up to jump · Down to drop through · Gamepad stick or D-pad and A";
     if (cpuBriefing) status.textContent = cpuBriefing;
-    if (room && demo) status.textContent = "Demo · Six CPU racers";
+    if (room?.watching) status.textContent = "Watching the maker";
+    else if (room && demo) status.textContent = "Demo · Six CPU racers";
     else if (onScreen)
       status.textContent =
         "Use each noun and adjective once per round · Drag left to move · Tap Jump on the right";
@@ -2894,6 +2952,7 @@ export async function play() {
     }
   };
   window.onkeydown = (e) => {
+    if (room?.watching) return;
     if (e.target === buildButton && e.code === "Space") return;
     if (e.target instanceof Element && e.target.closest("#raceRoom, #scoreNow, #endRace, #exitSandbox")) return;
     if (catchingUp) return;
@@ -2984,7 +3043,9 @@ export async function play() {
         pending.push("items " + r.assists.size + "/" + required);
       return pending.join(" + ") || "flag";
     });
-    rounds.push({ url: opening, finishes: seats.map((s) => s.finish), missed });
+    const record = { url: opening, finishes: seats.map((s) => s.finish), missed };
+    rounds.push(record);
+    if (studio) options.onResult?.(record);
     if (!room)
       checkpoint(
         rounds,
@@ -3006,7 +3067,7 @@ export async function play() {
       seats.forEach((seat, i) => (seat.score += changes[i]));
     });
     title.textContent = maker === 5 ? "Final scores" : "Match totals after round " + (maker + 1);
-    if (room && maker < 5) {
+    if (room && !studio && maker < 5) {
       const next = maker + 1;
       const handoff =
         seats[next].control === "CPU"
@@ -3022,7 +3083,8 @@ export async function play() {
       (maker === 5 ? "Top score · " + leaders.join(" & ") + " · " : "") +
       "+1 per rival beaten. Ties give no advantage. Maker gets +1 for finishing or −5 for missing.";
     get("nav").hidden = false;
-    go.hidden = !!room?.seat;
+    go.hidden = !!room?.seat || studio;
+    saveScene.hidden = rewindScene.hidden = !studio;
     copyMatch.hidden = !room || rounds.length !== 6;
     if (room?.seat) status.textContent += " P1 advances the match.";
     showCourse(maker);
@@ -3492,7 +3554,7 @@ export async function play() {
     const following = phase === "ready" || phase === "race";
     const demoSpace = following && demo ? hudSpace.getBoundingClientRect() : undefined;
     if (demoSpace) view.followDemo(scene, demoSpace, dt);
-    else if (following) view.follow(scene.racers[room?.seat ?? 0].body.translation());
+    else if (following) view.follow(scene.racers[viewedSeat()].body.translation());
     // In portrait the status message sits above the race. Keep badges and the map below it.
     const hudBottom = demoSpace?.top ?? hudEdge();
     const mapScale = view.overviewScale() * density;
@@ -3511,13 +3573,13 @@ export async function play() {
       undefined,
       0,
       {
-        seat: demo ? maker : room?.seat,
+        seat: demo || room?.watching ? maker : room?.seat,
         maker: display ? viewed : maker,
         reduced: reduced.matches,
         tagTop,
         identify: inspectPoint,
         chalkEdit,
-        chalk: phase === "race" && !sandbox && !display ? chalkSupply(scene, demo ? maker : room?.seat ?? 0) : undefined,
+        chalk: phase === "race" && !sandbox && !display ? chalkSupply(scene, demo ? maker : viewedSeat()) : undefined,
         pixel: density / camera.a,
         pierDirection: phase === "race" && !demo && !sandbox && !display ? pierDirection : 0,
       },
@@ -3553,7 +3615,10 @@ export async function play() {
       .querySelectorAll("a")
       .forEach((a) => a.remove());
     roster.hidden = true;
+    addFeatureLink();
+    if (studio) room.startStudio();
   } else {
+    addFeatureLink();
     build();
     requestAnimationFrame(frame);
   }
