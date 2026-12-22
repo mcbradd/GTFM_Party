@@ -123,7 +123,10 @@ game. These cases changed the implementation and its checks.
   current ones. Derive the house and wheel collision volumes from the same
   generated dimensions as the drawing. Verify a real line hit. On a shorter
   crossing, dismount the zip line and reach the dry landing before checking
-  anchored builds. Keep the required grip, flight, recovery and summit tests.
+  anchored builds. The live match on seed 41274 showed that wings can
+  clear a short channel without a bank prompt. Check actual progress
+  beyond the far edge or jump at the prompt. Retain P6’s separate
+  forced water recovery, grip, flight and summit checks.
 
 For future changes follow [the automated checks](verification.md#round-maps).
 A structural sweep covers geometry. Only the played cases measure actual

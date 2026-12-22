@@ -534,8 +534,14 @@ try {
         // Get clear of the first channel, then follow the same obstacle
         // and foothold prompts as a player. No air corridor over the map.
         if (j !== 0) {
-          await waitForLayer("↑ Bank");
-          await p.keyboard.press("w", {delay:90});
+          // Wings can clear a short channel without entering the water
+          // (seed 41274). Only jump out if the bank prompt actually appears.
+          const crossing = await p.waitForFunction((limit) => {
+            const goal = document.querySelector("#raceGoal").innerText;
+            if (goal.includes("↑ Bank")) return "jump";
+            if (Number(goal.match(/→ (\d+)/)?.[1]) < limit) return "across";
+          }, field.flag.x - field.far, { timeout: 3500 });
+          if (await crossing.jsonValue() === "jump") await p.keyboard.press("w", { delay: 90 });
         }
         // Use the actual distance from the generated flag to the dry
         // approach. Stop before the first obstacle on either ground order.
