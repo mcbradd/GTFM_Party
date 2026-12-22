@@ -1,7 +1,8 @@
-import { raceSeconds } from "./terrain";
+import { isCourseProfile, raceSeconds } from "./terrain";
+import { mapSeedControls } from "./mapSeed";
 
 // Zero on the wire means unlimited. Only P1 chooses the match settings.
-export type MatchSettings = { building: number; race: number; shareItems: boolean };
+export type MatchSettings = { building: number; race: number; shareItems: boolean; mapSeed?: number };
 export const buildingSeconds = 35;
 const maxSeconds = 3600;
 export function validSettings(value: unknown): value is MatchSettings {
@@ -15,7 +16,8 @@ export function validSettings(value: unknown): value is MatchSettings {
     "race" in value &&
     valid(value.race) &&
     "shareItems" in value &&
-    typeof value.shareItems === "boolean"
+    typeof value.shareItems === "boolean" &&
+    (!("mapSeed" in value) || value.mapSeed === undefined || isCourseProfile(value.mapSeed))
   );
 }
 
@@ -50,6 +52,7 @@ export function devPanel(dialog: HTMLDialogElement) {
   }
   const building = timer("Building", buildingSeconds);
   const race = timer("Race", raceSeconds);
+  const seeds = mapSeedControls(panel);
   function update() {
     const duration = (n: number) => (n ? n + "s" : Number.isNaN(n) ? "Invalid" : "Off");
     summary.textContent =
@@ -60,7 +63,15 @@ export function devPanel(dialog: HTMLDialogElement) {
   panel.oninput = update;
   update();
   return {
-    read() {
+    show() {
+      panel.open = true;
+    },
+    read(readSeed = true) {
+      if (readSeed && !seeds.save()) {
+        panel.open = true;
+        seeds.save(true);
+        return;
+      }
       const build = building(true);
       if (Number.isNaN(build)) return;
       const settings = { building: build, race: race(true), shareItems: sharing.value === "all" };
@@ -69,6 +80,7 @@ export function devPanel(dialog: HTMLDialogElement) {
     lock(host: boolean) {
       panel.hidden = !host;
       panel.open = false;
+      seeds.show(undefined, false, host);
       sharing.disabled = true;
       for (const input of panel.querySelectorAll("input")) input.disabled = true;
     },

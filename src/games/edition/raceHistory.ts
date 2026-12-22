@@ -1,4 +1,4 @@
-import { raceSeconds } from "./terrain";
+import { raceSeconds, roomSeedCount } from "./terrain";
 // Only completed rounds belong to this browser history entry. Never put
 // player assignments or results in a shared course URL.
 export type RoundRecord = {
@@ -9,6 +9,7 @@ export type RoundRecord = {
 type Checkpoint = {
   url: string;
   rematches: number;
+  roomSeed?: number;
   controls: string[];
   rounds: RoundRecord[];
 };
@@ -48,6 +49,8 @@ export function readMatch(): Checkpoint | undefined {
       saved?.url !== location.href ||
       !Number.isSafeInteger(saved.rematches) ||
       saved.rematches < 0 ||
+      (saved.roomSeed !== undefined &&
+        (!Number.isInteger(saved.roomSeed) || saved.roomSeed < 0 || saved.roomSeed >= roomSeedCount)) ||
       !Array.isArray(saved.rounds) ||
       saved.rounds.length < 1 ||
       saved.rounds.length > 6 ||
@@ -77,10 +80,10 @@ export function readMatch(): Checkpoint | undefined {
   }
 }
 
-export function checkpoint(rounds: RoundRecord[], controls: string[], rematches: number) {
+export function checkpoint(rounds: RoundRecord[], controls: string[], rematches: number, roomSeed: number) {
   try {
     const state = { ...history.state };
-    if (rounds.length) state.sixSeatMatch = { url: location.href, rounds, controls, rematches };
+    if (rounds.length) state.sixSeatMatch = { url: location.href, rounds, controls, rematches, roomSeed };
     else delete state.sixSeatMatch;
     history.replaceState(state, "");
   } catch {

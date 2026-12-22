@@ -56,12 +56,14 @@ export function courseProfile(roomSeed: number, maker: number, rematches = 0) {
   return ((roomSeed + rematches) % roomSeedCount) * millwaterTerrain.profiles.length + maker;
 }
 
+export const mapSeedCount = roomSeedCount * millwaterTerrain.profiles.length;
+
 export function isCourseProfile(profile: unknown): profile is number {
   return (
     typeof profile === "number" &&
     Number.isInteger(profile) &&
     profile >= 0 &&
-    profile < roomSeedCount * millwaterTerrain.profiles.length
+    profile < mapSeedCount
   );
 }
 

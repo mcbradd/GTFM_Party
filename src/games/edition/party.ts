@@ -18,6 +18,7 @@ import { cpuCourse } from "./cpuCourses";
 import { buildingSeconds } from "./devPanel";
 import { painter, seatColors as defaultSeatColors } from "./draw";
 import { names as defaultNames, portrait as defaultPortrait } from "./millwater";
+import { mapSeedControls, takeMapSeed } from "./mapSeed";
 import { gameProduct, type PartyOptions, productFeatureUrl, productRevision } from "./product";
 import { checkpoint, type RoundRecord, readMatch } from "./raceHistory";
 import {
@@ -52,7 +53,9 @@ import {
   type CourseGeneration,
   courseProfile,
   currentCourseGeneration,
+  isCourseProfile,
   raceSeconds as defaultRaceSeconds,
+  roomSeedCount,
 } from "./terrain";
 import {
   communityAdjectives,
@@ -234,13 +237,15 @@ function animalHint(idea: ReturnType<typeof describe>) {
     : "Try playful or hungry to make it follow a lure.";
 }
 export async function play(options: PartyOptions = {}) {
+  const params = new URLSearchParams(location.search);
+  const wordPreview = params.has("object") || params.has("adjective");
   const crew = options.crew;
   const names = crew?.names ?? defaultNames;
   const seatColors = crew?.colors ?? defaultSeatColors;
   const pressPass = crew?.portrait ?? defaultPortrait;
   await R.init();
   document.body.innerHTML = `<main class="play-surface">
- <header><h1>${gameProduct}</h1><strong></strong><time></time><button id="endRace" hidden>End race</button><dialog id="scoreNow" aria-label="End race">Unfinished racers will miss this round. <button>Score now</button><button>Cancel</button></dialog><div class="modes"><button data-fullscreen>Fullscreen</button><button id="sound" aria-pressed="false">Sound off</button><a href="?online">Online</a><a href="?handoff">2-player handoff</a><a href="?solo">Solo</a><a href="?classic">Classic</a></div></header>
+ <header><h1>${gameProduct}</h1><strong></strong><time></time><button id="endRace" hidden>End race</button><dialog id="scoreNow" aria-label="End race">Unfinished racers will miss this round. <button>Score now</button><button>Cancel</button></dialog><div class="modes"><button data-fullscreen>Fullscreen</button><button id="inspectTerrain" aria-label="Inspect terrain">Map seed</button><button id="sound" aria-pressed="false">Sound off</button><a href="?online">Online</a><a href="?handoff">2-player handoff</a><a href="?solo">Solo</a><a href="?classic">Classic</a></div></header>
  <section></section>
  <div id="dispatch" hidden></div>
  <div id="raceGoal" hidden></div>
@@ -250,7 +255,7 @@ export async function play(options: PartyOptions = {}) {
  <aside id="roster"><button id="resumeMatch" hidden></button><span id="count"></span><button id="first" hidden>P1 gamepad</button><button id="second">Add arrows</button></aside>
  <span id="padHelp" hidden></span>
  <nav><div class="word-entry"><input maxlength="128" role="combobox" autocomplete="off" aria-controls="pieces" aria-autocomplete="list" aria-expanded="false" aria-label="Course piece" value="tiny crate"><div id="pieces" role="listbox" aria-label="Race words" hidden></div></div>
- <button id="parcel">Add parcel</button><button id="snackRule" hidden>Require snacks</button><button id="switchRule" hidden>Require switch</button><button id="removePiece" hidden>Remove</button><button id="undo">Undo</button><div id="review" hidden><button id="prior" aria-label="Previous course">&#9664;</button> <span id="courseName" aria-live="polite"></span> <button id="later" aria-label="Next course">&#9654;</button></div><button id="remix" hidden>Remix</button><button id="copyCourse">Copy course</button><button id="inspectTerrain" hidden>Inspect terrain</button><input id="manualCourse" aria-label="Course link" readonly hidden><button id="go">Start race</button></nav>
+ <button id="parcel">Add parcel</button><button id="snackRule" hidden>Require snacks</button><button id="switchRule" hidden>Require switch</button><button id="removePiece" hidden>Remove</button><button id="undo">Undo</button><div id="review" hidden><button id="prior" aria-label="Previous course">&#9664;</button> <span id="courseName" aria-live="polite"></span> <button id="later" aria-label="Next course">&#9654;</button></div><button id="remix" hidden>Remix</button><button id="copyCourse">Copy course</button><input id="manualCourse" aria-label="Course link" readonly hidden><button id="go">Start race</button></nav>
  <form id="crossing" hidden>
    <label><span>Your crossing</span> <input aria-label="Your crossing" role="combobox" aria-autocomplete="list" aria-controls="crossingWords" aria-expanded="false" maxlength="64" autocomplete="off" placeholder="plank, equip ball…"></label>
    <div id="crossingWords" role="listbox" tabindex="-1" aria-label="Crossing words" hidden></div>
@@ -266,12 +271,15 @@ export async function play(options: PartyOptions = {}) {
  <dialog id="terrainInspector" aria-labelledby="terrainHeading">
    <h2 id="terrainHeading">Starting terrain</h2>
    <dl>
+     <dt>Map seed</dt><dd><code id="terrainMapSeed"></code></dd>
      <dt>Terrain ID</dt><dd><code id="terrainId"></code></dd>
      <dt>First river</dt><dd id="terrainRiver"></dd>
      <dt>Second creek</dt><dd id="terrainCreek"></dd>
      <dt>Upper pier offset</dt><dd id="terrainOffset"></dd>
    </dl>
-   <form method="dialog"><button>Close</button></form>
+   <div id="terrainSeedControls"></div>
+   <input id="seedForCopying" aria-label="Map seed for manual copying" readonly hidden>
+   <form method="dialog"><button type="button" id="copyMapSeed">Copy map seed</button><button>Close</button></form>
  </dialog>
  </main>`;
   document.body.hidden = false;
@@ -360,7 +368,8 @@ export async function play(options: PartyOptions = {}) {
   const rejected = new Set<string>();
   let maker = 0;
   let rematches = 0,
-    roomSeed = 0;
+    roomSeed = wordPreview ? 0 : Math.floor(Math.random() * roomSeedCount);
+  let mapSeed: number | undefined;
   let sandbox = false;
   let historyLog: ReturnType<typeof sandboxHistory> | undefined;
   let catchingUp: ReturnType<typeof sandboxCatchUp> | undefined;
@@ -368,7 +377,7 @@ export async function play(options: PartyOptions = {}) {
     profile = courseProfile(roomSeed, maker, rematches),
     generation: CourseGeneration = currentCourseGeneration,
   ) => river(undefined, undefined, playInstrument, courseBounds, profile, sandbox, generation);
-  let scene = courseRiver(),
+  let scene = courseRiver(mapSeed),
     dual = false,
     padFirst = false,
     phase: "build" | "ready" | "race" | "result" = "build",
@@ -1142,14 +1151,34 @@ export async function play(options: PartyOptions = {}) {
   const manual = get<HTMLInputElement>("#manualCourse");
   const inspectTerrain = get<HTMLButtonElement>("#inspectTerrain");
   const terrainInspector = get<HTMLDialogElement>("#terrainInspector");
+  const seedEditor = mapSeedControls(get("#terrainSeedControls"));
+  const copyMapSeed = get<HTMLButtonElement>("#copyMapSeed");
+  const seedForCopying = get<HTMLInputElement>("#seedForCopying");
   inspectTerrain.onclick = () => {
-    if (inspectTerrain.hidden) return;
-    const receipt = terrainReceipt((display ?? scene).terrain);
+    const terrain = (display ?? scene).terrain;
+    const receipt = terrainReceipt(terrain);
+    seedEditor.show(terrain.seed, !sandbox && (!room || room.seat === 0));
+    copyMapSeed.textContent = "Copy map seed";
+    seedForCopying.hidden = true;
+    seedForCopying.value = String(terrain.seed);
+    get("#terrainMapSeed").textContent = seedForCopying.value;
     get("#terrainId").textContent = receipt.id;
     get("#terrainRiver").textContent = receipt.river + " units";
     get("#terrainCreek").textContent = receipt.creek === undefined ? "None" : receipt.creek + " units";
     get("#terrainOffset").textContent = receipt.offset + " units";
     terrainInspector.showModal();
+  };
+  copyMapSeed.onclick = async () => {
+    const seed = seedForCopying.value;
+    try {
+      await navigator.clipboard.writeText(seed);
+      if (terrainInspector.open && seedForCopying.value === seed) copyMapSeed.textContent = "Copied";
+    } catch {
+      if (!terrainInspector.open || seedForCopying.value !== seed) return;
+      seedForCopying.hidden = false;
+      seedForCopying.focus();
+      seedForCopying.select();
+    }
   };
   let cpuBriefing = "";
 
@@ -1159,12 +1188,10 @@ export async function play(options: PartyOptions = {}) {
   const rounds: RoundRecord[] = [];
   const resume = get<HTMLButtonElement>("#resumeMatch");
   // Preserve explicit editor, word preview and course links.
-  const params = new URLSearchParams(location.search);
   const studio = params.has("studio");
   const online =
     studio || params.has("online") ||
-    (!location.hash.startsWith("#race=") &&
-      !["party", "object", "adjective"].some((key) => params.has(key)));
+    (!location.hash.startsWith("#race=") && !params.has("party") && !wordPreview);
   const saveSceneButton = document.createElement("button");
   saveSceneButton.textContent = "Save scene";
   saveSceneButton.hidden = true;
@@ -1292,6 +1319,7 @@ export async function play(options: PartyOptions = {}) {
         true;
     rounds.push(...saved.rounds);
     rematches = saved.rematches;
+    roomSeed = saved.roomSeed ?? 0;
     maker = rounds.length - 1;
     dual = saved.controls[1] === "Arrows";
     padFirst = saved.controls[0] !== "WASD";
@@ -1351,7 +1379,7 @@ export async function play(options: PartyOptions = {}) {
       display.dispose();
       display = undefined;
       courseName.textContent = "Course unavailable";
-      remix.hidden = copy.hidden = inspectTerrain.hidden = true;
+      remix.hidden = copy.hidden = true;
       return;
     }
     view.fit(display);
@@ -1363,7 +1391,7 @@ export async function play(options: PartyOptions = {}) {
       (display.requireSwitch ? " + switch" : "") +
       (display.parcel ? " + parcel" : "") +
       (display.snackGoal ? " · " + collectionGoal(display) : "");
-    copy.hidden = inspectTerrain.hidden = false;
+    copy.hidden = false;
     const next = (maker + 1) % 6;
     remix.hidden = !!room || seats[next].control === "CPU";
     remix.textContent = next ? "P" + (next + 1) + " remix" : "Remix in rematch";
@@ -1443,6 +1471,7 @@ export async function play(options: PartyOptions = {}) {
         buildSeconds = settings.building;
         raceSeconds = settings.race || Infinity;
         roomSeed = room!.seed;
+        mapSeed = settings.mapSeed;
         demo = humans.length === 0;
         if (demo) get(".modes").insertAdjacentHTML("beforeend", '<a href="?online">Exit demo</a>');
         get("h1").textContent = studio
@@ -1615,7 +1644,7 @@ export async function play(options: PartyOptions = {}) {
     get("#crossingWords").setAttribute("aria-label", "Items");
     sandboxPlacement();
     scene.dispose();
-    scene = courseRiver();
+    scene = courseRiver(mapSeed);
     scene.lineUp();
     scene.startRace();
     view.startRace();
@@ -1680,7 +1709,7 @@ export async function play(options: PartyOptions = {}) {
     return "";
   }
   function loadLayout(hash: string, previewOnly = false) {
-    const fresh = courseRiver(studio ? replayProfile(hash) : undefined, replayGeneration(hash));
+    const fresh = courseRiver(studio ? replayProfile(hash) : mapSeed, replayGeneration(hash));
     fresh.lineUp();
     if (!openRace(fresh, hash) || claimLayout(fresh.props, fresh.words)) {
       fresh.dispose();
@@ -2153,7 +2182,10 @@ export async function play(options: PartyOptions = {}) {
     ) {
       seats.forEach((s, i) => (s.finish = value[i]));
       finish();
-    } else if (!host && kind === "next" && phase === "result") advance();
+    } else if (
+      !host && kind === "next" && phase === "result" &&
+      (value == null || isCourseProfile(value))
+    ) advance(undefined, value ?? undefined);
   }
   function launchRace() {
     lastHostStep = performance.now();
@@ -2176,10 +2208,9 @@ export async function play(options: PartyOptions = {}) {
     if (!maker) rounds.length = 0;
     cpuBriefing = "";
     terrainInspector.close();
-    inspectTerrain.hidden = true;
     copy.hidden = manual.hidden = saveSceneButton.hidden = rewindScene.hidden = routeSupplies.hidden = pinDraft.hidden = pinned.hidden = true;
     scene.dispose();
-    scene = courseRiver();
+    scene = courseRiver(mapSeed);
     scene.lineUp();
     edits.length = 0;
     placementQueue = [];
@@ -2221,7 +2252,7 @@ export async function play(options: PartyOptions = {}) {
     }
     second.textContent = dual ? "Remove arrows" : "Add arrows";
     parcel.hidden = input.hidden = undo.hidden = false;
-    copy.hidden = inspectTerrain.hidden = false;
+    copy.hidden = false;
     saveSceneButton.hidden = rewindScene.hidden = pinDraft.hidden = !studio;
     if (studio) {
       studioOpening = raceLink(scene);
@@ -2269,7 +2300,7 @@ export async function play(options: PartyOptions = {}) {
         return;
       }
       scene.dispose();
-      scene = courseRiver();
+      scene = courseRiver(mapSeed);
       scene.lineUp();
     }
     if (seats[maker].control === "CPU") {
@@ -2283,7 +2314,7 @@ export async function play(options: PartyOptions = {}) {
         return;
       }
       scene.dispose();
-      scene = courseRiver();
+      scene = courseRiver(mapSeed);
       scene.lineUp();
       status.textContent = "Build across the river to the red flag.";
     } else if (source)
@@ -2972,11 +3003,10 @@ export async function play(options: PartyOptions = {}) {
     cancelAim();
     if (!maker && !resume.hidden) {
       resume.hidden = true;
-      checkpoint([], [], rematches);
+      checkpoint([], [], rematches, roomSeed);
     }
     opening = raceLink(scene);
     terrainInspector.close();
-    inspectTerrain.hidden = true;
     copy.hidden = manual.hidden = saveSceneButton.hidden = routeSupplies.hidden = rewindScene.hidden = pinDraft.hidden = pinned.hidden = true;
     deselect();
     closeEditor();
@@ -3063,12 +3093,13 @@ export async function play(options: PartyOptions = {}) {
         .join(" | ");
     else if (scene.snackGoal) status.textContent = snackBriefing();
   }
-  function advance(reuse?: string) {
+  function advance(reuse?: string, seed?: number) {
     if (phase !== "result") return;
+    mapSeed = seed;
     maker = (maker + 1) % 6;
     if (!maker) {
       rematches++;
-      if (!room) checkpoint([], [], rematches);
+      if (!room) checkpoint([], [], rematches, roomSeed);
       seats.forEach((s) => (s.score = 0));
     }
     build(reuse);
@@ -3079,8 +3110,11 @@ export async function play(options: PartyOptions = {}) {
   go.onclick = () => {
     if (phase === "build") submitCourse();
     else if (phase === "result" && !room?.seat) {
-      room?.send(["next", turn()]);
-      advance();
+      const nextMaker = (maker + 1) % seats.length;
+      const nextMatch = rematches + Number(nextMaker === 0);
+      const seed = takeMapSeed(courseProfile(roomSeed, nextMaker, nextMatch));
+      room?.send(["next", turn(), seed ?? null]);
+      advance(undefined, seed);
     }
   };
   window.onkeydown = (e) => {
@@ -3181,6 +3215,7 @@ export async function play(options: PartyOptions = {}) {
         rounds,
         seats.map((s) => s.control),
         rematches,
+        roomSeed,
       );
     resultsScreen();
   }
@@ -3681,6 +3716,8 @@ export async function play(options: PartyOptions = {}) {
     const chalkEdit = placementAdvice();
     placement.hidden = !chalkEdit;
     if (placement.textContent !== (chalkEdit?.label ?? "")) placement.textContent = chalkEdit?.label ?? "";
+    const seedLabel = "Map seed " + (display ?? scene).terrain.seed;
+    if (inspectTerrain.textContent !== seedLabel) inspectTerrain.textContent = seedLabel;
     const density = frameWorld();
     const following = phase === "ready" || phase === "race";
     const demoSpace = following && demo ? hudSpace.getBoundingClientRect() : undefined;
@@ -3750,6 +3787,7 @@ export async function play(options: PartyOptions = {}) {
     if (studio) room.startStudio();
   } else {
     addFeatureLink();
+    if (!wordPreview && !location.hash.startsWith("#race=")) mapSeed = takeMapSeed(courseProfile(roomSeed, maker, rematches));
     build();
     requestAnimationFrame(frame);
   }

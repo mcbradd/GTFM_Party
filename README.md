@@ -23,7 +23,7 @@ Choose **Sandbox** to build freely without CPUs or timers. Reuse any word. Frien
 | [Classic](https://mcbradd.github.io/GTFM_Party/?classic) | The earlier grid-based game. Place obstacles tile by tile and race through the maze online or against bots. |
 | [One-screen race](https://mcbradd.github.io/GTFM_Party/?party) | A local prototype of the six-racer crossing. CPU racers fill empty seats. |
 | [Two-player challenge](https://mcbradd.github.io/GTFM_Party/?handoff) | An earlier crossing prototype. Share one keyboard and run the course one at a time. |
-| [Solo practice](https://mcbradd.github.io/GTFM_Party/?solo) | Experiment with a crossing on your own, without the five CPU rivals from online Solo. |
+| [Solo practice](https://mcbradd.github.io/GTFM_Party/?handoff&solo) | Experiment with a crossing on your own. [Solo against five CPU racers](https://mcbradd.github.io/GTFM_Party/?solo) uses the shared generator. |
 
 ## How to play
 

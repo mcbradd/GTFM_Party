@@ -1,6 +1,8 @@
 import Peer, { type DataConnection } from "peerjs";
 import { devPanel, type MatchSettings, validSettings } from "./devPanel";
 import { portraitTest } from "./landscape";
+import { takeMapSeed } from "./mapSeed";
+import { courseProfile } from "./terrain";
 import { names, portrait } from "./millwater";
 import type { PartyOptions, PartyRoute } from "./product";
 
@@ -61,7 +63,8 @@ export function raceRoom(
   const roster = options.crew?.names ?? names;
   const pass = options.crew?.portrait ?? portrait;
   const routes = options.routes ?? [];
-  const requested = new URLSearchParams(location.search).get("route");
+  const query = new URLSearchParams(location.search);
+  const requested = query.get("route");
   const preferred = routes.findIndex(({ name }) => name === requested);
   const dialog = document.createElement("dialog");
   dialog.id = "raceRoom";
@@ -69,7 +72,7 @@ export function raceRoom(
   dialog.innerHTML = `<h2 id="roomTitle">GTFM_Party</h2>
     <div class="edition-line">Millwater &nbsp; / &nbsp; Morning edition &nbsp; / &nbsp; Six rounds</div>
     <div class="passes">${roster.map((name, i) => `<div><img alt="" src="${pass(i)}"><b>P${i + 1}</b> ${name}</div>`).join("")}</div>
-    <p>Take turns placing obstacles. The river is too wide to jump.<br>Each racer creates a crossing with words and races to the flag.<br>
+    <p>Start on a generated river course. The river is too wide to jump.<br>Each racer creates a crossing with words and races to the flag.<br>
     Finish your own challenge or lose 5 points.</p>
     <form><button type="button">Host a match</button><button type="button" id="soloRace">Solo</button><button type="button" id="demo">Demo</button>
     <button type="button" id="sandbox">Sandbox</button>
@@ -100,6 +103,7 @@ export function raceRoom(
   atlas.hidden = routes.length === 0;
   const panel = devPanel(dialog);
   dialog.showModal();
+  if (query.has("dev")) panel.show();
   const lobbyUrl = portraitTest ? "?portrait&online" : "?online";
   retry.href = lobbyUrl;
   const wires = new Map<number, DataConnection>();
@@ -242,13 +246,13 @@ export function raceRoom(
     if (routeIndex >= 0) seed = routes[routeIndex].seed;
   }
   let hostSettings: MatchSettings | undefined;
-  function local(humans: number[]) {
-    const settings = panel.read();
+  function local(humans: number[], replay = false) {
+    const settings = panel.read(!replay);
     if (!settings) return;
     seed = Math.floor(Math.random() * 65536);
     setRoute(Number(routeChoice.value));
     seat = 0;
-    launch(humans, settings);
+    launch(humans, replay ? settings : { ...settings, mapSeed: takeMapSeed(courseProfile(seed, 0)) });
   }
   dialog.querySelector<HTMLButtonElement>("#demo")!.onclick = () => local([]);
   dialog.querySelector<HTMLButtonElement>("#soloRace")!.onclick = () => local([0]);
@@ -268,10 +272,11 @@ export function raceRoom(
     }
     reservations.clear();
     setRoute(selectedRoute());
-    beginPacket = ["begin", humans, hostSettings, seed, routeIndex];
+    const settings = { ...hostSettings, mapSeed: takeMapSeed(courseProfile(seed, 0)) };
+    beginPacket = ["begin", humans, settings, seed, routeIndex];
     send(beginPacket);
     for (const wire of observers) if (wire.open) wire.send(beginPacket);
-    launch(humans, hostSettings);
+    launch(humans, settings);
   };
   function connect(code: string, host: boolean, attempt = 0) {
     const sandbox = /^[0-9]{4}$/.test(code);
@@ -599,10 +604,9 @@ export function raceRoom(
     }
     connect(code, false);
   };
-  const query = new URLSearchParams(location.search);
   const code = query.get("code");
   if (code) input.value = code;
-  const action = query.get("action");
+  const action = query.get("action") ?? (query.has("solo") ? "solo" : null);
   const selector =
     action === "host"
       ? "form button"
@@ -618,7 +622,7 @@ export function raceRoom(
   if (selector) queueMicrotask(() => dialog.querySelector<HTMLButtonElement>(selector)?.click());
   return {
     startStudio() {
-      local([0]);
+      local([0], location.hash.startsWith("#race="));
     },
     get route() {
       return routes[routeIndex];
