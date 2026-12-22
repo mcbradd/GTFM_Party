@@ -43,13 +43,17 @@ screenshot private.
 
 ## 1. Choose the seed once
 
-Only the authority (host, Solo or Demo, or the standalone builder) draws at
-fresh creation, each next round and rematch. Use
+The host, Solo or Demo chooses the opening map and reserves the next random
+seed when each round ends, including the sixth round before a rematch.
+Show **Next seed** separately from the finished course. Changing the lock
+on the results screen updates this preview. Advancing uses the preview
+without drawing again. Use
 [Web Crypto random values](https://www.w3.org/TR/webcrypto/#Crypto-method-getRandomValues)
 over the full existing 0–393215 range independently of room, maker and clock.
 Exclude the last twelve selections in the active session, including the
 previous round across match boundaries. Bound retries even with stuck entropy.
-A typed unlocked number or explicit Atlas selection applies once. Locked
+An unlocked typed seed applies to a fresh launch or explicit Demo restart.
+It cannot override random rotation. A route selection applies only at launch. Locked
 Automatic captures the first draw. A locked value, including zero, repeats
 until changed or unlocked. Changes apply to future maps. An explicit saved
 course or remix uses its own seed and generation, independent of preferences.

@@ -59,7 +59,29 @@ function drawMapSeed() {
 export function takeMapSeed({ replay, route }: { replay?: number; route?: number } = {}) {
   const preference = read();
   const seed = replay ?? preference.seed ?? route ?? drawMapSeed();
-  if (replay === undefined) {
+  return remember(seed, replay === undefined ? preference : undefined);
+}
+
+// Reserve a random draw at scoring. A host can still lock or unlock
+// during review. Reading the preview must never consume a second draw,
+// overwrite a Demo restart draft or change the course being inspected.
+export function planNextMap() {
+  let random: number | undefined;
+  function select(preference: SeedPreference) {
+    if (preference.locked && preference.seed !== undefined) return preference.seed;
+    return random ??= drawMapSeed();
+  }
+  return {
+    preview: () => select(read()),
+    take() {
+      const preference = read();
+      return remember(select(preference), preference);
+    },
+  };
+}
+
+function remember(seed: number, preference?: SeedPreference) {
+  if (preference) {
     if (preference.locked && preference.seed === undefined) write({ seed, locked: true });
     else if (!preference.locked && preference.seed !== undefined) write({ locked: false });
   }
@@ -73,7 +95,7 @@ export function takeMapSeed({ replay, route }: { replay?: number; route?: number
   return seed;
 }
 
-export function mapSeedControls(container: HTMLElement) {
+export function mapSeedControls(container: HTMLElement, onChange?: () => void) {
   const wrapper = document.createElement("div");
   wrapper.className = "map-seed-settings";
   wrapper.innerHTML = `
@@ -94,6 +116,7 @@ export function mapSeedControls(container: HTMLElement) {
     if (preference.seed === shown.seed && preference.locked === shown.locked) return;
     shown = preference;
     write(preference);
+    onChange?.();
   }
 
   function save(report = false) {
@@ -141,7 +164,10 @@ export function mapSeedControls(container: HTMLElement) {
   // A hidden tab can retain the focused input. Apply newer selections there
   // too, including the lock and the fallback for an invalid edit.
   function refresh() {
-    if (editable) show(active);
+    if (editable) {
+      show(active);
+      onChange?.();
+    }
   }
   window.addEventListener("storage", (event) => {
     if (event.key === key || event.key === null) refresh();

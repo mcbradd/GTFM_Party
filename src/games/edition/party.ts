@@ -19,7 +19,7 @@ import { cpuCourse } from "./cpuCourses";
 import { buildingSeconds } from "./devPanel";
 import { painter, seatColors as defaultSeatColors } from "./draw";
 import { names as defaultNames, portrait as defaultPortrait } from "./millwater";
-import { mapSeedControls, takeMapSeed } from "./mapSeed";
+import { mapSeedControls, planNextMap, takeMapSeed } from "./mapSeed";
 import { gameProduct, type PartyOptions, productFeatureUrl, productRevision } from "./product";
 import { checkpoint, type RoundRecord, readMatch } from "./raceHistory";
 import {
@@ -254,7 +254,7 @@ export async function play(options: PartyOptions = {}) {
  <aside id="roster"><button id="resumeMatch" hidden></button><span id="count"></span><button id="first" hidden>P1 gamepad</button><button id="second">Add arrows</button></aside>
  <span id="padHelp" hidden></span>
  <nav><div class="word-entry"><input maxlength="128" role="combobox" autocomplete="off" aria-controls="pieces" aria-autocomplete="list" aria-expanded="false" aria-label="Course piece" value="tiny crate"><div id="pieces" role="listbox" aria-label="Race words" hidden></div></div>
- <button id="parcel">Add parcel</button><button id="snackRule" hidden>Require snacks</button><button id="switchRule" hidden>Require switch</button><button id="removePiece" hidden>Remove</button><button id="undo">Undo</button><div id="review" hidden><button id="prior" aria-label="Previous course">&#9664;</button> <span id="courseName" aria-live="polite"></span> <button id="later" aria-label="Next course">&#9654;</button></div><button id="remix" hidden>Remix</button><button id="copyCourse">Copy course</button><input id="manualCourse" aria-label="Course link" readonly hidden><button id="go">Start race</button></nav>
+ <button id="parcel">Add parcel</button><button id="snackRule" hidden>Require snacks</button><button id="switchRule" hidden>Require switch</button><button id="removePiece" hidden>Remove</button><button id="undo">Undo</button><div id="review" hidden><button id="prior" aria-label="Previous course">&#9664;</button> <span id="courseName" aria-live="polite"></span> <button id="later" aria-label="Next course">&#9654;</button> <small id="nextMapSeed" hidden></small></div><button id="remix" hidden>Remix</button><button id="copyCourse">Copy course</button><input id="manualCourse" aria-label="Course link" readonly hidden><button id="go">Start race</button></nav>
  <form id="crossing" hidden>
    <label><span>Your crossing</span> <input aria-label="Your crossing" role="combobox" aria-autocomplete="list" aria-controls="crossingWords" aria-expanded="false" maxlength="64" autocomplete="off" placeholder="plank, equip ball…"></label>
    <div id="crossingWords" role="listbox" tabindex="-1" aria-label="Crossing words" hidden></div>
@@ -277,6 +277,7 @@ export async function play(options: PartyOptions = {}) {
      <dt>Upper pier offset</dt><dd id="terrainOffset"></dd>
    </dl>
    <div id="terrainSeedControls"></div>
+   <small id="roundSeedRule" hidden>Each round gets a random seed unless Lock seed is checked.</small>
    <div id="demoSeedActions" hidden>
      <button type="button" id="restartDemo">Restart demo</button>
      <small>Restart at round 1 with scores reset. Leave the seed blank for a random map.</small>
@@ -1260,13 +1261,20 @@ export async function play(options: PartyOptions = {}) {
   const manual = get<HTMLInputElement>("#manualCourse");
   const inspectTerrain = get<HTMLButtonElement>("#inspectTerrain");
   const terrainInspector = get<HTMLDialogElement>("#terrainInspector");
-  const seedEditor = mapSeedControls(get("#terrainSeedControls"));
+  const nextMapSeed = get("#nextMapSeed");
+  let nextMap: ReturnType<typeof planNextMap> | undefined;
+  function showNextSeed() {
+    nextMapSeed.hidden = !nextMap;
+    if (nextMap) nextMapSeed.textContent = "Next seed " + nextMap.preview();
+  }
+  const seedEditor = mapSeedControls(get("#terrainSeedControls"), showNextSeed);
   const copyMapSeed = get<HTMLButtonElement>("#copyMapSeed");
   const seedForCopying = get<HTMLInputElement>("#seedForCopying");
   inspectTerrain.onclick = () => {
     const terrain = (display ?? scene).terrain;
     const receipt = terrainReceipt(terrain);
     get("#demoSeedActions").hidden = !demo;
+    get("#roundSeedRule").hidden = !room || !!room.seat || studio || sandbox;
     seedEditor.show(terrain.seed, !sandbox && (!room || room.seat === 0));
     copyMapSeed.textContent = "Copy map seed";
     seedForCopying.hidden = true;
@@ -2331,6 +2339,8 @@ export async function play(options: PartyOptions = {}) {
   }
 
   function build(reuse?: string) {
+    nextMap = undefined;
+    nextMapSeed.hidden = true;
     replaceOnFocus = true;
     dispatch.hidden = true;
     copyMatch.hidden = matchText.hidden = true;
@@ -3267,7 +3277,7 @@ export async function play(options: PartyOptions = {}) {
   go.onclick = () => {
     if (phase === "build") submitCourse();
     else if (phase === "result" && !room?.seat) {
-      const seed = takeMapSeed();
+      const seed = nextMap ? nextMap.take() : takeMapSeed();
       room?.send(["next", turn(), seed]);
       advance(seed);
     }
@@ -3417,6 +3427,10 @@ export async function play(options: PartyOptions = {}) {
     copyMatch.hidden = !room || rounds.length !== 6;
     if (room?.seat) status.textContent += " P1 advances the match.";
     showCourse(maker);
+    if (room?.seat === 0 && !studio && !sandbox) {
+      nextMap = planNextMap();
+      showNextSeed();
+    }
     go.textContent = maker === 5 ? "Rematch" : "Next round";
     if (demo && maker < 5) {
       const round = turn();

@@ -170,33 +170,57 @@ try {
   await page.click("#go");
   const maximum = mapSeedCount - 1;
   const seen = [77881];
+  const preview = page.locator("#nextMapSeed");
+  const planned = async () => {
+    await preview.waitFor({ state: "visible", timeout: 3000 });
+    const label = await preview.innerText();
+    assert.match(label, /^Next seed [0-9]+$/);
+    return Number(label.split(" ").at(-1));
+  };
   for (let round = 1; round <= 6; round++) {
+    const before = await draws();
     await page.click("#endRace");
     await page.click("#scoreNow button:first-child");
+    await page.locator("#courseName").waitFor();
+    const locked = [1, 4, 5].includes(round);
+    assert.equal(await draws(), before + Number(!locked),
+      "Choose the next map at scoring, including the rematch");
+    const next = await planned();
+    assert.equal(await inspect(), seen.at(-1), "Results still describe the completed map");
+    if (round === 1) assert.equal(next, 0, "Locked zero must survive replay");
+    if (round === 2) assert.equal(next, 25134, "An unlocked draft cannot override a fresh draw");
+    if (round === 3) {
+      await editor.locator(field).fill(String(maximum));
+      await editor.locator(lock).check();
+    }
+    if (round === 4 || round === 5) assert.equal(next, maximum, "Keep the locked map at scoring");
+    if (round === 5) {
+      await editor.locator(lock).uncheck();
+    }
+    await close();
+    const chosen = await planned();
+    if (round === 3) assert.equal(chosen, maximum, "Lock changes at results must apply");
+    else if (round === 5) assert.notEqual(chosen, maximum, "Unlocking must draw a fresh map");
+    else assert.equal(chosen, next);
+    if (round !== 4) assert.ok(!seen.includes(chosen), "Repeated an unlocked round seed");
+    const after = await draws();
     await page.click("#go");
     const seed = await inspect();
+    assert.equal(seed, chosen);
+    assert.equal(await draws(), after, "Advancing must not reroll the announced map");
     if (round === 1) {
-      assert.equal(seed, 0, "Locked zero must survive replay");
       await editor.locator(lock).uncheck();
       assert.equal(await editor.locator(field).inputValue(), "");
-      await editor.locator(field).fill(String(maximum));
+      await editor.locator(field).fill("0");
+      await page.evaluate(() => { window.numbers = [77881, 0, 10741, 25134]; });
     } else if (round === 2) {
-      assert.equal(seed, maximum, "Typed seed must apply to the next fresh map");
       assert.equal(await editor.locator(field).inputValue(), "");
-      assert.equal(await draws(), 0, "Replays and explicit values must not draw");
-      await page.evaluate((n) => {
-        window.numbers = [77881, 0, n, 10741, 25134];
-      }, maximum);
-    } else {
-      if (round === 3) assert.equal(seed, 25134, "Reject recent selections after unlocking");
-      assert.ok(!seen.includes(seed), "Stuck entropy reused " + seed + " in turn " + (round + 1));
-      assert.ok(seed >= 0 && seed <= maximum);
     }
     seen.push(seed);
     await close();
   }
   assert.doesNotMatch(await page.innerText("[role=status]"), /layout does not fit|Shared course/);
-  assert.equal(await draws(), 4, "One draw per automatic map including rematch");
+  assert.equal(await draws(), 4, "Draw once per unlocked result including the unlock and rematch");
   await inspect();
   await editor.getByText("Lock current seed").click();
   await close();

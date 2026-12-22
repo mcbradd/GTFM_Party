@@ -18,7 +18,7 @@ Follow the [critical path](production.md#critical-path). Two-player mode and loc
 
 ## The shared field
 
-Follow the [shared landscape specification](landscape.md). The host draws one seed for everyone before editing. Automatic draws change each turn and rematch. A typed number applies once unless locked. Explicit saved links retain their generation, seed, maker edits and objectives.
+Follow the [shared landscape specification](landscape.md). The host picks one seed for everyone. Each round ends with a fresh random seed for the next round or rematch unless **Lock seed** is checked. An unlocked typed number applies to a launch or explicit Demo restart. Explicit saved links retain their generation, seed, maker edits and objectives.
 
 All six stage on a broad platform at the left edge. They start from equal progress on the same tick. The flag stands on a broad platform at the right edge. Either end may be high or low. A continuous physical landscape connects them. Expect a long incline, a deep lake, a cliff and a cluster of trees and buildings. Read the signs and minimap for the local order. Let objects roll, let racers steer above the canopy, and keep both banks climbable. A burning or demolished structure changes support for all six on the next simulation step. Keep each racer recognizable through the facade.
 

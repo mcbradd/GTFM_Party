@@ -298,9 +298,11 @@ try {
 
   let firstCourse;
   let firstTerrain;
+  let announced;
   for (const [i, [phrase, position, y]] of courses.entries()) {
     console.log("Maker", i + 1, phrase);
     const field = await inspectBuild(all, i + 1, draws);
+    if (i > 0) assert.equal(field.seed, announced, "Host rerolled after scoring");
     const land = field.landscape;
     assert.ok(land && land.challenges.length === 3);
     const x = field.start.x + position + 500;
@@ -483,6 +485,10 @@ try {
       return delta;
     });
 
+    const label = await host.innerText("#nextMapSeed");
+    assert.match(label, /^Next seed [0-9]+$/);
+    announced = Number(label.split(" ").at(-1));
+    assert.ok(!draws.includes(announced), "Unlocked results announced a repeated seed");
     records.push(points);
     console.log("Points", points);
     if (i < 5) await host.click("#go");
@@ -498,6 +504,7 @@ try {
   );
   await host.getByRole("button", { name: "Rematch" }).click();
   const rematch = await inspectBuild(all, 1, draws);
+  assert.equal(rematch.seed, announced, "Rematch must use the seed from the final scores");
   await host.click("#go");
   await all((p) => checkReady(p, rematch));
   await all((p) => p.waitForFunction(() => document.querySelector("time").innerText.includes("GO")));
