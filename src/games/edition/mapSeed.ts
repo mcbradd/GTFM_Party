@@ -85,6 +85,16 @@ export function mapSeedControls(container: HTMLElement) {
   const lockCurrent = wrapper.querySelector("button")!;
   let active: number | undefined;
   let editable = true;
+  let shown: SeedPreference;
+  let beforeEdit: SeedPreference;
+
+  // Blur and launch both validate again. They must never republish an
+  // unchanged field, even if another tab's storage event is still queued.
+  function update(preference: SeedPreference) {
+    if (preference.seed === shown.seed && preference.locked === shown.locked) return;
+    shown = preference;
+    write(preference);
+  }
 
   function save(report = false) {
     if (!editable) return true;
@@ -93,7 +103,7 @@ export function mapSeedControls(container: HTMLElement) {
       return false;
     }
     const seed = field.value === "" ? undefined : field.valueAsNumber;
-    write({ seed, locked: lock.checked });
+    update({ seed, locked: lock.checked });
     return true;
   }
 
@@ -101,6 +111,7 @@ export function mapSeedControls(container: HTMLElement) {
     active = profile;
     editable = allowed;
     const preference = read();
+    shown = beforeEdit = preference;
     field.value = preference.seed === undefined ? "" : String(preference.seed);
     lock.checked = preference.locked;
     field.disabled = lock.disabled = !allowed;
@@ -111,10 +122,9 @@ export function mapSeedControls(container: HTMLElement) {
   // Reloading a focused number input can skip change entirely. Keep the
   // valid edit immediately, without rewriting the caret or filling a cleared
   // field mid-keystroke. An invalid suffix must not commit a valid prefix.
-  let beforeEdit: SeedPreference | undefined;
   field.onfocus = () => { beforeEdit = read(); };
   field.oninput = () => {
-    if (!save() && beforeEdit) write(beforeEdit);
+    if (!save()) update(beforeEdit);
   };
   field.onchange = () => save(true);
   lock.onchange = () => {
@@ -128,9 +138,10 @@ export function mapSeedControls(container: HTMLElement) {
     lock.checked = true;
     save();
   };
-  // An older lobby must not write its stale field over a newer selection.
+  // A hidden tab can retain the focused input. Apply newer selections there
+  // too, including the lock and the fallback for an invalid edit.
   function refresh() {
-    if (editable && document.activeElement !== field) show(active);
+    if (editable) show(active);
   }
   window.addEventListener("storage", (event) => {
     if (event.key === key || event.key === null) refresh();
