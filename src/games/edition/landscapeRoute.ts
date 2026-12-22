@@ -10,13 +10,19 @@ function obstacle(role: Tool) {
   return highTools.has(role) ? "cliff" : slot(role) === "water" ? "lake" : "hill";
 }
 
+function availableKit(scene: Race, seat: number, kind: ReturnType<typeof obstacle>) {
+  const r = scene.racers[seat];
+  return [...r.tools].find(([role, item]) => item.creator === seat &&
+    !r.solutions.has(item.useKey) && obstacle(role) === kind);
+}
+
 // Draft in the order the obstacles occur. The authority still resolves
 // competing claims, typing time and placement just as for other races.
 export function* landscapePlans(scene: Race, seat: number) {
   const r = scene.racers[seat];
   const { seed, challenges } = scene.terrain.landscape!;
   for (const { kind } of challenges) {
-    if (r.solved.has(kind) || [...r.tools.keys()].some(role => obstacle(role) === kind)) continue;
+    if (r.solved.has(kind) || availableKit(scene, seat, kind)) continue;
     const phase = kind === "hill" ? "land" : kind === "lake" ? "river" : "height";
     // Leave footwear free for a stride kit. Skis use the same skating
     // action as skates without claiming two different word families.
@@ -52,7 +58,15 @@ function objective(scene: Race, seat: number) {
 export function landscapeMove(scene: Race, seat: number, prior: Buttons, ticks: number) {
   const r = scene.racers[seat];
   const move = { direction: 0, up: false, down: false, use: false, take: false, nextDevice: false };
-  if (r.finished || !scene.buildsBySeat[seat].length) return move;
+  const own = scene.buildsBySeat[seat];
+  if (r.finished || !own.length) return move;
+  // A bell, a cliff or a long drop can follow the grid. Reserve enough
+  // footing for the host's draft cooldown before approaching any of them.
+  // Keep moving if every available family has already been claimed.
+  const x = r.body.translation().x;
+  const { challenges, start } = scene.terrain.landscape!;
+  if (own.length < challenges.length && x >= scene.startPoint.x + 72 && x < start.x + start.width &&
+      suggestion(scene, seat)) return move;
   const { target, device, direction, swimming, wall, dx, height, inside } = objective(scene, seat);
   const distance = Math.abs(dx);
   move.direction = distance < 6 ? 0 : direction;
@@ -75,6 +89,16 @@ export function landscapeMove(scene: Race, seat: number, prior: Buttons, ticks: 
   return move;
 }
 
+function suggestion(scene: Race, seat: number) {
+  for (const options of landscapePlans(scene, seat)) {
+    const phrase = options.find(word => {
+      const item = crossingPiece(word);
+      return item && !scene.words.conflicts(creationWords(item, word)).length;
+    });
+    if (phrase) return phrase;
+  }
+}
+
 export function landscapeHint(scene: Race, seat: number, controls: Pick<Buttons, "up">) {
   const r = scene.racers[seat];
   const { device, direction, dx, height, swimming, wall, target, inside, pending } = objective(scene, seat);
@@ -88,7 +112,7 @@ export function landscapeHint(scene: Race, seat: number, controls: Pick<Buttons,
   if (device && r.target && !device.plate) return "Activate " + r.target.word;
   if (target && Math.abs(dx) < 44 && height > 35) return "↑ Jump";
   if (pending) {
-    const kit = [...r.tools].find(([role, item]) => item.creator === seat && obstacle(role) === pending.kind);
+    const kit = availableKit(scene, seat, pending.kind);
     if (inside && kit) {
       const name = kit[1].word;
       if (inside === "cliff") return controls.up ? "Release ↑ to jump again" : arrow + " + ↑ Jump with " + name;
@@ -96,11 +120,7 @@ export function landscapeHint(scene: Race, seat: number, controls: Pick<Buttons,
       return arrow + " Run with " + name;
     }
     if (!kit && (inside || (!wall && !swimming))) {
-      const [options] = landscapePlans(scene, seat);
-      const phrase = options?.find(word => {
-        const item = crossingPiece(word);
-        return item && !scene.words.conflicts(creationWords(item, word)).length;
-      });
+      const phrase = suggestion(scene, seat);
       if (phrase) return "Try " + phrase;
     }
   }
