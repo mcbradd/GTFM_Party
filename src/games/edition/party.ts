@@ -1971,12 +1971,14 @@ export async function play(options: PartyOptions = {}) {
       return tieHint;
     if (built.handling === "carry" && built.attachmentPoint === "Single")
       return "Grab, then Activate near a solid object to attach.";
+    if (scene.terrain.landscape && built.flame) return "Fire spreads between trees and buildings · Spray to put it out";
+    if (scene.terrain.landscape && built.spray) return "Spray burning trees or buildings to save them";
     if (scene.terrain.landscape && built.climbingChalk) return "Hold Up at a cliff to use chalk";
     if (scene.terrain.landscape && built.name === "grappling gun") return "Face a cliff · Stop and press Up to fire";
     if (built.climbingChalk) return "One pickup, one climb · Hold Up against a wall or pier";
     if (built.fieldTool) {
       const usage = highTools.has(built.fieldTool)
-        ? scene.terrain.landscape ? "Jump on the cliff" : sandbox ? "Stop first" : "Stop first · One use"
+        ? scene.terrain.landscape ? "Jump to launch · Steer in the air" : sandbox ? "Stop first" : "Stop first · One use"
         : built.fieldTool === "waterjet" ? "One use" : "Passive";
       return hints[built.fieldTool] + " · " + usage;
     }

@@ -128,5 +128,12 @@ export function landscapeHint(scene: Race, seat: number, controls: Pick<Buttons,
   if (r.mode?.item.flying) return "↑ Fly · ↓ Land";
   if (swimming) return arrow + " + ↑ Swim · ↓ Dive";
   if (wall) return arrow + " + ↑ Climb";
+  const at = r.body.translation();
+  const near = scene.ecology.nodes.find(n => !n.ruined && Math.abs(n.x - at.x) < n.width / 2 + 55 &&
+    at.y > n.y - n.height && at.y < n.y);
+  if (near) {
+    if (near.burn) return arrow + " Fire spreads · Try water";
+    return arrow + (near.kind === "tree" ? " Hold ↑ to climb tree" : " Walk through · Hold ↑ for roof");
+  }
   return arrow + " " + Math.round(Math.abs(dx));
 }

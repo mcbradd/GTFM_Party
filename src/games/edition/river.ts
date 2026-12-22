@@ -760,6 +760,12 @@ export function river(
     const posts: Point[] = [];
     for (const side of [-1, 1]) {
       const x = pos.x + side * (idea.w / 2 - 10);
+      if (land) {
+        const y = groundY(land, x);
+        if (y - pos.y < cablePoint(idea, 0.5).y + 26 || y - pos.y > 112) return;
+        posts.push({ x, y });
+        continue;
+      }
       const floor = surfaces.find(s => s.layer === layer && x >= s.x && x <= s.x + s.width &&
         s.y - pos.y >= cablePoint(idea, 0.5).y + 26 && s.y - pos.y <= 112);
       if (!floor) return;
@@ -886,18 +892,22 @@ export function river(
       }
       if ((idea.oneWay || idea.hasMagnet) && !layer && x > basin.left && x < basin.right &&
           Math.abs(y - h - lip + 16) < 0.01) return true;
+      if (land && Math.abs(y + h - groundY(land, x, idea.w - 0.01)) < 0.01) return true;
       return bases.some(s => Math.abs(y + h - s.y) < 0.01 &&
         x + w >= s.x + overlap && x - w <= s.x + s.width - overlap);
     }
     let best: Point | undefined;
     let distance = Infinity;
-    for (const x of xs)
-      for (const y of ys) {
+    for (const x of xs) {
+      // A support on an incline rests on its uphill edge. Check that
+      // projection for every candidate x, including slopes without decks.
+      const floor = land ? groundY(land, x, idea.w - 0.01) : undefined;
+      for (const y of floor === undefined ? ys : [floor - below, ...ys]) {
         const d = (x - target.x) ** 2 + (y - target.y) ** 2;
         if (
           d >= distance || x < left || x > right || y < top || y > bottom ||
           !supported(x, y) ||
-          (land && y + below > groundY(land, x, idea.w - 0.01) + 0.01) ||
+          (floor !== undefined && y + below > floor + 0.01) ||
           blocked.some((b) => x > b.left && x < b.right && y > b.top && y < b.bottom)
         )
           continue;
@@ -905,6 +915,7 @@ export function river(
         distance = d;
         if (!d) return best;
       }
+    }
     return best;
   }
 
@@ -2931,9 +2942,15 @@ export function river(
     // Only count upward motion relative to it as a jump.
     // Solver impulses differ slightly across overlapping seats. Ignore
     // subpixel separation on a hull; a real jump clears it by several pixels.
+    // While running uphill the capsule is rising relative to the world.
+    // Test separation from the slope, and leave smooth grades to Rapier.
+    const incline = land && hit && !support && runs.find(s => s.y !== s.endY &&
+      p.x > s.x && p.x < s.x + s.width &&
+      Math.abs(p.y + hit.timeOfImpact - groundY(land, p.x)) < 1);
+    const grade = incline ? (incline.endY - incline.y) / incline.width : 0;
     const landing = support?.waterRide
       ? (v.y - support.body.linvel().y) * world.timestep >= -1
-      : v.y >= -10;
+      : v.y - grade * v.x >= -10;
     standing = support && landing ? support : undefined;
     if (direction) facing = Math.sign(direction);
     const carryScale = cargo && pickupWeight(cargo) === "hard" ? hardCarrySpeed : 1;
@@ -3010,6 +3027,7 @@ export function river(
       const liftedCargo = cargoAt && { x: cargoAt.x, y: cargoAt.y + lifted.y - p.y };
       if (
         !down &&
+        !(incline && ahead.x >= incline.x && ahead.x <= incline.x + incline.width) &&
         rise > (racers.length && jump ? 17.1 : 0.8) &&
         rise <= (jump ? stepHeight : 17) + 0.1 &&
         !(

@@ -1,6 +1,7 @@
 // Six real bodies start at the edge. All movement, placement and device use
-// goes through the race API. No injected positions, contacts or progress.
+// goes through the race API except for the deliberate stale-ledger attack.
 import assert from "node:assert/strict";
+import { groundY } from "../src/games/edition/landform.ts";
 import { runtime } from "./item-qa/catalog.mjs";
 import { idle } from "./item-qa/simulation.mjs";
 
@@ -73,6 +74,34 @@ function sharedVillage({ scene, racers, position, run, build }) {
   assert(!house.ruined && !house.burn);
   run(300, (i) => (i <= 1 ? up : {}));
   assert(roof(1, house) && floor(0), "repair must restore only the intended climb");
+}
+
+function hillside({ land, run, build, racers }) {
+  run(440, () => ({ ...right, ...up }));
+  run(95);
+  const stairs = build(0, "ladder");
+  const { x, y } = stairs.body.translation();
+  assert(Math.abs(y + stairs.h / 2 - groundY(land, x, stairs.w - 0.01)) < 0.1);
+  run(4);
+  run(1, i => ({use: i === 0}));
+  run(25, i => i === 0 ? up : {});
+  assert(racers[0].solved.has("hill"));
+}
+
+function staleProgress({ land, scene, racers, run }) {
+  // Corrupt only the public progress and simulate contact with the goal.
+  // The finish must independently check the private creation records.
+  for (const word of ["equip fan", "equip swimsuit", "equip bike"])
+    assert(scene.buildCrossing(0, word, false));
+  run(10);
+  const at = { x: land.finish.x + 80, y: land.finish.y - 24 };
+  for (const r of racers) {
+    for (const c of land.challenges) r.solved.add(c.kind);
+    for (const item of scene.buildsBySeat[0]) r.solutions.add(item.useKey);
+    r.body.setTranslation(at, true);
+  }
+  run(10);
+  assert(racers.every(r => !r.finished));
 }
 
 function downhill({ build, run }) {
@@ -184,6 +213,15 @@ try {
   check(9, lakeAlternatives);
   check(3, sharedVillage);
   check(1, downhill);
+  check(1, hillside);
+  check(40, function uphillJump({ position, run }) {
+    run(720, () => position(0).x < 120 ? { ...right, ...up } : right);
+    const foot = position(0);
+    assert(foot.x >= 120 && foot.x < 300, JSON.stringify(foot));
+    run(18, (i, t) => ({...right, jump: i === 0 && t === 0}));
+    assert(position(0).y < position(1).y - 30, "uphill jump swallowed");
+  });
+  check(1, staleProgress);
   check(9, swim);
   check(9, steerFlight);
   check(9, unrelatedGear);
