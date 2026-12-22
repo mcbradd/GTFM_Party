@@ -67,6 +67,8 @@ function transform(source, id) {
   }
   if (id.endsWith("/edition/raceRoom.ts")) {
     patch("Math.floor(Math.random() * 65536)", "globalThis.demoRoom");
+    if (source.includes("setRoute(routeChoice.selectedIndex);"))
+      patch("setRoute(routeChoice.selectedIndex);", "setRoute(-1);");
     return source;
   }
   if(attribution && id.endsWith("/edition/river.ts")) {
@@ -403,7 +405,7 @@ async function run(room) {
       if (row.censored || rows.length === 6) finish();
     });
     await page.addInitScript((seed) => (globalThis.demoRoom = seed), room);
-    await page.goto(server.resolvedUrls.local[0]);
+    await page.goto(new URL("?online", server.resolvedUrls.local[0]).href);
     await page.click("#demo");
     timer = setTimeout(() => fail(Error(`observer timeout ${room}`)), Number(process.env.DEMO_TIMEOUT ?? 120000));
     await done;
