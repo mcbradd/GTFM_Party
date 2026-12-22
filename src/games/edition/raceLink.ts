@@ -63,7 +63,6 @@ export function parcelClear(scene: Scene, at: Point) {
 }
 
 export function courseHash(layout: RaceLayout, switches = false, snacks = 0, generation: CourseGeneration = 7) {
-  if (generation === 11) throw new Error("Diagnostic courses cannot be shared");
   return "#race=" + generation + "." + encodeURIComponent(JSON.stringify([...layout, switches, snacks]));
 }
 
