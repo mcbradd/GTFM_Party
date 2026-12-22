@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+534.1** · [7c6144c](https://github.com/mcbradd/GTFM_Party/commit/7c6144c15a85e4c24368f471262357aeff13e4aa) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50890461552) · Built 2026-12-21T20:21:06.537Z
+Verified **v0.1.2+535.1** · [0648080](https://github.com/mcbradd/GTFM_Party/commit/0648080aca345f5a351c8deb1067df035cf22cd9) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50941254975) · Built 2026-12-22T01:05:41.622Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
-| 2026-12-21 | [7c6144c](https://github.com/mcbradd/GTFM_Party/commit/7c6144c15a85e4c24368f471262357aeff13e4aa) | Separate starting terrain Demo evidence from prior maker studies (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-21 | [0ce56f0](https://github.com/mcbradd/GTFM_Party/commit/0ce56f0c0acbde55ec2211b219606e72b7570b1d) | Keep the six-client gear stop on the original bank when the summit moves (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-21 | [0567b6d](https://github.com/mcbradd/GTFM_Party/commit/0567b6d4bb87db9e3dfca69b071ed1d9cdf44372) | Record three-position Demo acceptance, genuine timing losses and inherited blocks | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-21 | [970b7f5](https://github.com/mcbradd/GTFM_Party/commit/970b7f58d12a1649b4a33d09164468cdb3e5fd30) | Require the new terrain version before decoding six-client course exports (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-21 | [828fd34](https://github.com/mcbradd/GTFM_Party/commit/828fd34b2f3b1f3fd1eb26b24f67b8aef5e58db7) | Check all Demo alignments, real grips, saved links and native views (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-22 | [f649d35](https://github.com/mcbradd/GTFM_Party/commit/f649d3556d2a67d8e74585cca805a04b5c65ff59) | Archive signed confirmation outcomes and persistent stall evidence | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-22 | [57f2ef7](https://github.com/mcbradd/GTFM_Party/commit/57f2ef72983114c1e97f12aa8d262674cc0e69f5) | Document configurable retained evidence root | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-22 | [498bb3f](https://github.com/mcbradd/GTFM_Party/commit/498bb3f7538283b9ea2e3c649643a5cbc94533a0) | Restore and clarify complete closeout guide | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-22 | [d5c1ee9](https://github.com/mcbradd/GTFM_Party/commit/d5c1ee9913baaab81ca62e170315f02618d3b62c) | Clarify retained geometry and paired physical paths | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-22 | [7141ed1](https://github.com/mcbradd/GTFM_Party/commit/7141ed1fa107ce7ec5906a898811bd0518533541) | Update terrain overview and corrected local diagnostic status | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
