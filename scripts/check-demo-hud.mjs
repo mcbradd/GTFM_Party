@@ -7,10 +7,16 @@ import { preview } from "vite";
 const server = process.env.SITE ? undefined : await preview({
   preview: { host: "127.0.0.1", port: 4269, strictPort: true },
 });
-const site = process.env.SITE ?? server.resolvedUrls.local[0];
+const site = new URL(process.env.SITE ?? server.resolvedUrls.local[0]);
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage({ viewport: { width: 804, height: 368 }, isMobile: true, hasTouch: true });
+  const build = await page.request.get(new URL("build.json?probe=" + Date.now(), site).href);
+  assert.ok(build.ok());
+  const { sha } = await build.json();
+  if (process.env.RELEASE_SHA) assert.equal(sha, process.env.RELEASE_SHA);
+  site.searchParams.set("rev", sha);
+  const party = page.waitForResponse((r) => /\/assets\/party-[\w-]+\.js$/.test(r.url()));
   // Record the labels painted in the clipped overview, independently of the
   // world badges. Six markers near the start must still be distinguishable.
   await page.addInitScript(() => {
@@ -33,7 +39,8 @@ try {
       return restore.call(this);
     };
   });
-  await page.goto(site);
+  await page.goto(site.href);
+  assert.ok((await (await party).text()).includes(sha), "The loaded game differs from build.json");
   await page.locator("#devPanel summary").click();
   await page.locator("#devPanel .map-seed-settings input[type=number]").fill("294336");
   await page.locator("#demo").click();
@@ -52,17 +59,22 @@ try {
       if (text !== other.text) assert.ok(Math.hypot(other.x - x, other.y - y) >= 11);
     }
   }
-  await page.waitForFunction(() => {
+  const mixed = await page.waitForFunction(() => {
     const labels = [...document.querySelectorAll("section article")].map((card) => card.innerText);
-    return labels.some((text) => text.includes("Parcel")) &&
-      labels.some((text) => !text.includes("Parcel")) &&
-      labels.some((text) => /Used [123]\/3/.test(text));
+    const claimed = labels.filter((text) => !text.includes("Parcel")).length;
+    if (!claimed || claimed === 6 || !labels.some((text) => /Used [123]\/3/.test(text))) return;
+    return { labels, claimed, goal: document.querySelector("#raceGoal").innerText, marks: window.mapLabels };
   }, undefined, { timeout: 45000 });
   await page.screenshot({ path: "test-results/demo-mixed.png" });
-  assert.match(await page.innerText("#raceGoal"), /parcel/i);
+  const frame = await mixed.jsonValue();
+  assert.ok(frame.goal.includes("Touch the parcel (" + frame.claimed + "/6 racers)"), frame.goal);
+  for (const label of frame.labels) {
+    if (/Used [012]\/3|Parcel/.test(label)) assert.doesNotMatch(label, /Flag/);
+  }
+  assert.equal(frame.marks.length, 6);
+  assert.notDeepEqual(frame.marks, marks, "The map must track the moving racers");
   assert.doesNotMatch(await page.innerText("[role=status]"), /No room/);
-  assert.equal(await page.evaluate(() => window.mapLabels.length), 6);
-  console.log("Checked six map labels at spawn, distinct uses and mixed parcel progress on", site);
+  console.log("Checked six map labels at spawn, distinct uses and mixed parcel progress on", site.href);
 } finally {
   await browser.close();
   await server?.close();

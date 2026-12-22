@@ -162,7 +162,10 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
     }
     if (colors && !scene.sandbox) {
       const project = (p: Point) => ({ x: mx(p.x), y: my(p.y) });
-      const anchors = scene.racers.map((r) => project(r.body.translation()));
+      const anchors = scene.racers.map((r) => ({
+        ...project(r.body.translation()),
+        finished: r.finished,
+      }));
       const goals = [project(scene.startPoint), project(scene.flag)];
       if (parcel) goals.push(project(parcel));
       mapSeats(ctx, anchors, goals, colors, overviewScale());
@@ -317,7 +320,7 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
 // exact projected position. Keep the whole number inside the map at corners.
 function mapSeats(
   ctx: CanvasRenderingContext2D,
-  anchors: Point[],
+  anchors: (Point & { finished: boolean })[],
   goals: Point[],
   colors: readonly string[],
   scale: number,
@@ -346,23 +349,29 @@ function mapSeats(
     return slots.splice(slot, 1)[0];
   });
   ctx.lineWidth = 1.2;
-  ctx.strokeStyle = "#fff1cd";
+  ctx.strokeStyle = "#fff1cda0";
   ctx.beginPath();
   labels.forEach(({ x, y }, i) => {
     ctx.moveTo(x, y);
     ctx.lineTo(anchors[i].x, anchors[i].y);
   });
   ctx.stroke();
+  for (const p of anchors) {
+    ctx.fillStyle = "#fff1cd";
+    ctx.fillRect(p.x - 1.5, p.y - 1.5, 3, 3);
+  }
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.font = "bold " + radius * 1.65 + "px system-ui";
   labels.forEach(({ x, y }, i) => {
-    ctx.fillStyle = colors[i];
+    const { finished } = anchors[i];
+    ctx.strokeStyle = finished ? colors[i] : "#fff1cd";
+    ctx.fillStyle = finished ? "#fff1cd" : colors[i];
     ctx.beginPath();
     ctx.arc(x, y, radius, 0, 2 * Math.PI);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = finished ? colors[i] : "#fff";
     ctx.fillText(String(i + 1), x, y);
   });
 }

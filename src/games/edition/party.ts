@@ -1109,7 +1109,7 @@ export async function play(options: PartyOptions = {}) {
             : riding
               ? control + " · Riding"
               : control;
-      const itemLabel = item && scene.crossings[i].includes(item) ? item.word : "item" + number;
+      const itemLabel = shareItems && item && scene.crossings[i].includes(item) ? item.word : "item" + number;
       const remote =
         binding === "Online" && phase === "race"
           ? [
@@ -1136,11 +1136,16 @@ export async function play(options: PartyOptions = {}) {
       if (!sandbox && phase !== "build" && finish === null) {
         const collected = scene.snackGoal && scene.snackCount(racer);
         if (collected < scene.snackGoal) tasks.push("◆ " + collected + "/" + scene.snackGoal);
-        if (scene.requireSwitch && !racer.switched) tasks.push("Switch");
+        if (scene.requireSwitch && !racer.switched) {
+          const objective = devices.length && devices.every((p) => p.doorway) ? "Gate"
+            : devices.length && devices.every((p) => p.courseControl === "plate") ? "Plate" : "Switch";
+          tasks.push(objective);
+        }
         if (scene.parcel && !racer.collected) tasks.push("Parcel");
         if (room) {
           if (!tasks.length && racer.assists.size >= required) tasks.push("Flag");
-          tasks.unshift("Used " + Math.min(required, racer.assists.size) + "/" + required);
+          const used = racer.assists.size;
+          tasks.unshift("Used " + used + (used > required ? "" : "/" + required));
         } else if (!tasks.length && (scene.snackGoal || scene.requireSwitch || scene.parcel)) tasks.push("Flag");
       }
       const sprint = phase === "race" && finish === null && scene.racers[i].sprint > 0;
