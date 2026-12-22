@@ -606,7 +606,7 @@ export function raceRoom(
   };
   const code = query.get("code");
   if (code) input.value = code;
-  const action = query.get("action") ?? (query.has("solo") ? "solo" : null);
+  const action = query.get("action");
   const selector =
     action === "host"
       ? "form button"

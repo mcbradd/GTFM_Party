@@ -245,7 +245,7 @@ export async function play(options: PartyOptions = {}) {
   const pressPass = crew?.portrait ?? defaultPortrait;
   await R.init();
   document.body.innerHTML = `<main class="play-surface">
- <header><h1>${gameProduct}</h1><strong></strong><time></time><button id="endRace" hidden>End race</button><dialog id="scoreNow" aria-label="End race">Unfinished racers will miss this round. <button>Score now</button><button>Cancel</button></dialog><div class="modes"><button data-fullscreen>Fullscreen</button><button id="inspectTerrain" aria-label="Inspect terrain">Map seed</button><button id="sound" aria-pressed="false">Sound off</button><a href="?online">Online</a><a href="?handoff">2-player handoff</a><a href="?solo">Solo</a><a href="?classic">Classic</a></div></header>
+ <header><h1>${gameProduct}</h1><strong></strong><time></time><button id="endRace" hidden>End race</button><dialog id="scoreNow" aria-label="End race">Unfinished racers will miss this round. <button>Score now</button><button>Cancel</button></dialog><div class="modes"><button data-fullscreen>Fullscreen</button><button id="inspectTerrain" aria-label="Inspect terrain">Map seed</button><button id="sound" aria-pressed="false">Sound off</button><a href="?online">Online</a><a href="?handoff">2-player handoff</a><a href="?online&action=solo">Solo</a><a href="?classic">Classic</a></div></header>
  <section></section>
  <div id="dispatch" hidden></div>
  <div id="raceGoal" hidden></div>
