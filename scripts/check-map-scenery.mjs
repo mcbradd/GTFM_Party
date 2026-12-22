@@ -17,8 +17,9 @@ try {
   const page = await browser.newPage({ reducedMotion: "reduce" });
   await page.addScriptTag({ content: art.output[0].code });
   const fields = [0, 1, 6, 294336].map((seed) => generateTerrain(seed, bank, gap));
-  const frames = await page.evaluate(
-    ({ fields, bank }) => {
+  const reference = generateTerrain(1, bank, gap, undefined, true, 9);
+  const { frames, solid, open } = await page.evaluate(
+    ({ fields, bank, reference }) => {
       const canvas = document.createElement("canvas");
       canvas.width = 1000;
       canvas.height = 500;
@@ -39,7 +40,19 @@ try {
         ctx.translate(-x, -y);
         window.art.millwater(ctx, field, 0, true);
       }
+      // Hold the reported seed 1 opening fixed. Across the band above
+      // the runners, measure the unobstructed view between support rails.
+      function coverage(field) {
+        render(field);
+        const pixels = ctx.getImageData(0, bank - 210, 1000, 100).data;
+        let occupied = 0;
+        for (let i = 3; i < pixels.length; i += 4) if (pixels[i] >= 180) occupied++;
+        return occupied / (pixels.length / 4);
+      }
+      const solid = coverage(reference);
+      const open = coverage({ ...reference, generation: fields[0].generation });
       for (const field of fields) {
+        if (coverage(field) > 0.24) throw Error(`The opening is obscured on seed ${field.seed}`);
         for (const [x, floor] of [
           [(field.near + field.far) / 2, field.riverbed],
           [(field.path.creek.left + field.path.creek.right) / 2, field.path.creek.floor],
@@ -55,10 +68,10 @@ try {
       }
       // Isolate the art input. Letting the physical banks move between
       // renders would allow a static background and textures to pass.
-      return [0, 1, 0, 2, 3, 0].map((i) => {
+      const frames = [0, 1, 0, 2, 3, 0].map((i) => {
         const field = { ...fields[0], seed: fields[i].seed };
         render(field);
-        const quay = digest(ctx, 80, bank, 180, 90);
+        const quay = digest(ctx, field.start.x, bank, 132, 90);
         const ripples = digest(
           ctx,
           field.near + 10,
@@ -68,14 +81,17 @@ try {
         );
         // A multiple of the canvas dither tile keeps gradient rounding equal.
         render(field, 32);
-        if (quay !== digest(ctx, 48, bank, 180, 90))
+        if (quay !== digest(ctx, field.start.x - 32, bank, 132, 90))
           throw Error("The quay changed with the camera");
         render(field, field.mill - 280, field.base - 300);
         return { sky, quay, ripples, summit: digest(ctx, 300, 20, 550, 280) };
       });
+      return { frames, solid, open };
     },
-    { fields: JSON.parse(JSON.stringify(fields)), bank },
+    JSON.parse(JSON.stringify({ fields, bank, reference })),
   );
+  console.log("Seed 1 foreground coverage", { solid, open });
+  assert.ok(solid > 0.4 && open > 0.025 && open < solid / 2, "Opaque or missing trestles");
   assert.deepEqual(frames[0], frames[2], "Returning to a cached map");
   assert.deepEqual(frames[0], frames[5], "Regenerating after eviction");
   for (const layer of Object.keys(frames[0]))
