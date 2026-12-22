@@ -1,4 +1,4 @@
-// A UI diagnostic, separate from the six-device network and scoring proof.
+// A UI diagnostic, separate from the six-device network and timing proof.
 // Observe the deployed canvas and ordinary controls without touching race state.
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
@@ -29,7 +29,6 @@ const overlays = [
 const targets = [
   "#raceScores",
   "#inspectTerrain",
-  "#endRace",
   "#crossing input",
   "#crossing [type=submit]",
   ".touch-act [data-key=KeyW]",
@@ -135,36 +134,47 @@ async function exercise(width, height, minimum, demo = false) {
       "Loaded party differs from build.json",
     );
     await page.click("#devPanel summary");
+    assert.equal(await page.locator("#devPanel [role=switch]").count(), 0);
+    assert.doesNotMatch(await page.innerText("#raceRoom"), /points|maker|timers/i);
     await page.locator("#devPanel .map-seed-settings input[type=number]").fill("294336");
     await page.click("#devPanel summary");
     await page.click(demo ? "#demo" : "#soloRace");
-    if (!demo) await page.click("#go");
-    await page.locator("time").filter({ hasText: "Ready" }).waitFor();
-    await page.locator("time").filter({ hasText: "Untimed" }).waitFor();
+    const clock = page.locator("time");
+    await clock.filter({ hasText: /^Ready [12]$/ }).waitFor({ timeout: 5000 });
+    assert.equal(await page.locator("#go:visible, nav:visible, #endRace, #scoreNow").count(), 0);
+    await clock.filter({ hasText: /^↑ \d+s$/ }).waitFor({ timeout: 5000 });
     await page.evaluate(() => document.fonts.ready);
     await frame("open");
-    assert.match(await page.innerText("header strong"), /1\/6/);
+    const title = await page.locator("header strong").evaluate((label) => {
+      const prefix = getComputedStyle(label, "::before").content;
+      return (prefix.startsWith('"') ? JSON.parse(prefix) : "") + label.textContent;
+    });
+    assert.match(title, /^Round 1\/6\b/);
+    assert.doesNotMatch(await page.innerText("header"), /maker|builds|scores|points/i);
     assert.match(await page.innerText("#inspectTerrain"), /294336/);
-    const scores = page.locator("#raceScores");
+    const racers = page.locator("#raceScores");
     const cards = page.locator("section article:visible");
     if (!demo) {
-      assert.ok(await page.locator("#endRace").isVisible());
-      assert.equal(await scores.getAttribute("aria-expanded"), "false");
+      assert.equal(await racers.getAttribute("aria-label"), "Racers · 0 of 6 finished");
+      assert.equal(await racers.getAttribute("aria-expanded"), "false");
       assert.equal(await cards.count(), 0);
-      await scores.click();
-      assert.equal(await scores.getAttribute("aria-expanded"), "true");
-      await frame("scores");
+      await racers.click();
+      assert.equal(await racers.getAttribute("aria-expanded"), "true");
+      assert.doesNotMatch(await page.innerText("#personalBuilds"), /★|maker/i);
+      await frame("racers");
     }
     assert.equal(await cards.count(), 6);
     for (const [index, card] of (await cards.allInnerTexts()).entries()) {
       assert.match(card, new RegExp(`P${index + 1}`));
       assert.match(card, /Used/);
+      assert.doesNotMatch(card, /★|\bpts?\b|points|maker/i);
     }
     if (demo) return;
-    await scores.click();
-    assert.equal(await scores.getAttribute("aria-expanded"), "false");
+    await racers.click();
+    assert.equal(await racers.getAttribute("aria-expanded"), "false");
     assert.equal(await cards.count(), 0);
     const goal = page.locator("#raceGoal");
+    assert.match(await goal.innerText(), /switch/i, "Solo must use the generated bell on 294336");
     assert.match(await goal.innerText(), /Made 0\b/);
     assert.doesNotMatch(await goal.innerText(), /Made \d+\s*\//);
     assert.match(await goal.innerText(), /Used 0\/3/);
@@ -193,9 +203,9 @@ async function exercise(width, height, minimum, demo = false) {
     await frame("made");
     assert.match(await goal.innerText(), /Used 0\/3/);
     assert.doesNotMatch(await goal.innerText(), /Reach the red flag/i);
-    await scores.click();
+    await racers.click();
     assert.match(await page.innerText("#personalBuilds"), /Unlimited builds.*○ brick/i);
-    await scores.click();
+    await racers.click();
     await input.fill("brick");
     await input.press("Enter");
     await page

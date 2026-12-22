@@ -14,6 +14,48 @@ const server = process.env.SITE
 const site = new URL(process.env.SITE ?? server.resolvedUrls.local[0]);
 const browser = await chromium.launch();
 
+// Drive the normal physics and CPU inputs in 100 ms frames (the game's
+// maximum step per paint). P1 stays idle in Solo, so timeout must end it.
+async function playRound(page, solo) {
+  await page.clock.pauseAt(new Date((await page.evaluate(() => Date.now())) + 1000));
+  let elapsed = -1;
+  let remaining;
+  let first;
+  for (let second = 0; second < 240; second++) {
+    const time = await page.innerText("time");
+    if (/^[1-6]\/6 finished$/.test(time)) {
+      if (solo) {
+        assert.ok(first, "Round ended without counting down");
+        assert.ok(remaining <= 1, "Round ended early with a racer still on the course");
+        const cards = await page.locator("#standings article").allInnerTexts();
+        assert.match(cards[0], /Missed/);
+        const finish = Number(cards.join(" ").match(/#1 (\d+\.\d{3})s/)?.[1]);
+        assert.ok(Math.abs(first - finish) <= 1, "Countdown must match the first finish");
+      }
+      console.log(await page.innerText("#inspectTerrain"), { elapsed, first, remaining, time });
+      await page.clock.resume();
+      return;
+    }
+    if (time.startsWith("↑")) {
+      assert.equal(first, undefined, "Clock resumed counting up after the first finish");
+      const value = Number(time.match(/^↑ (\d+)s$/)?.[1]);
+      assert.ok(value > elapsed, time);
+      elapsed = value;
+    } else if (time.startsWith("↓")) {
+      const value = Number(time.match(/^↓ (\d+)s$/)?.[1]);
+      if (!first) {
+        assert.ok(elapsed > 0, "Clock did not count up before the first finish");
+        first = value;
+        assert.ok(Math.abs(first - elapsed) <= 2, "Clock changed at the wrong time");
+      }
+      assert.ok(value < (remaining ?? Infinity), time);
+      remaining = value;
+    } else assert.match(time, /^Ready [12]$/);
+    for (let frame = 0; frame < 10; frame++) await page.clock.fastForward(100);
+  }
+  assert.fail("Round never ended\n" + (await page.innerText("main")));
+}
+
 // Reproduce an edit followed by refresh before change/blur. A lobby already
 // open in another tab must not overwrite the inspector with an older value.
 async function demoControls() {
@@ -116,6 +158,7 @@ try {
   if (process.env.RELEASE_SHA) assert.equal(sha, process.env.RELEASE_SHA);
   site.searchParams.set("rev", sha);
   await demoControls();
+  await page.clock.install();
   await page.addInitScript(() => {
     const random = crypto.getRandomValues.bind(crypto);
     window.draws = 0;
@@ -167,7 +210,6 @@ try {
   assert.equal(await inspect(), 77881);
   assert.equal(await page.getByRole("button", { name: "Restart demo" }).count(), 0);
   await close();
-  await page.click("#go");
   const maximum = mapSeedCount - 1;
   const seen = [77881];
   const preview = page.locator("#nextMapSeed");
@@ -179,12 +221,15 @@ try {
   };
   for (let round = 1; round <= 6; round++) {
     const before = await draws();
-    await page.click("#endRace");
-    await page.click("#scoreNow button:first-child");
+    await playRound(page, true);
     await page.locator("#courseName").waitFor();
+    assert.equal(await page.innerText("#go"), round === 6 ? "Rematch" : "Next round");
     const locked = [1, 4, 5].includes(round);
-    assert.equal(await draws(), before + Number(!locked),
-      "Choose the next map at scoring, including the rematch");
+    assert.equal(
+      await draws(),
+      before + Number(!locked),
+      "Choose the next map when the race ends, including the rematch",
+    );
     const next = await planned();
     assert.equal(await inspect(), seen.at(-1), "Results still describe the completed map");
     if (round === 1) assert.equal(next, 0, "Locked zero must survive replay");
@@ -193,7 +238,7 @@ try {
       await editor.locator(field).fill(String(maximum));
       await editor.locator(lock).check();
     }
-    if (round === 4 || round === 5) assert.equal(next, maximum, "Keep the locked map at scoring");
+    if (round === 4 || round === 5) assert.equal(next, maximum, "Keep the locked map at results");
     if (round === 5) {
       await editor.locator(lock).uncheck();
     }
@@ -212,7 +257,9 @@ try {
       await editor.locator(lock).uncheck();
       assert.equal(await editor.locator(field).inputValue(), "");
       await editor.locator(field).fill("0");
-      await page.evaluate(() => { window.numbers = [77881, 0, 10741, 25134]; });
+      await page.evaluate(() => {
+        window.numbers = [77881, 0, 10741, 25134];
+      });
     } else if (round === 2) {
       assert.equal(await editor.locator(field).inputValue(), "");
     }
@@ -246,23 +293,31 @@ try {
   await close();
   assert.match(await page.innerText("#raceGoal"), /switch/i, "Demo must honor explicit objectives");
   assert.equal(await draws(), 0);
-  await page.click("#endRace");
-  await page.click("#scoreNow button:first-child");
+  // Exercise automatic results on a current generated course. The legacy
+  // replay checks above concern its saved layout and objectives.
+  await inspect();
+  await editor.locator(field).fill("1001");
+  await page.getByRole("button", { name: "Restart demo" }).click();
+  assert.equal(await inspect(), 1001, "Explicit restart must supersede the launch link");
+  await close();
+  await playRound(page, false);
   await inspect();
   await editor.locator(field).fill("1002");
   // Let Demo's four-second auto-advance expire while the viewer is editing.
-  await page.waitForTimeout(4200);
+  await page.clock.fastForward(4200);
   assert.ok(await editor.isVisible());
   await page.getByRole("button", { name: "Restart demo" }).click();
   await page.locator("header strong").filter({ hasText: "Round 1/6" }).waitFor();
-  assert.equal(await inspect(), 1002, "Explicit restart must supersede the launch link");
+  assert.equal(await inspect(), 1002, "Restart must supersede the automatic next round");
   assert.equal(
     await page.innerText("#terrainId"),
     terrainReceipt(generateTerrain(1002, bank, gap)).id,
   );
   assert.ok(await editor.locator(lock).isChecked());
-  for (const card of await page.locator("#standings article").allInnerTexts())
-    assert.match(card, /· 0 pt/);
+  for (const card of await page.locator("#standings article").allInnerTexts()) {
+    assert.match(card, /Used 0\/3/);
+    assert.doesNotMatch(card, /★|\bpts?\b|points|maker|Missed|#1 /i);
+  }
   await close();
   await page.getByText("Exit demo", { exact: true }).click();
   await page.click("#demo");
