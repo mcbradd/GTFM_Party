@@ -24,7 +24,8 @@ export function cpuCourse(terrain: ReturnType<typeof generateTerrain>) {
     const bell = task === 0 || task === 1;
     const { x, width, y } = land.start;
     const beforeDrop = draw(start.x + 115, x + width - 40);
-    const pieces: RaceLayout[2] = bell ? [onBank("fixed tiny triggered bell", beforeDrop, y)] : [];
+    // Keep half a unit clear of the convex hull at replay precision.
+    const pieces: RaceLayout[2] = bell ? [onBank("fixed tiny triggered bell", beforeDrop, y - 0.5)] : [];
     const parcel: RaceLayout[1] = task === 0 ? null : task === 2
       ? [beforeDrop, y - draw(28, 52)]
       : [land.finish.x + draw(80, 150), land.finish.y - (task === 3 ? 86 : 34)];

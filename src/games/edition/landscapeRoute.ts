@@ -4,7 +4,7 @@ import { crossingPiece, type river } from "./river";
 import { creationWords } from "./words";
 
 type Race = ReturnType<typeof river>;
-type Buttons = { up: boolean; use: boolean; nextDevice: boolean };
+type Buttons = { direction: number; up: boolean; use: boolean; nextDevice: boolean };
 
 function obstacle(role: Tool) {
   return highTools.has(role) ? "cliff" : slot(role) === "water" ? "lake" : "hill";
@@ -18,7 +18,7 @@ export function* landscapePlans(scene: Race, seat: number) {
   for (const { kind } of challenges) {
     if (r.solved.has(kind) || [...r.tools.keys()].some(role => obstacle(role) === kind)) continue;
     const phase = kind === "hill" ? "land" : kind === "lake" ? "river" : "height";
-    // Leave footwear free for a stride kit. Skis use the same rolling
+    // Leave footwear free for a stride kit. Skis use the same skating
     // action as skates without claiming two different word families.
     yield preference(seed, phase).filter(word => word.startsWith("equip ") && word !== "equip skates");
   }
@@ -66,7 +66,7 @@ export function landscapeMove(scene: Race, seat: number, prior: Buttons, ticks: 
   const velocity = r.body.linvel();
   const grounded = r.grace && Math.abs(velocity.y) < 16;
   const reach = target && distance < 44 && height > 35;
-  const stuck = move.direction && Math.abs(velocity.x) < 10 && !r.typing;
+  const stuck = move.direction && prior.direction === move.direction && Math.abs(velocity.x) < 10;
   // Release and press once when we get a real footing under the cliff.
   // Hold while climbing a face or swimming. Avoid jumping over the lake.
   if (inside === "cliff" && grounded) move.up = !prior.up;
