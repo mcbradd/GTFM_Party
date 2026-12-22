@@ -11,7 +11,8 @@ for(const hash of [manifest.observer,manifest.geometryCheck]) {
   assert(["terrain02-accept.mjs","terrain02-accept-geometry.mjs","terrain03-native.mjs",
     "terrain03-probe.mjs","terrain03-geometry.mjs","terrain03-contact.mjs",
     "terrain03-accept.mjs","terrain03-accept-geometry.mjs","terrain03-native-contact.mjs",
-    "terrain04-accept.mjs","terrain04-geometry.mjs"].includes(name));
+    "terrain04-accept.mjs","terrain04-geometry.mjs","terrain04-native.mjs",
+    "terrain04-native-geometry.mjs"].includes(name));
   const bytes=Buffer.from(base64,"base64");
   assert.equal(createHash("sha256").update(bytes).digest("hex"),hash);
   writeFileSync(join(destination,name),bytes);
