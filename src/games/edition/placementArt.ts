@@ -1,6 +1,6 @@
 import { cablePoint } from "./actions";
 import { reactiveCharge } from "./placement";
-import { bank, type Prop, type river, riverbed, water } from "./river";
+import { bank, type Prop, type river } from "./river";
 
 type Race = ReturnType<typeof river>;
 type Pen = CanvasRenderingContext2D;
@@ -38,7 +38,7 @@ export function brace(c: Pen, scene: Race, p: Prop) {
     const creek = t.path?.creek;
     let floor =
       x > t.near && x < t.far
-        ? riverbed
+        ? t.riverbed
         : creek && x > creek.left && x < creek.right
           ? creek.floor
           : bank;
@@ -62,7 +62,7 @@ export function brace(c: Pen, scene: Race, p: Prop) {
   c.restore();
 }
 
-export function response(c: Pen, p: Prop, time: number, reduced: boolean) {
+export function response(c: Pen, p: Prop, time: number, reduced: boolean, water: number) {
   const at = p.body.translation(),
     v = p.body.linvel(),
     h = p.h / 2,
