@@ -3,7 +3,7 @@
 Registered before the two alignment probes. The 21 discovery rooms have 126
 scheduled turns. All five prior builds completed 21/21 matches. Live and v10
 had 87 and 88 fixed close rounds, 87 and 94 own-cutoff rounds. The fixed gain
-is +0.79 points, interval −4.76 to +6.35 using the registered 10,000 draws.
+is +0.79 points, interval −3.97 to +5.56 using the registered 10,000 draws.
 This small discovery gain supplies weak corroboration. It does not settle
 confirmation. The earlier two Terrain 03 panels retain their decisions.
 
