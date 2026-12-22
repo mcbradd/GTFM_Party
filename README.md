@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+543.1** · [fd9d7a1](https://github.com/mcbradd/GTFM_Party/commit/fd9d7a1d547699f174258f42f2420cb32dbd6855) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50987217016) · Built 2026-12-22T06:08:12.776Z
+Verified **v0.1.2+544.1** · [6b1d9f4](https://github.com/mcbradd/GTFM_Party/commit/6b1d9f4244d7db4642a10cbef22d2e70595fafe1) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50988230325) · Built 2026-12-22T06:14:17.020Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-22 | [6b1d9f4](https://github.com/mcbradd/GTFM_Party/commit/6b1d9f4244d7db4642a10cbef22d2e70595fafe1) | Reserve shared build space on the generated dry landing in the six-client test (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-22 | [fd9d7a1](https://github.com/mcbradd/GTFM_Party/commit/fd9d7a1d547699f174258f42f2420cb32dbd6855) | Recognize a wing landing beyond a generated short river in the online proof (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-22 | [93b7a61](https://github.com/mcbradd/GTFM_Party/commit/93b7a6150960a7c3c1a870ca9c5deef86cef3981) | Share summit contacts, honor Demo imports and enforce per-round map checks on release (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-22 | [2791681](https://github.com/mcbradd/GTFM_Party/commit/27916819ab14abf5778892d33b3a2003d8adb6a1) | Select an authoritative map seed per turn and preserve explicit replays (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-22 | [ffaa704](https://github.com/mcbradd/GTFM_Party/commit/ffaa704a210334451b49a0ec6967ce0f40ff71d9) | Prove each host draw on six locked-guest clients through rematch (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-22 | [c60c657](https://github.com/mcbradd/GTFM_Party/commit/c60c65725177604edc5bee92aee9bb2bbba35d80) | Seed Millwater scenery and render the generated water contacts (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
