@@ -13,7 +13,7 @@ try {
   const { river, courseBounds, bank } = await server.ssrLoadModule("/src/games/edition/river.ts");
   // This map has an open left margin, a quay grip and a midstream
   // trestle, the contacts used by the isolated aircraft and line tests.
-  const start = (seed = 135, generation) => {
+  const start = (seed = 135, generation = 10) => {
     const s = river(undefined, undefined, undefined, courseBounds, seed, false, generation);
     s.lineUp();
     s.startRace();
@@ -125,7 +125,7 @@ try {
   const { coursePiece } = await server.ssrLoadModule("/src/games/edition/words.ts");
   // On seed 113910 P4 landed with the capsule supported just past the
   // lip after a jet launch. The center ray alone still reported the bank.
-  for (const version of [8, 9, undefined]) {
+  for (const version of [8, 9, 10]) {
     const s = start(113910, version);
     const r = s.racers[3];
     const lip = s.terrain.shelves.find(p => p.kind === "balcony" &&
@@ -143,8 +143,8 @@ try {
   }
   // On this course the last timber projects beyond the next deck on
   // opposite sides of two galleries. A vertical jump alone lands back on it.
-  for (const version of [8, 9, undefined]) {
-    const s = start(version === undefined ? 1 : 294336, version);
+  for (const version of [8, 9, 10]) {
+    const s = start(version === 10 ? 1 : 294336, version);
     const edges = version === 8 ? [
       { seat: 0, x: 3188, timber: -314, cap: -376 },
       { seat: 5, x: 2769, timber: -1064, cap: -1126 },

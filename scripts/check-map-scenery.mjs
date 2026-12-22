@@ -16,7 +16,7 @@ const browser = await chromium.launch();
 try {
   const page = await browser.newPage({ reducedMotion: "reduce" });
   await page.addScriptTag({ content: art.output[0].code });
-  const fields = [0, 1, 6, 294336].map((seed) => generateTerrain(seed, bank, gap));
+  const fields = [0, 1, 6, 294336].map((seed) => generateTerrain(seed, bank, gap, undefined, true, 10));
   const reference = generateTerrain(1, bank, gap, undefined, true, 9);
   const { frames, solid, open } = await page.evaluate(
     ({ fields, bank, reference }) => {
