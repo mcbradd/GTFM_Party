@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+538.1** · [01d35cb](https://github.com/mcbradd/GTFM_Party/commit/01d35cb139175f20a442c1e0bbe00532a38fe5bc) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50963574892) · Built 2026-12-22T03:30:09.048Z
+Verified **v0.1.2+539.1** · [a2b6f94](https://github.com/mcbradd/GTFM_Party/commit/a2b6f944e3762681a001ee9bad397d635860e9f7) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50964258720) · Built 2026-12-22T03:34:45.946Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-22 | [a2b6f94](https://github.com/mcbradd/GTFM_Party/commit/a2b6f944e3762681a001ee9bad397d635860e9f7) | Keep the current map seed visible in portrait play (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-22 | [01d35cb](https://github.com/mcbradd/GTFM_Party/commit/01d35cb139175f20a442c1e0bbe00532a38fe5bc) | Preserve the legacy Solo practice deep link (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-22 | [657ca0a](https://github.com/mcbradd/GTFM_Party/commit/657ca0a6a06135778e32ad3a7c52acf20d01ceb6) | Generate fresh maps by default and support an exact seed lock (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-22 | [2509d14](https://github.com/mcbradd/GTFM_Party/commit/2509d1473bdd9cfe631133a13327ece8eaee02ae) | Inspect the generated starting terrain from the shared course editor (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-22 | [19d89d6](https://github.com/mcbradd/GTFM_Party/commit/19d89d670442bb119967ad4243122ec8355ebd89) | Keep the shared portrait install branded for each product (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-22 | [8544010](https://github.com/mcbradd/GTFM_Party/commit/85440108b77db5369238af682516b36e21b1748f) | Verify the shared river crossing at its physical far bank (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
