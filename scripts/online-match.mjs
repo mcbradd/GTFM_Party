@@ -187,12 +187,15 @@ try {
     // Neither creator takes their own route. Verify both action targeting
     // and physical support on a rival's build without a jump.
     await p.locator("article.mine small").filter({ hasText: "Zip" }).waitFor({ timeout: 5000 });
+    const before = await p.locator("#raceGoal").innerText();
     if (seat < 3) await p.keyboard.press("e", { delay: 90 });
     else await p.keyboard.down("d");
     await p.waitForFunction((shift) => {
       const distance = document.querySelector("#raceGoal").innerText.match(/→ (\d+)/);
       return distance && Number(distance[1]) - shift < 2400;
     }, goalShift, { timeout: 6000 });
+    console.log("Shared movement", seat + 1, "summit shift", goalShift,
+      "before", before, "after", await p.locator("#raceGoal").innerText());
   });
   console.log("P1–3 rode P5's zip line and P4–6 crossed P3's plank in the default room");
   await buildCrossing(shared.seats[1], "rocket boots");
