@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+545.1** · [f1c5cf2](https://github.com/mcbradd/GTFM_Party/commit/f1c5cf2cb8cd2686319f153f5cf29323be137239) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51006281005) · Built 2026-12-22T08:03:16.247Z
+Verified **v0.1.2+546.1** · [bb893af](https://github.com/mcbradd/GTFM_Party/commit/bb893aff5e4ce8ed84a2425f765de8679a24247f) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51008402657) · Built 2026-12-22T08:15:16.621Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-22 | [bb893af](https://github.com/mcbradd/GTFM_Party/commit/bb893aff5e4ce8ed84a2425f765de8679a24247f) | Keep an earned bank jump through shoal bounces on delayed clients (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-22 | [f1c5cf2](https://github.com/mcbradd/GTFM_Party/commit/f1c5cf2cb8cd2686319f153f5cf29323be137239) | Guard mobile Demo restarts, stale lobbies and visible map variety (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-22 | [74d4b7b](https://github.com/mcbradd/GTFM_Party/commit/74d4b7b9d04d4e390dc16181950a157db191c79b) | Keep newer map selections when a focused lobby comes back (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-22 | [1094418](https://github.com/mcbradd/GTFM_Party/commit/10944186a551ffdaa67ae19f2de171aa05db1524) | Keep bank recovery available when a delayed jump meets a submerged step (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-22 | [5ac1034](https://github.com/mcbradd/GTFM_Party/commit/5ac1034e4c589ce19c7198f84527b230af45642d) | Generate solid retaining walls under each Millwater bank (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-22 | [61d38a2](https://github.com/mcbradd/GTFM_Party/commit/61d38a232411e32338dde47485fbe81dae2ba114) | Retire the fixed opening and generate the river profile, section order and tower height in each race (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
