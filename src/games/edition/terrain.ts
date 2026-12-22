@@ -74,6 +74,28 @@ export const bedDepth = 96;
 export const raceSeconds = 45;
 export const reachWidth = 700;
 export const trailLength = 3 * reachWidth;
+// Use the same launch speeds and gravity in the generator and the solver.
+export const jumpSpeed = 455;
+export const gravity = 1300;
+export const recoverySpeed = 596;
+export const stepHeight = 43;
+
+// Even granting a perfect running jump after a full step, or a water
+// push-off from the highest rock, no bare runner can reach any upper
+// surface. Allow 3 units of early ground detection and 1 of deck tolerance.
+export function checkCreationGap(
+  bank: number,
+  solids: readonly { y: number }[],
+  shelves: readonly { y: number }[],
+  ledges: readonly { y: number }[],
+) {
+  const apex = (speed: number) => speed ** 2 / (2 * gravity);
+  const reach = Math.max(stepHeight + apex(jumpSpeed), apex(recoverySpeed)) + 4;
+  const highestGround = Math.min(bank, ...solids.map(p => p.y));
+  const lowestDeck = Math.max(...shelves.map(p => p.y), ...ledges.map(p => p.y));
+  if (!shelves.length || !ledges.length || !(highestGround - lowestDeck > reach))
+    throw new Error("Generated race needs an ascent beyond running and jumping");
+}
 
 // The bed remains continuous. Vary the order of the deep basin,
 // the dry bluff and the timber, reserving a long run-out on one bank.
@@ -134,6 +156,7 @@ export function generateTerrain(
     attachmentPoint: "Single" as const, rigidity: 10,
     layer: i + 1,
   }));
+  if (path) checkCreationGap(bank, path.solids, shelves, ledges);
   const summit = ledges[ledges.length - 1];
   // Project the footprint downwards. A fixed object uses the very same
   // first contact as a falling one, without changing its world position.

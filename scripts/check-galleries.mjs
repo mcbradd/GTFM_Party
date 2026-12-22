@@ -1,7 +1,19 @@
 // Check physical access on the seeded mill, including the unwinnable unaided start.
 import assert from "node:assert/strict";
-import { bank, gap, generateTerrain } from "../src/games/edition/terrain.ts";
-for (const seed of [294336, 294337, ...Array.from({ length: 24 }, (_, i) => i)]) {
+import { bank, checkCreationGap, gap, generateTerrain, mapSeedCount } from "../src/games/edition/terrain.ts";
+// On 53 the highest rock is already 116 above the bank. The former
+// 150-unit bank check accepts a shelf an ordinary jump from that rock.
+const close = generateTerrain(53, bank, gap);
+const step = { y: Math.min(...close.path.solids.map(p => p.y)) - 70 };
+assert.ok(step.y < bank - 150);
+for (const lowShelf of [true, false]) {
+  assert.throws(() => checkCreationGap(
+    bank, close.path.solids,
+    lowShelf ? [...close.shelves, step] : close.shelves,
+    lowShelf ? close.ledges : [...close.ledges, step],
+  ), /beyond running and jumping/);
+}
+for (const seed of [53, 294336, 294337, mapSeedCount - 1, ...Array.from({ length: 24 }, (_, i) => i)]) {
   const t = generateTerrain(seed, bank, gap);
   const tower = t.shelves.filter(s => s.kind === "viaduct" || s.kind === "mill");
   assert.ok(bank - tower[0].y > 300);
@@ -30,3 +42,20 @@ for (const seed of [294336, 294337, ...Array.from({ length: 24 }, (_, i) => i)])
     assert.ok(!generateTerrain(seed, bank, gap, undefined, true, generation).shelves.some(p => p.kind === "balcony"));
 }
 console.log("Both sides of all six bays reachable after the first launch. Old geometries preserved.");
+
+// For a movement or geometry change, exercise the admission check on
+// every current room/maker combination and report the smallest margin.
+if (process.argv.includes("--all-seeds")) {
+  let leastSeparation = Infinity;
+  let example;
+  for (let seed = 0; seed < mapSeedCount; seed++) {
+    const t = generateTerrain(seed, bank, gap);
+    const separation = Math.min(bank, ...t.path.solids.map(p => p.y)) -
+      Math.max(...t.shelves.map(p => p.y), ...t.ledges.map(p => p.y));
+    if (separation < leastSeparation) {
+      leastSeparation = separation;
+      example = seed;
+    }
+  }
+  console.log({ mapSeedCount, leastSeparation, example });
+}

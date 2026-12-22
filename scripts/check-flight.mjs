@@ -28,6 +28,56 @@ try {
     nextCargo: false,
     nextDevice: false,
   };
+  // Recovery gets a bare runner out of both basins. Even with repeated
+  // jumps and six timings the generated field must still require a launch.
+  {
+    const s = start(294336);
+    for (let tick = 0; tick < 2200; tick++) {
+      s.race(s.racers.map((_, seat) => ({
+        ...idle, direction: 1, jump: tick % (12 + seat) === 0,
+      })));
+      assert.ok(s.racers.every(r => !r.finished && !r.assists.size && r.rested === bank));
+    }
+    assert.ok(s.racers.every(r => r.body.translation().x > s.terrain.mill), "Reached the mill on foot");
+    s.dispose();
+  }
+  // Isolate final contact from pathfinding. Simulate a stale tally for
+  // P5 and P6 so a future count-only finish check fails this regression.
+  for (const shared of [true, false]) {
+    const s = start(53);
+    const plans = [
+      ["wheel", "shoe", "car"], [], ["ski", "bike"], ["pump", "sail", "wing"], [],
+      ["board", "paddle", "rocket"],
+    ];
+    const waiting = s.racers.map(() => idle);
+    for (const [seat, items] of plans.entries()) {
+      for (const item of items) {
+        assert.ok(s.buildCrossing(seat, "equip " + item, shared));
+        s.race(waiting);
+      }
+    }
+    assert.ok(s.racers.every(r => !r.assists.size), "Equipping alone cannot count as using tools");
+    for (let tick = 0; tick < 48; tick++) {
+      s.race(s.racers.map((_, i) => i === 0 || i === 2 ? { ...idle, direction: 1 } : idle));
+    }
+    assert.deepEqual(s.racers.map(r => r.assists.size), [3, 0, 2, 0, 0, 0]);
+    const summit = s.terrain.ledges.at(-1);
+    for (const [i, r] of s.racers.entries()) {
+      r.body.setTranslation({ x: s.flag.x, y: summit.y - 24 }, true);
+      r.body.setLinvel({ x: 0, y: 0 }, true);
+      r.layer = summit.layer;
+      r.rested = summit.y;
+      if (i === 4 || i === 5) {
+        for (const key of plans[i === 4 ? 0 : 5]) r.assists.add(key);
+      }
+    }
+    s.syncPositions();
+    s.race(waiting);
+    assert.deepEqual(s.racers.map(r => r.finished), [true, false, false, false, false, false],
+      "Only P1 used three distinct accepted personal builds");
+    s.dispose();
+  }
+  console.log("Six bare approaches and contested flag checks passed with shared and private builds.");
   // Six simultaneous requests for a shared racer build. Ownership
   // survives dismount and cannot be reassigned to a closer rival.
   {
