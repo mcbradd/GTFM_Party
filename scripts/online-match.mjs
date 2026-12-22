@@ -299,7 +299,7 @@ try {
     await canvas.click({
       position: { x: box.x + box.width * 0.259, y: box.y + box.height * 0.6 },
     });
-    await maker.locator("[role=status]").filter({ hasText: "Touch for six climbs" }).waitFor({ timeout: 3500 });
+    await maker.locator("[role=status]").filter({ hasText: "One pickup, one climb" }).waitFor({ timeout: 3500 });
     await maker.click(device ? "#switchRule" : "#snackRule", { timeout: 4000 });
     await all((p) =>
       p.waitForFunction(
@@ -354,7 +354,8 @@ try {
             const cards = [...document.querySelectorAll("section article")];
             return (
               cards.length === 6 &&
-              cards.every((card, j) => card.innerText.includes(j % 2 === 0 ? "Flag" : "0/1"))
+              cards.every((card, j) => j % 2 ? card.innerText.includes("0/1") :
+                !card.innerText.includes("0/1") && card.innerText.includes("Used"))
             );
           },
           undefined,
@@ -404,6 +405,7 @@ try {
     }
     // P6 stays grounded on the raised bottle course.
     // Follow the same direction and distance cue that a player sees.
+    let chalkUses = 0;
     await all(async (p, j) => {
       if (i === 5 && i === j) {
         await p.keyboard.up("d");
@@ -470,12 +472,12 @@ try {
         );
         await p.keyboard.up("d");
         await p.waitForTimeout(200);
-        assert.match(await hud.innerText(), /Chalk ×6/, "Missed the maker’s chalk");
+        assert.doesNotMatch(await hud.innerText(), /Chalk ×[2-9]/);
         await buildCrossing(p, gear[j]);
         await buildCrossing(p, kits[j]);
         let key = "";
-        const until = Date.now() + 50000;
-        let lastJump = 0, launches = 0, climbedPier = false, rodeLine = false;
+        const until = Date.now() + 75000;
+        let lastJump = 0, launches = 0, hops = 0, rodeLine = false;
         while (Date.now() < until) {
           const goal = await hud.innerText();
           const bearing = goal.match(/([→←]) (\d+)/);
@@ -483,8 +485,9 @@ try {
           const climbing = goal.includes("Climbing");
           const pier = goal.includes("Hold ↑ Chalk");
           const mill = goal.includes("Mill") || goal.includes("pier");
-          const tolerance = mill ? 9 : 14;
-          if ((mill || goal.includes("Heights")) && !climbing && !pier &&
+          const balcony = goal.includes("Balcony");
+          const tolerance = balcony ? 0 : mill ? 9 : 14;
+          if ((mill || balcony || goal.includes("Heights")) && !climbing && !pier &&
               distance > tolerance && distance < 80) {
             if (key) {
               await p.keyboard.up(key);
@@ -512,6 +515,13 @@ try {
               await p.waitForTimeout(210);
               continue;
             }
+          }
+          if (goal.includes("↑ Hop")) {
+            await p.keyboard.press("w", { delay: 65 });
+            await p.waitForFunction(() => !document.querySelector("#raceGoal").innerText.includes("↑ Hop"),
+              undefined, {timeout: 1800});
+            hops++;
+            continue;
           }
           if (goal.includes("↑ Jump")) {
             // Fast footwear can coast past the target before the host
@@ -549,7 +559,7 @@ try {
                   rodeLine = true;
                   if (follow) console.log("P2 climbed the rope fired by P1");
                 } else if (moving.includes("Climbing · climbing chalk")) {
-                  climbedPier = true;
+                  assert.equal(++chalkUses, 1, "Shared bag was spent twice");
                   await p.waitForFunction(
                     () => !document.querySelector("#raceGoal").innerText.includes("Climbing"),
                     undefined, { timeout: 20000 },
@@ -568,9 +578,9 @@ try {
         }
         assert.match(await hud.innerText(), /↑ Jump/);
         assert.equal(launches, 1, "Expected one launch with " + kits[j]);
-        assert.ok(climbedPier, "Missing chalk climb");
+        assert.ok(hops >= 20, "Expected actual upper gallery landings");
         assert.doesNotMatch(await hud.innerText(), /Use different items/);
-        if (j < 2) console.log("P" + (j + 1), "reached the upper mill with one", kits[j], "and climbing chalk");
+        if (j < 2) console.log("P" + (j + 1), "reached the upper mill with one", kits[j], "and", hops, "balcony jumps");
         for (const layer of ["Sluice", "Wheel deck"]) {
           await p.keyboard.press("w", { delay: 90 });
           await waitForLayer(layer);
@@ -725,7 +735,7 @@ try {
         "\n\n" +
         report +
         "\n\nP1–3 rode P5’s zip line and P4–6 crossed P3’s plank with All players selected by default. With Creator only selected, P1, P3 and P5 activated the raised apple from the ground. P2, P4 and P6 still needed it, then jumped to collect it. All six created crossings, climbed two layers, dropped one, climbed again and finished." +
-        "\n\nEach finisher used one ascent kit and used the maker’s climbing chalk on the mill. P2 rode P1’s launched line in the first race. In the rematch P2 tied one end of a climbing rope on the quay, could not climb with the loose end alone, used climbing chalk and tied the free end at the top." +
+        "\n\nEach finisher used one ascent kit and jumped the upper galleries. The maker’s chalk allowed at most one extra climb. P2 rode P1’s launched line in the first race. In the rematch P2 tied one end of a climbing rope on the quay, could not climb with the loose end alone, used climbing chalk and tied the free end at the top." +
         "\n\nVerified named noun and adjective conflicts, rejected build recovery and reuse in later rounds. P6 missed the unaided jump, climbed out of the water, kept switch credit, built a crossing and finished. Finishers used at least three different creations on each generated field. All six courses, scores, maker handoffs and rematch agreed.\n",
     );
 } finally {

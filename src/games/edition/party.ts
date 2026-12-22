@@ -1,7 +1,7 @@
 import { anchorPosition, attachmentLabel } from "./attachments";
 import { typingSpeed, typingTime } from "./typing";
 import { randomRoll, preference, choices, buildPriorities, recoveryChoices, jumpChoices, buildLimit } from "./raceChoices";
-import { advanceMillRoute, chalkCue, millRoute, recoverySite, releaseHint } from "./millRoute";
+import { advanceMillRoute, galleryStep, chalkCue, millRoute, recoverySite, releaseHint } from "./millRoute";
 import { approachChalk, ascentDirection, chalkAdvice, chalkPlacement, chalkSupply, inputDelay, releaseChalk, riseAdvice, sampleAscent } from "./chalkApproach";
 import { hints, highTools } from "./raceTools";
 import R from "@dimforge/rapier2d-deterministic-compat";
@@ -669,7 +669,7 @@ export async function play(options: PartyOptions = {}) {
     }
     return choices[index % choices.length].phrase;
   }
-  // Keep the bank rendezvous and non-chalk equipment approaches.
+  // The first launch needs a clear approach from the bank.
   // Elevated chalk choices use the actual bearings in millRoute.
   function ascentRoute(runner: (typeof scene.racers)[number]) {
     const shot = runner.rig && firesLine(runner.rig.name);
@@ -860,6 +860,7 @@ export async function play(options: PartyOptions = {}) {
           ? "Wait for footing" : "Hold ↑ Chalk ×" + runner.chalk?.doses)
         : shot ? "Stop + ↑ Fire" : grip ? "Stop + ↑ Climb" : "Stop + ↑ Launch";
       const cue = chalkCue(scene, seat, millRoutes[seat], controls);
+      const step = galleryStep(scene, seat);
       if ((runner.grace || runner.body.linvel().y >= -1) && position.y > bank &&
           (Math.abs(position.x - path.creek.right) < 110 || Math.abs(position.x - scene.terrain.far) < 110))
         hint = "↑ Bank";
@@ -869,6 +870,13 @@ export async function play(options: PartyOptions = {}) {
       else if (cue) {
         hint = cue.hint;
         pierDirection = cue.direction ?? 0;
+      } else if (step) {
+        const distance = Math.round(Math.abs(step.delta));
+        hint = step.steer && step.jump && step.direction
+          ? "Jump " + (step.direction > 0 ? "→" : "←") + " · Balcony"
+          : step.direction
+          ? (step.direction > 0 ? "→ " : "← ") + distance + " · Balcony"
+          : step.jump ? releaseHint(controls) || "↑ Hop · Balcony" : "Landing";
       } else if (!hint.includes("↑ Leap") && position.x > scene.terrain.mill - 50) {
         if (runner.liftTicks) hint = "Lifting";
         else if (position.y < bank - 140 && (!ready || Math.abs(position.y + 24 - runner.rested) > 2)) hint = "Landing";
@@ -1843,7 +1851,7 @@ export async function play(options: PartyOptions = {}) {
       return tieHint;
     if (built.handling === "carry" && built.attachmentPoint === "Single")
       return "Grab, then Activate near a solid object to attach.";
-    if (built.climbingChalk) return "Touch for six climbs · Hold Up against a wall or pier";
+    if (built.climbingChalk) return "One pickup, one climb · Hold Up against a wall or pier";
     if (built.fieldTool) {
       const usage = highTools.has(built.fieldTool)
         ? sandbox ? "Stop first" : "Stop first · One use"
@@ -1974,22 +1982,26 @@ export async function play(options: PartyOptions = {}) {
     else receive(0, packet);
   }
   function buildReply(accepted: boolean) {
+    // A CPU host has seat zero too. Only a live local submission owns
+    // the field, error feedback and receipt. Replay has no pending draft.
+    if (!room || demo || room.watching || room.replaying || catchingUp) return false;
     const request = pendingBuilds.shift();
-    if (request && !accepted) rejected.add(request.phrase.trim().toLowerCase());
-    if (request?.draft !== undefined) {
+    if (!request) return false;
+    if (!accepted) rejected.add(request.phrase.trim().toLowerCase());
+    if (request.draft !== undefined) {
       if (request.draft !== draftId) return false;
       crossingInput.value = accepted ? "" : request.phrase;
     }
     if (!accepted) {
       // Ordered delivery has already replayed the winner of a simultaneous request.
-      const idea = request && resolveItem(request.phrase);
+      const idea = resolveItem(request.phrase);
       const blocked = idea && conflictMessage(idea, request.phrase);
       if (blocked) showConflict(blocked);
       else if (!sandbox && idea?.fixed && !idea.pickupOnly && idea.art !== "gust")
         status.textContent = idea.climbPath
           ? "Stand on solid ground with space for the climb."
           : "Find a clear patch of ground or a ledge to support this item.";
-      else status.textContent = "No room for this item. Try moving or using a smaller one.";
+      else showConflict("No room for " + request.phrase + ". Move or try a smaller item.");
     }
     return true;
   }
@@ -3275,8 +3287,11 @@ export async function play(options: PartyOptions = {}) {
     let aim = goal.x;
     if (goal === scene.flag && r.rested > scene.terrain.base + 5) {
       const { grip, x } = ascentRoute(r);
-      // Keep the rendezvous clear of the longest creek's log.
-      aim = grip ? x : !r.chalk ? scene.terrain.mill + 320 : x + (route - 2) * 12;
+      // Aim under the actual deck. A shot needs an open arch, while
+      // unbound takeoffs can spread out across the supported span.
+      aim = grip || r.rig ? x : r.rested < bank
+        ? scene.terrain.mill + scene.terrain.upperOffset + 218 + (route - 2) * 26
+        : x + (route - 2) * 26;
       const log = scene.terrain.path?.solids.find(p => p.kind === "log");
       if (log) aim = Math.max(aim, log.x + log.width + 22);
       if (grip) aim = millRoutes[seat].aim ?? aim;
@@ -3289,7 +3304,6 @@ export async function play(options: PartyOptions = {}) {
   const failed = seats.map(() => new Set<string>());
   let speeds: number[] = [];
   const nextBuild = Array(6).fill(0);
-  const chalkClaim = creationWords(crossingPiece("climbing chalk")!);
   function buildForCPUs() {
     // Rotate priority for same-tick requests without delaying anyone's start.
     const seed = scene.terrain.seed;
@@ -3351,6 +3365,17 @@ export async function play(options: PartyOptions = {}) {
         if (site.airborne || !site.stable || site.item || s.direction || s.down || s.up) continue;
         choose(recoveryChoices(scene, s.i), true);
         continue;
+      }
+      // Once everyone has secured a first ascent, a spare family may
+      // save a bay of jumps. Pay the normal typing time while on a deck.
+      if (runner.firstAscent && runner.rested < bank && runner.rested > scene.terrain.base &&
+          !runner.rig && !runner.chalk && ![...runner.tools.keys()].some(k => highTools.has(k)) &&
+          scene.terrain.shelves.some(f => f.kind === "viaduct" && f.y === runner.rested) &&
+          scene.racers.every(r => r.finished || r.firstAscent || r.rig || r.chalk ||
+            [...r.tools.keys()].some(k => highTools.has(k)))) {
+        const spare = preference(seed, "height").filter(word => word.startsWith("equip ") &&
+          word.length * 12 / speeds[s.i] < 3);
+        if (choose(spare)) continue;
       }
       if (own.length && lock) {
         const phrase = availableKey(s.i, lock);
@@ -3487,10 +3512,7 @@ export async function play(options: PartyOptions = {}) {
               up = !s.up && (!!r.grace || r.body.linvel().y >= -1);
             else if (Math.abs(aim - p.x) < 10 && r.grace) {
               direction = 0;
-              const atMill = goal === scene.flag && r.rested > scene.terrain.base + 5;
-              const waiting = atMill && r.rested === bank && !r.chalk && !scene.ropeAt(p, r) &&
-                !scene.words.conflicts(chalkClaim).length;
-              up = !s.up && !waiting && scene.launchReady(r, p);
+              up = !s.up && scene.launchReady(r, p);
             }
           }
           if (p.y > bank && (r.grace || r.body.linvel().y >= -1) && Math.abs(scene.terrain.far - p.x) < 120)
@@ -3505,7 +3527,14 @@ export async function play(options: PartyOptions = {}) {
               : ride.progress >= 1);
           }
           if (room && !sandbox && started && goal === scene.flag && !use && !take) {
-            const seek = approachChalk(scene, s.i, mill, ticks + 1, s);
+            const step = galleryStep(scene, s.i, mill);
+            if (step) {
+              direction = step.direction;
+              up = step.jump && !s.up;
+              down = false;
+            }
+            const seek = !r.rig && ![...r.tools.keys()].some(role => highTools.has(role)) &&
+              approachChalk(scene, s.i, mill, ticks + 1, s);
             if (seek) {
               direction = seek.direction;
               up = seek.up;
@@ -3762,7 +3791,7 @@ export async function play(options: PartyOptions = {}) {
       demoSpace ? view.demoMapLeft(demoSpace) * density : canvas.width / 2 - 500 * mapScale,
       hudBottom * density,
     );
-    view.overview(context, display ?? scene, chalkEdit?.center);
+    view.overview(context, display ?? scene, chalkEdit?.center, following ? seatColors : undefined);
     context.restore();
     if (touchAim !== undefined && pos && phase === "build")
       lens(view.project(pos), !chalkEdit?.denied && aimAllowed(pos));

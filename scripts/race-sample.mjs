@@ -89,35 +89,45 @@ await build({
       console.log("SAMPLE "+JSON.stringify({seed:scene.terrain.seed,maker,draws:scene.draws,racers:scene.racers.map((r,i)=>({
         finish:seats[i].finish, built:scene.buildsBySeat[i].map(p=>p.name),
         used:scene.buildsBySeat[i].filter(p=>r.assists.has(p.useKey)).map(p=>p.name),
-        route:r.pathTaken, actions:[...r.history??[]], at:r.finished?null:[Math.round(r.body.translation().x),Math.round(r.body.translation().y)]
+        route:r.pathTaken,landings:r.landings, actions:[...r.history??[]], at:r.finished?null:[Math.round(r.body.translation().x),Math.round(r.body.translation().y)]
       }))}));`,
         );
         return inject(
           s,
           "\n    ticks++;\n    scene.racers.forEach",
           `
+      if (status.textContent.includes("No room for")) throw Error("Spectator received a private build refusal");
       for(const r of scene.racers) {
         const ascent = r.tether ?? r.rising;
         if (ascent && ascent !== r.lastAscent) {
           const tool = r.tether?.tool ?? r.rising.item;
           if (!tool) throw Error("Unaided ascent at " + ticks);
-          if (tool.climbingChalk) {
-            if (!r.usedPickups.has(tool) || (r.chalk?.doses ?? 0) !== (r.lastDoses ?? 6) - 1)
-              throw Error("Missing chalk use at " + ticks);
-            r.lastDoses = r.chalk?.doses ?? 0;
-          } else {
-            r.launched ??= new Set();
-            if (r.launched.has(tool)) throw Error("Reused " + tool.name + " at " + ticks);
-            r.launched.add(tool);
+          // A completed physical rope can be ridden once per seat. A
+          // consumable cannot reappear in a second inventory.
+          if (tool.climbingChalk && (!r.usedPickups.has(tool) || r.chalk))
+            throw Error("Unspent chalk at " + ticks);
+          r.launched ??= new Set();
+          if (r.launched.has(tool)) throw Error("Reused " + tool.name + " at " + ticks);
+          r.launched.add(tool);
+          if (!r.tether) {
+            scene.consumed ??= new Set();
+            if (scene.consumed.has(tool)) throw Error("Shared consumable " + tool.name);
+            scene.consumed.add(tool);
           }
         }
         r.lastAscent = ascent;
         r.history ??= new Set();
         r.pathTaken ??= [];
         const pos = r.body.translation();
-        const level = scene.terrain.shelves.filter(p=>p.kind==="viaduct"||p.kind==="mill")
-          .findIndex(p=>pos.y+24>p.y && pos.y+24<p.y+pitch-140);
-        if(level>=0 && !r.pathTaken[level]) r.pathTaken[level]=r.tether ? "line" : r.rising?.tool ?? "jump";
+        if (r.rested < bank && r.rested !== r.lastFloor) {
+          r.lastFloor = r.rested;
+          (r.landings ??= []).push([Math.round(pos.x),r.rested]);
+        }
+        const tier = scene.terrain.shelves.filter(p=>p.kind==="viaduct"||p.kind==="mill")
+          .findIndex(p=>p.y < r.rested && p.bearings[0].floor >= r.rested);
+        if (tier >= 0 && (ascent || pos.y < r.rested - 48))
+          r.pathTaken[tier] ??= r.tether ? "line" : r.rising?.tool ??
+            (pos.x < scene.terrain.mill + scene.terrain.upperOffset + 218 ? "left" : "right");
         for(const item of [r.mode?.item,r.standing,r.cargo?.item,r.tether?.hit && r.tether.tool,r.tools?.get(r.activeTool) ?? Array.from(r.usedPickups).find(o=>r.activeTool && o.fieldTool===r.activeTool),...Array.from(r.usedPickups).filter(o=>!o.fieldTool && !rigs.includes(o.name))])
           if(item?.name) r.history.add(item.name);
       }
@@ -178,7 +188,7 @@ try {
         const offset = next;
         next += 6;
         const rows = await match(
-          ((start + offset / 6) * 3797) % 65536,
+          process.env.ROOM_SEED ? Number(process.env.ROOM_SEED) : ((start + offset / 6) * 3797) % 65536,
           Math.min(6, count - offset),
         );
         appendFileSync(

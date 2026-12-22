@@ -192,10 +192,11 @@ export function* buildPriorities(scene: Race, seat: number, lane: number, openin
     yield pick("river");
   }
   if (x > terrain.far + 20 + lane * 25 && !kit) yield pick("height");
-  // Meet at the foot of the mill before launching. The first accepted
-  // bag supplies all six by contact under shared builds.
-  if (!runner.chalk && runner.rested === bank && Math.abs(x - terrain.mill - 320) < 10 &&
-      scene.launchReady(runner, { x, y })) yield ["climbing chalk"];
+  // Reassess a missed or diverted launch at the bank. A claim never
+  // substitutes for the tool itself. A deployed line can also be ridden.
+  if (kit && x > terrain.mill && runner.rested === bank && !runner.rig && !runner.chalk &&
+      ![...runner.tools.keys()].some(role => highTools.has(role)) &&
+      !scene.ropeAt({ x, y }, runner) && scene.launchReady(runner, { x, y })) yield pick("height");
   if (!creek) return;
   // Reserve credit for a future launch. Count a missed crossing only
   // after the actual physics effect, and recover before leaving the bank.
