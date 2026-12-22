@@ -333,6 +333,9 @@ try {
         assert.doesNotMatch(await p.innerText("#raceGoal"), /Use a switch/);
       }
       if (!device) await p.waitForFunction(() => document.querySelector("time").innerText.includes("GO"));
+      // Keep P6 at the quay until the recovery observer is listening.
+      // Other clients may still be waiting for a switch acknowledgement.
+      if (i === 1 && j === 5) return;
       const distance = Number((await p.innerText("#raceGoal")).match(/→ (\d+)/)?.[1]);
       await p.keyboard.down("d");
       // Without the shared plank, jump before the bank to intercept
@@ -434,7 +437,11 @@ try {
         if (i === 1 && j === 5) {
           // P1's private bridge cannot carry P6. Jump at the near lip,
           // wade back to the bank and build without a reset or lost credit.
-          await p.waitForTimeout(575);
+          const start = Number((await hud.innerText()).match(/→ (\d+)/)?.[1]);
+          await p.keyboard.down("d");
+          await p.waitForFunction(initial =>
+            initial - Number(document.querySelector("#raceGoal").textContent.match(/→ (\d+)/)?.[1]) > 145,
+            start, { timeout: 4000 });
           await p.keyboard.press("w", { delay: 90 });
           // A late landing can put the racer inside the far bank prompt.
           // Turn back from either cue, then verify the near-side recovery.

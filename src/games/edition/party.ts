@@ -2024,9 +2024,9 @@ export async function play(options: PartyOptions = {}) {
       const blocked = idea && conflictMessage(idea, request.phrase);
       if (blocked) showConflict(blocked);
       else if (!sandbox && idea?.fixed && !idea.pickupOnly && idea.art !== "gust")
-        status.textContent = idea.climbPath
+        showConflict(request.phrase + " · " + (idea.climbPath
           ? "Stand on solid ground with space for the climb."
-          : "Find a clear patch of ground or a ledge to support this item.";
+          : "Find a clear patch of ground or a ledge to support this item."));
       else showConflict("No room for " + request.phrase + ". Move or try a smaller item.");
     }
     return true;
@@ -3060,6 +3060,7 @@ export async function play(options: PartyOptions = {}) {
     millRoutes = seats.map(millRoute);
     rejected.clear();
     for (const seat of seats) seat.builtUntil = 0;
+    spectatorNoticeUntil = 0;
     drafts.fill(undefined);
     summitChecked.fill(false);
     failed.forEach(set => set.clear());
@@ -3413,6 +3414,7 @@ export async function play(options: PartyOptions = {}) {
         if (choose(options)) break;
     }
   }
+  let spectatorNoticeUntil = 0;
   function tick(inputs?: Controls[]) {
     const devices = gamepads();
     const priorCargo = scene.racers.map((r) => r.cargo);
@@ -3641,7 +3643,12 @@ export async function play(options: PartyOptions = {}) {
     if (scene.racers.some((r, i) => r.cargo && !priorCargo[i]) && remaining > 3)
       sound("drum", "fabric");
     for (const { device } of events) playInstrument(device);
+    if ((demo || room?.watching) && ticks >= spectatorNoticeUntil) {
+      status.textContent = "";
+    }
     const announce = !blockedUntil || performance.now() >= blockedUntil;
+    if (announce && (events.length || notices.length) && (demo || room?.watching))
+      spectatorNoticeUntil = ticks + Math.ceil(3 / scene.dt);
     if (announce && events.length) {
       const devices = scene.raceDevices();
       status.textContent =
