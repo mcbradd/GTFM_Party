@@ -5,6 +5,10 @@ The [receipts](discovery.receipts.json.gz) identify the source trees, observer
 hashes and raw room hashes. The [round archive](discovery.rounds.json.gz)
 retains sampled paths, finishes, contacts, water and placement decisions.
 Raw traces are in `C:\Projects\GTFM-level-evidence\terrain-04`.
+Set `$evidence` to the directory containing the retained run folders when
+replaying the completion audit. Pass it as the third argument to
+`scripts/terrain-qa/terrain12-completion.mjs` after the output filename.
+The raw traces remain outside the repository.
 
 Use Node 24, Playwright Chromium and clean source checkouts. Restore the
 observer and geometry checker from `observer.json.gz` using the matching

@@ -1,6 +1,6 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
-const root='C:/Projects/GTFM-level-evidence/terrain-04',out=process.argv[2];
+const root=process.argv[3] ?? 'C:/Projects/GTFM-level-evidence/terrain-04',out=process.argv[2];
 const result={};
 for(const g of ['fresh-live','fresh-original','fresh-prior9','fresh-trial10','fresh-actual11','fresh-actual12']){
  const m=JSON.parse(readFileSync(root+'/'+g+'/manifest.json')),stalls=[];let full=0,complete=0,partial=0,missing=0;
