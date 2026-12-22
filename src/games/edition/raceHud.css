@@ -21,12 +21,9 @@ main.race-active > header :is(h1, strong, time) {
   letter-spacing: 0.02em;
   margin: 0;
 }
-.race-player header strong::before {
-  content: "Round ";
-}
 @media (min-width: 700px) {
   #raceScores::before {
-    content: "Scores · ";
+    content: "Racers · ";
   }
 }
 main.race-active header button,
@@ -232,9 +229,6 @@ main.race-active > p[role="status"] {
   }
   .race-active #standings article {
     font-size: 11px;
-  }
-  .race-player header strong::before {
-    content: "R";
   }
   .race-player .field.touching ~ #crossing button {
     font-size: 11px;

@@ -71,6 +71,10 @@ export const highTools = new Set<Tool>([
   "flap",
   "step",
 ]);
+// Contact assists require a solid face. Flight supplies its own lift.
+// Rebound and vault gear still need a real launch surface.
+export const gripTools = new Set<Tool>(["step", "climb"]);
+export const flightTools = new Set<Tool>(["fan", "flap", "lift", "thrust"]);
 export const hints: Record<Tool, string> = {
   roll: "Build momentum on land",
   stride: "Take longer strides on the ground",

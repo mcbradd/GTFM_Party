@@ -1,5 +1,5 @@
 import { preference } from "./raceChoices";
-import { firesLine, highTools, slot, type Tool } from "./raceTools";
+import { firesLine, highTools, flightTools, gripTools, slot, type Tool } from "./raceTools";
 import { crossingPiece, type river } from "./river";
 import { creationWords } from "./words";
 
@@ -23,7 +23,7 @@ export function* landscapePlans(scene: Race, seat: number) {
   const { seed, challenges } = scene.terrain.landscape!;
   for (const { kind } of challenges) {
     if (r.solved.has(kind) || availableKit(scene, seat, kind)) continue;
-    const phase = kind === "hill" ? "land" : kind === "lake" ? "river" : "height";
+    const phase = kind === "hill" ? "land" : kind === "lake" ? "river" : "face";
     // Leave footwear free for a stride kit. Skis use the same skating
     // action as skates without claiming two different word families.
     yield preference(seed, phase).filter(word => word.startsWith("equip ") && word !== "equip skates");
@@ -41,12 +41,18 @@ function objective(scene: Race, seat: number) {
   // Land inside a challenge after dropping from a higher part of the
   // terrain. A long flight can reach the far side before a kit can act.
   const missed = pending && p.x >= pending.right - 28 && goal.x > p.x;
-  const dx = (missed ? (pending.left + pending.right) / 2 : goal.x) - p.x;
+  // A drop from a prior summit can otherwise sail right over the
+  // climb. Return to the low side to expose the face for a contact kit.
+  const cliff = pending?.kind === "cliff" ? ground.find((v, i) => i &&
+    v.x > pending.left && v.x < pending.right && ground[i - 1].x === v.x) : undefined;
+  const back = cliff && p.x >= cliff.x - 12 && goal.x > cliff.x;
+  const dx = (back ? cliff.x - 65 : missed ? (pending.left + pending.right) / 2 : goal.x) - p.x;
   const direction = Math.sign(dx);
   const swimming = p.x > lake.left && p.x < lake.right && p.y > lake.water - 20;
   // Look along the polyline in either direction. A missed maker objective
   // can put a cliff or lake between the runner and the return journey.
-  const wall = ground.some((v, i) => {
+  const enterWater = pending?.kind === "lake" && p.x > lake.left && p.x < lake.right;
+  const wall = !enterWater && ground.some((v, i) => {
     const distance = (v.x - p.x) * direction;
     return i > 0 && v.x === ground[i - 1].x && distance > 0 && distance < 75 &&
       (ground[i - 1].y - v.y) * direction > 0 && Math.min(v.y, ground[i - 1].y) < p.y + 24;
@@ -81,10 +87,7 @@ export function landscapeMove(scene: Race, seat: number, prior: Buttons, ticks: 
   const grounded = r.grace && Math.abs(velocity.y) < 16;
   const reach = target && distance < 44 && height > 35;
   const stuck = move.direction && prior.direction === move.direction && Math.abs(velocity.x) < 10;
-  // Release and press once when we get a real footing under the cliff.
-  // Hold while climbing a face or swimming. Avoid jumping over the lake.
-  if (inside === "cliff" && grounded) move.up = !prior.up;
-  else if (wall || swimming) move.up = true;
+  if (wall || swimming) move.up = true;
   else if (grounded && !prior.up && (reach || (stuck && !inside))) move.up = true;
   return move;
 }
@@ -107,16 +110,24 @@ export function landscapeHint(scene: Race, seat: number, controls: Pick<Buttons,
   if (r.tieGround) return r.cargo?.item.binding ? "Tie the free end" : "Tie here";
   if (!r.cargo && scene.ropeAt(r.body.translation(), r)) return "Stop + ↑ Climb rope";
   if (r.rig && firesLine(r.rig.name) && (inside === "cliff" || wall)) return "Face wall · Stop + ↑ Fire";
-  if (wall && r.rig) return arrow + " + ↑ Grip with " + r.rig.word;
-  if (wall && r.chalk && ![...r.tools.keys()].some(t => highTools.has(t)))
-    return arrow + " + ↑ Push off with chalk";
+  const high = [...r.tools.keys()].find(t => highTools.has(t));
+  const canGrip = (r.rig && !firesLine(r.rig.name)) || (high && gripTools.has(high)) || r.chalk || r.chalkGrip;
+  if (wall && !swimming) {
+    if (canGrip) return arrow + " + ↑ Climb with " + (r.rig ?? r.chalk?.item ?? r.chalkGrip ?? r.tools.get(high!))!.word;
+    if (high && flightTools.has(high)) return arrow + " + ↑ Fly with " + r.tools.get(high)!.word;
+    const kit = preference(scene.terrain.seed, "face").find(word =>
+      !scene.words.conflicts(creationWords(crossingPiece(word)!, word)).length);
+    return kit ? "Wall · Try " + kit : "Wall · Build a way up";
+  }
   if (device && r.target && !device.plate) return "Activate " + r.target.word;
   if (target && Math.abs(dx) < 44 && height > 35) return "↑ Jump";
+  if (r.switched && r.target?.creator === undefined && r.target?.instrument && r.grace &&
+      Math.abs(r.body.linvel().x) < 10 && !controls.up) return arrow + " + ↑ Jump over bell";
   if (pending) {
     const kit = availableKit(scene, seat, pending.kind);
     if (inside && kit) {
       const name = kit[1].word;
-      if (inside === "cliff") return controls.up ? "Release ↑ to jump again" : arrow + " + ↑ Jump with " + name;
+      if (inside === "cliff") return arrow + " Approach cliff · " + name;
       if (inside === "lake") return swimming ? arrow + " + ↑ Swim · ↓ Dive" : "Enter water with " + name;
       return arrow + " Run with " + name;
     }
@@ -127,12 +138,12 @@ export function landscapeHint(scene: Race, seat: number, controls: Pick<Buttons,
   }
   if (r.mode?.item.flying) return "↑ Fly · ↓ Land";
   if (swimming) return arrow + " + ↑ Swim · ↓ Dive";
-  if (wall) return arrow + " + ↑ Climb";
   const at = r.body.translation();
   const near = scene.ecology.nodes.find(n => !n.ruined && Math.abs(n.x - at.x) < n.width / 2 + 55 &&
     at.y > n.y - n.height && at.y < n.y);
   if (near) {
     if (near.burn) return arrow + " Fire spreads · Try water";
+    if (!canGrip) return arrow + (near.kind === "tree" ? " Tree · Needs climbing gear" : " Walk through · Gear for roof");
     return arrow + (near.kind === "tree" ? " Hold ↑ to climb tree" : " Walk through · Hold ↑ for roof");
   }
   return arrow + " " + Math.round(Math.abs(dx));

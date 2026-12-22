@@ -216,8 +216,8 @@ try {
       s.dispose();
     }
   }
-  // Walk all six seats to the real hillside or cliff. A shared line
-  // admits five rivals without transferring a personal obstacle solution.
+  // Walk all six seats to the real hillside or cliff. Even visible lines
+  // and anchored ropes never give five rivals a free climb.
   const { groundY } = await load("landform");
   function approach(seed, x) {
     const s = river(undefined, undefined, undefined, courseBounds, seed);
@@ -261,11 +261,11 @@ try {
       step({}, 40);
       step(jump, 1, jump);
       assert.equal(r.tether?.tool, coil);
-      assert.ok(s.racers.slice(1).every(p => !!p.tether === shared));
+      assert.ok(s.racers.slice(1).every(p => !p.tether));
       step({}, 220);
       assert.ok(r.solved.has("hill"));
       assert.ok(s.racers.slice(1).every(p => !p.solved.size && !p.assists.size));
-      for (const p of shared ? s.racers : [r]) {
+      for (const p of [r]) {
         assert.ok(p.ridden.has(coil) && !p.tether);
         assert.ok(Math.abs(p.body.translation().x - second.local.x) < 10);
       }
@@ -306,9 +306,9 @@ try {
         step({}, 100);
         assert.ok(r.body.translation().y < start.y - 250);
         step({}, 1, jump);
-        assert.ok(s.racers.slice(1).every(p => p.tether?.tool === item));
+        assert.ok(s.racers.slice(1).every(p => !p.tether));
         step({}, 150);
-        assert.ok(rival.body.translation().y < start.y - 250);
+        assert.ok(rival.body.translation().y > start.y - 90);
       } else {
         const hold = { vertical: -1 };
         step(hold, 60, hold);

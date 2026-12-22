@@ -4,7 +4,7 @@ import { createEcology } from "./ecology";
 import { groundY } from "./landform";
 import { discharge, thermalStep } from "./placement";
 import { impacts } from "./impacts";
-import { toolNames, highTools, slot, type Tool } from "./raceTools";
+import { toolNames, highTools, gripTools, flightTools, slot, type Tool } from "./raceTools";
 import R from "@dimforge/rapier2d-deterministic-compat";
 import {
   cablePoint,
@@ -405,6 +405,22 @@ export function sandboxPiece(text: string): Idea | undefined {
 
 export const courseBounds = { left: -500, right: 1500 + trailLength };
 
+// Conservative witnesses for a playable route, using ordinary catalog
+// claims and controls. Consumable boosts, mounts and loose scenery still
+// work as solutions, but can disappear, so never rely on them here.
+const reliableGear = {
+  cliff: ["gloves", "steps", "fan", "wing", "balloon", "jetpack"],
+  lake: ["boat", "paddle", "mask", "tube", "board", "fins"],
+  hill: ["wheel", "shoe", "bike", "skis", "sail", "car", "brake"],
+};
+type Stretch = keyof typeof reliableGear;
+const routeClaims = new Map<string, Map<string, string>>();
+function claimForGear(word: string) {
+  const phrase = "equip " + word;
+  if (!routeClaims.has(word)) routeClaims.set(word, creationWords(crossingPiece(phrase)!, phrase));
+  return routeClaims.get(word)!;
+}
+
 export function river(
   onLift?: (carrier: Prop, cargo: Prop) => void,
   onWake?: (source: Prop, target: Prop) => void,
@@ -426,14 +442,14 @@ export function river(
   const ropes: Line[] = [];
   function ropeAt(pos: Point, rider: Racer): Line | undefined {
     const near = (p: Point) => Math.abs(p.x - pos.x) < 42 && Math.abs(p.y - pos.y) < 36;
-    const shot = ropes.find(line => !rider.ridden.has(line.tool) && near(line.origin) &&
+    const shot = ropes.find(line => (!land || owns(line.tool, rider)) && !rider.ridden.has(line.tool) && near(line.origin) &&
       (line.hit!.item ? line.head.y : line.hit!.top.y) < pos.y);
     if (shot) return shot;
     // A hand-laid route only exists between two actual, immovable knots.
     // Look it up from the binding so removal cannot leave a phantom line.
     for (const tool of [...props, ...crossings[racers.indexOf(rider)]]) {
       const link = tool.binding;
-      if (!link?.complete || !link.second || link.first.item?.bound === tool || !link.first.body.isFixed() ||
+      if ((land && !owns(tool, rider)) || !link?.complete || !link.second || link.first.item?.bound === tool || !link.first.body.isFixed() ||
           !link.second.body.isFixed() || rider.ridden.has(tool)) continue;
       const a = anchorPosition(link.first), b = anchorPosition(link.second);
       const [foot, top] = a.y > b.y ? [a, b] : [b, a];
@@ -562,7 +578,7 @@ export function river(
       solutions: new Set<string>(),
       gripping: false,
       swimming: false,
-      boostTicks: 0,
+      chalkGrip: undefined as Prop | undefined,
       usedPickups: new Set<Prop>(),
       fuel: [] as number[],
       exhaust: 0,
@@ -639,6 +655,7 @@ export function river(
       if ([...r.tools.keys()].some(t => !highTools.has(t) &&
           (slot(t) === "water") === (c.kind === "lake"))) return;
       if (c.kind === "lake" && (p.x <= near || p.y + 24 >= water)) return;
+      if (!r.solved.has("cliff") && !leavesRoute(seat, undefined, undefined, item)) return;
     }
     if (role && !highTools.has(role)) {
       if (slot(role) === "water" ? c.kind !== "lake" : c.kind !== "hill") return;
@@ -649,7 +666,7 @@ export function river(
   }
   function creditUse(seat: number, item: Prop) {
     const r = racers[seat];
-    if (land && ((item.fieldTool && !highTools.has(item.fieldTool)) || item.climbingChalk || r.rig === item || r.tether?.tool === item ||
+    if (land && ((item.fieldTool && !highTools.has(item.fieldTool)) || r.tether?.tool === item ||
       (item === r.standing && Math.abs(r.body.linvel().x) > 15) ||
       (item === r.mode?.item && (r.mode.kind === "Climb"
         ? Math.abs((boardedAt.get(r.mode) ?? r.mode.progress) - r.mode.progress) *
@@ -974,6 +991,43 @@ export function river(
   }
   // A river instance lasts one level. Claims survive consumption and destruction.
   const words = levelWords();
+  // Preserve at least one common candidate for all three stretches,
+  // including later faces after the marked cliff. Check before claiming
+  // anything so a denied word remains available to another racer.
+  function leavesRoute(seat: number, idea?: Idea, request?: Map<string, string>, spend?: Prop) {
+    if (!land || racers.some(r => r.finished)) return true;
+    const depleted = (Object.keys(reliableGear) as Stretch[]).filter(kind =>
+      !reliableGear[kind].some(word => {
+        const keys = claimForGear(word);
+        return !words.conflicts(keys).length && (!request || ![...keys.keys()].some(k => request.has(k)));
+      }));
+    if (!depleted.length) return true;
+    return racers.some((r, i) => {
+      // Include accepted equipment waiting for the first physics step.
+      const gear = new Map<string, Idea>();
+      function put(item: Idea) {
+        if (item.fieldTool) gear.set(slot(item.fieldTool), item);
+        else if (rigs.includes(item.name)) gear.delete("ascent");
+      }
+      for (const item of r.tools.values()) put(item);
+      for (const item of buildsBySeat[i]) if (!item.spent) put(item);
+      if (i === seat && idea) put(idea);
+      return depleted.every(kind => {
+        if (kind !== "cliff" && r.solved.has(kind)) return true;
+        return [...gear.values()].some(item => {
+          const role = item.fieldTool!;
+          if (kind === "cliff") return (gripTools.has(role) || flightTools.has(role)) &&
+            (r.solved.has(kind) || (item !== spend && !r.solutions.has(item.useKey)));
+          if (highTools.has(role) || r.solutions.has(item.useKey)) return false;
+          return kind === "lake" ? slot(role) === "water" && role !== "waterjet"
+            : slot(role) !== "water" && role !== "glide";
+        });
+      });
+    });
+  }
+  function blocksLastRoute(seat: number, idea: Idea, phrase: string) {
+    return !leavesRoute(seat, idea, creationWords(idea, phrase));
+  }
   function buildCrossing(seat: number, phrase: string, shared = false, at?: Point) {
     const racer = racers[seat];
     if (!racer || racer.finished) return false;
@@ -1006,7 +1060,9 @@ export function river(
         else if (idea.fixed && idea.climbPath) return false;
       }
     }
-    if (!spot || !words.claim(seat, creationWords(idea, phrase))) return false;
+    if (!spot) return false;
+    const keys = creationWords(idea, phrase);
+    if (!leavesRoute(seat, idea, keys) || !words.claim(seat, keys)) return false;
     addRaceItem(seat, idea, spot, shared);
     return true;
   }
@@ -1043,7 +1099,10 @@ export function river(
         // crossed from above. Ascents and requested drops pass through.
         const vy = r.body.linvel().y;
         const priorFeet = r.body.translation().y + 24 - Math.max(0, vy) * physicsStep;
-        if (vy >= -1 && priorFeet <= n.y - n.height + 1) mask |= r.bit;
+        // A fast landing can still overlap after the solver zeroes vy.
+        // Retain only an already admitted seat while it settles.
+        const settling = (surface.collisionGroups() & r.bit) !== 0 && Math.abs(vy) < 1;
+        if (vy >= -1 && priorFeet <= n.y - n.height + (settling ? 8 : 1)) mask |= r.bit;
       }
       surface.setCollisionGroups(0x00010000 | mask);
     });
@@ -3812,7 +3871,14 @@ export function river(
   }
   // Assign an unowned course cycle only after tie and boarding checks succeed.
   const cycleOwners = new WeakMap<Prop, Racer>();
+  function owns(item: Prop, racer: Racer) {
+    const record = creations.get(item);
+    return !!record && record.seat === item.creator && racers[record.seat] === racer;
+  }
+
   function canOperate(item: Prop, racer: Racer) {
+    if (land && (item.fieldTool || item.climbingChalk || rigs.includes(item.name) ||
+        modeFor(item) === "Climb")) return owns(item, racer);
     if (sandbox) return true;
     if (item.pickupOnly && (item.fieldTool || rigs.includes(item.name)))
       return item.creator === undefined || racers[item.creator] === racer;
@@ -4139,42 +4205,45 @@ export function river(
     const feature = ecology.nodes.find(n => !n.ruined && Math.abs(n.x - at.x) < n.width / 2 + 12 &&
       at.y + 24 > n.y - n.height + 2 && at.y <= n.y);
     r.swimming = at.x > near && at.x < far && at.y + 24 > water;
-    r.gripping = up && !!(wall || feature);
     const high = [...r.tools.keys()].find(t => highTools.has(t));
-    const launch = high && r.tools.get(high);
-    if (m.jump && launch && !r.boostTicks && (grounded || r.grace || wall || feature ||
-        at.y + 34 >= groundY(land, at.x))) {
-      launches.set(r, { item: launch, at });
-      creditUse(seat, launch);
-      r.boostTicks = high === "lift" ? 140 : high === "fan" || high === "flap" ? 106 :
-        high === "thrust" ? 66 : 1;
-      v.y = high === "spring" ? -995 : high === "vault" ? -925 : high === "bounce" ? -840 :
-        high === "step" ? -740 : -680;
+    const worn = high && r.tools.get(high);
+    const tool = worn && owns(worn, r) ? worn : undefined;
+    const grip = r.rig && !firesLine(r.rig.name) && owns(r.rig, r) ? r.rig :
+      high && gripTools.has(high) ? tool : undefined;
+    // Chalk lasts for one continuous hold on a real face. A released
+    // button, lost support or a burned tree ends the dose.
+    const touching = up && !m.down && (wall || feature);
+    if (!touching || grip) r.chalkGrip = undefined;
+    else if (!r.chalkGrip && r.chalk && owns(r.chalk.item, r)) {
+      r.chalkGrip = r.chalk.item;
+      r.chalk = undefined;
+    }
+    const climber = touching && (grip ?? r.chalkGrip);
+    r.gripping = !!climber;
+    function power(item: Prop) {
+      if (launches.get(r)?.item !== item) launches.set(r, { item, at });
+      creditUse(seat, item);
       r.grace = r.jumpBuffer = 0;
     }
-    if (r.boostTicks) {
-      if (r.boostTicks > 1) v.y = high === "lift" ? -356 : high === "fan" ? -450 :
-        high === "flap" ? -400 - 170 * Math.cos(r.boostTicks / 5) : -800;
-      r.boostTicks--;
-    } else if (r.gripping) {
-      const grip = feature?.coating === "gluey" ? 0.6 : feature?.frost || feature?.coating === "oily" ? 0.76 : 1;
-      const kit = r.rig && !firesLine(r.rig.name) ? r.rig : undefined;
-      const speed = (wall ? 335 : 240) * grip;
-      // A single deliberate push with chalk, or continuous assisted grip.
-      // A gun in the inventory never contributes to a manual climb.
-      if (m.jump && r.chalk && !kit && grounded) {
-        const { item } = r.chalk;
-        r.chalk = undefined;
-        v.y = -805;
-        creditUse(seat, item);
-      } else if (kit && v.y > -speed * 1.5) {
-        v.y = -speed * 1.5;
-        creditUse(seat, kit);
-      } else v.y = Math.min(v.y, -speed);
-      if (!wall && feature) v.x *= 0.18;
+    if (climber) {
+      const traction = feature?.coating === "gluey" ? 0.6 : feature?.frost || feature?.coating === "oily" ? 0.76 : 1;
+      const rate = climber === r.rig ? 1.5 : high === "step" ? 1.15 : 1;
+      v.y = -(wall ? 335 : 240) * traction * rate;
+      if (!wall) v.x *= 0.18;
+      power(climber);
     } else if (r.swimming) {
-      v.y = up ? Math.min(-245, v.y) : m.down ? 265 : Math.min(115, v.y);
+      const bank = Math.min(at.x - near, far - at.x) < 65;
+      v.y = up ? Math.min(bank ? -345 : -245, v.y) : m.down ? 265 : Math.min(115, v.y);
       if (Math.abs(v.x) <= walkSpeed) v.x *= 0.68;
+    } else if (tool && high && flightTools.has(high) && up && !m.down) {
+      // Lift is controlled in open air too. A nearby wall never resets it.
+      v.y = high === "lift" ? -356 : high === "fan" ? -450 :
+        high === "flap" ? -400 - 170 * Math.cos(raceTick / 5) : -800;
+      power(tool);
+    } else if (m.jump && grounded && tool &&
+        (high === "spring" || high === "vault" || high === "bounce")) {
+      v.y = high === "spring" ? -995 : high === "vault" ? -925 : -840;
+      power(tool);
     }
     r.body.setLinvel(v, true);
   }
@@ -5068,7 +5137,7 @@ export function river(
         // Only the contact winner (or private owner) can take this bag.
         // The prop stays in the ledger for attribution after consumption.
         if (item.climbingChalk) {
-          if (!r.usedPickups.has(item) && touches(item, r)) {
+          if (canOperate(item, r) && !r.usedPickups.has(item) && touches(item, r)) {
             item.spent = true;
             r.usedPickups.add(item);
             r.chalk = { item, doses: 1 };
@@ -5688,6 +5757,7 @@ export function river(
     sharedBuilds,
     buildCrossing,
     words,
+    blocksLastRoute,
     startRace() {
       // Legacy “each” phrases keep their wire slot and one shared body.
       for (const source of props)

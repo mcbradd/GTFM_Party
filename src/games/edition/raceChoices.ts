@@ -46,6 +46,8 @@ export const choices = {
     ),
     "grappling gun",
   ],
+  // Tall continuous faces have no intermediate footing for a second vault.
+  face: equipped("climb", "step", "fan", "flap", "lift", "thrust"),
   span: [
     "plank",
     "bridge",

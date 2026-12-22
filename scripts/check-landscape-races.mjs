@@ -1,8 +1,28 @@
 // Test real simultaneous controls and collisions. race-sample exercises the
 // host clock, draft timing and network handler separately in the Demo.
 import assert from "node:assert/strict";
+import { roundClock } from "../src/core/roundClock.ts";
 import R from "@dimforge/rapier2d-deterministic-compat";
 import { createServer } from "vite";
+
+// A tied first, a late arrival, and a finish on the last legal tick.
+// Neither network packet boundaries nor display rounding set the deadline.
+const clock = roundClock();
+const dt = 1 / 120;
+assert.equal(clock.label(0, dt), "↑ 0s");
+assert.equal(clock.remaining(40001), Infinity);
+assert.equal(clock.label(40001, dt), "↑ 333s");
+clock.finish(40001);
+clock.finish(40001);
+assert.equal(clock.label(40001, dt), "↓ 334s");
+clock.finish(80001);
+assert.equal(clock.remaining(80001), 1);
+clock.finish(80002);
+assert.equal(clock.remaining(80002), 0);
+assert.equal(clock.label(80002, dt), "↓ 0s");
+const early = roundClock();
+for (const tick of [199, 202, 203, 204, 205, 206]) early.finish(tick);
+assert.equal(early.remaining(206), 0);
 
 await R.init();
 const server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: "custom" });
@@ -21,6 +41,38 @@ try {
     const race = make(seed);
     assert.ok(openRace(race, cpuCourse(race.terrain).hash), "Bell rejected on " + seed);
     race.dispose();
+  }
+  // Hoard the reusable ascent families on P1. Try to claim every
+  // remaining lake kit on P2. A rejected claim must stay available.
+  for (const shared of [false, true]) {
+    const race = make(10);
+    try {
+      race.lineUp();
+      race.startRace();
+      const equip = (seat, word) => {
+        assert.ok(race.buildCrossing(seat, "equip " + word, shared), word);
+        race.race(race.racers.map(() => idle));
+      };
+      for (const word of ["balloon", "steps", "gloves", "jetpack", "wing", "fan"]) equip(0, word);
+      for (const word of ["boat", "paddle", "mask", "tube", "board"]) equip(1, word);
+      assert.equal(race.buildCrossing(1, "equip fins", shared), false, "Split every viable route");
+      equip(0, "fins");
+      equip(0, "wheel");
+      assert.equal(race.buildCrossing(0, "equip spring", shared), false, "Removed the last climbing route");
+      const prior = race.racers.map(() => ({ ...idle, up: false }));
+      for (let t = 0; t < 60 / race.dt && !race.racers[0].finished; t++) {
+        const last = prior[0];
+        const move = landscapeMove(race, 0, last, t);
+        prior[0] = move;
+        race.race(race.racers.map((_, i) => i ? idle : {
+          ...idle, ...move, vertical: -Number(move.up), jump: move.up && !last.up,
+        }));
+      }
+      assert.ok(race.racers[0].finished, "Protected route must be playable");
+      assert.equal(race.racers.filter(r => r.finished).length, 1);
+    } finally {
+      race.dispose();
+    }
   }
   const orders = new Set();
   const tasks = new Set();

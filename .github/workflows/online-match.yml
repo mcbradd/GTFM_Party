@@ -39,7 +39,7 @@ jobs:
           cache: npm
       - run: npm ci --prefer-offline --no-audit --no-fund
       - run: npx --no-install playwright install --with-deps --only-shell chromium
-      - name: Play all six maker turns on Pages
+      - name: Race six generated rounds and verify the first-finish clock on Pages
         if: matrix.check == 'match'
         run: npm run match:online
       - name: Check seed controls, replay and rematch on Pages

@@ -62,7 +62,7 @@ export function takeMapSeed({ replay, route }: { replay?: number; route?: number
   return remember(seed, replay === undefined ? preference : undefined);
 }
 
-// Reserve a random draw at scoring. A host can still lock or unlock
+// Reserve a random draw at round end. A host can still lock or unlock
 // during review. Reading the preview must never consume a second draw,
 // overwrite a Demo restart draft or change the course being inspected.
 export function planNextMap() {

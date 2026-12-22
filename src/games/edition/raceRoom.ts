@@ -10,18 +10,16 @@ import type { PartyOptions, PartyRoute } from "./product";
 declare const __BUILD__: { sha: string };
 const address = (code: string) => "gtfm-river-" + code;
 const mismatch = "Different game versions. Reload the game and ask P1 for a new code.";
-const sandboxSettings: MatchSettings = { building: 0, race: 0, shareItems: true };
+const sandboxSettings: MatchSettings = { shareItems: true };
 const watchCountLimit = 6;
 const seatHoldMs = 15000;
 const historyLimit = 16000;
 const historyByteLimit = 6 * 1024 * 1024;
 const historyPacketKinds = new Set([
   "buildCrossing",
-  "clock",
   "finish",
   "go",
   "next",
-  "preview",
   "start",
   "step",
 ]);
@@ -71,10 +69,10 @@ export function raceRoom(
   dialog.id = "raceRoom";
   dialog.setAttribute("aria-labelledby", "roomTitle");
   dialog.innerHTML = `<h2 id="roomTitle">GTFM_Party</h2>
-    <div class="edition-line">Millwater &nbsp; / &nbsp; Morning edition &nbsp; / &nbsp; Six rounds</div>
+    <div class="edition-line">Six racers &nbsp; / &nbsp; Six rounds</div>
     <div class="passes">${roster.map((name, i) => `<div><img alt="" src="${pass(i)}"><b>P${i + 1}</b> ${name}</div>`).join("")}</div>
-    <p>Start on a generated river course. The river is too wide to jump.<br>Each racer creates a crossing with words and races to the flag.<br>
-    Finish your own challenge or lose 5 points.</p>
+    <p>Solve three obstacles with three different creations. Make your own gear to climb.<br>
+    The clock counts up until the first finish, then counts back down to zero.</p>
     <form><button type="button">Host a match</button><button type="button" id="soloRace">Solo</button><button type="button" id="demo">Demo</button>
     <button type="button" id="sandbox">Sandbox</button>
     <span class="joinRoom"><input aria-label="Room code" maxlength="6" placeholder="CODE" required pattern="[A-Za-z]{6}|[0-9]{4}"

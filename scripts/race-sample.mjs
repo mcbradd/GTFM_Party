@@ -15,18 +15,27 @@ const [tag = "sample", countArg = photoProof ? "6" : "100", startArg = "0"] =
 const count = Number(countArg),
   start = Number(startArg);
 const roomSeed = process.env.ROOM_SEED ? Number(process.env.ROOM_SEED) : photoProof ? 49056 : undefined;
-if (photoProof) assert.equal(count, 6, "Photo 1 needs a complete maker rotation");
+if (photoProof) assert.equal(count, 6, "Photo 1 needs six rounds");
 
-function checkPhotoRound({ seed, maker, refusal, racers, generation, draws }, round) {
+function checkPhotoRound({ seed, roundIndex, refusal, racers, generation, draws, ticks }, round) {
   assert.equal(seed, roomSeed * 6 + round, "Unexpected profile");
-  assert.equal(maker, round);
+  assert.equal(roundIndex, round);
   assert.equal(racers.length, 6);
   assert.equal(generation, legacyPhoto ? 10 : 11);
   const terrain = generateTerrain(seed, bank, gap, undefined, true, generation);
   const tiers = terrain.shelves.filter(s => s.kind === "viaduct" || s.kind === "mill").length;
   assert.ok(refusal?.rejected, "Did not exercise P1's rejected duplicate");
+  const finishes = racers.map(r => r.finish).filter(t => t !== null);
+  assert.ok(finishes.length, "No viable finisher on " + seed);
+  const deadline = 2 * Math.min(...finishes);
+  assert.ok(finishes.every(t => t <= deadline));
+  assert.equal(ticks, finishes.length === 6 ? Math.max(...finishes) : deadline);
   for (const [seat, r] of racers.entries()) {
     const who = "Map " + seed + " P" + (seat + 1);
+    if (!legacyPhoto && r.finish === null) {
+      assert.deepEqual(r.start, racers[0].start, who + " unequal start");
+      continue;
+    }
     assert.ok(Number.isInteger(r.finish) && r.finish > 0, who + " missed the flag");
     assert.ok(new Set(r.personal).size >= 3, who + " needs three distinct personal uses");
     if (!legacyPhoto) {
@@ -38,7 +47,7 @@ function checkPhotoRound({ seed, maker, refusal, racers, generation, draws }, ro
       assert.ok(r.end[0] >= finish.x && r.end[0] <= finish.x + finish.width &&
         Math.abs(r.end[1] + 24 - finish.y) < 55, who + " missed the finish platform");
       assert.ok(r.climbed > 150 && r.fell > 150, who + " no vertical travel");
-      assert.ok(r.objectives, who + " incomplete maker objective");
+      assert.ok(r.objectives, who + " incomplete course objective");
       assert.deepEqual(r.solved, terrain.landscape.challenges.map(c => c.kind), who + " missed an obstacle");
       continue;
     }
@@ -47,7 +56,7 @@ function checkPhotoRound({ seed, maker, refusal, racers, generation, draws }, ro
     assert.ok(r.launches.some(l => l.action === r.route[0]), who + " unverified first launch");
   }
   if (!legacyPhoto) {
-    console.log(seed, "6 finishes from", racers[0].start, "to", racers[0].end,
+    console.log(seed, finishes.length, "finishes from", racers[0].start, "to", racers.find(r => r.finish).end,
       "at ticks", racers.map(r => r.finish).join("/"), "P1 duplicate rejected");
     return;
   }
@@ -172,7 +181,7 @@ await build({
           s,
           "function endRound() {",
           `function endRound() {
-      console.log("SAMPLE "+JSON.stringify({seed:scene.terrain.seed,generation:scene.terrain.generation,maker,draws:scene.draws,refusal:scene.refusal,racers:scene.racers.map((r,i)=>({
+      console.log("SAMPLE "+JSON.stringify({seed:scene.terrain.seed,generation:scene.terrain.generation,roundIndex,ticks,draws:scene.draws,refusal:scene.refusal,racers:scene.racers.map((r,i)=>({
         finish:seats[i].finish, built:scene.buildsBySeat[i].map(p=>p.name),
         used:scene.buildsBySeat[i].filter(p=>r.assists.has(p.useKey)).map(p=>p.name),
         personal:scene.buildsBySeat[i].filter(p=>p.creator===i && r.assists.has(p.useKey)).map(p=>p.useKey),
