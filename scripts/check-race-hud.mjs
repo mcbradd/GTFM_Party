@@ -211,6 +211,15 @@ async function exercise(width, height, minimum, demo = false) {
     assert.match(await goal.innerText(), /Made 0\b/);
     assert.doesNotMatch(await goal.innerText(), /Made \d+\s*\//);
     assert.match(await goal.innerText(), /Used 0\/3/);
+    // On 294336 the first bank starts just 175 units ahead. Five racers
+    // can legitimately occupy the brick's footprint at different frames.
+    // Walk onto clear quay behind the pack before testing a fixed build.
+    const distance = Number((await goal.innerText()).match(/→ (\d+)/)?.[1]);
+    await page.keyboard.down("a");
+    await page.waitForFunction((from) =>
+      Number(document.querySelector("#raceGoal").innerText.match(/→ (\d+)/)?.[1]) > from + 90,
+      distance, { timeout: 3500 });
+    await page.keyboard.up("a");
     const input = page.getByLabel("Your crossing");
     if (portrait) {
       for (const letter of "bri") await page.locator(`[data-letter="${letter}"]`).tap();
