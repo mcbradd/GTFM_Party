@@ -639,7 +639,7 @@ export function river(
   }
   function creditUse(seat: number, item: Prop) {
     const r = racers[seat];
-    if (land && (item.fieldTool || r.rig === item ||
+    if (land && (item.fieldTool || item.climbingChalk || r.rig === item || r.tether?.tool === item ||
       (item === r.standing && Math.abs(r.body.linvel().x) > 15) ||
       (item === r.mode?.item && (r.mode.kind === "Climb" || Math.abs(item.body.linvel().x) > 15)) ||
       (item === r.cargo?.item && item.binding?.complete) ||
@@ -3404,11 +3404,38 @@ export function river(
       return Infinity;
     return reachDistance(target, r.shape, r.body, source.body);
   }
+  // Aim within one rope length on the facing cliff. The actual shot can
+  // strike an intervening collider before reaching this point.
+  function cliffAim(p: Point, facing: number) {
+    if (!land) return;
+    let nearest = 360, aim: Point | undefined;
+    for (let i = 1; i < land.ground.length; i++) {
+      const a = land.ground[i - 1], b = land.ground[i];
+      const dx = (b.x - p.x) * facing;
+      if (a.x !== b.x || dx <= 0 || dx >= nearest || Math.sign(a.y - b.y) !== facing) continue;
+      const y = Math.max(Math.min(a.y, b.y) + 6, p.y - Math.sqrt(500 ** 2 - dx ** 2));
+      if (y > p.y - 70 || y >= Math.max(a.y, b.y)) continue;
+      aim = { x: b.x + facing, y };
+      nearest = dx;
+    }
+    return aim;
+  }
+  function castCliff(r: Racer, from: Point, to: Point): Line["hit"] {
+    const ray = new R.Ray(from, { x: to.x - from.x, y: to.y - from.y });
+    const hit = world.castRay(ray, 1, true, R.QueryFilterFlags.EXCLUDE_SENSORS,
+      r.shape.collisionGroups(), r.shape, undefined, c => !canopies.includes(c));
+    if (!hit) return;
+    const parent = hit.collider.parent();
+    const item = parent ? [...props, ...crossings[racers.indexOf(r)]].find(o => o.body.handle === parent.handle) : undefined;
+    const point = ray.pointAt(hit.timeOfImpact);
+    return { point, top: point, item, collider: hit.collider };
+  }
   function groundContact(r: Racer, source: Prop) {
     if (source.attachmentPoint !== "Multiple") return;
     const p = r.body.translation();
     if (!planted(r, p)) return;
-    const at = { x: p.x, y: Math.round(p.y + 24) };
+    // Put the knot exactly on the gradient under the capsule.
+    const at = { x: p.x, y: land ? groundY(land, p.x) : Math.round(p.y + 24) };
     if (source.binding) {
       const start = anchorPosition(source.binding.first);
       const distance = Math.hypot(start.x - at.x, start.y - at.y);
@@ -4067,7 +4094,7 @@ export function river(
     r.swimming = at.x > near && at.x < far && at.y + 24 > water;
     r.gripping = up && !!(wall || feature);
     const high = [...r.tools.keys()].find(t => highTools.has(t));
-    const launch = r.rig ?? (high && r.tools.get(high));
+    const launch = high && r.tools.get(high);
     if (m.jump && launch && !r.boostTicks && (grounded || r.grace || wall || feature ||
         at.y + 34 >= groundY(land, at.x))) {
       creditUse(seat, launch);
@@ -4083,9 +4110,20 @@ export function river(
       r.boostTicks--;
     } else if (r.gripping) {
       const grip = feature?.coating === "gluey" ? 0.6 : feature?.frost || feature?.coating === "oily" ? 0.76 : 1;
-      v.y = Math.min(v.y, -(wall ? 335 : 240) * grip);
+      const kit = r.rig && !firesLine(r.rig.name) ? r.rig : undefined;
+      const speed = (wall ? 335 : 240) * grip;
+      // A single deliberate push with chalk, or continuous assisted grip.
+      // A gun in the inventory never contributes to a manual climb.
+      if (m.jump && r.chalk && !kit && grounded) {
+        const { item } = r.chalk;
+        r.chalk = undefined;
+        v.y = -805;
+        creditUse(seat, item);
+      } else if (kit && v.y > -speed * 1.5) {
+        v.y = -speed * 1.5;
+        creditUse(seat, kit);
+      } else v.y = Math.min(v.y, -speed);
       if (!wall && feature) v.x *= 0.18;
-      if (r.rig) creditUse(seat, r.rig);
     } else if (r.swimming) {
       v.y = up ? Math.min(-245, v.y) : m.down ? 265 : Math.min(115, v.y);
       if (Math.abs(v.x) <= walkSpeed) v.x *= 0.68;
@@ -4413,13 +4451,19 @@ export function river(
 
       }
       const pos = r.body.translation();
-      if (sky && !waitForLanding && !r.tether && !r.mode && !r.cargo && !r.layer &&
-          !m.down && !m.dropPressed && jump && r.grace && pos.y + 24 > terrain.base + 5) {
+      if ((sky || land) && !waitForLanding && !r.tether && !r.mode && !r.cargo && !r.layer &&
+          !m.down && !m.dropPressed && jump && r.grace && (land || pos.y + 24 > terrain.base + 5)) {
         const tool = r.rig;
         if (rope && !m.direction) {
           if (launchReady(r, pos)) r.tether = { ...rope, ticks: 0 };
           else waitForLanding = r.body.linvel().y > 0;
-        } else if (tool && firesLine(tool.name) && (!m.direction || pos.y < bank - 140)) {
+        } else if (land && tool && firesLine(tool.name) && !m.direction) {
+          const aim = cliffAim(pos, r.facing) ?? { x: pos.x, y: pos.y - 500 };
+          if (launchReady(r, pos)) {
+            r.rig = undefined;
+            r.tether = { attachmentPoint: "Multiple", rigidity: 3, origin: { ...pos }, tool, head: pos, aim, ticks: 0 };
+          }
+        } else if (sky && tool && firesLine(tool.name) && (!m.direction || pos.y < bank - 140)) {
           const target = anchor(terrain, pos, m.direction) ??
             { x: pos.x + m.direction * 300, y: r.rested - ascent - 24 };
           if (!launchReady(r, pos)) waitForLanding = r.body.linvel().y > 0;
@@ -4435,18 +4479,19 @@ export function river(
           r.powered = false;
         }
       }
-      if (r.tether && sky) {
+      if (r.tether && (sky || land)) {
         const line = r.tether;
         const kit = line.tool.name;
         if (!line.hit) {
           // A metal hook or spear can travel underwater. Other tools
           // cast from the surface when the racer is wading at the bank.
           const wet = /harpoon|spear|grappl|grapnel/.test(kit);
-          if (!wet && line.head.y >= water) line.head.y = water - 1;
+          if (!land && !wet && line.head.y >= water) line.head.y = water - 1;
           const dx = line.aim.x - line.head.x, dy = line.aim.y - line.head.y;
           const step = Math.min(1, 1250 * physicsStep / Math.max(1, Math.hypot(dx, dy)));
           const end = { x: line.head.x + dx * step, y: line.head.y + dy * step };
-          line.hit = sky.castLine(line.head, end, [...props, ...crossings[i]], wet, physicsStep);
+          line.hit = sky ? sky.castLine(line.head, end, [...props, ...crossings[i]], wet, physicsStep)
+            : castCliff(r, line.head, end);
           line.head = line.hit?.point ?? end;
           if (!line.hit) {
             if (step === 1) {
@@ -4470,23 +4515,27 @@ export function river(
             const x = line.head.x - center.x, y = line.head.y - center.y;
             line.local = { x: x * Math.cos(a) - y * Math.sin(a), y: x * Math.sin(a) + y * Math.cos(a) };
           }
-          newLines.push(line);
-          creditUse(i, line.tool);
+          if (!land || props.includes(line.tool)) newLines.push(line);
+          if (!land) creditUse(i, line.tool);
         }
         const { item, top } = line.hit;
         if (!followAnchor(line)) {
           r.tether = undefined;
           return;
         }
-        const exiting = !line.binding && !item && top.y === bank;
-        const dx = exiting ? 0 : (item ? line.head.x : top.x) - pos.x;
+        // Wait for actual upward travel before awarding a landscape use.
+        // The caster stops a capsule radius short of a solid wall.
+        if (land && line.origin.y - pos.y >= 12) creditUse(i, line.tool);
+        const exiting = !land && !line.binding && !item && top.y === bank;
+        const offset = land && !line.binding && !item ? Math.sign(top.x - line.origin.x) * 15 : 0;
+        const dx = exiting ? 0 : (item ? line.head.x : top.x - offset) - pos.x;
         const dy = (item ? line.head.y + 25 : top.y - (exiting ? 30 : 24)) - pos.y;
         const d = Math.hypot(dx, dy);
         line.ticks++;
         if (d < 2 || (item && d < 36) ||
             line.ticks > 4 / physicsStep || pos.y + 24 < r.rested - ascent) {
           finishShot(r, line, "closed");
-          if (d < 2 && !item && !exiting) r.body.setTranslation({x: top.x, y: top.y - 24}, true);
+          if (!land && d < 2 && !item && !exiting) r.body.setTranslation({x: top.x, y: top.y - 24}, true);
           r.tether = undefined;
           r.body.setLinvel({ x: 0, y: 0 }, true);
         } else {
