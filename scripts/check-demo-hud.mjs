@@ -18,6 +18,27 @@ function checkMap({ marks, dots, bounds: { left, top, width, height } }) {
   }
 }
 
+async function checkResults(page, round) {
+  await page.waitForFunction(
+    (round) =>
+      window.demoAudit.error ||
+      document.querySelector("header strong").textContent === "Round " + round + " complete",
+    round,
+    { timeout: 180000 },
+  );
+  assert.equal(await page.evaluate(() => window.demoAudit.error), undefined);
+  const cards = await page.locator("#standings article:visible").allInnerTexts();
+  assert.equal(cards.length, 6);
+  for (const label of cards) {
+    assert.match(label, /#[1-6] \d+\.\d{3}s|Missed/);
+    assert.doesNotMatch(label, /★|\bpts?\b|points|maker/i);
+  }
+  const count = cards.filter((label) => /#[1-6] /.test(label)).length;
+  assert.ok(count > 0 && cards.some((label) => label.includes("#1 ")));
+  assert.equal(await page.innerText("time"), count + "/6 finished");
+  return page.innerText("#nextMapSeed");
+}
+
 const server = process.env.SITE
   ? undefined
   : await preview({
@@ -123,15 +144,9 @@ try {
       /Used [12]\/3/.test(card.innerText),
     ),
   );
-  await page.waitForFunction(
-    () =>
-      window.demoAudit.error ||
-      document.querySelector("header strong").textContent.includes("CPU P2 builds next"),
-    undefined,
-    { timeout: 150000 },
-  );
-  assert.equal(await page.innerText("time"), "6/6 finished");
-  // Allow Demo to rotate the maker and draw a fresh landscape itself.
+  assert.match(await page.innerText("time"), /^↑ \d+s$/);
+  const announced = await checkResults(page, 1);
+  // Let Demo advance itself to the map announced at the previous result.
   await page.waitForFunction(
     () =>
       window.demoAudit.error ||
@@ -140,7 +155,10 @@ try {
     { timeout: 150000 },
   );
   assert.equal(await page.evaluate(() => window.demoAudit.error), undefined);
-  const nextMap = generateTerrain(Number((await seed.innerText()).match(/\d+/)[0]), bank, gap);
+  const secondSeed = Number((await seed.innerText()).match(/\d+/)[0]);
+  assert.notEqual(secondSeed, 294336, "Unlocked Demo repeated the first draw");
+  assert.equal(announced, "Next seed " + secondSeed);
+  const nextMap = generateTerrain(secondSeed, bank, gap);
   const land = nextMap.landscape;
   // Compare the painted exact position with the generated final platform.
   // It must actually be inside the camera, even near the lowest finish.
@@ -167,23 +185,13 @@ try {
   );
   assert.equal(await page.evaluate(() => window.demoAudit.error), undefined);
   checkMap(await page.evaluate(() => window.raceMap));
-  assert.match(await cards.nth(1).innerText(), /P2 ★/);
-  assert.equal(await page.innerText("time"), "Untimed");
-  const secondSeed = await seed.innerText();
-  assert.doesNotMatch(secondSeed, /294336/, "Unlocked Demo repeated the first draw");
+  assert.match(await page.innerText("time"), /^[↑↓] \d+s$/);
   await page.screenshot({ path: "test-results/demo-round-2-finish.png" });
-  await page.waitForFunction(
-    () =>
-      window.demoAudit.error ||
-      document.querySelector("header strong").textContent.includes("CPU P3 builds next"),
-    undefined,
-    { timeout: 120000 },
-  );
+  await checkResults(page, 2);
   const audit = await page.evaluate(() => window.demoAudit);
   assert.equal(audit.error, undefined);
   assert.ok(audit.changes.every((n) => n > 0));
-  assert.equal(await page.innerText("time"), "6/6 finished");
-  // A shared maker layout that predates one-use chalk must still have
+  // A shared layout that predates one-use chalk must still have
   // usable landings and its original objective when admitted to a race.
   for (const generation of [6, 7, 8, 9, 10]) {
     const saved = new URL(site);
