@@ -1,9 +1,14 @@
 # Terrain 04 · Prospective specification v1
 
+The original registration is `6093ec4c`. The generation-12 dispatch and
+world-coordinate verification wording was clarified after the deterministic
+discovery draw and before any outcomes were collected. The candidate geometry,
+metrics and decision rules are unchanged. No fresh IDs have been drawn.
+
 ## Candidate
 
-Reproduce the held v10 geometry exactly, using a new isolated generation for
-the implementation if approved. [The retained patch](../terrain-02/acceptance/trial-v10.patch)
+Reproduce the held v10 geometry exactly using isolated generation 12 after
+signed v2 approval. [The retained patch](../terrain-02/acceptance/trial-v10.patch)
 is the geometry reference. Public live remains v7 until acceptance and release.
 Use the existing three-phase function and change only `[0,92,116]` to
 `[24,104,124]`. The first landing remains 608 units wide and the higher decks
@@ -12,10 +17,15 @@ Check inclusive containment, four units of margin on higher decks, real
 colliders and the flag. Retain the full creek, log, bank, bed, random draws,
 spawn, in-race creation, movement, input and finish rules.
 
-The isolated generation needs explicit dispatch, multi-digit decoding and a
-matching scene rebuild. Reject unshipped versions in public builds and preserve
-legacy v4–7 replay. Compare generated terrain at every six-profile, seven-width,
-three-phase combination with v10. Use the test-only empty hash and six stock
+Generation 12 needs explicit dispatch, multi-digit decoding and a matching scene
+rebuild. Reserve v8–11 as offline versions and reject them in public decoding.
+Preserve legacy v4–7 replay. Compare generated world coordinates against v10 for
+every six-profile, seven-width, three-phase combination, including path, banks,
+solids, shelf bearings and colliders, start, ledges and flag. Version metadata
+alone may differ. Verify equal physical progress at identical world coordinates
+when checking the moving-flag distance. Two prior local v10 rehearsals passed
+with normalized coordinates. They remain local evidence only.
+Use the test-only empty hash and six stock
 CPUs with both timers off. Verify opening state at GO and the same seed across
 builds. No maker, placed props, objectives or changes to CPU behavior.
 

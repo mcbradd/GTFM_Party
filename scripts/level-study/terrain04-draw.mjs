@@ -12,7 +12,7 @@ if (stage === 'fresh') {
   // This file is recorded after independent signoffs and native verification.
   const auth = JSON.parse(read('fresh-authorization.json'));
   assert.equal(auth.protocolSha256, textHash('protocol.md'));
-  assert.equal(auth.specSha256, textHash('spec-v1.md'));
+  assert.equal(auth.specSha256, textHash('spec-v2.md'));
   assert.match(auth.implementation, /^[0-9a-f]{40}$/);
   assert.deepEqual([...new Set(auth.reviews.map(r => r.role))].sort(), ['art', 'design', 'programming']);
   for (const r of auth.reviews) assert.match(r.commit, /^[0-9a-f]{40}$/);
