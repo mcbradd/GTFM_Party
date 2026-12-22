@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { demoCamera } from "../src/games/edition/demoCamera.ts";
 import { raceTags } from "../src/games/edition/raceTags.ts";
+import { bank, gap, generateTerrain } from "../src/games/edition/terrain.ts";
 
 // Photo 1, measured relative to the right-hand lip. P3's overhead
 // number used to cover the platform just as they approached from below.
@@ -10,28 +11,55 @@ const scene = {
   bounds: { left: -120, right: 3460 },
   terrain: { shelves: [shelf], ledges: [] },
   flag: { x: 3150, y: -2430 },
-  racers: [[0, 0], [327, -40], [315, 62], [0, 0], [58, 0], [0, 0]].map(([x, y]) => ({
-    finished: !x, fuel: [], body: { translation: () => ({ x: shelf.x + x, y: shelf.y + y }) },
+  racers: [
+    [0, 0],
+    [327, -40],
+    [315, 62],
+    [0, 0],
+    [58, 0],
+    [0, 0],
+  ].map(([x, y]) => ({
+    finished: !x,
+    fuel: [],
+    body: { translation: () => ({ x: shelf.x + x, y: shelf.y + y }) },
   })),
 };
 const tags = raceTags(scene, [], shelf.y - 160);
-assert.deepEqual(tags.map(t => t.i), [1, 2, 4]);
+assert.deepEqual(
+  tags.map((t) => t.i),
+  [1, 2, 4],
+);
 function checkTags(tags) {
   for (const tag of tags) {
     for (const edge of scene.terrain.shelves)
-      assert.ok(tag.x + tag.right <= edge.x || tag.x - tag.left >= edge.x + edge.width ||
-        tag.y + tag.height < edge.y - 1 || tag.y - tag.height > edge.y + 22, "Badge covered a landing edge");
-    assert.ok(tags.every(t => t === tag || Math.hypot(t.x - tag.x, t.y - tag.y) >= t.height + tag.height));
+      assert.ok(
+        tag.x + tag.right <= edge.x ||
+          tag.x - tag.left >= edge.x + edge.width ||
+          tag.y + tag.height < edge.y - 1 ||
+          tag.y - tag.height > edge.y + 22,
+        "Badge covered a landing edge",
+      );
+    assert.ok(
+      tags.every((t) => t === tag || Math.hypot(t.x - tag.x, t.y - tag.y) >= t.height + tag.height),
+    );
   }
 }
 checkTags(tags);
 scene.terrain.shelves.push({ ...shelf, y: -1068 }, { ...shelf, y: -932 });
 for (const unit of [1, 2, 5]) {
   for (const y of [0, 18, 36, 44, 62, 89]) {
-    const crowded = { ...scene, racers: Array.from({ length: 6 }, () => ({
-      fuel: [], body: { translation: () => ({ x: shelf.x + 305, y: shelf.y + y }) },
-    })) };
-    const view = { left: 3000 - 440 * unit, right: 3000 + 440 * unit, bottom: shelf.y + 160 * unit };
+    const crowded = {
+      ...scene,
+      racers: Array.from({ length: 6 }, () => ({
+        fuel: [],
+        body: { translation: () => ({ x: shelf.x + 305, y: shelf.y + y }) },
+      })),
+    };
+    const view = {
+      left: 3000 - 440 * unit,
+      right: 3000 + 440 * unit,
+      bottom: shelf.y + 160 * unit,
+    };
     const group = raceTags(crowded, [], shelf.y - 160 * unit, view, unit);
     assert.equal(group.length, 6);
     checkTags(group);
@@ -94,3 +122,30 @@ for (const p of [last, { x: flag.x - 67, y: flag.y - 38 }]) {
 console.log(
   "Demo held inside the margins, eased at the edge and kept the leaders framed at 30/60/120 fps.",
 );
+
+// Anchor the difficult split to generated contact points. A leader may
+// be diving below the former map bottom as a rival reaches the high finish.
+for (const seed of [0, 1, 6, 294336, 393215]) {
+  const { landscape: land, flag, start } = generateTerrain(seed, bank, gap);
+  const swim = { x: (land.lake.left + land.lake.right) / 2, y: land.lake.floor - 24 };
+  const hill = land.challenges.find((c) => c.kind === "hill");
+  const crest = { x: hill.left + 5, y: hill.y - 24 };
+  const finish = { x: flag.x - 46, y: land.finish.y - 24 };
+  for (const [width, height] of [
+    [468, 186],
+    [250, 320],
+    [900, 360],
+  ]) {
+    const view = { width, height, maxScale: 3, centerY: height / 2 };
+    const camera = demoCamera();
+    for (const group of [[start], [start, swim, crest], [crest, swim, finish], [finish]]) {
+      const ending = group.includes(finish);
+      const shot = camera(group, view, 1 / 60, ending ? flag : undefined);
+      for (const p of ending ? [...group, { x: flag.x - 67, y: flag.y - 38 }] : group) {
+        assert.ok((Math.abs(p.x - shot.x) + 24) * shot.scale <= width / 2 + 0.001);
+        assert.ok((Math.abs(p.y - shot.y) + 32) * shot.scale <= height / 2 + 0.001);
+      }
+    }
+  }
+}
+console.log("Generated starts, lakes, split leaders and high and low finishes framed.");
