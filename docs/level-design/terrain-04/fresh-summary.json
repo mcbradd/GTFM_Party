@@ -1,0 +1,6292 @@
+{
+  "live -> original": {
+    "anchor": "fresh-live",
+    "base": "fresh-live",
+    "trial": "fresh-original",
+    "scheduled": 1008,
+    "joint": 980,
+    "stats": [
+      {
+        "fixed": 577,
+        "own": 577,
+        "full": 161,
+        "wet": [
+          348829,
+          869769
+        ],
+        "swimmers": [
+          3407,
+          5289
+        ],
+        "long": [
+          813,
+          4409
+        ],
+        "supports": [
+          2428,
+          314
+        ],
+        "sides": {
+          "left": 1505,
+          "right": 4375,
+          "other": 0
+        },
+        "both": 867,
+        "medianFirst": 3969.5,
+        "medianLast": 4947.5,
+        "meanSpread": 1166.869387755102,
+        "meanFirstSecond": 42.32551020408163
+      },
+      {
+        "fixed": 390,
+        "own": 375,
+        "full": 160,
+        "wet": [
+          348829,
+          868405
+        ],
+        "swimmers": [
+          3407,
+          5289
+        ],
+        "long": [
+          813,
+          4409
+        ],
+        "supports": [
+          2428,
+          314
+        ],
+        "sides": {
+          "left": 784,
+          "right": 5096,
+          "other": 0
+        },
+        "both": 640,
+        "medianFirst": 3939,
+        "medianLast": 4918,
+        "meanSpread": 1150.7285714285715,
+        "meanFirstSecond": 39.060204081632655
+      }
+    ],
+    "outcomes": {
+      "fixed": {
+        "gain": 24,
+        "loss": 211,
+        "both": 366,
+        "neither": 407
+      },
+      "own": {
+        "gain": 19,
+        "loss": 221,
+        "both": 356,
+        "neither": 412
+      },
+      "ownGainsFixedClose": 18,
+      "ownGainsSurvivingFixed": 18,
+      "ownGainsLaterFirst": 9,
+      "turns": [
+        {
+          "fixed": {
+            "gain": 4,
+            "loss": 39,
+            "both": 62,
+            "neither": 63
+          },
+          "own": {
+            "gain": 4,
+            "loss": 41,
+            "both": 60,
+            "neither": 63
+          }
+        },
+        {
+          "fixed": {
+            "gain": 1,
+            "loss": 32,
+            "both": 63,
+            "neither": 72
+          },
+          "own": {
+            "gain": 1,
+            "loss": 38,
+            "both": 57,
+            "neither": 72
+          }
+        },
+        {
+          "fixed": {
+            "gain": 6,
+            "loss": 31,
+            "both": 67,
+            "neither": 64
+          },
+          "own": {
+            "gain": 3,
+            "loss": 33,
+            "both": 65,
+            "neither": 67
+          }
+        },
+        {
+          "fixed": {
+            "gain": 4,
+            "loss": 42,
+            "both": 54,
+            "neither": 68
+          },
+          "own": {
+            "gain": 4,
+            "loss": 42,
+            "both": 54,
+            "neither": 68
+          }
+        },
+        {
+          "fixed": {
+            "gain": 4,
+            "loss": 34,
+            "both": 62,
+            "neither": 68
+          },
+          "own": {
+            "gain": 2,
+            "loss": 34,
+            "both": 62,
+            "neither": 70
+          }
+        },
+        {
+          "fixed": {
+            "gain": 5,
+            "loss": 33,
+            "both": 58,
+            "neither": 72
+          },
+          "own": {
+            "gain": 5,
+            "loss": 33,
+            "both": 58,
+            "neither": 72
+          }
+        }
+      ]
+    },
+    "stalls": [
+      [
+        37634,
+        4
+      ]
+    ],
+    "severe": [
+      {
+        "room": 34580,
+        "turn": 6,
+        "seat": 2,
+        "delay": 847
+      },
+      {
+        "room": 39961,
+        "turn": 4,
+        "seat": 5,
+        "delay": 572
+      },
+      {
+        "room": 43393,
+        "turn": 4,
+        "seat": 5,
+        "delay": 474
+      },
+      {
+        "room": 46638,
+        "turn": 6,
+        "seat": 4,
+        "delay": 557
+      },
+      {
+        "room": 48093,
+        "turn": 6,
+        "seat": 1,
+        "delay": 579
+      },
+      {
+        "room": 49510,
+        "turn": 2,
+        "seat": 4,
+        "delay": 565
+      },
+      {
+        "room": 61732,
+        "turn": 4,
+        "seat": 2,
+        "delay": 439
+      }
+    ],
+    "meanDelay": -33.16938775510204,
+    "slowDelay": -36.01349693251534,
+    "interval": [
+      [
+        -0.21329365079365079,
+        -0.15773809523809523
+      ],
+      [
+        -0.22817460317460317,
+        -0.17261904761904762
+      ]
+    ],
+    "longRateChange": [
+      0,
+      0
+    ],
+    "turnLongRateChange": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ]
+  },
+  "live -> v9": {
+    "anchor": "fresh-live",
+    "base": "fresh-live",
+    "trial": "fresh-prior9",
+    "scheduled": 1008,
+    "joint": 949,
+    "stats": [
+      {
+        "fixed": 577,
+        "own": 577,
+        "full": 161,
+        "wet": [
+          340756,
+          845810
+        ],
+        "swimmers": [
+          3310,
+          5122
+        ],
+        "long": [
+          793,
+          4275
+        ],
+        "supports": [
+          2343,
+          297
+        ],
+        "sides": {
+          "left": 1467,
+          "right": 4227,
+          "other": 0
+        },
+        "both": 838,
+        "medianFirst": 3969,
+        "medianLast": 4940,
+        "meanSpread": 1171.3108535300316,
+        "meanFirstSecond": 42.20021074815595
+      },
+      {
+        "fixed": 526,
+        "own": 567,
+        "full": 153,
+        "wet": [
+          341452,
+          636667
+        ],
+        "swimmers": [
+          3310,
+          4992
+        ],
+        "long": [
+          793,
+          3872
+        ],
+        "supports": [
+          2343,
+          438
+        ],
+        "sides": {
+          "left": 1480,
+          "right": 4214,
+          "other": 0
+        },
+        "both": 843,
+        "medianFirst": 3968,
+        "medianLast": 4961,
+        "meanSpread": 1158.0463645943098,
+        "meanFirstSecond": 41.75763962065332
+      }
+    ],
+    "outcomes": {
+      "fixed": {
+        "gain": 44,
+        "loss": 95,
+        "both": 482,
+        "neither": 387
+      },
+      "own": {
+        "gain": 54,
+        "loss": 64,
+        "both": 513,
+        "neither": 377
+      },
+      "ownGainsFixedClose": 34,
+      "ownGainsSurvivingFixed": 34,
+      "ownGainsLaterFirst": 31,
+      "turns": [
+        {
+          "fixed": {
+            "gain": 13,
+            "loss": 20,
+            "both": 81,
+            "neither": 54
+          },
+          "own": {
+            "gain": 14,
+            "loss": 13,
+            "both": 88,
+            "neither": 53
+          }
+        },
+        {
+          "fixed": {
+            "gain": 3,
+            "loss": 16,
+            "both": 79,
+            "neither": 70
+          },
+          "own": {
+            "gain": 3,
+            "loss": 6,
+            "both": 89,
+            "neither": 70
+          }
+        },
+        {
+          "fixed": {
+            "gain": 7,
+            "loss": 14,
+            "both": 84,
+            "neither": 63
+          },
+          "own": {
+            "gain": 13,
+            "loss": 11,
+            "both": 87,
+            "neither": 57
+          }
+        },
+        {
+          "fixed": {
+            "gain": 5,
+            "loss": 9,
+            "both": 87,
+            "neither": 67
+          },
+          "own": {
+            "gain": 7,
+            "loss": 4,
+            "both": 92,
+            "neither": 65
+          }
+        },
+        {
+          "fixed": {
+            "gain": 5,
+            "loss": 21,
+            "both": 75,
+            "neither": 67
+          },
+          "own": {
+            "gain": 7,
+            "loss": 18,
+            "both": 78,
+            "neither": 65
+          }
+        },
+        {
+          "fixed": {
+            "gain": 11,
+            "loss": 15,
+            "both": 76,
+            "neither": 66
+          },
+          "own": {
+            "gain": 10,
+            "loss": 12,
+            "both": 79,
+            "neither": 67
+          }
+        }
+      ]
+    },
+    "stalls": [
+      [
+        33612,
+        4
+      ],
+      [
+        42110,
+        3
+      ],
+      [
+        42279,
+        6
+      ],
+      [
+        43547,
+        1
+      ],
+      [
+        46638,
+        6
+      ],
+      [
+        52913,
+        4
+      ],
+      [
+        58370,
+        2
+      ],
+      [
+        61729,
+        5
+      ],
+      [
+        64237,
+        3
+      ],
+      [
+        64329,
+        2
+      ]
+    ],
+    "severe": [
+      {
+        "room": 33612,
+        "turn": 1,
+        "seat": 5,
+        "delay": 649
+      },
+      {
+        "room": 34448,
+        "turn": 5,
+        "seat": 4,
+        "delay": 414
+      },
+      {
+        "room": 34589,
+        "turn": 2,
+        "seat": 2,
+        "delay": 577
+      },
+      {
+        "room": 34589,
+        "turn": 6,
+        "seat": 3,
+        "delay": 491
+      },
+      {
+        "room": 34789,
+        "turn": 5,
+        "seat": 4,
+        "delay": 820
+      },
+      {
+        "room": 36080,
+        "turn": 1,
+        "seat": 6,
+        "delay": 465
+      },
+      {
+        "room": 36080,
+        "turn": 2,
+        "seat": 5,
+        "delay": 803
+      },
+      {
+        "room": 36080,
+        "turn": 4,
+        "seat": 6,
+        "delay": 1121
+      },
+      {
+        "room": 36080,
+        "turn": 5,
+        "seat": 5,
+        "delay": 590
+      },
+      {
+        "room": 36552,
+        "turn": 3,
+        "seat": 3,
+        "delay": 506
+      },
+      {
+        "room": 36942,
+        "turn": 1,
+        "seat": 4,
+        "delay": 676
+      },
+      {
+        "room": 37289,
+        "turn": 5,
+        "seat": 2,
+        "delay": 676
+      },
+      {
+        "room": 37847,
+        "turn": 4,
+        "seat": 5,
+        "delay": 444
+      },
+      {
+        "room": 38455,
+        "turn": 2,
+        "seat": 1,
+        "delay": 575
+      },
+      {
+        "room": 39152,
+        "turn": 3,
+        "seat": 1,
+        "delay": 1050
+      },
+      {
+        "room": 39225,
+        "turn": 2,
+        "seat": 1,
+        "delay": 1122
+      },
+      {
+        "room": 39543,
+        "turn": 1,
+        "seat": 3,
+        "delay": 484
+      },
+      {
+        "room": 41202,
+        "turn": 1,
+        "seat": 5,
+        "delay": 408
+      },
+      {
+        "room": 41202,
+        "turn": 4,
+        "seat": 1,
+        "delay": 652
+      },
+      {
+        "room": 41595,
+        "turn": 1,
+        "seat": 3,
+        "delay": 398
+      },
+      {
+        "room": 41595,
+        "turn": 3,
+        "seat": 1,
+        "delay": 420
+      },
+      {
+        "room": 41595,
+        "turn": 3,
+        "seat": 4,
+        "delay": 413
+      },
+      {
+        "room": 41595,
+        "turn": 3,
+        "seat": 6,
+        "delay": 375
+      },
+      {
+        "room": 41719,
+        "turn": 2,
+        "seat": 1,
+        "delay": 957
+      },
+      {
+        "room": 41719,
+        "turn": 4,
+        "seat": 1,
+        "delay": 402
+      },
+      {
+        "room": 42385,
+        "turn": 1,
+        "seat": 3,
+        "delay": 769
+      },
+      {
+        "room": 42821,
+        "turn": 6,
+        "seat": 2,
+        "delay": 547
+      },
+      {
+        "room": 43228,
+        "turn": 5,
+        "seat": 4,
+        "delay": 673
+      },
+      {
+        "room": 43393,
+        "turn": 1,
+        "seat": 2,
+        "delay": 846
+      },
+      {
+        "room": 43406,
+        "turn": 5,
+        "seat": 1,
+        "delay": 361
+      },
+      {
+        "room": 44449,
+        "turn": 6,
+        "seat": 2,
+        "delay": 707
+      },
+      {
+        "room": 44738,
+        "turn": 3,
+        "seat": 3,
+        "delay": 457
+      },
+      {
+        "room": 45380,
+        "turn": 3,
+        "seat": 3,
+        "delay": 652
+      },
+      {
+        "room": 45574,
+        "turn": 4,
+        "seat": 2,
+        "delay": 382
+      },
+      {
+        "room": 45801,
+        "turn": 4,
+        "seat": 4,
+        "delay": 416
+      },
+      {
+        "room": 46002,
+        "turn": 1,
+        "seat": 4,
+        "delay": 628
+      },
+      {
+        "room": 46002,
+        "turn": 3,
+        "seat": 6,
+        "delay": 517
+      },
+      {
+        "room": 46771,
+        "turn": 6,
+        "seat": 1,
+        "delay": 658
+      },
+      {
+        "room": 46950,
+        "turn": 2,
+        "seat": 3,
+        "delay": 604
+      },
+      {
+        "room": 46950,
+        "turn": 5,
+        "seat": 4,
+        "delay": 578
+      },
+      {
+        "room": 47149,
+        "turn": 1,
+        "seat": 1,
+        "delay": 623
+      },
+      {
+        "room": 48093,
+        "turn": 1,
+        "seat": 5,
+        "delay": 383
+      },
+      {
+        "room": 48093,
+        "turn": 5,
+        "seat": 4,
+        "delay": 682
+      },
+      {
+        "room": 48362,
+        "turn": 5,
+        "seat": 3,
+        "delay": 417
+      },
+      {
+        "room": 48584,
+        "turn": 6,
+        "seat": 5,
+        "delay": 415
+      },
+      {
+        "room": 49673,
+        "turn": 5,
+        "seat": 5,
+        "delay": 498
+      },
+      {
+        "room": 50252,
+        "turn": 6,
+        "seat": 6,
+        "delay": 401
+      },
+      {
+        "room": 50341,
+        "turn": 1,
+        "seat": 4,
+        "delay": 476
+      },
+      {
+        "room": 52165,
+        "turn": 3,
+        "seat": 4,
+        "delay": 408
+      },
+      {
+        "room": 52294,
+        "turn": 2,
+        "seat": 3,
+        "delay": 1218
+      },
+      {
+        "room": 52714,
+        "turn": 4,
+        "seat": 3,
+        "delay": 435
+      },
+      {
+        "room": 52714,
+        "turn": 4,
+        "seat": 4,
+        "delay": 366
+      },
+      {
+        "room": 53496,
+        "turn": 2,
+        "seat": 1,
+        "delay": 718
+      },
+      {
+        "room": 53649,
+        "turn": 2,
+        "seat": 4,
+        "delay": 382
+      },
+      {
+        "room": 54190,
+        "turn": 1,
+        "seat": 4,
+        "delay": 429
+      },
+      {
+        "room": 54246,
+        "turn": 1,
+        "seat": 2,
+        "delay": 382
+      },
+      {
+        "room": 54677,
+        "turn": 4,
+        "seat": 2,
+        "delay": 546
+      },
+      {
+        "room": 54770,
+        "turn": 6,
+        "seat": 6,
+        "delay": 844
+      },
+      {
+        "room": 54948,
+        "turn": 3,
+        "seat": 3,
+        "delay": 415
+      },
+      {
+        "room": 55580,
+        "turn": 6,
+        "seat": 1,
+        "delay": 376
+      },
+      {
+        "room": 55636,
+        "turn": 5,
+        "seat": 6,
+        "delay": 391
+      },
+      {
+        "room": 56630,
+        "turn": 1,
+        "seat": 4,
+        "delay": 449
+      },
+      {
+        "room": 56630,
+        "turn": 6,
+        "seat": 1,
+        "delay": 487
+      },
+      {
+        "room": 56630,
+        "turn": 6,
+        "seat": 2,
+        "delay": 577
+      },
+      {
+        "room": 57331,
+        "turn": 2,
+        "seat": 4,
+        "delay": 367
+      },
+      {
+        "room": 57584,
+        "turn": 3,
+        "seat": 3,
+        "delay": 470
+      },
+      {
+        "room": 58094,
+        "turn": 5,
+        "seat": 5,
+        "delay": 381
+      },
+      {
+        "room": 58810,
+        "turn": 5,
+        "seat": 1,
+        "delay": 397
+      },
+      {
+        "room": 59086,
+        "turn": 6,
+        "seat": 1,
+        "delay": 434
+      },
+      {
+        "room": 59153,
+        "turn": 5,
+        "seat": 5,
+        "delay": 660
+      },
+      {
+        "room": 59444,
+        "turn": 6,
+        "seat": 1,
+        "delay": 385
+      },
+      {
+        "room": 60042,
+        "turn": 1,
+        "seat": 2,
+        "delay": 507
+      },
+      {
+        "room": 60042,
+        "turn": 3,
+        "seat": 2,
+        "delay": 1289
+      },
+      {
+        "room": 60042,
+        "turn": 3,
+        "seat": 4,
+        "delay": 963
+      },
+      {
+        "room": 60680,
+        "turn": 2,
+        "seat": 5,
+        "delay": 541
+      },
+      {
+        "room": 61729,
+        "turn": 3,
+        "seat": 3,
+        "delay": 595
+      },
+      {
+        "room": 62043,
+        "turn": 4,
+        "seat": 3,
+        "delay": 410
+      },
+      {
+        "room": 62681,
+        "turn": 1,
+        "seat": 2,
+        "delay": 456
+      },
+      {
+        "room": 62681,
+        "turn": 3,
+        "seat": 4,
+        "delay": 368
+      },
+      {
+        "room": 62776,
+        "turn": 1,
+        "seat": 1,
+        "delay": 705
+      },
+      {
+        "room": 62776,
+        "turn": 1,
+        "seat": 4,
+        "delay": 498
+      },
+      {
+        "room": 63905,
+        "turn": 5,
+        "seat": 3,
+        "delay": 610
+      },
+      {
+        "room": 63905,
+        "turn": 6,
+        "seat": 4,
+        "delay": 419
+      },
+      {
+        "room": 64293,
+        "turn": 1,
+        "seat": 5,
+        "delay": 514
+      },
+      {
+        "room": 64396,
+        "turn": 3,
+        "seat": 5,
+        "delay": 396
+      },
+      {
+        "room": 64412,
+        "turn": 6,
+        "seat": 1,
+        "delay": 405
+      },
+      {
+        "room": 64844,
+        "turn": 1,
+        "seat": 6,
+        "delay": 412
+      },
+      {
+        "room": 65093,
+        "turn": 1,
+        "seat": 4,
+        "delay": 778
+      },
+      {
+        "room": 65161,
+        "turn": 1,
+        "seat": 4,
+        "delay": 827
+      },
+      {
+        "room": 65161,
+        "turn": 6,
+        "seat": 3,
+        "delay": 493
+      }
+    ],
+    "meanDelay": -7.521426062521953,
+    "slowDelay": -15.558080808080808,
+    "interval": [
+      [
+        -0.0763888888888889,
+        -0.0248015873015873
+      ],
+      [
+        -0.03373015873015873,
+        0.012896825396825396
+      ]
+    ],
+    "longRateChange": [
+      0,
+      -0.07077625570776255
+    ],
+    "turnLongRateChange": [
+      [
+        0,
+        -0.0823293172690763
+      ],
+      [
+        0,
+        -0.044715447154471545
+      ],
+      [
+        0,
+        -0.058333333333333334
+      ],
+      [
+        0,
+        -0.08602150537634409
+      ],
+      [
+        0,
+        -0.06427015250544663
+      ],
+      [
+        0,
+        -0.09050772626931568
+      ]
+    ]
+  },
+  "live -> v10": {
+    "anchor": "fresh-live",
+    "base": "fresh-live",
+    "trial": "fresh-trial10",
+    "scheduled": 1008,
+    "joint": 980,
+    "stats": [
+      {
+        "fixed": 577,
+        "own": 577,
+        "full": 161,
+        "wet": [
+          349837,
+          870075
+        ],
+        "swimmers": [
+          3416,
+          5289
+        ],
+        "long": [
+          818,
+          4409
+        ],
+        "supports": [
+          2418,
+          314
+        ],
+        "sides": {
+          "left": 1503,
+          "right": 4377,
+          "other": 0
+        },
+        "both": 866,
+        "medianFirst": 3969,
+        "medianLast": 4943.5,
+        "meanSpread": 1164.0816326530612,
+        "meanFirstSecond": 42.29387755102041
+      },
+      {
+        "fixed": 626,
+        "own": 652,
+        "full": 160,
+        "wet": [
+          349837,
+          870658
+        ],
+        "swimmers": [
+          3416,
+          5288
+        ],
+        "long": [
+          818,
+          4409
+        ],
+        "supports": [
+          2418,
+          314
+        ],
+        "sides": {
+          "left": 1805,
+          "right": 4075,
+          "other": 0
+        },
+        "both": 920,
+        "medianFirst": 3968,
+        "medianLast": 4942.5,
+        "meanSpread": 1164.1173469387754,
+        "meanFirstSecond": 41.487755102040815
+      }
+    ],
+    "outcomes": {
+      "fixed": {
+        "gain": 73,
+        "loss": 24,
+        "both": 553,
+        "neither": 358
+      },
+      "own": {
+        "gain": 90,
+        "loss": 15,
+        "both": 562,
+        "neither": 341
+      },
+      "ownGainsFixedClose": 72,
+      "ownGainsSurvivingFixed": 72,
+      "ownGainsLaterFirst": 61,
+      "turns": [
+        {
+          "fixed": {
+            "gain": 9,
+            "loss": 3,
+            "both": 98,
+            "neither": 58
+          },
+          "own": {
+            "gain": 11,
+            "loss": 1,
+            "both": 100,
+            "neither": 56
+          }
+        },
+        {
+          "fixed": {
+            "gain": 14,
+            "loss": 4,
+            "both": 91,
+            "neither": 59
+          },
+          "own": {
+            "gain": 15,
+            "loss": 3,
+            "both": 92,
+            "neither": 58
+          }
+        },
+        {
+          "fixed": {
+            "gain": 9,
+            "loss": 6,
+            "both": 92,
+            "neither": 61
+          },
+          "own": {
+            "gain": 15,
+            "loss": 3,
+            "both": 95,
+            "neither": 55
+          }
+        },
+        {
+          "fixed": {
+            "gain": 15,
+            "loss": 2,
+            "both": 94,
+            "neither": 57
+          },
+          "own": {
+            "gain": 16,
+            "loss": 3,
+            "both": 93,
+            "neither": 56
+          }
+        },
+        {
+          "fixed": {
+            "gain": 8,
+            "loss": 7,
+            "both": 89,
+            "neither": 64
+          },
+          "own": {
+            "gain": 13,
+            "loss": 4,
+            "both": 92,
+            "neither": 59
+          }
+        },
+        {
+          "fixed": {
+            "gain": 18,
+            "loss": 2,
+            "both": 89,
+            "neither": 59
+          },
+          "own": {
+            "gain": 20,
+            "loss": 1,
+            "both": 90,
+            "neither": 57
+          }
+        }
+      ]
+    },
+    "stalls": [
+      [
+        54190,
+        4
+      ]
+    ],
+    "severe": [
+      {
+        "room": 46002,
+        "turn": 2,
+        "seat": 4,
+        "delay": 498
+      },
+      {
+        "room": 59086,
+        "turn": 6,
+        "seat": 6,
+        "delay": 813
+      },
+      {
+        "room": 59783,
+        "turn": 6,
+        "seat": 4,
+        "delay": 933
+      },
+      {
+        "room": 60211,
+        "turn": 6,
+        "seat": 2,
+        "delay": 488
+      }
+    ],
+    "meanDelay": 2.103061224489796,
+    "slowDelay": 1.7536945812807883,
+    "interval": [
+      [
+        0.030753968253968252,
+        0.06547619047619048
+      ],
+      [
+        0.05555555555555555,
+        0.09325396825396826
+      ]
+    ],
+    "longRateChange": [
+      0,
+      0
+    ],
+    "turnLongRateChange": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ]
+  },
+  "live -> v11": {
+    "anchor": "fresh-live",
+    "base": "fresh-live",
+    "trial": "fresh-actual11",
+    "scheduled": 1008,
+    "joint": 980,
+    "stats": [
+      {
+        "fixed": 577,
+        "own": 577,
+        "full": 161,
+        "wet": [
+          348862,
+          869570
+        ],
+        "swimmers": [
+          3408,
+          5290
+        ],
+        "long": [
+          815,
+          4409
+        ],
+        "supports": [
+          2428,
+          314
+        ],
+        "sides": {
+          "left": 1505,
+          "right": 4375,
+          "other": 0
+        },
+        "both": 866,
+        "medianFirst": 3970.5,
+        "medianLast": 4943.5,
+        "meanSpread": 1163.8704081632652,
+        "meanFirstSecond": 41.72551020408163
+      },
+      {
+        "fixed": 626,
+        "own": 659,
+        "full": 160,
+        "wet": [
+          349144,
+          740382
+        ],
+        "swimmers": [
+          3408,
+          5298
+        ],
+        "long": [
+          815,
+          4310
+        ],
+        "supports": [
+          2428,
+          306
+        ],
+        "sides": {
+          "left": 1810,
+          "right": 4070,
+          "other": 0
+        },
+        "both": 922,
+        "medianFirst": 3966,
+        "medianLast": 4965.5,
+        "meanSpread": 1167.2428571428572,
+        "meanFirstSecond": 39.936734693877554
+      }
+    ],
+    "outcomes": {
+      "fixed": {
+        "gain": 89,
+        "loss": 40,
+        "both": 537,
+        "neither": 342
+      },
+      "own": {
+        "gain": 105,
+        "loss": 23,
+        "both": 554,
+        "neither": 326
+      },
+      "ownGainsFixedClose": 86,
+      "ownGainsSurvivingFixed": 86,
+      "ownGainsLaterFirst": 66,
+      "turns": [
+        {
+          "fixed": {
+            "gain": 13,
+            "loss": 7,
+            "both": 94,
+            "neither": 54
+          },
+          "own": {
+            "gain": 16,
+            "loss": 5,
+            "both": 96,
+            "neither": 51
+          }
+        },
+        {
+          "fixed": {
+            "gain": 13,
+            "loss": 5,
+            "both": 90,
+            "neither": 60
+          },
+          "own": {
+            "gain": 16,
+            "loss": 4,
+            "both": 91,
+            "neither": 57
+          }
+        },
+        {
+          "fixed": {
+            "gain": 15,
+            "loss": 9,
+            "both": 89,
+            "neither": 55
+          },
+          "own": {
+            "gain": 20,
+            "loss": 4,
+            "both": 94,
+            "neither": 50
+          }
+        },
+        {
+          "fixed": {
+            "gain": 16,
+            "loss": 2,
+            "both": 94,
+            "neither": 56
+          },
+          "own": {
+            "gain": 17,
+            "loss": 3,
+            "both": 93,
+            "neither": 55
+          }
+        },
+        {
+          "fixed": {
+            "gain": 14,
+            "loss": 9,
+            "both": 87,
+            "neither": 58
+          },
+          "own": {
+            "gain": 16,
+            "loss": 5,
+            "both": 91,
+            "neither": 56
+          }
+        },
+        {
+          "fixed": {
+            "gain": 18,
+            "loss": 8,
+            "both": 83,
+            "neither": 59
+          },
+          "own": {
+            "gain": 20,
+            "loss": 2,
+            "both": 89,
+            "neither": 57
+          }
+        }
+      ]
+    },
+    "stalls": [
+      [
+        52913,
+        4
+      ]
+    ],
+    "severe": [
+      {
+        "room": 34589,
+        "turn": 2,
+        "seat": 2,
+        "delay": 589
+      },
+      {
+        "room": 34789,
+        "turn": 5,
+        "seat": 4,
+        "delay": 855
+      },
+      {
+        "room": 36080,
+        "turn": 2,
+        "seat": 5,
+        "delay": 796
+      },
+      {
+        "room": 36942,
+        "turn": 1,
+        "seat": 4,
+        "delay": 580
+      },
+      {
+        "room": 38854,
+        "turn": 3,
+        "seat": 4,
+        "delay": 427
+      },
+      {
+        "room": 39152,
+        "turn": 3,
+        "seat": 1,
+        "delay": 897
+      },
+      {
+        "room": 40798,
+        "turn": 2,
+        "seat": 3,
+        "delay": 371
+      },
+      {
+        "room": 40802,
+        "turn": 1,
+        "seat": 6,
+        "delay": 370
+      },
+      {
+        "room": 41202,
+        "turn": 4,
+        "seat": 1,
+        "delay": 700
+      },
+      {
+        "room": 41207,
+        "turn": 6,
+        "seat": 5,
+        "delay": 501
+      },
+      {
+        "room": 43044,
+        "turn": 6,
+        "seat": 3,
+        "delay": 1059
+      },
+      {
+        "room": 43406,
+        "turn": 5,
+        "seat": 1,
+        "delay": 404
+      },
+      {
+        "room": 44738,
+        "turn": 3,
+        "seat": 3,
+        "delay": 480
+      },
+      {
+        "room": 45042,
+        "turn": 3,
+        "seat": 3,
+        "delay": 460
+      },
+      {
+        "room": 45380,
+        "turn": 3,
+        "seat": 1,
+        "delay": 544
+      },
+      {
+        "room": 45380,
+        "turn": 3,
+        "seat": 3,
+        "delay": 677
+      },
+      {
+        "room": 45617,
+        "turn": 6,
+        "seat": 6,
+        "delay": 428
+      },
+      {
+        "room": 46002,
+        "turn": 2,
+        "seat": 4,
+        "delay": 434
+      },
+      {
+        "room": 48362,
+        "turn": 5,
+        "seat": 3,
+        "delay": 445
+      },
+      {
+        "room": 49198,
+        "turn": 5,
+        "seat": 3,
+        "delay": 446
+      },
+      {
+        "room": 51297,
+        "turn": 6,
+        "seat": 5,
+        "delay": 472
+      },
+      {
+        "room": 52165,
+        "turn": 3,
+        "seat": 4,
+        "delay": 369
+      },
+      {
+        "room": 53496,
+        "turn": 2,
+        "seat": 1,
+        "delay": 691
+      },
+      {
+        "room": 54190,
+        "turn": 1,
+        "seat": 4,
+        "delay": 529
+      },
+      {
+        "room": 54246,
+        "turn": 1,
+        "seat": 2,
+        "delay": 385
+      },
+      {
+        "room": 54538,
+        "turn": 6,
+        "seat": 5,
+        "delay": 1198
+      },
+      {
+        "room": 54677,
+        "turn": 4,
+        "seat": 2,
+        "delay": 478
+      },
+      {
+        "room": 54948,
+        "turn": 6,
+        "seat": 3,
+        "delay": 798
+      },
+      {
+        "room": 59086,
+        "turn": 6,
+        "seat": 6,
+        "delay": 813
+      },
+      {
+        "room": 59783,
+        "turn": 6,
+        "seat": 4,
+        "delay": 931
+      },
+      {
+        "room": 60042,
+        "turn": 1,
+        "seat": 2,
+        "delay": 502
+      },
+      {
+        "room": 60211,
+        "turn": 6,
+        "seat": 2,
+        "delay": 488
+      },
+      {
+        "room": 62009,
+        "turn": 6,
+        "seat": 4,
+        "delay": 572
+      },
+      {
+        "room": 62681,
+        "turn": 1,
+        "seat": 2,
+        "delay": 468
+      },
+      {
+        "room": 62681,
+        "turn": 6,
+        "seat": 1,
+        "delay": 435
+      },
+      {
+        "room": 62681,
+        "turn": 6,
+        "seat": 4,
+        "delay": 892
+      },
+      {
+        "room": 63861,
+        "turn": 4,
+        "seat": 1,
+        "delay": 711
+      },
+      {
+        "room": 63905,
+        "turn": 5,
+        "seat": 3,
+        "delay": 624
+      },
+      {
+        "room": 64412,
+        "turn": 6,
+        "seat": 1,
+        "delay": 395
+      },
+      {
+        "room": 65161,
+        "turn": 6,
+        "seat": 3,
+        "delay": 500
+      }
+    ],
+    "meanDelay": -3.255612244897959,
+    "slowDelay": -6.602216748768473,
+    "interval": [
+      [
+        0.028769841269841268,
+        0.06845238095238096
+      ],
+      [
+        0.061507936507936505,
+        0.1001984126984127
+      ]
+    ],
+    "longRateChange": [
+      0,
+      -0.01683673469387755
+    ],
+    "turnLongRateChange": [
+      [
+        0,
+        -0.013972055888223553
+      ],
+      [
+        0,
+        -0.013972055888223553
+      ],
+      [
+        0,
+        -0.01818181818181818
+      ],
+      [
+        0,
+        -0.047619047619047616
+      ],
+      [
+        0,
+        -0.00625
+      ],
+      [
+        0,
+        -0.0010416666666666667
+      ]
+    ]
+  },
+  "v9 -> v10": {
+    "anchor": "fresh-live",
+    "base": "fresh-prior9",
+    "trial": "fresh-trial10",
+    "scheduled": 1008,
+    "joint": 946,
+    "stats": [
+      {
+        "fixed": 526,
+        "own": 567,
+        "full": 153,
+        "wet": [
+          341379,
+          634754
+        ],
+        "swimmers": [
+          3307,
+          4976
+        ],
+        "long": [
+          793,
+          3859
+        ],
+        "supports": [
+          2327,
+          438
+        ],
+        "sides": {
+          "left": 1475,
+          "right": 4201,
+          "other": 0
+        },
+        "both": 840,
+        "medianFirst": 3967,
+        "medianLast": 4957,
+        "meanSpread": 1155.4767441860465,
+        "meanFirstSecond": 41.821353065539114
+      },
+      {
+        "fixed": 626,
+        "own": 652,
+        "full": 160,
+        "wet": [
+          340683,
+          844177
+        ],
+        "swimmers": [
+          3307,
+          5104
+        ],
+        "long": [
+          793,
+          4260
+        ],
+        "supports": [
+          2327,
+          297
+        ],
+        "sides": {
+          "left": 1752,
+          "right": 3924,
+          "other": 0
+        },
+        "both": 888,
+        "medianFirst": 3967.5,
+        "medianLast": 4940.5,
+        "meanSpread": 1169.6797040169133,
+        "meanFirstSecond": 41.54439746300211
+      }
+    ],
+    "outcomes": {
+      "fixed": {
+        "gain": 151,
+        "loss": 51,
+        "both": 475,
+        "neither": 331
+      },
+      "own": {
+        "gain": 134,
+        "loss": 49,
+        "both": 518,
+        "neither": 307
+      },
+      "ownGainsFixedClose": 119,
+      "ownGainsSurvivingFixed": 108,
+      "ownGainsLaterFirst": 76,
+      "turns": [
+        {
+          "fixed": {
+            "gain": 25,
+            "loss": 12,
+            "both": 82,
+            "neither": 49
+          },
+          "own": {
+            "gain": 20,
+            "loss": 11,
+            "both": 91,
+            "neither": 46
+          }
+        },
+        {
+          "fixed": {
+            "gain": 29,
+            "loss": 6,
+            "both": 76,
+            "neither": 57
+          },
+          "own": {
+            "gain": 20,
+            "loss": 5,
+            "both": 87,
+            "neither": 56
+          }
+        },
+        {
+          "fixed": {
+            "gain": 22,
+            "loss": 12,
+            "both": 79,
+            "neither": 55
+          },
+          "own": {
+            "gain": 23,
+            "loss": 13,
+            "both": 87,
+            "neither": 45
+          }
+        },
+        {
+          "fixed": {
+            "gain": 23,
+            "loss": 6,
+            "both": 86,
+            "neither": 53
+          },
+          "own": {
+            "gain": 19,
+            "loss": 9,
+            "both": 90,
+            "neither": 50
+          }
+        },
+        {
+          "fixed": {
+            "gain": 25,
+            "loss": 8,
+            "both": 72,
+            "neither": 63
+          },
+          "own": {
+            "gain": 26,
+            "loss": 6,
+            "both": 79,
+            "neither": 57
+          }
+        },
+        {
+          "fixed": {
+            "gain": 27,
+            "loss": 7,
+            "both": 80,
+            "neither": 54
+          },
+          "own": {
+            "gain": 26,
+            "loss": 5,
+            "both": 84,
+            "neither": 53
+          }
+        }
+      ]
+    },
+    "stalls": [
+      [
+        52294,
+        4
+      ],
+      [
+        54190,
+        4
+      ],
+      [
+        58639,
+        4
+      ]
+    ],
+    "severe": [
+      {
+        "room": 34084,
+        "turn": 5,
+        "seat": 1,
+        "delay": 409
+      },
+      {
+        "room": 34448,
+        "turn": 3,
+        "seat": 4,
+        "delay": 448
+      },
+      {
+        "room": 34448,
+        "turn": 5,
+        "seat": 6,
+        "delay": 510
+      },
+      {
+        "room": 34580,
+        "turn": 2,
+        "seat": 4,
+        "delay": 368
+      },
+      {
+        "room": 34789,
+        "turn": 4,
+        "seat": 4,
+        "delay": 423
+      },
+      {
+        "room": 34789,
+        "turn": 5,
+        "seat": 5,
+        "delay": 435
+      },
+      {
+        "room": 36080,
+        "turn": 4,
+        "seat": 3,
+        "delay": 730
+      },
+      {
+        "room": 36080,
+        "turn": 6,
+        "seat": 6,
+        "delay": 362
+      },
+      {
+        "room": 36335,
+        "turn": 3,
+        "seat": 4,
+        "delay": 502
+      },
+      {
+        "room": 36593,
+        "turn": 6,
+        "seat": 5,
+        "delay": 534
+      },
+      {
+        "room": 37289,
+        "turn": 6,
+        "seat": 2,
+        "delay": 477
+      },
+      {
+        "room": 37634,
+        "turn": 2,
+        "seat": 6,
+        "delay": 495
+      },
+      {
+        "room": 37795,
+        "turn": 2,
+        "seat": 1,
+        "delay": 703
+      },
+      {
+        "room": 37795,
+        "turn": 4,
+        "seat": 1,
+        "delay": 380
+      },
+      {
+        "room": 38237,
+        "turn": 5,
+        "seat": 3,
+        "delay": 497
+      },
+      {
+        "room": 39152,
+        "turn": 3,
+        "seat": 5,
+        "delay": 1020
+      },
+      {
+        "room": 39178,
+        "turn": 6,
+        "seat": 5,
+        "delay": 540
+      },
+      {
+        "room": 39225,
+        "turn": 2,
+        "seat": 5,
+        "delay": 434
+      },
+      {
+        "room": 39543,
+        "turn": 1,
+        "seat": 1,
+        "delay": 383
+      },
+      {
+        "room": 39543,
+        "turn": 4,
+        "seat": 3,
+        "delay": 454
+      },
+      {
+        "room": 39543,
+        "turn": 5,
+        "seat": 3,
+        "delay": 926
+      },
+      {
+        "room": 39961,
+        "turn": 4,
+        "seat": 5,
+        "delay": 593
+      },
+      {
+        "room": 41202,
+        "turn": 1,
+        "seat": 4,
+        "delay": 424
+      },
+      {
+        "room": 41582,
+        "turn": 6,
+        "seat": 5,
+        "delay": 514
+      },
+      {
+        "room": 42114,
+        "turn": 6,
+        "seat": 4,
+        "delay": 662
+      },
+      {
+        "room": 42385,
+        "turn": 1,
+        "seat": 5,
+        "delay": 592
+      },
+      {
+        "room": 42385,
+        "turn": 6,
+        "seat": 3,
+        "delay": 702
+      },
+      {
+        "room": 42821,
+        "turn": 6,
+        "seat": 4,
+        "delay": 1118
+      },
+      {
+        "room": 43228,
+        "turn": 1,
+        "seat": 4,
+        "delay": 360
+      },
+      {
+        "room": 43406,
+        "turn": 6,
+        "seat": 2,
+        "delay": 374
+      },
+      {
+        "room": 44449,
+        "turn": 4,
+        "seat": 2,
+        "delay": 529
+      },
+      {
+        "room": 44923,
+        "turn": 4,
+        "seat": 1,
+        "delay": 613
+      },
+      {
+        "room": 45801,
+        "turn": 3,
+        "seat": 4,
+        "delay": 478
+      },
+      {
+        "room": 45801,
+        "turn": 5,
+        "seat": 2,
+        "delay": 574
+      },
+      {
+        "room": 45801,
+        "turn": 5,
+        "seat": 4,
+        "delay": 588
+      },
+      {
+        "room": 46002,
+        "turn": 2,
+        "seat": 4,
+        "delay": 489
+      },
+      {
+        "room": 47149,
+        "turn": 1,
+        "seat": 4,
+        "delay": 696
+      },
+      {
+        "room": 48093,
+        "turn": 5,
+        "seat": 5,
+        "delay": 371
+      },
+      {
+        "room": 48362,
+        "turn": 5,
+        "seat": 5,
+        "delay": 508
+      },
+      {
+        "room": 48584,
+        "turn": 6,
+        "seat": 6,
+        "delay": 450
+      },
+      {
+        "room": 49198,
+        "turn": 2,
+        "seat": 3,
+        "delay": 947
+      },
+      {
+        "room": 49227,
+        "turn": 5,
+        "seat": 2,
+        "delay": 407
+      },
+      {
+        "room": 49442,
+        "turn": 1,
+        "seat": 1,
+        "delay": 699
+      },
+      {
+        "room": 49457,
+        "turn": 5,
+        "seat": 6,
+        "delay": 669
+      },
+      {
+        "room": 50159,
+        "turn": 3,
+        "seat": 2,
+        "delay": 397
+      },
+      {
+        "room": 50159,
+        "turn": 5,
+        "seat": 4,
+        "delay": 413
+      },
+      {
+        "room": 50841,
+        "turn": 1,
+        "seat": 5,
+        "delay": 539
+      },
+      {
+        "room": 51297,
+        "turn": 2,
+        "seat": 4,
+        "delay": 753
+      },
+      {
+        "room": 51297,
+        "turn": 6,
+        "seat": 4,
+        "delay": 368
+      },
+      {
+        "room": 51801,
+        "turn": 6,
+        "seat": 6,
+        "delay": 591
+      },
+      {
+        "room": 52164,
+        "turn": 6,
+        "seat": 4,
+        "delay": 530
+      },
+      {
+        "room": 52294,
+        "turn": 1,
+        "seat": 2,
+        "delay": 495
+      },
+      {
+        "room": 52294,
+        "turn": 1,
+        "seat": 3,
+        "delay": 420
+      },
+      {
+        "room": 52642,
+        "turn": 1,
+        "seat": 1,
+        "delay": 364
+      },
+      {
+        "room": 52714,
+        "turn": 4,
+        "seat": 6,
+        "delay": 392
+      },
+      {
+        "room": 52913,
+        "turn": 1,
+        "seat": 1,
+        "delay": 753
+      },
+      {
+        "room": 53061,
+        "turn": 2,
+        "seat": 1,
+        "delay": 525
+      },
+      {
+        "room": 53649,
+        "turn": 3,
+        "seat": 4,
+        "delay": 524
+      },
+      {
+        "room": 54190,
+        "turn": 1,
+        "seat": 5,
+        "delay": 573
+      },
+      {
+        "room": 54246,
+        "turn": 1,
+        "seat": 1,
+        "delay": 798
+      },
+      {
+        "room": 54430,
+        "turn": 1,
+        "seat": 2,
+        "delay": 1477
+      },
+      {
+        "room": 54430,
+        "turn": 5,
+        "seat": 2,
+        "delay": 444
+      },
+      {
+        "room": 54677,
+        "turn": 4,
+        "seat": 5,
+        "delay": 710
+      },
+      {
+        "room": 54695,
+        "turn": 1,
+        "seat": 6,
+        "delay": 1367
+      },
+      {
+        "room": 54767,
+        "turn": 5,
+        "seat": 1,
+        "delay": 383
+      },
+      {
+        "room": 54767,
+        "turn": 5,
+        "seat": 5,
+        "delay": 416
+      },
+      {
+        "room": 54767,
+        "turn": 6,
+        "seat": 5,
+        "delay": 655
+      },
+      {
+        "room": 54770,
+        "turn": 6,
+        "seat": 4,
+        "delay": 633
+      },
+      {
+        "room": 54948,
+        "turn": 1,
+        "seat": 2,
+        "delay": 563
+      },
+      {
+        "room": 54948,
+        "turn": 3,
+        "seat": 5,
+        "delay": 471
+      },
+      {
+        "room": 54948,
+        "turn": 4,
+        "seat": 6,
+        "delay": 364
+      },
+      {
+        "room": 55580,
+        "turn": 1,
+        "seat": 4,
+        "delay": 480
+      },
+      {
+        "room": 55580,
+        "turn": 2,
+        "seat": 6,
+        "delay": 657
+      },
+      {
+        "room": 55580,
+        "turn": 4,
+        "seat": 1,
+        "delay": 1176
+      },
+      {
+        "room": 56152,
+        "turn": 3,
+        "seat": 1,
+        "delay": 611
+      },
+      {
+        "room": 56152,
+        "turn": 4,
+        "seat": 2,
+        "delay": 520
+      },
+      {
+        "room": 56446,
+        "turn": 1,
+        "seat": 1,
+        "delay": 627
+      },
+      {
+        "room": 56446,
+        "turn": 4,
+        "seat": 2,
+        "delay": 519
+      },
+      {
+        "room": 56446,
+        "turn": 5,
+        "seat": 1,
+        "delay": 374
+      },
+      {
+        "room": 56482,
+        "turn": 5,
+        "seat": 3,
+        "delay": 562
+      },
+      {
+        "room": 56630,
+        "turn": 3,
+        "seat": 6,
+        "delay": 582
+      },
+      {
+        "room": 58094,
+        "turn": 2,
+        "seat": 1,
+        "delay": 495
+      },
+      {
+        "room": 58639,
+        "turn": 1,
+        "seat": 5,
+        "delay": 461
+      },
+      {
+        "room": 58803,
+        "turn": 5,
+        "seat": 3,
+        "delay": 551
+      },
+      {
+        "room": 59086,
+        "turn": 6,
+        "seat": 6,
+        "delay": 631
+      },
+      {
+        "room": 59153,
+        "turn": 3,
+        "seat": 2,
+        "delay": 361
+      },
+      {
+        "room": 59313,
+        "turn": 2,
+        "seat": 3,
+        "delay": 410
+      },
+      {
+        "room": 59428,
+        "turn": 3,
+        "seat": 5,
+        "delay": 555
+      },
+      {
+        "room": 59436,
+        "turn": 6,
+        "seat": 3,
+        "delay": 442
+      },
+      {
+        "room": 59783,
+        "turn": 1,
+        "seat": 2,
+        "delay": 414
+      },
+      {
+        "room": 59783,
+        "turn": 5,
+        "seat": 4,
+        "delay": 951
+      },
+      {
+        "room": 59783,
+        "turn": 6,
+        "seat": 4,
+        "delay": 938
+      },
+      {
+        "room": 60041,
+        "turn": 2,
+        "seat": 3,
+        "delay": 562
+      },
+      {
+        "room": 60041,
+        "turn": 6,
+        "seat": 3,
+        "delay": 570
+      },
+      {
+        "room": 60042,
+        "turn": 6,
+        "seat": 4,
+        "delay": 1074
+      },
+      {
+        "room": 60211,
+        "turn": 6,
+        "seat": 2,
+        "delay": 503
+      },
+      {
+        "room": 60609,
+        "turn": 5,
+        "seat": 1,
+        "delay": 727
+      },
+      {
+        "room": 60609,
+        "turn": 5,
+        "seat": 6,
+        "delay": 634
+      },
+      {
+        "room": 61732,
+        "turn": 2,
+        "seat": 3,
+        "delay": 623
+      },
+      {
+        "room": 62009,
+        "turn": 1,
+        "seat": 6,
+        "delay": 441
+      },
+      {
+        "room": 62043,
+        "turn": 1,
+        "seat": 3,
+        "delay": 527
+      },
+      {
+        "room": 62043,
+        "turn": 5,
+        "seat": 3,
+        "delay": 585
+      },
+      {
+        "room": 62514,
+        "turn": 5,
+        "seat": 6,
+        "delay": 408
+      },
+      {
+        "room": 62681,
+        "turn": 1,
+        "seat": 4,
+        "delay": 466
+      },
+      {
+        "room": 63150,
+        "turn": 1,
+        "seat": 3,
+        "delay": 792
+      },
+      {
+        "room": 63150,
+        "turn": 5,
+        "seat": 3,
+        "delay": 438
+      },
+      {
+        "room": 63150,
+        "turn": 6,
+        "seat": 4,
+        "delay": 590
+      },
+      {
+        "room": 63748,
+        "turn": 5,
+        "seat": 2,
+        "delay": 436
+      },
+      {
+        "room": 63861,
+        "turn": 2,
+        "seat": 5,
+        "delay": 424
+      },
+      {
+        "room": 64406,
+        "turn": 2,
+        "seat": 3,
+        "delay": 1135
+      },
+      {
+        "room": 64594,
+        "turn": 1,
+        "seat": 1,
+        "delay": 421
+      },
+      {
+        "room": 64594,
+        "turn": 3,
+        "seat": 1,
+        "delay": 364
+      },
+      {
+        "room": 65161,
+        "turn": 1,
+        "seat": 1,
+        "delay": 402
+      },
+      {
+        "room": 65161,
+        "turn": 3,
+        "seat": 5,
+        "delay": 658
+      },
+      {
+        "room": 65161,
+        "turn": 6,
+        "seat": 5,
+        "delay": 1019
+      },
+      {
+        "room": 65372,
+        "turn": 2,
+        "seat": 5,
+        "delay": 822
+      }
+    ],
+    "meanDelay": 9.7207540521494,
+    "slowDelay": 17.46437659033079,
+    "interval": [
+      [
+        0.07043650793650794,
+        0.12797619047619047
+      ],
+      [
+        0.05654761904761905,
+        0.11210317460317461
+      ]
+    ],
+    "longRateChange": [
+      0,
+      0.07064834390415786
+    ],
+    "turnLongRateChange": [
+      [
+        0,
+        0.0823293172690763
+      ],
+      [
+        0,
+        0.044715447154471545
+      ],
+      [
+        0,
+        0.058333333333333334
+      ],
+      [
+        0,
+        0.0854978354978355
+      ],
+      [
+        0,
+        0.06359649122807018
+      ],
+      [
+        0,
+        0.09111111111111111
+      ]
+    ]
+  },
+  "v9 -> v11": {
+    "anchor": "fresh-live",
+    "base": "fresh-prior9",
+    "trial": "fresh-actual11",
+    "scheduled": 1008,
+    "joint": 949,
+    "stats": [
+      {
+        "fixed": 526,
+        "own": 567,
+        "full": 153,
+        "wet": [
+          341452,
+          636667
+        ],
+        "swimmers": [
+          3310,
+          4992
+        ],
+        "long": [
+          793,
+          3872
+        ],
+        "supports": [
+          2343,
+          438
+        ],
+        "sides": {
+          "left": 1480,
+          "right": 4214,
+          "other": 0
+        },
+        "both": 843,
+        "medianFirst": 3968,
+        "medianLast": 4961,
+        "meanSpread": 1158.0463645943098,
+        "meanFirstSecond": 41.75763962065332
+      },
+      {
+        "fixed": 626,
+        "own": 659,
+        "full": 160,
+        "wet": [
+          341038,
+          720587
+        ],
+        "swimmers": [
+          3310,
+          5129
+        ],
+        "long": [
+          793,
+          4179
+        ],
+        "supports": [
+          2343,
+          289
+        ],
+        "sides": {
+          "left": 1762,
+          "right": 3932,
+          "other": 0
+        },
+        "both": 893,
+        "medianFirst": 3966,
+        "medianLast": 4967,
+        "meanSpread": 1175.2581664910433,
+        "meanFirstSecond": 40.468914646996836
+      }
+    ],
+    "outcomes": {
+      "fixed": {
+        "gain": 147,
+        "loss": 47,
+        "both": 479,
+        "neither": 335
+      },
+      "own": {
+        "gain": 134,
+        "loss": 42,
+        "both": 525,
+        "neither": 307
+      },
+      "ownGainsFixedClose": 118,
+      "ownGainsSurvivingFixed": 108,
+      "ownGainsLaterFirst": 75,
+      "turns": [
+        {
+          "fixed": {
+            "gain": 23,
+            "loss": 10,
+            "both": 84,
+            "neither": 51
+          },
+          "own": {
+            "gain": 19,
+            "loss": 9,
+            "both": 93,
+            "neither": 47
+          }
+        },
+        {
+          "fixed": {
+            "gain": 28,
+            "loss": 7,
+            "both": 75,
+            "neither": 58
+          },
+          "own": {
+            "gain": 21,
+            "loss": 6,
+            "both": 86,
+            "neither": 55
+          }
+        },
+        {
+          "fixed": {
+            "gain": 22,
+            "loss": 9,
+            "both": 82,
+            "neither": 55
+          },
+          "own": {
+            "gain": 23,
+            "loss": 9,
+            "both": 91,
+            "neither": 45
+          }
+        },
+        {
+          "fixed": {
+            "gain": 23,
+            "loss": 5,
+            "both": 87,
+            "neither": 53
+          },
+          "own": {
+            "gain": 19,
+            "loss": 8,
+            "both": 91,
+            "neither": 50
+          }
+        },
+        {
+          "fixed": {
+            "gain": 29,
+            "loss": 8,
+            "both": 72,
+            "neither": 59
+          },
+          "own": {
+            "gain": 28,
+            "loss": 6,
+            "both": 79,
+            "neither": 55
+          }
+        },
+        {
+          "fixed": {
+            "gain": 22,
+            "loss": 8,
+            "both": 79,
+            "neither": 59
+          },
+          "own": {
+            "gain": 24,
+            "loss": 4,
+            "both": 85,
+            "neither": 55
+          }
+        }
+      ]
+    },
+    "stalls": [
+      [
+        52294,
+        4
+      ],
+      [
+        58639,
+        4
+      ]
+    ],
+    "severe": [
+      {
+        "room": 34084,
+        "turn": 5,
+        "seat": 1,
+        "delay": 409
+      },
+      {
+        "room": 34448,
+        "turn": 5,
+        "seat": 6,
+        "delay": 510
+      },
+      {
+        "room": 34789,
+        "turn": 4,
+        "seat": 4,
+        "delay": 423
+      },
+      {
+        "room": 36080,
+        "turn": 4,
+        "seat": 3,
+        "delay": 730
+      },
+      {
+        "room": 36080,
+        "turn": 6,
+        "seat": 6,
+        "delay": 362
+      },
+      {
+        "room": 36335,
+        "turn": 3,
+        "seat": 4,
+        "delay": 502
+      },
+      {
+        "room": 36593,
+        "turn": 6,
+        "seat": 5,
+        "delay": 534
+      },
+      {
+        "room": 37289,
+        "turn": 6,
+        "seat": 2,
+        "delay": 477
+      },
+      {
+        "room": 37795,
+        "turn": 4,
+        "seat": 1,
+        "delay": 380
+      },
+      {
+        "room": 38237,
+        "turn": 5,
+        "seat": 3,
+        "delay": 497
+      },
+      {
+        "room": 39178,
+        "turn": 6,
+        "seat": 5,
+        "delay": 540
+      },
+      {
+        "room": 39225,
+        "turn": 2,
+        "seat": 5,
+        "delay": 434
+      },
+      {
+        "room": 39543,
+        "turn": 1,
+        "seat": 1,
+        "delay": 383
+      },
+      {
+        "room": 39543,
+        "turn": 5,
+        "seat": 3,
+        "delay": 926
+      },
+      {
+        "room": 41202,
+        "turn": 1,
+        "seat": 4,
+        "delay": 424
+      },
+      {
+        "room": 41207,
+        "turn": 6,
+        "seat": 4,
+        "delay": 433
+      },
+      {
+        "room": 41207,
+        "turn": 6,
+        "seat": 5,
+        "delay": 445
+      },
+      {
+        "room": 41582,
+        "turn": 6,
+        "seat": 5,
+        "delay": 514
+      },
+      {
+        "room": 42114,
+        "turn": 6,
+        "seat": 4,
+        "delay": 662
+      },
+      {
+        "room": 42385,
+        "turn": 1,
+        "seat": 5,
+        "delay": 592
+      },
+      {
+        "room": 42385,
+        "turn": 6,
+        "seat": 3,
+        "delay": 702
+      },
+      {
+        "room": 42821,
+        "turn": 6,
+        "seat": 4,
+        "delay": 1118
+      },
+      {
+        "room": 43044,
+        "turn": 6,
+        "seat": 3,
+        "delay": 1087
+      },
+      {
+        "room": 43228,
+        "turn": 1,
+        "seat": 4,
+        "delay": 365
+      },
+      {
+        "room": 43406,
+        "turn": 6,
+        "seat": 2,
+        "delay": 374
+      },
+      {
+        "room": 44449,
+        "turn": 4,
+        "seat": 2,
+        "delay": 529
+      },
+      {
+        "room": 44923,
+        "turn": 4,
+        "seat": 1,
+        "delay": 613
+      },
+      {
+        "room": 45042,
+        "turn": 3,
+        "seat": 3,
+        "delay": 458
+      },
+      {
+        "room": 45617,
+        "turn": 6,
+        "seat": 6,
+        "delay": 441
+      },
+      {
+        "room": 45801,
+        "turn": 3,
+        "seat": 4,
+        "delay": 478
+      },
+      {
+        "room": 45801,
+        "turn": 5,
+        "seat": 2,
+        "delay": 574
+      },
+      {
+        "room": 45801,
+        "turn": 5,
+        "seat": 4,
+        "delay": 588
+      },
+      {
+        "room": 46002,
+        "turn": 2,
+        "seat": 4,
+        "delay": 425
+      },
+      {
+        "room": 47149,
+        "turn": 1,
+        "seat": 4,
+        "delay": 696
+      },
+      {
+        "room": 48093,
+        "turn": 5,
+        "seat": 5,
+        "delay": 371
+      },
+      {
+        "room": 48584,
+        "turn": 6,
+        "seat": 6,
+        "delay": 450
+      },
+      {
+        "room": 49198,
+        "turn": 5,
+        "seat": 3,
+        "delay": 401
+      },
+      {
+        "room": 49227,
+        "turn": 5,
+        "seat": 2,
+        "delay": 407
+      },
+      {
+        "room": 50841,
+        "turn": 1,
+        "seat": 5,
+        "delay": 539
+      },
+      {
+        "room": 51297,
+        "turn": 2,
+        "seat": 4,
+        "delay": 753
+      },
+      {
+        "room": 51297,
+        "turn": 6,
+        "seat": 5,
+        "delay": 508
+      },
+      {
+        "room": 52164,
+        "turn": 6,
+        "seat": 4,
+        "delay": 530
+      },
+      {
+        "room": 52294,
+        "turn": 1,
+        "seat": 2,
+        "delay": 495
+      },
+      {
+        "room": 52294,
+        "turn": 1,
+        "seat": 3,
+        "delay": 420
+      },
+      {
+        "room": 52642,
+        "turn": 1,
+        "seat": 1,
+        "delay": 364
+      },
+      {
+        "room": 52714,
+        "turn": 4,
+        "seat": 6,
+        "delay": 392
+      },
+      {
+        "room": 52913,
+        "turn": 1,
+        "seat": 1,
+        "delay": 753
+      },
+      {
+        "room": 53061,
+        "turn": 2,
+        "seat": 1,
+        "delay": 525
+      },
+      {
+        "room": 53649,
+        "turn": 1,
+        "seat": 6,
+        "delay": 406
+      },
+      {
+        "room": 54430,
+        "turn": 1,
+        "seat": 2,
+        "delay": 1477
+      },
+      {
+        "room": 54430,
+        "turn": 5,
+        "seat": 2,
+        "delay": 444
+      },
+      {
+        "room": 54538,
+        "turn": 1,
+        "seat": 2,
+        "delay": 386
+      },
+      {
+        "room": 54538,
+        "turn": 6,
+        "seat": 5,
+        "delay": 1273
+      },
+      {
+        "room": 54695,
+        "turn": 1,
+        "seat": 6,
+        "delay": 1367
+      },
+      {
+        "room": 54767,
+        "turn": 6,
+        "seat": 5,
+        "delay": 655
+      },
+      {
+        "room": 54770,
+        "turn": 6,
+        "seat": 4,
+        "delay": 633
+      },
+      {
+        "room": 54948,
+        "turn": 1,
+        "seat": 2,
+        "delay": 563
+      },
+      {
+        "room": 54948,
+        "turn": 3,
+        "seat": 5,
+        "delay": 471
+      },
+      {
+        "room": 54948,
+        "turn": 6,
+        "seat": 3,
+        "delay": 658
+      },
+      {
+        "room": 55580,
+        "turn": 1,
+        "seat": 4,
+        "delay": 480
+      },
+      {
+        "room": 56152,
+        "turn": 3,
+        "seat": 1,
+        "delay": 611
+      },
+      {
+        "room": 56446,
+        "turn": 1,
+        "seat": 1,
+        "delay": 627
+      },
+      {
+        "room": 56446,
+        "turn": 5,
+        "seat": 1,
+        "delay": 374
+      },
+      {
+        "room": 56630,
+        "turn": 3,
+        "seat": 6,
+        "delay": 582
+      },
+      {
+        "room": 58094,
+        "turn": 2,
+        "seat": 1,
+        "delay": 495
+      },
+      {
+        "room": 58639,
+        "turn": 1,
+        "seat": 5,
+        "delay": 461
+      },
+      {
+        "room": 58803,
+        "turn": 5,
+        "seat": 3,
+        "delay": 551
+      },
+      {
+        "room": 58810,
+        "turn": 1,
+        "seat": 1,
+        "delay": 365
+      },
+      {
+        "room": 59086,
+        "turn": 6,
+        "seat": 6,
+        "delay": 631
+      },
+      {
+        "room": 59153,
+        "turn": 3,
+        "seat": 2,
+        "delay": 361
+      },
+      {
+        "room": 59428,
+        "turn": 3,
+        "seat": 5,
+        "delay": 555
+      },
+      {
+        "room": 59436,
+        "turn": 6,
+        "seat": 3,
+        "delay": 442
+      },
+      {
+        "room": 59783,
+        "turn": 5,
+        "seat": 4,
+        "delay": 951
+      },
+      {
+        "room": 59783,
+        "turn": 6,
+        "seat": 4,
+        "delay": 936
+      },
+      {
+        "room": 60041,
+        "turn": 6,
+        "seat": 3,
+        "delay": 570
+      },
+      {
+        "room": 60211,
+        "turn": 6,
+        "seat": 2,
+        "delay": 503
+      },
+      {
+        "room": 60609,
+        "turn": 5,
+        "seat": 1,
+        "delay": 727
+      },
+      {
+        "room": 60609,
+        "turn": 5,
+        "seat": 6,
+        "delay": 634
+      },
+      {
+        "room": 61732,
+        "turn": 2,
+        "seat": 3,
+        "delay": 623
+      },
+      {
+        "room": 62009,
+        "turn": 6,
+        "seat": 4,
+        "delay": 575
+      },
+      {
+        "room": 62043,
+        "turn": 1,
+        "seat": 3,
+        "delay": 527
+      },
+      {
+        "room": 62681,
+        "turn": 6,
+        "seat": 1,
+        "delay": 460
+      },
+      {
+        "room": 62681,
+        "turn": 6,
+        "seat": 4,
+        "delay": 898
+      },
+      {
+        "room": 63150,
+        "turn": 5,
+        "seat": 3,
+        "delay": 438
+      },
+      {
+        "room": 63402,
+        "turn": 1,
+        "seat": 2,
+        "delay": 450
+      },
+      {
+        "room": 63861,
+        "turn": 4,
+        "seat": 1,
+        "delay": 603
+      },
+      {
+        "room": 64406,
+        "turn": 2,
+        "seat": 3,
+        "delay": 1135
+      },
+      {
+        "room": 64594,
+        "turn": 1,
+        "seat": 1,
+        "delay": 421
+      },
+      {
+        "room": 64594,
+        "turn": 3,
+        "seat": 1,
+        "delay": 364
+      },
+      {
+        "room": 65161,
+        "turn": 1,
+        "seat": 1,
+        "delay": 402
+      },
+      {
+        "room": 65161,
+        "turn": 3,
+        "seat": 5,
+        "delay": 658
+      },
+      {
+        "room": 65372,
+        "turn": 2,
+        "seat": 5,
+        "delay": 822
+      }
+    ],
+    "meanDelay": 4.267298911134527,
+    "slowDelay": 8.68560606060606,
+    "interval": [
+      [
+        0.07242063492063493,
+        0.1259920634920635
+      ],
+      [
+        0.06547619047619048,
+        0.11706349206349206
+      ]
+    ],
+    "longRateChange": [
+      0,
+      0.053916403231471725
+    ],
+    "turnLongRateChange": [
+      [
+        0,
+        0.06827309236947791
+      ],
+      [
+        0,
+        0.03048780487804878
+      ],
+      [
+        0,
+        0.03958333333333333
+      ],
+      [
+        0,
+        0.03978494623655914
+      ],
+      [
+        0,
+        0.05773420479302832
+      ],
+      [
+        0,
+        0.08940397350993377
+      ]
+    ]
+  },
+  "v10 -> v11": {
+    "anchor": "fresh-live",
+    "base": "fresh-trial10",
+    "trial": "fresh-actual11",
+    "scheduled": 1008,
+    "joint": 977,
+    "stats": [
+      {
+        "fixed": 626,
+        "own": 652,
+        "full": 160,
+        "wet": [
+          348789,
+          867937
+        ],
+        "swimmers": [
+          3405,
+          5272
+        ],
+        "long": [
+          815,
+          4394
+        ],
+        "supports": [
+          2412,
+          314
+        ],
+        "sides": {
+          "left": 1799,
+          "right": 4063,
+          "other": 0
+        },
+        "both": 917,
+        "medianFirst": 3968,
+        "medianLast": 4941,
+        "meanSpread": 1161.3060388945753,
+        "meanFirstSecond": 41.02149437052201
+      },
+      {
+        "fixed": 626,
+        "own": 659,
+        "full": 160,
+        "wet": [
+          349071,
+          739173
+        ],
+        "swimmers": [
+          3405,
+          5281
+        ],
+        "long": [
+          815,
+          4297
+        ],
+        "supports": [
+          2412,
+          306
+        ],
+        "sides": {
+          "left": 1804,
+          "right": 4058,
+          "other": 0
+        },
+        "both": 919,
+        "medianFirst": 3966,
+        "medianLast": 4961,
+        "meanSpread": 1164.5056294779938,
+        "meanFirstSecond": 39.994882292732854
+      }
+    ],
+    "outcomes": {
+      "fixed": {
+        "gain": 30,
+        "loss": 30,
+        "both": 596,
+        "neither": 352
+      },
+      "own": {
+        "gain": 29,
+        "loss": 22,
+        "both": 630,
+        "neither": 327
+      },
+      "ownGainsFixedClose": 21,
+      "ownGainsSurvivingFixed": 18,
+      "ownGainsLaterFirst": 15,
+      "turns": [
+        {
+          "fixed": {
+            "gain": 6,
+            "loss": 6,
+            "both": 101,
+            "neither": 55
+          },
+          "own": {
+            "gain": 7,
+            "loss": 6,
+            "both": 105,
+            "neither": 50
+          }
+        },
+        {
+          "fixed": {
+            "gain": 2,
+            "loss": 4,
+            "both": 101,
+            "neither": 61
+          },
+          "own": {
+            "gain": 3,
+            "loss": 3,
+            "both": 104,
+            "neither": 58
+          }
+        },
+        {
+          "fixed": {
+            "gain": 9,
+            "loss": 6,
+            "both": 95,
+            "neither": 58
+          },
+          "own": {
+            "gain": 8,
+            "loss": 4,
+            "both": 106,
+            "neither": 50
+          }
+        },
+        {
+          "fixed": {
+            "gain": 3,
+            "loss": 2,
+            "both": 107,
+            "neither": 56
+          },
+          "own": {
+            "gain": 3,
+            "loss": 2,
+            "both": 107,
+            "neither": 56
+          }
+        },
+        {
+          "fixed": {
+            "gain": 8,
+            "loss": 4,
+            "both": 93,
+            "neither": 63
+          },
+          "own": {
+            "gain": 5,
+            "loss": 3,
+            "both": 102,
+            "neither": 58
+          }
+        },
+        {
+          "fixed": {
+            "gain": 2,
+            "loss": 8,
+            "both": 99,
+            "neither": 59
+          },
+          "own": {
+            "gain": 3,
+            "loss": 4,
+            "both": 106,
+            "neither": 55
+          }
+        }
+      ]
+    },
+    "stalls": [
+      [
+        52913,
+        4
+      ]
+    ],
+    "severe": [
+      {
+        "room": 34589,
+        "turn": 2,
+        "seat": 2,
+        "delay": 574
+      },
+      {
+        "room": 34789,
+        "turn": 5,
+        "seat": 4,
+        "delay": 848
+      },
+      {
+        "room": 36080,
+        "turn": 2,
+        "seat": 5,
+        "delay": 797
+      },
+      {
+        "room": 36942,
+        "turn": 1,
+        "seat": 4,
+        "delay": 565
+      },
+      {
+        "room": 39152,
+        "turn": 3,
+        "seat": 1,
+        "delay": 892
+      },
+      {
+        "room": 40798,
+        "turn": 2,
+        "seat": 3,
+        "delay": 367
+      },
+      {
+        "room": 41202,
+        "turn": 4,
+        "seat": 1,
+        "delay": 697
+      },
+      {
+        "room": 43044,
+        "turn": 6,
+        "seat": 3,
+        "delay": 1063
+      },
+      {
+        "room": 43406,
+        "turn": 5,
+        "seat": 1,
+        "delay": 386
+      },
+      {
+        "room": 44738,
+        "turn": 3,
+        "seat": 3,
+        "delay": 480
+      },
+      {
+        "room": 45042,
+        "turn": 3,
+        "seat": 3,
+        "delay": 454
+      },
+      {
+        "room": 45380,
+        "turn": 3,
+        "seat": 1,
+        "delay": 539
+      },
+      {
+        "room": 45380,
+        "turn": 3,
+        "seat": 3,
+        "delay": 668
+      },
+      {
+        "room": 45617,
+        "turn": 6,
+        "seat": 6,
+        "delay": 431
+      },
+      {
+        "room": 45801,
+        "turn": 4,
+        "seat": 4,
+        "delay": 434
+      },
+      {
+        "room": 46771,
+        "turn": 5,
+        "seat": 3,
+        "delay": 419
+      },
+      {
+        "room": 48362,
+        "turn": 5,
+        "seat": 3,
+        "delay": 427
+      },
+      {
+        "room": 49198,
+        "turn": 5,
+        "seat": 3,
+        "delay": 439
+      },
+      {
+        "room": 51297,
+        "turn": 6,
+        "seat": 5,
+        "delay": 475
+      },
+      {
+        "room": 53496,
+        "turn": 2,
+        "seat": 1,
+        "delay": 686
+      },
+      {
+        "room": 54190,
+        "turn": 1,
+        "seat": 4,
+        "delay": 476
+      },
+      {
+        "room": 54246,
+        "turn": 1,
+        "seat": 2,
+        "delay": 370
+      },
+      {
+        "room": 54538,
+        "turn": 6,
+        "seat": 5,
+        "delay": 1188
+      },
+      {
+        "room": 54677,
+        "turn": 4,
+        "seat": 2,
+        "delay": 474
+      },
+      {
+        "room": 54948,
+        "turn": 6,
+        "seat": 3,
+        "delay": 795
+      },
+      {
+        "room": 60042,
+        "turn": 1,
+        "seat": 2,
+        "delay": 491
+      },
+      {
+        "room": 62009,
+        "turn": 6,
+        "seat": 4,
+        "delay": 470
+      },
+      {
+        "room": 62681,
+        "turn": 1,
+        "seat": 2,
+        "delay": 462
+      },
+      {
+        "room": 62681,
+        "turn": 6,
+        "seat": 1,
+        "delay": 425
+      },
+      {
+        "room": 62681,
+        "turn": 6,
+        "seat": 4,
+        "delay": 881
+      },
+      {
+        "room": 63861,
+        "turn": 4,
+        "seat": 1,
+        "delay": 710
+      },
+      {
+        "room": 63905,
+        "turn": 5,
+        "seat": 3,
+        "delay": 611
+      },
+      {
+        "room": 64412,
+        "turn": 6,
+        "seat": 1,
+        "delay": 387
+      },
+      {
+        "room": 65161,
+        "turn": 6,
+        "seat": 3,
+        "delay": 508
+      }
+    ],
+    "meanDelay": -5.3829750938246335,
+    "slowDelay": -8.485111662531017,
+    "interval": [
+      [
+        -0.01488095238095238,
+        0.01488095238095238
+      ],
+      [
+        -0.006944444444444444,
+        0.020833333333333332
+      ]
+    ],
+    "longRateChange": [
+      0,
+      -0.016547253497099967
+    ],
+    "turnLongRateChange": [
+      [
+        0,
+        -0.013972055888223553
+      ],
+      [
+        0,
+        -0.013972055888223553
+      ],
+      [
+        0,
+        -0.01818181818181818
+      ],
+      [
+        0,
+        -0.046875
+      ],
+      [
+        0,
+        -0.006289308176100629
+      ],
+      [
+        0,
+        0
+      ]
+    ]
+  },
+  "live -> v12": {
+    "anchor": "fresh-live",
+    "base": "fresh-live",
+    "trial": "fresh-actual12",
+    "scheduled": 1008,
+    "joint": 980,
+    "stats": [
+      {
+        "fixed": 577,
+        "own": 577,
+        "full": 161,
+        "wet": [
+          349837,
+          870075
+        ],
+        "swimmers": [
+          3416,
+          5289
+        ],
+        "long": [
+          818,
+          4409
+        ],
+        "supports": [
+          2418,
+          314
+        ],
+        "sides": {
+          "left": 1503,
+          "right": 4377,
+          "other": 0
+        },
+        "both": 866,
+        "medianFirst": 3969,
+        "medianLast": 4943.5,
+        "meanSpread": 1164.0816326530612,
+        "meanFirstSecond": 42.29387755102041
+      },
+      {
+        "fixed": 626,
+        "own": 652,
+        "full": 160,
+        "wet": [
+          349837,
+          870658
+        ],
+        "swimmers": [
+          3416,
+          5288
+        ],
+        "long": [
+          818,
+          4409
+        ],
+        "supports": [
+          2418,
+          314
+        ],
+        "sides": {
+          "left": 1805,
+          "right": 4075,
+          "other": 0
+        },
+        "both": 920,
+        "medianFirst": 3968,
+        "medianLast": 4942.5,
+        "meanSpread": 1164.1173469387754,
+        "meanFirstSecond": 41.487755102040815
+      }
+    ],
+    "outcomes": {
+      "fixed": {
+        "gain": 73,
+        "loss": 24,
+        "both": 553,
+        "neither": 358
+      },
+      "own": {
+        "gain": 90,
+        "loss": 15,
+        "both": 562,
+        "neither": 341
+      },
+      "ownGainsFixedClose": 72,
+      "ownGainsSurvivingFixed": 72,
+      "ownGainsLaterFirst": 61,
+      "turns": [
+        {
+          "fixed": {
+            "gain": 9,
+            "loss": 3,
+            "both": 98,
+            "neither": 58
+          },
+          "own": {
+            "gain": 11,
+            "loss": 1,
+            "both": 100,
+            "neither": 56
+          }
+        },
+        {
+          "fixed": {
+            "gain": 14,
+            "loss": 4,
+            "both": 91,
+            "neither": 59
+          },
+          "own": {
+            "gain": 15,
+            "loss": 3,
+            "both": 92,
+            "neither": 58
+          }
+        },
+        {
+          "fixed": {
+            "gain": 9,
+            "loss": 6,
+            "both": 92,
+            "neither": 61
+          },
+          "own": {
+            "gain": 15,
+            "loss": 3,
+            "both": 95,
+            "neither": 55
+          }
+        },
+        {
+          "fixed": {
+            "gain": 15,
+            "loss": 2,
+            "both": 94,
+            "neither": 57
+          },
+          "own": {
+            "gain": 16,
+            "loss": 3,
+            "both": 93,
+            "neither": 56
+          }
+        },
+        {
+          "fixed": {
+            "gain": 8,
+            "loss": 7,
+            "both": 89,
+            "neither": 64
+          },
+          "own": {
+            "gain": 13,
+            "loss": 4,
+            "both": 92,
+            "neither": 59
+          }
+        },
+        {
+          "fixed": {
+            "gain": 18,
+            "loss": 2,
+            "both": 89,
+            "neither": 59
+          },
+          "own": {
+            "gain": 20,
+            "loss": 1,
+            "both": 90,
+            "neither": 57
+          }
+        }
+      ]
+    },
+    "stalls": [
+      [
+        54190,
+        4
+      ]
+    ],
+    "severe": [
+      {
+        "room": 46002,
+        "turn": 2,
+        "seat": 4,
+        "delay": 498
+      },
+      {
+        "room": 59086,
+        "turn": 6,
+        "seat": 6,
+        "delay": 813
+      },
+      {
+        "room": 59783,
+        "turn": 6,
+        "seat": 4,
+        "delay": 933
+      },
+      {
+        "room": 60211,
+        "turn": 6,
+        "seat": 2,
+        "delay": 488
+      }
+    ],
+    "meanDelay": 2.103061224489796,
+    "slowDelay": 1.7536945812807883,
+    "interval": [
+      [
+        0.030753968253968252,
+        0.06547619047619048
+      ],
+      [
+        0.05555555555555555,
+        0.09325396825396826
+      ]
+    ],
+    "longRateChange": [
+      0,
+      0
+    ],
+    "turnLongRateChange": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ]
+  },
+  "original -> v12": {
+    "anchor": "fresh-live",
+    "base": "fresh-original",
+    "trial": "fresh-actual12",
+    "scheduled": 1008,
+    "joint": 977,
+    "stats": [
+      {
+        "fixed": 390,
+        "own": 375,
+        "full": 160,
+        "wet": [
+          348756,
+          866189
+        ],
+        "swimmers": [
+          3404,
+          5272
+        ],
+        "long": [
+          813,
+          4394
+        ],
+        "supports": [
+          2412,
+          314
+        ],
+        "sides": {
+          "left": 782,
+          "right": 5080,
+          "other": 0
+        },
+        "both": 639,
+        "medianFirst": 3938,
+        "medianLast": 4917,
+        "meanSpread": 1147.9703172978507,
+        "meanFirstSecond": 39.094165813715456
+      },
+      {
+        "fixed": 626,
+        "own": 652,
+        "full": 160,
+        "wet": [
+          348756,
+          868136
+        ],
+        "swimmers": [
+          3404,
+          5271
+        ],
+        "long": [
+          813,
+          4394
+        ],
+        "supports": [
+          2412,
+          314
+        ],
+        "sides": {
+          "left": 1800,
+          "right": 4062,
+          "other": 0
+        },
+        "both": 918,
+        "medianFirst": 3968,
+        "medianLast": 4942,
+        "meanSpread": 1164.1893551688843,
+        "meanFirstSecond": 41.55987717502559
+      }
+    ],
+    "outcomes": {
+      "fixed": {
+        "gain": 270,
+        "loss": 34,
+        "both": 356,
+        "neither": 348
+      },
+      "own": {
+        "gain": 297,
+        "loss": 20,
+        "both": 355,
+        "neither": 336
+      },
+      "ownGainsFixedClose": 275,
+      "ownGainsSurvivingFixed": 256,
+      "ownGainsLaterFirst": 228,
+      "turns": [
+        {
+          "fixed": {
+            "gain": 47,
+            "loss": 6,
+            "both": 60,
+            "neither": 55
+          },
+          "own": {
+            "gain": 52,
+            "loss": 5,
+            "both": 59,
+            "neither": 52
+          }
+        },
+        {
+          "fixed": {
+            "gain": 46,
+            "loss": 5,
+            "both": 59,
+            "neither": 58
+          },
+          "own": {
+            "gain": 52,
+            "loss": 3,
+            "both": 55,
+            "neither": 58
+          }
+        },
+        {
+          "fixed": {
+            "gain": 38,
+            "loss": 10,
+            "both": 63,
+            "neither": 57
+          },
+          "own": {
+            "gain": 47,
+            "loss": 5,
+            "both": 63,
+            "neither": 53
+          }
+        },
+        {
+          "fixed": {
+            "gain": 53,
+            "loss": 2,
+            "both": 56,
+            "neither": 57
+          },
+          "own": {
+            "gain": 53,
+            "loss": 2,
+            "both": 56,
+            "neither": 57
+          }
+        },
+        {
+          "fixed": {
+            "gain": 39,
+            "loss": 8,
+            "both": 58,
+            "neither": 63
+          },
+          "own": {
+            "gain": 43,
+            "loss": 2,
+            "both": 62,
+            "neither": 61
+          }
+        },
+        {
+          "fixed": {
+            "gain": 47,
+            "loss": 3,
+            "both": 60,
+            "neither": 58
+          },
+          "own": {
+            "gain": 50,
+            "loss": 3,
+            "both": 60,
+            "neither": 55
+          }
+        }
+      ]
+    },
+    "stalls": [
+      [
+        54190,
+        4
+      ]
+    ],
+    "severe": [
+      {
+        "room": 34318,
+        "turn": 5,
+        "seat": 1,
+        "delay": 360
+      },
+      {
+        "room": 34318,
+        "turn": 5,
+        "seat": 2,
+        "delay": 533
+      },
+      {
+        "room": 35051,
+        "turn": 6,
+        "seat": 4,
+        "delay": 514
+      },
+      {
+        "room": 36163,
+        "turn": 5,
+        "seat": 4,
+        "delay": 371
+      },
+      {
+        "room": 36779,
+        "turn": 6,
+        "seat": 4,
+        "delay": 501
+      },
+      {
+        "room": 38237,
+        "turn": 6,
+        "seat": 1,
+        "delay": 388
+      },
+      {
+        "room": 38237,
+        "turn": 6,
+        "seat": 4,
+        "delay": 519
+      },
+      {
+        "room": 39543,
+        "turn": 5,
+        "seat": 2,
+        "delay": 361
+      },
+      {
+        "room": 40802,
+        "turn": 6,
+        "seat": 3,
+        "delay": 363
+      },
+      {
+        "room": 42114,
+        "turn": 6,
+        "seat": 4,
+        "delay": 694
+      },
+      {
+        "room": 44738,
+        "turn": 1,
+        "seat": 3,
+        "delay": 530
+      },
+      {
+        "room": 44738,
+        "turn": 6,
+        "seat": 3,
+        "delay": 367
+      },
+      {
+        "room": 45042,
+        "turn": 3,
+        "seat": 2,
+        "delay": 534
+      },
+      {
+        "room": 46002,
+        "turn": 2,
+        "seat": 4,
+        "delay": 474
+      },
+      {
+        "room": 46002,
+        "turn": 5,
+        "seat": 6,
+        "delay": 363
+      },
+      {
+        "room": 46638,
+        "turn": 6,
+        "seat": 3,
+        "delay": 1146
+      },
+      {
+        "room": 46950,
+        "turn": 6,
+        "seat": 5,
+        "delay": 363
+      },
+      {
+        "room": 49163,
+        "turn": 4,
+        "seat": 1,
+        "delay": 447
+      },
+      {
+        "room": 50159,
+        "turn": 4,
+        "seat": 1,
+        "delay": 483
+      },
+      {
+        "room": 50202,
+        "turn": 6,
+        "seat": 4,
+        "delay": 471
+      },
+      {
+        "room": 50341,
+        "turn": 5,
+        "seat": 6,
+        "delay": 361
+      },
+      {
+        "room": 52164,
+        "turn": 5,
+        "seat": 2,
+        "delay": 370
+      },
+      {
+        "room": 52165,
+        "turn": 1,
+        "seat": 5,
+        "delay": 364
+      },
+      {
+        "room": 53496,
+        "turn": 6,
+        "seat": 1,
+        "delay": 368
+      },
+      {
+        "room": 54948,
+        "turn": 4,
+        "seat": 6,
+        "delay": 382
+      },
+      {
+        "room": 56446,
+        "turn": 1,
+        "seat": 1,
+        "delay": 360
+      },
+      {
+        "room": 56630,
+        "turn": 3,
+        "seat": 6,
+        "delay": 542
+      },
+      {
+        "room": 57584,
+        "turn": 3,
+        "seat": 4,
+        "delay": 361
+      },
+      {
+        "room": 59086,
+        "turn": 6,
+        "seat": 6,
+        "delay": 813
+      },
+      {
+        "room": 59783,
+        "turn": 6,
+        "seat": 4,
+        "delay": 1301
+      },
+      {
+        "room": 60041,
+        "turn": 3,
+        "seat": 4,
+        "delay": 370
+      },
+      {
+        "room": 60042,
+        "turn": 6,
+        "seat": 4,
+        "delay": 887
+      },
+      {
+        "room": 60211,
+        "turn": 6,
+        "seat": 2,
+        "delay": 484
+      },
+      {
+        "room": 60609,
+        "turn": 2,
+        "seat": 2,
+        "delay": 364
+      },
+      {
+        "room": 60680,
+        "turn": 6,
+        "seat": 4,
+        "delay": 404
+      },
+      {
+        "room": 62681,
+        "turn": 1,
+        "seat": 1,
+        "delay": 368
+      },
+      {
+        "room": 63150,
+        "turn": 2,
+        "seat": 4,
+        "delay": 363
+      },
+      {
+        "room": 63150,
+        "turn": 6,
+        "seat": 4,
+        "delay": 743
+      },
+      {
+        "room": 64406,
+        "turn": 6,
+        "seat": 3,
+        "delay": 366
+      },
+      {
+        "room": 65161,
+        "turn": 2,
+        "seat": 4,
+        "delay": 379
+      }
+    ],
+    "meanDelay": 35.31661548959399,
+    "slowDelay": 37.92707045735476,
+    "interval": [
+      [
+        0.20238095238095238,
+        0.2648809523809524
+      ],
+      [
+        0.24404761904761904,
+        0.30654761904761907
+      ]
+    ],
+    "longRateChange": [
+      0,
+      0
+    ],
+    "turnLongRateChange": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ]
+  },
+  "v9 -> v12": {
+    "anchor": "fresh-live",
+    "base": "fresh-prior9",
+    "trial": "fresh-actual12",
+    "scheduled": 1008,
+    "joint": 946,
+    "stats": [
+      {
+        "fixed": 526,
+        "own": 567,
+        "full": 153,
+        "wet": [
+          341379,
+          634754
+        ],
+        "swimmers": [
+          3307,
+          4976
+        ],
+        "long": [
+          793,
+          3859
+        ],
+        "supports": [
+          2327,
+          438
+        ],
+        "sides": {
+          "left": 1475,
+          "right": 4201,
+          "other": 0
+        },
+        "both": 840,
+        "medianFirst": 3967,
+        "medianLast": 4957,
+        "meanSpread": 1155.4767441860465,
+        "meanFirstSecond": 41.821353065539114
+      },
+      {
+        "fixed": 626,
+        "own": 652,
+        "full": 160,
+        "wet": [
+          340683,
+          844177
+        ],
+        "swimmers": [
+          3307,
+          5104
+        ],
+        "long": [
+          793,
+          4260
+        ],
+        "supports": [
+          2327,
+          297
+        ],
+        "sides": {
+          "left": 1752,
+          "right": 3924,
+          "other": 0
+        },
+        "both": 888,
+        "medianFirst": 3967.5,
+        "medianLast": 4940.5,
+        "meanSpread": 1169.6797040169133,
+        "meanFirstSecond": 41.54439746300211
+      }
+    ],
+    "outcomes": {
+      "fixed": {
+        "gain": 151,
+        "loss": 51,
+        "both": 475,
+        "neither": 331
+      },
+      "own": {
+        "gain": 134,
+        "loss": 49,
+        "both": 518,
+        "neither": 307
+      },
+      "ownGainsFixedClose": 119,
+      "ownGainsSurvivingFixed": 108,
+      "ownGainsLaterFirst": 76,
+      "turns": [
+        {
+          "fixed": {
+            "gain": 25,
+            "loss": 12,
+            "both": 82,
+            "neither": 49
+          },
+          "own": {
+            "gain": 20,
+            "loss": 11,
+            "both": 91,
+            "neither": 46
+          }
+        },
+        {
+          "fixed": {
+            "gain": 29,
+            "loss": 6,
+            "both": 76,
+            "neither": 57
+          },
+          "own": {
+            "gain": 20,
+            "loss": 5,
+            "both": 87,
+            "neither": 56
+          }
+        },
+        {
+          "fixed": {
+            "gain": 22,
+            "loss": 12,
+            "both": 79,
+            "neither": 55
+          },
+          "own": {
+            "gain": 23,
+            "loss": 13,
+            "both": 87,
+            "neither": 45
+          }
+        },
+        {
+          "fixed": {
+            "gain": 23,
+            "loss": 6,
+            "both": 86,
+            "neither": 53
+          },
+          "own": {
+            "gain": 19,
+            "loss": 9,
+            "both": 90,
+            "neither": 50
+          }
+        },
+        {
+          "fixed": {
+            "gain": 25,
+            "loss": 8,
+            "both": 72,
+            "neither": 63
+          },
+          "own": {
+            "gain": 26,
+            "loss": 6,
+            "both": 79,
+            "neither": 57
+          }
+        },
+        {
+          "fixed": {
+            "gain": 27,
+            "loss": 7,
+            "both": 80,
+            "neither": 54
+          },
+          "own": {
+            "gain": 26,
+            "loss": 5,
+            "both": 84,
+            "neither": 53
+          }
+        }
+      ]
+    },
+    "stalls": [
+      [
+        52294,
+        4
+      ],
+      [
+        54190,
+        4
+      ],
+      [
+        58639,
+        4
+      ]
+    ],
+    "severe": [
+      {
+        "room": 34084,
+        "turn": 5,
+        "seat": 1,
+        "delay": 409
+      },
+      {
+        "room": 34448,
+        "turn": 3,
+        "seat": 4,
+        "delay": 448
+      },
+      {
+        "room": 34448,
+        "turn": 5,
+        "seat": 6,
+        "delay": 510
+      },
+      {
+        "room": 34580,
+        "turn": 2,
+        "seat": 4,
+        "delay": 368
+      },
+      {
+        "room": 34789,
+        "turn": 4,
+        "seat": 4,
+        "delay": 423
+      },
+      {
+        "room": 34789,
+        "turn": 5,
+        "seat": 5,
+        "delay": 435
+      },
+      {
+        "room": 36080,
+        "turn": 4,
+        "seat": 3,
+        "delay": 730
+      },
+      {
+        "room": 36080,
+        "turn": 6,
+        "seat": 6,
+        "delay": 362
+      },
+      {
+        "room": 36335,
+        "turn": 3,
+        "seat": 4,
+        "delay": 502
+      },
+      {
+        "room": 36593,
+        "turn": 6,
+        "seat": 5,
+        "delay": 534
+      },
+      {
+        "room": 37289,
+        "turn": 6,
+        "seat": 2,
+        "delay": 477
+      },
+      {
+        "room": 37634,
+        "turn": 2,
+        "seat": 6,
+        "delay": 495
+      },
+      {
+        "room": 37795,
+        "turn": 2,
+        "seat": 1,
+        "delay": 703
+      },
+      {
+        "room": 37795,
+        "turn": 4,
+        "seat": 1,
+        "delay": 380
+      },
+      {
+        "room": 38237,
+        "turn": 5,
+        "seat": 3,
+        "delay": 497
+      },
+      {
+        "room": 39152,
+        "turn": 3,
+        "seat": 5,
+        "delay": 1020
+      },
+      {
+        "room": 39178,
+        "turn": 6,
+        "seat": 5,
+        "delay": 540
+      },
+      {
+        "room": 39225,
+        "turn": 2,
+        "seat": 5,
+        "delay": 434
+      },
+      {
+        "room": 39543,
+        "turn": 1,
+        "seat": 1,
+        "delay": 383
+      },
+      {
+        "room": 39543,
+        "turn": 4,
+        "seat": 3,
+        "delay": 454
+      },
+      {
+        "room": 39543,
+        "turn": 5,
+        "seat": 3,
+        "delay": 926
+      },
+      {
+        "room": 39961,
+        "turn": 4,
+        "seat": 5,
+        "delay": 593
+      },
+      {
+        "room": 41202,
+        "turn": 1,
+        "seat": 4,
+        "delay": 424
+      },
+      {
+        "room": 41582,
+        "turn": 6,
+        "seat": 5,
+        "delay": 514
+      },
+      {
+        "room": 42114,
+        "turn": 6,
+        "seat": 4,
+        "delay": 662
+      },
+      {
+        "room": 42385,
+        "turn": 1,
+        "seat": 5,
+        "delay": 592
+      },
+      {
+        "room": 42385,
+        "turn": 6,
+        "seat": 3,
+        "delay": 702
+      },
+      {
+        "room": 42821,
+        "turn": 6,
+        "seat": 4,
+        "delay": 1118
+      },
+      {
+        "room": 43228,
+        "turn": 1,
+        "seat": 4,
+        "delay": 360
+      },
+      {
+        "room": 43406,
+        "turn": 6,
+        "seat": 2,
+        "delay": 374
+      },
+      {
+        "room": 44449,
+        "turn": 4,
+        "seat": 2,
+        "delay": 529
+      },
+      {
+        "room": 44923,
+        "turn": 4,
+        "seat": 1,
+        "delay": 613
+      },
+      {
+        "room": 45801,
+        "turn": 3,
+        "seat": 4,
+        "delay": 478
+      },
+      {
+        "room": 45801,
+        "turn": 5,
+        "seat": 2,
+        "delay": 574
+      },
+      {
+        "room": 45801,
+        "turn": 5,
+        "seat": 4,
+        "delay": 588
+      },
+      {
+        "room": 46002,
+        "turn": 2,
+        "seat": 4,
+        "delay": 489
+      },
+      {
+        "room": 47149,
+        "turn": 1,
+        "seat": 4,
+        "delay": 696
+      },
+      {
+        "room": 48093,
+        "turn": 5,
+        "seat": 5,
+        "delay": 371
+      },
+      {
+        "room": 48362,
+        "turn": 5,
+        "seat": 5,
+        "delay": 508
+      },
+      {
+        "room": 48584,
+        "turn": 6,
+        "seat": 6,
+        "delay": 450
+      },
+      {
+        "room": 49198,
+        "turn": 2,
+        "seat": 3,
+        "delay": 947
+      },
+      {
+        "room": 49227,
+        "turn": 5,
+        "seat": 2,
+        "delay": 407
+      },
+      {
+        "room": 49442,
+        "turn": 1,
+        "seat": 1,
+        "delay": 699
+      },
+      {
+        "room": 49457,
+        "turn": 5,
+        "seat": 6,
+        "delay": 669
+      },
+      {
+        "room": 50159,
+        "turn": 3,
+        "seat": 2,
+        "delay": 397
+      },
+      {
+        "room": 50159,
+        "turn": 5,
+        "seat": 4,
+        "delay": 413
+      },
+      {
+        "room": 50841,
+        "turn": 1,
+        "seat": 5,
+        "delay": 539
+      },
+      {
+        "room": 51297,
+        "turn": 2,
+        "seat": 4,
+        "delay": 753
+      },
+      {
+        "room": 51297,
+        "turn": 6,
+        "seat": 4,
+        "delay": 368
+      },
+      {
+        "room": 51801,
+        "turn": 6,
+        "seat": 6,
+        "delay": 591
+      },
+      {
+        "room": 52164,
+        "turn": 6,
+        "seat": 4,
+        "delay": 530
+      },
+      {
+        "room": 52294,
+        "turn": 1,
+        "seat": 2,
+        "delay": 495
+      },
+      {
+        "room": 52294,
+        "turn": 1,
+        "seat": 3,
+        "delay": 420
+      },
+      {
+        "room": 52642,
+        "turn": 1,
+        "seat": 1,
+        "delay": 364
+      },
+      {
+        "room": 52714,
+        "turn": 4,
+        "seat": 6,
+        "delay": 392
+      },
+      {
+        "room": 52913,
+        "turn": 1,
+        "seat": 1,
+        "delay": 753
+      },
+      {
+        "room": 53061,
+        "turn": 2,
+        "seat": 1,
+        "delay": 525
+      },
+      {
+        "room": 53649,
+        "turn": 3,
+        "seat": 4,
+        "delay": 524
+      },
+      {
+        "room": 54190,
+        "turn": 1,
+        "seat": 5,
+        "delay": 573
+      },
+      {
+        "room": 54246,
+        "turn": 1,
+        "seat": 1,
+        "delay": 798
+      },
+      {
+        "room": 54430,
+        "turn": 1,
+        "seat": 2,
+        "delay": 1477
+      },
+      {
+        "room": 54430,
+        "turn": 5,
+        "seat": 2,
+        "delay": 444
+      },
+      {
+        "room": 54677,
+        "turn": 4,
+        "seat": 5,
+        "delay": 710
+      },
+      {
+        "room": 54695,
+        "turn": 1,
+        "seat": 6,
+        "delay": 1367
+      },
+      {
+        "room": 54767,
+        "turn": 5,
+        "seat": 1,
+        "delay": 383
+      },
+      {
+        "room": 54767,
+        "turn": 5,
+        "seat": 5,
+        "delay": 416
+      },
+      {
+        "room": 54767,
+        "turn": 6,
+        "seat": 5,
+        "delay": 655
+      },
+      {
+        "room": 54770,
+        "turn": 6,
+        "seat": 4,
+        "delay": 633
+      },
+      {
+        "room": 54948,
+        "turn": 1,
+        "seat": 2,
+        "delay": 563
+      },
+      {
+        "room": 54948,
+        "turn": 3,
+        "seat": 5,
+        "delay": 471
+      },
+      {
+        "room": 54948,
+        "turn": 4,
+        "seat": 6,
+        "delay": 364
+      },
+      {
+        "room": 55580,
+        "turn": 1,
+        "seat": 4,
+        "delay": 480
+      },
+      {
+        "room": 55580,
+        "turn": 2,
+        "seat": 6,
+        "delay": 657
+      },
+      {
+        "room": 55580,
+        "turn": 4,
+        "seat": 1,
+        "delay": 1176
+      },
+      {
+        "room": 56152,
+        "turn": 3,
+        "seat": 1,
+        "delay": 611
+      },
+      {
+        "room": 56152,
+        "turn": 4,
+        "seat": 2,
+        "delay": 520
+      },
+      {
+        "room": 56446,
+        "turn": 1,
+        "seat": 1,
+        "delay": 627
+      },
+      {
+        "room": 56446,
+        "turn": 4,
+        "seat": 2,
+        "delay": 519
+      },
+      {
+        "room": 56446,
+        "turn": 5,
+        "seat": 1,
+        "delay": 374
+      },
+      {
+        "room": 56482,
+        "turn": 5,
+        "seat": 3,
+        "delay": 562
+      },
+      {
+        "room": 56630,
+        "turn": 3,
+        "seat": 6,
+        "delay": 582
+      },
+      {
+        "room": 58094,
+        "turn": 2,
+        "seat": 1,
+        "delay": 495
+      },
+      {
+        "room": 58639,
+        "turn": 1,
+        "seat": 5,
+        "delay": 461
+      },
+      {
+        "room": 58803,
+        "turn": 5,
+        "seat": 3,
+        "delay": 551
+      },
+      {
+        "room": 59086,
+        "turn": 6,
+        "seat": 6,
+        "delay": 631
+      },
+      {
+        "room": 59153,
+        "turn": 3,
+        "seat": 2,
+        "delay": 361
+      },
+      {
+        "room": 59313,
+        "turn": 2,
+        "seat": 3,
+        "delay": 410
+      },
+      {
+        "room": 59428,
+        "turn": 3,
+        "seat": 5,
+        "delay": 555
+      },
+      {
+        "room": 59436,
+        "turn": 6,
+        "seat": 3,
+        "delay": 442
+      },
+      {
+        "room": 59783,
+        "turn": 1,
+        "seat": 2,
+        "delay": 414
+      },
+      {
+        "room": 59783,
+        "turn": 5,
+        "seat": 4,
+        "delay": 951
+      },
+      {
+        "room": 59783,
+        "turn": 6,
+        "seat": 4,
+        "delay": 938
+      },
+      {
+        "room": 60041,
+        "turn": 2,
+        "seat": 3,
+        "delay": 562
+      },
+      {
+        "room": 60041,
+        "turn": 6,
+        "seat": 3,
+        "delay": 570
+      },
+      {
+        "room": 60042,
+        "turn": 6,
+        "seat": 4,
+        "delay": 1074
+      },
+      {
+        "room": 60211,
+        "turn": 6,
+        "seat": 2,
+        "delay": 503
+      },
+      {
+        "room": 60609,
+        "turn": 5,
+        "seat": 1,
+        "delay": 727
+      },
+      {
+        "room": 60609,
+        "turn": 5,
+        "seat": 6,
+        "delay": 634
+      },
+      {
+        "room": 61732,
+        "turn": 2,
+        "seat": 3,
+        "delay": 623
+      },
+      {
+        "room": 62009,
+        "turn": 1,
+        "seat": 6,
+        "delay": 441
+      },
+      {
+        "room": 62043,
+        "turn": 1,
+        "seat": 3,
+        "delay": 527
+      },
+      {
+        "room": 62043,
+        "turn": 5,
+        "seat": 3,
+        "delay": 585
+      },
+      {
+        "room": 62514,
+        "turn": 5,
+        "seat": 6,
+        "delay": 408
+      },
+      {
+        "room": 62681,
+        "turn": 1,
+        "seat": 4,
+        "delay": 466
+      },
+      {
+        "room": 63150,
+        "turn": 1,
+        "seat": 3,
+        "delay": 792
+      },
+      {
+        "room": 63150,
+        "turn": 5,
+        "seat": 3,
+        "delay": 438
+      },
+      {
+        "room": 63150,
+        "turn": 6,
+        "seat": 4,
+        "delay": 590
+      },
+      {
+        "room": 63748,
+        "turn": 5,
+        "seat": 2,
+        "delay": 436
+      },
+      {
+        "room": 63861,
+        "turn": 2,
+        "seat": 5,
+        "delay": 424
+      },
+      {
+        "room": 64406,
+        "turn": 2,
+        "seat": 3,
+        "delay": 1135
+      },
+      {
+        "room": 64594,
+        "turn": 1,
+        "seat": 1,
+        "delay": 421
+      },
+      {
+        "room": 64594,
+        "turn": 3,
+        "seat": 1,
+        "delay": 364
+      },
+      {
+        "room": 65161,
+        "turn": 1,
+        "seat": 1,
+        "delay": 402
+      },
+      {
+        "room": 65161,
+        "turn": 3,
+        "seat": 5,
+        "delay": 658
+      },
+      {
+        "room": 65161,
+        "turn": 6,
+        "seat": 5,
+        "delay": 1019
+      },
+      {
+        "room": 65372,
+        "turn": 2,
+        "seat": 5,
+        "delay": 822
+      }
+    ],
+    "meanDelay": 9.7207540521494,
+    "slowDelay": 17.46437659033079,
+    "interval": [
+      [
+        0.07043650793650794,
+        0.12797619047619047
+      ],
+      [
+        0.05654761904761905,
+        0.11210317460317461
+      ]
+    ],
+    "longRateChange": [
+      0,
+      0.07064834390415786
+    ],
+    "turnLongRateChange": [
+      [
+        0,
+        0.0823293172690763
+      ],
+      [
+        0,
+        0.044715447154471545
+      ],
+      [
+        0,
+        0.058333333333333334
+      ],
+      [
+        0,
+        0.0854978354978355
+      ],
+      [
+        0,
+        0.06359649122807018
+      ],
+      [
+        0,
+        0.09111111111111111
+      ]
+    ]
+  },
+  "v10 -> v12": {
+    "anchor": "fresh-live",
+    "base": "fresh-trial10",
+    "trial": "fresh-actual12",
+    "scheduled": 1008,
+    "joint": 980,
+    "stats": [
+      {
+        "fixed": 626,
+        "own": 652,
+        "full": 160,
+        "wet": [
+          349837,
+          870658
+        ],
+        "swimmers": [
+          3416,
+          5288
+        ],
+        "long": [
+          818,
+          4409
+        ],
+        "supports": [
+          2418,
+          314
+        ],
+        "sides": {
+          "left": 1805,
+          "right": 4075,
+          "other": 0
+        },
+        "both": 920,
+        "medianFirst": 3968,
+        "medianLast": 4942.5,
+        "meanSpread": 1164.1173469387754,
+        "meanFirstSecond": 41.487755102040815
+      },
+      {
+        "fixed": 626,
+        "own": 652,
+        "full": 160,
+        "wet": [
+          349837,
+          870658
+        ],
+        "swimmers": [
+          3416,
+          5288
+        ],
+        "long": [
+          818,
+          4409
+        ],
+        "supports": [
+          2418,
+          314
+        ],
+        "sides": {
+          "left": 1805,
+          "right": 4075,
+          "other": 0
+        },
+        "both": 920,
+        "medianFirst": 3968,
+        "medianLast": 4942.5,
+        "meanSpread": 1164.1173469387754,
+        "meanFirstSecond": 41.487755102040815
+      }
+    ],
+    "outcomes": {
+      "fixed": {
+        "gain": 0,
+        "loss": 0,
+        "both": 626,
+        "neither": 382
+      },
+      "own": {
+        "gain": 0,
+        "loss": 0,
+        "both": 652,
+        "neither": 356
+      },
+      "ownGainsFixedClose": 0,
+      "ownGainsSurvivingFixed": 0,
+      "ownGainsLaterFirst": 0,
+      "turns": [
+        {
+          "fixed": {
+            "gain": 0,
+            "loss": 0,
+            "both": 107,
+            "neither": 61
+          },
+          "own": {
+            "gain": 0,
+            "loss": 0,
+            "both": 111,
+            "neither": 57
+          }
+        },
+        {
+          "fixed": {
+            "gain": 0,
+            "loss": 0,
+            "both": 105,
+            "neither": 63
+          },
+          "own": {
+            "gain": 0,
+            "loss": 0,
+            "both": 107,
+            "neither": 61
+          }
+        },
+        {
+          "fixed": {
+            "gain": 0,
+            "loss": 0,
+            "both": 101,
+            "neither": 67
+          },
+          "own": {
+            "gain": 0,
+            "loss": 0,
+            "both": 110,
+            "neither": 58
+          }
+        },
+        {
+          "fixed": {
+            "gain": 0,
+            "loss": 0,
+            "both": 109,
+            "neither": 59
+          },
+          "own": {
+            "gain": 0,
+            "loss": 0,
+            "both": 109,
+            "neither": 59
+          }
+        },
+        {
+          "fixed": {
+            "gain": 0,
+            "loss": 0,
+            "both": 97,
+            "neither": 71
+          },
+          "own": {
+            "gain": 0,
+            "loss": 0,
+            "both": 105,
+            "neither": 63
+          }
+        },
+        {
+          "fixed": {
+            "gain": 0,
+            "loss": 0,
+            "both": 107,
+            "neither": 61
+          },
+          "own": {
+            "gain": 0,
+            "loss": 0,
+            "both": 110,
+            "neither": 58
+          }
+        }
+      ]
+    },
+    "stalls": [],
+    "severe": [],
+    "meanDelay": 0,
+    "slowDelay": 0,
+    "interval": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "longRateChange": [
+      0,
+      0
+    ],
+    "turnLongRateChange": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ]
+  },
+  "v11 -> v12": {
+    "anchor": "fresh-live",
+    "base": "fresh-actual11",
+    "trial": "fresh-actual12",
+    "scheduled": 1008,
+    "joint": 977,
+    "stats": [
+      {
+        "fixed": 626,
+        "own": 659,
+        "full": 160,
+        "wet": [
+          349071,
+          739173
+        ],
+        "swimmers": [
+          3405,
+          5281
+        ],
+        "long": [
+          815,
+          4297
+        ],
+        "supports": [
+          2412,
+          306
+        ],
+        "sides": {
+          "left": 1804,
+          "right": 4058,
+          "other": 0
+        },
+        "both": 919,
+        "medianFirst": 3966,
+        "medianLast": 4961,
+        "meanSpread": 1164.5056294779938,
+        "meanFirstSecond": 39.994882292732854
+      },
+      {
+        "fixed": 626,
+        "own": 652,
+        "full": 160,
+        "wet": [
+          348789,
+          867937
+        ],
+        "swimmers": [
+          3405,
+          5272
+        ],
+        "long": [
+          815,
+          4394
+        ],
+        "supports": [
+          2412,
+          314
+        ],
+        "sides": {
+          "left": 1799,
+          "right": 4063,
+          "other": 0
+        },
+        "both": 917,
+        "medianFirst": 3968,
+        "medianLast": 4941,
+        "meanSpread": 1161.3060388945753,
+        "meanFirstSecond": 41.02149437052201
+      }
+    ],
+    "outcomes": {
+      "fixed": {
+        "gain": 30,
+        "loss": 30,
+        "both": 596,
+        "neither": 352
+      },
+      "own": {
+        "gain": 22,
+        "loss": 29,
+        "both": 630,
+        "neither": 327
+      },
+      "ownGainsFixedClose": 18,
+      "ownGainsSurvivingFixed": 12,
+      "ownGainsLaterFirst": 13,
+      "turns": [
+        {
+          "fixed": {
+            "gain": 6,
+            "loss": 6,
+            "both": 101,
+            "neither": 55
+          },
+          "own": {
+            "gain": 6,
+            "loss": 7,
+            "both": 105,
+            "neither": 50
+          }
+        },
+        {
+          "fixed": {
+            "gain": 4,
+            "loss": 2,
+            "both": 101,
+            "neither": 61
+          },
+          "own": {
+            "gain": 3,
+            "loss": 3,
+            "both": 104,
+            "neither": 58
+          }
+        },
+        {
+          "fixed": {
+            "gain": 6,
+            "loss": 9,
+            "both": 95,
+            "neither": 58
+          },
+          "own": {
+            "gain": 4,
+            "loss": 8,
+            "both": 106,
+            "neither": 50
+          }
+        },
+        {
+          "fixed": {
+            "gain": 2,
+            "loss": 3,
+            "both": 107,
+            "neither": 56
+          },
+          "own": {
+            "gain": 2,
+            "loss": 3,
+            "both": 107,
+            "neither": 56
+          }
+        },
+        {
+          "fixed": {
+            "gain": 4,
+            "loss": 8,
+            "both": 93,
+            "neither": 63
+          },
+          "own": {
+            "gain": 3,
+            "loss": 5,
+            "both": 102,
+            "neither": 58
+          }
+        },
+        {
+          "fixed": {
+            "gain": 8,
+            "loss": 2,
+            "both": 99,
+            "neither": 59
+          },
+          "own": {
+            "gain": 4,
+            "loss": 3,
+            "both": 106,
+            "neither": 55
+          }
+        }
+      ]
+    },
+    "stalls": [
+      [
+        54190,
+        4
+      ]
+    ],
+    "severe": [
+      {
+        "room": 34789,
+        "turn": 5,
+        "seat": 5,
+        "delay": 383
+      },
+      {
+        "room": 36163,
+        "turn": 6,
+        "seat": 4,
+        "delay": 411
+      },
+      {
+        "room": 37634,
+        "turn": 2,
+        "seat": 6,
+        "delay": 569
+      },
+      {
+        "room": 37795,
+        "turn": 2,
+        "seat": 1,
+        "delay": 621
+      },
+      {
+        "room": 37795,
+        "turn": 5,
+        "seat": 3,
+        "delay": 427
+      },
+      {
+        "room": 39152,
+        "turn": 3,
+        "seat": 5,
+        "delay": 996
+      },
+      {
+        "room": 39543,
+        "turn": 4,
+        "seat": 6,
+        "delay": 411
+      },
+      {
+        "room": 39961,
+        "turn": 4,
+        "seat": 5,
+        "delay": 524
+      },
+      {
+        "room": 45042,
+        "turn": 3,
+        "seat": 2,
+        "delay": 482
+      },
+      {
+        "room": 46002,
+        "turn": 6,
+        "seat": 6,
+        "delay": 762
+      },
+      {
+        "room": 46950,
+        "turn": 1,
+        "seat": 5,
+        "delay": 521
+      },
+      {
+        "room": 47037,
+        "turn": 3,
+        "seat": 3,
+        "delay": 411
+      },
+      {
+        "room": 48362,
+        "turn": 5,
+        "seat": 5,
+        "delay": 577
+      },
+      {
+        "room": 49198,
+        "turn": 2,
+        "seat": 3,
+        "delay": 964
+      },
+      {
+        "room": 49198,
+        "turn": 2,
+        "seat": 4,
+        "delay": 467
+      },
+      {
+        "room": 49442,
+        "turn": 1,
+        "seat": 1,
+        "delay": 699
+      },
+      {
+        "room": 49442,
+        "turn": 3,
+        "seat": 1,
+        "delay": 445
+      },
+      {
+        "room": 49457,
+        "turn": 5,
+        "seat": 6,
+        "delay": 564
+      },
+      {
+        "room": 50159,
+        "turn": 3,
+        "seat": 2,
+        "delay": 379
+      },
+      {
+        "room": 50159,
+        "turn": 5,
+        "seat": 4,
+        "delay": 398
+      },
+      {
+        "room": 51801,
+        "turn": 6,
+        "seat": 6,
+        "delay": 589
+      },
+      {
+        "room": 53649,
+        "turn": 3,
+        "seat": 4,
+        "delay": 551
+      },
+      {
+        "room": 54190,
+        "turn": 1,
+        "seat": 5,
+        "delay": 531
+      },
+      {
+        "room": 54246,
+        "turn": 1,
+        "seat": 1,
+        "delay": 672
+      },
+      {
+        "room": 54430,
+        "turn": 6,
+        "seat": 2,
+        "delay": 549
+      },
+      {
+        "room": 54677,
+        "turn": 4,
+        "seat": 5,
+        "delay": 704
+      },
+      {
+        "room": 54767,
+        "turn": 3,
+        "seat": 6,
+        "delay": 506
+      },
+      {
+        "room": 55580,
+        "turn": 2,
+        "seat": 6,
+        "delay": 578
+      },
+      {
+        "room": 55580,
+        "turn": 4,
+        "seat": 1,
+        "delay": 1006
+      },
+      {
+        "room": 56152,
+        "turn": 2,
+        "seat": 4,
+        "delay": 418
+      },
+      {
+        "room": 56152,
+        "turn": 2,
+        "seat": 6,
+        "delay": 432
+      },
+      {
+        "room": 56152,
+        "turn": 4,
+        "seat": 2,
+        "delay": 627
+      },
+      {
+        "room": 56446,
+        "turn": 4,
+        "seat": 2,
+        "delay": 521
+      },
+      {
+        "room": 56482,
+        "turn": 5,
+        "seat": 3,
+        "delay": 640
+      },
+      {
+        "room": 58803,
+        "turn": 6,
+        "seat": 6,
+        "delay": 905
+      },
+      {
+        "room": 59313,
+        "turn": 2,
+        "seat": 3,
+        "delay": 401
+      },
+      {
+        "room": 60041,
+        "turn": 2,
+        "seat": 3,
+        "delay": 503
+      },
+      {
+        "room": 60042,
+        "turn": 6,
+        "seat": 4,
+        "delay": 1240
+      },
+      {
+        "room": 62009,
+        "turn": 1,
+        "seat": 6,
+        "delay": 384
+      },
+      {
+        "room": 62043,
+        "turn": 5,
+        "seat": 3,
+        "delay": 379
+      },
+      {
+        "room": 62514,
+        "turn": 5,
+        "seat": 6,
+        "delay": 392
+      },
+      {
+        "room": 62681,
+        "turn": 1,
+        "seat": 4,
+        "delay": 455
+      },
+      {
+        "room": 63150,
+        "turn": 1,
+        "seat": 3,
+        "delay": 899
+      },
+      {
+        "room": 63150,
+        "turn": 6,
+        "seat": 4,
+        "delay": 664
+      },
+      {
+        "room": 63748,
+        "turn": 5,
+        "seat": 2,
+        "delay": 438
+      },
+      {
+        "room": 63861,
+        "turn": 2,
+        "seat": 5,
+        "delay": 419
+      },
+      {
+        "room": 64237,
+        "turn": 6,
+        "seat": 2,
+        "delay": 403
+      },
+      {
+        "room": 64329,
+        "turn": 1,
+        "seat": 1,
+        "delay": 888
+      },
+      {
+        "room": 65161,
+        "turn": 6,
+        "seat": 5,
+        "delay": 1002
+      }
+    ],
+    "meanDelay": 5.3829750938246335,
+    "slowDelay": 8.485111662531017,
+    "interval": [
+      [
+        -0.01488095238095238,
+        0.01488095238095238
+      ],
+      [
+        -0.020833333333333332,
+        0.006944444444444444
+      ]
+    ],
+    "longRateChange": [
+      0,
+      0.016547253497099967
+    ],
+    "turnLongRateChange": [
+      [
+        0,
+        0.013972055888223553
+      ],
+      [
+        0,
+        0.013972055888223553
+      ],
+      [
+        0,
+        0.01818181818181818
+      ],
+      [
+        0,
+        0.046875
+      ],
+      [
+        0,
+        0.006289308176100629
+      ],
+      [
+        0,
+        0
+      ]
+    ]
+  }
+}

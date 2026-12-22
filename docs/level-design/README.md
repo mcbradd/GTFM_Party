@@ -2,6 +2,13 @@
 
 [Issue #3](https://github.com/mcbradd/GTFM_Party/issues/3) covers this prototype. The bare-terrain study below examines whether six racers can use competing routes on one generated course.
 
+## Current decision
+
+[Starting terrain decision and developer guide](terrain-04/closeout.md) retains live v7.
+[Terrain 04](terrain-04/replay.md) records the independent confirmation and
+[registered rules](terrain-04/protocol.md). The tower trial failed the persistent
+stall safeguard. Earlier studies remain available below.
+
 ## Bare starting terrain · Six-CPU Demo
 
 The active study uses the system-generated empty course with six stock computer
