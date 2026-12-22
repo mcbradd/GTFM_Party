@@ -1011,3 +1011,9 @@ main:has(.touching):has(#crossing:not([hidden])) {
 #terrainInspector dd {
   margin: 0;
 }
+
+#terrainReport {
+  width: 100%;
+  margin-block-end: 0.6em;
+  resize: vertical;
+}

@@ -271,7 +271,8 @@ export async function play(options: PartyOptions = {}) {
      <dt>Second creek</dt><dd id="terrainCreek"></dd>
      <dt>Upper pier offset</dt><dd id="terrainOffset"></dd>
    </dl>
-   <form method="dialog"><button>Close</button></form>
+   <textarea id="terrainReport" aria-label="Terrain report for manual copying" rows="4" readonly hidden></textarea>
+   <form method="dialog"><button type="button" id="copyTerrain">Copy terrain report</button><button>Close</button></form>
  </dialog>
  </main>`;
   document.body.hidden = false;
@@ -1142,14 +1143,39 @@ export async function play(options: PartyOptions = {}) {
   const manual = get<HTMLInputElement>("#manualCourse");
   const inspectTerrain = get<HTMLButtonElement>("#inspectTerrain");
   const terrainInspector = get<HTMLDialogElement>("#terrainInspector");
+  const terrainReport = get<HTMLTextAreaElement>("#terrainReport");
+  const copyTerrain = get<HTMLButtonElement>("#copyTerrain");
   inspectTerrain.onclick = () => {
     if (inspectTerrain.hidden) return;
     const receipt = terrainReceipt((display ?? scene).terrain);
+    const river = receipt.river + " units";
+    const creek = receipt.creek === undefined ? "None" : receipt.creek + " units";
+    const offset = receipt.offset + " units";
     get("#terrainId").textContent = receipt.id;
-    get("#terrainRiver").textContent = receipt.river + " units";
-    get("#terrainCreek").textContent = receipt.creek === undefined ? "None" : receipt.creek + " units";
-    get("#terrainOffset").textContent = receipt.offset + " units";
+    get("#terrainRiver").textContent = river;
+    get("#terrainCreek").textContent = creek;
+    get("#terrainOffset").textContent = offset;
+    terrainReport.value = [
+      "Terrain ID · " + receipt.id,
+      "First river · " + river,
+      "Second creek · " + creek,
+      "Upper pier offset · " + offset,
+    ].join("\n");
+    terrainReport.hidden = true;
+    copyTerrain.textContent = "Copy terrain report";
     terrainInspector.showModal();
+  };
+  copyTerrain.onclick = async () => {
+    const report = terrainReport.value;
+    try {
+      await navigator.clipboard.writeText(report);
+      if (terrainInspector.open && terrainReport.value === report) copyTerrain.textContent = "Copied";
+    } catch {
+      if (!terrainInspector.open || terrainReport.value !== report) return;
+      terrainReport.hidden = false;
+      terrainReport.focus();
+      terrainReport.select();
+    }
   };
   let cpuBriefing = "";
 
