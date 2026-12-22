@@ -6,8 +6,8 @@ The repeated v10 fixed-cutoff gain against the terrain players have is the
 remaining counterexample to a plateau claim. The older signed studies retain
 their decisions. This is a new prospective question with a new comparator rule.
 The live `7c6144c` course is the sole hard acceptance baseline. Original
-`b2eb26d`, rejected v9 `b2184a26` and held v10 `d2a9048b` are secondary
-comparators. In particular, report the water benefit lost relative to v9 and
+`b2eb26d`, rejected v9 `b2184a26`, held v10 `d2a9048b` and isolated diagnostic
+v11 `777347b3` are secondary comparators. In particular, report the water benefit lost relative to v9 and
 its stalls. Do not erase the earlier v10 hold or the v11 diagnostic rejection.
 
 Freeze the candidate now as the exact v10 terrain geometry. Keep the live full
@@ -37,7 +37,7 @@ study. Repeats are fidelity checks and count once. The larger fixed panel
 reduces uncertainty while preserving room-level dependence. It cannot guarantee
 resolution of a result near the threshold.
 
-First observe the discovery routes across all four builds. Before any causal
+First observe the discovery routes across all five prior builds. Before any causal
 probe, record observed patterns and register the two single-change probes
 `[24,92,116]` and `[0,104,124]` against live and full v10 on those same rooms.
 These isolate the formerly zero alignment and the other two alignments. Record

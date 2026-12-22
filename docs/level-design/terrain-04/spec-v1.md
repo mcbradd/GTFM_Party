@@ -31,8 +31,8 @@ builds. No maker, placed props, objectives or changes to CPU behavior.
 
 ## Proof
 
-Compare live, original, prior v9 and held v10 on the same rooms, with the actual
-candidate matched against held v10. Freeze the isolated candidate and obtain
+Compare live, original, prior v9, held v10 and diagnostic v11 on the same rooms,
+with the actual candidate matched against held v10. Freeze the isolated candidate and obtain
 independent design, programming and art SWOT signoffs before confirmation.
 Test the two diagnostic alignment ablations on discovery only, as registered
 in the [protocol](protocol.md). Neither may replace the candidate.
