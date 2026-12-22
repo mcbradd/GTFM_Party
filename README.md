@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+548.1** · [db54f86](https://github.com/mcbradd/GTFM_Party/commit/db54f868ed59c358fec93ae9eb155ae16e6b4d37) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51011207318) · Built 2026-12-22T08:30:39.988Z
+Verified **v0.1.2+549.1** · [3aa4bec](https://github.com/mcbradd/GTFM_Party/commit/3aa4bec90418a467efed210782a349e75364bddd) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51046279607) · Built 2026-12-22T11:31:05.427Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
-| 2026-12-22 | [db54f86](https://github.com/mcbradd/GTFM_Party/commit/db54f868ed59c358fec93ae9eb155ae16e6b4d37) | Exercise fixed brick placement on the clear side of the generated quay (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-22 | [37609c1](https://github.com/mcbradd/GTFM_Party/commit/37609c1128c1ace574b6d131c0da0a0cfc181d0b) | Verify each racer's unassisted gallery jumps against the shared climbs they used (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-22 | [bb893af](https://github.com/mcbradd/GTFM_Party/commit/bb893aff5e4ce8ed84a2425f765de8679a24247f) | Keep an earned bank jump through shoal bounces on delayed clients (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-22 | [f1c5cf2](https://github.com/mcbradd/GTFM_Party/commit/f1c5cf2cb8cd2686319f153f5cf29323be137239) | Guard mobile Demo restarts, stale lobbies and visible map variety (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-22 | [74d4b7b](https://github.com/mcbradd/GTFM_Party/commit/74d4b7b9d04d4e390dc16181950a157db191c79b) | Keep newer map selections when a focused lobby comes back (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-22 | [3aa4bec](https://github.com/mcbradd/GTFM_Party/commit/3aa4bec90418a467efed210782a349e75364bddd) | Retain touch and keyboard suggestion coverage on the six-seat landscape (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-22 | [42dabc5](https://github.com/mcbradd/GTFM_Party/commit/42dabc528228bacdc0b3cf94759a28edbb0272e4) | Document the landscape contract, player controls and release safeguards (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-22 | [e0a0a47](https://github.com/mcbradd/GTFM_Party/commit/e0a0a475b199cc06ba8e0cc76e6b9084c263c9b4) | Support hillside builds and uphill jumps, signal usable scenery and test stale progress (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-22 | [b261f9e](https://github.com/mcbradd/GTFM_Party/commit/b261f9eaf3256db01146281a61bb26fcb213f837) | Exercise the live landscape, shared claims, six maker turns and rematch via public controls (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-22 | [d303c15](https://github.com/mcbradd/GTFM_Party/commit/d303c15f6343a414aa5e54b16ad08b89181e0220) | Cross-check physical solutions at finish and guard active landscapes on release (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
