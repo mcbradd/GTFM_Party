@@ -47,10 +47,90 @@ export function millwater(
     return randomSource(Math.imul(seed + 19, 2654435761) ^
       Math.imul(2 * x, 0x45d9f3b) ^ Math.imul(2 * y, 0x1b873593));
   }
+  // Only the land below the walkable cap is cut away. Use the physical
+  // shore as the origin, since the camera crops both outside banks.
+  function retainingWall(x: number, w: number, h: number, anchor: number) {
+    if (!visible(x, w)) return;
+    const random = texture(anchor, riverbed);
+    if (!random) return;
+    const material = Math.floor(random() * 3);
+    const timber = material === 1;
+    const warm = timber || light === 1 || light === 3 || light === 4;
+    const y = bank + 14, floor = bank + h;
+    const face = warm
+      ? grad(y, floor, "#c87c4f", "#87533f", "#453b40")
+      : grad(y, floor, "#7495a6", "#446278", "#24384c");
+    rect(x, y, w, floor - y, face, 3, ink, 3);
+    c.save();
+    c.beginPath();
+    c.rect(x + 2, y, w - 4, floor - y - 2);
+    c.clip();
+    const pitch = Math.round(110 + random() * 53);
+    // Include the parts of adjacent posts that straddle the viewport.
+    const first = anchor + Math.floor((Math.max(x, left) - anchor - 18) / pitch) * pitch;
+    const end = Math.min(right, x + w) + 18;
+    const course = timber ? 19 : 24;
+    for (let row = y, i = 0; row < floor; row += course, i++) {
+      line("#192833a8", 2, x, row, x + w, row);
+      line("#fff4ca52", 1, x, row + 2, x + w, row + 2);
+      if (!timber) {
+        const block = pitch / 2;
+        for (let at = first - (i % 2) * block / 2; at < end; at += block) {
+          const mottled = texture(at, row);
+          line("#152d3d80", 2, at, row, at, row + course);
+          if (mottled && mottled() < 0.4)
+            rect(at + 1, row + 3, block - 2, course - 4, "#102f4433", 3);
+        }
+      }
+    }
+    for (let at = first; at < end; at += pitch) {
+      const bay = texture(at, y);
+      const opening = bay ? bay() : 0;
+      if (material === 0 && opening > 0.18) {
+        // Blind arches with iron grilles, never holes in the solid bank.
+        const cx = at + pitch / 2;
+        const radius = pitch * (0.2 + opening * 0.16);
+        const spring = y + 22 + radius;
+        c.beginPath();
+        c.moveTo(cx - radius, floor);
+        c.arc(cx, spring, radius, Math.PI, Math.PI * 2);
+        c.lineTo(cx + radius, floor);
+        c.fillStyle = grad(spring - radius, floor, ink, "#315066");
+        c.fill();
+        c.lineWidth = 15;
+        c.strokeStyle = ink;
+        c.stroke();
+        c.lineWidth = 10;
+        c.strokeStyle = warm ? "#d49564" : "#85a5b4";
+        c.stroke();
+        rect(cx - 8, y + 12, 16, 19, warm ? "#f1b673" : "#adbfbe", 3, ink, 2);
+        const bars = radius > 38 ? 3 : 2;
+        for (let i = 1 - bars; i < bars; i++) {
+          const dx = (radius * i) / bars;
+          line("#718890", 4, cx + dx, spring - Math.sqrt(radius ** 2 - dx ** 2) + 6, cx + dx, floor);
+        }
+      } else if (timber) {
+        const [from, to] = opening < 0.5 ? [floor, y] : [y, floor];
+        line(ink, 17, at, from, at + pitch, to);
+        line("#b6774a", 12, at, from, at + pitch, to);
+        rect(at - 8, y, 16, h, "#77432f", 2, ink, 2);
+        for (const row of [y + 15, floor - 17]) dot(at, row, 4, brass, ink, 2);
+      } else {
+        rect(at - 12, y, 24, h, face, 2, ink, 2);
+        for (let row = y + 13; row < floor; row += 41)
+          rect(at - 15, row, 30, 8, "#335260", 2, ink, 2);
+      }
+    }
+    rect(x, water - 10, w, floor - water + 10, grad(water - 10, floor, "#164a5800", "#123343b8"));
+    c.restore();
+  }
   function platform(x: number, y: number, w: number, h: number, oneWay = false) {
-    const random = texture(y === bank && x < near ? near : x, y);
+    const anchor = y === bank && x < near ? near : x;
+    const random = texture(anchor, y);
     const joints = random ? { pitch: 19 + Math.floor(random() * 13), phase: random() * 30 } : undefined;
-    drawPlatform(c, x, y, w, h, light, oneWay, joints);
+    const shore = district && y === bank;
+    if (shore) retainingWall(x, w, h, anchor);
+    drawPlatform(c, x, y, w, shore ? 16 : h, light, oneWay, joints);
   }
   function channel(x: number, end: number, floor: number) {
     if (!visible(x, end - x)) return;
