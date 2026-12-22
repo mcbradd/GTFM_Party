@@ -50,6 +50,35 @@ try {
   const { airspace, ascent, hasGrip } = await server.ssrLoadModule("/src/games/edition/airspace.ts");
   const { galleryStep } = await server.ssrLoadModule("/src/games/edition/millRoute.ts");
   const { coursePiece } = await server.ssrLoadModule("/src/games/edition/words.ts");
+  // On this course the last timber projects beyond the next deck on
+  // opposite sides of two galleries. A vertical jump alone lands back on it.
+  {
+    const s = start(294336);
+    const edges = [
+      { seat: 0, x: 3188, timber: -314, cap: -376 },
+      { seat: 5, x: 2769, timber: -1064, cap: -1126 },
+    ];
+    for (const { seat, x, timber, cap } of edges) {
+      const deck = s.terrain.shelves.find(p => p.kind === "viaduct" && p.y === cap);
+      assert.ok(x < deck.x || x > deck.x + deck.width);
+      const r = s.racers[seat];
+      r.rested = deck.bearings[0].floor;
+      r.body.setTranslation({ x, y: timber - 30 }, true);
+    }
+    for (let i = 0; i < 24; i++) s.race(s.racers.map(() => idle));
+    for (const { seat, timber } of edges) assert.equal(s.racers[seat].rested, timber);
+    for (let i = 0; i < 120; i++) {
+      s.race(s.racers.map((r, seat) => {
+        const edge = edges.find(e => e.seat === seat);
+        if (!edge || r.rested !== edge.timber) return idle;
+        const { direction, jump } = galleryStep(s, seat);
+        return { ...idle, direction, jump };
+      }));
+    }
+    assert.deepEqual(edges.map(e => s.racers[e.seat].rested), edges.map(e => e.cap),
+      "Following the route from either overhang must land on the deck above");
+    s.dispose();
+  }
   {
     const s = start();
     const { castLine } = airspace(s.terrain, courseBounds, bank, water);
