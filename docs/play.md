@@ -12,51 +12,41 @@ Share the four-digit code at the top of the screen. Up to five friends can enter
 
 [Play six online](https://mcbradd.github.io/GTFM_Party/?online). One player chooses **Host a match**. The other five open the same page, enter the six-letter code and choose **Join**. Use the same game version and keep all six tabs open. Connections are peer-to-peer. A disconnect ends the match. P1 runs the race clock, so keep the host tab in the foreground. If the race stops receiving controls from a player for half a second, it releases their inputs. Press again after returning.
 
-In **Course piece** or **Your crossing**, try `a dog with a saddle`, `a rock I can climb` or `a bridge made of ice`. You can combine details, too. Try `a crate with wheels that floats` for the same build as `wheeled floating crate`.
+Choose **Solo** to race five CPU players or **Demo** to watch six. A host can also start early and fill open seats with CPU racers. When the room fills or the host starts, everyone gets two seconds of **Ready**. All six start together on the left. The course is already built.
 
-As maker, enter `a gold coin and a ruby` or `a car, a ramp and a trampoline` in **Course piece**. Tap once per object. Makers and racers have no creation count limit. **Undo** steps back one placement. Typing a different phrase ends the list. A filled container or key ring is a single creation.
+### Make a route
 
-A single request follows the same rule. A chest can hold a key and a diamond, but it cannot hold an apple and a red apple. Both spend **apple**. For two locks, use distinct tools such as a key and a keycard.
+Read the task before leaving the start. You may need to ring the bell with E, touch a parcel on the starting or final platform, or do both. Everyone needs their own credit. The map shows all six racers and the three challenges in this round’s order.
 
-For a fixed order, try `a red locked chest, a safe with a red key, and a keycard`. Place all three pieces and choose **Require treasures** twice. Each racer takes the keycard, opens the safe and uses the red key inside to unlock the chest.
+Type an item in **Your crossing** and press Enter or **Build**. Create as often as you like. Use a different creation of your own to get through each marked stretch. **Made** counts accepted builds. **Used** tracks solutions. If the current stops you at the far edge, turn back and try a different idea in that stretch.
 
-Choose **Demo** to watch six CPU players or **Solo** to race five. Hosts can start with CPU players in empty slots. The sixth arrival starts the first build automatically. In **Dev panel**, **Items built by racers** defaults to **All players**. Everyone can see and use race builds, including vehicles and cargo. Choose **Creator only** before hosting to make each build visible and usable only by its creator. The maker’s course stays shared. Each racer still needs to use three of their own builds. Both timers default to off during the proof of concept. Before hosting, open **Dev panel** to enable **Building time** or **Race time** independently and set each duration in seconds (1–3600). P1’s settings apply to all six seats and rematches. Reloading resets both switches. When enabled, the build timer starts on the first shared edit. When time runs out, the race uses the last valid course P1 received. Undo keeps the clock running. All six see the same requirements above the course as the maker edits. During the race, that line shows what you still need to do. Press **Start race** or let the clock expire. Everyone races at once until all six finish or the race timer expires. In an untimed race P1 can choose **End race** and **Score now** to count unfinished racers as misses. Move with WASD, arrow keys or the floating thumbstick. Up, W or Space jumps or steps up. Down or S steps down or drops through the platform. Use E to activate, F to grab or drop, and Q to cycle cargo. When several switches are in reach, click the switch name or press R for the next switch. Shift+R selects the previous one. P1 advances the results after each race. After six rounds everyone has built once.
+* **Hill** — Build momentum with `equip wheel` or `equip bike`. Loose balls roll downhill.
+* **Lake** — Hold Up to swim and Down to dive. Try `equip swimsuit`, a bridge, a boat or a launch from the shore.
+* **Cliff** — Create your own climbing aid such as `equip gloves`, `equip steps` or an `ice axe`. Try `climbing chalk` for a single push from the ground or set up your own rope. You can also fly with `equip fan`. Springs and pole vaults need solid footing. Jumping against a wall gives no extra lift.
 
-Start on the left and reach the right platform. Either one can be higher. Use the map to pan while building. During a race the numbers track the six racers and the dots mark three challenges. Each challenge needs a different creation of your own. A colored current at its far edge holds you there until you use something that helps you move through that stretch. You can turn around and try again. Check the finish count to see your credited builds.
+Walk through houses or land on a roof from above. Trees and buildings give no free grip. Fire can spread from a tree to a house and bring a roof down. Try water before it spreads or glue to repair the damage. A change in the scenery can affect everyone.
 
-* **Hill** — Try `equip wheel` for momentum or climb a ladder you built on the slope. Loose balls roll downhill.
-* **Lake** — Hold Up to swim, Down to dive, or let yourself sink. Try `equip swimsuit`, a bridge, a boat or a well-timed launch from the shore.
-* **Cliff** — Hold toward the face and Up to climb. Jump with `equip fan`, use a rope or fly. Steer in the air. A single vehicle or tool only earns one obstacle, even if you use it all the way to the flag.
+An accepted build reserves its words and movement families for the round. A different color or plural won’t free a claimed word. If a rival has a bike, try a wheel. Rejected builds cost nothing. The next round starts fresh.
 
-Walk through houses or hold Up to climb the outside and stand on a roof. Down drops you through. Climb trees the same way. Fire can spread from a tree to a house and bring the roof down under other racers. Try water before it spreads or glue to repair the damage. A shared change in the scenery helps or hinders everyone. You still need to move through each challenge yourself.
+In **Dev panel**, P1 can set **Items built by racers** before hosting. With **All players**, a bridge can carry others. **Creator only** keeps personal builds private. In both cases, build your own climbing equipment. Another racer’s route never earns you a solution.
 
-While editing, the maker can undo or remove a placement to free its words and movement families. Only pieces still on the course when the race starts count. From then on, every accepted creation reserves its words for all six players, including its creator, even if the item disappears. One ladder rules out `ladders`, `blue ladder` and `equip steps` for the rest of the level. Rejected builds spend nothing. Each new level starts fresh. A cargo bicycle rules out a motorcycle and `equip bike`. A rocket bike also spends the rocket family. A ball and a trampoline compete for the same rebound. A racer keeps their own equipped tools.
+### Controls and camera
 
-A modified item keeps its original class and reserves any new movement it gains. An amphibious car counts as both a road vehicle and a boat. A pump and a hose share a class. A fan provides a different action, so the same racer can build a fan and a pump. In Demo, **Built** marks a new creation. **Using** means the racer is operating an existing tool. Reusing it earns no extra build credit.
+* Move with WASD, the arrow keys or a thumbstick that appears where you touch on the left. Drag farther to run. Tap **Jump** on the right or press Up, W or Space to jump. Down or S drops through a platform.
+* Use E to activate, F to grab or drop and Q to cycle cargo. Click a nearby switch name or press R to cycle targets. Shift+R goes back.
+* Your camera follows your racer. Pinch or scroll to zoom. Drag empty space on the right to pan. Outside the word box, I/J/K/L pan, + and - zoom and 0 resets. On a controller use the right stick to pan and Y/B to zoom.
 
-The next challenge and an example appear in the race strip. Reach the right platform after completing the maker’s tasks and all three challenges. Rivals can finish alongside you.
+In Demo, three dots mean a CPU racer is typing. Its controls are idle while it types, but gravity and moving platforms still affect it. **Built** marks a new creation. **Using** means the racer is operating an existing tool.
 
-A bag of `climbing chalk` supplies one climb to one racer. Touch the bag, stand against a wall and press Up to push off. The bag cannot refill anyone. If several racers touch it together, a touching owner has priority, then the nearest eligible racer. An exact tie leaves it available. Chalk, climbing claws, gloves and other wall grips share a claim for the round.
+### Finish and play again
 
-Ropes, hooks, harpoons, climbing gloves, grappling guns and zip lines share one claim. A loose line lands in a coil. **Grab** it with F, then press E to tie it to something within reach or choose **Tie here** on solid ground. Grab the free end again. The loose end gives no grip. With climbing chalk, hold Up against a rock or wall and press E at the ledge to **Tie end**. Two fixed knots at different heights make a climbable route. A rope tied to a moving object can tow it.
+Reach the right platform with all tasks complete. The clock counts up from Go until someone qualifies, then counts down from that time. If the first racer finishes in 25 seconds, the others get 25 more. A finish at zero counts. The race ends at zero or when all six finish. Some racers may be unable to finish. Racers arriving together share a place. Results show elapsed times and misses, with no points.
 
-Only a launcher such as a `rope gun` can fire a line. Stop and jump to fire. A miss spends the shot. Jump at the bottom of a completed line to climb it. Each racer gets one ascent on that line. Down releases your grip and ends your turn on the line. At higher ledges your own equipped launch tool takes priority.
+Each race ends with a fresh random **Next seed** unless **Lock seed** is checked. A typed seed without the lock selects the opening map only. P1 advances after review and can start a rematch after six rounds. Demo advances automatically. **Copy course** saves the starting layout. After round six, **Copy match** saves the online match results to your clipboard. Nothing is posted automatically.
 
-Watch for three dots next to a racer’s number. Computer players release their controls while typing. Each has a new typing speed every match, and correcting mistakes takes extra time. Gravity and moving platforms still affect them.
+## One-screen race prototype
 
-Platforms, vehicles and climbing routes work by contact or movement. Expendable gear and hand extinguishers get one use. Wait for a switch to finish before pressing again. A lift finishes its trip even if everyone gets off. Keys and maker checkpoints still count separately for every racer.
-
-### Moving around the course
-
-The maker places obstacles and optional objectives between the starting platform and the flag. The strip at the top shows your view in white, the start in green, a parcel in gold and the flag in red.
-
-- **Touch** - Pinch to zoom or drag empty space to pan. During a race, start camera gestures on the right half of the playfield. The left half steers your racer. While building, tap to place. Hold still for a third of a second, then slide to aim precisely. Drag an existing piece to move it.
-- **Mouse and keyboard** - Scroll to zoom at the pointer. Drag empty space or use the middle mouse button to pan. Outside the word box, use I/J/K/L to pan, + and - to zoom, and 0 to reset.
-- **Gamepad** - Pan with the right stick. Zoom with D-pad up/down while building or Y/B during the race. The left stick still aims in the controller editor.
-
-At the countdown the view fits the course. During the race the camera follows your courier. Moving the view on your device leaves everyone else's controls and the clock alone.
-
-After round six, **Copy match** saves the build ID, race times, missed goals and points to your clipboard. It leaves out room codes, names and course links. Before starting a rematch, paste the results into your notes. You can add your observations to the [public playtest form](https://github.com/mcbradd/GTFM_Party/issues/new?template=play-feedback.md). Nothing is posted automatically.
+The editor, timers and scoring examples in this section describe the separate local prototype.
 
 [Start a race](https://mcbradd.github.io/GTFM_Party/?party) on one screen. This mode is a prototype.
 
@@ -406,4 +396,4 @@ Rooms use [PeerJS](https://peerjs.com/client/getting-started) and WebRTC. Share 
 
 The timer keeps running when you rotate your phone. Network restrictions, sleeping browsers and service outages can interrupt play. Scores reset between games. Physical phones and play across different networks haven’t been fully tested.
 
-[Scoring and measured times](production2/scoring.md)
+[Historical scoring and measured times](production2/scoring.md#historical-timing-evidence)

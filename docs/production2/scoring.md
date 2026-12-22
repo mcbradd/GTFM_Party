@@ -1,27 +1,32 @@
-# GTFM_Party six-player scoring
+# GTFM_Party permanent race rules
 
-[Race together](https://mcbradd.github.io/GTFM_Party/?party) · [Classic](https://mcbradd.github.io/GTFM_Party/?classic) · [Shared rule](../../src/core/raceScores.ts)
+[Play](https://mcbradd.github.io/GTFM_Party/) · [Landscape](landscape.md) · [Verify the published match](verification.md)
 
-Every player races on the same clock. Finish to earn **one point per opponent beaten**. The creator (maker) must also prove the course can be completed. Finish it for **one extra point** or miss for **−5 total**, even if nobody gets through.
+These rules govern new online, Solo and Demo races. They supersede all earlier maker turns, obstacle editing, points, optional clocks and manual race endings. The host synchronizes play and races under the same rules as everyone else.
 
-| Result with distinct finishes | Rival | Maker |
-| --- | ---: | ---: |
-| First | 5 | 6 |
-| Second | 4 | 5 |
-| Third | 3 | 4 |
-| Fourth | 2 | 3 |
-| Fifth | 1 | 2 |
-| Sixth | 0 | 1 |
-| Miss | 0 | −5 |
+## One field, six independent solutions
 
-Record the first qualifying arrival per seat before closing the last tick. A finisher beats every later arrival and every miss. Players sharing a tick earn nothing against one another. Two tied for first each beat four, regardless of seat or input order. Shared surfaces and the flag stay available to everyone. A retry costs time and never restarts the shared clock. Add the six changes once. Each seat builds once, then the highest totals share the win. Solo practice and sequential handoff have no common start and stay separate.
+Use the same [seeded course generator](../../src/games/edition/cpuCourses.ts) in every mode. Stage all six on the left. The field sets a bell, a parcel or both. Each racer must satisfy those tasks personally and solve the hill, lake and cliff with three different creations of their own before reaching the right platform. A creation counts where it helps its creator travel. Placing, carrying or repeatedly using one item cannot solve all three.
 
-## Why these amounts
+Climbing requires a suitable creation of your own. Neither contact with scenery nor jumping against a wall grants another jump or a grip. Preserve multiple solutions. Every generated round must leave at least one racer capable of finishing, including after competing claims. Rivals may run out of options or time. Keep equal starting progress, independent controls and a flag that accepts simultaneous arrivals.
 
-* **Placement.** Six seats form 15 pairs. Each strictly ordered pair gives one point to its winner. A tied pair removes one point from the pool. Each seat has the same maximum of 31 over a circuit and the same minimum of −5.
-* **Creator risk.** Five is the smallest whole-point penalty that makes blocking everyone strictly worse against every opponent than finishing last. Last gives the maker 1 against a possible 5, a gap of 4. Blocking everyone costs 5 against 0. A failed maker can fall 10 points behind a winning rival in one round.
-* **Equal opportunity.** With interchangeable players, distinct times and no misses, a rival averages 15/6 = 2.5 and the maker 3.5. Each seat expects 5 × 2.5 + 3.5 = 16 over six rounds. With misses, the extra effect of being maker at the same placement is +1 on success and −5 otherwise. At completion probability p its mean is 6p − 5. It breaks even at 5/6. That is a design reference, not an estimate of human success.
-* **Limits.** A final rival can score zero for finishing last or missing. A maker who alone knows a shortcut can still win 6. Watch whether other players can read and use the route, whether anyone gives up early and whether people want a rematch. Compare maker completion and point gaps by course, seat and device before tuning. Equal scoring opportunities do not establish that a course is fun.
+## One clock
+
+1. Give all six two seconds of Ready. At Go, start at zero and count up on the shared simulation clock. Before a valid finish there is no deadline.
+2. Capture each seat’s first valid finish tick. When the first arrival qualifies at tick **T**, count down from the elapsed race time. The deadline is **2T**. Subsequent arrivals, retries and network delays cannot move it.
+3. Resolve all six seats on the deadline tick before closing the race. End sooner if all six finish. A racer still unfinished at expiry records a miss.
+
+For example, if two racers finish at 18 seconds, both take first. The next finisher takes third. A finish at exactly 36 seconds counts. Record elapsed finish times from Go, even while the clock counts down. Use ticks for place and ties before rounding for display. A miss has no finish time. There are no points, bonuses, penalties or cumulative scores.
+
+## Between rounds
+
+At every round end, including round six, the authority reserves a fresh random [next seed](round-maps.md#1-choose-the-seed-once) unless **Lock seed** is checked. The completed result keeps its original map. P1 advances from review and can start a rematch after six rounds. Demo advances automatically. Explicit historical course links retain their original layout for replay only.
+
+---
+
+## Historical timing evidence
+
+The observations below document older prototypes. Their scores, fixed limits and maker turns have no bearing on current generated races.
 
 ## Timed play on public builds, December 19, 2026
 
