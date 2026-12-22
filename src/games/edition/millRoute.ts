@@ -27,6 +27,37 @@ export function millRoute() {
 }
 type Route = ReturnType<typeof millRoute>;
 
+// Select from the actual surfaces at the current footing. At a full
+// deck a runner can change sides. On a corbel only the overlapping
+// ledge above the same pier is within a standing jump.
+export function galleryStep(scene: Race, seat: number) {
+  const r = scene.racers[seat];
+  const { terrain } = scene;
+  if (terrain.generation < 8 || r.layer || r.rested >= bank || r.rested <= terrain.base ||
+      r.rising || r.tether || r.mode || r.finished || r.rig || r.chalk ||
+      [...r.tools.keys()].some(role => highTools.has(role))) return;
+  const p = r.body.translation();
+  const floor = terrain.shelves.find(s => s.y === r.rested &&
+    (s.kind === "balcony" || s.kind === "viaduct") && p.x >= s.x - 14 && p.x <= s.x + s.width + 14);
+  if (!floor) return;
+  const cap = terrain.shelves.find(s => (s.kind === "mill" || s.kind === "viaduct") &&
+    s.y < r.rested && s.bearings[0].floor >= r.rested);
+  if (!cap) return;
+  const center = cap.bearings[0].x;
+  const onPier = floor.kind === "balcony";
+  const level = Math.round((bank - cap.y) / 375);
+  const side = onPier ? Math.sign(floor.x + floor.width / 2 - center)
+    : (seat + (terrain.seed >> level)) % 2 ? 1 : -1;
+  const next = terrain.shelves.find(s => s.kind === "balcony" &&
+    s.y < r.rested && r.rested - s.y <= 75 &&
+    Math.sign(s.x + s.width / 2 - center) === side) ?? cap;
+  const x = center + side * 120;
+  const delta = x - p.x;
+  const direction = Math.abs(delta) > 6 ? Math.sign(delta) : 0;
+  return { direction, delta, side, jump: !direction && scene.launchReady(r, p) &&
+    r.rested - next.y <= 75 && !r.stride };
+}
+
 function planted(scene: Race, r: Runner, p: Point) {
   return !r.ascending && Math.abs(p.y + 24 - r.rested) <= 2 && scene.launchReady(r, p);
 }

@@ -41,7 +41,7 @@ const pierOffset = (s: Shelf) => archRadius(s) - 15;
 // Use the solid cores drawn by foundations.ts, excluding arch openings,
 // projecting beams and the eroded edges of the cliff.
 export function hasGrip(t: Terrain, pos: Point, hook: Point) {
-  return t.shelves.some(s => s.y === hook.y + 24 && hook.x >= s.x && hook.x <= s.x + s.width &&
+  return t.shelves.some(s => s.kind !== "balcony" && s.y === hook.y + 24 && hook.x >= s.x && hook.x <= s.x + s.width &&
     s.bearings.some(b => {
       if (pos.y + 24 > b.floor + 2) return false;
       const dx = Math.abs(pos.x - b.x);
@@ -61,6 +61,9 @@ export function anchor(t: Terrain, pos: Point, direction: number) {
   let best: Point | undefined,
     score = Infinity;
   for (const p of t.shelves) {
+    // A short jump never diverts a launch intended for the next main deck.
+    // Fired lines still hit the first physical surface in castLine.
+    if (p.kind === "balcony") continue;
     const rise = pos.y + 24 - p.y;
     if (rise < 70 || rise > ascent - 8) continue;
     const x = Math.min(p.x + p.width - 22, Math.max(p.x + 22, pos.x));

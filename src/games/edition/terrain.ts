@@ -1,7 +1,7 @@
-import { field, rise } from "./collapse.ts";
-export const courseGenerations = [6, 7] as const;
+import { field, galleries, rise } from "./collapse.ts";
+export const courseGenerations = [6, 7, 8] as const;
 export type CourseGeneration = (typeof courseGenerations)[number];
-export const currentCourseGeneration = 7;
+export const currentCourseGeneration = 8;
 export const roomSeedCount = 65_536;
 export type Biome = {
   name: string;
@@ -114,7 +114,7 @@ export function generateTerrain(
   const mill = far + (path ? trailLength : 0);
   // Each six-turn match visits each alignment twice, once per ground order.
   // The entrance and the first arch remain fixed on the original bank.
-  const upperOffset = path && generation === 7 ? [0, 92, 116][(Math.floor(round / 6) + round) % 3] : 0;
+  const upperOffset = path && generation >= 7 ? [0, 92, 116][(Math.floor(round / 6) + round) % 3] : 0;
   const shelves = path
     ? field(round, bank, mill, (x, half) =>
         x + half > near && x - half < far
@@ -122,9 +122,10 @@ export function generateTerrain(
           : x + half > path.creek.left && x - half < path.creek.right
             ? path.creek.floor
             : bank,
-        { upperOffset, landingWidth: generation === 7 ? 608 : 368 },
+        { upperOffset, landingWidth: generation >= 7 ? 608 : 368 },
       )
     : [];
+  if (generation >= 8) galleries(shelves, round);
   const base = path ? bank - rise : bank;
   const ledges = biome.profiles[index].map(([offset, height, width], i) => ({
     x: mill + offset + upperOffset,

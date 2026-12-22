@@ -10,6 +10,12 @@ export function foundation(
   seed: number,
   box: (x: number, y: number, w: number, h: number) => void,
 ) {
+  if (p.kind === "balcony") {
+    const pier = p.bearings[0];
+    box(p.x, p.y, p.width, 12);
+    box(pier.x - pier.half, p.y + 12, 2 * pier.half, pier.floor - p.y - 12);
+    return;
+  }
   const arched = p.kind === "mill" || p.kind === "viaduct" || p.kind === "arch";
   const top = p.kind === "left" ? 30 : p.kind === "pine" ? 38 : p.kind === "stones" ? 28 : 48;
   box(p.x, p.y, p.width, top);

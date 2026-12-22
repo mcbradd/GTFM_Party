@@ -104,7 +104,7 @@ export function millwater(
   }
   for (const p of shelves) {
     if (p.y + 48 < top || p.y > bottom || !visible(p.x, p.width)) continue;
-    if (terrain.generation === 7 && p.kind === "viaduct" &&
+    if (terrain.generation >= 7 && p.kind === "viaduct" &&
         p.bearings.some(b => b.foot === "bank" || b.foot === "bed")) {
       // Span both lower arch heads and the overhang with a single riveted
       // face inside the 48-unit slab. Only the walkable lip catches light.
@@ -117,7 +117,17 @@ export function millwater(
         for (const dy of [28, 36]) dot(joint, y + dy, 1.8, brass, ink, 1);
       }
     }
-    if (p.kind === "pine") drawItem(c, p.x + p.width / 2, p.y + 38, p.width, 38, "log");
+    if (p.kind === "balcony") {
+      const { x, y, width } = p;
+      const timber = p.rigidity === 8;
+      const post = p.bearings[0].x;
+      rect(x, y, width, 12, timber ? "#a96745" : "#5e8296", 3, ink, 2);
+      line(timber ? "#ffd497" : "#b7edf3", 3, x + 3, y + 2, x + width - 3, y + 2);
+      for (const edge of [x + 6, x + width - 6]) {
+        line(ink, 4, edge, y + 10, post, y + 18);
+        dot(edge, y + 7, 2, brass, ink, 1);
+      }
+    } else if (p.kind === "pine") drawItem(c, p.x + p.width / 2, p.y + 38, p.width, 38, "log");
     else drawPlatform(c, p.x, p.y, p.width, 22, 0, true);
   }
   // Chalk at the foot, a matching notch below the unbroken walkable edge.

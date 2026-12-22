@@ -8,11 +8,12 @@ export const ceiling = -rise - 80;
 export const required = 3;
 const tiles = ["air", "crag", "pine", "stones", "arch", "left", "right"] as const;
 type Tile = (typeof tiles)[number];
-type Surface = Exclude<Tile, "air" | "right"> | "mill" | "viaduct";
+type Surface = Exclude<Tile, "air" | "right"> | "mill" | "viaduct" | "balcony";
 // Clearance from the centre of each structural joint, including its shoes.
 const bearingHalf: Record<Surface, number> = {
   mill: 180,
   viaduct: 180,
+  balcony: 12,
   stones: 33,
   pine: 70,
   left: 70,
@@ -190,4 +191,34 @@ export function field(
     }
   }
   return shelves;
+}
+
+// The entrance still needs a creation. Above it the arch piers carry
+// alternating short stone corbels and wider timber work platforms. Both
+// sides meet the main deck. No path or player assignment is stored.
+export function galleries(shelves: Shelf[], seed: number) {
+  const platforms: Shelf[] = [];
+  for (const cap of shelves) {
+    if (cap.kind !== "viaduct" && cap.kind !== "mill") continue;
+    const b = cap.bearings[0];
+    if (b.foot !== "viaduct") continue;
+    const height = b.floor - cap.y;
+    const variant = Math.imul(seed + b.floor, 0x45d9f3b) >>> 0;
+    for (const side of [-1, 1]) {
+      const short = side === ((variant & 1) ? 1 : -1);
+      const count = Math.ceil(height / 75) + (short ? 0 : 1);
+      for (let step = 1; step < count; step++) {
+        const pier = b.x + side * 120;
+        const width = short ? 90 : 128;
+        const offset = 26 + ((variant >>> (step * 3)) % 10);
+        const x = pier + (step % 2 ? offset : -offset) * side - width / 2;
+        const y = b.floor - Math.round(step * height / count);
+        platforms.push({
+          kind: "balcony", x, y, width, attachmentPoint: "Single", rigidity: short ? 10 : 8,
+          bearings: [{ x: pier, floor: y + 20, half: 10, foot: "viaduct" }],
+        });
+      }
+    }
+  }
+  shelves.push(...platforms);
 }
