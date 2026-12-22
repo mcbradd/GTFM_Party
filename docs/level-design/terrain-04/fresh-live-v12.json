@@ -1,0 +1,248 @@
+{
+  "anchor": "fresh-live",
+  "base": "fresh-live",
+  "trial": "fresh-actual12",
+  "scheduled": 1008,
+  "joint": 980,
+  "stats": [
+    {
+      "fixed": 577,
+      "own": 577,
+      "full": 161,
+      "wet": [
+        349837,
+        870075
+      ],
+      "swimmers": [
+        3416,
+        5289
+      ],
+      "long": [
+        818,
+        4409
+      ],
+      "supports": [
+        2418,
+        314
+      ],
+      "sides": {
+        "left": 1503,
+        "right": 4377,
+        "other": 0
+      },
+      "both": 866,
+      "medianFirst": 3969,
+      "medianLast": 4943.5,
+      "meanSpread": 1164.0816326530612,
+      "meanFirstSecond": 42.29387755102041
+    },
+    {
+      "fixed": 626,
+      "own": 652,
+      "full": 160,
+      "wet": [
+        349837,
+        870658
+      ],
+      "swimmers": [
+        3416,
+        5288
+      ],
+      "long": [
+        818,
+        4409
+      ],
+      "supports": [
+        2418,
+        314
+      ],
+      "sides": {
+        "left": 1805,
+        "right": 4075,
+        "other": 0
+      },
+      "both": 920,
+      "medianFirst": 3968,
+      "medianLast": 4942.5,
+      "meanSpread": 1164.1173469387754,
+      "meanFirstSecond": 41.487755102040815
+    }
+  ],
+  "outcomes": {
+    "fixed": {
+      "gain": 73,
+      "loss": 24,
+      "both": 553,
+      "neither": 358
+    },
+    "own": {
+      "gain": 90,
+      "loss": 15,
+      "both": 562,
+      "neither": 341
+    },
+    "ownGainsFixedClose": 72,
+    "ownGainsSurvivingFixed": 72,
+    "ownGainsLaterFirst": 61,
+    "turns": [
+      {
+        "fixed": {
+          "gain": 9,
+          "loss": 3,
+          "both": 98,
+          "neither": 58
+        },
+        "own": {
+          "gain": 11,
+          "loss": 1,
+          "both": 100,
+          "neither": 56
+        }
+      },
+      {
+        "fixed": {
+          "gain": 14,
+          "loss": 4,
+          "both": 91,
+          "neither": 59
+        },
+        "own": {
+          "gain": 15,
+          "loss": 3,
+          "both": 92,
+          "neither": 58
+        }
+      },
+      {
+        "fixed": {
+          "gain": 9,
+          "loss": 6,
+          "both": 92,
+          "neither": 61
+        },
+        "own": {
+          "gain": 15,
+          "loss": 3,
+          "both": 95,
+          "neither": 55
+        }
+      },
+      {
+        "fixed": {
+          "gain": 15,
+          "loss": 2,
+          "both": 94,
+          "neither": 57
+        },
+        "own": {
+          "gain": 16,
+          "loss": 3,
+          "both": 93,
+          "neither": 56
+        }
+      },
+      {
+        "fixed": {
+          "gain": 8,
+          "loss": 7,
+          "both": 89,
+          "neither": 64
+        },
+        "own": {
+          "gain": 13,
+          "loss": 4,
+          "both": 92,
+          "neither": 59
+        }
+      },
+      {
+        "fixed": {
+          "gain": 18,
+          "loss": 2,
+          "both": 89,
+          "neither": 59
+        },
+        "own": {
+          "gain": 20,
+          "loss": 1,
+          "both": 90,
+          "neither": 57
+        }
+      }
+    ]
+  },
+  "stalls": [
+    [
+      54190,
+      4
+    ]
+  ],
+  "severe": [
+    {
+      "room": 46002,
+      "turn": 2,
+      "seat": 4,
+      "delay": 498
+    },
+    {
+      "room": 59086,
+      "turn": 6,
+      "seat": 6,
+      "delay": 813
+    },
+    {
+      "room": 59783,
+      "turn": 6,
+      "seat": 4,
+      "delay": 933
+    },
+    {
+      "room": 60211,
+      "turn": 6,
+      "seat": 2,
+      "delay": 488
+    }
+  ],
+  "meanDelay": 2.103061224489796,
+  "slowDelay": 1.7536945812807883,
+  "interval": [
+    [
+      0.030753968253968252,
+      0.06547619047619048
+    ],
+    [
+      0.05555555555555555,
+      0.09325396825396826
+    ]
+  ],
+  "longRateChange": [
+    0,
+    0
+  ],
+  "turnLongRateChange": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      0
+    ]
+  ]
+}
