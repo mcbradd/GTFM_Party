@@ -20,7 +20,12 @@ jobs:
       (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch') &&
       github.event.workflow_run.conclusion == 'success'))
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    name: ${{ matrix.check }}
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [match, photo]
+    timeout-minutes: 12
     env:
       RELEASE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
     steps:
@@ -35,4 +40,21 @@ jobs:
       - run: npm ci --prefer-offline --no-audit --no-fund
       - run: npx --no-install playwright install --with-deps --only-shell chromium
       - name: Play all six maker turns on Pages
+        if: matrix.check == 'match'
         run: npm run match:online
+      - name: Verify the Photo 1 landscape view on Pages
+        if: matrix.check == 'photo'
+        env:
+          SITE: https://mcbradd.github.io/GTFM_Party/
+        run: node scripts/check-demo-hud.mjs
+      - name: Exercise disputed pickups, one-use gear, actual routes and suppressed CPU replies
+        if: matrix.check == 'photo'
+        env:
+          PHOTO_PROOF: "1"
+        run: |
+          node scripts/check-build-claims.mjs
+          node scripts/check-attachments.mjs
+          node scripts/check-galleries.mjs
+          node scripts/check-demo-camera.mjs
+          node scripts/check-flight.mjs
+          node scripts/race-sample.mjs photo-1

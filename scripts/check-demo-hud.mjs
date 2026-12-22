@@ -23,7 +23,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 804, height: 368 }, isMobile: true, hasTouch: true });
   const build = await page.request.get(new URL("build.json?probe=" + Date.now(), site).href);
   assert.ok(build.ok());
-  const { sha } = await build.json();
+  const { sha, courseGeneration } = await build.json();
   if (process.env.RELEASE_SHA) assert.equal(sha, process.env.RELEASE_SHA);
   site.searchParams.set("rev", sha);
   const party = page.waitForResponse((r) => /\/assets\/party-[\w-]+\.js$/.test(r.url()));
@@ -128,6 +128,19 @@ try {
   assert.equal(audit.error, undefined);
   assert.ok(audit.changes.every((n) => n > 0));
   assert.equal(await page.innerText("time"), "6/6 finished");
+  // A shared maker layout that predates one-use chalk must still have
+  // usable landings and its original objective when admitted to a race.
+  for (const generation of [6, 7]) {
+    const saved = new URL(site);
+    saved.searchParams.set("studio", "");
+    saved.hash = "race=" + generation + "." + encodeURIComponent(JSON.stringify([
+      294336, null, [["fixed tiny triggered bell", 228, 84]], true, 0,
+    ]));
+    await page.goto(saved.href);
+    await page.locator("[role=status]").filter({ hasText: "Each runner must use a switch" }).waitFor();
+    await seed.click();
+    assert.ok((await page.innerText("#terrainInspector")).includes("v" + courseGeneration + "-294336-"));
+  }
   console.log("Two Demo rounds, six map labels and independent parcel progress", site.href, secondSeed, audit);
 } finally {
   await browser.close();

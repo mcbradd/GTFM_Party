@@ -4837,6 +4837,29 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
       path(ink, -7, 0, -4, -3, -1, 0, 5, -6, 8, -3, -1, 6);
       c.restore();
     }
+    // Paint the post behind the racers and badges at the shared start.
+    if (scene.staging) {
+      const { x, y } = scene.startPoint;
+      const left = scene.openingGoal().x < x;
+      const labelX = Math.max(scene.bounds.left + 56, Math.min(scene.bounds.right - 56, x));
+      const labelY = y < 100 ? y + 56 : y - 91;
+      c.save();
+      c.strokeStyle = ink;
+      c.lineWidth = 4;
+      c.beginPath();
+      c.moveTo(labelX, labelY);
+      c.lineTo(x, y);
+      c.stroke();
+      disk(x, y, 7, ink);
+      disk(x, y, 4, "#ffd66a");
+      box(labelX - 50, labelY - 15, 100, 30, ink, 9);
+      c.font = "bold 17px system-ui";
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      c.fillStyle = "#ffd66a";
+      c.fillText(left ? "← START" : "START →", labelX, labelY);
+      c.restore();
+    }
     const vx = scene.hero.linvel().x;
     if (vx) facing = Math.sign(vx);
     else if (scene.hero.isFixed()) facing = scene.flag.x > scene.hero.translation().x ? 1 : -1;
@@ -5119,28 +5142,6 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
       c.stroke();
       disk(handX, handY, 6, ink);
       disk(handX, handY, 4, "#385966");
-      c.restore();
-    }
-    if (scene.staging) {
-      const { x, y } = scene.startPoint;
-      const left = scene.openingGoal().x < x;
-      const labelX = Math.max(scene.bounds.left + 56, Math.min(scene.bounds.right - 56, x));
-      const labelY = y < 100 ? y + 56 : y - 91;
-      c.save();
-      c.strokeStyle = ink;
-      c.lineWidth = 4;
-      c.beginPath();
-      c.moveTo(labelX, labelY);
-      c.lineTo(x, y);
-      c.stroke();
-      disk(x, y, 7, ink);
-      disk(x, y, 4, "#ffd66a");
-      box(labelX - 50, labelY - 15, 100, 30, ink, 9);
-      c.font = "bold 17px system-ui";
-      c.textAlign = "center";
-      c.textBaseline = "middle";
-      c.fillStyle = "#ffd66a";
-      c.fillText(left ? "← START" : "START →", labelX, labelY);
       c.restore();
     }
     if (preview && pos) {
