@@ -15,6 +15,13 @@ try {
   const idle = { direction: 0, vertical: 0, jump: false, use: false, take: false,
     down: false, dropPressed: false, nextDevice: false, nextCargo: false };
   const make = seed => river(undefined, undefined, undefined, courseBounds, seed);
+  // A tiny bell flush with the convex surface overlapped at float
+  // precision on these seeds. Exercise normal replay admission.
+  for (const seed of [2, 4, 9]) {
+    const race = make(seed);
+    assert.ok(openRace(race, cpuCourse(race.terrain).hash), "Bell rejected on " + seed);
+    race.dispose();
+  }
   const orders = new Set();
   const tasks = new Set();
   // Extremes among the first 1024 draws: drop, rise, lake depth, lake
