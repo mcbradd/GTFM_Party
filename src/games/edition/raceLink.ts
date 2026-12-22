@@ -1,3 +1,4 @@
+import { groundY } from "./landform";
 import { ceiling } from "./collapse";
 import { courseBounds, type Idea, type Point, type Prop, type river } from "./river";
 import {
@@ -56,6 +57,7 @@ export function canCarryParcel(item: Idea) {
 
 export function parcelClear(scene: Scene, at: Point) {
   return (
+    (!scene.terrain.landscape || at.y + 14 < groundY(scene.terrain.landscape, at.x, 28)) &&
     !scene.terrain.shelves.some(
       (p) =>
         at.x + 14 > p.x && at.x - 14 < p.x + p.width && at.y + 14 > p.y && at.y - 14 < p.y + 12,

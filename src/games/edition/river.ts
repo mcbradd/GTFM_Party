@@ -1,5 +1,7 @@
 import { type Binding, requiredEnds, tie, untie, wraps, attachmentLabel, anchorPosition, contactEnd } from "./attachments";
 import { cycleChassis } from "./raceFamilies";
+import { createEcology } from "./ecology";
+import { groundY } from "./landform";
 import { discharge, thermalStep } from "./placement";
 import { impacts } from "./impacts";
 import { toolNames, highTools, slot, type Tool } from "./raceTools";
@@ -413,7 +415,9 @@ export function river(
   generation: CourseGeneration = currentCourseGeneration,
 ) {
   const terrain = generateTerrain(round, bank, gap, undefined, bounds.right >= courseBounds.right, sandbox ? 8 : generation);
-  const { riverbed, water, near, far } = terrain;
+  const { riverbed, water, near, far, landscape: land } = terrain;
+  const ecology = createEcology(land?.features ?? []);
+  const lip = land ? groundY(land, near) : bank;
   const midstream = (near + far) / 2;
   const spanWidth = far - near;
   if (spanWidth <= jumpReach) throw new Error("River must exceed unaided jump range");
@@ -451,7 +455,7 @@ export function river(
     return true;
   }
   const sweep = sky?.sweep;
-  const skyTop = terrain.path ? ceiling : 0;
+  const skyTop = terrain.path || land ? ceiling : 0;
   const impact = impacts();
   let world = new R.World({ x: 0, y: gravity });
   let terrainAnchor: R.RigidBody | undefined;
@@ -462,7 +466,7 @@ export function river(
   const channel = (x: number) =>
     creek && x > creek.left - 140 ? creek : { left: terrain.near, right: terrain.far };
   const basinWater = creek ? new R.Cuboid((creek.right - creek.left) / 2, 150) : undefined;
-  const banks = [
+  const banks = land ? [] : [
     [bounds.left, terrain.near],
     [terrain.far, creek?.left ?? bounds.right],
   ];
@@ -482,6 +486,22 @@ export function river(
         ),
       );
   }
+  // A solid trapezoid under each run gives round objects real contact
+  // normals, vertical sides at cliffs and no tunnelling through the bed.
+  const runs = land?.ground.slice(1).flatMap((b, i) => {
+    const a = land.ground[i];
+    if (a.x === b.x) return [];
+    const hull = R.ColliderDesc.convexHull(new Float32Array([
+      a.x, a.y, b.x, b.y, b.x, land.bottom, a.x, land.bottom,
+    ]))!;
+    world.createCollider(hull.setFriction(0.74));
+    return [{ x: a.x, y: a.y, width: b.x - a.x, endY: b.y, layer: 0 }];
+  }) ?? [];
+  const canopies = ecology.nodes.map(n => world.createCollider(
+    R.ColliderDesc.cuboid(n.width / 2, 4).setTranslation(n.x, n.y - n.height + 4).setCollisionGroups(0),
+  ));
+  if (land) world.createCollider(R.ColliderDesc.cuboid((land.right - land.left) / 2, 10)
+    .setTranslation((land.right + land.left) / 2, land.top - 10));
   for (const [a, b] of banks)
     world.createCollider(
       R.ColliderDesc.cuboid((b - a) / 2, 120).setTranslation((a + b) / 2, bank + 120),
@@ -537,11 +557,16 @@ export function river(
       switched: false,
       snacks: new Set<Prop>(),
       assists: new Set<string>(),
+      solved: new Set<string>(),
+      solutions: new Set<string>(),
+      gripping: false,
+      swimming: false,
+      boostTicks: 0,
       usedPickups: new Set<Prop>(),
       fuel: [] as number[],
       exhaust: 0,
       liftTicks: 0,
-      rested: bank,
+      rested: land?.start.y ?? bank,
       powered: false,
       typing: false,
       tether: undefined as Line | undefined,
@@ -592,7 +617,34 @@ export function river(
   // Record the accepted identity once. Toggling a device or spending a
   // pickup must never grant another key or erase its original owner.
   const creations = new WeakMap<Prop, { seat: number; key: string; used: boolean }>();
+  // Each aid can overcome one stretch. Count the actual effect in the
+  // stretch, even for a vehicle first boarded or gear first worn elsewhere.
+  function solve(seat: number, item: Prop) {
+    const r = racers[seat];
+    const creation = creations.get(item);
+    if (!land || !creation || creation.seat !== seat || item.creator !== seat ||
+        r.finished || r.solutions.has(creation.key)) return;
+    const p = r.body.translation();
+    const c = land.challenges.find(c => p.x >= c.left && p.x < c.right && !r.solved.has(c.kind));
+    if (!c) return;
+    const role = item.fieldTool;
+    // Ground gear cannot solve a lake by running along its bed. An
+    // airborne or amphibious build can work anywhere it actually helps.
+    if (role && !highTools.has(role)) {
+      if (slot(role) === "water" ? c.kind !== "lake" : c.kind !== "hill") return;
+    }
+    r.solved.add(c.kind);
+    r.solutions.add(creation.key);
+  }
   function creditUse(seat: number, item: Prop) {
+    const r = racers[seat];
+    if (land && (item.fieldTool || r.rig === item ||
+      (item === r.standing && Math.abs(r.body.linvel().x) > 15) ||
+      (item === r.mode?.item && (r.mode.kind === "Climb" || Math.abs(item.body.linvel().x) > 15)) ||
+      (item === r.cargo?.item && item.binding?.complete) ||
+      (r.usedPickups.has(item) && ((item.thrust && r.exhaust) || (item.balloonLift && r.liftTicks) ||
+        (item.fallSpeed && r.glide?.open))) || item.airflow || item.magnetic))
+      solve(seat, item);
     const creation = creations.get(item);
     if (!creation || creation.used || creation.seat !== seat || item.creator !== seat ||
         racers[seat].finished) return;
@@ -602,6 +654,7 @@ export function river(
   // Only called on flag contact. Cross-check the progress display against
   // distinct, physically used items in this seat's current race ledger.
   function usedOwnCreations(seat: number) {
+    if (land) return land.challenges.every(c => racers[seat].solved.has(c.kind));
     if (!terrain.path) return !!buildsBySeat[seat].length;
     const assists = racers[seat].assists;
     if (assists.size < required) return false;
@@ -622,12 +675,12 @@ export function river(
   // All peers start from the same item-specific target. Use the common start
   // during countdown rather than the individual positions in the lineup.
   function crossingTarget(idea: Idea, racer: Racer, pos: Point): Point {
-    const feet = Math.min(bank, Math.round(pos.y + 24));
+    const feet = Math.min(land ? riverbed : bank, Math.round(pos.y + 24));
     const beside = pos.x + racer.facing * (idea.w / 2 + 24);
     if (manualSprayer(idea) || idea.art === "hearth") return { x: beside, y: feet - idea.h / 2 };
     if (idea.pickupOnly) {
       // Put gear within reach, including when wading or airborne.
-      if (terrain.path && (!staging || idea.fieldTool))
+      if ((land || terrain.path) && (!staging || idea.fieldTool))
         return { x: pos.x, y: Math.min(pos.y, pos.y + 24 - idea.h / 2) };
       return { x: beside, y: feet - idea.h / 2 };
     }
@@ -642,7 +695,7 @@ export function river(
       if (shoreLaunch(idea)) {
         const shore = channel(pos.x).left;
 
-        return { x: shore + idea.w / 2 + 1, y: bank - idea.h / 2 };
+        return { x: shore + idea.w / 2 + 1, y: lip - idea.h / 2 };
       }
       // Hover above a standard crate during lineup. A flying vehicle stays
       // in boarding reach without monopolising the other five seats' bank.
@@ -669,7 +722,9 @@ export function river(
     // sandbox. Only send actual spans and watercraft over the channel.
     const span = sandbox ? idea.oneWay && idea.w >= spanWidth : idea.oneWay || idea.hasMagnet;
     if (span || idea.placeOnWater) {
-      if (feet >= bank - 140 && pos.x <= terrain.far + 128)
+      if (land && pos.x >= near - 180 && pos.x <= far + 140)
+        return { x: midstream, y: idea.fixed ? lip - 16 + idea.h / 2 : water - 90 };
+      if (!land && feet >= bank - 140 && pos.x <= terrain.far + 128)
         return { x: midstream, y: idea.fixed ? bank - 16 + idea.h / 2 : bank - 90 };
       if (creek && feet >= bank - 140 && pos.x > creek.left - 180 && pos.x < creek.right + 100)
         return { x: (creek.left + creek.right) / 2, y: idea.fixed ? bank - 16 + idea.h / 2 : feet - idea.h / 2 };
@@ -678,6 +733,7 @@ export function river(
   }
 
   const surfaces = [
+    ...runs.filter(s => s.endY === s.y),
     ...banks.map(([x, end]) => ({ x, width: end - x, y: bank, layer: 0 })),
     ...[...(terrain.path?.solids ?? []), ...terrain.shoals, ...terrain.shelves].map(s => ({ ...s, layer: 0 })),
     ...terrain.ledges,
@@ -698,6 +754,7 @@ export function river(
   function planted(r: Racer, pos: Point) {
     if (!staging && (r.descending || r.dropShelf >= 0 || r.dropping !== undefined ||
         r.mode || Math.abs(r.body.linvel().y) > 16)) return false;
+    if (land && Math.abs(pos.y + 24 - groundY(land, pos.x)) < 4) return true;
     return surfaces.some(s => s.layer === r.layer && pos.x >= s.x && pos.x <= s.x + s.width &&
       Math.abs(pos.y + 24 - s.y) <= 2);
   }
@@ -726,6 +783,11 @@ export function river(
       top: bankLimit,
       bottom: Infinity,
     }));
+    for (const s of runs) {
+      if (s.x + s.width < target.x - w - 300 || s.x > target.x + w + 300) continue;
+      blocked.push({ left: s.x - w, right: s.x + s.width + w,
+        top: Math.max(s.y, s.endY) - below, bottom: Infinity });
+    }
     for (const s of [...(terrain.path?.solids ?? []), ...terrain.shoals])
       blocked.push({
         left: s.x - w,
@@ -807,7 +869,7 @@ export function river(
             s.y >= bottom && s.y - bottom <= 208);
       }
       if ((idea.oneWay || idea.hasMagnet) && !layer && x > basin.left && x < basin.right &&
-          Math.abs(y - h - bank + 16) < 0.01) return true;
+          Math.abs(y - h - lip + 16) < 0.01) return true;
       return bases.some(s => Math.abs(y + h - s.y) < 0.01 &&
         x + w >= s.x + overlap && x - w <= s.x + s.width - overlap);
     }
@@ -819,6 +881,7 @@ export function river(
         if (
           d >= distance || x < left || x > right || y < top || y > bottom ||
           !supported(x, y) ||
+          (land && y + below > groundY(land, x, idea.w - 0.01) + 0.01) ||
           blocked.some((b) => x > b.left && x < b.right && y > b.top && y < b.bottom)
         )
           continue;
@@ -943,6 +1006,15 @@ export function river(
     return terrain.layerBelow(p.x, settling ? prior.y : bottom - travel, w);
   }
   function updateDecks() {
+    canopies.forEach((surface, i) => {
+      const n = ecology.nodes[i];
+      let mask = 0;
+      if (!n.ruined) for (const r of racers) {
+        if (!r.finished && !r.mode && !r.descending && r.body.linvel().y >= -1 &&
+            r.body.translation().y + 24 <= n.y - n.height + 1) mask |= r.bit;
+      }
+      surface.setCollisionGroups(0x00010000 | mask);
+    });
     // Shelf undersides admit ascending racers. Each seat independently
     // passes through just its current tread on Down.
     terrain.shelves.forEach((p, i) => {
@@ -984,8 +1056,20 @@ export function river(
   function overSurface(x: number, p: { x: number; width: number }) {
     return x >= p.x - 2 && x <= p.x + p.width + 2;
   }
-  function land(r: Racer) {
+  function recordLanding(r: Racer) {
     if (r.finished) return;
+    if (land) {
+      const body = r.mode?.item.body ?? r.body;
+      const p = body.translation();
+      const feet = p.y + (r.mode ? r.mode.item.h / 2 : 24);
+      const floor = groundY(land, p.x);
+      if (Math.abs(feet - floor) < 4) {
+        r.rested = floor;
+        r.powered = r.ascending = r.descending = false;
+        return true;
+      }
+      return false;
+    }
     if (r.mode) {
       const craft = r.mode.item;
       if (r.mode.kind === "Climb" || !craft.flying || craft.body.linvel().y < -1) return;
@@ -1873,7 +1957,7 @@ export function river(
       const collider = target.body.collider(0);
       if (target.wet || (target.grows && target.hydrated)) wet.add(target);
       if (
-        collider.intersectsShape(riverWater, { x: midstream, y: water + 150 }, 0) ||
+        collider.intersectsShape(riverWater, { x: midstream, y: land ? (riverbed + water) / 2 : water + 150 }, 0) ||
         (basinWater &&
           creek &&
           collider.intersectsShape(
@@ -2756,7 +2840,7 @@ export function river(
     integrate(hero.isFixed() ? [] : [hero]);
     return contacts();
   }
-  const riverWater = new R.Cuboid(spanWidth / 2, 150);
+  const riverWater = new R.Cuboid(spanWidth / 2, land ? (riverbed - water) / 2 : 150);
   function wakeNearby(notices?: string[]) {
     // Newly awakened instruments start their own wave on the next step.
     if (!props.some((p) => p.sleeping)) return;
@@ -3020,7 +3104,7 @@ export function river(
         start.x < midstream
           ? Math.max(bounds.left, Math.min(0, start.x - 135)) + inset
           : Math.min(bounds.right, Math.max(1000, start.x + 116)) - inset;
-      r.body.setTranslation({ x, y: bank - 26 }, true);
+      r.body.setTranslation(land ? { x: start.x + (i - 2.5) * 52, y: start.y } : { x, y: bank - 26 }, true);
     });
     world.propagateModifiedBodyPositionsToColliders();
   }
@@ -3811,7 +3895,7 @@ export function river(
   }
   // Preserve the normal flight ceiling for small craft, but always let the
   // feet of a tall mount clear the highest deck before the pilot descends.
-  const approachY = terrain.ledges[terrain.ledges.length - 1].y - 12;
+  const approachY = land ? land.top + 80 : terrain.ledges[terrain.ledges.length - 1].y - 12;
   function steer(item: Prop, horizontal: number, vertical: number, seat: number) {
     const v = item.body.linvel();
     const pace = Math.abs(item.driverSpeed ?? item.speed) * 1.6;
@@ -3910,13 +3994,17 @@ export function river(
   }
 
   function travel(r: Racer, seat: number, direction: number, grounded: boolean) {
-    if (r.cargo || !terrain.path) return;
+    if (r.cargo || (!land && !terrain.path)) return;
+    if (land) {
+      const p = r.body.translation();
+      grounded ||= Math.abs(p.y + 24 - groundY(land, p.x)) < 12;
+    }
     const { x, y } = r.body.translation();
     let { x: vx, y: vy } = r.body.linvel();
     const use = (role: Tool) => applyTool(r, seat, role);
     const inChannel = (x > terrain.near && x < terrain.far) ||
       (creek && x > creek.left && x < creek.right);
-    if (direction && inChannel && y > bank - 32) {
+    if (direction && inChannel && y > lip - 32) {
       const t = ++r.strokes;
       if (use("surf")) {
         vy = Math.min(vy, (water - 34 - y) * 8);
@@ -3944,6 +4032,8 @@ export function river(
       if (use("race")) vx += direction * Math.min(67, r.momentum * 1.6);
       if (use("pedal")) vx += direction * (54 + 44 * Math.sin(r.momentum / 6));
       if (use("skate")) vx += direction * 65;
+      if (land && use("brake")) vx *= 0.84;
+      if (land && use("sail")) vx += direction * 65;
     } else if (!direction) r.momentum = 0;
     if (!grounded && vy > 30) {
       if (vy > 170 && use("brake")) {
@@ -3957,8 +4047,53 @@ export function river(
     r.body.setLinvel({ x: vx, y: vy }, true);
   }
 
+  // Resolve manual controls against the same faces used by Rapier.
+  // A destroyed tree stops providing a grip on the very next step.
+  function traverse(r: Racer, seat: number, m: { direction: number; vertical?: number; jump: boolean; down: boolean },
+                    grounded: boolean) {
+    if (!land) return;
+    const at = r.body.translation(), v = r.body.linvel();
+    const up = (m.vertical ?? 0) < 0 || m.jump;
+    const wall = land.ground.find((p, i, g) => {
+      if (!i || p.x !== g[i-1].x) return false;
+      const sign = Math.sign(g[i-1].y - p.y);
+      const dx = (p.x - at.x) * sign;
+      return dx >= 0 && dx < 26 && (!m.direction || Math.sign(m.direction) === sign) &&
+        at.y + 24 > Math.min(p.y, g[i-1].y) && at.y < Math.max(p.y, g[i-1].y);
+    });
+    const feature = ecology.nodes.find(n => !n.ruined && Math.abs(n.x - at.x) < n.width / 2 + 12 &&
+      at.y + 24 > n.y - n.height && at.y <= n.y);
+    r.swimming = at.x > near && at.x < far && at.y + 24 > water;
+    r.gripping = up && !!(wall || feature);
+    const high = [...r.tools.keys()].find(t => highTools.has(t));
+    const launch = r.rig ?? (high && r.tools.get(high));
+    if (m.jump && launch && !r.boostTicks && (grounded || r.grace || wall || feature ||
+        at.y + 34 >= groundY(land, at.x))) {
+      creditUse(seat, launch);
+      r.boostTicks = high === "lift" ? 140 : high === "fan" || high === "flap" ? 106 :
+        high === "thrust" ? 66 : 1;
+      v.y = high === "spring" ? -995 : high === "vault" ? -925 : high === "bounce" ? -840 :
+        high === "step" ? -740 : -680;
+      r.grace = r.jumpBuffer = 0;
+    }
+    if (r.boostTicks) {
+      if (r.boostTicks > 1) v.y = high === "lift" ? -356 : high === "fan" ? -450 :
+        high === "flap" ? -400 - 170 * Math.cos(r.boostTicks / 5) : -800;
+      r.boostTicks--;
+    } else if (r.gripping) {
+      const grip = feature?.coating === "gluey" ? 0.6 : feature?.frost || feature?.coating === "oily" ? 0.76 : 1;
+      v.y = Math.min(v.y, -(wall ? 335 : 240) * grip);
+      if (!wall && feature) v.x *= 0.18;
+      if (r.rig) creditUse(seat, r.rig);
+    } else if (r.swimming) {
+      v.y = up ? Math.min(-245, v.y) : m.down ? 265 : Math.min(115, v.y);
+      if (Math.abs(v.x) <= walkSpeed) v.x *= 0.68;
+    }
+    r.body.setLinvel(v, true);
+  }
+
   function canRecover(r: Racer, at: Point) {
-    if (r.mode || r.cargo || at.y + 24 <= bank) return false;
+    if (land || r.mode || r.cargo || at.y + 24 <= bank) return false;
     const edge = Math.min(Math.abs(at.x - near), Math.abs(at.x - far));
     if (edge < 130 && r.bankFooting) return true;
     if (edge >= 130 && (!creek || Math.min(Math.abs(at.x - creek.left), Math.abs(at.x - creek.right)) >= 130))
@@ -4464,6 +4599,7 @@ export function river(
       }
       Object.assign(r, motion);
       if (r.tools.size) travel(r, i, m.direction, grounded);
+      if (land) traverse(r, i, m, grounded);
       if (r.liftTicks) {
         const v = r.body.linvel();
         const room = r.body.translation().y - skyTop - 42;
@@ -4719,6 +4855,7 @@ export function river(
     impact.bump(racers);
     thermalStep(props, objectLayer);
     for (const items of crossings) if (items.length) thermalStep(items, objectLayer);
+    if (land) ecology.step([...props, ...crossings.flat()], objectLayer, creditUse);
     const stopped = racers.filter((r, i) =>
       inputs[i].cpuTyping && !r.finished && !r.mode && !r.standing?.conveyor &&
       (!r.standing || r.standing.body.isFixed()));
@@ -4731,7 +4868,7 @@ export function river(
     }
     weighPlates();
     let landedPilots = 0;
-    for (const r of racers) if (land(r)) landedPilots |= r.bit;
+    for (const r of racers) if (recordLanding(r)) landedPilots |= r.bit;
     let attached = false;
     for (const r of racers) {
       if (!r.mode) continue;
@@ -4921,6 +5058,17 @@ export function river(
         )
           creditUse(seat, item);
       }
+      if (land) {
+        const limit = land.challenges.find(c => !r.solved.has(c.kind));
+        // The on-screen current returns a racer to the exposed side.
+        // A shared mount stays available to the other five racers.
+        if (limit && x > limit.right - 18) {
+          if (r.mode) leaveMode(r);
+          r.body.setTranslation({ x: limit.right - 18, y }, true);
+          r.body.setLinvel({ x: Math.min(0, r.body.linvel().x), y: r.body.linvel().y }, true);
+          continue;
+        }
+      }
       if (goal && !r.collected) {
         if (
           r.layer !==
@@ -4932,6 +5080,7 @@ export function river(
         if (!touchesParcel({ x, y }, goal)) continue;
         r.collected = true;
       }
+      if (land && (x < land.finish.x || Math.abs(y + 24 - land.finish.y) > 6) && !r.mode) continue;
       if (r.layer !== terrain.ledges.length || (terrain.path && r.rested - terrain.base > ascent))
         continue;
       if (requireSwitch && !r.switched) continue;
@@ -4945,7 +5094,7 @@ export function river(
       const flying = r.mode?.item.flying;
       if (flying && !(landedPilots & r.bit)) continue;
       const atHeight = Math.abs(y - finish.y) < 54 || (flying && finish === terrain.flag);
-      if (tagged || (Math.abs(x - finish.x) < 30 && atHeight)) {
+      if (tagged || (land ? x >= land.finish.x && atHeight : Math.abs(x - finish.x) < 30 && atHeight)) {
         if (!usedOwnCreations(seat)) continue;
         leaveMode(r);
         releaseCargo(r);
@@ -5318,6 +5467,7 @@ export function river(
       const restored = R.World.restoreSnapshot(bytes);
       world.free();
       world = restored;
+      ecology.reset();
       terrainAnchor = undefined;
       hero = world.getRigidBody(handle);
       standing = undefined;
@@ -5416,6 +5566,7 @@ export function river(
       return staging;
     },
     terrain,
+    ecology,
     launchReady,
     canRecover,
     objectLayer,
@@ -5428,7 +5579,7 @@ export function river(
       // Legacy “each” phrases keep their wire slot and one shared body.
       for (const source of props)
         if (source.perRacer) Object.assign(source, source.perRacer, { perRacer: undefined });
-      world.createCollider(
+      if (!land) world.createCollider(
         R.ColliderDesc.cuboid(spanWidth / 2, 24).setTranslation(midstream, riverbed + 24),
       );
       for (const p of terrain.ledges)
