@@ -41,10 +41,14 @@ export function demoCamera() {
   let together = 0;
   let lastCount = 0;
 
-  return (leaders: Point[], viewport: Viewport, dt: number) => {
+  return (leaders: Point[], viewport: Viewport, dt: number, finish?: Point) => {
     const { width, height, centerY, maxScale } = viewport;
     const xs = leaders.map((p) => p.x);
     const ys = leaders.map((p) => p.y);
+    if (finish) {
+      xs.push(finish.x - 67, finish.x);
+      ys.push(finish.y - 38);
+    }
     const left = Math.min(...xs),
       right = Math.max(...xs);
     const top = Math.min(...ys),

@@ -1,6 +1,6 @@
 import { anchorPosition, attachmentLabel } from "./attachments";
 import { typingSpeed, typingTime } from "./typing";
-import { randomRoll, preference, choices, buildPriorities, recoveryChoices, jumpChoices, buildLimit } from "./raceChoices";
+import { randomRoll, preference, choices, buildPriorities, hasAscentKit, recoveryChoices, jumpChoices, buildLimit } from "./raceChoices";
 import { advanceMillRoute, galleryStep, chalkCue, millRoute, recoverySite, releaseHint } from "./millRoute";
 import { approachChalk, ascentDirection, chalkAdvice, chalkPlacement, chalkSupply, inputDelay, releaseChalk, riseAdvice, sampleAscent } from "./chalkApproach";
 import { hints, highTools } from "./raceTools";
@@ -647,6 +647,7 @@ export async function play(options: PartyOptions = {}) {
   const goalText = document.createElement("span");
   let pierDirection = 0;
   let buildNotice = "";
+  let spectatorNoticeUntil = 0;
   const switchName = document.createElement("button");
   switchName.hidden = true;
   switchName.title = "Next action (R) · Previous action (Shift+R)";
@@ -1748,11 +1749,25 @@ export async function play(options: PartyOptions = {}) {
     return "";
   }
   function loadLayout(hash: string, previewOnly = false) {
-    const fresh = courseRiver(studio ? replayProfile(hash) : mapSeed, replayGeneration(hash));
+    const profile = studio ? replayProfile(hash) : mapSeed;
+    let fresh = courseRiver(profile, replayGeneration(hash));
     fresh.lineUp();
     if (!openRace(fresh, hash) || claimLayout(fresh.props, fresh.words)) {
       fresh.dispose();
       return false;
+    }
+    // Saved layouts must first pass admission under their own geometry.
+    // Re-encode the admitted objects (including old name migrations) and
+    // check every footprint again before offering today's race rules.
+    if (fresh.terrain.generation !== currentCourseGeneration) {
+      const upgraded = new URL(raceLink(fresh, currentCourseGeneration)).hash;
+      fresh.dispose();
+      fresh = courseRiver(profile);
+      fresh.lineUp();
+      if (!openRace(fresh, upgraded) || claimLayout(fresh.props, fresh.words)) {
+        fresh.dispose();
+        return false;
+      }
     }
     if (previewOnly) {
       fresh.dispose();
@@ -2361,12 +2376,12 @@ export async function play(options: PartyOptions = {}) {
       scene.lineUp();
       status.textContent = "Build across the river to the red flag.";
     } else if (source)
-      status.textContent = "Could not open this course. Starting with an open river.";
+      status.textContent = "This layout does not fit the current course. The original link is unchanged. Opening an empty course.";
     else
       status.textContent = touchScreen
         ? "Tap to place. Tap the map to travel. Pinch to zoom."
         : "Click to place. Click the map to travel. Drag to pan or move a piece. Scroll to zoom.";
-    if (room)
+    if (room && !source)
       status.textContent =
         "Map or drag to explore · Use 3 different items to reach the high flag · " +
         (buildSeconds ? buildSeconds + "s on edit" : "Start when ready");
@@ -3065,7 +3080,7 @@ export async function play(options: PartyOptions = {}) {
     millRoutes = seats.map(millRoute);
     rejected.clear();
     for (const seat of seats) seat.builtUntil = 0;
-    spectatorNoticeUntil = 0;
+    spectatorNoticeUntil = Math.ceil(3 / scene.dt);
     drafts.fill(undefined);
     summitChecked.fill(false);
     failed.forEach(set => set.clear());
@@ -3401,10 +3416,9 @@ export async function play(options: PartyOptions = {}) {
       // Once everyone has secured a first ascent, a spare family may
       // save a bay of jumps. Pay the normal typing time while on a deck.
       if (runner.firstAscent && runner.rested < bank && runner.rested > scene.terrain.base &&
-          !runner.rig && !runner.chalk && ![...runner.tools.keys()].some(k => highTools.has(k)) &&
+          !hasAscentKit(runner) &&
           scene.terrain.shelves.some(f => f.kind === "viaduct" && f.y === runner.rested) &&
-          scene.racers.every(r => r.finished || r.firstAscent || r.rig || r.chalk ||
-            [...r.tools.keys()].some(k => highTools.has(k)))) {
+          scene.racers.every(r => r.finished || r.firstAscent || hasAscentKit(r))) {
         const spare = preference(seed, "height").filter(word => word.startsWith("equip ") &&
           word.length * 12 / speeds[s.i] < 3);
         if (choose(spare)) continue;
@@ -3419,7 +3433,6 @@ export async function play(options: PartyOptions = {}) {
         if (choose(options)) break;
     }
   }
-  let spectatorNoticeUntil = 0;
   function tick(inputs?: Controls[]) {
     const devices = gamepads();
     const priorCargo = scene.racers.map((r) => r.cargo);
@@ -3648,7 +3661,8 @@ export async function play(options: PartyOptions = {}) {
     if (scene.racers.some((r, i) => r.cargo && !priorCargo[i]) && remaining > 3)
       sound("drum", "fabric");
     for (const { device } of events) playInstrument(device);
-    if ((demo || room?.watching) && ticks >= spectatorNoticeUntil) {
+    if (spectatorNoticeUntil && ticks >= spectatorNoticeUntil && (demo || room?.watching)) {
+      spectatorNoticeUntil = 0;
       status.textContent = "";
     }
     const announce = !blockedUntil || performance.now() >= blockedUntil;

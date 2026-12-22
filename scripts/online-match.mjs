@@ -275,6 +275,7 @@ try {
   // through other players' crossings. Select that rule explicitly.
   const { host, seats, code, all } = await connectRoom(true);
   const records = [];
+  let chalkRounds = 0;
   let firstCourse;
   let firstTerrain;
   for (const [i, [phrase, x, y]] of courses.entries()) {
@@ -673,10 +674,13 @@ try {
       assert.equal(Number(cards[j].match(/(-?\d+) total/)?.[1]), totals[j], cards[j]);
       return delta;
     });
+    chalkRounds += chalkUses;
     records.push(points);
     console.log("Points", points);
     if (i < 5) await host.click("#go");
   }
+  assert.ok(chalkRounds > 0, "Nobody used the maker’s shared chalk in six races");
+  console.log("Single shared chalk climb in", chalkRounds, "of six races");
   const report = agree(await all((p) => copy(p, "Copy match")), "Export disagreement");
   assert.ok(report.startsWith(product + " " + sha.slice(0, 7)));
   assert.ok(report.endsWith("| Total | " + totals.join(" | ") + " |"));
@@ -742,7 +746,7 @@ try {
         "\n\n" +
         report +
         "\n\nP1–3 rode P5’s zip line and P4–6 crossed P3’s plank with All players selected by default. With Creator only selected, P1, P3 and P5 activated the raised apple from the ground. P2, P4 and P6 still needed it, then jumped to collect it. All six created crossings, climbed two layers, dropped one, climbed again and finished." +
-        "\n\nEach finisher used one ascent kit and jumped the upper galleries. The maker’s chalk allowed at most one extra climb. P2 rode P1’s launched line in the first race. In the rematch P2 tied one end of a climbing rope on the quay, could not climb with the loose end alone, used climbing chalk and tied the free end at the top." +
+        "\n\nEach finisher used one ascent kit and jumped the upper galleries. One racer used the maker’s chalk in " + chalkRounds + " races. Nobody reused it. P2 rode P1’s launched line in the first race. In the rematch P2 tied one end of a climbing rope on the quay, could not climb with the loose end alone, used climbing chalk and tied the free end at the top." +
         "\n\nVerified named noun and adjective conflicts, rejected build recovery and reuse in later rounds. P6 missed the unaided jump, climbed out of the water, kept switch credit, built a crossing and finished. Finishers used at least three different creations on each generated field. All six courses, scores, maker handoffs and rematch agreed.\n",
     );
 } finally {

@@ -120,6 +120,10 @@ export function preference(seed: number, phase: Phase) {
 
 type Race = ReturnType<typeof river>;
 
+export function hasAscentKit(r: Race["racers"][number]) {
+  return !!(r.rig || r.chalk) || [...r.tools.keys()].some(role => highTools.has(role));
+}
+
 export const buildLimit = 7;
 // Movement may see only shared claims. A host's pending requests and
 // refusals never change whether the first ascent is still available.
@@ -194,8 +198,7 @@ export function* buildPriorities(scene: Race, seat: number, lane: number, openin
   if (x > terrain.far + 20 + lane * 25 && !kit) yield pick("height");
   // Reassess a missed or diverted launch at the bank. A claim never
   // substitutes for the tool itself. A deployed line can also be ridden.
-  if (kit && x > terrain.mill && runner.rested === bank && !runner.rig && !runner.chalk &&
-      ![...runner.tools.keys()].some(role => highTools.has(role)) &&
+  if (kit && x > terrain.mill && runner.rested === bank && !hasAscentKit(runner) &&
       !scene.ropeAt({ x, y }, runner) && scene.launchReady(runner, { x, y })) yield pick("height");
   if (!creek) return;
   // Reserve credit for a future launch. Count a missed crossing only

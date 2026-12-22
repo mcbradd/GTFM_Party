@@ -71,7 +71,7 @@ export function courseHash(layout: RaceLayout, switches = false, snacks = 0, gen
   return "#race=" + generation + "." + encodeURIComponent(JSON.stringify([...layout, switches, snacks]));
 }
 
-export function raceLink(scene: Scene) {
+export function raceLink(scene: Scene, generation = scene.terrain.generation) {
   const marker = (at: Point | undefined, carrier?: Prop) =>
     carrier ? scene.props.indexOf(carrier) : at ? pair(at) : null;
   const layout: RaceLayout = [
@@ -81,7 +81,7 @@ export function raceLink(scene: Scene) {
       ? [p.name, ...pair(p.body.translation()), p.placementGroup.source, p.placementGroup.index]
       : [p.name, ...pair(p.body.translation())]),
   ];
-  const hash = courseHash(layout, scene.requireSwitch, scene.snackGoal, scene.terrain.generation);
+  const hash = courseHash(layout, scene.requireSwitch, scene.snackGoal, generation);
   return location.origin + location.pathname + hash;
 }
 

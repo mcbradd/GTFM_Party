@@ -83,7 +83,11 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
     const unit = box.width / 1000;
     if (!unit || width <= 0) return;
     const centerY = space.top + space.height / 2;
-    const frame = spectator(leaders, { width, height: space.height, centerY, maxScale: 3 * unit }, dt);
+    // As the last leaders reach the roof the finish belongs in the
+    // clear area too. Never replace a racer or frame a distant flag.
+    const nearFinish = leaders.some(p => distance(p) < 300);
+    const frame = spectator(leaders, { width, height: space.height, centerY, maxScale: 3 * unit }, dt,
+      nearFinish ? flag : undefined);
     zoom = frame.scale / unit;
     x = frame.x + (box.left + box.width / 2 - space.left - width / 2) / frame.scale;
     y = frame.y + (box.top + box.height / 2 - centerY) / frame.scale;

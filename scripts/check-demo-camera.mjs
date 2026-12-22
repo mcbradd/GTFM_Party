@@ -81,6 +81,16 @@ for (const fps of [30, 60, 120]) {
   for (let i = 0; i < 4 * fps; i++) step(pair.slice(1));
   assert.equal(step(pair.slice(1)).scale, initial.scale);
 }
+// The last runner can be under the HUD before the flag comes into view.
+const finalShot = demoCamera();
+const last = { x: 3188, y: -2305 };
+const flag = { x: 3000, y: -2539 };
+finalShot([last], viewport, 1 / 60);
+const frame = finalShot([last], viewport, 1 / 60, flag);
+for (const p of [last, { x: flag.x - 67, y: flag.y - 38 }]) {
+  assert.ok(Math.abs(p.x - frame.x) * frame.scale < viewport.width / 2);
+  assert.ok(Math.abs(p.y - frame.y) * frame.scale < viewport.height / 2);
+}
 console.log(
   "Demo held inside the margins, eased at the edge and kept the leaders framed at 30/60/120 fps.",
 );

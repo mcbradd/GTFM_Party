@@ -1,6 +1,6 @@
 import { gripTolerance, millGrips, nearerPier, type Pier } from "./airspace";
 import { pitch, required } from "./collapse";
-import { groundRoles, hasLandOption } from "./raceChoices";
+import { groundRoles, hasAscentKit, hasLandOption } from "./raceChoices";
 import { highTools } from "./raceTools";
 import { bank, type Point, type Prop, type river } from "./river";
 
@@ -34,8 +34,7 @@ export function galleryStep(scene: Race, seat: number, route?: Route) {
   const r = scene.racers[seat];
   const { terrain } = scene;
   if (terrain.generation < 8 || r.layer || r.rested >= bank || r.rested <= terrain.base ||
-      r.rising || r.tether || r.mode || r.finished || r.rig || r.chalk ||
-      [...r.tools.keys()].some(role => highTools.has(role))) return;
+      r.rising || r.tether || r.mode || r.finished || hasAscentKit(r)) return;
   const p = r.body.translation();
   const cap = terrain.shelves.find(s => (s.kind === "mill" || s.kind === "viaduct") &&
     s.y < r.rested && s.bearings[0].floor >= r.rested);
@@ -70,7 +69,10 @@ export function galleryStep(scene: Race, seat: number, route?: Route) {
       sideOf(center(s)) === side)) return;
   const ready = scene.launchReady(r, p) && !r.stride;
   const stone = next?.rigidity === 10;
-  const target = !next ? p.x : stone ? center(next) : bearing.x + side * 120;
+  // The outer end of a timber can extend past the cap. Get both
+  // feet under solid decking before advising a vertical jump.
+  const target = !next ? Math.max(cap.x + 40, Math.min(cap.x + cap.width - 40, p.x))
+    : stone ? center(next) : bearing.x + side * 120;
   const delta = target - p.x;
   const steer = stone && !onDeck;
   const direction = Math.abs(delta) > (stone ? 7 : 20) ? Math.sign(delta) : 0;
