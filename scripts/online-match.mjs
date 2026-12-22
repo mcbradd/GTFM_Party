@@ -240,7 +240,9 @@ try {
   await place("blue ladders");
   await clickCourse(quay);
   await shared.host.click("#removePiece", { timeout: 3000 });
-  await place("ladder", quay - 0.17);
+  // The rear 170 units are reserved. Both ladder footprints fit on
+  // the forward half of even the narrowest 440-unit starting platform.
+  await place("ladder", (ground.start.x + 550) / 1000);
   await place("blue ladders");
   const ladderClaim = "Pip has already created the Ladder";
   await shared.host.locator("[role=status]").filter({ hasText: ladderClaim }).waitFor({ timeout: 3000 });
