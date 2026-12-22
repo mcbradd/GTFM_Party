@@ -108,7 +108,8 @@ export function landscapeHint(scene: Race, seat: number, controls: Pick<Buttons,
   if (!r.cargo && scene.ropeAt(r.body.translation(), r)) return "Stop + ↑ Climb rope";
   if (r.rig && firesLine(r.rig.name) && (inside === "cliff" || wall)) return "Face wall · Stop + ↑ Fire";
   if (wall && r.rig) return arrow + " + ↑ Grip with " + r.rig.word;
-  if (wall && r.chalk) return "At wall · ↑ Push off with chalk";
+  if (wall && r.chalk && ![...r.tools.keys()].some(t => highTools.has(t)))
+    return arrow + " + ↑ Push off with chalk";
   if (device && r.target && !device.plate) return "Activate " + r.target.word;
   if (target && Math.abs(dx) < 44 && height > 35) return "↑ Jump";
   if (pending) {

@@ -138,7 +138,50 @@ function unrelatedGear({ racers, land, position, run, build }) {
   }
 }
 
+function distantEffects({ racers, run, build }) {
+  build(0, "fan");
+  run(3);
+  run(160, i => i === 0 ? right : {});
+  assert(racers[0].assists.size, "fan must actually affect a rival");
+  assert.equal(racers[0].solved.size, 0, "blowing a rival at spawn cannot cross a lake");
+}
+
+function lakeAlternatives({ racers, run, position, build, land, scene }) {
+  run(133, () => right);
+  run(180);
+  const start = position(0);
+  for (const [i, word] of ["equip jetpack", "equip spring", "equip balloon",
+    "equip wing", "equip swimsuit"].entries()) build(i, word);
+
+  run(4);
+  run(1, i => ({ use: i === 5 }));
+  run(5);
+
+  assert(!racers.some(r => r.solved.size), "boarding or equipping is insufficient");
+  run(120, (i, t) => i === 5 ? {} : { ...right, ...up, jump: i < 4 && !t });
+  for (const [i, r] of racers.entries()) {
+    if (i === 5) assert.equal(r.solved.size, 0);
+    else {
+      assert(r.solved.has("lake"), "P" + (i+1) + " missed lake");
+      assert(position(i).x > land.lake.left + 100);
+      if (i < 4) assert(position(i).y < start.y, "aerial crossing");
+    }
+  }
+}
+
 try {
+  check(9, distantEffects);
+  check(9, function idleStairs({scene, run, racers}) {
+    run(133, i => i === 0 ? right : {});
+    run(180);
+    assert(scene.buildCrossing(0, "stairs", false));
+    run(4);
+    run(1, i => ({ use: !i }));
+    run(5);
+    assert.equal(racers[0].mode?.kind, "Climb");
+    assert.equal(racers[0].solved.size, 0);
+  });
+  check(9, lakeAlternatives);
   check(3, sharedVillage);
   check(1, downhill);
   check(9, swim);

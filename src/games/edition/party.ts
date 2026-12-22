@@ -249,7 +249,7 @@ export async function play(options: PartyOptions = {}) {
  <div id="dispatch" hidden></div>
  <div id="raceGoal" hidden></div>
  <div id="chalkPlacement" hidden></div>
- <div class="field"><canvas id="worldView" width="1000" height="480" aria-label="Six couriers race across the river to the red flag"></canvas><div class="stage"><div class="arena"><div id="aim" hidden></div></div></div></div>
+ <div class="field"><canvas id="worldView" width="1000" height="480" aria-label="Six racers cross the landscape to the red flag"></canvas><div class="stage"><div class="arena"><div id="aim" hidden></div></div></div></div>
  <div class="hud-space"></div>
  <aside id="roster"><button id="resumeMatch" hidden></button><span id="count"></span><button id="first" hidden>P1 gamepad</button><button id="second">Add arrows</button></aside>
  <span id="padHelp" hidden></span>

@@ -617,7 +617,7 @@ export function river(
   const buildsBySeat = Array.from({ length: 6 }, () => [] as Prop[]);
   // Record the accepted identity once. Toggling a device or spending a
   // pickup must never grant another key or erase its original owner.
-  const creations = new WeakMap<Prop, { seat: number; key: string; used: boolean }>();
+  const creations = new WeakMap<Prop, { seat: number; key: string; used: boolean; cleared?: string }>();
   // Each aid can overcome one stretch. Count the actual effect in the
   // stretch, even for a vehicle first boarded or gear first worn elsewhere.
   const launches = new WeakMap<Racer, { item: Prop; at: Point }>();
@@ -643,6 +643,7 @@ export function river(
     if (role && !highTools.has(role)) {
       if (slot(role) === "water" ? c.kind !== "lake" : c.kind !== "hill") return;
     }
+    creation.cleared = c.kind;
     r.solved.add(c.kind);
     r.solutions.add(creation.key);
   }
@@ -667,14 +668,16 @@ export function river(
   // Only called on flag contact. Cross-check the progress display against
   // distinct, physically used items in this seat's current race ledger.
   function usedOwnCreations(seat: number) {
-    if (land) return land.challenges.every(c => racers[seat].solved.has(c.kind));
-    if (!terrain.path) return !!buildsBySeat[seat].length;
-    const assists = racers[seat].assists;
+    const r = racers[seat];
+    if (land && !land.challenges.every(c => r.solved.has(c.kind))) return false;
+    if (!land && !terrain.path) return !!buildsBySeat[seat].length;
+    const assists = land ? r.solutions : r.assists;
     if (assists.size < required) return false;
     const keys = new Set<string>();
     for (const item of buildsBySeat[seat]) {
       const creation = creations.get(item);
       if (!creation?.used || creation.seat !== seat || !assists.has(creation.key)) continue;
+      if (land && !creation.cleared) continue;
       keys.add(creation.key);
       if (keys.size >= required) return true;
     }
