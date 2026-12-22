@@ -42,7 +42,6 @@ export function gameConfig({
         .trim(),
     time: builtAt.toISOString(),
   };
-  const manifest = JSON.parse(readFileSync("public/game.webmanifest", "utf8"));
   const adapterModule = "\0game-product";
   return defineConfig({
     base: `/${product}/`,
@@ -70,11 +69,14 @@ export function gameConfig({
         },
         generateBundle() {
           this.emitFile({ type: "asset", fileName: "build.json", source: JSON.stringify(build) });
-          this.emitFile({
-            type: "asset",
-            fileName: "game.webmanifest",
-            source: JSON.stringify({ ...manifest, name: product }),
-          });
+          for (const fileName of ["game.webmanifest", "portrait.webmanifest"]) {
+            const manifest = JSON.parse(readFileSync("public/" + fileName, "utf8"));
+            this.emitFile({
+              type: "asset",
+              fileName,
+              source: JSON.stringify({ ...manifest, name: product }),
+            });
+          }
         },
       },
     ],
