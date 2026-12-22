@@ -205,17 +205,18 @@ export function galleries(shelves: Shelf[], seed: number) {
     const height = b.floor - cap.y;
     const variant = Math.imul(seed + b.floor, 0x45d9f3b) >>> 0;
     for (const side of [-1, 1]) {
-      const short = side === ((variant & 1) ? 1 : -1);
+      const short = side === ((variant & 256) ? 1 : -1);
       const count = Math.ceil(height / 75) + (short ? 0 : 1);
       for (let step = 1; step < count; step++) {
         const pier = b.x + side * 120;
-        const width = short ? 90 : 128;
-        const offset = 26 + ((variant >>> (step * 3)) % 10);
+        const width = short ? 80 : 138;
+        const offset = (short ? 42 : 20) + ((variant >>> (step * 3)) % 6);
         const x = pier + (step % 2 ? offset : -offset) * side - width / 2;
         const y = b.floor - Math.round(step * height / count);
+        const joint = Math.max(x + 10, Math.min(x + width - 10, pier));
         platforms.push({
           kind: "balcony", x, y, width, attachmentPoint: "Single", rigidity: short ? 10 : 8,
-          bearings: [{ x: pier, floor: y + 20, half: 10, foot: "viaduct" }],
+          bearings: [{ x: joint, floor: y + 20, half: 10, foot: "viaduct" }],
         });
       }
     }

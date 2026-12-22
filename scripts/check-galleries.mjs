@@ -15,7 +15,9 @@ for (const seed of [294336, 294337, ...Array.from({ length: 24 }, (_, i) => i)])
       let y = bearing.floor;
       for (const p of side) {
         const pier = bearing.x + 120 * sign;
-        assert.ok(p.x <= pier && pier <= p.x + p.width, "every balcony bears on the pier");
+        const joint = p.bearings[0];
+        assert.ok(p.x <= joint.x - joint.half && joint.x + joint.half <= p.x + p.width);
+        assert.ok(Math.abs(pier - joint.x) + joint.half <= 27, "every joint bears on the pier");
         assert.ok(y - p.y >= 48 && y - p.y <= 75, "reachable in a real jump");
         y = p.y;
       }

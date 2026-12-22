@@ -1,5 +1,5 @@
 import { gripTolerance, millGrips, nearerPier, type Pier } from "./airspace";
-import { required } from "./collapse";
+import { pitch, required } from "./collapse";
 import { groundRoles, hasLandOption } from "./raceChoices";
 import { highTools } from "./raceTools";
 import { bank, type Point, type Prop, type river } from "./river";
@@ -14,6 +14,7 @@ export function millRoute() {
     side: undefined as Pier | undefined,
     aim: undefined as number | undefined,
     preferred: undefined as Pier | undefined,
+    gallery: undefined as { y: number; side: number } | undefined,
     phase: undefined as Phase | undefined,
     key: undefined as string | undefined,
     attempts: new Map<Prop, number>(),
@@ -27,35 +28,54 @@ export function millRoute() {
 }
 type Route = ReturnType<typeof millRoute>;
 
-// Select from the actual surfaces at the current footing. At a full
-// deck a runner can change sides. On a corbel only the overlapping
-// ledge above the same pier is within a standing jump.
-export function galleryStep(scene: Race, seat: number) {
+// Choose at a main landing and keep that choice through the jump.
+// The wider timber ledges overlap, the faster stone outcrops require steering.
+export function galleryStep(scene: Race, seat: number, route?: Route) {
   const r = scene.racers[seat];
   const { terrain } = scene;
   if (terrain.generation < 8 || r.layer || r.rested >= bank || r.rested <= terrain.base ||
       r.rising || r.tether || r.mode || r.finished || r.rig || r.chalk ||
       [...r.tools.keys()].some(role => highTools.has(role))) return;
   const p = r.body.translation();
-  const floor = terrain.shelves.find(s => s.y === r.rested &&
-    (s.kind === "balcony" || s.kind === "viaduct") && p.x >= s.x - 14 && p.x <= s.x + s.width + 14);
-  if (!floor) return;
   const cap = terrain.shelves.find(s => (s.kind === "mill" || s.kind === "viaduct") &&
     s.y < r.rested && s.bearings[0].floor >= r.rested);
-  if (!cap) return;
-  const center = cap.bearings[0].x;
-  const onPier = floor.kind === "balcony";
-  const level = Math.round((bank - cap.y) / 375);
-  const side = onPier ? Math.sign(floor.x + floor.width / 2 - center)
-    : (seat + (terrain.seed >> level)) % 2 ? 1 : -1;
-  const next = terrain.shelves.find(s => s.kind === "balcony" &&
-    s.y < r.rested && r.rested - s.y <= 75 &&
-    Math.sign(s.x + s.width / 2 - center) === side) ?? cap;
-  const x = center + side * 120;
-  const delta = x - p.x;
-  const direction = Math.abs(delta) > 6 ? Math.sign(delta) : 0;
-  return { direction, delta, side, jump: !direction && scene.launchReady(r, p) &&
-    r.rested - next.y <= 75 && !r.stride };
+  if (!cap || p.x < cap.x - 250 || p.x > cap.x + cap.width + 250) return;
+  const bearing = cap.bearings[0];
+  const onDeck = r.rested === bearing.floor;
+  const choices = terrain.shelves.filter(s => s.kind === "balcony" &&
+    s.y < r.rested && r.rested - s.y <= 75);
+  const center = (s: {x: number; width: number}) => s.x + s.width / 2;
+  const sideOf = (x: number) => Math.sign(x - bearing.x);
+  const timber = choices.find(s => s.rigidity === 8);
+  let side = sideOf(p.x);
+  if (onDeck && timber) {
+    // Players can take either side. Offer the forgiving side from the full deck.
+    side = sideOf(center(timber));
+    if (route) {
+      if (route.gallery?.y !== cap.y) {
+        const level = Math.round((bank - cap.y) / pitch);
+        const roll = Math.imul(terrain.seed + seat * 97 + level * 181, 0x45d9f3b) >>> 16;
+        const crowd = scene.racers.filter(other => other !== r && !other.finished &&
+          other.rested <= r.rested && other.rested > cap.y &&
+          sideOf(other.body.translation().x) === side).length;
+        // Weigh congestion, approach distance and the saved jump on stone.
+        if ((roll % 10) + 2 * crowd + (sideOf(p.x) !== side ? 1 : 0) >= 6) side *= -1;
+        route.gallery = { y: cap.y, side };
+      }
+      side = route.gallery.side;
+    }
+  }
+  const next = choices.find(s => sideOf(center(s)) === side);
+  if (!onDeck && !terrain.shelves.some(s => s.kind === "balcony" && s.y === r.rested &&
+      sideOf(center(s)) === side)) return;
+  const ready = scene.launchReady(r, p) && !r.stride;
+  const stone = next?.rigidity === 10;
+  const target = !next ? p.x : stone ? center(next) : bearing.x + side * 120;
+  const delta = target - p.x;
+  const steer = stone && !onDeck;
+  const direction = Math.abs(delta) > (stone ? 7 : 20) ? Math.sign(delta) : 0;
+  const jump = ready && (!direction || steer);
+  return { direction, delta, side, jump, steer };
 }
 
 function planted(scene: Race, r: Runner, p: Point) {
