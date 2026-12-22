@@ -983,7 +983,7 @@ export async function play(options: PartyOptions = {}) {
       if (progress.textContent !== count) progress.textContent = count;
       if (progress.dataset.ready !== String(!tasks.length)) progress.dataset.ready = String(!tasks.length);
       if (!personalBuilds.hidden) {
-        const items = own.map(item => (runner.assists.has(item.useKey) ? "✓ " : "○ ") + item.word);
+        const items = own.map(item => ((land ? runner.solutions : runner.assists).has(item.useKey) ? "✓ " : "○ ") + item.word);
         const controls = touchScreen ? "Drag on left · Tap Jump" : "WASD or arrows · E activate · F grab · Q/R cycle";
         const detail = "★ Maker · " + (shareItems ? "Shared" : "Creator only") +
           " · Unlimited builds · " + (items.length ? "✓ Used · ○ Unused — " + items.join(" · ") : controls);
@@ -1834,18 +1834,14 @@ export async function play(options: PartyOptions = {}) {
       fresh.dispose();
       return false;
     }
-    // Saved layouts must first pass admission under their own geometry.
-    // Re-encode the admitted objects (including old name migrations) and
-    // check every footprint again before offering today's race rules.
-    if (fresh.terrain.generation !== currentCourseGeneration) {
-      const upgraded = new URL(raceLink(fresh, currentCourseGeneration)).hash;
+    // A maker packet must not change the selected world. A historical
+    // opening keeps its own ground and goals, never an old coordinate
+    // transplanted into a newly generated cliff.
+    if (fresh.terrain.generation !== currentCourseGeneration &&
+        fresh.terrain.generation !== scene.terrain.generation &&
+        !(turn() === 0 && hash === location.hash)) {
       fresh.dispose();
-      fresh = courseRiver(mapSeed);
-      fresh.lineUp();
-      if (!openRace(fresh, upgraded) || claimLayout(fresh.props, fresh.words)) {
-        fresh.dispose();
-        return false;
-      }
+      return false;
     }
     if (previewOnly) {
       fresh.dispose();
@@ -1975,6 +1971,8 @@ export async function play(options: PartyOptions = {}) {
       return tieHint;
     if (built.handling === "carry" && built.attachmentPoint === "Single")
       return "Grab, then Activate near a solid object to attach.";
+    if (scene.terrain.landscape && built.climbingChalk) return "Hold Up at a cliff to use chalk";
+    if (scene.terrain.landscape && built.name === "grappling gun") return "Face a cliff · Stop and press Up to fire";
     if (built.climbingChalk) return "One pickup, one climb · Hold Up against a wall or pier";
     if (built.fieldTool) {
       const usage = highTools.has(built.fieldTool)
