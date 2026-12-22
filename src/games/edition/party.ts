@@ -909,7 +909,7 @@ export async function play(options: PartyOptions = {}) {
         : shot ? "Stop + ↑ Fire" : grip ? "Stop + ↑ Climb" : "Stop + ↑ Launch";
       const cue = chalkCue(scene, seat, millRoutes[seat], controls);
       const step = galleryStep(scene, seat);
-      if ((runner.grace || runner.body.linvel().y >= -1) && position.y > bank &&
+      if (scene.canRecover(runner, position) &&
           (Math.abs(position.x - path.creek.right) < 110 || Math.abs(position.x - scene.terrain.far) < 110))
         hint = "↑ Bank";
       else if (!runner.cargo && ready && scene.ropeAt(position, runner) &&

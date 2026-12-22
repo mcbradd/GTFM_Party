@@ -3950,6 +3950,19 @@ export function river(
     r.body.setLinvel({ x: vx, y: vy }, true);
   }
 
+  function canRecover(r: Racer, at: Point) {
+    if (r.mode || r.cargo || at.y <= bank) return false;
+    if (r.grace) return true;
+    if (at.y <= bank + 10) return false;
+    const vy = r.body.linvel().y;
+    // A short tread can push the capsule upward for several physics
+    // steps between the visible bank cue and the arrival of a jump.
+    // Count that step as footing, without refreshing a recovery in air.
+    return vy >= -1 || (vy > -jumpSpeed && terrain.shoals.some(t =>
+      at.x + 14 >= t.x && at.x - 14 <= t.x + t.width &&
+      Math.abs(at.y + 24 - t.y) <= 17));
+  }
+
   // Jump grace starts when the ray sees the next deck, before touchdown.
   // Only land() can replenish lift. A launch must start on a real footing.
   function launchReady(r: Racer, pos: Point) {
@@ -4237,7 +4250,7 @@ export function river(
       // Push off the riverbed against a bank. Exiting the basin cannot
       // depend on any particular build still being available.
       const at = r.body.translation();
-      if (!r.mode && !r.cargo && (r.grace || (at.y > bank + 10 && r.body.linvel().y >= -1)) && m.jump && at.y > bank &&
+      if (m.jump && canRecover(r, at) &&
           (Math.abs(at.x - terrain.near) < 130 || Math.abs(at.x - terrain.far) < 130 || (creek && Math.min(Math.abs(at.x - creek.left), Math.abs(at.x - creek.right)) < 130))) {
         r.body.setLinvel({x: m.direction * walkSpeed, y: -recoverySpeed}, true);
         r.grace = r.jumpBuffer = 0;
@@ -5393,6 +5406,7 @@ export function river(
     },
     terrain,
     launchReady,
+    canRecover,
     objectLayer,
     crossings,
     buildsBySeat,

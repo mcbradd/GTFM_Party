@@ -30,6 +30,27 @@ try {
     nextCargo: false,
     nextDevice: false,
   };
+  // Seed 274410. Collision with a submerged step used to cancel a
+  // delayed jump even though the preceding frame showed the bank cue.
+  for (const delay of [0, 10, 17, 24]) {
+    const s = start(274410);
+    const jumps = Array(6).fill(Infinity);
+    const across = Array(6).fill(false);
+    const { far } = s.terrain;
+    for (const [i, tool] of ["plank", "wings", "key", "jetpack", "equip shoe", "equip bike"].entries())
+      assert.ok(s.buildCrossing(i, tool));
+    for (let tick = 0; tick < 480 && !across.every(Boolean); tick++) {
+      s.race(s.racers.map((r, i) => {
+        const pos = r.body.translation();
+        if (pos.x > far + 80) across[i] = true;
+        if (jumps[i] === Infinity && far - pos.x < 110 && s.canRecover(r, pos))
+          jumps[i] = tick + delay;
+        return { ...idle, direction: tick > 10 && !across[i] ? 1 : 0, jump: tick === jumps[i] };
+      }));
+    }
+    assert.ok(across.every(Boolean), "Lost a bank jump after " + delay + " ticks");
+    s.dispose();
+  }
   // Recovery gets a bare runner out of both basins. Even with repeated
   // jumps and six timings the generated field must still require a launch.
   {
