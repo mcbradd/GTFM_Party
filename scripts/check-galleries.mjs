@@ -39,7 +39,7 @@ function checkTower(t, seed) {
   }
 }
 for (const seed of [53, 294336, 294337, mapSeedCount - 1, ...Array.from({ length: 24 }, (_, i) => i)]) {
-  checkTower(generateTerrain(seed, bank, gap), seed);
+  checkTower(generateTerrain(seed, bank, gap, undefined, true, 10), seed);
   for (const generation of [6,7])
     assert.ok(!generateTerrain(seed, bank, gap, undefined, true, generation).shelves.some(p => p.kind === "balcony"));
 }
@@ -51,7 +51,7 @@ if (process.argv.includes("--all-seeds")) {
   let leastSeparation = Infinity;
   let example;
   for (let seed = 0; seed < mapSeedCount; seed++) {
-    const t = generateTerrain(seed, bank, gap);
+    const t = generateTerrain(seed, bank, gap, undefined, true, 10);
     checkTower(t, seed);
     const separation = Math.min(bank, ...t.path.solids.map(p => p.y)) -
       Math.max(...t.shelves.map(p => p.y), ...t.ledges.map(p => p.y));
