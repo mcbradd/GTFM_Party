@@ -353,9 +353,19 @@ try {
           assert.equal((await hud.innerText()).includes(objective), j % 2 === 1,
             "Individual maker-object credit on P" + (j+1));
         }
-        for (let attempt = 0; attempt < 5 && (await hud.innerText()).includes(objective); attempt++) {
+        // Each distinct bell stroke takes 650 ms on the host clock.
+        // Six clients may land on six different ticks. Honor the visible
+        // cooldown and keep competing until this client earns credit.
+        const until = Date.now() + 16000;
+        while (Date.now() < until) {
+          const line = await hud.innerText();
+          if (!line.includes(objective)) break;
+          if (device && line.includes("Wait")) {
+            await p.waitForTimeout(80);
+            continue;
+          }
           await p.keyboard.press(device ? "e" : "w", { delay: 95 });
-          await p.waitForTimeout(device ? 350 : 810);
+          await p.waitForTimeout(device ? 220 : 810);
         }
         assert.ok(!(await hud.innerText()).includes(objective), await hud.innerText());
         await buildCrossing(p, starts[j]);
