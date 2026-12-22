@@ -1,10 +1,11 @@
+import { landscapeOverview } from "./landscapeArt";
 import { ceiling } from "./collapse";
 import { demoCamera } from "./demoCamera";
 import { courseBounds, type Point, type river } from "./river";
 
 const center = { x: 500, y: 240 };
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
-const minimum = 480 / (480 - ceiling);
+const minimum = 480 / (580 - ceiling);
 const strip = { left: 766, top: 8, width: 112, height: 94, gutter: 7 };
 
 export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel: () => void) {
@@ -25,7 +26,7 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
     x = clamp(x, courseBounds.left + 500 / zoom, courseBounds.right - 500 / zoom);
     if (1000 / zoom > courseBounds.right - courseBounds.left)
       x = (courseBounds.left + courseBounds.right) / 2;
-    y = clamp(y, ceiling + 240 / zoom, 480 - 240 / zoom);
+    y = clamp(y, ceiling + 240 / zoom, 580 - 240 / zoom);
   }
   function move(from: Point, to: Point, factor = 1) {
     const anchor = world(from);
@@ -34,13 +35,16 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
     y = anchor.y - (to.y - 240) / zoom;
     constrain();
   }
-  function reset() {
-    x = 500;
-    y = 240;
+  let buildCenter = center;
+  function reset(scene?: ReturnType<typeof river>) {
+    if (scene) buildCenter = scene.terrain.landscape ?
+      { x: courseBounds.left + 500, y: scene.terrain.landscape.start.y - 116 } : center;
+    x = buildCenter.x;
+    y = buildCenter.y;
     zoom = 1;
   }
   function fit(scene: ReturnType<typeof river>) {
-    reset();
+    reset(scene);
     const points = [scene.startPoint.x, scene.flag.x, scene.parcel?.x ?? 500];
     for (const piece of scene.props) {
       const at = piece.body.translation().x;
@@ -49,13 +53,13 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
     const left = Math.max(courseBounds.left, Math.min(0, Math.min(...points) - 36));
     const right = Math.min(courseBounds.right, Math.max(1000, Math.max(...points) + 36));
     zoom = Math.min(minimum, 1000 / (right - left));
-    y = (ceiling + 480) / 2;
+    y = (ceiling + 580) / 2;
     x = (left + right) / 2;
   }
   let raceScale = 1;
   let spectator = demoCamera();
-  function startRace() {
-    reset();
+  function startRace(scene: ReturnType<typeof river>) {
+    reset(scene);
     raceScale = 1;
     spectator = demoCamera();
   }
@@ -116,7 +120,7 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
     const v = ((e.clientY - hudBottom) / scale - strip.top) / strip.height;
     if (u < 0 || u > 1 || v < 0 || v > 1) return false;
     x = courseBounds.left + u * (courseBounds.right - courseBounds.left);
-    y = ceiling + v * (480 - ceiling);
+    y = ceiling + v * (580 - ceiling);
     zoom = Math.max(1, zoom);
     constrain();
     cancel();
@@ -127,10 +131,11 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
     scene: ReturnType<typeof river>,
     bankX?: number,
     colors?: readonly string[],
+    focus = 0,
   ) {
     const { left, top, width, height } = strip;
     const sx = width / (courseBounds.right - courseBounds.left),
-      sy = height / (480 - ceiling);
+      sy = height / (580 - ceiling);
     const mx = (v: number) => left + (v - courseBounds.left) * sx;
     const my = (v: number) => top + (v - ceiling) * sy;
     ctx.save();
@@ -140,6 +145,9 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
     ctx.rect(left, top, width, height);
     ctx.clip();
     const { path, near, far, shelves, ledges } = scene.terrain;
+    if (scene.terrain.landscape) {
+      landscapeOverview(ctx, scene.terrain.landscape, mx, my, scene.ecology.nodes, scene.racers[focus]?.solved);
+    } else {
     ctx.fillStyle = "#89ad69";
     ctx.fillRect(left, my(320), width, 5);
     ctx.fillStyle = "#4bcceb";
@@ -161,6 +169,7 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
     }
     ctx.fillStyle = "#bdd6ff";
     for (const p of ledges) ctx.fillRect(mx(p.x), my(p.y), p.width * sx, 1);
+    }
     const mark = (p: Point, color: string) => {
       ctx.fillStyle = color;
       ctx.fillRect(mx(p.x) - 2, my(p.y) - 2, 4, 4);

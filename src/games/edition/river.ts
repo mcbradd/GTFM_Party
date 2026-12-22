@@ -630,6 +630,7 @@ export function river(
     const role = item.fieldTool;
     // Ground gear cannot solve a lake by running along its bed. An
     // airborne or amphibious build can work anywhere it actually helps.
+    if (role && highTools.has(role) && c.kind !== "cliff") return;
     if (role && !highTools.has(role)) {
       if (slot(role) === "water" ? c.kind !== "lake" : c.kind !== "hill") return;
     }
@@ -4062,7 +4063,7 @@ export function river(
         at.y + 24 > Math.min(p.y, g[i-1].y) && at.y < Math.max(p.y, g[i-1].y);
     });
     const feature = ecology.nodes.find(n => !n.ruined && Math.abs(n.x - at.x) < n.width / 2 + 12 &&
-      at.y + 24 > n.y - n.height && at.y <= n.y);
+      at.y + 24 > n.y - n.height + 2 && at.y <= n.y);
     r.swimming = at.x > near && at.x < far && at.y + 24 > water;
     r.gripping = up && !!(wall || feature);
     const high = [...r.tools.keys()].find(t => highTools.has(t));
@@ -4102,7 +4103,7 @@ export function river(
   }
 
   // Jump grace starts when the ray sees the next deck, before touchdown.
-  // Only land() can replenish lift. A launch must start on a real footing.
+  // Only recordLanding() can replenish lift. A launch must start on a real footing.
   function launchReady(r: Racer, pos: Point) {
     return !!r.grace && planted(r, pos);
   }
@@ -4499,6 +4500,12 @@ export function river(
         r.dropShelf = terrain.shelves.findIndex(
           (p) => Math.abs(p.y - y - 24) < 2 && x >= p.x - 14 && x <= p.x + p.width + 14,
         );
+        if (land && ecology.nodes.some(n => !n.ruined && Math.abs(n.y - n.height - y - 24) < 3 &&
+            Math.abs(n.x - x) <= n.width / 2 + 14)) {
+          r.descending = true;
+          r.grace = 0;
+          r.body.setLinvel({ x: r.body.linvel().x, y: 160 }, true);
+        }
         if (r.dropShelf >= 0) {
           r.grace = 0;
           r.body.setLinvel({ x: r.body.linvel().x, y: 160 }, true);
