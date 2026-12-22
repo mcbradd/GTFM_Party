@@ -22,7 +22,6 @@ water and stalls. They do not measure human enjoyment or online delivery.
 | Terrain 01 | [Rejected v9 closeout](terrain-01/closeout.md) · [Replay](terrain-01/replay.md) · [Local v9 patch](terrain-01/trial-v9.patch) |
 | Terrain 02 | [Held v10 evidence](terrain-02/acceptance.md) · [Comparator adjudication](terrain-02/adjudication.md) · [Replay](terrain-02/replay.md) · [Local v10 patch](terrain-02/acceptance/trial-v10.patch) |
 | Terrain 03 | [Cross-build comparison and decision](terrain-03/comparison.md) · [Discovery findings](terrain-03/findings.md) · [Protocol](terrain-03/protocol.md) · [Diagnostic spec](terrain-03/spec-v2.md) · [Replay](terrain-03/replay.md) · [Local diagnostic v11 patch](terrain-03/evidence/trial-v11.patch) |
-
 | Terrain 04 | [Final decision and developer guide](terrain-04/closeout.md) · [Independent design verdict](terrain-04/reviews/designer-verdict.md) · [Replay](terrain-04/replay.md) |
 
 On the same 168 rooms, original, live and tower candidate had 390, 577 and
