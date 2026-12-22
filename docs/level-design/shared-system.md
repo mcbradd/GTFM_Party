@@ -18,3 +18,14 @@ The [Terrain 04 decision](terrain-04/closeout.md) retains generation 7. The six 
 Edit the shared source here and follow the [release and verification guide](../production2/verification.md). When the release lands on GTFM_Party main, the scheduled Chibinauts release incorporates and tests that revision, promotes the matching commit and publishes it. Changes to the editor, generator, course physics, word data and study tools propagate through that path. The Chibinauts build lists the shared GTFM_Party revision as `upstream` in its public `build.json`. Review changes to product branding and feature UI in the Chibinauts repository.
 
 Run the same [six-client runner](../../scripts/online-match.mjs) against the two published sites. Set `LIVE_URL` and `RELEASE_SHA` to the site and product commit. For Chibinauts also set `RELEASE_UPSTREAM` to pin the shared revision. Set `COURSE_PEER_URL` to the other site to open and re-export the first maker's course after the match. Both sites must report the same upstream source for this check.
+
+## Run the current bare-terrain check
+
+From a clean checkout of either product after installing the locked Node dependencies and Playwright Chromium, run the shared observer against its local native host. Pass a new output directory and a free port.
+
+```powershell
+$env:DEMO_PATH = "1"
+node scripts/level-study/terrain04-accept.mjs ../bare-terrain-9383 4963 9383 live 14400 1
+```
+
+The observer opens the native lobby, seeds the room, disables the Atlas override for that run and substitutes an empty maker layout. Production movement, in-race creation, finish contact and clock still run for all six CPU racers. The manifest identifies the actual source and observer revision. Its records verify the geometry, each empty start and individual finishes. Use the frozen observers and revisions linked in the historical study for its exact replay.

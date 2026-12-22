@@ -153,7 +153,7 @@ async function match(seed, n, realtime = false) {
       });
       page.on("close", () => reject(Error("page closed")));
     });
-    await page.goto(srv.resolvedUrls.local[0]);
+    await page.goto(new URL("?online", srv.resolvedUrls.local[0]).href);
     await page.click("#demo", { noWaitAfter: true });
     const timer = setTimeout(
       () => page.close(),

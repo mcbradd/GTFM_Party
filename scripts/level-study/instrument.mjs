@@ -23,6 +23,8 @@ export function transform(source, id) {
   }
   if (id.endsWith("/edition/raceRoom.ts")) {
     patch("Math.floor(Math.random() * 65536)", "globalThis.study.room");
+    if (source.includes("setRoute(routeChoice.selectedIndex);"))
+      patch("setRoute(routeChoice.selectedIndex);", "setRoute(-1);");
     return source;
   }
   if(id.endsWith("/edition/cpuCourses.ts")) {
@@ -33,7 +35,8 @@ export function transform(source, id) {
     return source;
   }
   if (!id.endsWith("/edition/party.ts")) return;
-  patch("profile = ((roomSeed", "profile = globalThis.study?.profile ?? ((roomSeed");
+  const profile = source.includes("profile = courseProfile(") ? "courseProfile(" : "((roomSeed";
+  patch("profile = " + profile, "profile = globalThis.study?.profile ?? " + profile);
   patch("startSharedCourse(cpuCourse(maker, rematches, scene.terrain.seed).hash);",
     "startSharedCourse(cpuCourse(globalThis.study.layout ?? maker, rematches, scene.terrain.seed).hash);");
   // Rematch into an independent block on the same page. Reinitialize speed RNG and maker layout.
@@ -174,7 +177,7 @@ export async function startBrowser(port, observer) {
     page.on("pageerror", err=>reject?.(err));
     page.on("crash", ()=>reject?.(Error("Renderer crashed")));
     await page.exposeFunction("emitRace", r=>receive(r));
-    await page.goto(server.resolvedUrls.local[0]);
+    await page.goto(new URL("?online", server.resolvedUrls.local[0]).href);
     await page.waitForSelector("#demo");
     if (seconds) {
       await page.click("#devPanel summary");

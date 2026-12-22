@@ -29,7 +29,8 @@ function transform(source,id){
               .replaceAll("requestAnimationFrame(frame)","void 0");
  source='import {millGrips as queryGrips, nearerPier as querySide} from "./airspace";\n'+source;
  const route="millRoutes[i]";
- patch("profile = ((roomSeed", "profile = globalThis.qa.test?.profile ?? ((roomSeed");
+ const profile = source.includes("profile = courseProfile(") ? "courseProfile(" : "((roomSeed";
+ patch("profile = " + profile, "profile = globalThis.qa.test?.profile ?? " + profile);
  patch("startSharedCourse(cpuCourse(maker, rematches, scene.terrain.seed).hash);",
     "startSharedCourse(cpuCourse(globalThis.qa.test.profile%6,rematches,scene.terrain.seed).hash);");
  patch('if (demo && maker < 5) {','if (demo && maker < 5 && !globalThis.qa) {');
