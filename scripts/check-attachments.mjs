@@ -153,8 +153,9 @@ try {
       s.dispose();
     }
   }
+  // A historical two-knot pier ascent must remain reproducible.
   for (const shared of [true, false]) {
-    const s = river(undefined, undefined, undefined, courseBounds, 1);
+    const s = river(undefined, undefined, undefined, courseBounds, 1, false, 10);
     try {
       s.lineUp();
       s.startRace();
@@ -211,6 +212,111 @@ try {
         assert.ok(s.racers.slice(1).every(p => !s.ropeAt(start, p) && !p.assists.size));
       }
       assert.equal(r.assists.size, 2);
+    } finally {
+      s.dispose();
+    }
+  }
+  // Walk all six seats to the real hillside or cliff. A shared line
+  // admits five rivals without transferring a personal obstacle solution.
+  const { groundY } = await load("landform");
+  function approach(seed, x) {
+    const s = river(undefined, undefined, undefined, courseBounds, seed);
+    s.lineUp();
+    s.startRace();
+    const [r, rival] = s.racers;
+    function step(input = {}, count = 1, other = {}) {
+      while (count--)
+        s.race(s.racers.map((_, i) => ({ direction: 0, ...(i ? other : input) })));
+    }
+    const right = { direction: 1 };
+    for (let n = 0; n < 300 && r.body.translation().x < x; n++) step(right, 1, right);
+    step({}, 160);
+    assert.ok(s.racers.every(p => p.grace && Math.abs(p.body.translation().x - x) < 5));
+    return { s, r, rival, step };
+  }
+  const jump = { vertical: -1, jump: true };
+  for (const shared of [true, false]) {
+    const { s, r, step } = approach(32, 140);
+    try {
+      assert.ok(s.buildCrossing(0, "climbing rope", shared));
+      const coil = s.buildsBySeat[0][0];
+      const grab = { take: true, requestedItem: coil };
+      step({}, 28);
+      step(grab);
+      assert.ok(r.tieGround);
+      step({ use: true });
+      step({}, 25);
+      assert.ok(coil.binding && !coil.binding.complete && !s.ropeAt(r.body.translation(), r));
+      step(grab);
+      assert.equal(r.cargo?.item, coil);
+      step({ direction: 1 }, 150);
+      step({}, 36);
+      step({ use: true });
+      assert.ok(coil.binding.complete && !r.cargo && !r.solved.size);
+      const { first, second } = coil.binding;
+      for (const knot of [first.local, second.local])
+        assert.equal(knot.y, groundY(s.terrain.landscape, knot.x));
+      assert.ok(first.local.y - second.local.y > 80);
+      for (let n = 0; n < 200 && r.body.translation().x > first.local.x + 6; n++) step({ direction: -1 });
+      step({}, 40);
+      step(jump, 1, jump);
+      assert.equal(r.tether?.tool, coil);
+      assert.ok(s.racers.slice(1).every(p => !!p.tether === shared));
+      step({}, 220);
+      assert.ok(r.solved.has("hill"));
+      assert.ok(s.racers.slice(1).every(p => !p.solved.size && !p.assists.size));
+      for (const p of shared ? s.racers : [r]) {
+        assert.ok(p.ridden.has(coil) && !p.tether);
+        assert.ok(Math.abs(p.body.translation().x - second.local.x) < 10);
+      }
+    } finally {
+      s.dispose();
+    }
+  }
+  // Empty sky spends the shot without attaching or awarding an obstacle.
+  {
+    const { s, r, step } = approach(10, -120);
+    try {
+      assert.ok(s.buildCrossing(0, "grappling gun", true));
+      step({}, 10);
+      step(jump);
+      assert.ok(r.tether && !r.rig);
+      step({}, 60);
+      assert.ok(!r.tether && !s.ropes.length && !r.assists.size && !r.solved.size);
+    } finally {
+      s.dispose();
+    }
+  }
+  for (const tool of ["grappling gun", "ice axe", "climbing chalk"]) {
+    const gun = firesLine(tool);
+    const { s, r, rival, step } = approach(10, gun ? 85 : 197);
+    try {
+      assert.ok(s.buildCrossing(0, tool, true));
+      step({}, 28);
+      assert.ok(!r.assists.size && !r.solved.size);
+      const item = s.buildsBySeat[0][0];
+      assert.ok(item.spent && s.racers.slice(1).every(p => !p.usedPickups.has(item)));
+      const start = r.body.translation();
+      step(jump, 1, gun ? {} : jump);
+      if (gun) {
+        assert.ok(r.tether && !r.tether.hit && !r.assists.size && !r.rig);
+        step({}, 60);
+        const hit = r.tether.hit;
+        assert.ok(hit.collider && Math.abs(hit.point.x - 212) < 0.1 && hit.point.y < start.y - 400);
+        step({}, 100);
+        assert.ok(r.body.translation().y < start.y - 250);
+        step({}, 1, jump);
+        assert.ok(s.racers.slice(1).every(p => p.tether?.tool === item));
+        step({}, 150);
+        assert.ok(rival.body.translation().y < start.y - 250);
+      } else {
+        const hold = { vertical: -1 };
+        step(hold, 60, hold);
+        assert.ok(r.body.translation().y < rival.body.translation().y - 35, "Grip must improve on bare hands");
+        if (tool === "climbing chalk") assert.ok(!r.chalk);
+      }
+      assert.ok(r.solved.has("cliff") && r.assists.has(item.useKey));
+      assert.ok(s.racers.slice(1).every(p => !p.solved.size && !p.assists.size));
     } finally {
       s.dispose();
     }

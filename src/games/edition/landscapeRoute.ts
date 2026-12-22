@@ -1,5 +1,5 @@
 import { preference } from "./raceChoices";
-import { highTools, slot, type Tool } from "./raceTools";
+import { firesLine, highTools, slot, type Tool } from "./raceTools";
 import { crossingPiece, type river } from "./river";
 import { creationWords } from "./words";
 
@@ -79,6 +79,12 @@ export function landscapeHint(scene: Race, seat: number, controls: Pick<Buttons,
   const r = scene.racers[seat];
   const { device, direction, dx, height, swimming, wall, target, inside, pending } = objective(scene, seat);
   const arrow = direction < 0 ? "←" : "→";
+  if (r.tether) return r.tether.hit ? "Climbing rope" : "Firing " + r.tether.tool.word;
+  if (r.tieGround) return r.cargo?.item.binding ? "Tie the free end" : "Tie here";
+  if (!r.cargo && scene.ropeAt(r.body.translation(), r)) return "Stop + ↑ Climb rope";
+  if (r.rig && firesLine(r.rig.name) && (inside === "cliff" || wall)) return "Face wall · Stop + ↑ Fire";
+  if (wall && r.rig) return arrow + " + ↑ Grip with " + r.rig.word;
+  if (wall && r.chalk) return "At wall · ↑ Push off with chalk";
   if (device && r.target && !device.plate) return "Activate " + r.target.word;
   if (target && Math.abs(dx) < 44 && height > 35) return "↑ Jump";
   if (pending) {
@@ -95,7 +101,7 @@ export function landscapeHint(scene: Race, seat: number, controls: Pick<Buttons,
         const item = crossingPiece(word);
         return item && !scene.words.conflicts(creationWords(item, word)).length;
       });
-      if (phrase) return pending.kind + " · Try " + phrase;
+      if (phrase) return "Try " + phrase;
     }
   }
   if (r.mode?.item.flying) return "↑ Fly · ↓ Land";
