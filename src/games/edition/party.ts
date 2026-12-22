@@ -1839,7 +1839,7 @@ export async function play(options: PartyOptions = {}) {
     // transplanted into a newly generated cliff.
     if (fresh.terrain.generation !== currentCourseGeneration &&
         fresh.terrain.generation !== scene.terrain.generation &&
-        !(turn() === 0 && hash === location.hash)) {
+        !(turn() === 0 && (hash === location.hash || (room && room.seat !== 0 && maker === 0)))) {
       fresh.dispose();
       return false;
     }

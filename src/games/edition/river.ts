@@ -465,6 +465,7 @@ export function river(
   const creek = terrain.path?.creek;
   const channel = (x: number) =>
     creek && x > creek.left - 140 ? creek : { left: terrain.near, right: terrain.far };
+  const overWater = (x: number) => !land || (x > near && x < far);
   const basinWater = creek ? new R.Cuboid((creek.right - creek.left) / 2, 150) : undefined;
   const banks = land ? [] : [
     [bounds.left, terrain.near],
@@ -619,18 +620,26 @@ export function river(
   const creations = new WeakMap<Prop, { seat: number; key: string; used: boolean }>();
   // Each aid can overcome one stretch. Count the actual effect in the
   // stretch, even for a vehicle first boarded or gear first worn elsewhere.
+  const launches = new WeakMap<Racer, { item: Prop; at: Point }>();
+  const boardedAt = new WeakMap<Mode, number>();
   function solve(seat: number, item: Prop) {
     const r = racers[seat];
     const creation = creations.get(item);
     if (!land || !creation || creation.seat !== seat || item.creator !== seat ||
         r.finished || r.solutions.has(creation.key)) return;
     const p = r.body.translation();
-    const c = land.challenges.find(c => p.x >= c.left && p.x < c.right && !r.solved.has(c.kind));
-    if (!c) return;
+    const c = land.challenges.find(c => !r.solved.has(c.kind));
+    if (!c || p.x < c.left || p.x >= c.right) return;
     const role = item.fieldTool;
     // Ground gear cannot solve a lake by running along its bed. An
     // airborne or amphibious build can work anywhere it actually helps.
-    if (role && highTools.has(role) && c.kind !== "cliff") return;
+    // A launch can also span water or carry a racer up a slope.
+    // When wearing both kits, save the launch for the cliff.
+    if (role && highTools.has(role) && c.kind !== "cliff") {
+      if ([...r.tools.keys()].some(t => !highTools.has(t) &&
+          (slot(t) === "water") === (c.kind === "lake"))) return;
+      if (c.kind === "lake" && (p.x <= near || p.y + 24 >= water)) return;
+    }
     if (role && !highTools.has(role)) {
       if (slot(role) === "water" ? c.kind !== "lake" : c.kind !== "hill") return;
     }
@@ -639,12 +648,15 @@ export function river(
   }
   function creditUse(seat: number, item: Prop) {
     const r = racers[seat];
-    if (land && (item.fieldTool || item.climbingChalk || r.rig === item || r.tether?.tool === item ||
+    if (land && ((item.fieldTool && !highTools.has(item.fieldTool)) || item.climbingChalk || r.rig === item || r.tether?.tool === item ||
       (item === r.standing && Math.abs(r.body.linvel().x) > 15) ||
-      (item === r.mode?.item && (r.mode.kind === "Climb" || Math.abs(item.body.linvel().x) > 15)) ||
+      (item === r.mode?.item && (r.mode.kind === "Climb"
+        ? Math.abs((boardedAt.get(r.mode) ?? r.mode.progress) - r.mode.progress) *
+          (item.climbPath === "cable" ? item.w : item.h) >= 12
+        : Math.abs(item.body.linvel().x) > 15)) ||
       (item === r.cargo?.item && item.binding?.complete) ||
       (r.usedPickups.has(item) && ((item.thrust && r.exhaust) || (item.balloonLift && r.liftTicks) ||
-        (item.fallSpeed && r.glide?.open))) || item.airflow || item.magnetic))
+        (item.fallSpeed && r.glide?.open)))))
       solve(seat, item);
     const creation = creations.get(item);
     if (!creation || creation.used || creation.seat !== seat || item.creator !== seat ||
@@ -2400,7 +2412,7 @@ export function river(
   }
   function moveInWater(mount: Prop, autonomous: boolean) {
     const y = mount.body.translation().y;
-    if (y + mount.h / 2 <= water) return;
+    if (y + mount.h / 2 <= water || !overWater(mount.body.translation().x)) return;
 
     if (autonomous && mount.speed) {
       if (!mount.mood) turnAtBank(mount);
@@ -2413,7 +2425,7 @@ export function river(
   function floatBody(prop: Prop, y: number) {
     const body = prop.body;
     // A floating body displaces water. Extra mass lowers the waterline.
-    if (!prop.flying && prop.floating) {
+    if (!prop.flying && prop.floating && overWater(body.translation().x)) {
       const v = body.linvel();
       const dive =
         prop.diving &&
@@ -2678,6 +2690,15 @@ export function river(
     }
     return { targets, dx, dy, reach };
   }
+  // Remote effects still count as assists, never as personal traversal.
+  function forceCredit(source: Prop, target: R.RigidBody) {
+    if (source.creator === undefined) return;
+    const seat = source.creator;
+    creditUse(seat, source);
+    const r = racers[seat];
+    if (target.handle === r.body.handle || target.handle === r.mode?.item.body.handle ||
+        target.handle === r.standing?.body.handle) solve(seat, source);
+  }
   function blow(source: Prop, seat?: number) {
     const { targets, dx, dy, reach } = traceWind(source, false, seat);
     for (const [target, distance] of targets) {
@@ -2693,8 +2714,7 @@ export function river(
       const y = dy * strength * 3100 * world.timestep;
       const limit = (v: number, delta: number) =>
         delta > 0 ? Math.min(delta, Math.max(0, 490 - v)) : Math.max(delta, Math.min(0, -490 - v));
-      if (source.creator !== undefined && (limit(v.x, x) || limit(v.y, y)))
-        creditUse(source.creator, source);
+      if (limit(v.x, x) || limit(v.y, y)) forceCredit(source, target);
       target.setLinvel({ x: v.x + limit(v.x, x), y: v.y + limit(v.y, y) }, true);
     }
   }
@@ -2721,7 +2741,7 @@ export function river(
       source,
       personal,
     )) {
-      if (source.creator !== undefined) creditUse(source.creator, source);
+      forceCredit(source, target.body);
       const force = ((1 - distance / 300) * 3800 * world.timestep) / distance;
       const v = target.body.linvel();
       target.body.setLinvel({ x: v.x + dx * force, y: v.y + dy * force }, true);
@@ -2783,7 +2803,7 @@ export function river(
     if (jumper.fixed || jumper.flying || jumper.body.linvel().y < -8) return;
     const sole = jumper.body.collider(0);
     const depth = jumper.body.translation().y + jumper.h / 2 - water;
-    let grounded = jumper.waterRide && depth > 0 && depth < jumper.h;
+    let grounded = jumper.waterRide && overWater(jumper.body.translation().x) && depth > 0 && depth < jumper.h;
     world.contactPairsWith(sole, (other) => {
       const hit = sole.contactCollider(other, 0.8);
       if (hit && hit.normal1.y > 0.65) grounded = true;
@@ -3862,6 +3882,7 @@ export function river(
           }
         }
         if (cycleChassis(item, item.useKey)) cycleOwners.set(item, r);
+        if (land && kind === "Climb") boardedAt.set(boarding, progress);
         r.mode = boarding;
         if (item.trip) item.trip.direction = progress >= 0.5 ? -1 : 1;
         r.jumpBuffer = 0;
@@ -3917,7 +3938,7 @@ export function river(
     if (!item.waterRide) return;
     const { x, y } = item.body.translation();
     const { left, right } = channel(x);
-    if (y < bank || x <= left || x >= right) return;
+    if (y < lip || x <= left || x >= right) return;
     if (Math.abs(x + item.w / 2 - right) <= 12) return right;
     if (Math.abs(x - item.w / 2 - left) <= 12) return left;
   }
@@ -3940,7 +3961,7 @@ export function river(
     const climbing = item.waterRide && item.roadRide && horizontal && wallGap >= -1 && wallGap <= 2;
     // Keep propulsion through the last few units above the lip until
     // the front wheels have touched down and traction takes over.
-    const afloat = item.waterRide && (keel > bank + 1 || (climbing && keel > bank - 8));
+    const afloat = item.waterRide && overWater(at.x) && (keel > lip + 1 || (climbing && keel > lip - 8));
     const grip = item.roadRide && !afloat ? traction(item, seat, !horizontal) : 0.18;
     if (item.round && item.roadRide && grip) {
       const spin = item.body.angvel();
@@ -3949,7 +3970,7 @@ export function river(
     if (item.waterRide && keel > water) floatBody(item, at.y);
     let vy = item.body.linvel().y;
     const y = at.y;
-    if (item.waterRide && item.diving && keel > water) {
+    if (item.waterRide && item.diving && overWater(at.x) && keel > water) {
       // Neutral ballast holds the current depth. The surface and bed
       // limit travel, and solid obstacles still resolve against the hull.
       const bottom = riverbed - item.h / 2 - 1;
@@ -3962,7 +3983,7 @@ export function river(
     // The quay is a vertical wall. Powered wheels can climb its face
     // while pushing into it. Keep the hull solid throughout the ascent.
     if (afloat && item.roadRide && (!item.diving || y <= water)) {
-      const rise = keel - bank;
+      const rise = keel - lip;
       // Clear the rounded collider corner before applying road friction.
       if (climbing && rise > -2) vy = -Math.min(225, 100 + rise * 12);
     }
@@ -3972,7 +3993,7 @@ export function river(
         y: item.flying
           ? Math.max(
               (Math.min(skyTop + item.h / 2 + 34, approachY - item.h / 2) - y) * 8,
-              Math.min((water - item.h / 2 - y) * 8, vertical * (adjusted ? speed : 210)),
+              Math.min(((overWater(at.x) ? water : riverbed) - item.h / 2 - y) * 8, vertical * (adjusted ? speed : 210)),
             )
           : vy,
       },
@@ -4097,6 +4118,7 @@ export function river(
     const launch = high && r.tools.get(high);
     if (m.jump && launch && !r.boostTicks && (grounded || r.grace || wall || feature ||
         at.y + 34 >= groundY(land, at.x))) {
+      launches.set(r, { item: launch, at });
       creditUse(seat, launch);
       r.boostTicks = high === "lift" ? 140 : high === "fan" || high === "flap" ? 106 :
         high === "thrust" ? 66 : 1;
@@ -5115,6 +5137,15 @@ export function river(
           creditUse(seat, item);
       }
       if (land) {
+        const launch = launches.get(r);
+        if (launch) {
+          if (launch.at.y - y >= 12) {
+            solve(seat, launch.item);
+            // Allow a launch off the bank to cross the challenge boundary.
+            if (r.solutions.has(launch.item.useKey)) launches.delete(r);
+          }
+          if (r.body.linvel().y >= 0 || r.mode) launches.delete(r);
+        }
         const limit = land.challenges.find(c => !r.solved.has(c.kind));
         // The on-screen current returns a racer to the exposed side.
         // A shared mount stays available to the other five racers.
@@ -5173,7 +5204,7 @@ export function river(
           !floatsFreely(item) &&
           (item.courseSurface || item.courseCargo || item.noun === "boat")) ||
         (!item.floating && free.includes(item));
-      if (item.fixed || !sinks || item.body.translation().y <= water + 40) continue;
+      if (item.fixed || !sinks || !overWater(item.body.translation().x) || item.body.translation().y <= water + 40) continue;
       if (requireSwitch && devices.includes(item) && item.handling === "carry") {
         // Losing a portable switch must not lock out unfinished runners.
         // Keep the device letter and each player's credit. As with other
