@@ -10,6 +10,55 @@ const server = process.env.SITE ? undefined : await preview({
 });
 const site = new URL(process.env.SITE ?? server.resolvedUrls.local[0]);
 const browser = await chromium.launch();
+
+// Reproduce an edit followed by refresh before change/blur. A lobby already
+// open in another tab must not overwrite the inspector with an older value.
+async function demoControls() {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  });
+  const phone = await context.newPage();
+  const lobby = await context.newPage();
+  const url = new URL(site);
+  url.searchParams.set("portrait", "");
+  url.searchParams.set("online", "");
+  await lobby.goto(url.href);
+  await lobby.click("#devPanel summary");
+  url.searchParams.set("action", "demo");
+  await phone.goto(url.href);
+  const field = phone.locator("#terrainSeedControls input[type=number]");
+  const lock = phone.locator("#terrainSeedControls input[type=checkbox]");
+  const restart = phone.getByRole("button", { name: "Restart demo" });
+  const inspect = async () => {
+    await phone.tap("#inspectTerrain");
+    return Number(await phone.innerText("#terrainMapSeed"));
+  };
+  await inspect();
+  await field.fill("1000");
+  await lock.check();
+  await field.fill("1001");
+  await phone.reload();
+  assert.equal(await inspect(), 1001, "Refresh must retain the focused seed edit");
+  await lock.uncheck();
+  await field.fill("123456");
+  await lobby.waitForFunction(() =>
+    document.querySelector("#devPanel .map-seed-settings input[type=number]").value === "123456");
+  await lobby.click("#demo");
+  await lobby.click("#inspectTerrain");
+  assert.equal(await lobby.innerText("#terrainMapSeed"), "123456");
+  await lobby.close();
+  await field.fill(String(mapSeedCount));
+  await restart.tap();
+  assert.ok(await field.isVisible(), "Invalid seed cannot restart Demo");
+  await field.fill("0");
+  await restart.tap();
+  assert.equal(await inspect(), 0);
+  assert.equal(await field.inputValue(), "", "A restart consumes the one-shot seed");
+  await restart.tap();
+  assert.notEqual(await inspect(), 0, "Blank unlocked restart must draw a fresh seed");
+  await context.close();
+}
+
 try {
   const page = await browser.newPage();
   page.setDefaultTimeout(15000);
@@ -18,6 +67,7 @@ try {
   const { sha, courseGeneration } = await build.json();
   if (process.env.RELEASE_SHA) assert.equal(sha, process.env.RELEASE_SHA);
   site.searchParams.set("rev", sha);
+  await demoControls();
   await page.addInitScript(() => {
     const random = crypto.getRandomValues.bind(crypto);
     window.draws = 0;
@@ -65,6 +115,7 @@ try {
   ]));
   await page.goto(replay.href);
   assert.equal(await inspect(), 77881);
+  assert.equal(await page.getByRole("button", { name: "Restart demo" }).count(), 0);
   await close();
   await page.click("#go");
   const maximum = mapSeedCount - 1;
@@ -112,6 +163,23 @@ try {
   await close();
   assert.match(await page.innerText("#raceGoal"), /switch/i, "Demo must honor explicit objectives");
   assert.equal(await draws(), 0);
+  await page.click("#endRace");
+  await page.click("#scoreNow button:first-child");
+  await inspect();
+  await editor.locator(field).fill("1002");
+  // Let Demo's four-second auto-advance expire while the viewer is editing.
+  await page.waitForTimeout(4200);
+  assert.ok(await editor.isVisible());
+  await page.getByRole("button", { name: "Restart demo" }).click();
+  await page.locator("header strong").filter({ hasText: "Round 1/6" }).waitFor();
+  assert.equal(await inspect(), 1002, "Explicit restart must supersede the launch link");
+  assert.ok(await editor.locator(lock).isChecked());
+  for (const card of await page.locator("#standings article").allInnerTexts())
+    assert.match(card, /· 0 pt/);
+  await close();
+  await page.getByText("Exit demo", { exact: true }).click();
+  await page.click("#demo");
+  assert.equal(await inspect(), 1002, "The new lock must survive exit and re-entry");
   console.log(sha, "six rounds and rematch with replay, lock, manual and repeated draws", seen);
 } finally {
   await browser.close();

@@ -77,7 +77,7 @@ export function mapSeedControls(container: HTMLElement) {
   const wrapper = document.createElement("div");
   wrapper.className = "map-seed-settings";
   wrapper.innerHTML = `
-    <label>Map seed <input type="number" min="0" max="${mapSeedCount - 1}" step="1" placeholder="Automatic" autocomplete="off"></label>
+    <label>Map seed <input type="number" inputmode="numeric" min="0" max="${mapSeedCount - 1}" step="1" placeholder="Automatic" autocomplete="off"></label>
     <label><input type="checkbox"> Lock seed</label>
     <button type="button">Lock current seed</button>`;
   container.append(wrapper);
@@ -92,9 +92,8 @@ export function mapSeedControls(container: HTMLElement) {
       if (report) field.reportValidity();
       return false;
     }
-    const seed = field.value === "" ? (lock.checked ? active : undefined) : field.valueAsNumber;
+    const seed = field.value === "" ? undefined : field.valueAsNumber;
     write({ seed, locked: lock.checked });
-    if (lock.checked && seed !== undefined) field.value = String(seed);
     return true;
   }
 
@@ -109,9 +108,18 @@ export function mapSeedControls(container: HTMLElement) {
     lockCurrent.hidden = profile === undefined;
   }
 
+  // Reloading a focused number input can skip change entirely. Keep the
+  // valid edit immediately, without rewriting the caret or filling a cleared
+  // field mid-keystroke. An invalid suffix must not commit a valid prefix.
+  let beforeEdit: SeedPreference | undefined;
+  field.onfocus = () => { beforeEdit = read(); };
+  field.oninput = () => {
+    if (!save() && beforeEdit) write(beforeEdit);
+  };
   field.onchange = () => save(true);
   lock.onchange = () => {
     if (!lock.checked) field.value = "";
+    else if (field.value === "" && active !== undefined) field.value = String(active);
     save(true);
   };
   lockCurrent.onclick = () => {
@@ -120,6 +128,16 @@ export function mapSeedControls(container: HTMLElement) {
     lock.checked = true;
     save();
   };
+  // An older lobby must not write its stale field over a newer selection.
+  function refresh() {
+    if (editable && document.activeElement !== field) show(active);
+  }
+  window.addEventListener("storage", (event) => {
+    if (event.key === key || event.key === null) refresh();
+  });
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) refresh();
+  });
   show();
   return { save, show };
 }

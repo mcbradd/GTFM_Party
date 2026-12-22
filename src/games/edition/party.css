@@ -1060,3 +1060,54 @@ main:has(.touching):has(#crossing:not([hidden])) {
 #terrainInspector dd {
   margin: 0;
 }
+
+#terrainInspector .map-seed-settings:not([hidden]),
+#demoSeedActions:not([hidden]),
+#terrainInspector form {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  flex-wrap: wrap;
+}
+#terrainInspector button {
+  max-width: none;
+  min-height: 36px;
+}
+#terrainInspector .map-seed-settings label {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+}
+#devPanel .map-seed-settings input[type="checkbox"],
+#terrainInspector .map-seed-settings input[type="checkbox"] {
+  width: 1.3em;
+  height: 1.3em;
+  margin: 0;
+}
+#terrainInspector .map-seed-settings input[type="number"],
+#devPanel .map-seed-settings input[type="number"] {
+  width: 7.5em;
+  padding-inline: 0.35em;
+  font-size: 16px;
+}
+#demoSeedActions {
+  margin: 0.9em 0;
+}
+#demoSeedActions small {
+  flex: 1 1 12em;
+  text-align: left;
+  line-height: 1.35;
+}
+#restartDemo {
+  background: #ffd66a;
+}
+@media (max-height: 500px) {
+  #terrainInspector {
+    max-height: 96dvh;
+    padding: 0.65em;
+  }
+  #terrainInspector h2 {
+    margin: 0;
+  }
+}

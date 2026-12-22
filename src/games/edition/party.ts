@@ -269,13 +269,17 @@ export async function play(options: PartyOptions = {}) {
  <dialog id="terrainInspector" aria-labelledby="terrainHeading">
    <h2 id="terrainHeading">Starting terrain</h2>
    <dl>
-     <dt>Map seed</dt><dd><code id="terrainMapSeed"></code></dd>
+     <dt>Current map seed</dt><dd><code id="terrainMapSeed"></code></dd>
      <dt>Terrain ID</dt><dd><code id="terrainId"></code></dd>
      <dt>First river</dt><dd id="terrainRiver"></dd>
      <dt>Second creek</dt><dd id="terrainCreek"></dd>
      <dt>Upper pier offset</dt><dd id="terrainOffset"></dd>
    </dl>
    <div id="terrainSeedControls"></div>
+   <div id="demoSeedActions" hidden>
+     <button type="button" id="restartDemo">Restart demo</button>
+     <small>Restart at round 1 with scores reset. Leave the seed blank for a random map.</small>
+   </div>
    <input id="seedForCopying" aria-label="Map seed for manual copying" readonly hidden>
    <form method="dialog"><button type="button" id="copyMapSeed">Copy map seed</button><button>Close</button></form>
  </dialog>
@@ -1253,6 +1257,7 @@ export async function play(options: PartyOptions = {}) {
   inspectTerrain.onclick = () => {
     const terrain = (display ?? scene).terrain;
     const receipt = terrainReceipt(terrain);
+    get("#demoSeedActions").hidden = !demo;
     seedEditor.show(terrain.seed, !sandbox && (!room || room.seat === 0));
     copyMapSeed.textContent = "Copy map seed";
     seedForCopying.hidden = true;
@@ -3215,8 +3220,11 @@ export async function play(options: PartyOptions = {}) {
   }
   function advance(seed: number, reuse?: string) {
     if (phase !== "result") return;
+    beginTurn((maker + 1) % seats.length, seed, reuse);
+  }
+  function beginTurn(index: number, seed: number, reuse?: string) {
     mapSeed = seed;
-    maker = (maker + 1) % 6;
+    maker = index;
     if (!maker) {
       rematches++;
       if (!room) checkpoint([], [], rematches, roomSeed);
@@ -3224,6 +3232,15 @@ export async function play(options: PartyOptions = {}) {
     }
     build(reuse);
   }
+  get("#restartDemo").onclick = () => {
+    if (!demo || !terrainInspector.open || !seedEditor.save(true)) return;
+    // A deliberate fresh start supersedes an imported opening. Retain the
+    // chosen timers and sharing rules, even when browser storage is blocked.
+    if (location.hash.startsWith("#race="))
+      history.replaceState(history.state, "", location.pathname + location.search);
+    endRace.hidden = true;
+    beginTurn(0, takeMapSeed());
+  };
   remix.onclick = () => {
     if (remix.hidden || phase !== "result") return;
     const url = rounds[viewed].url;
@@ -3384,7 +3401,13 @@ export async function play(options: PartyOptions = {}) {
     if (demo && maker < 5) {
       const round = turn();
       setTimeout(() => {
-        if (phase === "result" && round === turn()) go.click();
+        // Give the viewer time to finish entering a seed. A restart
+        // changes the turn, so an older timeout cannot advance its race.
+        const next = () => {
+          if (phase === "result" && round === turn()) go.click();
+        };
+        if (terrainInspector.open) terrainInspector.addEventListener("close", next, { once: true });
+        else next();
       }, 4000);
     }
   }
