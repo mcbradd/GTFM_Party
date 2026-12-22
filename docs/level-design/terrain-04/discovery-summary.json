@@ -1,0 +1,2610 @@
+{
+  "live -> original": {
+    "anchor": "discovery-live",
+    "base": "discovery-live",
+    "trial": "discovery-original",
+    "scheduled": 126,
+    "joint": 126,
+    "stats": [
+      {
+        "fixed": 87,
+        "own": 87,
+        "full": 21,
+        "wet": [
+          47691,
+          111363
+        ],
+        "swimmers": [
+          479,
+          685
+        ],
+        "long": [
+          117,
+          578
+        ],
+        "supports": [
+          272,
+          27
+        ],
+        "sides": {
+          "left": 200,
+          "right": 556,
+          "other": 0
+        },
+        "both": 114,
+        "medianFirst": 3969.5,
+        "medianLast": 4626,
+        "meanSpread": 840.4047619047619,
+        "meanFirstSecond": 28.38888888888889
+      },
+      {
+        "fixed": 60,
+        "own": 57,
+        "full": 21,
+        "wet": [
+          47691,
+          111363
+        ],
+        "swimmers": [
+          479,
+          685
+        ],
+        "long": [
+          117,
+          578
+        ],
+        "supports": [
+          272,
+          27
+        ],
+        "sides": {
+          "left": 111,
+          "right": 645,
+          "other": 0
+        },
+        "both": 88,
+        "medianFirst": 3953,
+        "medianLast": 4557.5,
+        "meanSpread": 824.9603174603175,
+        "meanFirstSecond": 28.849206349206348
+      }
+    ],
+    "outcomes": {
+      "fixed": {
+        "gain": 2,
+        "loss": 29,
+        "both": 58,
+        "neither": 37
+      },
+      "own": {
+        "gain": 1,
+        "loss": 31,
+        "both": 56,
+        "neither": 38
+      },
+      "ownGainsFixedClose": 1,
+      "ownGainsSurvivingFixed": 1,
+      "ownGainsLaterFirst": 0,
+      "turns": [
+        {
+          "fixed": {
+            "gain": 0,
+            "loss": 7,
+            "both": 6,
+            "neither": 8
+          },
+          "own": {
+            "gain": 0,
+            "loss": 7,
+            "both": 6,
+            "neither": 8
+          }
+        },
+        {
+          "fixed": {
+            "gain": 0,
+            "loss": 8,
+            "both": 10,
+            "neither": 3
+          },
+          "own": {
+            "gain": 0,
+            "loss": 8,
+            "both": 10,
+            "neither": 3
+          }
+        },
+        {
+          "fixed": {
+            "gain": 1,
+            "loss": 5,
+            "both": 8,
+            "neither": 7
+          },
+          "own": {
+            "gain": 1,
+            "loss": 5,
+            "both": 8,
+            "neither": 7
+          }
+        },
+        {
+          "fixed": {
+            "gain": 0,
+            "loss": 2,
+            "both": 12,
+            "neither": 7
+          },
+          "own": {
+            "gain": 0,
+            "loss": 3,
+            "both": 11,
+            "neither": 7
+          }
+        },
+        {
+          "fixed": {
+            "gain": 1,
+            "loss": 5,
+            "both": 10,
+            "neither": 5
+          },
+          "own": {
+            "gain": 0,
+            "loss": 6,
+            "both": 9,
+            "neither": 6
+          }
+        },
+        {
+          "fixed": {
+            "gain": 0,
+            "loss": 2,
+            "both": 12,
+            "neither": 7
+          },
+          "own": {
+            "gain": 0,
+            "loss": 2,
+            "both": 12,
+            "neither": 7
+          }
+        }
+      ]
+    },
+    "stalls": [],
+    "severe": [
+      {
+        "room": 26044,
+        "turn": 4,
+        "seat": 6,
+        "delay": 738
+      }
+    ],
+    "meanDelay": -35.90079365079365,
+    "slowDelay": -28.384615384615383,
+    "interval": [
+      [
+        -0.2698412698412698,
+        -0.15873015873015872
+      ],
+      [
+        -0.29365079365079366,
+        -0.18253968253968253
+      ]
+    ],
+    "longRateChange": [
+      0,
+      0
+    ],
+    "turnLongRateChange": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ]
+  },
+  "live -> v9": {
+    "anchor": "discovery-live",
+    "base": "discovery-live",
+    "trial": "discovery-prior9",
+    "scheduled": 126,
+    "joint": 126,
+    "stats": [
+      {
+        "fixed": 87,
+        "own": 87,
+        "full": 21,
+        "wet": [
+          47691,
+          111363
+        ],
+        "swimmers": [
+          479,
+          685
+        ],
+        "long": [
+          117,
+          578
+        ],
+        "supports": [
+          272,
+          27
+        ],
+        "sides": {
+          "left": 200,
+          "right": 556,
+          "other": 0
+        },
+        "both": 114,
+        "medianFirst": 3969.5,
+        "medianLast": 4626,
+        "meanSpread": 840.4047619047619,
+        "meanFirstSecond": 28.38888888888889
+      },
+      {
+        "fixed": 81,
+        "own": 86,
+        "full": 21,
+        "wet": [
+          47691,
+          81915
+        ],
+        "swimmers": [
+          479,
+          654
+        ],
+        "long": [
+          117,
+          521
+        ],
+        "supports": [
+          272,
+          60
+        ],
+        "sides": {
+          "left": 192,
+          "right": 564,
+          "other": 0
+        },
+        "both": 111,
+        "medianFirst": 3970,
+        "medianLast": 4633,
+        "meanSpread": 853.8809523809524,
+        "meanFirstSecond": 23.26984126984127
+      }
+    ],
+    "outcomes": {
+      "fixed": {
+        "gain": 6,
+        "loss": 12,
+        "both": 75,
+        "neither": 33
+      },
+      "own": {
+        "gain": 8,
+        "loss": 9,
+        "both": 78,
+        "neither": 31
+      },
+      "ownGainsFixedClose": 6,
+      "ownGainsSurvivingFixed": 6,
+      "ownGainsLaterFirst": 6,
+      "turns": [
+        {
+          "fixed": {
+            "gain": 1,
+            "loss": 1,
+            "both": 12,
+            "neither": 7
+          },
+          "own": {
+            "gain": 2,
+            "loss": 2,
+            "both": 11,
+            "neither": 6
+          }
+        },
+        {
+          "fixed": {
+            "gain": 0,
+            "loss": 3,
+            "both": 15,
+            "neither": 3
+          },
+          "own": {
+            "gain": 0,
+            "loss": 1,
+            "both": 17,
+            "neither": 3
+          }
+        },
+        {
+          "fixed": {
+            "gain": 1,
+            "loss": 1,
+            "both": 12,
+            "neither": 7
+          },
+          "own": {
+            "gain": 2,
+            "loss": 0,
+            "both": 13,
+            "neither": 6
+          }
+        },
+        {
+          "fixed": {
+            "gain": 1,
+            "loss": 0,
+            "both": 14,
+            "neither": 6
+          },
+          "own": {
+            "gain": 1,
+            "loss": 0,
+            "both": 14,
+            "neither": 6
+          }
+        },
+        {
+          "fixed": {
+            "gain": 1,
+            "loss": 5,
+            "both": 10,
+            "neither": 5
+          },
+          "own": {
+            "gain": 1,
+            "loss": 5,
+            "both": 10,
+            "neither": 5
+          }
+        },
+        {
+          "fixed": {
+            "gain": 2,
+            "loss": 2,
+            "both": 12,
+            "neither": 5
+          },
+          "own": {
+            "gain": 2,
+            "loss": 1,
+            "both": 13,
+            "neither": 5
+          }
+        }
+      ]
+    },
+    "stalls": [],
+    "severe": [
+      {
+        "room": 9034,
+        "turn": 1,
+        "seat": 1,
+        "delay": 379
+      },
+      {
+        "room": 9034,
+        "turn": 1,
+        "seat": 2,
+        "delay": 572
+      },
+      {
+        "room": 9383,
+        "turn": 1,
+        "seat": 6,
+        "delay": 366
+      },
+      {
+        "room": 12120,
+        "turn": 5,
+        "seat": 6,
+        "delay": 1018
+      },
+      {
+        "room": 15189,
+        "turn": 6,
+        "seat": 6,
+        "delay": 962
+      },
+      {
+        "room": 22953,
+        "turn": 6,
+        "seat": 1,
+        "delay": 377
+      },
+      {
+        "room": 24160,
+        "turn": 5,
+        "seat": 3,
+        "delay": 515
+      },
+      {
+        "room": 26044,
+        "turn": 5,
+        "seat": 5,
+        "delay": 595
+      },
+      {
+        "room": 26782,
+        "turn": 3,
+        "seat": 3,
+        "delay": 449
+      },
+      {
+        "room": 30472,
+        "turn": 3,
+        "seat": 3,
+        "delay": 449
+      }
+    ],
+    "meanDelay": -9.522486772486772,
+    "slowDelay": 7.846153846153846,
+    "interval": [
+      [
+        -0.09523809523809523,
+        -0.007936507936507936
+      ],
+      [
+        -0.05555555555555555,
+        0.03968253968253968
+      ]
+    ],
+    "longRateChange": [
+      0,
+      -0.07539682539682539
+    ],
+    "turnLongRateChange": [
+      [
+        0,
+        -0.05555555555555555
+      ],
+      [
+        0,
+        -0.05555555555555555
+      ],
+      [
+        0,
+        -0.09523809523809523
+      ],
+      [
+        0,
+        -0.06349206349206349
+      ],
+      [
+        0,
+        -0.14285714285714285
+      ],
+      [
+        0,
+        -0.03968253968253968
+      ]
+    ]
+  },
+  "live -> v10": {
+    "anchor": "discovery-live",
+    "base": "discovery-live",
+    "trial": "discovery-trial10",
+    "scheduled": 126,
+    "joint": 126,
+    "stats": [
+      {
+        "fixed": 87,
+        "own": 87,
+        "full": 21,
+        "wet": [
+          47691,
+          111363
+        ],
+        "swimmers": [
+          479,
+          685
+        ],
+        "long": [
+          117,
+          578
+        ],
+        "supports": [
+          272,
+          27
+        ],
+        "sides": {
+          "left": 200,
+          "right": 556,
+          "other": 0
+        },
+        "both": 114,
+        "medianFirst": 3969.5,
+        "medianLast": 4626,
+        "meanSpread": 840.4047619047619,
+        "meanFirstSecond": 28.38888888888889
+      },
+      {
+        "fixed": 88,
+        "own": 94,
+        "full": 21,
+        "wet": [
+          47691,
+          111363
+        ],
+        "swimmers": [
+          479,
+          685
+        ],
+        "long": [
+          117,
+          578
+        ],
+        "supports": [
+          272,
+          27
+        ],
+        "sides": {
+          "left": 246,
+          "right": 510,
+          "other": 0
+        },
+        "both": 117,
+        "medianFirst": 3967,
+        "medianLast": 4627,
+        "meanSpread": 831,
+        "meanFirstSecond": 28.317460317460316
+      }
+    ],
+    "outcomes": {
+      "fixed": {
+        "gain": 6,
+        "loss": 5,
+        "both": 82,
+        "neither": 33
+      },
+      "own": {
+        "gain": 8,
+        "loss": 1,
+        "both": 86,
+        "neither": 31
+      },
+      "ownGainsFixedClose": 6,
+      "ownGainsSurvivingFixed": 6,
+      "ownGainsLaterFirst": 4,
+      "turns": [
+        {
+          "fixed": {
+            "gain": 1,
+            "loss": 1,
+            "both": 12,
+            "neither": 7
+          },
+          "own": {
+            "gain": 2,
+            "loss": 0,
+            "both": 13,
+            "neither": 6
+          }
+        },
+        {
+          "fixed": {
+            "gain": 0,
+            "loss": 1,
+            "both": 17,
+            "neither": 3
+          },
+          "own": {
+            "gain": 0,
+            "loss": 0,
+            "both": 18,
+            "neither": 3
+          }
+        },
+        {
+          "fixed": {
+            "gain": 1,
+            "loss": 1,
+            "both": 12,
+            "neither": 7
+          },
+          "own": {
+            "gain": 1,
+            "loss": 0,
+            "both": 13,
+            "neither": 7
+          }
+        },
+        {
+          "fixed": {
+            "gain": 1,
+            "loss": 0,
+            "both": 14,
+            "neither": 6
+          },
+          "own": {
+            "gain": 1,
+            "loss": 0,
+            "both": 14,
+            "neither": 6
+          }
+        },
+        {
+          "fixed": {
+            "gain": 1,
+            "loss": 0,
+            "both": 15,
+            "neither": 5
+          },
+          "own": {
+            "gain": 1,
+            "loss": 0,
+            "both": 15,
+            "neither": 5
+          }
+        },
+        {
+          "fixed": {
+            "gain": 2,
+            "loss": 2,
+            "both": 12,
+            "neither": 5
+          },
+          "own": {
+            "gain": 3,
+            "loss": 1,
+            "both": 13,
+            "neither": 4
+          }
+        }
+      ]
+    },
+    "stalls": [],
+    "severe": [],
+    "meanDelay": 1.152116402116402,
+    "slowDelay": 2.0641025641025643,
+    "interval": [
+      [
+        -0.03968253968253968,
+        0.05555555555555555
+      ],
+      [
+        0.007936507936507936,
+        0.10317460317460317
+      ]
+    ],
+    "longRateChange": [
+      0,
+      0
+    ],
+    "turnLongRateChange": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ]
+  },
+  "live -> v11": {
+    "anchor": "discovery-live",
+    "base": "discovery-live",
+    "trial": "discovery-actual11",
+    "scheduled": 126,
+    "joint": 126,
+    "stats": [
+      {
+        "fixed": 87,
+        "own": 87,
+        "full": 21,
+        "wet": [
+          47691,
+          111363
+        ],
+        "swimmers": [
+          479,
+          685
+        ],
+        "long": [
+          117,
+          578
+        ],
+        "supports": [
+          272,
+          27
+        ],
+        "sides": {
+          "left": 200,
+          "right": 556,
+          "other": 0
+        },
+        "both": 114,
+        "medianFirst": 3969.5,
+        "medianLast": 4626,
+        "meanSpread": 840.4047619047619,
+        "meanFirstSecond": 28.38888888888889
+      },
+      {
+        "fixed": 88,
+        "own": 93,
+        "full": 21,
+        "wet": [
+          47691,
+          93311
+        ],
+        "swimmers": [
+          479,
+          684
+        ],
+        "long": [
+          117,
+          558
+        ],
+        "supports": [
+          272,
+          30
+        ],
+        "sides": {
+          "left": 247,
+          "right": 509,
+          "other": 0
+        },
+        "both": 118,
+        "medianFirst": 3962,
+        "medianLast": 4602.5,
+        "meanSpread": 832.3809523809524,
+        "meanFirstSecond": 27.03174603174603
+      }
+    ],
+    "outcomes": {
+      "fixed": {
+        "gain": 6,
+        "loss": 5,
+        "both": 82,
+        "neither": 33
+      },
+      "own": {
+        "gain": 8,
+        "loss": 2,
+        "both": 85,
+        "neither": 31
+      },
+      "ownGainsFixedClose": 6,
+      "ownGainsSurvivingFixed": 6,
+      "ownGainsLaterFirst": 5,
+      "turns": [
+        {
+          "fixed": {
+            "gain": 1,
+            "loss": 0,
+            "both": 13,
+            "neither": 7
+          },
+          "own": {
+            "gain": 2,
+            "loss": 0,
+            "both": 13,
+            "neither": 6
+          }
+        },
+        {
+          "fixed": {
+            "gain": 0,
+            "loss": 1,
+            "both": 17,
+            "neither": 3
+          },
+          "own": {
+            "gain": 0,
+            "loss": 0,
+            "both": 18,
+            "neither": 3
+          }
+        },
+        {
+          "fixed": {
+            "gain": 1,
+            "loss": 2,
+            "both": 11,
+            "neither": 7
+          },
+          "own": {
+            "gain": 1,
+            "loss": 1,
+            "both": 12,
+            "neither": 7
+          }
+        },
+        {
+          "fixed": {
+            "gain": 1,
+            "loss": 0,
+            "both": 14,
+            "neither": 6
+          },
+          "own": {
+            "gain": 1,
+            "loss": 0,
+            "both": 14,
+            "neither": 6
+          }
+        },
+        {
+          "fixed": {
+            "gain": 1,
+            "loss": 0,
+            "both": 15,
+            "neither": 5
+          },
+          "own": {
+            "gain": 1,
+            "loss": 0,
+            "both": 15,
+            "neither": 5
+          }
+        },
+        {
+          "fixed": {
+            "gain": 2,
+            "loss": 2,
+            "both": 12,
+            "neither": 5
+          },
+          "own": {
+            "gain": 3,
+            "loss": 1,
+            "both": 13,
+            "neither": 4
+          }
+        }
+      ]
+    },
+    "stalls": [],
+    "severe": [
+      {
+        "room": 9383,
+        "turn": 1,
+        "seat": 6,
+        "delay": 485
+      },
+      {
+        "room": 30472,
+        "turn": 3,
+        "seat": 3,
+        "delay": 501
+      }
+    ],
+    "meanDelay": -11.005291005291005,
+    "slowDelay": -7.294871794871795,
+    "interval": [
+      [
+        -0.047619047619047616,
+        0.06349206349206349
+      ],
+      [
+        0,
+        0.09523809523809523
+      ]
+    ],
+    "longRateChange": [
+      0,
+      -0.026455026455026454
+    ],
+    "turnLongRateChange": [
+      [
+        0,
+        -0.023809523809523808
+      ],
+      [
+        0,
+        -0.007936507936507936
+      ],
+      [
+        0,
+        -0.03968253968253968
+      ],
+      [
+        0,
+        -0.06349206349206349
+      ],
+      [
+        0,
+        -0.015873015873015872
+      ],
+      [
+        0,
+        -0.007936507936507936
+      ]
+    ]
+  },
+  "v9 -> v10": {
+    "anchor": "discovery-live",
+    "base": "discovery-prior9",
+    "trial": "discovery-trial10",
+    "scheduled": 126,
+    "joint": 126,
+    "stats": [
+      {
+        "fixed": 81,
+        "own": 86,
+        "full": 21,
+        "wet": [
+          47691,
+          81915
+        ],
+        "swimmers": [
+          479,
+          654
+        ],
+        "long": [
+          117,
+          521
+        ],
+        "supports": [
+          272,
+          60
+        ],
+        "sides": {
+          "left": 192,
+          "right": 564,
+          "other": 0
+        },
+        "both": 111,
+        "medianFirst": 3970,
+        "medianLast": 4633,
+        "meanSpread": 853.8809523809524,
+        "meanFirstSecond": 23.26984126984127
+      },
+      {
+        "fixed": 88,
+        "own": 94,
+        "full": 21,
+        "wet": [
+          47691,
+          111363
+        ],
+        "swimmers": [
+          479,
+          685
+        ],
+        "long": [
+          117,
+          578
+        ],
+        "supports": [
+          272,
+          27
+        ],
+        "sides": {
+          "left": 246,
+          "right": 510,
+          "other": 0
+        },
+        "both": 117,
+        "medianFirst": 3967,
+        "medianLast": 4627,
+        "meanSpread": 831,
+        "meanFirstSecond": 28.317460317460316
+      }
+    ],
+    "outcomes": {
+      "fixed": {
+        "gain": 18,
+        "loss": 11,
+        "both": 70,
+        "neither": 27
+      },
+      "own": {
+        "gain": 15,
+        "loss": 7,
+        "both": 79,
+        "neither": 25
+      },
+      "ownGainsFixedClose": 15,
+      "ownGainsSurvivingFixed": 14,
+      "ownGainsLaterFirst": 6,
+      "turns": [
+        {
+          "fixed": {
+            "gain": 2,
+            "loss": 2,
+            "both": 11,
+            "neither": 6
+          },
+          "own": {
+            "gain": 3,
+            "loss": 1,
+            "both": 12,
+            "neither": 5
+          }
+        },
+        {
+          "fixed": {
+            "gain": 3,
+            "loss": 1,
+            "both": 14,
+            "neither": 3
+          },
+          "own": {
+            "gain": 1,
+            "loss": 0,
+            "both": 17,
+            "neither": 3
+          }
+        },
+        {
+          "fixed": {
+            "gain": 2,
+            "loss": 2,
+            "both": 11,
+            "neither": 6
+          },
+          "own": {
+            "gain": 1,
+            "loss": 2,
+            "both": 13,
+            "neither": 5
+          }
+        },
+        {
+          "fixed": {
+            "gain": 1,
+            "loss": 1,
+            "both": 14,
+            "neither": 5
+          },
+          "own": {
+            "gain": 1,
+            "loss": 1,
+            "both": 14,
+            "neither": 5
+          }
+        },
+        {
+          "fixed": {
+            "gain": 6,
+            "loss": 1,
+            "both": 10,
+            "neither": 4
+          },
+          "own": {
+            "gain": 6,
+            "loss": 1,
+            "both": 10,
+            "neither": 4
+          }
+        },
+        {
+          "fixed": {
+            "gain": 4,
+            "loss": 4,
+            "both": 10,
+            "neither": 3
+          },
+          "own": {
+            "gain": 3,
+            "loss": 2,
+            "both": 13,
+            "neither": 3
+          }
+        }
+      ]
+    },
+    "stalls": [],
+    "severe": [
+      {
+        "room": 854,
+        "turn": 1,
+        "seat": 2,
+        "delay": 414
+      },
+      {
+        "room": 7723,
+        "turn": 6,
+        "seat": 4,
+        "delay": 495
+      },
+      {
+        "room": 9034,
+        "turn": 1,
+        "seat": 5,
+        "delay": 446
+      },
+      {
+        "room": 9383,
+        "turn": 3,
+        "seat": 6,
+        "delay": 633
+      },
+      {
+        "room": 12120,
+        "turn": 1,
+        "seat": 1,
+        "delay": 826
+      },
+      {
+        "room": 14586,
+        "turn": 3,
+        "seat": 4,
+        "delay": 546
+      },
+      {
+        "room": 17561,
+        "turn": 3,
+        "seat": 1,
+        "delay": 383
+      },
+      {
+        "room": 24160,
+        "turn": 1,
+        "seat": 3,
+        "delay": 831
+      },
+      {
+        "room": 26674,
+        "turn": 2,
+        "seat": 4,
+        "delay": 363
+      },
+      {
+        "room": 26782,
+        "turn": 6,
+        "seat": 4,
+        "delay": 459
+      },
+      {
+        "room": 30472,
+        "turn": 3,
+        "seat": 4,
+        "delay": 453
+      }
+    ],
+    "meanDelay": 10.674603174603174,
+    "slowDelay": -5.782051282051282,
+    "interval": [
+      [
+        0,
+        0.1111111111111111
+      ],
+      [
+        0.015873015873015872,
+        0.1111111111111111
+      ]
+    ],
+    "longRateChange": [
+      0,
+      0.07539682539682539
+    ],
+    "turnLongRateChange": [
+      [
+        0,
+        0.05555555555555555
+      ],
+      [
+        0,
+        0.05555555555555555
+      ],
+      [
+        0,
+        0.09523809523809523
+      ],
+      [
+        0,
+        0.06349206349206349
+      ],
+      [
+        0,
+        0.14285714285714285
+      ],
+      [
+        0,
+        0.03968253968253968
+      ]
+    ]
+  },
+  "v9 -> v11": {
+    "anchor": "discovery-live",
+    "base": "discovery-prior9",
+    "trial": "discovery-actual11",
+    "scheduled": 126,
+    "joint": 126,
+    "stats": [
+      {
+        "fixed": 81,
+        "own": 86,
+        "full": 21,
+        "wet": [
+          47691,
+          81915
+        ],
+        "swimmers": [
+          479,
+          654
+        ],
+        "long": [
+          117,
+          521
+        ],
+        "supports": [
+          272,
+          60
+        ],
+        "sides": {
+          "left": 192,
+          "right": 564,
+          "other": 0
+        },
+        "both": 111,
+        "medianFirst": 3970,
+        "medianLast": 4633,
+        "meanSpread": 853.8809523809524,
+        "meanFirstSecond": 23.26984126984127
+      },
+      {
+        "fixed": 88,
+        "own": 93,
+        "full": 21,
+        "wet": [
+          47691,
+          93311
+        ],
+        "swimmers": [
+          479,
+          684
+        ],
+        "long": [
+          117,
+          558
+        ],
+        "supports": [
+          272,
+          30
+        ],
+        "sides": {
+          "left": 247,
+          "right": 509,
+          "other": 0
+        },
+        "both": 118,
+        "medianFirst": 3962,
+        "medianLast": 4602.5,
+        "meanSpread": 832.3809523809524,
+        "meanFirstSecond": 27.03174603174603
+      }
+    ],
+    "outcomes": {
+      "fixed": {
+        "gain": 17,
+        "loss": 10,
+        "both": 71,
+        "neither": 28
+      },
+      "own": {
+        "gain": 15,
+        "loss": 8,
+        "both": 78,
+        "neither": 25
+      },
+      "ownGainsFixedClose": 15,
+      "ownGainsSurvivingFixed": 14,
+      "ownGainsLaterFirst": 7,
+      "turns": [
+        {
+          "fixed": {
+            "gain": 2,
+            "loss": 1,
+            "both": 12,
+            "neither": 6
+          },
+          "own": {
+            "gain": 3,
+            "loss": 1,
+            "both": 12,
+            "neither": 5
+          }
+        },
+        {
+          "fixed": {
+            "gain": 3,
+            "loss": 1,
+            "both": 14,
+            "neither": 3
+          },
+          "own": {
+            "gain": 1,
+            "loss": 0,
+            "both": 17,
+            "neither": 3
+          }
+        },
+        {
+          "fixed": {
+            "gain": 2,
+            "loss": 3,
+            "both": 10,
+            "neither": 6
+          },
+          "own": {
+            "gain": 1,
+            "loss": 3,
+            "both": 12,
+            "neither": 5
+          }
+        },
+        {
+          "fixed": {
+            "gain": 1,
+            "loss": 1,
+            "both": 14,
+            "neither": 5
+          },
+          "own": {
+            "gain": 1,
+            "loss": 1,
+            "both": 14,
+            "neither": 5
+          }
+        },
+        {
+          "fixed": {
+            "gain": 6,
+            "loss": 1,
+            "both": 10,
+            "neither": 4
+          },
+          "own": {
+            "gain": 6,
+            "loss": 1,
+            "both": 10,
+            "neither": 4
+          }
+        },
+        {
+          "fixed": {
+            "gain": 3,
+            "loss": 3,
+            "both": 11,
+            "neither": 4
+          },
+          "own": {
+            "gain": 3,
+            "loss": 2,
+            "both": 13,
+            "neither": 3
+          }
+        }
+      ]
+    },
+    "stalls": [],
+    "severe": [
+      {
+        "room": 854,
+        "turn": 1,
+        "seat": 2,
+        "delay": 414
+      },
+      {
+        "room": 7723,
+        "turn": 6,
+        "seat": 4,
+        "delay": 495
+      },
+      {
+        "room": 9034,
+        "turn": 1,
+        "seat": 5,
+        "delay": 446
+      },
+      {
+        "room": 9383,
+        "turn": 3,
+        "seat": 6,
+        "delay": 633
+      },
+      {
+        "room": 14586,
+        "turn": 3,
+        "seat": 4,
+        "delay": 546
+      },
+      {
+        "room": 17561,
+        "turn": 3,
+        "seat": 1,
+        "delay": 383
+      },
+      {
+        "room": 26674,
+        "turn": 2,
+        "seat": 4,
+        "delay": 363
+      },
+      {
+        "room": 26782,
+        "turn": 6,
+        "seat": 4,
+        "delay": 459
+      }
+    ],
+    "meanDelay": -1.4828042328042328,
+    "slowDelay": -15.14102564102564,
+    "interval": [
+      [
+        0,
+        0.1111111111111111
+      ],
+      [
+        0.007936507936507936,
+        0.10317460317460317
+      ]
+    ],
+    "longRateChange": [
+      0,
+      0.04894179894179894
+    ],
+    "turnLongRateChange": [
+      [
+        0,
+        0.031746031746031744
+      ],
+      [
+        0,
+        0.047619047619047616
+      ],
+      [
+        0,
+        0.05555555555555555
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0.12698412698412698
+      ],
+      [
+        0,
+        0.031746031746031744
+      ]
+    ]
+  },
+  "v10 -> v11": {
+    "anchor": "discovery-live",
+    "base": "discovery-trial10",
+    "trial": "discovery-actual11",
+    "scheduled": 126,
+    "joint": 126,
+    "stats": [
+      {
+        "fixed": 88,
+        "own": 94,
+        "full": 21,
+        "wet": [
+          47691,
+          111363
+        ],
+        "swimmers": [
+          479,
+          685
+        ],
+        "long": [
+          117,
+          578
+        ],
+        "supports": [
+          272,
+          27
+        ],
+        "sides": {
+          "left": 246,
+          "right": 510,
+          "other": 0
+        },
+        "both": 117,
+        "medianFirst": 3967,
+        "medianLast": 4627,
+        "meanSpread": 831,
+        "meanFirstSecond": 28.317460317460316
+      },
+      {
+        "fixed": 88,
+        "own": 93,
+        "full": 21,
+        "wet": [
+          47691,
+          93311
+        ],
+        "swimmers": [
+          479,
+          684
+        ],
+        "long": [
+          117,
+          558
+        ],
+        "supports": [
+          272,
+          30
+        ],
+        "sides": {
+          "left": 247,
+          "right": 509,
+          "other": 0
+        },
+        "both": 118,
+        "medianFirst": 3962,
+        "medianLast": 4602.5,
+        "meanSpread": 832.3809523809524,
+        "meanFirstSecond": 27.03174603174603
+      }
+    ],
+    "outcomes": {
+      "fixed": {
+        "gain": 2,
+        "loss": 2,
+        "both": 86,
+        "neither": 36
+      },
+      "own": {
+        "gain": 0,
+        "loss": 1,
+        "both": 93,
+        "neither": 32
+      },
+      "ownGainsFixedClose": 0,
+      "ownGainsSurvivingFixed": 0,
+      "ownGainsLaterFirst": 0,
+      "turns": [
+        {
+          "fixed": {
+            "gain": 1,
+            "loss": 0,
+            "both": 13,
+            "neither": 7
+          },
+          "own": {
+            "gain": 0,
+            "loss": 0,
+            "both": 15,
+            "neither": 6
+          }
+        },
+        {
+          "fixed": {
+            "gain": 0,
+            "loss": 0,
+            "both": 17,
+            "neither": 4
+          },
+          "own": {
+            "gain": 0,
+            "loss": 0,
+            "both": 18,
+            "neither": 3
+          }
+        },
+        {
+          "fixed": {
+            "gain": 0,
+            "loss": 1,
+            "both": 12,
+            "neither": 8
+          },
+          "own": {
+            "gain": 0,
+            "loss": 1,
+            "both": 13,
+            "neither": 7
+          }
+        },
+        {
+          "fixed": {
+            "gain": 0,
+            "loss": 0,
+            "both": 15,
+            "neither": 6
+          },
+          "own": {
+            "gain": 0,
+            "loss": 0,
+            "both": 15,
+            "neither": 6
+          }
+        },
+        {
+          "fixed": {
+            "gain": 0,
+            "loss": 0,
+            "both": 16,
+            "neither": 5
+          },
+          "own": {
+            "gain": 0,
+            "loss": 0,
+            "both": 16,
+            "neither": 5
+          }
+        },
+        {
+          "fixed": {
+            "gain": 1,
+            "loss": 1,
+            "both": 13,
+            "neither": 6
+          },
+          "own": {
+            "gain": 0,
+            "loss": 0,
+            "both": 16,
+            "neither": 5
+          }
+        }
+      ]
+    },
+    "stalls": [],
+    "severe": [
+      {
+        "room": 9383,
+        "turn": 1,
+        "seat": 6,
+        "delay": 478
+      },
+      {
+        "room": 30472,
+        "turn": 3,
+        "seat": 3,
+        "delay": 481
+      }
+    ],
+    "meanDelay": -12.157407407407407,
+    "slowDelay": -9.35897435897436,
+    "interval": [
+      [
+        -0.023809523809523808,
+        0.023809523809523808
+      ],
+      [
+        -0.023809523809523808,
+        0
+      ]
+    ],
+    "longRateChange": [
+      0,
+      -0.026455026455026454
+    ],
+    "turnLongRateChange": [
+      [
+        0,
+        -0.023809523809523808
+      ],
+      [
+        0,
+        -0.007936507936507936
+      ],
+      [
+        0,
+        -0.03968253968253968
+      ],
+      [
+        0,
+        -0.06349206349206349
+      ],
+      [
+        0,
+        -0.015873015873015872
+      ],
+      [
+        0,
+        -0.007936507936507936
+      ]
+    ]
+  },
+  "live -> zero": {
+    "anchor": "discovery-live",
+    "base": "discovery-live",
+    "trial": "discovery-zero24",
+    "scheduled": 126,
+    "joint": 126,
+    "stats": [
+      {
+        "fixed": 87,
+        "own": 87,
+        "full": 21,
+        "wet": [
+          47691,
+          111363
+        ],
+        "swimmers": [
+          479,
+          685
+        ],
+        "long": [
+          117,
+          578
+        ],
+        "supports": [
+          272,
+          27
+        ],
+        "sides": {
+          "left": 200,
+          "right": 556,
+          "other": 0
+        },
+        "both": 114,
+        "medianFirst": 3969.5,
+        "medianLast": 4626,
+        "meanSpread": 840.4047619047619,
+        "meanFirstSecond": 28.38888888888889
+      },
+      {
+        "fixed": 85,
+        "own": 89,
+        "full": 21,
+        "wet": [
+          47691,
+          111363
+        ],
+        "swimmers": [
+          479,
+          685
+        ],
+        "long": [
+          117,
+          578
+        ],
+        "supports": [
+          272,
+          27
+        ],
+        "sides": {
+          "left": 214,
+          "right": 542,
+          "other": 0
+        },
+        "both": 115,
+        "medianFirst": 3975,
+        "medianLast": 4621.5,
+        "meanSpread": 826.0714285714286,
+        "meanFirstSecond": 26.603174603174605
+      }
+    ],
+    "outcomes": {
+      "fixed": {
+        "gain": 2,
+        "loss": 4,
+        "both": 83,
+        "neither": 37
+      },
+      "own": {
+        "gain": 3,
+        "loss": 1,
+        "both": 86,
+        "neither": 36
+      },
+      "ownGainsFixedClose": 2,
+      "ownGainsSurvivingFixed": 2,
+      "ownGainsLaterFirst": 1,
+      "turns": [
+        {
+          "fixed": {
+            "gain": 0,
+            "loss": 1,
+            "both": 12,
+            "neither": 8
+          },
+          "own": {
+            "gain": 1,
+            "loss": 0,
+            "both": 13,
+            "neither": 7
+          }
+        },
+        {
+          "fixed": {
+            "gain": 0,
+            "loss": 1,
+            "both": 17,
+            "neither": 3
+          },
+          "own": {
+            "gain": 0,
+            "loss": 0,
+            "both": 18,
+            "neither": 3
+          }
+        },
+        {
+          "fixed": {
+            "gain": 1,
+            "loss": 1,
+            "both": 12,
+            "neither": 7
+          },
+          "own": {
+            "gain": 1,
+            "loss": 0,
+            "both": 13,
+            "neither": 7
+          }
+        },
+        {
+          "fixed": {
+            "gain": 0,
+            "loss": 0,
+            "both": 14,
+            "neither": 7
+          },
+          "own": {
+            "gain": 0,
+            "loss": 0,
+            "both": 14,
+            "neither": 7
+          }
+        },
+        {
+          "fixed": {
+            "gain": 0,
+            "loss": 0,
+            "both": 15,
+            "neither": 6
+          },
+          "own": {
+            "gain": 0,
+            "loss": 0,
+            "both": 15,
+            "neither": 6
+          }
+        },
+        {
+          "fixed": {
+            "gain": 1,
+            "loss": 1,
+            "both": 13,
+            "neither": 6
+          },
+          "own": {
+            "gain": 1,
+            "loss": 1,
+            "both": 13,
+            "neither": 6
+          }
+        }
+      ]
+    },
+    "stalls": [],
+    "severe": [],
+    "meanDelay": 4.902116402116402,
+    "slowDelay": 3.2948717948717947,
+    "interval": [
+      [
+        -0.047619047619047616,
+        0.015873015873015872
+      ],
+      [
+        -0.007936507936507936,
+        0.03968253968253968
+      ]
+    ],
+    "longRateChange": [
+      0,
+      0
+    ],
+    "turnLongRateChange": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ]
+  },
+  "live -> other": {
+    "anchor": "discovery-live",
+    "base": "discovery-live",
+    "trial": "discovery-other104",
+    "scheduled": 126,
+    "joint": 126,
+    "stats": [
+      {
+        "fixed": 87,
+        "own": 87,
+        "full": 21,
+        "wet": [
+          47691,
+          111363
+        ],
+        "swimmers": [
+          479,
+          685
+        ],
+        "long": [
+          117,
+          578
+        ],
+        "supports": [
+          272,
+          27
+        ],
+        "sides": {
+          "left": 200,
+          "right": 556,
+          "other": 0
+        },
+        "both": 114,
+        "medianFirst": 3969.5,
+        "medianLast": 4626,
+        "meanSpread": 840.4047619047619,
+        "meanFirstSecond": 28.38888888888889
+      },
+      {
+        "fixed": 90,
+        "own": 92,
+        "full": 21,
+        "wet": [
+          47691,
+          111363
+        ],
+        "swimmers": [
+          479,
+          685
+        ],
+        "long": [
+          117,
+          578
+        ],
+        "supports": [
+          272,
+          27
+        ],
+        "sides": {
+          "left": 232,
+          "right": 524,
+          "other": 0
+        },
+        "both": 116,
+        "medianFirst": 3963,
+        "medianLast": 4632,
+        "meanSpread": 845.3333333333334,
+        "meanFirstSecond": 30.103174603174605
+      }
+    ],
+    "outcomes": {
+      "fixed": {
+        "gain": 4,
+        "loss": 1,
+        "both": 86,
+        "neither": 35
+      },
+      "own": {
+        "gain": 5,
+        "loss": 0,
+        "both": 87,
+        "neither": 34
+      },
+      "ownGainsFixedClose": 4,
+      "ownGainsSurvivingFixed": 4,
+      "ownGainsLaterFirst": 3,
+      "turns": [
+        {
+          "fixed": {
+            "gain": 1,
+            "loss": 0,
+            "both": 13,
+            "neither": 7
+          },
+          "own": {
+            "gain": 1,
+            "loss": 0,
+            "both": 13,
+            "neither": 7
+          }
+        },
+        {
+          "fixed": {
+            "gain": 0,
+            "loss": 0,
+            "both": 18,
+            "neither": 3
+          },
+          "own": {
+            "gain": 0,
+            "loss": 0,
+            "both": 18,
+            "neither": 3
+          }
+        },
+        {
+          "fixed": {
+            "gain": 0,
+            "loss": 0,
+            "both": 13,
+            "neither": 8
+          },
+          "own": {
+            "gain": 0,
+            "loss": 0,
+            "both": 13,
+            "neither": 8
+          }
+        },
+        {
+          "fixed": {
+            "gain": 1,
+            "loss": 0,
+            "both": 14,
+            "neither": 6
+          },
+          "own": {
+            "gain": 1,
+            "loss": 0,
+            "both": 14,
+            "neither": 6
+          }
+        },
+        {
+          "fixed": {
+            "gain": 1,
+            "loss": 0,
+            "both": 15,
+            "neither": 5
+          },
+          "own": {
+            "gain": 1,
+            "loss": 0,
+            "both": 15,
+            "neither": 5
+          }
+        },
+        {
+          "fixed": {
+            "gain": 1,
+            "loss": 1,
+            "both": 13,
+            "neither": 6
+          },
+          "own": {
+            "gain": 2,
+            "loss": 0,
+            "both": 14,
+            "neither": 5
+          }
+        }
+      ]
+    },
+    "stalls": [],
+    "severe": [],
+    "meanDelay": -3.75,
+    "slowDelay": -1.2307692307692308,
+    "interval": [
+      [
+        -0.007936507936507936,
+        0.05555555555555555
+      ],
+      [
+        0.007936507936507936,
+        0.07142857142857142
+      ]
+    ],
+    "longRateChange": [
+      0,
+      0
+    ],
+    "turnLongRateChange": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ]
+  },
+  "v10 -> zero": {
+    "anchor": "discovery-live",
+    "base": "discovery-trial10",
+    "trial": "discovery-zero24",
+    "scheduled": 126,
+    "joint": 126,
+    "stats": [
+      {
+        "fixed": 88,
+        "own": 94,
+        "full": 21,
+        "wet": [
+          47691,
+          111363
+        ],
+        "swimmers": [
+          479,
+          685
+        ],
+        "long": [
+          117,
+          578
+        ],
+        "supports": [
+          272,
+          27
+        ],
+        "sides": {
+          "left": 246,
+          "right": 510,
+          "other": 0
+        },
+        "both": 117,
+        "medianFirst": 3967,
+        "medianLast": 4627,
+        "meanSpread": 831,
+        "meanFirstSecond": 28.317460317460316
+      },
+      {
+        "fixed": 85,
+        "own": 89,
+        "full": 21,
+        "wet": [
+          47691,
+          111363
+        ],
+        "swimmers": [
+          479,
+          685
+        ],
+        "long": [
+          117,
+          578
+        ],
+        "supports": [
+          272,
+          27
+        ],
+        "sides": {
+          "left": 214,
+          "right": 542,
+          "other": 0
+        },
+        "both": 115,
+        "medianFirst": 3975,
+        "medianLast": 4621.5,
+        "meanSpread": 826.0714285714286,
+        "meanFirstSecond": 26.603174603174605
+      }
+    ],
+    "outcomes": {
+      "fixed": {
+        "gain": 1,
+        "loss": 4,
+        "both": 84,
+        "neither": 37
+      },
+      "own": {
+        "gain": 0,
+        "loss": 5,
+        "both": 89,
+        "neither": 32
+      },
+      "ownGainsFixedClose": 0,
+      "ownGainsSurvivingFixed": 0,
+      "ownGainsLaterFirst": 0,
+      "turns": [
+        {
+          "fixed": {
+            "gain": 0,
+            "loss": 1,
+            "both": 12,
+            "neither": 8
+          },
+          "own": {
+            "gain": 0,
+            "loss": 1,
+            "both": 14,
+            "neither": 6
+          }
+        },
+        {
+          "fixed": {
+            "gain": 0,
+            "loss": 0,
+            "both": 17,
+            "neither": 4
+          },
+          "own": {
+            "gain": 0,
+            "loss": 0,
+            "both": 18,
+            "neither": 3
+          }
+        },
+        {
+          "fixed": {
+            "gain": 0,
+            "loss": 0,
+            "both": 13,
+            "neither": 8
+          },
+          "own": {
+            "gain": 0,
+            "loss": 0,
+            "both": 14,
+            "neither": 7
+          }
+        },
+        {
+          "fixed": {
+            "gain": 0,
+            "loss": 1,
+            "both": 14,
+            "neither": 6
+          },
+          "own": {
+            "gain": 0,
+            "loss": 1,
+            "both": 14,
+            "neither": 6
+          }
+        },
+        {
+          "fixed": {
+            "gain": 0,
+            "loss": 1,
+            "both": 15,
+            "neither": 5
+          },
+          "own": {
+            "gain": 0,
+            "loss": 1,
+            "both": 15,
+            "neither": 5
+          }
+        },
+        {
+          "fixed": {
+            "gain": 1,
+            "loss": 1,
+            "both": 13,
+            "neither": 6
+          },
+          "own": {
+            "gain": 0,
+            "loss": 2,
+            "both": 14,
+            "neither": 5
+          }
+        }
+      ]
+    },
+    "stalls": [],
+    "severe": [],
+    "meanDelay": 3.75,
+    "slowDelay": 1.2307692307692308,
+    "interval": [
+      [
+        -0.05555555555555555,
+        0.007936507936507936
+      ],
+      [
+        -0.07142857142857142,
+        -0.007936507936507936
+      ]
+    ],
+    "longRateChange": [
+      0,
+      0
+    ],
+    "turnLongRateChange": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ]
+  },
+  "v10 -> other": {
+    "anchor": "discovery-live",
+    "base": "discovery-trial10",
+    "trial": "discovery-other104",
+    "scheduled": 126,
+    "joint": 126,
+    "stats": [
+      {
+        "fixed": 88,
+        "own": 94,
+        "full": 21,
+        "wet": [
+          47691,
+          111363
+        ],
+        "swimmers": [
+          479,
+          685
+        ],
+        "long": [
+          117,
+          578
+        ],
+        "supports": [
+          272,
+          27
+        ],
+        "sides": {
+          "left": 246,
+          "right": 510,
+          "other": 0
+        },
+        "both": 117,
+        "medianFirst": 3967,
+        "medianLast": 4627,
+        "meanSpread": 831,
+        "meanFirstSecond": 28.317460317460316
+      },
+      {
+        "fixed": 90,
+        "own": 92,
+        "full": 21,
+        "wet": [
+          47691,
+          111363
+        ],
+        "swimmers": [
+          479,
+          685
+        ],
+        "long": [
+          117,
+          578
+        ],
+        "supports": [
+          272,
+          27
+        ],
+        "sides": {
+          "left": 232,
+          "right": 524,
+          "other": 0
+        },
+        "both": 116,
+        "medianFirst": 3963,
+        "medianLast": 4632,
+        "meanSpread": 845.3333333333334,
+        "meanFirstSecond": 30.103174603174605
+      }
+    ],
+    "outcomes": {
+      "fixed": {
+        "gain": 4,
+        "loss": 2,
+        "both": 86,
+        "neither": 34
+      },
+      "own": {
+        "gain": 1,
+        "loss": 3,
+        "both": 91,
+        "neither": 31
+      },
+      "ownGainsFixedClose": 1,
+      "ownGainsSurvivingFixed": 1,
+      "ownGainsLaterFirst": 1,
+      "turns": [
+        {
+          "fixed": {
+            "gain": 1,
+            "loss": 0,
+            "both": 13,
+            "neither": 7
+          },
+          "own": {
+            "gain": 0,
+            "loss": 1,
+            "both": 14,
+            "neither": 6
+          }
+        },
+        {
+          "fixed": {
+            "gain": 1,
+            "loss": 0,
+            "both": 17,
+            "neither": 3
+          },
+          "own": {
+            "gain": 0,
+            "loss": 0,
+            "both": 18,
+            "neither": 3
+          }
+        },
+        {
+          "fixed": {
+            "gain": 1,
+            "loss": 1,
+            "both": 12,
+            "neither": 7
+          },
+          "own": {
+            "gain": 0,
+            "loss": 1,
+            "both": 13,
+            "neither": 7
+          }
+        },
+        {
+          "fixed": {
+            "gain": 0,
+            "loss": 0,
+            "both": 15,
+            "neither": 6
+          },
+          "own": {
+            "gain": 0,
+            "loss": 0,
+            "both": 15,
+            "neither": 6
+          }
+        },
+        {
+          "fixed": {
+            "gain": 0,
+            "loss": 0,
+            "both": 16,
+            "neither": 5
+          },
+          "own": {
+            "gain": 0,
+            "loss": 0,
+            "both": 16,
+            "neither": 5
+          }
+        },
+        {
+          "fixed": {
+            "gain": 1,
+            "loss": 1,
+            "both": 13,
+            "neither": 6
+          },
+          "own": {
+            "gain": 1,
+            "loss": 1,
+            "both": 15,
+            "neither": 4
+          }
+        }
+      ]
+    },
+    "stalls": [],
+    "severe": [],
+    "meanDelay": -4.902116402116402,
+    "slowDelay": -3.2948717948717947,
+    "interval": [
+      [
+        -0.015873015873015872,
+        0.047619047619047616
+      ],
+      [
+        -0.03968253968253968,
+        0.007936507936507936
+      ]
+    ],
+    "longRateChange": [
+      0,
+      0
+    ],
+    "turnLongRateChange": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ]
+  }
+}

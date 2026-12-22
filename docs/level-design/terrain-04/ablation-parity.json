@@ -1,0 +1,36 @@
+{
+  "discovery-zero24": {
+    "0": {
+      "turns": 42,
+      "matching": 42,
+      "fields": {}
+    },
+    "92": {
+      "turns": 42,
+      "matching": 42,
+      "fields": {}
+    },
+    "116": {
+      "turns": 42,
+      "matching": 42,
+      "fields": {}
+    }
+  },
+  "discovery-other104": {
+    "0": {
+      "turns": 42,
+      "matching": 42,
+      "fields": {}
+    },
+    "92": {
+      "turns": 42,
+      "matching": 42,
+      "fields": {}
+    },
+    "116": {
+      "turns": 42,
+      "matching": 42,
+      "fields": {}
+    }
+  }
+}

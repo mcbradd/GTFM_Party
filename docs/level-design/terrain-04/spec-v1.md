@@ -56,3 +56,19 @@ required automated online six-client match before deployment. Preserve the
 published checks, verify the served revision, and run the published match.
 Document the prior moving-flag assertion sensitivity and any unresolved
 failure. A rehearsal alone cannot prove live delivery.
+
+## Discovery evidence for independent review
+
+The [discovery verdict](discovery-verdict.md) and [registered hypotheses](discovery-hypotheses.md)
+record the observations and two completed ablations. Full v10 had 88 fixed
+close turns against live's 87 of 126, with 94 own-cutoff turns. The zero-only
+probe had 85 fixed and the nonzero-only probe 90. Exact path parity under
+matching geometry supports the alignment explanation within this panel.
+The nonzero-only probe remains diagnostic despite its higher discovery count.
+
+All seven arms completed 21/21 matches. Full v10 preserved live's 578 long
+unsupported second crossings, while v9 had 521. This lost benefit is a
+secondary cost under the new prospective rule. No new live-relative stalls
+or ≥360-tick delays appeared for full v10. The earlier signed v10 hold stands.
+The independent 168-room panel remains sealed pending review and native v12
+verification. Review this evidence and the [protocol](protocol.md) together.
