@@ -1,7 +1,7 @@
 import { cpuCourse } from "../../games/edition/cpuCourses";
 import { courseHash, type RaceLayout } from "../../games/edition/raceLink";
 import { bank } from "../../games/edition/river";
-import { normalizedCourse, validCourse } from "../../games/edition/savedCourse";
+import { preservesCourse, validCourse } from "../../games/edition/savedCourse";
 import { coursePiece } from "../../games/edition/words";
 
 export const settlements = [
@@ -39,9 +39,9 @@ export function challenge(station: number, variant: number) {
 export const commissions = (station: number) =>
   challenges.map((_, variant) => challenge(station, variant)!);
 
-export function proofCourse(station: number, variant: number) {
+export function verifiesCommission(actual: string, station: number, variant: number) {
   const task = challenge(station, variant);
-  return task && normalizedCourse(task.hash);
+  return !!task && preservesCourse(actual, task.hash);
 }
 
 export function importedCourse(value: unknown) {

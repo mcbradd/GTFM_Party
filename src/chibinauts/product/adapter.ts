@@ -22,8 +22,8 @@ export default {
     const id = new URLSearchParams(location.search).get("commission");
     if (!id || !tick || !/^[0-7]\.[0-5]$/.test(id)) return;
     const [station, variant] = id.split(".").map(Number);
-    void import("./catalog").then(({ proofCourse }) => {
-      if (new URL(opening).hash === proofCourse(station, variant)) recordProof(id, tick);
+    void import("./catalog").then(({ verifiesCommission }) => {
+      if (verifiesCommission(new URL(opening).hash, station, variant)) recordProof(id, tick);
     });
   },
 } satisfies PartyOptions;
