@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { appendFileSync } from "node:fs";
 import { chromium } from "playwright";
+import { terrainReceipt } from "../src/games/edition/courseInspector.ts";
 import {
   bank,
-  courseProfile,
   currentCourseGeneration,
   gap,
   generateTerrain,
-  roomSeedCount,
+  isCourseProfile,
 } from "../src/games/edition/terrain.ts";
 
 const site = new URL(process.env.LIVE_URL || "https://mcbradd.github.io/GTFM_Party/");
@@ -45,12 +45,12 @@ const browser = await chromium.launch({
 const errors = [];
 const totals = Array(6).fill(0);
 const courses = [
-  ["red apple", 135, 230],
-  ["fixed tiny triggered bell", 191, 246],
-  ["light-blue juice box", 440, 263],
-  ["fixed tiny triggered drum", 191, 246],
-  ["yellow apple", 510, 263],
-  ["water bottle", 455, 193],
+  ["red apple", (t) => t.start.x, 230],
+  ["fixed tiny triggered bell", (t) => t.start.x + 56, 246],
+  ["light-blue juice box", (t) => t.near + 100, 263],
+  ["fixed tiny triggered drum", (t) => t.start.x + 56, 246],
+  ["yellow apple", (t) => t.near + 170, 263],
+  ["water bottle", (t) => t.near + 115, 193],
 ];
 
 async function buildCrossing(p, phrase, selection) {
@@ -139,12 +139,41 @@ async function readTerrain(page) {
   await page.getByRole("button", { name: "Inspect terrain", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Starting terrain" });
   const terrain = await dialog.locator("#terrainId").innerText();
+  const seed = await dialog.locator("#terrainMapSeed").innerText();
   await dialog.getByRole("button", { name: "Close", exact: true }).click();
+  assert.equal(terrain.split("-")[1], seed, "Inspector seed disagrees with terrain ID");
+  assert.equal(await page.innerText("#inspectTerrain"), "Map seed " + seed);
   return terrain;
 }
 function agree(values, message) {
   for (const v of values) assert.deepEqual(v, values[0], message);
   return values[0];
+}
+
+// A host can see the new maker before a guest receives Next. Wait for
+// each client's build frame before opening its starting terrain inspector.
+async function inspectBuild(all, round, draws) {
+  const ids = await all(async (p) => {
+    await p.waitForFunction((n) =>
+      document.querySelector("header strong").textContent === "Round " + n + "/6 · P" + n + " builds" &&
+      document.querySelector("time").textContent === "Untimed",
+      round);
+    return readTerrain(p);
+  });
+  const id = agree(ids, "Starting terrain disagreement");
+  const seed = Number(id.split("-")[1]);
+  assert.ok(isCourseProfile(seed), id);
+  const terrain = generateTerrain(seed, bank, gap);
+  assert.equal(id, terrainReceipt(terrain).id, "Published geometry differs from the saved seed");
+  assert.ok(!draws.includes(seed), "Repeated unlocked seed " + seed);
+  draws.push(seed);
+  console.log("All six clients generated", id, "before P" + round + " built");
+  return terrain;
+}
+
+async function checkReady(page, terrain) {
+  await page.waitForFunction(() => document.querySelector("time").innerText.includes("Ready"));
+  assert.equal(await page.innerText("#inspectTerrain"), "Seed " + terrain.seed, "Seed changed at Ready");
 }
 
 async function connectRoom(creatorOnly) {
@@ -163,7 +192,14 @@ async function connectRoom(creatorOnly) {
   );
   const code = (await host.innerText("#raceRoom output")).split(" ")[2];
   await Promise.all(
-    pages.slice(1).map(async (p) => {
+    pages.slice(1).map(async (p, index) => {
+      // Give every guest a different local lock, including zero. Joining
+      // the room must follow P1's draw even on a guest's maker turn.
+      const panel = p.locator("#devPanel");
+      await panel.locator("summary").click();
+      await panel.locator(".map-seed-settings input[type=number]").fill(String(index));
+      await panel.locator(".map-seed-settings input[type=checkbox]").check();
+      await panel.locator("summary").click();
       await p.getByLabel("Room code").fill(code);
       await p.getByRole("button", { name: "Join", exact: true }).click();
     }),
@@ -176,19 +212,21 @@ async function connectRoom(creatorOnly) {
     seats[id - 1] = p;
   }
   const all = (fn) => Promise.all(seats.map(fn));
-  return { host, seats, code, all };
+  return { host, seats, all };
 }
 
 try {
   console.log("Six automated online clients on", sha);
   const shared = await connectRoom(false);
+  const ground = await inspectBuild(shared.all, 1, []);
   // Only the final draft spends words for all six racers.
   const draft = shared.host.getByLabel("Course piece", { exact: true });
   const arena = await shared.host.locator(".arena").boundingBox();
   const clickCourse = (x) => shared.host.locator("#worldView").click({
     position: { x: arena.x + arena.width * x, y: arena.y + arena.height * 0.45 },
   });
-  const place = async (phrase, x = 0.193) => {
+  const quay = (ground.start.x + 58) / 1000;
+  const place = async (phrase, x = quay) => {
     await draft.fill(phrase);
     await clickCourse(x);
   };
@@ -197,7 +235,7 @@ try {
   await place("ladder");
   await shared.host.click("#undo");
   await place("blue ladders");
-  await clickCourse(0.193);
+  await clickCourse(quay);
   await shared.host.click("#removePiece", { timeout: 3000 });
   await place("ladder", 0.53);
   await place("blue ladders");
@@ -205,14 +243,14 @@ try {
   await shared.host.locator("[role=status]").filter({ hasText: ladderClaim }).waitFor({ timeout: 3000 });
   await shared.host.click("#undo");
   await shared.host.click("#go");
+  await shared.all((p) => checkReady(p, ground));
   await shared.all((p) => p.waitForFunction(() => document.querySelector("time").innerText.includes("GO")));
   await buildCrossing(shared.host, "equip steps");
   await shared.all((p) => blocked(p, "ladder", ["Pip has already created the Steps"]));
   console.log("Undo and Remove freed the ladder. The race build blocked its maker and five rivals");
   await buildCrossing(shared.seats[2], "plank");
   await buildCrossing(shared.seats[4], "long zip line");
-  const profile = courseProfile(parseInt(shared.code, 36) % roomSeedCount, 0);
-  const ground = generateTerrain(profile, bank, gap);
+  const span = ground.far - ground.near;
   await shared.all(async (p, seat) => {
     // Neither creator takes their own route. P4–6 hold right with no jump,
     // ride or item use. The plank is the only above-water support midriver.
@@ -231,8 +269,8 @@ try {
           return x >= near && x <= far && Number(position?.[2]) <= feet;
         }, {
           flag: ground.flag.x,
-          near: ground.near + gap / 4,
-          far: ground.far - gap / 4,
+          near: ground.near + span / 4,
+          far: ground.far - span / 4,
           feet: bank + 2 - ground.base,
         }, { timeout: 8000 });
       }
@@ -244,7 +282,7 @@ try {
       }, { flag: ground.flag.x, edge: ground.far }, { timeout: 8000 });
     } catch (error) {
       const detail = await p.locator("#raceGoal").innerText();
-      throw Error("P" + (seat + 1) + " failed the shared crossing on profile " + profile + " · " + detail, { cause: error });
+      throw Error("P" + (seat + 1) + " failed the shared crossing on profile " + ground.seed + " · " + detail, { cause: error });
     }
   });
   console.log("P1–3 rode P5's zip line and P4–6 crossed P3's plank in the default room");
@@ -284,13 +322,17 @@ try {
   await shared.all((p) => p.close());
   // The recovery course below deliberately requires a player to fall
   // through other players' crossings. Select that rule explicitly.
-  const { host, seats, code, all } = await connectRoom(true);
+  const { host, seats, all } = await connectRoom(true);
+  const draws = [];
   const records = [];
   let chalkRounds = 0;
   let firstCourse;
   let firstTerrain;
-  for (const [i, [phrase, x, y]] of courses.entries()) {
+  for (const [i, [phrase, position, y]] of courses.entries()) {
     console.log("Maker", i + 1, phrase);
+    const field = await inspectBuild(all, i + 1, draws);
+    const x = position(field);
+    const approach = field.near - field.start.x;
     const maker = seats[i];
     assert.equal(await maker.locator("#route").count(), 0);
     const device = phrase.includes("triggered");
@@ -309,7 +351,7 @@ try {
     // The maker supplies a bag on the approach, even with private builds.
     await maker.getByLabel("Course piece", { exact: true }).fill("climbing chalk");
     await canvas.click({
-      position: { x: box.x + box.width * 0.259, y: box.y + box.height * 0.6 },
+      position: { x: box.x + box.width * (field.start.x + 124) / 1000, y: box.y + box.height * 0.6 },
     });
     await maker.locator("[role=status]").filter({ hasText: "One pickup, one climb" }).waitFor({ timeout: 3500 });
     await maker.click(device ? "#switchRule" : "#snackRule", { timeout: 4000 });
@@ -322,7 +364,7 @@ try {
     await all(async (p) => assert.equal(await p.innerText("time"), "Untimed"));
     await maker.click("#go");
     await all(async (p, j) => {
-      await p.waitForFunction(() => document.querySelector("time").innerText.includes("Ready"));
+      await checkReady(p, field);
       if (i === 0 && j < 2) await buildCrossing(p, j ? "wings" : "plank", j ? "highlight" : "tap");
       else if (i !== 1 || j !== 5) await buildCrossing(p, i === 0 && j === 2 ? "blue key" : starts[j]);
       if (i === 0) {
@@ -357,7 +399,7 @@ try {
         await p.waitForFunction(([initial, threshold]) => {
           const now = Number(document.querySelector("#raceGoal").textContent.match(/→ (\d+)/)?.[1]);
           return initial - now > threshold;
-        }, [distance, j === 0 ? 190 : 143], {timeout:4000});
+        }, [distance, approach - (j === 0 ? 15 : 62)], {timeout:4000});
         await p.keyboard.press("w", {delay:85});
       }
     });
@@ -455,9 +497,9 @@ try {
           // wade back to the bank and build without a reset or lost credit.
           const start = Number((await hud.innerText()).match(/→ (\d+)/)?.[1]);
           await p.keyboard.down("d");
-          await p.waitForFunction(initial =>
-            initial - Number(document.querySelector("#raceGoal").textContent.match(/→ (\d+)/)?.[1]) > 145,
-            start, { timeout: 4000 });
+          await p.waitForFunction(([initial, threshold]) =>
+            initial - Number(document.querySelector("#raceGoal").textContent.match(/→ (\d+)/)?.[1]) > threshold,
+            [start, approach - 60], { timeout: 4000 });
           await p.keyboard.press("w", { delay: 90 });
           // A late landing can put the racer inside the far bank prompt.
           // Turn back from either cue, then verify the near-side recovery.
@@ -486,12 +528,11 @@ try {
           await waitForLayer("↑ Bank");
           await p.keyboard.press("w", {delay:90});
         }
-        // v7 moves the flag, not the bank. Keep the gear stop at the same
-        // ground position so the first log cannot block it on shifted turns.
-        const upperOffset = [0, 92, 116][((parseInt(code, 36) % 65536) + i) % 3];
+        // Use the actual distance from the generated flag to the dry
+        // approach. Stop before the first obstacle on either ground order.
         await p.waitForFunction(
-          (shift) => Number(document.querySelector("#raceGoal").innerText.match(/→ (\d+)/)?.[1]) - shift < 2240,
-          upperOffset,
+          (distance) => Number(document.querySelector("#raceGoal").innerText.match(/→ (\d+)/)?.[1]) < distance,
+          field.flag.x - field.far - 80,
         );
         await p.keyboard.up("d");
         await p.waitForTimeout(200);
@@ -662,14 +703,14 @@ try {
     const layout = JSON.parse(decodeURIComponent(hash.slice(prefix.length)));
     assert.ok(
       layout.length === 5 &&
-      layout[0] === courseProfile(parseInt(code, 36) % roomSeedCount, i) &&
+        layout[0] === field.seed &&
         layout[2].length === 2 &&
         layout[2].some(([name]) => name === "climbing chalk") &&
         layout[2].some(([name]) => name === phrase),
       "Expected chalk and " + phrase + JSON.stringify(layout[2]),
     );
     const terrain = agree(await all(readTerrain), "Starting terrain disagreement");
-    assert.ok(terrain.startsWith("v" + currentCourseGeneration + "-" + layout[0] + "-"), terrain);
+    assert.equal(terrain, terrainReceipt(field).id, "Starting terrain changed before export");
     if (!firstTerrain) firstTerrain = terrain;
     console.log("All six clients exported " + prefix + " and inspected " + terrain);
     const cards = agree(
@@ -693,6 +734,7 @@ try {
     console.log("Points", points);
     if (i < 5) await host.click("#go");
   }
+  assert.ok(draws.some((seed, i) => seed !== draws[0] + i), "Old sequential maker seeds: " + draws);
   assert.ok(chalkRounds > 0, "Nobody used the maker’s shared chalk in six races");
   console.log("Single shared chalk climb in", chalkRounds, "of six races");
   const report = agree(await all((p) => copy(p, "Copy match")), "Export disagreement");
@@ -704,14 +746,11 @@ try {
     records,
   );
   await host.getByRole("button", { name: "Rematch" }).click();
-  await all((p) =>
-    p.waitForFunction(() =>
-      document.querySelector("header strong").innerText.includes("P1 builds"),
-    ),
-  );
+  const rematch = await inspectBuild(all, 1, draws);
   // Confirm the rock on the quay needs equipment even with a loose end on
   // the new course, using only the actual action prompts on the client.
   await host.click("#go");
+  await all((p) => checkReady(p, rematch));
   await all((p) => p.waitForFunction(() => document.querySelector("time").innerText.includes("GO")));
   const carrier = seats[1];
   const prompt = text => carrier.locator("#raceGoal small").filter({ hasText: text })
@@ -759,6 +798,7 @@ try {
         sha +
         "\n\n" +
         report +
+        "\n\nAll six devices agreed on the generated fields, including five guests with different seed locks. The six maker turns and first rematch drew " + draws.join(", ") + "." +
         "\n\nP1–3 rode P5’s zip line and P4–6 crossed P3’s plank with All players selected by default. With Creator only selected, P1, P3 and P5 activated the raised apple from the ground. P2, P4 and P6 still needed it, then jumped to collect it. All six created crossings, climbed two layers, dropped one, climbed again and finished." +
         "\n\nEach finisher used one ascent kit and jumped the upper galleries. One racer used the maker’s chalk in " + chalkRounds + " races. Nobody reused it. P2 rode P1’s launched line in the first race. In the rematch P2 tied one end of a climbing rope on the quay, could not climb with the loose end alone, used climbing chalk and tied the free end at the top." +
         "\n\nVerified named noun and adjective conflicts, rejected build recovery and reuse in later rounds. P6 missed the unaided jump, climbed out of the water, kept switch credit, built a crossing and finished. Finishers used at least three different creations on each generated field. All six courses, scores, maker handoffs and rematch agreed.\n",
