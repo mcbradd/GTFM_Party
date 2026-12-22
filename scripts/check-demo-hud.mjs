@@ -4,6 +4,16 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { preview } from "vite";
 
+function checkMap({ marks, left, top, width, height }) {
+  assert.deepEqual(marks.map(({ text }) => text).sort(), ["1", "2", "3", "4", "5", "6"]);
+  for (const { text, x, y } of marks) {
+    assert.ok(x >= left + 5 && x <= left + width - 5 && y >= top + 5 && y <= top + height - 5);
+    for (const other of marks) {
+      if (text !== other.text) assert.ok(Math.hypot(other.x - x, other.y - y) >= 11);
+    }
+  }
+}
+
 const server = process.env.SITE ? undefined : await preview({
   preview: { host: "127.0.0.1", port: 4269, strictPort: true },
 });
@@ -17,24 +27,35 @@ try {
   if (process.env.RELEASE_SHA) assert.equal(sha, process.env.RELEASE_SHA);
   site.searchParams.set("rev", sha);
   const party = page.waitForResponse((r) => /\/assets\/party-[\w-]+\.js$/.test(r.url()));
-  // Record the labels painted in the clipped overview, independently of the
-  // world badges. Six markers near the start must still be distinguishable.
+  // Identify the inset by its clipped viewport outline. Normalize the
+  // camera to that clipping rectangle so resizing the map preserves the test.
   await page.addInitScript(() => {
     const ctx = CanvasRenderingContext2D.prototype;
-    const { fillRect, fillText, restore } = ctx;
-    let marks;
-    ctx.fillRect = function (...args) {
-      if (this.canvas.id === "worldView" && args.join() === "763,5,118,100") marks = [];
-      return fillRect.apply(this, args);
+    const { rect, clip, strokeRect, fillText, restore } = ctx;
+    let area, inset;
+    ctx.rect = function (left, top, width, height) {
+      if (this.canvas.id === "worldView") area = { left, top, width, height };
+      return rect.call(this, left, top, width, height);
+    };
+    ctx.clip = function (...args) {
+      if (area && this.canvas.id === "worldView") inset = { ...area, marks: [] };
+      return clip.apply(this, args);
+    };
+    ctx.strokeRect = function (x, y, w, h) {
+      if (inset && this.canvas.id === "worldView") {
+        inset.x = (x + w / 2 - inset.left) / inset.width;
+        inset.y = (y + h / 2 - inset.top) / inset.height;
+      }
+      return strokeRect.call(this, x, y, w, h);
     };
     ctx.fillText = function (text, x, y, ...rest) {
-      if (marks && this.canvas.id === "worldView") marks.push({ text, x, y });
+      if (inset && this.canvas.id === "worldView") inset.marks.push({ text, x, y });
       return fillText.call(this, text, x, y, ...rest);
     };
     ctx.restore = function () {
-      if (marks && this.canvas.id === "worldView") {
-        window.mapLabels = marks;
-        marks = undefined;
+      if (this.canvas.id === "worldView" && area) {
+        if (inset?.x !== undefined) window.demoMap = inset;
+        area = inset = undefined;
       }
       return restore.call(this);
     };
@@ -43,27 +64,42 @@ try {
   assert.ok((await (await party).text()).includes(sha), "The loaded game differs from build.json");
   await page.locator("#devPanel summary").click();
   await page.locator("#devPanel .map-seed-settings input[type=number]").fill("294336");
+  // Observe all public HUD changes, including a one-frame refusal or
+  // simultaneous chalk use between screenshots.
+  await page.evaluate(() => {
+    const status = document.querySelector("[role=status]");
+    const section = document.querySelector("section");
+    const audit = window.demoAudit = { changes: [0, 0], maxChalk: [0, 0] };
+    const observer = new MutationObserver(() => {
+      const title = document.querySelector("header strong").textContent;
+      const round = Number(title.match(/^Round ([12])\/6/)?.[1]);
+      if (!round || audit.error) return;
+      const users = [...section.querySelectorAll("article small")]
+        .filter((el) => /Using climbing chalk/i.test(el.textContent)).length;
+      audit.changes[round - 1]++;
+      audit.maxChalk[round - 1] = Math.max(audit.maxChalk[round - 1], users);
+      const refusal = /No room|already (?:used|created)|can only be used once|Stand on solid ground|Find a clear patch|already claimed|kits have been claimed/i;
+      if (users > 1 || refusal.test(status.textContent))
+        audit.error = [title, status.textContent, section.innerText].join("\n");
+    });
+    for (const node of [status, section])
+      observer.observe(node, { childList: true, subtree: true, characterData: true });
+  });
   await page.locator("#demo").click();
   await page.locator("time").filter({ hasText: "Ready" }).waitFor();
   await page.screenshot({ path: "test-results/demo-ready.png" });
-  const marks = await page.evaluate(() => window.mapLabels);
+  const readyMap = await page.evaluate(() => window.demoMap);
   const cards = page.locator("section article");
   const seed = page.locator("#inspectTerrain");
   assert.match(await seed.innerText(), /294336/);
   assert.equal(await cards.count(), 6);
   for (const label of await cards.allInnerTexts()) assert.match(label, /Used 0\/3/);
-  assert.deepEqual(marks.map(({ text }) => text).sort(), ["1", "2", "3", "4", "5", "6"]);
-  for (const { text, x, y } of marks) {
-    assert.ok(x >= 771 && x <= 873 && y >= 13 && y <= 97);
-    for (const other of marks) {
-      if (text !== other.text) assert.ok(Math.hypot(other.x - x, other.y - y) >= 11);
-    }
-  }
+  checkMap(readyMap);
   const mixed = await page.waitForFunction(() => {
     const labels = [...document.querySelectorAll("section article")].map((card) => card.innerText);
     const claimed = labels.filter((text) => !text.includes("Parcel")).length;
     if (!claimed || claimed === 6 || !labels.some((text) => /Used [123]\/3/.test(text))) return;
-    return { labels, claimed, goal: document.querySelector("#raceGoal").innerText, marks: window.mapLabels };
+    return { labels, claimed, goal: document.querySelector("#raceGoal").innerText, map: window.demoMap };
   }, undefined, { timeout: 45000 });
   await page.screenshot({ path: "test-results/demo-mixed.png" });
   const frame = await mixed.jsonValue();
@@ -71,10 +107,28 @@ try {
   for (const label of frame.labels) {
     if (/Used [012]\/3|Parcel/.test(label)) assert.doesNotMatch(label, /Flag/);
   }
-  assert.equal(frame.marks.length, 6);
-  assert.notDeepEqual(frame.marks, marks, "The map must track the moving racers");
-  assert.doesNotMatch(await page.innerText("[role=status]"), /No room/);
-  console.log("Checked six map labels at spawn, distinct uses and mixed parcel progress on", site.href);
+  checkMap(frame.map);
+  assert.notDeepEqual(frame.map.marks, readyMap.marks, "The map must track the moving racers");
+  // The fixed first draw exercises the old convergence. The normal second
+  // draw must reach the upper-right tower with P2 as maker before scoring.
+  await page.waitForFunction(() => window.demoAudit.error ||
+    (document.querySelector("header strong").textContent.startsWith("Round 2/6") &&
+      window.demoMap.x > 0.72 && window.demoMap.y < 0.40),
+    undefined, { timeout: 210000 });
+  assert.equal(await page.evaluate(() => window.demoAudit.error), undefined);
+  checkMap(await page.evaluate(() => window.demoMap));
+  assert.match(await cards.nth(1).innerText(), /P2 ★/);
+  assert.equal(await page.innerText("time"), "Untimed");
+  const secondSeed = await seed.innerText();
+  await page.screenshot({ path: "test-results/demo-round-2-tower.png" });
+  await page.waitForFunction(() => window.demoAudit.error ||
+    document.querySelector("header strong").textContent.includes("CPU P3 builds next"),
+    undefined, { timeout: 120000 });
+  const audit = await page.evaluate(() => window.demoAudit);
+  assert.equal(audit.error, undefined);
+  assert.ok(audit.changes.every((n) => n > 0));
+  assert.equal(await page.innerText("time"), "6/6 finished");
+  console.log("Two Demo rounds, six map labels and independent parcel progress", site.href, secondSeed, audit);
 } finally {
   await browser.close();
   await server?.close();
