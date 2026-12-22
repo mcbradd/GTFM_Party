@@ -1,3 +1,5 @@
+import { randomRoll } from "./random";
+export { randomRoll } from "./random";
 import counts from "./spoken.json";
 import { required } from "./collapse";
 import { bank, crossingPiece, type river } from "./river";
@@ -56,15 +58,6 @@ export const choices = {
   ],
 };
 
-export function randomRoll(seed: number) {
-  let state = seed | 0;
-  return () => {
-    state = (state + 0x6d2b79f5) | 0;
-    let a = Math.imul(state ^ (state >>> 15), 1 | state);
-    a ^= a + Math.imul(a ^ (a >>> 7), 61 | a);
-    return ((a ^ (a >>> 14)) >>> 0) / 4294967296;
-  };
-}
 // Weighted draws without replacement. Use observed phrases and one pseudo-count
 // so even unattested game words remain possible.
 export function frequency(word: string) {

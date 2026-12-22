@@ -120,6 +120,7 @@ try {
   assert.match(await cards.nth(1).innerText(), /P2 ★/);
   assert.equal(await page.innerText("time"), "Untimed");
   const secondSeed = await seed.innerText();
+  assert.doesNotMatch(secondSeed, /294336/, "Unlocked Demo repeated the first draw");
   await page.screenshot({ path: "test-results/demo-round-2-tower.png" });
   await page.waitForFunction(() => window.demoAudit.error ||
     document.querySelector("header strong").textContent.includes("CPU P3 builds next"),
@@ -130,7 +131,7 @@ try {
   assert.equal(await page.innerText("time"), "6/6 finished");
   // A shared maker layout that predates one-use chalk must still have
   // usable landings and its original objective when admitted to a race.
-  for (const generation of [6, 7]) {
+  for (const generation of [6, 7, 8]) {
     const saved = new URL(site);
     saved.searchParams.set("studio", "");
     saved.hash = "race=" + generation + "." + encodeURIComponent(JSON.stringify([

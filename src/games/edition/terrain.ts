@@ -1,7 +1,8 @@
+import { rangeFor } from "./random.ts";
 import { field, galleries, rise } from "./collapse.ts";
-export const courseGenerations = [6, 7, 8] as const;
+export const courseGenerations = [6, 7, 8, 9] as const;
 export type CourseGeneration = (typeof courseGenerations)[number];
-export const currentCourseGeneration = 8;
+export const currentCourseGeneration = 9;
 export const roomSeedCount = 65_536;
 export type Biome = {
   name: string;
@@ -99,7 +100,7 @@ export function checkCreationGap(
 
 // The bed remains continuous. Vary the order of the deep basin,
 // the dry bluff and the timber, reserving a long run-out on one bank.
-function trail(far: number, bank: number, index: number, seed: number) {
+function legacyTrail(far: number, bank: number, index: number, seed: number) {
   const upstream = index % 2 === 0;
   const left = far + (upstream ? 330 : 1280) + (index % 3) * 38;
   const width = 610 + ((seed * 137 + Math.floor(seed / 6)) % 7) * 30;
@@ -121,6 +122,56 @@ function trail(far: number, bank: number, index: number, seed: number) {
   return { sections, creek, solids };
 }
 
+// Build in river order. Leave a dry landing after the first crossing,
+// full support under the bluff, and an unobstructed approach to both piers.
+function ground(seed: number, bank: number, far: number, mill: number, floor: number) {
+  const draw = rangeFor(seed, 2);
+  const upstream = draw(0, 1) === 0;
+  const width = draw(610, 790);
+  const left = upstream ? far + draw(455, 630) : mill - width - draw(320, 420);
+  const creek = { attachmentPoint: "Held" as const, rigidity: 0, left, right: left + width, floor };
+  const wood = rangeFor(seed, 3);
+  const length = wood(114, 166);
+  const log = upstream ? wood(far + 195, left - length - 65) : wood(creek.right + 66, mill - length - 40);
+  const rock = rangeFor(seed, 4);
+  const wide = rock(324, 414);
+  const narrow = rock(110, 162);
+  const bluff = upstream
+    ? rock(creek.right + 75, mill - wide - 64)
+    : rock(far + 300, left - wide - 80);
+  const step = bank - rock(49, 60);
+  const upper = bluff + rock(78, wide - narrow - 78);
+  const solids = [
+    { kind: "log", attachmentPoint: "Single", rigidity: 8, x: log, width: length, y: bank - wood(44, 56), bottom: bank },
+    { kind: "rock", attachmentPoint: "Single", rigidity: 10, x: bluff, width: wide, y: step, bottom: bank },
+    { kind: "rock", attachmentPoint: "Single", rigidity: 10, x: upper, width: narrow, y: step - rock(48, 58), bottom: step },
+  ] as const;
+  const sections = [
+    { kind: "creek", x: left + width / 2 },
+    { kind: "log", x: log + length / 2 },
+    { kind: "bluff", x: bluff + wide / 2 },
+  ] as const;
+  return { sections, creek, solids };
+}
+
+// Nest each step inside the one below. Keep their overlap broad enough
+// to steer, recover a missing use and drop through either side.
+function summitSteps(seed: number) {
+  const draw = rangeFor(seed, 5);
+  const steps: [number, number, number][] = [];
+  let x = draw(12, 72), y = 0, width = draw(338, 382);
+  for (const layer of [0, 1, 2]) {
+    if (layer) {
+      const inset = draw(34, 64);
+      x += inset;
+      width -= inset + draw(25, 32);
+    }
+    y += draw(51, 66);
+    steps.push([x, y, width]);
+  }
+  return steps;
+}
+
 export function generateTerrain(
   round: number,
   bank: number,
@@ -130,26 +181,35 @@ export function generateTerrain(
   generation: CourseGeneration = currentCourseGeneration,
 ) {
   const index = round % biome.profiles.length;
-  const near = 500 - gap / 2,
-    far = 500 + gap / 2;
-  const path = extended ? trail(far, bank, index, round) : undefined;
-  const mill = far + (path ? trailLength : 0);
-  // Each six-turn match visits each alignment twice, once per ground order.
-  // The entrance and the first arch remain fixed on the original bank.
-  const upperOffset = path && generation >= 7 ? [0, 92, 116][(Math.floor(round / 6) + round) % 3] : 0;
+  const procedural = extended && generation >= 9;
+  const quay = rangeFor(round, 1);
+  // Keep the shared origin within reach of the starting rock. The channel
+  // exceeds the jump envelope but remains within the ordinary plank span.
+  const spawn = procedural ? quay(130, 170) : 500 - gap / 2 - 205;
+  const near = procedural ? spawn + quay(188, 216) : 500 - gap / 2;
+  const far = procedural ? near + quay(284, 320) : 500 + gap / 2;
+  const surface = procedural ? bank + quay(46, 59) : water;
+  const riverbed = bank + (procedural ? quay(90, 102) : bedDepth);
+  const tower = rangeFor(round, 6);
+  const mill = procedural ? tower(2730, 2840) : far + (extended ? trailLength : 0);
+  const path = procedural ? ground(round, bank, far, mill, riverbed)
+    : extended ? legacyTrail(far, bank, index, round) : undefined;
+  const upperOffset = procedural ? tower(0, 108)
+    : path && generation >= 7 ? [0, 92, 116][(Math.floor(round / 6) + round) % 3] : 0;
   const shelves = path
     ? field(round, bank, mill, (x, half) =>
         x + half > near && x - half < far
-          ? bank + bedDepth
+          ? riverbed
           : x + half > path.creek.left && x - half < path.creek.right
             ? path.creek.floor
             : bank,
-        { upperOffset, landingWidth: generation >= 7 ? 608 : 368 },
+        { upperOffset, landingWidth: procedural ? tower(294, 316) * 2 : generation >= 7 ? 608 : 368, procedural },
       )
     : [];
-  if (generation >= 8) galleries(shelves, round);
+  if (generation >= 8) galleries(shelves, round, procedural);
   const base = path ? bank - rise : bank;
-  const ledges = biome.profiles[index].map(([offset, height, width], i) => ({
+  const profile = procedural ? summitSteps(round) : biome.profiles[index];
+  const ledges = profile.map(([offset, height, width], i) => ({
     x: mill + offset + upperOffset,
     y: base - height,
     width,
@@ -196,7 +256,9 @@ export function generateTerrain(
     far,
     ledges,
     layerBelow,
-    start: { x: near - 205, y: bank - 26 },
-    flag: { attachmentPoint: "Single" as const, rigidity: 3, x: summit.x + summit.width / 2, y: summit.y - 54 },
+    water: surface,
+    riverbed,
+    start: { x: spawn, y: bank - 26 },
+    flag: { attachmentPoint: "Single" as const, rigidity: 3, x: summit.x + summit.width / 2 + (procedural ? tower(-32, 32) : 0), y: summit.y - 54 },
   };
 }

@@ -38,16 +38,13 @@ import {
   courseBounds,
   crossingPiece,
   describe,
-  gap,
   type Idea,
   keyFits,
   lockHint,
   type Point,
   type Prop,
   river,
-  riverbed,
   sandboxPiece,
-  water,
 } from "./river";
 import {
   type CourseGeneration,
@@ -844,11 +841,11 @@ export async function play(options: PartyOptions = {}) {
       craft?.waterRide &&
       (!craft.roadRide || craft.body.translation().y + craft.h / 2 > bank + 1)
     ) {
-      if (craft.roadRide && (!craft.diving || craft.body.translation().y <= water))
+      if (craft.roadRide && (!craft.diving || craft.body.translation().y <= scene.terrain.water))
         hint = "Steer into the bank to climb out";
       else if (!craft.roadRide && scene.dockedBank(craft) !== undefined) hint = "Exit onto the bank";
       else if (craft.diving) {
-        const depth = Math.max(0, Math.round(craft.body.translation().y - water));
+        const depth = Math.max(0, Math.round(craft.body.translation().y - scene.terrain.water));
         hint = (depth ? "Depth " + depth : "Surfaced") + " · ↓ Dive · ↑ Surface";
       } else hint = "→ Steer across";
     } else if (!craft && position.x < scene.terrain.far && position.y > bank + 30)
@@ -2160,7 +2157,7 @@ export async function play(options: PartyOptions = {}) {
       const point = values[host ? 0 : 1];
       const at = sandbox && Array.isArray(point) && point.length === 2 &&
         point.every(Number.isFinite) && point[0] >= courseBounds.left && point[0] <= courseBounds.right &&
-        point[1] >= ceiling && point[1] <= riverbed
+        point[1] >= ceiling && point[1] <= scene.terrain.riverbed
         ? { x: point[0], y: point[1] } : undefined;
       if (
         typeof seat !== "number" ||
@@ -2354,7 +2351,7 @@ export async function play(options: PartyOptions = {}) {
         get("nav").hidden = true;
         input.hidden = true;
         if (!room.seat && seats[maker].control === "CPU")
-          startSharedCourse(cpuCourse(maker, rematches, scene.terrain.seed).hash);
+          startSharedCourse(cpuCourse(scene.terrain).hash);
         else if (room.watching) status.textContent = "Watching P" + (maker + 1) + " build";
         else
           status.textContent = touchScreen
@@ -2417,7 +2414,7 @@ export async function play(options: PartyOptions = {}) {
       scene.lineUp();
     }
     if (seats[maker].control === "CPU") {
-      const course = cpuCourse(maker, rematches, scene.terrain.seed);
+      const course = cpuCourse(scene.terrain);
       parcel.hidden = input.hidden = undo.hidden = true;
       if (openRace(scene, course.hash)) {
         title.textContent = `Round ${maker + 1}/6 · P${maker + 1} ready`;
@@ -2554,7 +2551,7 @@ export async function play(options: PartyOptions = {}) {
       if (!phrase) return;
       const at = locate(event);
       at.x = Math.max(courseBounds.left, Math.min(courseBounds.right, at.x));
-      at.y = Math.max(ceiling, Math.min(riverbed, at.y));
+      at.y = Math.max(ceiling, Math.min(scene.terrain.riverbed, at.y));
       tap = { id: event.pointerId, x: event.clientX, y: event.clientY, at, phrase };
     });
     field.addEventListener("pointermove", (event) => {
@@ -2728,7 +2725,7 @@ export async function play(options: PartyOptions = {}) {
         (surface.climbPath === "cable" ? "Place both zip line posts over solid ground with room for riders." :
         !surface.round &&
         at.y + surface.h / 2 > bank &&
-        Math.abs(at.x - 500) + surface.w / 2 > gap / 2
+        (at.x - surface.w / 2 < scene.terrain.near || at.x + surface.w / 2 > scene.terrain.far)
           ? "Move the piece higher so it clears the bank."
           : "Leave the banks, start, flag and other pieces clear.");
       return;
@@ -3586,7 +3583,7 @@ export async function play(options: PartyOptions = {}) {
             direction &&
             r.body.linvel().y > 85 &&
             p.y < 330 &&
-            (Math.abs(p.x - 500) < 160 || goal.y < p.y - 48)
+            ((p.x > scene.terrain.near && p.x < scene.terrain.far) || goal.y < p.y - 48)
           )
             up = true;
           // Sprinters stay grounded for the food bonus. Gliders launch at the bank.

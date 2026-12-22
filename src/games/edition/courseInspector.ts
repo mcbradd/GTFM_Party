@@ -6,7 +6,9 @@ export function terrainReceipt(terrain: Terrain) {
   const { generation, seed, start, flag, near, far, path, shelves, ledges } = terrain;
   // Identify the generated geometry even when a revision keeps the same link format.
   // This checksum covers the starting course and excludes maker props and renderer state.
-  const geometry = JSON.stringify([start, flag, near, far, path, shelves, ledges]);
+  const geometry = JSON.stringify([start, flag, near, far, path, shelves, ledges,
+    ...(generation >= 9 ? [terrain.water, terrain.riverbed] : []),
+  ]);
   let checksum = 0x811c9dc5;
   for (let i = 0; i < geometry.length; i++) {
     checksum = Math.imul(checksum ^ geometry.charCodeAt(i), 0x01000193);

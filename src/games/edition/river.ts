@@ -264,7 +264,6 @@ function configure(body: R.RigidBody, idea: Idea) {
 // At 280 units/s, even a late jump (10 grace ticks) and both capsule
 // radii leave the far lip out of reach in one unaided jump. A runner
 // can still climb out from the bed. The real barrier is above the bank.
-const midstream = 500;
 export const walkSpeed = 280;
 export type FirstAscent = {
   tick: number;
@@ -300,7 +299,6 @@ export function riseVelocity(tool: Tool, rise: number, moved: number, t: number,
 const actionReach = 44;
 const physicsStep = 1 / 120;
 const jumpReach = walkSpeed * ((2 * jumpSpeed) / gravity + 10 * physicsStep) + 2 * 14;
-if (gap <= jumpReach) throw new Error("River must exceed unaided jump range");
 
 export function crossingPiece(text: string) {
   const name = text.trim().toLowerCase();
@@ -414,7 +412,11 @@ export function river(
   sandbox = false,
   generation: CourseGeneration = currentCourseGeneration,
 ) {
-  const terrain = generateTerrain(round, bank, gap, undefined, bounds.right >= courseBounds.right, generation);
+  const terrain = generateTerrain(round, bank, gap, undefined, bounds.right >= courseBounds.right, sandbox ? 8 : generation);
+  const { riverbed, water, near, far } = terrain;
+  const midstream = (near + far) / 2;
+  const spanWidth = far - near;
+  if (spanWidth <= jumpReach) throw new Error("River must exceed unaided jump range");
   const sky = terrain.path ? airspace(terrain, bounds, bank, water) : undefined;
   let raceTick = 0;
   const ropes: Line[] = [];
@@ -664,7 +666,7 @@ export function river(
     // Ordinary solids and cargo should appear beside their owner.
     // Small one-way objects (such as a knife) are hand tools in a
     // sandbox. Only send actual spans and watercraft over the channel.
-    const span = sandbox ? idea.oneWay && idea.w >= gap : idea.oneWay || idea.hasMagnet;
+    const span = sandbox ? idea.oneWay && idea.w >= spanWidth : idea.oneWay || idea.hasMagnet;
     if (span || idea.placeOnWater) {
       if (feet >= bank - 140 && pos.x <= terrain.far + 128)
         return { x: midstream, y: idea.fixed ? bank - 16 + idea.h / 2 : bank - 90 };
@@ -1465,7 +1467,7 @@ export function river(
     return Math.abs(to.x - from.x) >= 250 || (staging && fixed && from.y - to.y >= 140);
   }
   function routeError(at: Point, from?: Point, carrier?: Prop) {
-    if (!from && at.x > 325 && at.x < 675)
+    if (!from && at.x > terrain.near - 15 && at.x < terrain.far + 15)
       return "Start above either bank so a splash is recoverable.";
     if (from && !separated(from, at, !carrier || carrier.fixed))
       return staging && (!carrier || carrier.fixed)
@@ -1864,7 +1866,7 @@ export function river(
       const collider = target.body.collider(0);
       if (target.wet || (target.grows && target.hydrated)) wet.add(target);
       if (
-        collider.intersectsShape(riverWater, { x: 500, y: water + 150 }, 0) ||
+        collider.intersectsShape(riverWater, { x: midstream, y: water + 150 }, 0) ||
         (basinWater &&
           creek &&
           collider.intersectsShape(
@@ -2285,9 +2287,9 @@ export function river(
   }
 
   function turnAtBank(prop: Prop) {
-    const x = prop.body.translation().x,
-      edge = Math.min(gap / 2 - 10, prop.w / 2 + 6);
+    const x = prop.body.translation().x;
     const { left, right } = channel(x);
+    const edge = Math.min((right - left) / 2 - 10, prop.w / 2 + 6);
     if ((prop.speed < 0 && x < left + edge) || (prop.speed > 0 && x > right - edge))
       prop.speed *= -1;
   }
@@ -2747,7 +2749,7 @@ export function river(
     integrate(hero.isFixed() ? [] : [hero]);
     return contacts();
   }
-  const riverWater = new R.Cuboid(gap / 2, 150);
+  const riverWater = new R.Cuboid(spanWidth / 2, 150);
   function wakeNearby(notices?: string[]) {
     // Newly awakened instruments start their own wave on the next step.
     if (!props.some((p) => p.sleeping)) return;
@@ -3008,7 +3010,7 @@ export function river(
       // Show the grid during building. At the gun every seat shares the same origin.
       const inset = 20 + 26 * i;
       const x =
-        start.x < 500
+        start.x < midstream
           ? Math.max(bounds.left, Math.min(0, start.x - 135)) + inset
           : Math.min(bounds.right, Math.max(1000, start.x + 116)) - inset;
       r.body.setTranslation({ x, y: bank - 26 }, true);
@@ -3417,16 +3419,16 @@ export function river(
     return chosen && options.includes(chosen) ? chosen : nearest;
   }
   function* switchReturns(item: Prop) {
-    const left = start.x < 500;
+    const left = start.x < midstream;
     const floor = bank - item.h / 2 - 1;
     // Keep the usual landing spots for courses on the original banks.
-    if (start.x >= 0 && start.x <= 1000) {
+    if (terrain.generation < 9 && start.x >= 0 && start.x <= 1000) {
       for (const inset of [235, 70, 155, 285]) yield { x: left ? inset : 1000 - inset, y: floor };
     }
     // A single plank can cover every spot. Search beside the actual spawn
     // on either bank, lifting above low obstacles so gravity can settle it.
-    const min = (left ? bounds.left : 500 + gap / 2) + item.w / 2;
-    const max = (left ? 500 - gap / 2 : bounds.right) - item.w / 2;
+    const min = (left ? bounds.left : terrain.far) + item.w / 2;
+    const max = (left ? terrain.near : bounds.right) - item.w / 2;
     const towardWater = left ? 1 : -1;
     for (let distance = item.w / 2 + 18; distance <= max - min + item.w; distance += 24) {
       for (let y = floor; y >= item.h / 2; y -= 24) {
@@ -5402,7 +5404,7 @@ export function river(
       for (const source of props)
         if (source.perRacer) Object.assign(source, source.perRacer, { perRacer: undefined });
       world.createCollider(
-        R.ColliderDesc.cuboid(gap / 2, 24).setTranslation(midstream, riverbed + 24),
+        R.ColliderDesc.cuboid(spanWidth / 2, 24).setTranslation(midstream, riverbed + 24),
       );
       for (const p of terrain.ledges)
         decks.push(

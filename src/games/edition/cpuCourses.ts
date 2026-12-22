@@ -1,3 +1,5 @@
+import { rangeFor } from "./random";
+import type { generateTerrain } from "./terrain";
 import { bank } from "./river";
 import { coursePiece } from "./words";
 import { courseHash, type RaceLayout } from "./raceLink";
@@ -8,37 +10,34 @@ function onBank(name: string, x: number): RaceLayout[2][number] {
   return [name, x, bank - piece.h / 2];
 }
 
-// Use the same public phrases, placement limits and objectives as a human maker.
-// A numeric marker points to a piece in placement order.
-const courses: { briefing: string; layout: [RaceLayout[1], RaceLayout[2]]; switches?: boolean }[] =
-  [
-    {
-      briefing: "Cross the river and collect the parcel on the quay.",
-      layout: [[805, 290], []],
-    },
-    {
-      briefing: "Ring the bell with E, Enter or gamepad X before the flag.",
-      switches: true,
-      layout: [null, [onBank("fixed tiny triggered bell", 228)]],
-    },
-    {
-      briefing: "Dodge the dragon over the river.",
-      layout: [null, [["left dragon", 620, 269]]],
-    },
-    {
-      briefing: "Jump for the parcel above the crate, then reach the flag.",
-      layout: [0, [onBank("fixed tiny crate", 250)]],
-    },
-    {
-      briefing: "Collect the parcel on the far bank before the flag.",
-      layout: [[728, 268], [onBank("fixed tiny crate", 242)]],
-    },
-  ];
-
-export function cpuCourse(maker: number, rematches: number, seed = maker) {
-  const course = courses[(maker - 1 + rematches + courses.length) % courses.length];
-  return {
-    hash: courseHash([seed, ...course.layout], course.switches),
-    briefing: course.briefing,
-  };
+// The same seed must admit the same layout on any maker turn. Keep the
+// device and cargo clear of the spawn and the parcel before the first
+// obstacle. The maker uses the ordinary placement and switch rules.
+export function cpuCourse(terrain: ReturnType<typeof generateTerrain>) {
+  const { seed, near, far, start } = terrain;
+  const draw = rangeFor(seed, 10);
+  const task = draw(0, 4);
+  const quay = draw(start.x + 82, near - 64);
+  const landing = Math.min(...terrain.path!.solids.map(p => p.x), terrain.path!.creek.left);
+  const parcelX = draw(far + 64, Math.min(far + 154, landing - 38));
+  function course(briefing: string, parcel: RaceLayout[1], pieces: RaceLayout[2], switches = false) {
+    return { hash: courseHash([seed, parcel, pieces], switches), briefing };
+  }
+  switch (task) {
+    case 0:
+      return course("Cross the river and collect the parcel on the quay.",
+        [parcelX, bank - draw(27, 40)], []);
+    case 1:
+      return course("Ring the bell with E, Enter or gamepad X before the flag.",
+        null, [onBank("fixed tiny triggered bell", quay)], true);
+    case 2:
+      return course("Dodge the dragon over the river.",
+        null, [["left dragon", draw(near + 80, far - 35), bank - draw(49, 74)]]);
+    case 3:
+      return course("Jump for the parcel above the crate, then reach the flag.",
+        0, [onBank("fixed tiny crate", quay)]);
+    default:
+      return course("Collect the parcel on the far bank before the flag.",
+        [parcelX, bank - draw(42, 55)], [onBank("fixed tiny crate", quay)]);
+  }
 }

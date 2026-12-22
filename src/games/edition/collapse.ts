@@ -1,3 +1,5 @@
+import { rangeFor } from "./random.ts";
+
 // Equal pitch on both axes. Only local socket rules and corner clearances
 // constrain the field. There is no path search or sequence of objectives.
 export const pitch = 375;
@@ -118,10 +120,16 @@ export function field(
   bank: number,
   mill: number,
   bed: (x: number, half: number) => number,
-  tower: { upperOffset: number; landingWidth: number },
+  tower: { upperOffset: number; landingWidth: number; procedural: boolean },
 ) {
   const shelves: Shelf[] = [];
   const below: Shelf[] = [];
+  const draw = rangeFor(seed, 7);
+  const bedrock = rangeFor(seed, 8);
+  // Slide whole columns, keeping the paired road and each load path aligned.
+  const shifts = Array.from({ length: size }, (_, i) =>
+    tower.procedural && i > 0 && i < 7 ? bedrock(-16, 16) : 0);
+
   // Each column carries a load through a spine shared by every socket.
   // A double-width deck needs independent left and right abutments.
   for (const [i, domain] of collapse(seed).entries()) {
@@ -134,9 +142,11 @@ export function field(
     if (!kind || kind === "air" || kind === "right") continue;
     const col = i % size;
     const first = i < size * 2;
-    const x = col === 7 ? mill + 218 + (first ? 0 : tower.upperOffset) : Math.round((col + 0.5) * pitch);
+    const x = col === 7 ? mill + 218 + (first ? 0 : tower.upperOffset) : Math.round((col + 0.5) * pitch) + shifts[col];
     const jitter = ((Math.imul(seed + 37 * i, 0x45d9f3b) >>> 16) % 97) - 48;
-    const y = bank - Math.floor(i / size) * pitch + (kind === "mill" || col === 7 ? 0 : jitter);
+    const level = Math.floor(i / size);
+    const offset = col !== 7 ? jitter : tower.procedural && kind !== "mill" ? draw(-10, 10) : 0;
+    const y = bank - level * pitch + offset;
     const halfWidth = bearingHalf[kind];
     function support(column: number, at: number): Bearing {
       const p = below[column];
@@ -164,11 +174,13 @@ export function field(
     const base = support(col, x);
     switch (kind) {
       case "mill":
-        add(kind, x, y, 560, [base]);
+        add(kind, x, y, tower.procedural ? draw(264, 290) * 2 : 560, [base]);
         break;
-      case "left":
-        below[col + 1] = add(kind, x + 187, y, 710, [base, support(col + 1, x + 374)]);
+      case "left": {
+        const other = x + 374 + shifts[col + 1] - shifts[col];
+        below[col + 1] = add(kind, (x + other) / 2, y, 710, [base, support(col + 1, other)]);
         break;
+      }
       case "arch":
         add(kind, x, y + 32, 284, [base]);
         add(kind, x, y - 112, 144, [support(col, x)]);
@@ -183,7 +195,7 @@ export function field(
         break;
       }
       case "viaduct":
-        add(kind, x, y + 54, first ? tower.landingWidth : 368, [base]);
+        add(kind, x, y + 54, first ? tower.landingWidth : tower.procedural ? draw(182, 196) * 2 : 368, [base]);
         break;
       case "crag":
         add(kind, x, y + 54, 280 + (jitter % 22) * 2, [base]);
@@ -196,7 +208,8 @@ export function field(
 // The entrance still needs a creation. Above it the arch piers carry
 // alternating short stone corbels and wider timber work platforms. Both
 // sides meet the main deck. No path or player assignment is stored.
-export function galleries(shelves: Shelf[], seed: number) {
+export function galleries(shelves: Shelf[], seed: number, procedural = false) {
+  const draw = rangeFor(seed, 9);
   const platforms: Shelf[] = [];
   for (const cap of shelves) {
     if (cap.kind !== "viaduct" && cap.kind !== "mill") continue;
@@ -209,7 +222,7 @@ export function galleries(shelves: Shelf[], seed: number) {
       const count = Math.ceil(height / 75) + (short ? 0 : 1);
       for (let step = 1; step < count; step++) {
         const pier = b.x + side * 120;
-        const width = short ? 80 : 138;
+        const width = procedural ? (short ? draw(40, 45) : draw(65, 72)) * 2 : short ? 80 : 138;
         const offset = (short ? 42 : 20) + ((variant >>> (step * 3)) % 6);
         const x = pier + (step % 2 ? offset : -offset) * side - width / 2;
         const y = b.floor - Math.round(step * height / count);

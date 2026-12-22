@@ -13,8 +13,7 @@ for (const lowShelf of [true, false]) {
     lowShelf ? close.ledges : [...close.ledges, step],
   ), /beyond running and jumping/);
 }
-for (const seed of [53, 294336, 294337, mapSeedCount - 1, ...Array.from({ length: 24 }, (_, i) => i)]) {
-  const t = generateTerrain(seed, bank, gap);
+function checkTower(t, seed) {
   const tower = t.shelves.filter(s => s.kind === "viaduct" || s.kind === "mill");
   assert.ok(bank - tower[0].y > 300);
   assert.ok(!t.shelves.some(p => p.y > bank - 150), "no walk-up from the bank");
@@ -38,18 +37,22 @@ for (const seed of [53, 294336, 294337, mapSeedCount - 1, ...Array.from({ length
     }
     assert.notEqual(...costs, "distinct jump costs per side");
   }
+}
+for (const seed of [53, 294336, 294337, mapSeedCount - 1, ...Array.from({ length: 24 }, (_, i) => i)]) {
+  checkTower(generateTerrain(seed, bank, gap), seed);
   for (const generation of [6,7])
     assert.ok(!generateTerrain(seed, bank, gap, undefined, true, generation).shelves.some(p => p.kind === "balcony"));
 }
 console.log("Both sides of all six bays reachable after the first launch. Old geometries preserved.");
 
 // For a movement or geometry change, exercise the admission check on
-// every current room/maker combination and report the smallest margin.
+// every supported seed and report the smallest margin.
 if (process.argv.includes("--all-seeds")) {
   let leastSeparation = Infinity;
   let example;
   for (let seed = 0; seed < mapSeedCount; seed++) {
     const t = generateTerrain(seed, bank, gap);
+    checkTower(t, seed);
     const separation = Math.min(bank, ...t.path.solids.map(p => p.y)) -
       Math.max(...t.shelves.map(p => p.y), ...t.ledges.map(p => p.y));
     if (separation < leastSeparation) {

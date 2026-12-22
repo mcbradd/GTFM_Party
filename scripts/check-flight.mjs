@@ -10,9 +10,9 @@ const server = await createServer({
   appType: "custom",
 });
 try {
-  const { river, courseBounds, bank, water, riverbed } = await server.ssrLoadModule("/src/games/edition/river.ts");
-  const start = (seed = 1) => {
-    const s = river(undefined, undefined, undefined, courseBounds, seed);
+  const { river, courseBounds, bank } = await server.ssrLoadModule("/src/games/edition/river.ts");
+  const start = (seed = 1, generation) => {
+    const s = river(undefined, undefined, undefined, courseBounds, seed, false, generation);
     s.lineUp();
     s.startRace();
     return s;
@@ -102,10 +102,11 @@ try {
   const { coursePiece } = await server.ssrLoadModule("/src/games/edition/words.ts");
   // On seed 113910 P4 landed with the capsule supported just past the
   // lip after a jet launch. The center ray alone still reported the bank.
-  {
-    const s = start(113910);
+  for (const version of [8, undefined]) {
+    const s = start(113910, version);
     const r = s.racers[3];
-    const lip = s.terrain.shelves.find(p => p.kind === "balcony" && p.x === 3107 && p.y === -151);
+    const lip = s.terrain.shelves.find(p => p.kind === "balcony" &&
+      (version === 8 ? p.x === 3107 && p.y === -151 : p.rigidity === 10));
     r.body.setTranslation({ x: lip.x - 5, y: lip.y - 23.1 }, true);
     s.race(s.racers.map(() => idle));
     assert.equal(r.rested, lip.y, "Foot contact at a stone lip must register the correct floor");
@@ -119,12 +120,21 @@ try {
   }
   // On this course the last timber projects beyond the next deck on
   // opposite sides of two galleries. A vertical jump alone lands back on it.
-  {
-    const s = start(294336);
-    const edges = [
+  for (const version of [8, undefined]) {
+    const s = start(294336, version);
+    const edges = version === 8 ? [
       { seat: 0, x: 3188, timber: -314, cap: -376 },
       { seat: 5, x: 2769, timber: -1064, cap: -1126 },
-    ];
+    ] : [-1, 1].map((side, i) => {
+      for (const cap of s.terrain.shelves.filter(p => p.kind === "viaduct")) {
+        const lip = side === -1 ? cap.x : cap.x + cap.width;
+        const x = lip + side * 3;
+        const timber = s.terrain.shelves.find(p => p.kind === "balcony" && p.rigidity === 8 &&
+          p.y > cap.y && p.y - cap.y <= 75 && x > p.x && x < p.x + p.width);
+        if (timber) return { seat: i * 5, x, timber: timber.y, cap: cap.y };
+      }
+      throw Error("Fixture needs an overhang on side " + side);
+    });
     for (const { seat, x, timber, cap } of edges) {
       const deck = s.terrain.shelves.find(p => p.kind === "viaduct" && p.y === cap);
       assert.ok(x < deck.x || x > deck.x + deck.width);
@@ -148,6 +158,7 @@ try {
   }
   {
     const s = start();
+    const { water, riverbed } = s.terrain;
     const { castLine } = airspace(s.terrain, courseBounds, bank, water);
     const from = { x: -180, y: 295 }, to = { x: 26, y: 67 };
     assert.equal(castLine(from, to, [], false, 0), undefined);
@@ -399,7 +410,7 @@ try {
   {
     const s = start(0);
     const r = s.racers[0];
-    const x = s.terrain.mill + 350;
+    const x = s.terrain.mill + s.terrain.upperOffset + 350;
     r.body.setTranslation({ x, y: bank - 24 }, true);
     s.drop(coursePiece("climbing chalk"), { x, y: bank - 24 });
     assert.ok(s.buildCrossing(0, "equip fan"));

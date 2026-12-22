@@ -69,8 +69,10 @@ export function galleryStep(scene: Race, seat: number, route?: Route) {
     const current = terrain.shelves.find(s => s.kind === "balcony" && s.y === r.rested &&
       sideOf(center(s)) === side);
     if (!current) return;
-    if (Math.abs(p.y + 24 - current.y) <= 2 &&
-        (p.x < current.x || p.x > current.x + current.width) && Math.abs(r.body.linvel().y) < 16) {
+    // Step fully onto the stone before steering toward the opposite lip.
+    // At the capsule edge, reversing on the takeoff tick can lose support.
+    if (Math.abs(p.y + 24 - current.y) <= 5 &&
+        (p.x < current.x + 14 || p.x > current.x + current.width - 14) && Math.abs(r.body.linvel().y) < 120) {
       const delta = center(current) - p.x;
       return { direction: Math.sign(delta), delta, side, jump: false, steer: false };
     }
