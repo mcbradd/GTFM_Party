@@ -1176,6 +1176,12 @@ export async function play(options: PartyOptions = {}) {
       const open = document.createElement("a");
       open.href = "?studio" + entry.course;
       open.textContent = "Open " + title;
+      open.onclick = (event) => {
+        if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey && open.href === location.href) {
+          event.preventDefault();
+          location.reload();
+        }
+      };
       const clear = document.createElement("button");
       clear.textContent = "Clear";
       clear.setAttribute("aria-label", "Clear " + title);
@@ -1438,7 +1444,13 @@ export async function play(options: PartyOptions = {}) {
         }
         last = performance.now();
         requestAnimationFrame(frame);
-      }, changeSeat, { title: gameProduct, crew, home: location.pathname, routes: options.routes })
+      }, changeSeat, {
+        title: gameProduct,
+        crew,
+        home: location.pathname,
+        routes: options.routes,
+        onSeatLost: clearSeatInputs,
+      })
     : undefined;
   const viewedSeat = () => (room?.watching ? maker : (room?.seat ?? 0));
   const portrait = landscapePrompt(
@@ -1615,12 +1627,17 @@ export async function play(options: PartyOptions = {}) {
     seat.card.hidden = !active;
     seat.card.classList.toggle("mine", i === room!.seat);
     seat.nextCargo = seat.nextDevice = seat.use = seat.take = seat.up = seat.down = seat.jumpButton = false;
+    clearSeatInputs(i);
+    get("#sandboxCount").textContent = seats.filter((s) => s.control).length + "/6";
+  }
+  function clearSeatInputs(i: number) {
     masks[i] = neutral;
     lastQueued[i] = ticks;
     lastSample[i] = -1;
+    offsets[i] = NaN;
+    bestTrip[i] = Infinity;
     for (const changes of queued.values()) changes.delete(i);
     for (const row of targets) row[i] = neutral;
-    get("#sandboxCount").textContent = seats.filter((s) => s.control).length + "/6";
   }
   function broadcast(packet: unknown[]) {
     historyLog?.record(packet);
@@ -1696,7 +1713,7 @@ export async function play(options: PartyOptions = {}) {
     return true;
   }
   function publishPreview(now: number) {
-    if (!room || room.seat !== maker || pending || now < previewTime) return;
+    if (!room || room.replaying || room.seat !== maker || pending || now < previewTime) return;
     previewTime = now + 120;
     const hash = new URL(raceLink(scene)).hash;
     const edited = remaining > 0;
@@ -1708,6 +1725,7 @@ export async function play(options: PartyOptions = {}) {
     else receive(0, packet);
   }
   function submitCourse() {
+    if (room?.replaying) return;
     if (!room) return start();
     if (pending || room.seat !== maker || phase !== "build") return;
     const hash = new URL(raceLink(scene)).hash;
@@ -1926,7 +1944,7 @@ export async function play(options: PartyOptions = {}) {
   }
 
   function updateControls() {
-    if (!room || room.watching || demo || catchingUp) return;
+    if (!room || room.watching || room.replaying || demo || catchingUp) return;
     const mask = onlineKeys.reduce(
       (n, codes, i) => n | (codes.some((code) => held(code) || taps.has(code)) ? 1 << i : 0),
       (document.activeElement === crossingInput ? typingBit : 0) |
@@ -2065,8 +2083,15 @@ export async function play(options: PartyOptions = {}) {
       if (kind === "start") return startSharedCourse(value);
       // Validate P1's own preview without replacing the editor or its undo history.
       const ownPreview = room.seat === maker;
-      if (ownPreview && !host) return;
-      if (!loadLayout(value, ownPreview)) return;
+      if (ownPreview && !host && !room.replaying) return;
+      if (!loadLayout(value, ownPreview && !room.replaying)) return;
+      if (room.replaying && ownPreview) {
+        edits.length = 0;
+        for (const prop of scene.props) edits.push(() => scene.remove(prop));
+        if (scene.snackGoal) edits.push(() => (scene.snackGoal = 0));
+        if (scene.requireSwitch) edits.push(() => (scene.requireSwitch = false));
+        if (scene.parcel) edits.push(() => scene.setParcel());
+      }
       if (host) {
         const edited = values[0] === true || (acceptedPreview !== "" && acceptedPreview !== value);
         acceptedPreview = value;
@@ -2162,6 +2187,7 @@ export async function play(options: PartyOptions = {}) {
         input.hidden = true;
         if (!room.seat && seats[maker].control === "CPU")
           startSharedCourse(cpuCourse(maker, rematches, scene.terrain.seed).hash);
+        else if (room.watching) status.textContent = "Watching P" + (maker + 1) + " build";
         else
           status.textContent = touchScreen
             ? "Move with the arrows. Jump or drop through platforms."
@@ -2498,6 +2524,7 @@ export async function play(options: PartyOptions = {}) {
     return layout;
   }
   function place(at: Point) {
+    if (room?.replaying) return;
     pos = at;
     if (aiming) {
       const carrier = scene.carrierAt(pos);
@@ -3031,7 +3058,7 @@ export async function play(options: PartyOptions = {}) {
     }
   };
   window.onkeydown = (e) => {
-    if (room?.watching) return;
+    if (room?.watching || room?.replaying) return;
     if (e.target === buildButton && e.code === "Space") return;
     if (e.target instanceof Element && e.target.closest("#raceRoom, #scoreNow, #endRace, #exitSandbox, #studioLibrary")) return;
     if (catchingUp) return;
@@ -3122,9 +3149,7 @@ export async function play(options: PartyOptions = {}) {
         pending.push("items " + r.assists.size + "/" + required);
       return pending.join(" + ") || "flag";
     });
-    const record = { url: opening, finishes: seats.map((s) => s.finish), missed };
-    rounds.push(record);
-    if (studio) options.onResult?.(record);
+    rounds.push({ url: opening, finishes: seats.map((s) => s.finish), missed });
     if (!room)
       checkpoint(
         rounds,
@@ -3528,6 +3553,7 @@ export async function play(options: PartyOptions = {}) {
           pieceId(i, r.mode?.item ?? r.target),
           pieceId(i, r.mode ? r.target : (r.cargo?.item ?? r.nearby))];
       if (!sandbox && r.finished) seats[i].finish ??= ticks;
+      if (studio && i === 0 && seats[i].finish === ticks) options.onStudioFinish?.(opening, ticks);
     });
   }
   let last = performance.now();

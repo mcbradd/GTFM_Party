@@ -1,4 +1,3 @@
-import type { RoundRecord } from "./raceHistory";
 import type { courier } from "./couriers";
 
 declare const __BUILD__: {
@@ -22,5 +21,5 @@ export type PartyOptions = {
     portrait: (seat: number) => string;
     draw?: typeof courier;
   };
-  onResult?: (record: RoundRecord) => void;
+  onStudioFinish?: (opening: string, tick: number) => void;
 };
