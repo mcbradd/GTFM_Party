@@ -27,6 +27,7 @@ import { propArt } from "./illustrations/propArt";
 import { marineArt } from "./illustrations/marine";
 import { finishProp, fullProp } from "./illustrations/finishing";
 import { focusedTag } from "./itemIdentity";
+import { landscapeBack, landscapeFront } from "./landscapeArt";
 import { courier, millwater, pressColors } from "./millwater";
 import type { PartyOptions } from "./product";
 import { drawItem } from "../../chibinauts/art/items";
@@ -4143,7 +4144,11 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
   ) => {
     if (edition?.reduced) time = 0;
     const { water } = scene.terrain;
-    millwater(c, scene.terrain, time, !!edition);
+    const land = scene.terrain.landscape;
+    const positions = land ? scene.racers.filter(r => !r.finished).map(r => r.body.translation()) : [];
+    const solved = scene.racers[edition?.seat ?? 0]?.solved;
+    if (land) landscapeBack(c, land, time, positions, scene.ecology.nodes, solved);
+    else millwater(c, scene.terrain, time, !!edition);
     if (edition?.chalkEdit) {
       const { center, bag, floor } = edition.chalkEdit;
       const unit = Math.max(1, edition.pixel ?? 1);
@@ -4923,7 +4928,7 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
           return;
         }
         // Wading retains equipment and progress.
-        const wet = edition.reduced ? 0 : Number(r.body.translation().y > water - 8);
+        const wet = edition.reduced ? 0 : Number(land ? r.swimming : r.body.translation().y > water - 8);
         const p = r.body.translation();
         // A launch spends its inventory slot immediately. Only the motion
         // owns the source until landing, cancellation or loss of contact.
@@ -5006,7 +5011,7 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
             expedition(c, i, { x: 0, y: -24 }, -1, 0, wet, true);
             c.restore();
           } else {
-            const motion = rise?.item.climbingChalk ? "chalk"
+            const motion = r.gripping ? "grip" : rise?.item.climbingChalk ? "chalk"
               : role === "climb" ? "grip"
               : role === "step" || r.tether?.hit ? "climb"
               : !grounded && !r.mode && !scene.staging ? "jump" : undefined;
@@ -5037,6 +5042,7 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
         if (i !== edition?.seat) drawRacer(i);
       }
       if (edition?.seat !== undefined) drawRacer(edition.seat);
+      if (land) landscapeFront(c, land, time, positions, scene.ecology.nodes, solved);
       const camera = c.getTransform();
       // Keep numbers readable when the leaders span many floors. Size
       // the marker collision boxes in the same world units as the paint.
@@ -5044,7 +5050,7 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
       const tags = raceTags(scene, markers, edition?.tagTop, {
         left: Math.max(scene.bounds.left, -camera.e / camera.a),
         right: Math.min(scene.bounds.right, (c.canvas.width - camera.e) / camera.a),
-        bottom: Math.min(480, (c.canvas.height - camera.f) / camera.d),
+        bottom: Math.min(land?.bottom ?? 480, (c.canvas.height - camera.f) / camera.d),
       }, unit);
       for (const tag of tags) {
         keepClear.push(tag, { x: tag.p.x, y: tag.p.y, left: 36, right: 36, height: 46 });
