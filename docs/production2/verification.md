@@ -36,6 +36,9 @@ build runs these focused diagnostics before publishing.
 
 * `node scripts/check-round-maps.mjs` compares individual generated features
   on 256 seeds with the same legacy maker index and freezes prior receipts.
+  It also compares the actual pattern of supports across 1,024 seeds,
+  rejecting the retired crag, pine, crag start, a dominant pattern,
+  a fixed tower height or insufficient variation in obstacle order.
 * `node scripts/check-millwater.mjs` checks the banks, movement limits,
   supported structures, launch access and summit. For generator changes run
   this and `node scripts/check-galleries.mjs` with `--all-seeds` to exercise
@@ -48,7 +51,9 @@ different values before joining. Each device's reported seed and geometry
 must agree with regenerated terrain before building and after racing. Check
 Ready, exports, scores, six different automatic draws and the rematch.
 `node scripts/check-map-seed.mjs` separately controls browser entropy for
-lock, one-shot, repeat, explicit replay and rematch cases. Set `SITE` and
+lock, one-shot, repeat, explicit replay and rematch cases. It tests a
+focused seed edit through refresh, a stale lobby, and landscape Demo
+restarts that return to seed 1 after checking 2 and 8. Set `SITE` and
 `RELEASE_SHA` for Pages or run it after a local build.
 `node scripts/check-map-scenery.mjs` compares isolated canvas layers at the
 same time, revisiting a seed before and after cache eviction. The accelerated

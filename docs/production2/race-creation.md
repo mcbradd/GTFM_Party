@@ -74,8 +74,9 @@ credit, and the rendered HUD. The following challenges changed the checks.
   Compare the highest low surface, including rocks, to the lowest elevated
   landing, including ledges. Use the greater of step plus jump apex and
   recovery apex, with four units of contact margin. Generation 8 had a minimum
-  separation of 157 on seed 53. [Generation 9](round-maps.md) has 155
-  on seed 467 against about 140.62 required. Insert a
+  separation of 157 on seed 53. Generation 9 had 155 on seed 467.
+  [Generation 10](round-maps.md) has 205 on seed 46 against about 140.62
+  required. Insert a
   low shelf or ledge that would pass a bank-only check and reject it.
 * **Could someone else build the whole route?** Yes. The finish also
   requires distinct keys tied to the racer's own accepted, used items

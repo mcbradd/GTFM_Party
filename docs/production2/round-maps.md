@@ -22,6 +22,22 @@ build budget, word claims, clock, three personal uses or scoring rules.
   water, construction and recovery. Changing just the generator would
   separate visible terrain from what the racers can touch.
 
+## Why the generation 9 fix missed the reported layout
+
+On deployed revision 6b1d9f42, enter a seed while Demo is running and
+refresh without leaving the field. The browser can skip the change event
+and start the older saved value. A previously opened lobby could also
+overwrite a more recent preference. Closing the field first avoided one
+problem, but even successful edits often looked identical.
+
+Of 1,024 consecutive generation 9 seeds, 908 had seed 1’s opening pattern.
+The first three supports were forced to be crag, pine, crag. The route was
+always a river followed by the same three sections in one of two orders,
+then a seven-storey tower. Checking widths and offsets missed those fixed
+choices. The generation 10 acceptance checks below reject this layout on
+every fresh seed, including a deliberate request for 1. Keep the original
+screenshot private.
+
 ## 1. Choose the seed once
 
 Only the authority (host, Solo or Demo, or the standalone builder) draws at
@@ -36,6 +52,14 @@ until changed or unlocked. Changes apply to future maps. An explicit saved
 course or remix uses its own seed and generation, independent of preferences.
 Do not silently reapply a launch link on rematch.
 
+Save valid numeric input even before blur. An invalid edit cannot commit
+a partial number. An idle lobby must observe newer preferences. In Demo,
+open **Seed**, enter a value and press **Restart demo** to start round one
+immediately with a clean scoreboard. Clearing the field requests a new
+draw. Restart supersedes the opening replay. Hold automatic handoff while
+the inspector is open. The six-player lobby never exposes the Demo restart
+to a player in an ongoing shared race.
+
 Send the resolved integer with begin and ordered advances. Validate before
 changing worlds. Followers, spectators, recovered seats, previews, edits,
 Ready, play, results and export reuse the agreed course. No local rerolls.
@@ -45,8 +69,8 @@ leave its source intact. Leave shared sandbox behavior alone.
 
 ## 2. Generate the complete map
 
-Generation 9 uses the environment rules and full seed. Keep generations
-6–8 reproducible for old links. Reuse the existing
+Generation 10 uses the environment rules and full seed. Keep generations
+6–9 reproducible for old links. Reuse the existing
 [tiled constraint solver](https://github.com/mxgmn/WaveFunctionCollapse)
 and independent seeded choices for each subsystem. The same inputs must
 rebuild the same map regardless of room, maker, viewport, draw order, other
@@ -54,14 +78,24 @@ maps, frame time or device. Animation can advance without changing layout.
 Human edits remain authored data and travel with the course.
 
 * Generate the common spawn, near and far banks, channel span, waterline
-  and bed, creek position and width, grounded timber and stepped rocks,
-  section order and run-out into the mill. Maintain jump and recovery
-  limits and room for normal crossings. Keep a continuous bed.
+  and bed. Keep 175 or more units of approach and the far shore within
+  530 of the start, with a 264–342 unit channel. Cut two to four submerged
+  treads into each shore. Let a recovery jump register during a step, even
+  when the player's input arrives several ticks after the cue. Keep the water
+  deep enough below the deck for a surfing racer to recover. Keep a continuous
+  floor. Reserve dry landing space. Shuffle a 610–790 unit creek and two to
+  four timber or rock obstacles. Budget their gaps and widths against the
+  distance to the generated mill before placing them.
 * Vary the field, foundations, tree and rock details, mill placement, tier
   dimensions, supported balcony paths, summit steps and flag. Keep the
   8 × 8 lattice, 375 pitch, flight valley, load paths, 710 road, 144 ladder
   step, quay datum, physical material rules and four named layers.
-  These are environment and movement constraints. Both upper paths must
+  Open an entire column beside the starting grip. Allow the arch and
+  road to move, including ground without a trestle in the river. Choose
+  four to seven storeys and a mill location with room for every bearing.
+  Use each actual roof and pier position in play and diagnostics. A racer
+  finding chalk on a balcony can continue to a supported pier.
+  Both upper paths must
   work after the unaided gap without free movement or a mandatory word.
 * Generate CPU maker objectives and placements from the seeded environment
   using normal word and placement rules. Bind physics, water effects,
@@ -111,6 +145,15 @@ game. These cases changed the implementation and its checks.
   Hold the old maker index constant. Hold geometry and camera fixed when
   testing texture variation. Revisit the first field after other seeds
   evict it. Test actual water edges against pixels in both channels.
+* **Could a new number still produce the old screenshot?** Compare the
+  occupied columns and support kinds in the starting view, ignoring material
+  colors, small position changes and individual dimensions. Require
+  at least 36 opening patterns across 1,024 seeds, no pattern over 25%, at
+  least 12 obstacle orders, four tower heights and three finish zones.
+  Reject the old first three foundations outright. Measure the amount of
+  opaque foreground in front of the harbor. Exercise actual phone-sized
+  Demo restarts through 1, 2, 8 and 1, comparing the generated field
+  with the terrain inspector each time.
 * **Will an arbitrary maker fit an arbitrary map?** The old second maker's
   parcel landed inside the log on seed zero. Twelve of 216 seed and seat
   combinations failed admission. Give generated makers the actual field,

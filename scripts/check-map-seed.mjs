@@ -44,31 +44,43 @@ async function demoControls() {
   await phone.reload();
   assert.equal(await inspect(), 1001, "Refresh must retain the focused seed edit");
   await lock.uncheck();
+  await lobby.bringToFront();
+  const stale = lobby.locator("#devPanel .map-seed-settings input[type=number]");
+  await stale.fill("1");
+  await phone.bringToFront();
   await field.fill("123456");
-  await lobby.waitForFunction(() =>
-    document.querySelector("#devPanel .map-seed-settings input[type=number]").value === "123456");
+  await lock.check();
+  await restart.tap();
+  assert.equal(await inspect(), 123456);
+  assert.ok(await stale.evaluate(el => el === document.activeElement));
+  await lobby.bringToFront();
   await lobby.click("#demo");
   await lobby.click("#inspectTerrain");
   assert.equal(await lobby.innerText("#terrainMapSeed"), "123456");
+  assert.ok(await lobby.locator("#terrainSeedControls input[type=checkbox]").isChecked());
   await lobby.close();
+  await lock.uncheck();
   await field.fill(String(mapSeedCount));
   await restart.tap();
   assert.ok(await field.isVisible(), "Invalid seed cannot restart Demo");
-  // Photo 1. Repeat the actual landscape restart and verify geometry,
-  // including the same seed after intervening maps.
-  await phone.setViewportSize({ width: 804, height: 368 });
-  for (const seed of [1, 2, 8, 1]) {
-    await field.fill(String(seed));
-    await restart.tap();
-    assert.equal(await inspect(), seed);
-    assert.equal(await field.inputValue(), "");
-  }
   await field.fill("0");
   await restart.tap();
   assert.equal(await inspect(), 0);
   assert.equal(await field.inputValue(), "", "A restart consumes the one-shot seed");
   await restart.tap();
   assert.notEqual(await inspect(), 0, "Blank unlocked restart must draw a fresh seed");
+  // Photo 1. Repeat the actual landscape restart and verify geometry,
+  // including the same seed after intervening maps.
+  await phone.setViewportSize({ width: 804, height: 368 });
+  url.searchParams.delete("portrait");
+  await phone.goto(url.href);
+  await inspect();
+  for (const seed of [1, 2, 8, 1]) {
+    await field.fill(String(seed));
+    await restart.tap();
+    assert.equal(await inspect(), seed);
+    assert.equal(await field.inputValue(), "");
+  }
   await context.close();
 }
 

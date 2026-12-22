@@ -88,7 +88,7 @@ integration. These challenges changed the design and the evidence.
   Validate the original layout, then revalidate the migrated pieces and
   goal against the [current generator](round-maps.md) before racing in a room. Reject any invalid
   layout visibly and leave the source link intact. The browser check imports
-  a bell and its switch requirement from versions 6, 7 and 8.
+  a bell and its switch requirement from versions 6, 7, 8 and 9.
 
 ## Repeatable evidence
 
