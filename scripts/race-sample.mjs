@@ -4,7 +4,8 @@ import { chromium } from "playwright";
 import { writeFileSync, appendFileSync, mkdirSync } from "node:fs";
 import assert from "node:assert/strict";
 // PHOTO_PROOF=1 node scripts/race-sample.mjs photo-1
-// The first map in room 49056 is 294336, the reproduced six-chalk case.
+// Reproduce six fixed maps starting at 294336 for Photo 1. The instrumented
+// sampler controls map draws separately from the room's CPU typing seed.
 const photoProof = process.env.PHOTO_PROOF === "1";
 const [tag = "sample", countArg = photoProof ? "6" : "100", startArg = "0"] =
   process.argv.slice(2);
@@ -52,6 +53,9 @@ await build({
       name: "measure-races",
       enforce: "pre",
       transform(s, id) {
+        if (id.endsWith("/mapSeed.ts"))
+          return inject(s, "function drawMapSeed() {",
+            "function drawMapSeed() { return globalThis.sampleProfile++;");
         if (id.endsWith("/raceRoom.ts"))
           return inject(
             s,
@@ -219,7 +223,7 @@ async function match(seed, n, realtime = false) {
   try {
     await page.addInitScript(
       ([seed, realtime]) =>
-        Object.assign(globalThis, { sampleSeed: seed, realtime }),
+        Object.assign(globalThis, { sampleSeed: seed, sampleProfile: seed * 6, realtime }),
       [seed, realtime],
     );
     const done = new Promise((resolve, reject) => {

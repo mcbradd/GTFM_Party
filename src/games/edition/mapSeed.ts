@@ -27,17 +27,50 @@ function write(preference: SeedPreference) {
   }
 }
 
-// Resolve once on the authority starting a fresh map. A locked Automatic
-// preference captures the first generated profile and holds it exactly.
-export function takeMapSeed(generated: number) {
-  const preference = read();
-  if (preference.locked) {
-    const seed = preference.seed ?? generated;
-    if (preference.seed === undefined) write({ seed, locked: true });
-    return seed;
+const recentKey = "gtfm.recent-map-seeds";
+const historyLength = 12;
+function recentSelections(): number[] {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(recentKey) ?? "[]");
+    if (Array.isArray(saved)) return saved.slice(-historyLength).filter(isCourseProfile);
+  } catch {
+    // Storage may be disabled for this tab.
   }
-  if (preference.seed !== undefined) write({ locked: false });
-  return preference.seed;
+  return [];
+}
+const recent = recentSelections();
+
+function drawMapSeed() {
+  // Drop the incomplete final range before taking a remainder. Bound the
+  // work even if a faulty entropy source returns identical words forever.
+  const limit = 2 ** 32 - (2 ** 32 % mapSeedCount);
+  const values = crypto.getRandomValues(new Uint32Array(8));
+  for (const value of values) {
+    const seed = value % mapSeedCount;
+    if (value < limit && !recent.includes(seed)) return seed;
+  }
+  let seed = values[0] % mapSeedCount;
+  while (recent.includes(seed)) seed = (seed + 1) % mapSeedCount;
+  return seed;
+}
+
+// Only the authority selects a new map. Opening a saved course preserves
+// pending preferences. Atlas is an explicit alternative to Automatic.
+export function takeMapSeed({ replay, route }: { replay?: number; route?: number } = {}) {
+  const preference = read();
+  const seed = replay ?? preference.seed ?? route ?? drawMapSeed();
+  if (replay === undefined) {
+    if (preference.locked && preference.seed === undefined) write({ seed, locked: true });
+    else if (!preference.locked && preference.seed !== undefined) write({ locked: false });
+  }
+  recent.push(seed);
+  if (recent.length > historyLength) recent.shift();
+  try {
+    sessionStorage.setItem(recentKey, JSON.stringify(recent));
+  } catch {
+    // The in-memory window still spans all rounds and rematches on this page.
+  }
+  return seed;
 }
 
 export function mapSeedControls(container: HTMLElement) {
