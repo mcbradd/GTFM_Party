@@ -1,0 +1,22 @@
+{
+  "protocolSha256": "25c792ee53d927b3c55bc332b28ef52763a1f16b943fac5c8bcb4c4a8065c383",
+  "specSha256": "4c083b728aaf4aebd5e3c5028c24d31e3db95eb1e8165fb3692cf337ca3fe52c",
+  "implementation": "9139a4fd8086ad9faf4fd27a8cfd6b677cbb4ec0",
+  "reviews": [
+    {
+      "role": "design",
+      "commit": "75af209ef906240c5644dbcc9e96700863bb1e30"
+    },
+    {
+      "role": "programming",
+      "commit": "9365c8273e7536f63c69b558edd571f62b5f5bd2"
+    },
+    {
+      "role": "art",
+      "commit": "c241b713477f5e5c7b0cbc15710b16e52bb4f449"
+    }
+  ],
+  "verification": "200cb0dfafd9f5396bccc655f9e2ef6e951e021e",
+  "source": "33fba0b6cf613b0423bba3afc7c17f98051ef8bd",
+  "authorization": "Root authorized the single registered 168-room confirmation panel after signed review and native parity."
+}
