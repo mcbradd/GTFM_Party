@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+536.1** · [19d89d6](https://github.com/mcbradd/GTFM_Party/commit/19d89d670442bb119967ad4243122ec8355ebd89) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50955707201) · Built 2026-12-22T02:38:20.360Z
+Verified **v0.1.2+537.1** · [2509d14](https://github.com/mcbradd/GTFM_Party/commit/2509d1473bdd9cfe631133a13327ece8eaee02ae) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50956884007) · Built 2026-12-22T02:45:51.105Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-22 | [2509d14](https://github.com/mcbradd/GTFM_Party/commit/2509d1473bdd9cfe631133a13327ece8eaee02ae) | Inspect the generated starting terrain from the shared course editor (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-22 | [19d89d6](https://github.com/mcbradd/GTFM_Party/commit/19d89d670442bb119967ad4243122ec8355ebd89) | Keep the shared portrait install branded for each product (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-22 | [8544010](https://github.com/mcbradd/GTFM_Party/commit/85440108b77db5369238af682516b36e21b1748f) | Verify the shared river crossing at its physical far bank (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-22 | [4683ac1](https://github.com/mcbradd/GTFM_Party/commit/4683ac1132356e8ae295648a964579f23676ecb2) | Keep commission proof tied to native objectives after edits | [@mcbradd](https://github.com/mcbradd) | +1 |
