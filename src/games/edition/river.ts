@@ -543,7 +543,7 @@ export function river(
       firstAscent: undefined as FirstAscent | undefined,
       ridden: new Set<Prop>(),
       tieGround: undefined as Point | undefined,
-      chalk: undefined as { item: Prop; doses: number } | undefined,
+      chalk: undefined as { item: Prop; doses: 1 } | undefined,
       rig: undefined as Prop | undefined,
       tools: new Map<Tool, Prop>(),
       activeTool: undefined as Tool | undefined,
@@ -3993,7 +3993,8 @@ export function river(
             r.rig = undefined;
             r.tools.delete(gear);
           }
-        } else if (r.chalk && --r.chalk.doses === 0) {
+        } else {
+          // Spending happens at takeoff. Releasing the wall never refunds it.
           r.chalk = undefined;
         }
       }
@@ -4704,15 +4705,23 @@ export function river(
     // A consumable is one physical pickup even when sharing is
     // enabled. Owner contact wins, otherwise use the same closest/tie rule
     // as boarding a vehicle. Maker objectives still score independently.
+    function touches(item: Prop, r: Racer) {
+      return !!r.shape.contactCollider(item.body.collider(0), 1);
+    }
+    function wantsPickup(item: Prop, r: Racer, seat: number) {
+      // Chalk needs real contact, even for its owner or a Use request.
+      if (item.climbingChalk) return touches(item, r);
+      if (activated[seat] === item) return true;
+      if (item.creator === seat && reachDistance(item, r.shape, r.body) <= actionReach) return true;
+      return (item.creator === undefined || item.creator === seat) && touches(item, r);
+    }
     const winners = new Map<Prop, Racer>();
     for (const item of props) {
       const prize = item.lootContainer && item.rewards && !item.rewardsTaken;
       if (!prize && (item.spent || !item.pickupOnly || activationKind(item) !== "once" || isCollectible(item))) continue;
       const candidates = racers.filter((r, seat) => !r.finished && canOperate(item, r) && r.layer === objectLayer(item) &&
         (!prize || (!r.snacks.has(item) && activated[seat] === item && (!item.locked || hasKey(r, item)))) &&
-        (!rigs.includes(item.name) || !r.rig) &&
-        (activated[seat] === item || (item.creator === seat && reachDistance(item, r.shape, r.body) <= actionReach) || ((item.creator === undefined || item.creator === seat) &&
-          r.shape.contactCollider(item.body.collider(0), 1))));
+        (!rigs.includes(item.name) || !r.rig) && wantsPickup(item, r, seat));
       if (item.creator !== undefined && candidates.includes(racers[item.creator])) {
         winners.set(item, racers[item.creator]);
         continue;
@@ -4758,12 +4767,13 @@ export function river(
         if (single && !personal && winners.get(item) !== r) continue;
         if (personal && (!item.pickupOnly || r.usedPickups.has(item))) continue;
         if (objectLayer(item) !== r.layer) continue;
-        // A chalk bag supplies each racer once, including simultaneous
-        // contacts. Keep the prop for attribution after the final dose.
+        // Only the contact winner (or private owner) can take this bag.
+        // The prop stays in the ledger for attribution after consumption.
         if (item.climbingChalk) {
-          if (!r.usedPickups.has(item) && r.shape.contactCollider(item.body.collider(0), 1)) {
+          if (!r.usedPickups.has(item) && touches(item, r)) {
+            item.spent = true;
             r.usedPickups.add(item);
-            r.chalk = { item, doses: 6 };
+            r.chalk = { item, doses: 1 };
             impact.mark(item.body.translation(), "pickup");
           }
           continue;

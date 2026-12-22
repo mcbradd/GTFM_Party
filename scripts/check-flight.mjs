@@ -48,6 +48,7 @@ try {
     s.dispose();
   }
   const { airspace, ascent, hasGrip } = await server.ssrLoadModule("/src/games/edition/airspace.ts");
+  const { galleryStep } = await server.ssrLoadModule("/src/games/edition/millRoute.ts");
   const { coursePiece } = await server.ssrLoadModule("/src/games/edition/words.ts");
   {
     const s = start();
@@ -223,26 +224,101 @@ try {
     for (let i = 0; i < 480; i++) s.race(s.racers.map(() => ({ ...idle, vertical: -1 })));
     assert.equal(pier.rested, landing, "Spent gloves cannot climb a second pier");
     assert.ok(!pier.rising);
-    // A private bag cannot equip a rival. Interrupted climbs spend a
-    // dose, and returning to the bag cannot refill the same racer.
+    assert.equal(s.buildCrossing(4, "climbing chalk", true), false, "Grip claim survives consumption");
+    s.dispose();
+  }
+  // All six touch a maker's bag at once. Exact ties stay open. Move
+  // five people just out of contact, then back over the spent source.
+  {
+    const s = start();
+    const x = s.terrain.mill + 350;
+    const move = (seat, dx) => s.racers[seat].body.setTranslation({ x: x + dx, y: bank - 24 }, true);
+    for (let i = 0; i < 6; i++) move(i, 0);
+    s.drop(coursePiece("climbing chalk"), { x, y: bank - 24 });
+    const bag = s.props.at(-1);
+    const tick = (action = {}) => s.race(s.racers.map((_, i) => i === 5 ? { ...idle, ...action } : idle));
+    for (let i = 0; i < 12; i++) tick();
+    assert.ok(!bag.spent && s.racers.every(r => !r.chalk), "A tie cannot award six uses or privilege P1");
+    for (let i = 0; i < 5; i++) move(i, 45);
+    tick();
+    const winner = s.racers[5];
+    assert.ok(bag.spent && winner.chalk?.item === bag && winner.chalk.doses === 1);
+    for (let i = 0; i < 5; i++) move(i, 0);
+    tick({ jump: true, vertical: -1 });
+    assert.ok(winner.rising?.item === bag && !winner.chalk);
+    assert.ok(hasGrip(s.terrain, winner.body.translation(), winner.rising.hook));
+    for (let i = 0; i < 360; i++) tick({ vertical: -1 });
+    const landing = s.terrain.shelves.find(p => p.kind === "viaduct").y;
+    assert.equal(winner.rested, landing);
+    tick();
+    tick({ jump: true, vertical: -1 });
+    assert.ok(!winner.rising && !winner.assists.size, "Maker gear cannot give personal credit or another launch");
+    assert.ok(s.racers.slice(0, 5).every(r => !r.chalk && !r.usedPickups.has(bag)));
+    s.dispose();
+  }
+  // Private chalk cannot climb through an opening. A real start spends
+  // the only use even if the same racer falls back onto the original bag.
+  {
+    const s = start();
+    const r = s.racers[0];
+    const x = s.terrain.mill + 350;
+    const tick = (action = {}) => s.race(s.racers.map((_, i) => i ? idle : { ...idle, ...action }));
+    r.body.setTranslation({ x, y: bank - 24 }, true);
+    for (let i = 0; i < 12; i++) tick();
     assert.ok(s.buildCrossing(0, "climbing chalk", false));
-    for (let i = 0; i < 12; i++) s.race(s.racers.map(() => idle));
-    // A late key-up must not silently spend the next dose.
-    for (let tick = 0; tick < 360; tick++)
-      s.race(s.racers.map(() => ({ ...idle, vertical: -1, jump: tick === 0 })));
-    assert.equal(pier.chalk?.doses, 5, "One press can only spend one dose");
-    const second = pier.rested;
-    assert.ok(second < landing && !pier.rising);
-    s.race(s.racers.map(() => idle));
-    for (let dose = 5; dose > 0; dose--) {
-      assert.equal(pier.chalk?.doses, dose);
-      s.race(s.racers.map(() => ({ ...idle, vertical: -1, jump: true })));
-      assert.equal(pier.rising?.item, s.buildsBySeat[0][1]);
-      for (let i = 0; i < 60; i++) s.race(s.racers.map(() => idle));
-      assert.ok(!pier.rising && pier.rested === second);
-    }
-    for (let i = 0; i < 240; i++) s.race(s.racers.map(() => ({ ...idle, vertical: -1 })));
-    assert.ok(!pier.chalk && !pier.rising && pier.rested === second);
+    const bag = s.buildsBySeat[0][0];
+    tick();
+    assert.ok(r.chalk?.item === bag && bag.spent && !r.assists.size);
+    const jump = { jump: true, vertical: -1 };
+    r.body.setTranslation({ x: x - 52, y: bank - 24 }, true);
+    tick(jump);
+    assert.ok(!r.rising && r.chalk, "Open air gives no grip");
+    for (let i = 0; i < 120; i++) tick();
+    r.body.setTranslation({ x, y: bank - 24 }, true);
+    tick(jump);
+    assert.ok(r.rising?.item === bag && !r.chalk && r.assists.size === 1);
+    for (let i = 0; i < 20; i++) tick({ vertical: -1 });
+    for (let i = 0; i < 120; i++) tick();
+    assert.ok(!r.rising && !r.chalk && r.rested === bank && r.grace);
+    tick(jump);
+    assert.ok(!r.rising && !r.chalk, "Falling back onto spent chalk cannot restore it");
+    s.dispose();
+  }
+  // An owner within ordinary action reach does not outrank actual contact.
+  {
+    const s = start();
+    const x = s.terrain.mill + 350;
+    const [owner, other] = s.racers;
+    owner.body.setTranslation({ x, y: bank - 24 }, true);
+    assert.ok(s.buildCrossing(0, "climbing chalk", true));
+    const bag = s.buildsBySeat[0][0];
+    owner.body.setTranslation({ x: x + 45, y: bank - 24 }, true);
+    other.body.setTranslation({ x, y: bank - 24 }, true);
+    s.race(s.racers.map((_, i) => i ? idle : { ...idle, use: true, requestedDevice: bag }));
+    assert.ok(other.chalk?.item === bag && !owner.chalk && bag.spent);
+    s.dispose();
+  }
+  // Press during the landing grace window. Keep the one input buffered
+  // until the actual deck, then spend the bag on that supported pier.
+  {
+    const s = start(0);
+    const r = s.racers[0];
+    const x = s.terrain.mill + 350;
+    r.body.setTranslation({ x, y: bank - 24 }, true);
+    s.drop(coursePiece("climbing chalk"), { x, y: bank - 24 });
+    assert.ok(s.buildCrossing(0, "equip fan"));
+    const tick = (action = {}) => s.race(s.racers.map((_, i) => i ? idle : { ...idle, ...action }));
+    for (let i = 0; i < 12; i++) tick();
+    assert.ok(r.chalk && r.tools.has("fan"));
+    tick({ jump: true });
+    assert.equal(r.rising?.tool, "fan");
+    for (let i = 0; i < 240 && (r.rising || !r.grace); i++) tick();
+    assert.ok(r.grace && !s.launchReady(r, r.body.translation()), "Expected a pre-landing grace tick");
+    tick({ jump: true, vertical: -1 });
+    assert.ok(!r.rising && r.chalk, "An early press cannot spend chalk in midair");
+    for (let i = 0; i < 12 && !r.rising; i++) tick({ vertical: -1 });
+    assert.ok(r.rising?.item.climbingChalk && !r.chalk);
+    assert.equal(r.rested, s.terrain.shelves.find(p => p.kind === "viaduct").y);
     s.dispose();
   }
   // Press at the first possible grace tick, including the few frames
@@ -251,15 +327,11 @@ try {
     const s = start(68346);
     const tools = ["fan", "balloon", "wing", "pole", "ball", "rocket"];
     const launches = tools.map(() => 0);
-    const climbs = tools.map(() => 0);
-    const chalk = coursePiece("climbing chalk");
-    assert.ok(chalk?.pickupOnly);
-    s.drop(chalk, { x: s.terrain.mill + 350, y: bank - 24 });
     for (const [i, r] of s.racers.entries()) {
       r.body.setTranslation({ x: s.terrain.mill + 350, y: bank - 24 }, true);
       assert.ok(s.buildCrossing(i, "equip " + tools[i]));
     }
-    for (let tick = 0; tick < 2600; tick++) {
+    for (let tick = 0; tick < 480; tick++) {
       const floors = s.racers.map(r => r.rested);
       s.race(s.racers.map(r => ({
         ...idle,
@@ -268,19 +340,15 @@ try {
       })));
       for (const [i, r] of s.racers.entries()) {
         if (r.rising?.tick !== 1) continue;
-        if (r.rising.tool === "climb") {
-          assert.ok(hasGrip(s.terrain, r.body.translation(), r.rising.hook));
-          assert.equal(r.rising.item.word, "climbing chalk");
-          climbs[i]++;
-        } else launches[i]++;
+        assert.equal(r.rising.item.word, tools[i]);
+        launches[i]++;
         assert.equal(r.rested, floors[i], tools[i] + " refreshed lift during takeoff");
         assert.ok(floors[i] - (r.rising.hook.y + 24) <= ascent, tools[i]);
       }
-      if (s.racers.every(r => r.rested <= s.terrain.base)) break;
     }
     assert.deepEqual(launches, tools.map(() => 1), "Each kit gives exactly one launch");
-    assert.ok(climbs.every(n => n === 6), "Each remaining rise requires physical grip");
-    assert.ok(s.racers.every(r => r.assists.size === 1 && r.rested <= s.terrain.base));
+    const landing = s.terrain.shelves.find(p => p.kind === "viaduct").y;
+    assert.ok(s.racers.every(r => r.assists.size === 1 && r.rested <= landing));
     s.dispose();
   }
   // Isolate contact at the truss, then clear sky off the starting bank.
@@ -338,12 +406,11 @@ try {
       // each course, comparing each flight with that seat on foot.
       for (let pilotSeat = 0; pilotSeat < (fly ? 6 : 1); pilotSeat++) {
       const s = start(seed);
-      s.drop(coursePiece("climbing chalk"), s.startPoint);
       const rests = s.racers.map(() => new Set());
       const times = Array(6).fill(null);
       const log = Array(6).fill("");
       for (let i = 0; i < 6; i++) assert(s.buildCrossing(i, spans[i], true));
-      for (let k = 0; k < 120 * 42; k++) {
+      for (let k = 0; k < 120 * 60; k++) {
         const commands = s.racers.map((r, i) => {
           const { x, y } = r.body.translation(),
             v = r.body.linvel();
@@ -368,6 +435,8 @@ try {
           }
           if (pilot && log[i] && own.length === 3) s.buildCrossing(i, kits[i]);
           if (r.tether || r.rising) return r.rising?.tool === "climb" ? { ...idle, vertical: -1 } : idle;
+          const step = galleryStep(s, i);
+          if (step) return { ...idle, direction: step.direction, jump: step.jump };
           // Land on the mill before turning toward the shorter summit ledges.
           if (y < s.terrain.base && r.rested > s.terrain.base) return idle;
           const aim = r.rested > s.terrain.base+5 ? s.terrain.mill+350 : s.flag.x;

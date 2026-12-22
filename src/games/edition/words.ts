@@ -2919,8 +2919,8 @@ function canIssue(base: CoursePiece) {
 }
 
 function issueToRacers(piece: CoursePiece) {
-  // Each racer already has separate pickup, chest and plate credit.
-  // Keep one placement so the collection goal counts a full chest once.
+  // Keep one physical pickup. Checkpoints credit each racer separately.
+  // A consumable such as climbing chalk still has only one recipient.
   if (piece.pickupOnly || piece.courseControl === "plate") return piece;
   // Match personal builds for dense climbs such as stone stairs. Keep
   // portable ladders and floating supports in their original state.

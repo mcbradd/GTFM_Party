@@ -11,7 +11,7 @@ const server = await createServer({
 try {
   const load = (name) => server.ssrLoadModule("/src/games/edition/" + name + ".ts");
   const { river, courseBounds, crossingPiece } = await load("river");
-  const { tools } = await load("raceTools");
+  const { tools, hooks, firesLine } = await load("raceTools");
   const { coursePiece, creationWords, makerWords, levelWords } = await load("words");
   const request = (phrase) => {
     const piece = crossingPiece(phrase);
@@ -35,6 +35,11 @@ try {
       assert.equal(s.buildsBySeat.flat().length, 2);
       assert.ok(build(4, "equip steps"));
       assert.equal(build(5, "ladder"), false);
+      assert.ok(build(3, "climbing chalk"));
+      for (const seat of [0, 3, 5]) {
+        assert.equal(build(seat, "equip glove"), false);
+        assert.equal(build(seat, "ice pick"), false);
+      }
     } finally {
       s.dispose();
     }
@@ -52,6 +57,8 @@ try {
     ["equip wheel", "spare tire"],
     ["equip swimsuit", "fins"],
     ["equip gloves", "claws", "string", "rope gun"],
+    ["climbing chalk", "blue gloves", ...tools.climb.map(name => "equip " + name),
+      ...hooks.filter(name => !firesLine(name))],
     ["rock", "boulder", "climbable crate"],
     ["horse", "stallion"],
     ["magnet", "electromagnet"],
@@ -72,6 +79,8 @@ try {
     ["fire hydrant", "equip hose"],
     ["chest with an apple", "fixed pizza"],
     ["winged bicycle for each racer", "plane"],
+    ["climbing chalk for each racer", "equip claws"],
+    ["blue gloves", "climbing chalk"],
   ]) {
     const level = levelWords();
     const piece = coursePiece(made);
@@ -86,6 +95,8 @@ try {
   assert.ok(level.claim(3, request("equip bike")), "Pedalling is distinct from driving");
   assert.ok(level.claim(4, request("plane")));
   assert.ok(level.claim(5, request("jetpack")), "A plane does not inherit a jet's second action");
+  assert.ok(level.claim(3, request("climbing chalk")));
+  assert.ok(level.claim(4, request("climbing rope")), "A loose coil does not supply grip");
   console.log("Six seats, both visibility settings and", groups.length, "build groups passed");
 } finally {
   await server.close();

@@ -1,10 +1,10 @@
 import { manualSprayer, modeFor } from "./actions.ts";
-import { hooks, type Tool } from "./raceTools.ts";
+import { firesLine, hooks, type Tool } from "./raceTools.ts";
 import type { CoursePiece } from "./words.ts";
 
 // Siblings with different timing but the same traversal mechanic spend
 // one parent. Slots describe what fits together, not what is equivalent.
-type Action = Tool | "tether" | "sprint" | "flight" | "conveyor" | "span" | "magnet" | "mount" | "face";
+type Action = Tool | "tether" | "grip" | "sprint" | "flight" | "conveyor" | "span" | "magnet" | "mount" | "face";
 const parent: Partial<Record<Action, Action>> = { climb: "tether", bounce: "spring" };
 
 export function cycleChassis(piece: CoursePiece, noun: string) {
@@ -17,7 +17,11 @@ export function traversalFamilies(piece: CoursePiece, noun: string, tool: Tool |
   const effect = (action: Action) => families.add(parent[action] ?? action);
   const mode = modeFor(piece);
   if (cycleChassis(piece, noun)) effect("pedal");
-  if (hooks.includes(piece.name) || piece.attachmentPoint === "Multiple" ||
+  // Wall kits spend the same grip as chalk. A loose line needs a separate
+  // means of ascent to tie the far end and never provides grip on its own.
+  const rig = hooks.includes(piece.name);
+  if (piece.climbingChalk || tool === "climb" || (rig && !firesLine(piece.name))) effect("grip");
+  if (rig || piece.attachmentPoint === "Multiple" ||
       piece.art === "rope" || piece.climbPath === "cable" ||
       /(?:^| )(?:rope|tether|grapnel|harpoon)(?: |$)/.test(noun)) effect("tether");
   if (tool) effect(tool);

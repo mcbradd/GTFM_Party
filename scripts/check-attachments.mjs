@@ -187,10 +187,13 @@ try {
       assert.ok(!r.rising && !r.tether && r.rested === bank, "A loose end is not climbing gear");
       assert.ok(s.buildCrossing(0, "climbing chalk", shared));
       tick({}, 18);
-      assert.ok(s.racers.slice(1).every(p => !!p.chalk === shared));
+      const bag = s.buildsBySeat[0][1];
+      assert.ok(bag.spent && r.chalk?.item === bag && r.chalk.doses === 1);
+      assert.ok(s.racers.slice(1).every(p => !p.chalk && !p.usedPickups.has(bag)),
+        "The builder wins simultaneous contact, even for a shared bag");
       assert.equal(r.assists.size, 1, "Collecting chalk alone gives no climbing credit");
       tick({ ...up, jump: true });
-      assert.equal(r.rising?.item.word, "climbing chalk");
+      assert.ok(r.rising?.item === bag && !r.chalk);
       for (let n = 0; n < 315 && r.rising; n++) tick(up);
       tick({}, 60);
       assert.ok(r.cargo?.item === coil && r.tieGround && r.body.translation().y < start.y - 300,
