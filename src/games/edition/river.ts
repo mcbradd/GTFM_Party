@@ -975,10 +975,12 @@ export function river(
     // that first crossing before the one-way filter tests the next tick.
     // The per-seat collision mask excludes a deliberate drop through.
     const crosses = (p: { x: number; y: number; width: number }, surface: R.Collider) =>
-      overSurface(x, p) &&
       y + 24 >= p.y - 0.1 &&
       y + 24 <= p.y + 1 + velocity.y * physicsStep &&
-      (surface.collisionGroups() & r.bit) !== 0;
+      (surface.collisionGroups() & r.bit) !== 0 &&
+      // A capsule can balance on the lip even when its center ray misses.
+      // Require an actual upward support, never a side or underside hit.
+      (overSurface(x, p) || (r.shape.contactCollider(surface, 0.1)?.normal1.y ?? 0) > 0.65);
     const floor = terrain.ledges.find((p, i) => crosses(p, decks[i]));
     const landing = floor ?? terrain.shelves.find((p, i) => crosses(p, shelves[i]));
     if (terrain.path && landing && r.rested - landing.y > ascent) return;

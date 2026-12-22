@@ -65,8 +65,16 @@ export function galleryStep(scene: Race, seat: number, route?: Route) {
     }
   }
   const next = choices.find(s => sideOf(center(s)) === side);
-  if (!onDeck && !terrain.shelves.some(s => s.kind === "balcony" && s.y === r.rested &&
-      sideOf(center(s)) === side)) return;
+  if (!onDeck) {
+    const current = terrain.shelves.find(s => s.kind === "balcony" && s.y === r.rested &&
+      sideOf(center(s)) === side);
+    if (!current) return;
+    if (Math.abs(p.y + 24 - current.y) <= 2 &&
+        (p.x < current.x || p.x > current.x + current.width) && Math.abs(r.body.linvel().y) < 16) {
+      const delta = center(current) - p.x;
+      return { direction: Math.sign(delta), delta, side, jump: false, steer: false };
+    }
+  }
   const ready = scene.launchReady(r, p) && !r.stride;
   const stone = next?.rigidity === 10;
   // The outer end of a timber can extend past the cap. Get both

@@ -50,6 +50,23 @@ try {
   const { airspace, ascent, hasGrip } = await server.ssrLoadModule("/src/games/edition/airspace.ts");
   const { galleryStep } = await server.ssrLoadModule("/src/games/edition/millRoute.ts");
   const { coursePiece } = await server.ssrLoadModule("/src/games/edition/words.ts");
+  // On seed 113910 P4 landed with the capsule supported just past the
+  // lip after a jet launch. The center ray alone still reported the bank.
+  {
+    const s = start(113910);
+    const r = s.racers[3];
+    const lip = s.terrain.shelves.find(p => p.kind === "balcony" && p.x === 3107 && p.y === -151);
+    r.body.setTranslation({ x: lip.x - 5, y: lip.y - 23.1 }, true);
+    s.race(s.racers.map(() => idle));
+    assert.equal(r.rested, lip.y, "Foot contact at a stone lip must register the correct floor");
+    for (let n = 0; n < 120 && r.rested >= lip.y; n++) {
+      const step = galleryStep(s, 3);
+      assert.ok(step);
+      s.race(s.racers.map((_, i) => i !== 3 ? idle : { ...idle, direction: step.direction, jump: step.jump }));
+    }
+    assert.ok(r.rested < lip.y, "Recover from edge contact and land on the next stone");
+    s.dispose();
+  }
   // On this course the last timber projects beyond the next deck on
   // opposite sides of two galleries. A vertical jump alone lands back on it.
   {

@@ -3419,8 +3419,10 @@ export async function play(options: PartyOptions = {}) {
           !hasAscentKit(runner) &&
           scene.terrain.shelves.some(f => f.kind === "viaduct" && f.y === runner.rested) &&
           scene.racers.every(r => r.finished || r.firstAscent || hasAscentKit(r))) {
-        const spare = preference(seed, "height").filter(word => word.startsWith("equip ") &&
-          word.length * 12 / speeds[s.i] < 3);
+        // A real wall makes a grip viable here too. Pay its full word cost
+        // and require the same successful placement and pickup as a player.
+        const tools = preference(seed, "height").filter(word => word.startsWith("equip "));
+        const spare = [...tools, "climbing chalk"].filter(word => word.length * 12 / speeds[s.i] < 3);
         if (choose(spare)) continue;
       }
       if (own.length && lock) {

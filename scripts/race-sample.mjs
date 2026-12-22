@@ -264,7 +264,12 @@ try {
           log,
           rows.map((r) => JSON.stringify(r)).join("\n") + "\n",
         );
-        if (photoProof) rows.forEach(checkPhotoRound);
+        if (photoProof) {
+          rows.forEach(checkPhotoRound);
+          if (roomSeed === 49056) assert.ok(rows.some(row => row.racers.some(r =>
+            r.launches.some(l => l.action === "climb") && r.used.includes("climbing chalk"))),
+            "Exercise a real chalk climb in the reproduced match");
+        }
         console.log(
           offset,
           rows.map((r) => r.racers.filter((p) => p.finish).length).join(" "),
