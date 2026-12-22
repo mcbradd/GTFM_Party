@@ -240,10 +240,17 @@ async function exercise(width, height, minimum, demo = false) {
     if (width === 804) {
       await input.fill("");
       await input.blur();
-      // P1 stays at the quay as rivals leave this device's view.
-      await page.waitForFunction(() =>
-        window.raceMap.dots.slice(1).some((p) => p.x > 1 || p.y < 0),
+      // A shared brick can hold up the pack. Use the player's own zoom
+      // and movement so separation does not depend on CPU route choices.
+      for (let i = 0; i < 5; i++) await page.keyboard.press("=");
+      await page.keyboard.down("a");
+      await page.waitForFunction(
+        () => window.raceMap.dots.slice(1).some((p) => p.x > 1 || p.y < 0),
+        undefined,
+        { timeout: 8000 },
       );
+      await page.keyboard.up("a");
+      assert.doesNotMatch(await page.innerText("[role=status]"), /keep typing/);
       await frame("rivals");
     }
   } catch (e) {

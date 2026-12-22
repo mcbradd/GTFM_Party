@@ -819,7 +819,7 @@ export async function play(options: PartyOptions = {}) {
     const summit = scene.terrain.ledges.at(-1)!;
     const position = runner.body.translation();
     const path = scene.terrain.path;
-    if (racing && path && position.x > scene.terrain.mill - 50) crossingWords.dismissEmptyPrompt();
+    if (active) crossingWords.dismissEmptyPrompt();
     const section =
       position.y > bank - 180 && path?.sections.find((s) => Math.abs(position.x - s.x) < 350);
     const height = Math.round(position.y + 24 - scene.terrain.base);
