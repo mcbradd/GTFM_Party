@@ -1,4 +1,4 @@
-# Starting terrain · Decision and developer guide
+# Starting terrain Â· Decision and developer guide
 
 **Keep live v7. Stop this tested sequence.** The full v10 tower geometry,
 repeated as v12, failed the hard no-new-stall guard. The fixed access gain was
@@ -36,11 +36,11 @@ fixed qualification; 61 had a later first finish. Median pace and mean delay
 are recorded in the paired report. Mean delay is +2.10 ticks, +1.75 below
 30 WPM. Long unsupported crossings match live on 980 jointly complete turns
 with no turn increase. The full width loses the v9 water advantage. On 946
-jointly complete v9/v12 turns, long second crossings rise 3859 → 4260.
-The v11 comparison uses 977 jointly complete turns, 4297 → 4394. Neither
+jointly complete v9/v12 turns, long second crossings rise 3859 â†’ 4260.
+The v11 comparison uses 977 jointly complete turns, 4297 â†’ 4394. Neither
 secondary comparison overrides the live-relative guard.
 
-At 54190 T4 P2, v12 stopped at (3207.22, −2328.99) with two uses through
+At 54190 T4 P2, v12 stopped at (3207.22, âˆ’2328.99) with two uses through
 57,600 ticks. Live finished at 7109. The identical v10 geometry has the same
 failure. Extra diagnostic time never adds scheduled finishes. See
 [independent QA](qa/fresh-independent.json), [completion audit](qa/completion.json)
@@ -85,5 +85,7 @@ and have no independent confirmation.
 See [replay](replay.md), [spec v2](spec-v2.md), [discovery verdict](discovery-verdict.md)
 and the [native visual review](reviews/artist-render.md). The paired reports
 use the frozen 10,000 room-stratified draws. Full raw receipts and source
-patches remain local. The published online proof is separate and was not
-performed for this rejected trial.
+patches remain local. The corrected moving-flag diagnostic normalized the verified +24 world-coordinate
+offset and passed two complete local rehearsals. This resolves the earlier
+local assertion ambiguity. Published verification was not performed for the
+rejected runtime change.

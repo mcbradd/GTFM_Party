@@ -23,12 +23,14 @@ water and stalls. They do not measure human enjoyment or online delivery.
 | Terrain 02 | [Held v10 evidence](terrain-02/acceptance.md) · [Comparator adjudication](terrain-02/adjudication.md) · [Replay](terrain-02/replay.md) · [Local v10 patch](terrain-02/acceptance/trial-v10.patch) |
 | Terrain 03 | [Cross-build comparison and decision](terrain-03/comparison.md) · [Discovery findings](terrain-03/findings.md) · [Protocol](terrain-03/protocol.md) · [Diagnostic spec](terrain-03/spec-v2.md) · [Replay](terrain-03/replay.md) · [Local diagnostic v11 patch](terrain-03/evidence/trial-v11.patch) |
 
-The live course broadens competitive upper access against the original on both
-new panels. Held v10 shows a further repeated fixed-cutoff gain, while losing
-the narrower v9 water benefit. Diagnostic v11 misses the fresh practical gain
-and the water guard. The signed rejections stand. The reported v10 online
-shared traversal failures remain a separate concern. The distance-to-moving-flag assertion can change meaning with terrain offsets, and the cause is unconfirmed. The evidence
-does not establish saturation or authorize publication.
+| Terrain 04 | [Final decision and developer guide](terrain-04/closeout.md) · [Independent design verdict](terrain-04/reviews/designer-verdict.md) · [Replay](terrain-04/replay.md) |
+
+On the same 168 rooms, original, live and tower candidate had 390, 577 and
+626 fixed-cutoff close turns out of 1,008. Full matches were 160, 161 and 160.
+The tower failed the new persistent-stall guard. Retain live v7 and stop the
+tested sequence. Earlier studies and their holds remain historical evidence.
+The corrected moving-flag diagnostic normalized the verified +24 offset and
+passed two complete local rehearsals. Rejected runtime changes remain offline.
 
 ## Historical starting-terrain studies
 
