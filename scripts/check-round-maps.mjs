@@ -7,6 +7,7 @@ for (const [generation, receipts] of [
   [7, ["17d1c5d6", "36863d8d", "c66c64df", "c7293425"]],
   [8, ["78b7b031", "e78da872", "2f0882e9", "436595a6"]],
   [9, ["c96e2a78", "585eba18", "7bf52fad", "55c3d23c"]],
+  [10, ["318b75f1", "847eb819", "948efe01", "685b8e52"]],
 ]) {
   for (const [i, seed] of [0, 1, 294336, mapSeedCount - 1].entries()) {
     const t = generateTerrain(seed, bank, gap, undefined, true, generation);
@@ -41,12 +42,12 @@ function parts(t) {
   };
 }
 const draws = Array.from({ length: 256 }, (_, i) => (i * 3797 % 65536) * 6);
-const fields = draws.map(seed => parts(generateTerrain(seed, bank, gap)));
+const fields = draws.map(seed => parts(generateTerrain(seed, bank, gap, undefined, true, 10)));
 for (const key of Object.keys(fields[0])) {
   const count = new Set(fields.map(group => JSON.stringify(group[key]))).size;
   assert.ok(count >= 16, key + " had only " + count + " distinct values");
 }
-for (const [i, seed] of draws.entries()) assert.deepEqual(parts(generateTerrain(seed, bank, gap)), fields[i]);
+for (const [i, seed] of draws.entries()) assert.deepEqual(parts(generateTerrain(seed, bank, gap, undefined, true, 10)), fields[i]);
 console.log("Legacy receipts preserved. All map components vary and reproduce on 256 same-seat draws.");
 
 // A hash, fresh colors and sub-tile jitter all missed Photo 1. Ignore them.
@@ -54,7 +55,7 @@ console.log("Legacy receipts preserved. All map components vary and reproduce on
 const openings = new Map();
 const orders = new Set(), heights = new Set(), finishes = new Set();
 for (let seed = 0; seed < 1024; seed++) {
-  const t = generateTerrain(seed, bank, gap);
+  const t = generateTerrain(seed, bank, gap, undefined, true, 10);
   const opening = t.shelves.filter(p => p.x < 980 && p.y > -445)
     .map(p => [Math.floor(p.bearings[0].x / 375), p.kind].join("/")).join(",");
   const roots = t.shelves.filter(p => p.bearings[0].floor >= bank && p.x < 980);

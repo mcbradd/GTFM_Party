@@ -4,7 +4,7 @@ const seeds = process.argv.includes("--all-seeds") ? mapSeedCount : 128;
 let count = 0,
   surfaces = 0;
 for (let seed = 0; seed < seeds; seed++) {
-  const { shelves, near, far, water, riverbed, shoals, start, path, ledges, flag, mill } = generateTerrain(seed, bank, gap);
+  const { shelves, near, far, water, riverbed, shoals, start, path, ledges, flag, mill } = generateTerrain(seed, bank, gap, undefined, true, 10);
   const check = (ok, p) => {
     if (!ok) throw Error(JSON.stringify({ seed, p }));
   };

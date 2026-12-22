@@ -42,7 +42,7 @@ export function cpuCourse(terrain: ReturnType<typeof generateTerrain>) {
   const landing = Math.min(...terrain.path!.solids.map(p => p.x), terrain.path!.creek.left);
   const parcelX = draw(far + 64, Math.min(far + 154, landing - 38));
   function course(briefing: string, parcel: RaceLayout[1], pieces: RaceLayout[2], switches = false) {
-    return { hash: courseHash([seed, parcel, pieces], switches), briefing };
+    return { hash: courseHash([seed, parcel, pieces], switches, 0, terrain.generation), briefing };
   }
   switch (task) {
     case 0:
