@@ -15,7 +15,7 @@ const worlds = [
 // Extra sky in the same cached painting keeps the horizon continuous
 // as the camera rises from the quay to the flume.
 const headroom = 260;
-function backdrop(c: Canvas, land: number, atlas: boolean, extra: number, mapSeed?: number) {
+function backdrop(c: Canvas, land: number, atlas: boolean, extra: number, mapSeed?: number, district = false) {
   const [sky, mist, ridge, town, shadow, glint, paint] = worlds[land];
   const { rect, dot, path, line, grad, star } = brush(c);
   // Old courses and the atlas keep their original painting. Zero is a
@@ -29,8 +29,8 @@ function backdrop(c: Canvas, land: number, atlas: boolean, extra: number, mapSee
     return seed / 2147483647;
   }
   const light = generated ? random() : 0.5;
-  const zenith = light < 0.33 ? "#46518b" : light > 0.67 ? "#308684" : "#286993";
-  const haze = light < 0.33 ? "#ffceac" : light > 0.67 ? "#fff5da" : mist;
+  const zenith = district ? shadow : light < 0.33 ? "#46518b" : light > 0.67 ? "#308684" : "#286993";
+  const haze = district ? mist : light < 0.33 ? "#ffceac" : light > 0.67 ? "#fff5da" : mist;
   rect(0, -extra, 1000, extra + 500, extra
     ? grad(-extra, 390, zenith, sky, haze, haze)
     : grad(0, 350, sky, mist, mist));
@@ -52,7 +52,8 @@ function backdrop(c: Canvas, land: number, atlas: boolean, extra: number, mapSee
   dot(8, -37, 6, "#e5ad6638");
   path("M-59 -6 C-175 3 -97 19 0 18 S156 1 59 -6 L59 -2 C127 2 63 9 0 8 S-128 4 -59 -2Z", moon);
   c.restore();
-  for (let i = 0; i < 17; i++) {
+  const clouds = district ? Math.floor(random() * 23) + 4 : 17;
+  for (let i = 0; i < clouds; i++) {
     const x = random() * 1100 - 100,
       y = random() * (170 + extra) + 50 - extra;
     c.save();
@@ -65,10 +66,12 @@ function backdrop(c: Canvas, land: number, atlas: boolean, extra: number, mapSee
     c.restore();
   }
   // Cut facets and engraved contour lines
-  for (let i = -1; i < 15; i++) {
+  const pitch = district ? 68 + random() * 76 : 81;
+  const rise = district ? 0.58 + random() * 0.65 : 1;
+  for (let i = -1; i * pitch < 1215; i++) {
     c.save();
-    c.translate(i * 81, 405);
-    c.scale(0.75 + random(), random() * 0.85 + 0.3);
+    c.translate(i * pitch, 405);
+    c.scale(0.75 + random(), (random() * 0.85 + 0.3) * rise);
     path("M-151 0 L-20 -192 L-4 -201 L25 -170 L52 -158 L144 0Z", ridge);
     path("M-4 -201 L25 -170 L52 -158 L144 0H12L39 -25 L-1 -95 L10 -122 L-15 -156Z", `${town}6c`);
     if (land === 7 || land === 0 || land === 1)
@@ -91,8 +94,9 @@ function backdrop(c: Canvas, land: number, atlas: boolean, extra: number, mapSee
     }
   // Cableway
   const cableY = generated ? 183 + random() * 55 : land === 1 ? 162 : 210;
+  const cableway = !district || random() >= 0.5;
   const start = generated ? -300 * random() : -100;
-  for (let x = start; x < 1150; x += 300) {
+  for (let x = start; cableway && x < 1150; x += 300) {
     c.save();
     c.translate(x, cableY);
     line(town, 4, 0, 0, 0, generated ? 375 - cableY : 165);
@@ -108,14 +112,20 @@ function backdrop(c: Canvas, land: number, atlas: boolean, extra: number, mapSee
     c.restore();
   }
   // Working town on stilts. Keep its roofline well below the badge band.
+  // Let the ridge show between clusters. The orchard can reach either
+  // side of the harbor and mills stay grounded on the same waterfront.
+  const inlet = district ? 120 + random() * 760 : 0;
+  const half = district ? 55 + random() * 106 : 0;
+  const orchard = district ? random() : 0;
   for (let i = -1; i < 24; i++) {
-    const x = i * 49,
+    const x = i * 49 + (district ? random() * 18 : 0),
       y = 300 + random() * 86;
+    if (Math.abs(x - inlet) < half) continue;
     c.save();
     c.translate(x, y);
     c.scale(0.64 + random() * 0.61, 0.69 + random() * 0.48);
-    if (land === 5 || land === 1) {
-      line(town, 9, 0, -24, 0, 87);
+    if (district ? (x < inlet ? orchard : 1 - orchard) > 0.55 : land === 5 || land === 1) {
+      line(town, 9, 0, -24, 0, district ? 108 : 87);
       dot(-16, -20, 32, town);
       dot(12, -33, 32, town);
       dot(24, -10, 25, town);
@@ -127,7 +137,7 @@ function backdrop(c: Canvas, land: number, atlas: boolean, extra: number, mapSee
           land === 1 ? paint : glint,
         );
     } else {
-      const factory = land === 4 || land === 6;
+      const factory = (land === 4 || land === 6) && (!district || random() < 0.3);
       rect(9, -59, 13, 61, `${shadow}cc`);
       rect(6, -65, 19, 9, town);
       if (factory) {
@@ -166,9 +176,9 @@ function backdrop(c: Canvas, land: number, atlas: boolean, extra: number, mapSee
     rect(random() * 1000, random() * (500 + extra) - extra, random() * 3, 0.85, i % 2 ? "#fff7df35" : "#14243912");
 }
 const cache = new Map<string, HTMLCanvasElement>();
-function skyLayer(c: Canvas, w: number, h: number, land: number, atlas = false, altitude?: number, mapSeed?: number) {
+function skyLayer(c: Canvas, w: number, h: number, land: number, atlas = false, altitude?: number, mapSeed?: number, district = false) {
   const extra = altitude === undefined ? 0 : headroom;
-  const key = `${land}/${atlas}/${extra}/${mapSeed}`;
+  const key = `${land}/${atlas}/${extra}/${mapSeed}/${district}`;
   let layer = cache.get(key);
   if (!layer) {
     layer = document.createElement("canvas");
@@ -178,7 +188,7 @@ function skyLayer(c: Canvas, w: number, h: number, land: number, atlas = false, 
     if (ctx) {
       ctx.scale(1.8, 1.8);
       ctx.translate(0, extra);
-      backdrop(ctx, land, atlas, extra, mapSeed);
+      backdrop(ctx, land, atlas, extra, mapSeed, district);
     }
     const oldest = cache.keys().next();
     if (cache.size >= 3 && !oldest.done) cache.delete(oldest.value);
@@ -186,10 +196,10 @@ function skyLayer(c: Canvas, w: number, h: number, land: number, atlas = false, 
   }
   c.drawImage(layer, 0, extra * (1 - (altitude ?? 0)) * 1.8, layer.width, 900, 0, 0, w, h);
 }
-export function drawSky(c: Canvas, w: number, h: number, land: number, t: number, altitude?: number, mapSeed?: number) {
+export function drawSky(c: Canvas, w: number, h: number, land: number, t: number, altitude?: number, mapSeed?: number, district = false) {
   c.save();
   const elevation = (altitude ?? 0) * headroom;
-  skyLayer(c, w, h, land, false, altitude, mapSeed);
+  skyLayer(c, w, h, land, false, altitude, mapSeed, district);
   const { dot, line, star } = brush(c);
   c.scale(w / 1000, h / 500);
   const phase = mapSeed === undefined ? 0 : (Math.imul(mapSeed + 1, 0x45d9f3b) >>> 16) / 700;

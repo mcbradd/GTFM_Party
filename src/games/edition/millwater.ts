@@ -4,6 +4,7 @@ import { brass, brush, type Canvas, ink, ivory } from "../../chibinauts/art/brus
 import { drawItem } from "../../chibinauts/art/items";
 import { drawMachine, drawPlatform, drawSky } from "../../chibinauts/art/world";
 import { randomSource } from "../../core/random";
+import { rangeFor } from "./random";
 import { bank, type generateTerrain } from "./terrain";
 export { names, pressColors, portrait, courier } from "./couriers";
 
@@ -23,6 +24,10 @@ export function millwater(
     bottom = top + height;
   const { near, far, path, shelves, ledges, water, riverbed } = terrain;
   const seed = path && terrain.generation >= 9 ? terrain.seed : undefined;
+  const district = seed !== undefined && terrain.generation >= 10;
+  // Use waterfront, orchard and industrial palettes from the world art.
+  // Keep the mill mechanism and the bright contact markings in every light.
+  const light = district ? [0, 1, 3, 4, 5, 6][rangeFor(seed, 256)(0, 5)] : 0;
   // Track the camera center, with enough overscan for the whole crossing.
   // The far settlement drifts more slowly than the physical supports.
   c.save();
@@ -30,7 +35,7 @@ export function millwater(
   const progress = Math.max(0, Math.min(1, (left + width / 2) / terrain.mill));
   const altitude = Math.max(0, Math.min(1, (bank - top - height / 2) / Math.max(1, bank - terrain.base)));
   c.translate(left + (width - span) / 2 + width * 0.16 * (0.5 - progress), top);
-  drawSky(c, span, height, 0, time / 1000, altitude, seed);
+  drawSky(c, span, height, light, time / 1000, altitude, seed, district);
   c.restore();
 
   const { rect, grad, line, dot } = brush(c);
@@ -45,7 +50,7 @@ export function millwater(
   function platform(x: number, y: number, w: number, h: number, oneWay = false) {
     const random = texture(y === bank && x < near ? near : x, y);
     const joints = random ? { pitch: 19 + Math.floor(random() * 13), phase: random() * 30 } : undefined;
-    drawPlatform(c, x, y, w, h, 0, oneWay, joints);
+    drawPlatform(c, x, y, w, h, light, oneWay, joints);
   }
   function channel(x: number, end: number, floor: number) {
     if (!visible(x, end - x)) return;
@@ -78,6 +83,59 @@ export function millwater(
       dot(x + 8, at - 6, 2, brass, ink, 1);
     }
   }
+  // The web is recessed behind runners. Keep both outer rails at the
+  // limits of the solid footprint seen by aircraft and lines. The muted
+  // foot and braces carry the load to this bearing's actual floor.
+  function trestle(x: number, y: number, w: number, h: number, timber: boolean) {
+    if (!visible(x, w) || y + h < top || y > bottom) return;
+    const random = texture(x, y);
+    if (!random) return support(x, y, w, h, timber);
+    const rail = Math.min(w / 6, 9 + random() * 7);
+    const foot = 16 + random() * 15;
+    const panels = Math.max(2, Math.round(h / (102 + random() * 72)));
+    const left = x + rail / 2;
+    const right = x + w - rail / 2;
+    const floor = y + h;
+    const frame = timber ? "#805b49" : "#42697a";
+    const edge = timber ? "#c49970" : "#97b9b9";
+    const pattern = random();
+    const arched = !timber && pattern < 0.5;
+    const reversed = random() < 0.5;
+    rect(x, y, w, h, timber ? "#85533d18" : "#245b7218");
+    if (arched) {
+      const crown = y + 42;
+      const drop = (h - 42) * (0.4 + random() * 0.35);
+      c.beginPath();
+      c.ellipse(x + w / 2, crown + drop, (w - rail) / 2, drop, 0, Math.PI, 2 * Math.PI);
+      c.lineWidth = 12;
+      c.strokeStyle = frame;
+      c.stroke();
+      c.lineWidth = 2;
+      c.strokeStyle = edge;
+      c.stroke();
+      line(frame, 7, left, crown, x + w / 2, crown + drop, right, crown);
+      dot(x + w / 2, crown + drop, 5, brass, frame, 2);
+    } else {
+      for (let i = 0; i < panels; i++) {
+        const top = y + (i * (h - foot)) / panels;
+        const bottom = y + ((i + 1) * (h - foot)) / panels;
+        const [from, to] = (i % 2 === 0) === reversed ? [left, right] : [right, left];
+        line(frame, 7, from, top, to, bottom);
+        line(edge, 1.5, from, top - 2, to, bottom - 2);
+        if (pattern > 0.7) line(frame, 6, to, top, from, bottom);
+      }
+    }
+    for (const at of [left, right]) {
+      rect(at - rail / 2, y, rail, h, frame, 1, ink, 1.5);
+      line(edge, 2, at - rail / 4, y, at - rail / 4, floor - 3);
+      for (let i = 1; i < panels; i++) {
+        const joint = y + (i * (h - foot)) / panels;
+        rect(at - rail / 2, joint - 6, rail, 12, frame, 2, ink, 1.5);
+        dot(at, joint, 2, brass);
+      }
+      rect(at === left ? x : x + w - rail * 2, floor - foot, rail * 2, foot, frame, 2, ink, 2);
+    }
+  }
   for (const p of shelves) {
     foundation(p, terrain.seed, (x, y, w, h) => {
       if (y < p.y) {
@@ -93,7 +151,12 @@ export function millwater(
           dot(cx - 5, cy - 12, 17, random && random() < 0.5 ? "#accc7f" : "#9ec75b", "", 0, 14);
           dot(cx + (random ? random() * 24 - 12 : 6), cy + 4, 5, "#ed6439", ink, 1);
         }
-      } else support(x, y, w, h, p.kind === "left" || p.rigidity === 8);
+      } else {
+        const timber = p.kind === "left" || p.rigidity === 8;
+        if (district && h >= 130 && (timber || p.kind === "crag" || p.kind === "stones"))
+          trestle(x, y, w, h, timber);
+        else support(x, y, w, h, timber);
+      }
     });
   }
   if (bottom > bank) {
