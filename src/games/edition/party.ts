@@ -1,6 +1,6 @@
 import { anchorPosition, attachmentLabel } from "./attachments";
 import { typingSpeed, typingTime } from "./typing";
-import { randomRoll, preference, choices, buildPriorities, hasAscentKit, recoveryChoices, jumpChoices, buildLimit } from "./raceChoices";
+import { randomRoll, preference, choices, buildPriorities, hasAscentKit, recoveryChoices, jumpChoices, cpuBuildLimit } from "./raceChoices";
 import { advanceMillRoute, galleryStep, chalkCue, millRoute, recoverySite, releaseHint } from "./millRoute";
 import { approachChalk, ascentDirection, chalkAdvice, chalkPlacement, chalkSupply, inputDelay, releaseChalk, riseAdvice, sampleAscent } from "./chalkApproach";
 import { hints, highTools } from "./raceTools";
@@ -71,6 +71,7 @@ import {
 import "./party.css";
 import { itemKeyboard } from "./itemKeyboard";
 import { landscapePrompt, portraitTest, touchScreen } from "./landscape";
+import "./raceHud.css";
 import { placementLens } from "./placementLens";
 import { touchControls } from "./touch";
 
@@ -246,7 +247,8 @@ export async function play(options: PartyOptions = {}) {
   await R.init();
   document.body.innerHTML = `<main class="play-surface">
  <header><h1>${gameProduct}</h1><strong></strong><time></time><button id="inspectTerrain" aria-label="Inspect terrain">Map seed</button><button id="endRace" hidden>End race</button><dialog id="scoreNow" aria-label="End race">Unfinished racers will miss this round. <button>Score now</button><button>Cancel</button></dialog><div class="modes"><button data-fullscreen>Fullscreen</button><button id="sound" aria-pressed="false">Sound off</button><a href="?online">Online</a><a href="?handoff">2-player handoff</a><a href="?online&action=solo">Solo</a><a href="?classic">Classic</a></div></header>
- <section></section>
+ <section id="standings" aria-label="Race standings"></section>
+ <div id="personalBuilds" hidden></div>
  <div id="dispatch" hidden></div>
  <div id="raceGoal" hidden></div>
  <div id="chalkPlacement" hidden></div>
@@ -284,7 +286,8 @@ export async function play(options: PartyOptions = {}) {
  </main>`;
   document.body.hidden = false;
   const get = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
-  if (portraitTest) get("main").classList.add("portrait-test");
+  const main = get("main");
+  if (portraitTest) main.classList.add("portrait-test");
   const sound = instruments(get<HTMLButtonElement>("#sound"));
   function playInstrument(item: Idea) {
     if (item.noise) sound(item.instrument ?? "speaker", item.material);
@@ -645,9 +648,42 @@ export async function play(options: PartyOptions = {}) {
   }
   const goalBar = get("#raceGoal");
   const goalText = document.createElement("span");
+  const progress = document.createElement("b");
+  const actionPrompt = document.createElement("small");
+  progress.hidden = actionPrompt.hidden = true;
+  const scores = document.createElement("button");
+  scores.id = "raceScores";
+  scores.hidden = true;
+  scores.setAttribute("aria-controls", "standings personalBuilds");
+  scores.title = "Scores, controls and your creations";
+  clock.after(scores);
+  const personalBuilds = get("#personalBuilds");
+  function showScores(open: boolean) {
+    scores.setAttribute("aria-expanded", String(open));
+    main.classList.toggle("scores-open", open);
+    personalBuilds.hidden = !open;
+  }
+  scores.onclick = (event) => {
+    showScores(!!personalBuilds.hidden);
+    if (!personalBuilds.hidden) hud();
+    if (event.detail || personalBuilds.hidden) scores.blur();
+  };
+  function raceHud(active: boolean) {
+    const playing = active && !demo && !room?.watching;
+    main.classList.toggle("race-active", active);
+    main.classList.toggle("race-player", playing);
+    scores.hidden = !playing;
+    progress.hidden = actionPrompt.hidden = true;
+    showScores(false);
+  }
   let pierDirection = 0;
-  let buildNotice = "";
-  let spectatorNoticeUntil = 0;
+  let noticeUntil = 0;
+  let timedNotice = "";
+  let briefing = "";
+  function expireNotice(seconds: number) {
+    timedNotice = status.textContent ?? "";
+    noticeUntil = ticks + Math.ceil(seconds / scene.dt);
+  }
   const switchName = document.createElement("button");
   switchName.hidden = true;
   switchName.title = "Next action (R) · Previous action (Shift+R)";
@@ -655,7 +691,7 @@ export async function play(options: PartyOptions = {}) {
     controlChanged(e);
     if (room && phase === "race") taps.add(e.shiftKey ? "PreviousDevice" : "KeyR");
   };
-  goalBar.append(goalText, switchName);
+  goalBar.append(progress, " ", goalText, " ", actionPrompt, switchName);
   function availableKey(seat: number, lock: Prop) {
 
     const choices = spareKeys.filter(({ key, words }) =>
@@ -722,7 +758,7 @@ export async function play(options: PartyOptions = {}) {
     if (scene.snackGoal) progress(collectionGoal(scene), (r) => scene.snackCount(r) >= scene.snackGoal);
     if (scene.requireSwitch) progress(switchTask(devices), (r) => r.switched);
     if (scene.parcel) progress("Touch the parcel", (r) => r.collected);
-    return [...pending, "Reach the red flag"].join(" · ");
+    return pending.length ? pending.join(" · ") + " · then flag" : "Reach the red flag";
   }
   // Read the same restored layout that determines finish eligibility. Never
   // trust a maker-supplied label or count another runner's progress as ours.
@@ -730,8 +766,10 @@ export async function play(options: PartyOptions = {}) {
     const racing = phase === "race";
     const runner = scene.racers[seat];
     const tasks: string[] = [];
-    if ((racing || phase === "ready") && !scene.buildsBySeat[seat].length)
-      tasks.push("Build your crossing");
+    const own = scene.buildsBySeat[seat];
+    const used = runner.assists.size;
+    const active = racing || phase === "ready";
+    const player = active && !demo && !room?.watching;
     let keyStep: Prop | string | undefined;
     function keyTask(lock: Prop) {
       const source = scene.keySource(runner.body.translation(), lock, runner) ?? availableKey(seat, lock);
@@ -776,19 +814,12 @@ export async function play(options: PartyOptions = {}) {
       }
     }
     if (scene.parcel && !(racing && runner.collected)) tasks.push("Touch the parcel");
-    const label = tasks.length ? tasks.join(" + ") + " · then flag" : "Reach the red flag";
     const dx = scene.flag.x - runner.body.translation().x;
     const craft = runner.mode?.item;
     const summit = scene.terrain.ledges.at(-1)!;
     const position = runner.body.translation();
     const path = scene.terrain.path;
-    // At the mill the live goal replaces the old build instructions.
-    // A rejection, word hint or event may already have replaced the receipt.
-    if (racing && path && position.x > scene.terrain.mill - 50) {
-      crossingWords.dismissEmptyPrompt();
-      if (buildNotice && status.textContent === buildNotice) status.textContent = "";
-      buildNotice = "";
-    }
+    if (racing && path && position.x > scene.terrain.mill - 50) crossingWords.dismissEmptyPrompt();
     const section =
       position.y > bank - 180 && path?.sections.find((s) => Math.abs(position.x - s.x) < 350);
     const height = Math.round(position.y + 24 - scene.terrain.base);
@@ -925,25 +956,46 @@ export async function play(options: PartyOptions = {}) {
       hint += left < 100 ? " · Stand on a ledge to recharge" : " · Lift left " + left;
     }
     if (runner.liftTicks) hint += " · Lift " + Math.ceil(runner.liftTicks / 120) + "s";
-    const count = runner.assists.size + "/" + required;
-    if (runner.assists.size < required && !recovery && !supply)
-      hint += " · Use different items " + count + (position.y < bank - 140 ? " before flag" : "");
-    else hint = count + " · " + hint;
+    // Keep maker objectives separate from the personal creation requirement.
+    // In particular, collecting a snack cannot make the flag ready at 1/3.
+    if (!active) tasks.unshift("Use " + required + " of your own builds");
+    else if (used < required) {
+      if (!own.length && position.x < scene.terrain.far) tasks.unshift("Build your crossing");
+      else if (own.length === used) tasks.unshift("Build & use " + (required - used) + (used ? " more" : " items"));
+      else if (own.length < required) tasks.unshift("Build " + (required - own.length) + " more · Use " + required);
+      else tasks.unshift("Use " + (required - used) + (used ? " more of yours" : " of your builds"));
+    }
+    const label = tasks.length ? tasks.join(" · ") : "Reach the red flag";
+    if (player) {
+      const count = "P" + (seat + 1) + " · Made " + own.length + " · Used " +
+        Math.min(used, required) + "/" + required;
+      progress.hidden = false;
+      if (progress.textContent !== count) progress.textContent = count;
+      if (progress.dataset.ready !== String(!tasks.length)) progress.dataset.ready = String(!tasks.length);
+      if (!personalBuilds.hidden) {
+        const items = own.map(item => (runner.assists.has(item.useKey) ? "✓ " : "○ ") + item.word);
+        const controls = touchScreen ? "Drag on left · Tap Jump" : "WASD or arrows · E activate · F grab · Q/R cycle";
+        const detail = "★ Maker · " + (shareItems ? "Shared" : "Creator only") +
+          " · Unlimited builds · " + (items.length ? "✓ Used · ○ Unused — " + items.join(" · ") : controls);
+        if (personalBuilds.textContent !== detail) personalBuilds.textContent = detail;
+      }
+    }
     if (racing && runner.finished) crossingForm.hidden = true;
-    const text =
-      racing && !demo && !room?.watching
-        ? seats[seat].finish === null
-          ? "P" + (seat + 1) + " · " + location + " · " + (hint ? hint + " · " : "") + label
-          : "You finished " + placing(seat)
-        : (demo || room?.watching) && (racing || phase === "ready")
-          ? spectatorGoal(devices)
-          : "Each player · " + label;
+    const text = !active ? "Each player · " + label + " · then flag"
+      : !player ? spectatorGoal(devices)
+      : seats[seat].finish !== null ? "You finished " + placing(seat)
+      : [label, location, racing && hint].filter(Boolean).join(" · ");
     if (goalText.textContent !== text) goalText.textContent = text;
     showAction(seat, devices);
-    if (racing) {
+    if (active) {
       const finished = seats.filter((s) => s.finish !== null).length;
+      if (player && scores.textContent !== finished + "/6") {
+        scores.textContent = finished + "/6";
+        scores.setAttribute("aria-label", "Scores · " + finished + " of 6 finished");
+      }
       const heading = waitingForHost
         ? "Waiting for P1 to resume"
+        : player ? (maker + 1) + "/6 · P" + (maker + 1) + " ★"
         : "Round " + (maker + 1) + "/6 · " + finished + "/6 finished";
       if (title.textContent !== heading) title.textContent = heading;
     }
@@ -1158,7 +1210,14 @@ export async function play(options: PartyOptions = {}) {
         ? `P${i + 1} · ${scene.buildsBySeat[i].length} made`
         : `P${i + 1}${i === maker ? " ★" : ""} · ${score} pt` +
           (tasks.length ? "<span>" + tasks.join(" · ") + "</span>" : "");
-      const label = `${summary}<small>${fuel ? "Jet ×" + fuel + " · " : ""}${sprint ? "⚡ " : ""}${rising ? "Rising · " : glide ? (glide.open ? "Gliding · " : "Packed · ") : ""}${state}</small>`;
+      const equipment = (fuel ? "Jet ×" + fuel + " · " : "") + (sprint ? "⚡ " : "") +
+        (rising ? "Rising · " : glide ? (glide.open ? "Gliding · " : "Packed · ") : "");
+      if (!scores.hidden && room?.seat === i) {
+        const action = finish !== null ? "" : (equipment + (state === control ? "" : state)).replace(/ · $/, "");
+        actionPrompt.hidden = !action;
+        if (actionPrompt.textContent !== action) actionPrompt.textContent = action;
+      }
+      const label = `${summary}<small>${equipment}${state}</small>`;
       if (card.innerHTML !== label) card.innerHTML = label;
     });
     if (sandbox) return;
@@ -1978,7 +2037,8 @@ export async function play(options: PartyOptions = {}) {
     return claims.conflicts(requested).map(({ seat, word, noun }) => {
       const label = word[0].toUpperCase() + word.slice(1);
       if (seat === null) return label + " can only be used once in this request.";
-      return names[seat] + (noun ? " has already created the " : " has already used ") + label + ".";
+      const who = room && !sandbox ? "P" + (seat + 1) + " · " + names[seat] : names[seat];
+      return who + (noun ? " has already created the " : " has already used ") + label + ".";
     }).join(" ");
   }
   // Remote boarding and switch notices can arrive in the same frame.
@@ -2129,15 +2189,10 @@ export async function play(options: PartyOptions = {}) {
         if (!buildReply(true)) return;
         const built = pieces[pieces.length - 1];
         const layer = scene.objectLayer(built);
-        status.textContent =
-          value +
-          " · " +
-          scene.terrain.biome.layers[layer].name +
-          " · " +
-          pieces.length +
-          " created · " + (shareItems ? "All players" : "Creator only") + " · " +
-          buildHint(built);
-        buildNotice = status.textContent;
+        const receipt = sandbox ? pieces.length + " created · All players" : shareItems ? "Shared" : "Yours only";
+        status.textContent = value + " · " + scene.terrain.biome.layers[layer].name +
+          " · " + receipt + " · " + buildHint(built);
+        if (!sandbox) expireNotice(5);
       }
       return;
     }
@@ -2230,15 +2285,14 @@ export async function play(options: PartyOptions = {}) {
       waitingForHost = false;
       for (let i = 0; i < value && ticks * scene.dt < raceSeconds; i++) tick(values);
       remaining = raceSeconds - ticks * scene.dt;
-    } else if (
-      !host &&
-      !sandbox && kind === "finish" &&
-      phase === "race" &&
-      Array.isArray(value) &&
-      value.length === 6 &&
-      value.every((t) => t === null || (Number.isInteger(t) && t > 0 && t <= ticks))
-    ) {
-      seats.forEach((s, i) => (s.finish = value[i]));
+    } else if (!host && !sandbox && kind === "finish" && phase === "race") {
+      // Ordered steps already captured each first valid finish. A result
+      // packet cannot grant a finish that the creations and contacts did not.
+      if (!Array.isArray(value) || value.length !== seats.length ||
+          !seats.every((seat, i) => value[i] === seat.finish)) {
+        room.fail("Race results disagree with the course. Refresh to rejoin your seat.");
+        return;
+      }
       finish();
     } else if (
       !host && kind === "next" && phase === "result" &&
@@ -2249,9 +2303,10 @@ export async function play(options: PartyOptions = {}) {
     lastHostStep = performance.now();
     waitingForHost = false;
     phase = "race";
+    if (room && status.textContent === briefing) status.textContent = "";
     remaining = raceSeconds;
     endRace.hidden = room?.seat !== 0 || raceSeconds !== Infinity;
-    title.textContent = "Reach the red flag!";
+    title.textContent = "Race!";
     scene.startRace();
     for (const prop of scene.props) playInstrument(prop);
   }
@@ -3071,16 +3126,16 @@ export async function play(options: PartyOptions = {}) {
     view.clear();
     view.startRace();
     phase = "ready";
+    if (room) raceHud(true);
     crossingInput.value = "";
     crossingWords.clear();
     pendingBuilds.length = 0;
     blockedUntil = 0;
     nextBuild.fill(0);
-    buildNotice = "";
     millRoutes = seats.map(millRoute);
     rejected.clear();
     for (const seat of seats) seat.builtUntil = 0;
-    spectatorNoticeUntil = Math.ceil(3 / scene.dt);
+    noticeUntil = 0;
     drafts.fill(undefined);
     summitChecked.fill(false);
     failed.forEach(set => set.clear());
@@ -3108,6 +3163,14 @@ export async function play(options: PartyOptions = {}) {
     title.textContent = first.x < scene.startPoint.x ? "← Start left!" : "Start right! →";
     parcelMode(false);
     parcel.hidden = input.hidden = undo.hidden = go.hidden = roster.hidden = true;
+    if (room) {
+      briefing = room.watching ? "Watching the maker"
+        : demo ? "Demo · Six CPU racers"
+        : touchScreen ? "Drag on left to move · Tap Jump · Use each word once"
+        : "WASD or arrows · E activate · F grab · Use each word once";
+      status.textContent = briefing;
+      return;
+    }
     status.textContent = scene.requireSwitch
       ? "Each runner must " +
         switchTask(controls).toLowerCase() +
@@ -3131,12 +3194,10 @@ export async function play(options: PartyOptions = {}) {
                       ? "Jump aboard with W, Up or gamepad A. Release left or right to ride."
                       : "Left / Right to run · Up to jump · Down to drop through · Gamepad stick or D-pad and A";
     if (cpuBriefing) status.textContent = cpuBriefing;
-    if (room?.watching) status.textContent = "Watching the maker";
-    else if (room && demo) status.textContent = "Demo · Six CPU racers";
     else if (onScreen)
       status.textContent =
         "Use each noun and adjective once per round · Drag left to move · Tap Jump on the right";
-    else if (room || scene.props.some(modeFor))
+    else if (scene.props.some(modeFor))
       status.textContent = [
         "Each noun and adjective is available once per round",
         "WASD or arrows · Up jumps · Down drops through",
@@ -3178,6 +3239,12 @@ export async function play(options: PartyOptions = {}) {
   };
   window.onkeydown = (e) => {
     if (room?.watching || room?.replaying) return;
+    if (!personalBuilds.hidden && e.key === "Escape") {
+      showScores(false);
+      scores.blur();
+      return;
+    }
+    if (e.target === scores && (e.code === "Space" || e.key === "Enter")) return;
     if (e.target === buildButton && e.code === "Space") return;
     if (e.target instanceof Element && e.target.closest("#raceRoom, #scoreNow, #endRace, #exitSandbox, #studioLibrary, #terrainInspector")) return;
     if (catchingUp) return;
@@ -3280,6 +3347,7 @@ export async function play(options: PartyOptions = {}) {
   }
   function resultsScreen() {
     phase = "result";
+    if (room) raceHud(false);
     crossingForm.hidden = true;
     goalBar.hidden = true;
     touch.show(false);
@@ -3321,7 +3389,7 @@ export async function play(options: PartyOptions = {}) {
     }
   }
   // CPU seats submit a normal word request after GO. Only the host does
-  // this, between step packets, using the same limit and validation as P1.
+  // this, between step packets. Only their planning has a build budget.
   function cpuTarget(seat: number) {
     const r = scene.racers[seat],
       p = r.body.translation();
@@ -3365,7 +3433,7 @@ export async function play(options: PartyOptions = {}) {
         if (ticks < draft.due && !runner.finished) continue;
         drafts[s.i] = undefined;
         masks[s.i] = neutral;
-        if (!runner.finished && own.length < buildLimit) {
+        if (!runner.finished && own.length < cpuBuildLimit) {
           if (draft.recovery) {
             const site = recoverySite(scene, s.i, millRoutes[s.i]);
             if (!site?.stable || site.item || site.airborne ||
@@ -3379,7 +3447,7 @@ export async function play(options: PartyOptions = {}) {
         continue;
       }
       if (runner.finished || runner.mode || runner.rising || runner.tether || runner.liftTicks ||
-        own.length >= buildLimit) continue;
+        own.length >= cpuBuildLimit) continue;
       // Finish the jump or fall before starting a new word.
       if (!runner.grace || Math.abs(runner.body.linvel().y) > 16) continue;
       const { goal, lock, route } = cpuTarget(s.i);
@@ -3663,13 +3731,11 @@ export async function play(options: PartyOptions = {}) {
     if (scene.racers.some((r, i) => r.cargo && !priorCargo[i]) && remaining > 3)
       sound("drum", "fabric");
     for (const { device } of events) playInstrument(device);
-    if (spectatorNoticeUntil && ticks >= spectatorNoticeUntil && (demo || room?.watching)) {
-      spectatorNoticeUntil = 0;
-      status.textContent = "";
+    if (noticeUntil && ticks >= noticeUntil) {
+      noticeUntil = 0;
+      if (status.textContent === timedNotice) status.textContent = "";
     }
     const announce = !blockedUntil || performance.now() >= blockedUntil;
-    if (announce && (events.length || notices.length) && (demo || room?.watching))
-      spectatorNoticeUntil = ticks + Math.ceil(3 / scene.dt);
     if (announce && events.length) {
       const devices = scene.raceDevices();
       status.textContent =
@@ -3689,6 +3755,7 @@ export async function play(options: PartyOptions = {}) {
     }
     if (announce && notices.length)
       status.textContent = notices.join(" / ") + (events.length ? " / " + status.textContent : "");
+    if (room && !sandbox && announce && (events.length || notices.length)) expireNotice(3);
     ticks++;
     scene.racers.forEach((r, i) => {
       releaseChalk(scene, i, millRoutes[i]);
@@ -3799,15 +3866,16 @@ export async function play(options: PartyOptions = {}) {
     const chalkEdit = placementAdvice();
     placement.hidden = !chalkEdit;
     if (placement.textContent !== (chalkEdit?.label ?? "")) placement.textContent = chalkEdit?.label ?? "";
-    const seedLabel = "Map seed " + (display ?? scene).terrain.seed;
+    const following = phase === "ready" || phase === "race";
+    const seedLabel = (following && room && !sandbox ? "Seed " : "Map seed ") + (display ?? scene).terrain.seed;
     if (inspectTerrain.textContent !== seedLabel) inspectTerrain.textContent = seedLabel;
     const density = frameWorld();
-    const following = phase === "ready" || phase === "race";
-    const demoSpace = following && demo ? hudSpace.getBoundingClientRect() : undefined;
+    const raceSpace = following && room && !sandbox ? hudSpace.getBoundingClientRect() : undefined;
+    const demoSpace = demo ? raceSpace : undefined;
     if (demoSpace) view.followDemo(scene, demoSpace, dt);
-    else if (following) view.follow(scene.racers[viewedSeat()].body.translation());
+    else if (following) view.follow(scene.racers[viewedSeat()].body.translation(), raceSpace);
     // In portrait the status message sits above the race. Keep badges and the map below it.
-    const hudBottom = demoSpace?.top ?? hudEdge();
+    const hudBottom = raceSpace?.top ?? hudEdge();
     const mapScale = view.overviewScale() * density;
     context.save();
     view.apply(context);
@@ -3842,7 +3910,7 @@ export async function play(options: PartyOptions = {}) {
       0,
       0,
       mapScale,
-      demoSpace ? view.demoMapLeft(demoSpace) * density : canvas.width / 2 - 500 * mapScale,
+      raceSpace ? view.mapLeft(raceSpace) * density : canvas.width / 2 - 500 * mapScale,
       hudBottom * density,
     );
     view.overview(context, display ?? scene, chalkEdit?.center, following ? seatColors : undefined);

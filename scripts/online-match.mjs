@@ -216,7 +216,7 @@ try {
   await shared.all(async (p, seat) => {
     // Neither creator takes their own route. P4–6 hold right with no jump,
     // ride or item use. The plank is the only above-water support midriver.
-    const action = p.locator("article.mine small");
+    const action = p.locator("#raceGoal small");
     try {
       await action.filter({ hasText: "Zip" }).waitFor({ timeout: 5000 });
       if (seat < 3) {
@@ -268,6 +268,17 @@ try {
   await buildCrossing(shared.seats[0], "equip bike");
   for (const alias of ["cargo bicycle", "motorized scooter", "equip cycle"])
     await blocked(shared.seats[3], alias, ["Pip has already created the Bike"]);
+  // Exercise both the host and a guest beyond the CPU planning budget.
+  // Stop running before building so a placement stays on dry ground.
+  await shared.all((p) => p.keyboard.up("d"));
+  for (const phrase of ["brick", "bucket", "nail", "screw", "hinge", "latch"])
+    await buildCrossing(shared.host, phrase);
+  await blocked(shared.seats[5], "latch", ["Pip has already created the Latch"]);
+  for (const phrase of ["ingot", "bolt", "staple", "washer", "rivet", "tape", "doubloon", "opal", "medal", "trophy"])
+    await buildCrossing(shared.seats[5], phrase);
+  await blocked(shared.host, "trophy", ["Mallow has already created the Trophy"]);
+  for (const seat of [0, 5]) assert.match(await shared.seats[seat].innerText("#raceGoal"), /Made 10\b/);
+  console.log("Host and guest each built ten items. Their last claims agreed across devices.");
   console.log("All six seats blocked repeated builds, sprayers, fan variants and amphibious craft");
   console.log("Verified tether, climbing glove and bike exclusions");
   await shared.all((p) => p.close());
@@ -352,14 +363,15 @@ try {
     });
     if (i === 0) {
       // Verify independent credit while half the field still has no input.
+      await all((p) => p.click("#raceScores"));
       await all((p) =>
         p.waitForFunction(
           () => {
             const cards = [...document.querySelectorAll("section article")];
             return (
               cards.length === 6 &&
-              cards.every((card, j) => j % 2 ? card.innerText.includes("0/1") :
-                !card.innerText.includes("0/1") && card.innerText.includes("Used"))
+              cards.every((card, j) => card.checkVisibility() && (j % 2 ? card.innerText.includes("0/1") :
+                !card.innerText.includes("0/1") && card.innerText.includes("Used")))
             );
           },
           undefined,
@@ -367,8 +379,11 @@ try {
         ),
       );
       await all(async (p, j) => {
-        const collected = () =>
-          document.querySelector("#raceGoal").textContent.includes("Reach the red flag");
+        await p.click("#raceScores");
+        const collected = () => {
+          const goal = document.querySelector("#raceGoal").innerText;
+          return goal.includes("Made 1") && !goal.includes("0/1") && !goal.includes("Reach the red flag");
+        };
         try {
           if (j % 2) {
             // Jump is edge-triggered. Allow a full flight and confirmation,
@@ -380,7 +395,7 @@ try {
             } catch (error) {
               if (error.name !== "TimeoutError") throw error;
               const goal = await p.innerText("#raceGoal");
-              if (goal.includes("Reach the red flag")) return;
+              if (await p.evaluate(collected)) return;
               if (!goal.includes("0/1")) throw error;
               console.log("P" + (j + 1), "retrying jump for pickup", goal);
               await p.keyboard.up("w");
@@ -460,8 +475,8 @@ try {
           await p.waitForTimeout(780);
           await p.keyboard.up("a");
           await buildCrossing(p, starts[j]);
-          await waitForLayer("Reach the red flag");
-          assert.doesNotMatch(await hud.innerText(), /Jump left/);
+          await waitForLayer("Made 1");
+          assert.doesNotMatch(await hud.innerText(), /Jump left|Use a switch|Reach the red flag/);
           await p.keyboard.down("d");
           console.log("P6 recovered from water, kept switch credit and built a crossing");
         }
@@ -587,7 +602,8 @@ try {
         assert.match(await hud.innerText(), /↑ Jump/);
         assert.equal(launches, 1, "Expected one launch with " + kits[j]);
         assert.ok(hops >= 20, "Expected actual upper gallery landings");
-        assert.doesNotMatch(await hud.innerText(), /Use different items/);
+        assert.match(await hud.innerText(), /Used 3\/3/);
+        assert.match(await hud.innerText(), /Reach the red flag/);
         if (j < 2) console.log("P" + (j + 1), "reached the upper mill with one", kits[j], "and", hops, "balcony jumps");
         for (const layer of ["Sluice", "Wheel deck"]) {
           await p.keyboard.press("w", { delay: 90 });
@@ -617,9 +633,7 @@ try {
       }
     });
     if (i === 5) {
-      await host
-        .locator("header strong")
-        .filter({ hasText: "5/6 finished" })
+      await host.getByRole("button", { name: "Scores · 5 of 6 finished" })
         .waitFor({ timeout: 65000 });
       await host.click("#endRace");
       await host.click("#scoreNow button:first-of-type");
@@ -700,7 +714,7 @@ try {
   await host.click("#go");
   await all((p) => p.waitForFunction(() => document.querySelector("time").innerText.includes("GO")));
   const carrier = seats[1];
-  const prompt = text => carrier.locator("article.mine small").filter({ hasText: text })
+  const prompt = text => carrier.locator("#raceGoal small").filter({ hasText: text })
     .waitFor({ timeout: 5000 });
   await buildCrossing(carrier, "climbing rope");
   await prompt("Grab");

@@ -47,6 +47,11 @@ jobs:
         env:
           SITE: https://mcbradd.github.io/GTFM_Party/
         run: node scripts/check-demo-hud.mjs
+      - name: Check creation feedback and playfield space on Pages
+        if: matrix.check == 'photo'
+        env:
+          SITE: https://mcbradd.github.io/GTFM_Party/
+        run: node scripts/check-race-hud.mjs
       - name: Exercise disputed pickups, one-use gear, actual routes and suppressed CPU replies
         if: matrix.check == 'photo'
         env:

@@ -60,12 +60,23 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
     spectator = demoCamera();
   }
   // Follow only this seat. A small dead zone absorbs steps and landing jitter.
-  function follow(player: Point) {
+  function follow(player: Point, space?: DOMRect) {
     const scale = clamp((1.5 * canvas.clientHeight) / canvas.clientWidth, 1.35, 2.6);
     zoom = clamp(zoom * (scale / raceScale), minimum, 3);
     raceScale = scale;
     x = clamp(x, player.x + 80 / zoom, player.x + 165 / zoom);
     y = clamp(y, player.y - 42 / zoom, player.y + 42 / zoom);
+    if (space?.height) {
+      // An expanded score strip or wrapped instruction can intrude into
+      // the dead zone on short screens. Keep the local body in clear view.
+      const box = arena.getBoundingClientRect();
+      const unit = box.width * zoom / 1000;
+      if (!unit) return;
+      const center = box.top + box.height / 2;
+      const margin = Math.min(space.height / 2, 44 * unit + 6);
+      y = clamp(y, player.y + (center - space.bottom + margin) / unit,
+        player.y + (center - space.top - margin) / unit);
+    }
   }
   function followDemo(scene: ReturnType<typeof river>, space: DOMRect, dt: number) {
     const flag = scene.flag;
@@ -92,7 +103,7 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
     x = frame.x + (box.left + box.width / 2 - space.left - width / 2) / frame.scale;
     y = frame.y + (box.top + box.height / 2 - centerY) / frame.scale;
   }
-  function demoMapLeft(space: DOMRect) {
+  function mapLeft(space: DOMRect) {
     return space.right - (strip.left + strip.width + strip.gutter) * overviewScale();
   }
   function navigate(e: PointerEvent, hudBottom: number) {
@@ -305,7 +316,7 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
     },
     overview,
     overviewScale,
-    demoMapLeft,
+    mapLeft,
     navigate,
     down,
     drag,

@@ -64,6 +64,7 @@ const overlays = [
   "#raceGoal",
   "[role=status]",
   "section",
+  "#personalBuilds",
   "#crossing",
   "#crossingWords",
   ".touch-act",
@@ -195,7 +196,7 @@ async function exercise(width, height, minimum, demo = false) {
       assert.equal(await cards.count(), 0);
       await scores.click();
       assert.equal(await scores.getAttribute("aria-expanded"), "true");
-      await screenshot("scores");
+      await frame("scores");
     }
     assert.equal(await cards.count(), 6);
     for (const [index, card] of (await cards.allInnerTexts()).entries()) {
@@ -224,6 +225,9 @@ async function exercise(width, height, minimum, demo = false) {
     await frame("made");
     assert.match(await goal.innerText(), /Used 0\/3/);
     assert.doesNotMatch(await goal.innerText(), /Reach the red flag/i);
+    await scores.click();
+    assert.match(await page.innerText("#personalBuilds"), /Unlimited builds.*○ brick/i);
+    await scores.click();
     await input.fill("brick");
     await input.press("Enter");
     await page
