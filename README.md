@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+541.1** · [8e8bbed](https://github.com/mcbradd/GTFM_Party/commit/8e8bbed4db0de3ca043326f2c3aff87e2bf7c527) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50978160374) · Built 2026-12-22T05:08:34.946Z
+Verified **v0.1.2+542.1** · [93b7a61](https://github.com/mcbradd/GTFM_Party/commit/93b7a6150960a7c3c1a870ca9c5deef86cef3981) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50985583778) · Built 2026-12-22T05:57:27.647Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
-| 2026-12-22 | [8e8bbed](https://github.com/mcbradd/GTFM_Party/commit/8e8bbed4db0de3ca043326f2c3aff87e2bf7c527) | Clear abandoned typing prompts and separate rivals with player input in the HUD check (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-22 | [7b4713a](https://github.com/mcbradd/GTFM_Party/commit/7b4713a58ff5fae45266d66475636ea632bf107e) | Resolve conflicting build guidance and retain the adversarial race and HUD checks (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-22 | [1ed57dc](https://github.com/mcbradd/GTFM_Party/commit/1ed57dc83b95ce90661402c668ebc767f3a973be) | Show actual creation progress, defer standings and keep the local racer clear of overlays (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-22 | [1bcf9b9](https://github.com/mcbradd/GTFM_Party/commit/1bcf9b907a3c93b02042ec3207f8d203537312bd) | Check visible personal progress, standings and race HUD clearance on the deployed game (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-22 | [2c6fe79](https://github.com/mcbradd/GTFM_Party/commit/2c6fe796f7aea0b055dfaa29fc634d5fc19a4760) | Check every generated ascent and count only a racer's own used builds at the flag (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-22 | [93b7a61](https://github.com/mcbradd/GTFM_Party/commit/93b7a6150960a7c3c1a870ca9c5deef86cef3981) | Share summit contacts, honor Demo imports and enforce per-round map checks on release (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-22 | [2791681](https://github.com/mcbradd/GTFM_Party/commit/27916819ab14abf5778892d33b3a2003d8adb6a1) | Select an authoritative map seed per turn and preserve explicit replays (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-22 | [ffaa704](https://github.com/mcbradd/GTFM_Party/commit/ffaa704a210334451b49a0ec6967ce0f40ff71d9) | Prove each host draw on six locked-guest clients through rematch (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-22 | [c60c657](https://github.com/mcbradd/GTFM_Party/commit/c60c65725177604edc5bee92aee9bb2bbba35d80) | Seed Millwater scenery and render the generated water contacts (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-22 | [a638344](https://github.com/mcbradd/GTFM_Party/commit/a6383448f7a75134675e737e7ef30132aeb75505) | Generate the entire Millwater race from one seed instead of fixed banks and maker tables (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
