@@ -978,7 +978,8 @@ main:has(.touching):has(#crossing:not([hidden])) {
   margin: 0.4em;
 }
 
-#studioLibrary {
+#studioLibrary,
+#terrainInspector {
   width: min(28rem, 90vw);
   max-height: 80dvh;
   border: 1px solid #fff8df77;
@@ -998,4 +999,15 @@ main:has(.touching):has(#crossing:not([hidden])) {
   justify-content: space-between;
   gap: 1em;
   margin-block: 0.4em;
+}
+
+#terrainInspector dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.45em 0.8em;
+  text-align: left;
+}
+
+#terrainInspector dd {
+  margin: 0;
 }

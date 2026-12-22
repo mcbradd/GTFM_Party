@@ -135,6 +135,13 @@ async function copy(page, name) {
   await page.waitForFunction(() => !!window.lastCopy);
   return page.evaluate(() => window.lastCopy);
 }
+async function readTerrain(page) {
+  await page.getByRole("button", { name: "Inspect terrain", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Starting terrain" });
+  const terrain = await dialog.locator("#terrainId").innerText();
+  await dialog.getByRole("button", { name: "Close", exact: true }).click();
+  return terrain;
+}
 function agree(values, message) {
   for (const v of values) assert.deepEqual(v, values[0], message);
   return values[0];
@@ -269,6 +276,7 @@ try {
   const { host, seats, code, all } = await connectRoom(true);
   const records = [];
   let firstCourse;
+  let firstTerrain;
   for (const [i, [phrase, x, y]] of courses.entries()) {
     console.log("Maker", i + 1, phrase);
     const maker = seats[i];
@@ -628,7 +636,10 @@ try {
         layout[2].some(([name]) => name === phrase),
       "Expected chalk and " + phrase + JSON.stringify(layout[2]),
     );
-    console.log("All six clients exported " + prefix + " for profile", layout[0]);
+    const terrain = agree(await all(readTerrain), "Starting terrain disagreement");
+    assert.ok(terrain.startsWith("v" + currentCourseGeneration + "-" + layout[0] + "-"), terrain);
+    if (!firstTerrain) firstTerrain = terrain;
+    console.log("All six clients exported " + prefix + " and inspected " + terrain);
     const cards = agree(
       await all((p) => p.locator("section article").allInnerTexts()),
       "Scoreboard disagreement",
@@ -700,6 +711,7 @@ try {
     await replay.locator("[role=status]").filter({ hasText: "Shared course." }).waitFor();
     const saved = await copy(replay, "Copy course");
     assert.equal(new URL(saved).hash, firstCourse, "Cross-product replay changed the course");
+    assert.equal(await readTerrain(replay), firstTerrain, "Cross-product replay changed the terrain");
     console.log("Reopened and re-exported the same course at " + peerSite.origin + peerSite.pathname);
     await replay.close();
   }
