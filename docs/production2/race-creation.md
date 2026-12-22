@@ -58,3 +58,46 @@ format. Use the [Photo 1 contract](photo-1.md), [scoring](scoring.md),
 and [status feedback](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html).
 Exercise the deployed game with six independent browsers and the release
 revision. Keep simulation and screen measurements distinct.
+
+## Adversarial review and decisions
+
+Three independent reviews covered creation requests, movement and finish
+credit, and the rendered HUD. The following challenges changed the checks.
+
+* **Could “unlimited” bypass other players’ claims?** The host still
+  orders every build. Reject a duplicate after the seventh success, then
+  accept another valid word. Verify hints survive and another seat sees
+  the last claim. Replay history bounds do not limit live construction.
+  Keep the CPU planner's seven separate from player suggestions.
+* **Can I walk out of the water and jump from a rock?** Yes to the first
+  part. All six runners reached the mill using movement alone on 294336.
+  Compare the highest low surface, including rocks, to the lowest elevated
+  landing, including ledges. Use the greater of step plus jump apex and
+  recovery apex, with four units of contact margin. The current minimum
+  separation is 157 on seed 53 against about 140.62 required. Insert a
+  low shelf or ledge that would pass a bank-only check and reject it.
+* **Could someone else build the whole route?** Yes. The finish also
+  requires distinct keys tied to the racer's own accepted, used items
+  this round. Preserve normal support, tool, pickup, cargo and force
+  effects. A second trip on the same object earns nothing extra. Inject
+  a copied use set and a matching count for unused builds at the summit.
+  The original count-only check allowed both synthetic cases. This was a
+  robustness test, without evidence of a zero-build win in normal play.
+  Compare ordered first finishes on each peer before displaying scores.
+* **Could the HUD say a snack unlocked the flag?** The previous online
+  check used the flag instruction as evidence of snack collection. Read
+  the actual pickup objective instead. Show the use target separately,
+  never display 4/3, and keep the next action and private build receipt
+  available even at the mill. Check that the score toggle lists unused
+  personal items and that a rejection keeps the next draft editable.
+* **Could a large empty box still hide the player?** The first compact
+  version met the normal clearance target but opening scores covered the
+  local runner at 320 × 568. Use the measured HUD edge for camera bounds
+  and map placement. Project the local dot from the canvas inset, compare
+  against actual controls, and exercise suggestions, notifications and
+  expanded scores. The percentage measures vertical space between the
+  persistent bands. Floating edge controls and the map still use some
+  pixels. This browser evidence cannot establish physical-device comfort.
+
+See [reproduction commands](verification.md#generated-race-regressions)
+and the [release jobs](../../.github/workflows/online-match.yml).

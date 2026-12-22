@@ -29,6 +29,14 @@ Run `node scripts/check-flight.mjs` to compare six seats on six seeds. The forme
 
 The [Photo 1 checks](photo-1.md) run alongside the six-client match on every successful main release. They exercise the original landscape failure, simultaneous pickup, interrupted use, both sides of the mill, CPU refusal and actual routes. Keep these diagnostics separate from the real lobby proof.
 
+### Generated race regressions
+
+Follow the [race specification and review](race-creation.md). The automated match builds ten items each on P1 and P6, then challenges the final claims from the opposite device. It checks pickup completion separately from flag eligibility and requires the three personal uses before each final ascent. All six clients must agree on the results.
+
+The companion job runs `node scripts/check-build-claims.mjs` through eleven builds per seat in each sharing mode. `node scripts/check-galleries.mjs` rejects a shortcut from a rock and checks the upper route. For changes to the movement envelope or generator, add `--all-seeds` to check every current profile. `node scripts/check-flight.mjs` exercises the bare run and simultaneous summit contacts, including deliberately inconsistent use counts.
+
+Set `SITE` to the published URL and `RELEASE_SHA` to the revision for `node scripts/check-race-hud.mjs`. Without SITE it previews a local build. This measures HUD clearance and observes normal input, action targets, the runner and map, expanded scores, accepted items, private refusals and off-screen rivals. The portrait check keeps the on-screen keyboard. Screenshots go under `test-results/`.
+
 See [CPU race sampling](race-sampling.md) for the accelerated replay comparison, word counts and family checks.
 
 ### Computer typing and unaided terrain
