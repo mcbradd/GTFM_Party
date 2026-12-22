@@ -1,5 +1,5 @@
 import { field, rise } from "./collapse";
-export type CourseGeneration = 6 | 7;
+export type CourseGeneration = 6 | 7 | 11;
 export type Biome = {
   name: string;
   layers: readonly { name: string; color: string; parallax: number }[];
@@ -56,10 +56,11 @@ export const trailLength = 3 * reachWidth;
 
 // The bed remains continuous. Vary the order of the deep basin,
 // the dry bluff and the timber, reserving a long run-out on one bank.
-function trail(far: number, bank: number, index: number, seed: number) {
+function trail(far: number, bank: number, index: number, seed: number, generation: CourseGeneration) {
   const upstream = index % 2 === 0;
   const left = far + (upstream ? 330 : 1280) + (index % 3) * 38;
-  const width = 610 + ((seed * 137 + Math.floor(seed / 6)) % 7) * 30;
+  const k = (seed * 137 + Math.floor(seed / 6)) % 7;
+  const width = generation === 11 ? [610, 640, 670, 560, 560, 560, 790][k] : 610 + 30 * k;
   const creek = { attachmentPoint: "Held" as const, rigidity: 0, left, right: left + width, floor: bank + bedDepth };
   const land = upstream ? creek.right : far;
   const bluff = land + (upstream ? 240 : 1010);
@@ -89,11 +90,11 @@ export function generateTerrain(
   const index = round % biome.profiles.length;
   const near = 500 - gap / 2,
     far = 500 + gap / 2;
-  const path = extended ? trail(far, bank, index, round) : undefined;
+  const path = extended ? trail(far, bank, index, round, generation) : undefined;
   const mill = far + (path ? trailLength : 0);
   // Each six-turn match visits each alignment twice, once per ground order.
   // The entrance and the first arch remain fixed on the original bank.
-  const upperOffset = path && generation === 7 ? [0, 92, 116][(Math.floor(round / 6) + round) % 3] : 0;
+  const upperOffset = path && generation !== 6 ? (generation === 11 ? [24, 104, 124] : [0, 92, 116])[(Math.floor(round / 6) + round) % 3] : 0;
   const shelves = path
     ? field(round, bank, mill, (x, half) =>
         x + half > near && x - half < far
@@ -101,7 +102,7 @@ export function generateTerrain(
           : x + half > path.creek.left && x - half < path.creek.right
             ? path.creek.floor
             : bank,
-        { upperOffset, landingWidth: generation === 7 ? 608 : 368 },
+        { upperOffset, landingWidth: generation !== 6 ? 608 : 368 },
       )
     : [];
   const base = path ? bank - rise : bank;
