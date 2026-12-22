@@ -2,10 +2,21 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+535.1** · [0648080](https://github.com/mcbradd/GTFM_Party/commit/0648080aca345f5a351c8deb1067df035cf22cd9) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50941254975) · Built 2026-12-22T01:05:41.622Z
+Verified **v0.1.2+536.1** · [19d89d6](https://github.com/mcbradd/GTFM_Party/commit/19d89d670442bb119967ad4243122ec8355ebd89) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50955707201) · Built 2026-12-22T02:38:20.360Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-22 | [19d89d6](https://github.com/mcbradd/GTFM_Party/commit/19d89d670442bb119967ad4243122ec8355ebd89) | Keep the shared portrait install branded for each product (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-22 | [8544010](https://github.com/mcbradd/GTFM_Party/commit/85440108b77db5369238af682516b36e21b1748f) | Verify the shared river crossing at its physical far bank (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-22 | [4683ac1](https://github.com/mcbradd/GTFM_Party/commit/4683ac1132356e8ae295648a964579f23676ecb2) | Keep commission proof tied to native objectives after edits | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-22 | [242040b](https://github.com/mcbradd/GTFM_Party/commit/242040b6d295366a1b9aaea48ea7d98d576c818f) | Restore party state when a racer rejoins the same match (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-22 | [e12c67e](https://github.com/mcbradd/GTFM_Party/commit/e12c67e37cfd940a352855a8158b7821050528a0) | Restore a disconnected match seat through bounded ordered replay | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-22 | [921daf1](https://github.com/mcbradd/GTFM_Party/commit/921daf1169ddc30980bc0a1b7963ee06d0c7842e) | Run the shared level observers on either product host (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-22 | [545f845](https://github.com/mcbradd/GTFM_Party/commit/545f84525f98ff1a0be16b0ea893254312f575c3) | Share Studio storage and editing controls across both products (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-22 | [697654b](https://github.com/mcbradd/GTFM_Party/commit/697654b708ca59f8dd97beaad0d67d56b11f3118) | Normalize course proof through saved collider positions | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-22 | [3bf553b](https://github.com/mcbradd/GTFM_Party/commit/3bf553b367a116d7bda1912b1d9ad4195ac49fb5) | Run both product releases on the shared six-player course system (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-22 | [3370e4e](https://github.com/mcbradd/GTFM_Party/commit/3370e4ec28fb6ce05aa82fa2a2e207644c9556dd) | Validate saved courses through the shared replay admission path | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-22 | [cd2c7ed](https://github.com/mcbradd/GTFM_Party/commit/cd2c7ed8164b56675f0e14ef36d40688d884c4e6) | Add read-only match watching and shared route selection | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-22 | [f649d35](https://github.com/mcbradd/GTFM_Party/commit/f649d3556d2a67d8e74585cca805a04b5c65ff59) | Archive signed confirmation outcomes and persistent stall evidence | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-22 | [57f2ef7](https://github.com/mcbradd/GTFM_Party/commit/57f2ef72983114c1e97f12aa8d262674cc0e69f5) | Document configurable retained evidence root | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-22 | [498bb3f](https://github.com/mcbradd/GTFM_Party/commit/498bb3f7538283b9ea2e3c649643a5cbc94533a0) | Restore and clarify complete closeout guide | [@mcbradd](https://github.com/mcbradd) | +1 |

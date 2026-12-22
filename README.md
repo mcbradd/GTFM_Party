@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+535.1** · [0648080](https://github.com/mcbradd/GTFM_Party/commit/0648080aca345f5a351c8deb1067df035cf22cd9) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50941254975) · Built 2026-12-22T01:05:41.622Z
+Verified **v0.1.2+536.1** · [19d89d6](https://github.com/mcbradd/GTFM_Party/commit/19d89d670442bb119967ad4243122ec8355ebd89) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/50955707201) · Built 2026-12-22T02:38:20.360Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
-| 2026-12-22 | [f649d35](https://github.com/mcbradd/GTFM_Party/commit/f649d3556d2a67d8e74585cca805a04b5c65ff59) | Archive signed confirmation outcomes and persistent stall evidence | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-22 | [57f2ef7](https://github.com/mcbradd/GTFM_Party/commit/57f2ef72983114c1e97f12aa8d262674cc0e69f5) | Document configurable retained evidence root | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-22 | [498bb3f](https://github.com/mcbradd/GTFM_Party/commit/498bb3f7538283b9ea2e3c649643a5cbc94533a0) | Restore and clarify complete closeout guide | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-22 | [d5c1ee9](https://github.com/mcbradd/GTFM_Party/commit/d5c1ee9913baaab81ca62e170315f02618d3b62c) | Clarify retained geometry and paired physical paths | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-22 | [7141ed1](https://github.com/mcbradd/GTFM_Party/commit/7141ed1fa107ce7ec5906a898811bd0518533541) | Update terrain overview and corrected local diagnostic status | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-22 | [19d89d6](https://github.com/mcbradd/GTFM_Party/commit/19d89d670442bb119967ad4243122ec8355ebd89) | Keep the shared portrait install branded for each product (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-22 | [8544010](https://github.com/mcbradd/GTFM_Party/commit/85440108b77db5369238af682516b36e21b1748f) | Verify the shared river crossing at its physical far bank (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-22 | [4683ac1](https://github.com/mcbradd/GTFM_Party/commit/4683ac1132356e8ae295648a964579f23676ecb2) | Keep commission proof tied to native objectives after edits | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-22 | [242040b](https://github.com/mcbradd/GTFM_Party/commit/242040b6d295366a1b9aaea48ea7d98d576c818f) | Restore party state when a racer rejoins the same match (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-22 | [e12c67e](https://github.com/mcbradd/GTFM_Party/commit/e12c67e37cfd940a352855a8158b7821050528a0) | Restore a disconnected match seat through bounded ordered replay | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
