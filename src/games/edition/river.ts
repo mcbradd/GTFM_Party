@@ -1037,8 +1037,13 @@ export function river(
       const n = ecology.nodes[i];
       let mask = 0;
       if (!n.ruined) for (const r of racers) {
-        if (!r.finished && !r.mode && !r.descending && r.body.linvel().y >= -1 &&
-            r.body.translation().y + 24 <= n.y - n.height + 1) mask |= r.bit;
+        if (r.finished || r.mode || r.descending) continue;
+        // Rapier can integrate across the top before resolving contact
+        // on the following tick. Keep that landing enabled if the feet
+        // crossed from above. Ascents and requested drops pass through.
+        const vy = r.body.linvel().y;
+        const priorFeet = r.body.translation().y + 24 - Math.max(0, vy) * physicsStep;
+        if (vy >= -1 && priorFeet <= n.y - n.height + 1) mask |= r.bit;
       }
       surface.setCollisionGroups(0x00010000 | mask);
     });

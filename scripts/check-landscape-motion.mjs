@@ -212,6 +212,17 @@ try {
   });
   check(9, lakeAlternatives);
   check(3, sharedVillage);
+  check(243, function roofContact({run, position, racers}) {
+    // With a jump into this climb, feet can travel 1.016 units
+    // through the surface during the step before the solver reacts.
+    run(320, i => position(i).x < 298 + i * 2 ? right : {});
+    run(25);
+    run(183, (_, t) => ({...up, jump: t === 0}));
+    run(115);
+    assert(racers.every((_, i) => close(position(i).y, -1767)), "lost roof on descent");
+    run(132, (i, t) => i % 2 ? { ...dive, dropPressed: t === 0 } : {});
+    assert(racers.every((_, i) => close(position(i).y, i % 2 ? -1444 : -1767)));
+  });
   check(1, downhill);
   check(1, hillside);
   check(40, function uphillJump({ position, run }) {
