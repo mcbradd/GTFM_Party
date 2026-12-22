@@ -80,8 +80,9 @@ Human edits remain authored data and travel with the course.
 * Generate the common spawn, near and far banks, channel span, waterline
   and bed. Keep 175 or more units of approach and the far shore within
   530 of the start, with a 264–342 unit channel. Cut two to four submerged
-  treads into each shore. Let a recovery jump register during a step, even
-  when the player's input arrives several ticks after the cue. Keep the water
+  treads into each shore. Preserve bank recovery through a step or bounce
+  until the racer jumps or leaves the bank. A half-second input delay on
+  71118 caught a bounce that shorter tests missed. Keep the water
   deep enough below the deck for a surfing racer to recover. Keep a continuous
   floor. Reserve dry landing space. Shuffle a 610–790 unit creek and two to
   four timber or rock obstacles. Budget their gaps and widths against the

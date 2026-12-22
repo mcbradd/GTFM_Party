@@ -527,6 +527,7 @@ export function river(
       groups,
       layer: 0,
       jumpBuffer: 0,
+      bankFooting: false,
       ascending: false,
       descending: false,
       dropShelf: -1,
@@ -3951,16 +3952,12 @@ export function river(
   }
 
   function canRecover(r: Racer, at: Point) {
-    if (r.mode || r.cargo || at.y <= bank) return false;
-    if (r.grace) return true;
-    if (at.y <= bank + 10) return false;
-    const vy = r.body.linvel().y;
-    // A short tread can push the capsule upward for several physics
-    // steps between the visible bank cue and the arrival of a jump.
-    // Count that step as footing, without refreshing a recovery in air.
-    return vy >= -1 || (vy > -jumpSpeed && terrain.shoals.some(t =>
-      at.x + 14 >= t.x && at.x - 14 <= t.x + t.width &&
-      Math.abs(at.y + 24 - t.y) <= 17));
+    if (r.mode || r.cargo || at.y + 24 <= bank) return false;
+    const edge = Math.min(Math.abs(at.x - near), Math.abs(at.x - far));
+    if (edge < 130 && r.bankFooting) return true;
+    if (edge >= 130 && (!creek || Math.min(Math.abs(at.x - creek.left), Math.abs(at.x - creek.right)) >= 130))
+      return false;
+    return at.y > bank && (!!r.grace || (at.y > bank + 10 && r.body.linvel().y >= -1));
   }
 
   // Jump grace starts when the ray sees the next deck, before touchdown.
@@ -4250,8 +4247,12 @@ export function river(
       // Push off the riverbed against a bank. Exiting the basin cannot
       // depend on any particular build still being available.
       const at = r.body.translation();
-      if (m.jump && canRecover(r, at) &&
-          (Math.abs(at.x - terrain.near) < 130 || Math.abs(at.x - terrain.far) < 130 || (creek && Math.min(Math.abs(at.x - creek.left), Math.abs(at.x - creek.right)) < 130))) {
+      const recovery = canRecover(r, at);
+      // A submerged step can bounce a runner away from the next tread
+      // while a guest's input is in flight. Keep the earned push-off until
+      // their feet clear the bank or they jump. A jump consumes it once.
+      r.bankFooting = recovery && !m.jump && terrain.shoals.length > 0 && at.x > near && at.x < far;
+      if (m.jump && recovery) {
         r.body.setLinvel({x: m.direction * walkSpeed, y: -recoverySpeed}, true);
         r.grace = r.jumpBuffer = 0;
         return;

@@ -30,10 +30,10 @@ try {
     nextCargo: false,
     nextDevice: false,
   };
-  // Seed 274410. Collision with a submerged step used to cancel a
-  // delayed jump even though the preceding frame showed the bank cue.
-  for (const delay of [0, 10, 17, 24]) {
-    const s = start(274410);
+  // A submerged tread can lift a capsule (274410) or bounce it clear
+  // of the next tread while a jump travels from the guest (71118).
+  for (const seed of [274410, 71118, 199831, 154707]) for (const delay of [0, 10, 17, 24, 53, 60, 66, 90]) {
+    const s = start(seed);
     const jumps = Array(6).fill(Infinity);
     const across = Array(6).fill(false);
     const { far } = s.terrain;
@@ -48,7 +48,7 @@ try {
         return { ...idle, direction: tick > 10 && !across[i] ? 1 : 0, jump: tick === jumps[i] };
       }));
     }
-    assert.ok(across.every(Boolean), "Lost a bank jump after " + delay + " ticks");
+    assert.ok(across.every(Boolean), "Lost a bank jump on " + seed + " after " + delay + " ticks");
     s.dispose();
   }
   // Recovery gets a bare runner out of both basins. Even with repeated
