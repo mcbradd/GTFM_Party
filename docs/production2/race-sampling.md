@@ -1,6 +1,8 @@
 # Six CPU racers and shared word claims
 
-## Family and course refactor
+For the current tower use the [Photo 1 checks](photo-1.md). Count actual landings and powered motion after the first launch. Early jumps at the river cannot identify an upper route.
+
+## Historical family and course refactor
 
 Issue #3 covers the host claims in `words.ts` and `raceFamilies.ts`, inherited vehicle traits in `transport.ts`, ownership and movement in `river.ts`, generated approaches in `terrain.ts` and CPU choices in `raceChoices.ts` and `party.ts`. The host orders builds as before. A placement must succeed before it consumes its claims. The planner groups the resolved phrases by primary action and checks every claim again at build time. A hybrid can consume several families. Equipment slots still govern replacement on a single racer.
 
