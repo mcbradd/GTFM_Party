@@ -42,7 +42,6 @@ import {
   plume,
   type river,
   ropeOffset,
-  water,
 } from "./river";
 import { glowReaches } from "./sensors";
 
@@ -4143,6 +4142,7 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
       pierDirection?: number; chalk?: Prop; chalkEdit?: ChalkPlacement; pixel?: number },
   ) => {
     if (edition?.reduced) time = 0;
+    const { water } = scene.terrain;
     millwater(c, scene.terrain, time, !!edition);
     if (edition?.chalkEdit) {
       const { center, bag, floor } = edition.chalkEdit;
@@ -4491,7 +4491,7 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
         scene.rainDistance,
         riderFacing(crossing),
       );
-      if (edition && crossing.opacity >= 1) response(c,crossing,time,edition.reduced);
+      if (edition && crossing.opacity >= 1) response(c, crossing, time, edition.reduced, water);
       c.restore();
     }
     for (const prop of scene.props) {
@@ -4523,7 +4523,7 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
         scene.rainDistance,
         riderFacing(prop),
       );
-      if (edition) response(c,prop,time,edition.reduced);
+      if (edition) response(c, prop, time, edition.reduced, water);
       if (
         edition &&
         !prop.pickupOnly &&

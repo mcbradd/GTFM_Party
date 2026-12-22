@@ -15,23 +15,35 @@ const worlds = [
 // Extra sky in the same cached painting keeps the horizon continuous
 // as the camera rises from the quay to the flume.
 const headroom = 260;
-function backdrop(c: Canvas, land: number, atlas: boolean, extra: number) {
+function backdrop(c: Canvas, land: number, atlas: boolean, extra: number, mapSeed?: number) {
   const [sky, mist, ridge, town, shadow, glint, paint] = worlds[land];
   const { rect, dot, path, line, grad, star } = brush(c);
-  let seed = 5144 + land;
+  // Old courses and the atlas keep their original painting. Zero is a
+  // valid race seed but would leave the multiplicative generator stuck.
+  const generated = mapSeed !== undefined;
+  let seed = generated
+    ? 1 + ((Math.imul(mapSeed + 19, 2654435761) >>> 0) % 2147483646)
+    : 5144 + land;
   function random() {
     seed = (seed * 16807) % 2147483647;
     return seed / 2147483647;
   }
+  const light = generated ? random() : 0.5;
+  const zenith = light < 0.33 ? "#46518b" : light > 0.67 ? "#308684" : "#286993";
+  const haze = light < 0.33 ? "#ffceac" : light > 0.67 ? "#fff5da" : mist;
   rect(0, -extra, 1000, extra + 500, extra
-    ? grad(-extra, 390, "#286993", sky, mist, mist)
+    ? grad(-extra, 390, zenith, sky, haze, haze)
     : grad(0, 350, sky, mist, mist));
   const dark = land === 5 || land === 2;
   const moon = dark ? "#fff9c3" : "#fff4c0";
   for (let i = 0; i < 70; i++)
     star(random() * 1000, random() * (240 + extra) - extra, random() * 5 + 0.5, "#fffae699");
   c.save();
-  c.translate(755, 112);
+  if (generated) {
+    c.translate(170 + random() * 660, 60 + random() * 96);
+    const size = 0.72 + random() * 0.52;
+    c.scale(size, size);
+  } else c.translate(755, 112);
   c.rotate(-0.22);
   dot(0, 0, 83, "#fff8c51a");
   dot(0, 0, 73, "#fff8c525");
@@ -78,14 +90,16 @@ function backdrop(c: Canvas, land: number, atlas: boolean, extra: number) {
       c.restore();
     }
   // Cableway
-  for (let x = -100; x < 1150; x += 300) {
+  const cableY = generated ? 183 + random() * 55 : land === 1 ? 162 : 210;
+  const start = generated ? -300 * random() : -100;
+  for (let x = start; x < 1150; x += 300) {
     c.save();
-    c.translate(x, 162 + (land === 1 ? 0 : 48));
-    line(town, 4, 0, 0, 0, 165);
+    c.translate(x, cableY);
+    line(town, 4, 0, 0, 0, generated ? 375 - cableY : 165);
     line(town, 3, -12, 0, 12, 0);
     path("M0 0 Q160 95 300 0 M0 5 Q160 100 300 5", "", `${shadow}99`, 1.5);
     // Lanterns hang from the lower cable. Reserve pennants for the goal.
-    for (const t of [0.3, 0.5, 0.7]) {
+    for (const t of generated && random() < 0.5 ? [0.36, 0.64] : [0.3, 0.5, 0.7]) {
       const x = 320 * t - 20 * t * t, y = 5 + 190 * t * (1 - t);
       line(town, 2, x, y, x, y + 8);
       rect(x - 5, y + 6, 10, 12, moon, 4, town, 2);
@@ -138,7 +152,8 @@ function backdrop(c: Canvas, land: number, atlas: boolean, extra: number) {
     c.restore();
   }
   rect(0, 368, 1000, 140, grad(368, 500, town, shadow));
-  for (let x = 0; x < 1020; x += 34) line(`${shadow}8a`, 5, x, 353, x, 397);
+  const posts = generated ? 27 + random() * 16 : 34;
+  for (let x = 0; x < 1020; x += posts) line(`${shadow}8a`, 5, x, 353, x, 397);
   line(`${shadow}8a`, 7, 0, 360, 1000, 360);
   for (let i = 0; i < 210; i++) {
     const x = random() * 1000,
@@ -150,10 +165,10 @@ function backdrop(c: Canvas, land: number, atlas: boolean, extra: number) {
   for (let i = 0; i < 14600; i++)
     rect(random() * 1000, random() * (500 + extra) - extra, random() * 3, 0.85, i % 2 ? "#fff7df35" : "#14243912");
 }
-const cache = new Map<number, HTMLCanvasElement>();
-function skyLayer(c: Canvas, w: number, h: number, land: number, atlas = false, altitude?: number) {
+const cache = new Map<string, HTMLCanvasElement>();
+function skyLayer(c: Canvas, w: number, h: number, land: number, atlas = false, altitude?: number, mapSeed?: number) {
   const extra = altitude === undefined ? 0 : headroom;
-  const key = extra ? land + 20 : atlas ? land + 10 : land;
+  const key = `${land}/${atlas}/${extra}/${mapSeed}`;
   let layer = cache.get(key);
   if (!layer) {
     layer = document.createElement("canvas");
@@ -163,20 +178,22 @@ function skyLayer(c: Canvas, w: number, h: number, land: number, atlas = false, 
     if (ctx) {
       ctx.scale(1.8, 1.8);
       ctx.translate(0, extra);
-      backdrop(ctx, land, atlas, extra);
+      backdrop(ctx, land, atlas, extra, mapSeed);
     }
-    if (cache.size >= 3) cache.delete(cache.keys().next().value as number);
+    const oldest = cache.keys().next();
+    if (cache.size >= 3 && !oldest.done) cache.delete(oldest.value);
     cache.set(key, layer);
   }
   c.drawImage(layer, 0, extra * (1 - (altitude ?? 0)) * 1.8, layer.width, 900, 0, 0, w, h);
 }
-export function drawSky(c: Canvas, w: number, h: number, land: number, t: number, altitude?: number) {
+export function drawSky(c: Canvas, w: number, h: number, land: number, t: number, altitude?: number, mapSeed?: number) {
   c.save();
   const elevation = (altitude ?? 0) * headroom;
-  skyLayer(c, w, h, land, false, altitude);
+  skyLayer(c, w, h, land, false, altitude, mapSeed);
   const { dot, line, star } = brush(c);
   c.scale(w / 1000, h / 500);
-  const clock = reduced() ? 0 : t;
+  const phase = mapSeed === undefined ? 0 : (Math.imul(mapSeed + 1, 0x45d9f3b) >>> 16) / 700;
+  const clock = phase + (reduced() ? 0 : t);
   for (let i = 0; i < 21; i++) {
     const x = ((i * 380 + clock * 41) % 1080) - 40;
     const y = 421 + elevation + ((i * 7) % 69) + Math.sin(i + clock * 4) * 3;
@@ -207,13 +224,18 @@ export function drawPlatform(
   h: number,
   land: number,
   oneWay = false,
+  joints?: { pitch: number; phase: number },
 ) {
   const [, , , , shadow, glint, paint] = worlds[land];
   const { rect, line, dot, grad } = brush(c);
   c.save();
   c.translate(x, y);
   rect(0, 0, w, h, grad(0, Math.max(1, h), paint, shadow), Math.min(h / 3, 4), ink, 3);
-  for (let i = 9; i < w - 5; i += 24) {
+  // The near bank is clipped to the camera. Anchor seams in the world
+  // so players looking at the same plank see the same nails.
+  const pitch = joints?.pitch ?? 24;
+  const first = joints ? 4 + (((joints.phase - x) % pitch) + pitch) % pitch : 9;
+  for (let i = first; i < w - 5; i += pitch) {
     if (h > 11) {
       line(`${ink}78`, 2, i, 8, i, h - 2);
       dot(i, 10, 1.5, brass);
