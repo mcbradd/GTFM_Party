@@ -7,7 +7,9 @@ import { generateTerrain, bank, gap } from "../src/games/edition/terrain.ts";
 // PHOTO_PROOF=1 node scripts/race-sample.mjs photo-1
 // Reproduce six fixed maps starting at 294336 for Photo 1. The instrumented
 // sampler controls map draws separately from the room's CPU typing seed.
-const photoProof = process.env.PHOTO_PROOF === "1";
+// LEGACY_PHOTO=1 additionally selects the old versioned geometry in this diagnostic bundle only.
+const legacyPhoto = process.env.LEGACY_PHOTO === "1";
+const photoProof = legacyPhoto || process.env.PHOTO_PROOF === "1";
 const [tag = "sample", countArg = photoProof ? "6" : "100", startArg = "0"] =
   process.argv.slice(2);
 const count = Number(countArg),
@@ -15,19 +17,39 @@ const count = Number(countArg),
 const roomSeed = process.env.ROOM_SEED ? Number(process.env.ROOM_SEED) : photoProof ? 49056 : undefined;
 if (photoProof) assert.equal(count, 6, "Photo 1 needs a complete maker rotation");
 
-function checkPhotoRound({ seed, maker, refusal, racers }, round) {
+function checkPhotoRound({ seed, maker, refusal, racers, generation, draws }, round) {
   assert.equal(seed, roomSeed * 6 + round, "Unexpected profile");
   assert.equal(maker, round);
   assert.equal(racers.length, 6);
-  const tiers = generateTerrain(seed, bank, gap).shelves.filter(s => s.kind === "viaduct" || s.kind === "mill").length;
+  assert.equal(generation, legacyPhoto ? 10 : 11);
+  const terrain = generateTerrain(seed, bank, gap, undefined, true, generation);
+  const tiers = terrain.shelves.filter(s => s.kind === "viaduct" || s.kind === "mill").length;
   assert.ok(refusal?.rejected, "Did not exercise P1's rejected duplicate");
   for (const [seat, r] of racers.entries()) {
     const who = "Map " + seed + " P" + (seat + 1);
     assert.ok(Number.isInteger(r.finish) && r.finish > 0, who + " missed the flag");
     assert.ok(new Set(r.personal).size >= 3, who + " needs three distinct personal uses");
+    if (!legacyPhoto) {
+      const { finish, start } = terrain.landscape;
+      assert.ok(draws.filter(d => d.seat === seat && d.due > d.tick).length >= 3, who + " missing draft time");
+      assert.ok(r.start[0] >= start.x && r.start[0] < start.x + start.width &&
+        Math.abs(r.start[1] + 24 - start.y) < 4, who + " bad start");
+      assert.deepEqual(r.start, racers[0].start, who + " unequal start");
+      assert.ok(r.end[0] >= finish.x && r.end[0] <= finish.x + finish.width &&
+        Math.abs(r.end[1] + 24 - finish.y) < 55, who + " missed the finish platform");
+      assert.ok(r.climbed > 150 && r.fell > 150, who + " no vertical travel");
+      assert.ok(r.objectives, who + " incomplete maker objective");
+      assert.deepEqual(r.solved, terrain.landscape.challenges.map(c => c.kind), who + " missed an obstacle");
+      continue;
+    }
     assert.equal(r.route.length, tiers, who + " incomplete ascent");
     assert.ok(r.route.every(Boolean), who + " missing physical route evidence");
     assert.ok(r.launches.some(l => l.action === r.route[0]), who + " unverified first launch");
+  }
+  if (!legacyPhoto) {
+    console.log(seed, "6 finishes from", racers[0].start, "to", racers[0].end,
+      "at ticks", racers.map(r => r.finish).join("/"), "P1 duplicate rejected");
+    return;
   }
   const grips = racers.flatMap(r => r.launches).filter(l => l.action === "climb");
   assert.ok(grips.length <= 1, "More than one grip launch on " + seed);
@@ -55,6 +77,8 @@ await build({
       name: "measure-races",
       enforce: "pre",
       transform(s, id) {
+        if (legacyPhoto && id.endsWith("/edition/terrain.ts"))
+          return inject(s, "currentCourseGeneration = 11", "currentCourseGeneration = 10");
         if (id.endsWith("/mapSeed.ts"))
           return inject(s, "function drawMapSeed() {",
             "function drawMapSeed() { return globalThis.sampleProfile++;");
@@ -64,7 +88,7 @@ await build({
             "Math.floor(Math.random() * 65536)",
             "globalThis.sampleSeed",
           );
-        if (id.endsWith("/edition/river.ts"))
+        if (legacyPhoto && id.endsWith("/edition/river.ts"))
           return inject(s, "r.rested = landing?.y ?? bank;", `
             r.sampleLanding = landing;
             r.rested = landing?.y ?? bank;`);
@@ -139,16 +163,22 @@ await build({
           masks[s.i] = [typingBit,0,0];
           (scene.draws ??= []).push({seat:s.i,phrase,eligible,x:Math.round(p.x),y:Math.round(p.y),tick:ticks,wpm:speeds[s.i],due:drafts[s.i].due,corrections:timing.corrections});`);
         s = inject(s, "        s.nextCargo = nextCargo;", `
+          const origin = racer.body.translation();
+          racer.origin ??= [origin.x,origin.y];
+          racer.lastY = origin.y;
           if (racer.typing && (move.direction || move.vertical || move.jump || move.use || move.take)) throw Error("Input while typing");
           s.nextCargo = nextCargo;`);
         s = inject(
           s,
           "function endRound() {",
           `function endRound() {
-      console.log("SAMPLE "+JSON.stringify({seed:scene.terrain.seed,maker,draws:scene.draws,refusal:scene.refusal,racers:scene.racers.map((r,i)=>({
+      console.log("SAMPLE "+JSON.stringify({seed:scene.terrain.seed,generation:scene.terrain.generation,maker,draws:scene.draws,refusal:scene.refusal,racers:scene.racers.map((r,i)=>({
         finish:seats[i].finish, built:scene.buildsBySeat[i].map(p=>p.name),
         used:scene.buildsBySeat[i].filter(p=>r.assists.has(p.useKey)).map(p=>p.name),
         personal:scene.buildsBySeat[i].filter(p=>p.creator===i && r.assists.has(p.useKey)).map(p=>p.useKey),
+        start:r.origin, end:[r.body.translation().x,r.body.translation().y],
+        climbed:Math.round(r.climbed), fell:Math.round(r.fell),
+        objectives:(!scene.parcel||r.collected)&&(!scene.requireSwitch||r.switched), solved:[...r.solved],
         launches:r.launches ?? [],
         route:r.pathTaken,landings:r.landings, actions:[...r.history??[]], at:r.finished?null:[Math.round(r.body.translation().x),Math.round(r.body.translation().y)]
       }))}));`,
@@ -182,6 +212,8 @@ await build({
         r.history ??= new Set();
         r.pathTaken ??= [];
         const pos = r.body.translation();
+        r.climbed = (r.climbed ?? 0) + Math.max(0, r.lastY - pos.y);
+        r.fell = (r.fell ?? 0) + Math.max(0, pos.y - r.lastY);
         // A fired line only counts on attachment. Record a launch in the route
         // after landing beyond its main deck, never from an ordinary bank jump.
         if ((r.rising || r.tether?.hit) && ascent !== r.lastLaunch) {
@@ -272,7 +304,7 @@ try {
         );
         if (photoProof) {
           rows.forEach(checkPhotoRound);
-          if (roomSeed === 49056) assert.ok(rows.some(row => row.racers.some(r =>
+          if (legacyPhoto && roomSeed === 49056) assert.ok(rows.some(row => row.racers.some(r =>
             r.launches.some(l => l.action === "climb") && r.used.includes("climbing chalk"))),
             "Exercise a real chalk climb in the reproduced match");
         }
