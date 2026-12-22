@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { appendFileSync } from "node:fs";
+import { createServer } from "vite";
 import { chromium } from "playwright";
 import { terrainReceipt } from "../src/games/edition/courseInspector.ts";
 import {
@@ -34,6 +35,14 @@ if (peerSite) {
   assert.equal(peer.courseGeneration, currentCourseGeneration, "Unexpected peer generator");
   peerSite.searchParams.set("rev", peer.sha);
 }
+// Load the matching source generator to verify each exported course.
+const server = await createServer({
+  configFile: false,
+  appType: "custom",
+  server: { host: "127.0.0.1", port: 0, hmr: false, watch: null },
+});
+const { cpuCourse } = await server.ssrLoadModule("/src/games/edition/cpuCourses.ts")
+  .finally(() => server.close());
 const browser = await chromium.launch({
   args: [
     "--disable-background-timer-throttling",
@@ -42,17 +51,6 @@ const browser = await chromium.launch({
   ],
 });
 const errors = [];
-const totals = Array(6).fill(0);
-// Maker targets are measured from the actual start deck, in world units.
-const courses = [
-  ["red apple", 0, 90],
-  ["fixed tiny triggered bell", 56, 74],
-  ["light-blue juice box", 0, 94],
-  ["fixed tiny triggered drum", 56, 74],
-  ["yellow apple", 0, 90],
-  ["water bottle", 0, 106],
-];
-
 async function buildCrossing(p, phrase, selection) {
   const input = p.getByLabel("Your crossing");
   if (selection) {
@@ -94,7 +92,7 @@ async function buildCrossing(p, phrase, selection) {
 
 const starts = ["equip wheel", "equip sail", "equip bike", "equip skis", "equip shoe", "equip car"];
 const gear = ["equip paddle", "equip swimsuit", "equip boat", "equip board", "equip mask", "equip tube"];
-const kits = ["equip spring", "equip wing", "equip fan", "equip steps", "equip pole", "equip balloon"];
+const kits = ["equip gloves", "equip steps", "equip jetpack", "equip fan", "equip wing", "equip balloon"];
 
 async function blocked(p, phrase, messages) {
   const input = p.getByLabel("Your crossing");
@@ -137,14 +135,14 @@ async function copy(page, name) {
   await page.waitForFunction(() => !!window.lastCopy);
   return page.evaluate(() => window.lastCopy);
 }
-async function readTerrain(page) {
+async function readTerrain(page, active = false) {
   await page.getByRole("button", { name: "Inspect terrain", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Starting terrain" });
   const terrain = await dialog.locator("#terrainId").innerText();
   const seed = await dialog.locator("#terrainMapSeed").innerText();
   await dialog.getByRole("button", { name: "Close", exact: true }).click();
   assert.equal(terrain.split("-")[1], seed, "Inspector seed disagrees with terrain ID");
-  assert.equal(await page.innerText("#inspectTerrain"), "Map seed " + seed);
+  assert.equal(await page.innerText("#inspectTerrain"), (active ? "Seed " : "Map seed ") + seed);
   return terrain;
 }
 function agree(values, message) {
@@ -152,15 +150,18 @@ function agree(values, message) {
   return values[0];
 }
 
-// A host can see the new maker before a guest receives Next. Wait for
-// each client's build frame before opening its starting terrain inspector.
-async function inspectBuild(all, round, draws) {
+// Each browser observes the brief Ready phase before the lobby helper
+// returns. All six must advance into the race without any host input.
+async function inspectStart(all, round, draws) {
   const ids = await all(async (p) => {
     await p.waitForFunction((n) =>
-      document.querySelector("header strong").textContent === "Round " + n + "/6 · P" + n + " builds" &&
-      document.querySelector("time").textContent === "Untimed",
-      round);
-    return readTerrain(p);
+      document.querySelector("header strong").textContent === "Round " + n + "/6" &&
+      /^↑ \d+s$/.test(document.querySelector("time").textContent),
+      round, { timeout: 12000 });
+    assert.equal(await p.locator("#go").isVisible(), false);
+    assert.equal(await p.getByLabel("Course piece", { exact: true }).isVisible(), false);
+    assert.equal(await p.locator("#endRace").isVisible(), false);
+    return readTerrain(p, true);
   });
   const id = agree(ids, "Starting terrain disagreement");
   const seed = Number(id.split("-")[1]);
@@ -169,17 +170,38 @@ async function inspectBuild(all, round, draws) {
   assert.equal(id, terrainReceipt(terrain).id, "Published geometry differs from the saved seed");
   assert.ok(!draws.includes(seed), "Repeated unlocked seed " + seed);
   draws.push(seed);
-  console.log("All six clients generated", id, "before P" + round + " built");
+  console.log("Round", round, "started on all six clients", id, cpuCourse(terrain).briefing);
   return terrain;
 }
 
-async function checkReady(page, terrain) {
-  await page.waitForFunction(() => document.querySelector("time").innerText.includes("Ready"));
-  assert.equal(await page.innerText("#inspectTerrain"), "Seed " + terrain.seed, "Seed changed at Ready");
+function verifyClock(labels, first, expired) {
+  const up = labels.filter(label => label.startsWith("↑"));
+  const down = labels.filter(label => label.startsWith("↓"));
+  const times = parts => parts.map(label => parseInt(label.slice(2), 10));
+  const rising = times(up);
+  const falling = times(down);
+  const trace = labels.join(", ");
+  assert.ok(labels.some(label => label.startsWith("Ready ")), trace);
+  assert.deepEqual(labels.filter(label => /^[↑↓]/.test(label)), [...up, ...down], trace);
+  assert.ok(rising.length > 1 && rising[0] <= 1, trace);
+  assert.ok(rising.every((t, i) => !i || t > rising[i - 1]), trace);
+  assert.ok(Math.abs(rising.at(-1) - first) <= 1.5, trace);
+  if (expired || down.length) {
+    assert.ok(Math.abs(falling[0] - first) <= 1, trace);
+    assert.ok(falling.every((t, i) => !i || t < falling[i - 1]), trace);
+  }
+  if (expired) assert.ok(falling.at(-1) <= 1, trace);
 }
 
 async function connectRoom(creatorOnly) {
-  const pages = await Promise.all(courses.map(client));
+  const pages = await Promise.all(kits.map(client));
+  await Promise.all(pages.map(p => p.evaluate(() => {
+    window.clockLabels = [];
+    new MutationObserver(() => {
+      const label = document.querySelector("time")?.textContent;
+      if (label && window.clockLabels.at(-1) !== label) window.clockLabels.push(label);
+    }).observe(document.body, { childList: true, characterData: true, subtree: true });
+  })));
   const host = pages[0];
   const sharing = host.getByLabel("Items built by racers");
   assert.equal(await sharing.inputValue(), "all");
@@ -196,7 +218,7 @@ async function connectRoom(creatorOnly) {
   await Promise.all(
     pages.slice(1).map(async (p, index) => {
       // Give every guest a different local lock, including zero. Joining
-      // the room must follow P1's draw even on a guest's maker turn.
+      // the room must follow P1's draw across every round.
       const panel = p.locator("#devPanel");
       await panel.locator("summary").click();
       await panel.locator(".map-seed-settings input[type=number]").fill(String(index));
@@ -220,39 +242,10 @@ async function connectRoom(creatorOnly) {
 try {
   console.log("Six automated online clients on", sha);
   const shared = await connectRoom(false);
-  const ground = await inspectBuild(shared.all, 1, []);
-  // Only the final draft spends words for all six racers.
-  const draft = shared.host.getByLabel("Course piece", { exact: true });
-  const arena = await shared.host.locator(".arena").boundingBox();
-  const clickCourse = (x) => shared.host.locator("#worldView").click({
-    position: { x: arena.x + arena.width * x, y: arena.y + arena.height * 0.45 },
-  });
-  const quay = (ground.start.x + 620) / 1000;
-  const place = async (phrase, x = quay) => {
-    await draft.fill(phrase);
-    await draft.blur();
-    await clickCourse(x);
-  };
-  await place("a chest with a red apple and an apple");
-  await shared.host.locator("[role=status]").filter({ hasText: "once in this request" }).waitFor({ timeout: 3000 });
-  await place("ladder");
-  await shared.host.click("#undo");
-  await place("blue ladders");
-  await clickCourse(quay);
-  await shared.host.click("#removePiece", { timeout: 3000 });
-  // The rear 170 units are reserved. Both ladder footprints fit on
-  // the forward half of even the narrowest 440-unit starting platform.
-  await place("ladder", (ground.start.x + 550) / 1000);
-  await place("blue ladders");
-  const ladderClaim = "Pip has already created the Ladder";
-  await shared.host.locator("[role=status]").filter({ hasText: ladderClaim }).waitFor({ timeout: 3000 });
-  await shared.host.click("#undo");
-  await shared.host.click("#go");
-  await shared.all((p) => checkReady(p, ground));
-  await shared.all((p) => p.waitForFunction(() => document.querySelector("time").innerText.includes("GO")));
+  await inspectStart(shared.all, 1, []);
   await buildCrossing(shared.host, "equip steps");
   await shared.all((p) => blocked(p, "ladder", ["Pip has already created the Steps"]));
-  console.log("Undo and Remove freed the ladder. The race build blocked its maker and five rivals");
+  console.log("The race build blocked its creator and five rivals");
   await buildCrossing(shared.seats[1], "rocket boots");
   for (const phrase of ["jet belt", "jump jets", "jet shoes", "rocket skates", "shoes"])
     await blocked(shared.seats[3], phrase, ["Tack has already created the Rocket boots"]);
@@ -275,7 +268,7 @@ try {
   await shared.host.keyboard.down("a");
   await shared.host.waitForTimeout(450);
   await shared.host.keyboard.up("a");
-  await buildCrossing(shared.host, "tiny brick");
+  await buildCrossing(shared.host, "brick");
   await buildCrossing(shared.seats[0], "equip bike");
   for (const alias of ["cargo bicycle", "motorized scooter", "equip cycle"])
     await blocked(shared.seats[3], alias, ["Pip has already created the Bike"]);
@@ -299,127 +292,80 @@ try {
   let firstCourse;
   let firstTerrain;
   let announced;
-  for (const [i, [phrase, position, y]] of courses.entries()) {
-    console.log("Maker", i + 1, phrase);
-    const field = await inspectBuild(all, i + 1, draws);
-    if (i > 0) assert.equal(field.seed, announced, "Host rerolled after scoring");
+  for (let round = 1; round <= 6; round++) {
+    const field = await inspectStart(all, round, draws);
+    if (round > 1) assert.equal(field.seed, announced, "Host rerolled after results");
     const land = field.landscape;
     assert.ok(land && land.challenges.length === 3);
-    const x = field.start.x + position + 500;
-    const altitude = 356 - y;
-    const maker = seats[i];
-    assert.equal(await maker.locator("#route").count(), 0);
-    const device = phrase.includes("triggered");
-    await maker.getByLabel("Course piece", { exact: true }).fill(phrase);
-    await maker.getByLabel("Course piece", { exact: true }).blur();
-    const canvas = maker.locator("#worldView");
-    const box = await maker.locator(".arena").boundingBox();
-    await canvas.click({
-      position: { x: box.x + (box.width * x) / 1000, y: box.y + (box.height * altitude) / 480 },
-    });
-    // Retry the identical item on clear ground. All six exports below
-    // must still agree on exactly one piece.
-    await canvas.click({
-      position: { x: box.x + box.width * (field.start.x + 615) / 1000, y: box.y + box.height * 0.43 },
-    });
-    await maker.locator("[role=status]").filter({ hasText: "has already created the" }).waitFor({ timeout: 3000 });
-    // The maker supplies a bag on the approach, even with private builds.
-    await maker.getByLabel("Course piece", { exact: true }).fill("climbing chalk");
-    await maker.getByLabel("Course piece", { exact: true }).blur();
-    await canvas.click({
-      position: { x: box.x + box.width * (field.start.x + 638) / 1000, y: box.y + box.height * 0.65 },
-    });
-    await maker.locator("[role=status]").filter({ hasText: "Hold Up at a cliff" }).waitFor({ timeout: 3500 });
-    await maker.click(device ? "#switchRule" : "#snackRule", { timeout: 4000 });
-    await all((p) =>
-      p.waitForFunction(
-        (task) => document.querySelector("#raceGoal").textContent.includes(task),
-        device ? "Use a switch" : "Collect",
-      ),
-    );
-    await all(async (p) => assert.equal(await p.innerText("time"), "Untimed"));
-    await maker.click("#go");
-    await all((p) => checkReady(p, field));
-    await all(p => p.waitForFunction(() => document.querySelector("time").innerText.includes("GO")));
+    const { hash: expected } = cpuCourse(field);
+    const prefix = "#race=" + currentCourseGeneration + ".";
+    const layout = JSON.parse(decodeURIComponent(expected.slice(prefix.length)));
+    const sitOut = round === 6 ? 5 : -1;
     await all(async (p, j) => {
       const hud = p.locator("#raceGoal");
-      const objective = device ? "Use a switch" : "0/1";
-      if (i === 5 && i === j) {
+      const goal = await hud.innerText();
+      assert.equal(goal.includes("Use a switch"), layout[3], goal);
+      assert.equal(goal.includes("Touch the parcel"), !!layout[1], goal);
+      if (j === sitOut) {
+        // Leave one unfinished seat for a real expiry, with no manual stop.
         await buildCrossing(p, "blue flying car");
         await blocked(p, "large cars", ["Mallow has already created the Car"]);
         await blocked(p, "blue flying truck", ["Mallow has already used Blue", "Mallow has already used Flying"]);
         return;
       }
-      try {
-        if (i === 0 && j % 2 === 0) await p.keyboard.press("e", { delay: 90 });
-        if (i === 0) {
-          await p.waitForTimeout(510);
-          assert.equal((await hud.innerText()).includes(objective), j % 2 === 1,
-            "Individual maker-object credit on P" + (j+1));
-        }
-        // Each distinct bell stroke takes 650 ms on the host clock.
-        // Six clients may land on six different ticks. Honor the visible
-        // cooldown and keep competing until this client earns credit.
-        const until = Date.now() + 16000;
-        while (Date.now() < until) {
-          const line = await hud.innerText();
-          if (!line.includes(objective)) break;
-          if (device && line.includes("Wait")) {
-            await p.waitForTimeout(80);
-            continue;
-          }
-          await p.keyboard.press(device ? "e" : "w", { delay: 95 });
-          await p.waitForTimeout(device ? 220 : 810);
-        }
-        assert.ok(!(await hud.innerText()).includes(objective), await hud.innerText());
-        await buildCrossing(p, starts[j]);
-        await buildCrossing(p, gear[j]);
-        await buildCrossing(p, kits[j]);
-        await hud.filter({ hasText: "Made 3" }).waitFor();
-        assert.match(await hud.innerText(), /Used 0\/3/);
-      } catch (e) {
-        console.error(j + 1, await hud.innerText(), await p.innerText("[role=status]"));
-        throw e;
-      }
+      for (const phrase of [starts[j], gear[j], kits[j]]) await buildCrossing(p, phrase);
+      await hud.filter({ hasText: "Made 3" }).waitFor();
+      assert.match(await hud.innerText(), /Used 0\/3/);
     });
-    // Drive exclusively from public controls and hints. No injection of
-    // velocity, positions, hidden state, scores or seed into any client.
-    await all(async (p, j) => {
-      if (i === 5 && i === j) return;
-      const hud = p.locator("#raceGoal");
+
+    // Drive exclusively from visible controls and hints. A contested bell
+    // may require several attempts. Park beside it until this seat earns
+    // credit, then follow its own directions for the parcel and the flag.
+    const progress = await all(async (p, j) => {
+      if (j === sitOut) return 0;
       let up = false;
       let sideways = "";
       let solved = 0;
+      let needsBell = layout[3];
       let goal = "";
-      const deadline = Date.now() + 100000;
+      const deadline = Date.now() + 95000;
       try {
         while (Date.now() < deadline) {
-          if (!(await hud.isVisible()) || await p.locator("#courseName").isVisible()) break;
-          goal = await hud.innerText();
-          if (goal.includes("You finished")) break;
+          const label = await p.evaluate(() =>
+            document.querySelector("#courseName").getClientRects().length
+              ? null : document.querySelector("#raceGoal").innerText);
+          if (label === null) break;
+          goal = label;
           const count = Number(goal.match(/Used (\d)\/3/)?.[1]);
           if (Number.isFinite(count)) {
             assert.ok(count === solved || count === solved + 1, goal);
             solved = count;
             if (solved < 3) assert.ok(goal.includes("Next " + land.challenges[solved].kind), goal);
           }
-          const side = goal.includes("←") ? "a" : "d";
+          if (goal.includes("You finished")) break;
+          const ring = goal.includes("Use a switch") && goal.includes("Activate");
+          const side = ring ? "" : goal.includes("←") ? "a" : "d";
           if (side !== sideways) {
             if (sideways) await p.keyboard.up(sideways);
-            await p.keyboard.down(side);
+            if (side) await p.keyboard.down(side);
             sideways = side;
           }
-          const rise = /↑ (Swim|Climb|Jump|Push)/.test(goal);
+          // The bell stays solid after activation. Jump over it when
+          // this racer receives credit, even if a rival rings it again.
+          const clearBell = needsBell && !goal.includes("Use a switch");
+          if (clearBell) needsBell = false;
+          const rise = clearBell || /↑ (Swim|Climb|Jump|Push|Fly|Grip)/.test(goal);
           if (rise !== up) {
             if (rise) await p.keyboard.down("w");
             else await p.keyboard.up("w");
             up = rise;
           }
+          if (ring && !goal.includes("Wait")) await p.keyboard.press("e", { delay: 95 });
           await p.waitForTimeout(65);
         }
-        assert.equal(solved, 3, "Missing terrain solution");
-        assert.ok(Date.now() < deadline, "Did not reach the final platform");
-        console.log("P" + (j + 1), "cleared", land.challenges.map(c => c.kind).join("/"), starts[j], gear[j], kits[j]);
+        assert.ok(Date.now() < deadline, "Round did not end");
+        console.log("P" + (j + 1), goal);
+        return solved;
       } catch (e) {
         console.error("seed", field.seed, "P" + (j+1), goal, await p.innerText("section"));
         throw e;
@@ -428,86 +374,65 @@ try {
         if (up) await p.keyboard.up("w");
       }
     });
-    if (i === 5) {
-      await host.getByRole("button", { name: "Scores · 5 of 6 finished" })
-        .waitFor({ timeout: 65000 });
-      await host.click("#endRace");
-      await host.click("#scoreNow button:first-of-type");
-    }
-    await all(async (p, j) => {
+    await all(async (p) => {
       await p.locator("#courseName").waitFor({ state: "visible", timeout: 65000 });
-      await p.keyboard.up("d");
-
-      const title = await p.innerText("header strong");
-      assert.ok(
-        title.includes(
-          i === 5
-            ? "Final scores"
-            : j === i + 1
-              ? "You build next"
-              : "P" + (i + 2) + " builds next",
-        ),
-        title,
-      );
+      assert.equal(await p.innerText("header strong"), "Round " + round + " complete");
     });
     const link = agree(await all((p) => copy(p, "Copy course")), "Course disagreement");
     const hash = new URL(link).hash;
-    const prefix = "#race=" + currentCourseGeneration + ".";
     assert.ok(hash.startsWith(prefix), "All six clients must export the live terrain");
     if (!firstCourse) firstCourse = hash;
-    const layout = JSON.parse(decodeURIComponent(hash.slice(prefix.length)));
-    assert.ok(
-      layout.length === 5 &&
-        layout[0] === field.seed &&
-        layout[2].length === 2 &&
-        layout[2].some(([name]) => name === "climbing chalk") &&
-        layout[2].some(([name]) => name === phrase),
-      "Expected chalk and " + phrase + JSON.stringify(layout[2]),
-    );
-    const terrain = agree(await all(readTerrain), "Starting terrain disagreement");
+    // The physics engine stores the generated bell coordinates as floats.
+    for (const piece of layout[2]) {
+      piece[1] = Math.fround(piece[1]);
+      piece[2] = Math.fround(piece[2]);
+    }
+    assert.deepEqual(JSON.parse(decodeURIComponent(hash.slice(prefix.length))), layout);
+    const terrain = agree(await all((p) => readTerrain(p)), "Starting terrain disagreement");
     assert.equal(terrain, terrainReceipt(field).id, "Starting terrain changed before export");
     if (!firstTerrain) firstTerrain = terrain;
     console.log("All six clients exported " + prefix + " and inspected " + terrain);
     const cards = agree(
       await all((p) => p.locator("section article").allInnerTexts()),
-      "Scoreboard disagreement",
+      "Results disagreement",
     );
     assert.equal(cards.length, 6);
-    const times = cards.map((card) => Number(card.match(/#\d+ ([\d.]+)s/)?.[1] ?? Infinity));
-    assert.equal(times.filter(Number.isFinite).length, i === 5 ? 5 : 6, cards.join(" "));
-    if (i === 5) assert.match(cards[i], /Missed .*drink 0\/1/);
-    const points = times.map((t, j) => {
-      const won = times.filter((other) => other > t).length;
-      const delta = won + (i === j ? (Number.isFinite(t) ? 1 : -5) : 0);
-      totals[j] += delta;
-      assert.equal(Number(cards[j].match(/\/ ([+-]?\d+)$/)?.[1]), delta, cards[j]);
-      assert.equal(Number(cards[j].match(/(-?\d+) total/)?.[1]), totals[j], cards[j]);
-      return delta;
+    const outcomes = cards.map((card, j) => {
+      assert.match(card, new RegExp("^P" + (j + 1) + "\\s*(?:#\\d \\d+\\.\\d{3}s|Missed .+)$"));
+      assert.doesNotMatch(card, /★|total|points/i);
+      return card.replace(/^P\d\s*(?:#\d )?/, "");
     });
-
+    const times = outcomes.map((outcome) => outcome.startsWith("Missed") ? Infinity : parseFloat(outcome));
+    const first = Math.min(...times);
+    assert.ok(first > 0 && Number.isFinite(first), cards.join(" "));
+    if (sitOut !== -1) assert.equal(times[sitOut], Infinity);
+    times.forEach((t, j) => {
+      if (!Number.isFinite(t)) return;
+      assert.ok(t <= 2 * first + 0.001, "Outside the first finisher's window");
+      assert.equal(progress[j], 3, "Missing personal uses for P" + (j + 1));
+      const rank = 1 + times.filter(other => other < t).length;
+      assert.ok(cards[j].includes("#" + rank + " "), cards[j]);
+    });
+    await all(async (p) => {
+      const labels = await p.evaluate(() => window.clockLabels.splice(0));
+      verifyClock(labels, first, times.includes(Infinity));
+    });
     const label = await host.innerText("#nextMapSeed");
     assert.match(label, /^Next seed [0-9]+$/);
     announced = Number(label.split(" ").at(-1));
     assert.ok(!draws.includes(announced), "Unlocked results announced a repeated seed");
-    records.push(points);
-    console.log("Points", points);
-    if (i < 5) await host.click("#go");
+    records.push("| " + round + " | " + outcomes.join(" | ") + " |");
+    console.log(records.at(-1));
+    if (round < 6) await host.click("#go");
   }
-  assert.ok(draws.some((seed, i) => seed !== draws[0] + i), "Old sequential maker seeds: " + draws);
+  assert.ok(draws.some((seed, i) => seed !== draws[0] + i), "Sequential seeds: " + draws);
   const report = agree(await all((p) => copy(p, "Copy match")), "Export disagreement");
-  assert.ok(report.startsWith(product + " " + sha.slice(0, 7)));
-  assert.ok(report.endsWith("| Total | " + totals.join(" | ") + " |"));
-  const rows = report.split("\n").filter((line) => line.startsWith("| P"));
-  assert.deepEqual(
-    rows.map((row) => Array.from(row.matchAll(/\(([+-]?\d+)\)/g), (m) => Number(m[1]))),
-    records,
-  );
+  assert.ok(report.startsWith(product + " " + sha.slice(0, 7) + " · Online · Finish times"));
+  assert.doesNotMatch(report, /Total|Maker|★|points/i);
+  assert.deepEqual(report.split("\n").filter(line => /^\| \d /.test(line)), records);
   await host.getByRole("button", { name: "Rematch" }).click();
-  const rematch = await inspectBuild(all, 1, draws);
-  assert.equal(rematch.seed, announced, "Rematch must use the seed from the final scores");
-  await host.click("#go");
-  await all((p) => checkReady(p, rematch));
-  await all((p) => p.waitForFunction(() => document.querySelector("time").innerText.includes("GO")));
+  const rematch = await inspectStart(all, 1, draws);
+  assert.equal(rematch.seed, announced, "Rematch must use the seed from the final results");
   await buildCrossing(seats[1], starts[1]);
   await blocked(seats[0], starts[1], ["Tack has already created the Sail"]);
   console.log("Rematch reset claims and admitted only one sailor.");
@@ -531,8 +456,8 @@ try {
         sha +
         "\n\n" +
         report +
-        "\n\nAll six devices agreed on the generated fields, including five guests with different seed locks. The six maker turns and first rematch drew " + draws.join(", ") + "." +
-        "\n\nThe six racers used separate creations for the hill, lake and cliff in generated order. Five finished the last race while the maker missed the drink. Every client agreed on scores, courses and the rematch.",
+        "\n\nAll six devices agreed on the generated fields, including five guests with different seed locks. The six races and first rematch drew " + draws.join(", ") + "." +
+        "\n\nEvery finisher used three personal creations. The clock counted up until the first finish and counted down to expiry with P6 deliberately unfinished in round six. All clients agreed on results, courses and the rematch.",
     );
 } finally {
   await browser.close();
