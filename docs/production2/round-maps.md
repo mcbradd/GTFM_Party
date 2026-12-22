@@ -173,7 +173,11 @@ game. These cases changed the implementation and its checks.
   The live match on seed 41274 showed that wings can
   clear a short channel without a bank prompt. Check actual progress
   beyond the far edge or jump at the prompt. Retain P6’s separate
-  forced water recovery, grip, flight and summit checks.
+  forced water recovery, grip, flight and summit checks. On the shortest
+  mill, seed 242035, P6 used the shared rope, personal balloon and chalk,
+  then made seven jumps in the last bay. Requiring eight jumps wrongly
+  rejected that finish. Check each racer against the generated height and
+  their own observed climbs.
 
 For future changes follow [the automated checks](verification.md#round-maps).
 A structural sweep covers geometry. Only the played cases measure actual

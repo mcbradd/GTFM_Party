@@ -560,7 +560,7 @@ try {
         await buildCrossing(p, kits[j]);
         let key = "";
         const until = Date.now() + 75000;
-        let lastJump = 0, launches = 0, hops = 0, rodeLine = false;
+        let lastJump = 0, launches = 0, hops = 0, rodeLine = false, usedChalk = false;
         while (Date.now() < until) {
           const goal = await hud.innerText();
           const bearing = goal.match(/([→←]) (\d+)/);
@@ -643,6 +643,7 @@ try {
                   if (follow) console.log("P2 climbed the rope fired by P1");
                 } else if (moving.includes("Climbing · climbing chalk")) {
                   assert.equal(++chalkUses, 1, "Shared bag was spent twice");
+                  usedChalk = true;
                   await p.waitForFunction(
                     () => !document.querySelector("#raceGoal").innerText.includes("Climbing"),
                     undefined, { timeout: 20000 },
@@ -661,13 +662,18 @@ try {
         }
         assert.match(await hud.innerText(), /↑ Jump/);
         assert.equal(launches, 1, "Expected one launch with " + kits[j]);
-        // The generated mill has three to six bays above the launch.
-        // Allow one supplied chalk climb to skip a bay.
+        // Seed 242035 has three bays above the personal launch. A racer
+        // can also ride P1's rope AND spend the single chalk pickup.
+        // Only discount climbs observed on this particular client.
         const bays = field.shelves.filter(p => p.kind === "viaduct").length;
-        assert.ok(hops >= (bays - 1) * 4, "Expected actual upper gallery landings");
+        const onFoot = bays - Number(rodeLine) - Number(usedChalk);
+        assert.ok(onFoot >= 1 && hops >= onFoot * 4,
+          "Seed " + field.seed + ", P" + (j + 1) + " made " + hops + " jumps across " +
+          onFoot + " unassisted bays (shared rope " + rodeLine + ", chalk " + usedChalk + ")");
         assert.match(await hud.innerText(), /Used 3\/3/);
         assert.match(await hud.innerText(), /Reach the red flag/);
-        if (j < 2) console.log("P" + (j + 1), "reached the upper mill with one", kits[j], "and", hops, "balcony jumps");
+        if (j < 2 || usedChalk) console.log("P" + (j + 1), "reached the upper mill with one", kits[j],
+          "and", hops, "balcony jumps", { bays, rodeLine, usedChalk });
         for (const layer of ["Sluice", "Wheel deck"]) {
           await p.keyboard.press("w", { delay: 90 });
           await waitForLayer(layer);
