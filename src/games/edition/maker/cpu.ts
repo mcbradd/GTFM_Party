@@ -62,7 +62,7 @@ export function cpuMake(
     return;
   if (tick >= 936 + style * 12) return "go";
   if (tick % 12 !== 0) return;
-  if (sheet.revision === 0 && !sheet.edits.length && tick >= 72 && tick < 180)
+  if (sheet.revision === 0 && !sheet.edits.length && tick >= 72)
     return sheet.proof ? "aim" : main();
   const first = sheet.edits[0]?.body;
   if (!first || first.x !== lip - 1 || first.y !== 25.5) return;
