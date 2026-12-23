@@ -12,7 +12,13 @@ const server = process.env.SITE
       },
     });
 const site = new URL(process.env.SITE ?? server.resolvedUrls.local[0]);
-const browser = await chromium.launch();
+const browser = await chromium.launch({
+  args: [
+    "--disable-background-timer-throttling",
+    "--disable-backgrounding-occluded-windows",
+    "--disable-renderer-backgrounding",
+  ],
+});
 const errors = [];
 
 async function open(sha, viewport, mobile, deviceScaleFactor = 1) {
@@ -49,6 +55,12 @@ async function mobile(sha) {
     );
   async function orient(width, height) {
     const upright = height > width;
+    // A fullscreen Chromium window can keep its old size even after a
+    // protocol rotation. Resize the actual page before checking the dock.
+    await p.evaluate(async () => {
+      if (document.fullscreenElement) await document.exitFullscreen();
+    });
+    await p.setViewportSize({ width, height });
     await c.send("Emulation.setSafeAreaInsetsOverride", {
       insets: upright
         ? { top: 12, bottom: 18, left: 0, right: 0 }
@@ -67,6 +79,7 @@ async function mobile(sha) {
       },
     });
     await tick();
+    assert.deepEqual(await p.evaluate(() => [innerWidth, innerHeight]), [width, height]);
   }
   async function press(k) {
     const box = await letter(k).boundingBox();
@@ -81,6 +94,12 @@ async function mobile(sha) {
       world.y + world.height <= keys.y + 1 || world.x + world.width <= keys.x + 1,
       "Keyboard overlaps course",
     );
+    if (world.width < 320)
+      assert(world.x + world.width <= keys.x + 1, "Landscape needs a side keyboard");
+    const caption = await p.locator("#soundCaption").boundingBox();
+    const header = await p.locator("header").boundingBox();
+    if (caption?.height)
+      assert(caption.y >= header.y + header.height - 1, "Sound caption covers race time");
     for (const target of [field, build, p.getByRole("button", { name: "Jump", exact: true })]) {
       await expect(target).toBeInViewport({ ratio: 1 });
       const rect = await target.boundingBox();
@@ -104,7 +123,7 @@ async function mobile(sha) {
           r.width >= 44 &&
           r.height >= 44 &&
           r.left >= 0 &&
-          r.right <= innerWidth &&
+          r.right <= innerWidth - (innerWidth > innerHeight ? 12 : 0) &&
           r.bottom <= innerHeight - (innerWidth > innerHeight ? 8 : 18)
         );
       }),
@@ -113,8 +132,28 @@ async function mobile(sha) {
     assert(sizes.every(Boolean), "All keys must fit above the safe area at 44px");
   }
   await p.getByLabel("Atlas route").selectOption({ label: "The Night Exchange" });
-  await p.getByRole("button", { name: "Solo", exact: true }).tap();
-  await p.locator("time").filter({ hasText: /^↑/ }).waitFor();
+  await p.getByRole("button", { name: "Host a match" }).tap();
+  const invite = p.locator("#raceRoom output").filter({ hasText: "Share code" });
+  await invite.waitFor({ timeout: 25000 });
+  const code = (await invite.innerText()).split(" ")[2];
+  assert(/^[A-Z]{6}$/.test(code));
+  const guests = await Promise.all(
+    Array.from({ length: 5 }, async () => {
+      const page = await open(sha, { width: 1024, height: 720 }, false);
+      await page.getByLabel("Room code").fill(code);
+      await page.getByRole("button", { name: "Join", exact: true }).click();
+      return page;
+    }),
+  );
+  const racers = [p, ...guests];
+  const seats = await Promise.all(
+    racers.map(async (page) => {
+      await page.locator("time").filter({ hasText: /^↑/ }).waitFor();
+      assert.equal(await page.innerText("#inspectTerrain"), "Seed 1008");
+      return (await page.textContent("h1")).split(" · ").at(-1);
+    }),
+  );
+  assert.deepEqual(seats.toSorted(), ["P1", "P2", "P3", "P4", "P5", "P6"]);
   await orient(320, 568);
   await field.fill("tiny ball");
   await press("Enter");
@@ -146,6 +185,7 @@ async function mobile(sha) {
   // rotation, backspace and a late release from a previous draft.
   let prefix = "";
   const word = "tiny ball";
+  await guests[0].keyboard.down("ArrowRight");
   for (const [i, char] of [...word].entries()) {
     if (i === 3) {
       const box = await board.boundingBox();
@@ -163,6 +203,9 @@ async function mobile(sha) {
     await expect(field).toHaveValue(prefix);
     assert.equal(await field.evaluate((input) => input.selectionStart), prefix.length);
   }
+  await expect(guests[0].locator("#raceGoal")).not.toContainText("Touch the parcel");
+  await guests[0].keyboard.up("ArrowRight");
+  await expect(p.locator("#raceGoal")).toContainText("Touch the parcel");
   await letter("Backspace").tap();
   await expect(field).toHaveValue("tiny bal");
   await letter("l").tap();
@@ -185,7 +228,8 @@ async function mobile(sha) {
   await letter("Enter").tap();
   await expect(p.locator("#raceGoal")).toContainText("Made 1");
   await expect(field).toHaveValue("");
-  await p.close();
+  console.log("H28", sha, seats, "Seed 1008", "rival collected parcel while P1 typed");
+  await Promise.all(racers.map((page) => page.close()));
 }
 
 try {

@@ -282,3 +282,26 @@ main.race-active > p[role="status"] {
     padding: 2px 5px;
   }
 }
+
+main.race-player.portrait-test .field.touching ~ #crossing :is(button, input),
+main.race-player.portrait-test .field.touching ~ #crossing #crossingWords,
+main.race-player.portrait-test .touch-act button,
+main.race-player.portrait-test header button {
+  min-width: 44px;
+  min-height: 44px;
+}
+main.race-player.portrait-test #crossingWords:not([hidden]) {
+  height: 44px;
+  padding-block: 0;
+}
+main.race-player.portrait-test .field.touching ~ #crossing:has(#crossingWords:not([hidden])) {
+  grid-template-columns: 45% minmax(0, 1fr) auto;
+}
+@media (orientation: landscape) {
+  /* The side keyboard leaves no header gutter for transient captions. */
+  main.race-player.portrait-test > #soundCaption:not(:empty) {
+    position: static;
+    max-width: 96%;
+    margin: 2px auto 0;
+  }
+}
