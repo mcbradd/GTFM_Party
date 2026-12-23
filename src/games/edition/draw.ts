@@ -1,7 +1,14 @@
+// Keep these groups in initialization order.
 import { anchorPosition } from "./attachments";
 import { brace, rails, response } from "./placementArt";
+
+// Equipment types
+
 import type { ChalkPlacement } from "./chalkApproach";
 import { flightTools, highTools, type Tool } from "./raceTools";
+
+// Movement and illustration helpers
+
 import {
   cablePoint,
   faceOffset,
@@ -17,21 +24,42 @@ import { foodArt } from "./illustrations/food";
 import { motorArt } from "./illustrations/motors";
 import { portrait } from "./illustrations/portrait";
 import { hasIllustratedTrait, traitArt } from "./illustrations/traits";
+
+// Surface, time and wildlife details
+
 import { surfaceArt } from "./illustrations/surfaces";
 import { timeDials } from "./illustrations/time";
 import { illustration, vignette } from "./illustrations/vignette";
 import { wildlife } from "./illustrations/wildlife";
+
+// Airframes
+
 import { airframe } from "./illustrations/flight";
+
+// Equipment and props
+
 import { equipment } from "./illustrations/equipment";
 import { propArt } from "./illustrations/propArt";
+
+// Marine art
+
 import { marineArt } from "./illustrations/marine";
+
+// Finishing passes and landscape
+
 import { finishProp, fullProp } from "./illustrations/finishing";
 import { focusedTag } from "./itemIdentity";
 import { landscapeBack, landscapeFront } from "./landscapeArt";
 import { courier, millwater, pressColors } from "./millwater";
 import type { PartyOptions } from "./product";
+
+// Chibinauts items
+
 import { drawItem } from "../../chibinauts/art/items";
-import { ink, ivory as cream, red } from "../../chibinauts/art/brush";
+
+// Brushes and race overlays
+
+import { ivory as cream, ink, red } from "../../chibinauts/art/brush";
 import { type RaceMarker, raceTags } from "./raceTags";
 import { recognitionArt } from "./recognitionArt";
 import {
@@ -366,12 +394,13 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
   const bridgeAngles = new WeakMap<Idea, { angle: number; time: number }>();
   // Use the same silhouette on the pickup, word menu and active racer.
   function toolArt(role: Tool, time: number, color: string, extension = 0) {
-    const gold = "#ffd464", water = "#7ce5ff";
+    const gold = "#ffd464",
+      water = "#7ce5ff";
     const wave = Math.sin(time / 78);
     function rod(x: number, y: number, a: number, b: number, width = 4, fill = gold) {
       c.beginPath();
-      c.moveTo(x,y);
-      c.lineTo(a,b);
+      c.moveTo(x, y);
+      c.lineTo(a, b);
       c.lineWidth = width + 3;
       c.strokeStyle = ink;
       c.stroke();
@@ -380,31 +409,31 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
       c.stroke();
     }
     function wheel(x: number, y: number) {
-      disk(x,y,9,ink);
-      disk(x,y,6,cream);
-      disk(x,y,3,color);
+      disk(x, y, 9, ink);
+      disk(x, y, 6, cream);
+      disk(x, y, 3, color);
     }
     switch (role) {
       case "step":
-        for (const x of [-11,11]) rod(x,-19,x,22);
-        for (const y of [-14,-3,8,19]) rod(-10,y,10,y,3);
+        for (const x of [-11, 11]) rod(x, -19, x, 22);
+        for (const y of [-14, -3, 8, 19]) rod(-10, y, 10, y, 3);
         break;
       case "climb":
-        for (const side of [-1,1]) {
+        for (const side of [-1, 1]) {
           const y = side * wave * 10;
-          box(side*18-6,y-7,12,14,ink,4);
-          box(side*18-4,y-5,8,10,gold,3);
+          box(side * 18 - 6, y - 7, 12, 14, ink, 4);
+          box(side * 18 - 4, y - 5, 8, 10, gold, 3);
         }
         break;
       case "fan":
         c.rotate(time / 64);
-        for (let i=0;i<4;i++) {
-          box(0,-6,19,12,ink,6);
-          box(1,-4,16,8,water,4);
-          c.rotate(Math.PI/2);
+        for (let i = 0; i < 4; i++) {
+          box(0, -6, 19, 12, ink, 6);
+          box(1, -4, 16, 8, water, 4);
+          c.rotate(Math.PI / 2);
         }
-        disk(0,0,6,ink);
-        disk(0,0,4,gold);
+        disk(0, 0, 6, ink);
+        disk(0, 0, 4, gold);
         break;
       case "rotor":
       case "drone": {
@@ -417,7 +446,7 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
           rod(-10, 12, 15, 12, 2, cream);
         }
         for (const x of twin ? [-17, 17] : [0]) {
-          const span = (twin ? 11 : 24) * (.55 + .45 * Math.abs(Math.cos(time / 57)));
+          const span = (twin ? 11 : 24) * (0.55 + 0.45 * Math.abs(Math.cos(time / 57)));
           rod(x, 0, x, -10, 3, cream);
           rod(x - span, -10, x + span, -10, 3, gold);
           disk(x, -10, 3, ink);
@@ -431,59 +460,80 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
         break;
       }
       case "vault":
-        rod(-11,13+extension,10,-18,4);
+        rod(-11, 13 + extension, 10, -18, 4);
         break;
-      case "bounce": case "float":
-        disk(0,0,14,ink);
-        disk(0,0,11,color);
-        disk(-4,-4,3,cream);
-        if(role==="float") disk(0,0,6,ink);
-        else rod(-9,5,7,-7,2,cream);
+      case "bounce":
+      case "float":
+        disk(0, 0, 14, ink);
+        disk(0, 0, 11, color);
+        disk(-4, -4, 3, cream);
+        if (role === "float") disk(0, 0, 6, ink);
+        else rod(-9, 5, 7, -7, 2, cream);
         break;
       case "spring":
-        for (let i=0;i<4;i++) rod(i%2 ? 9:-9,i*6-10,i%2 ? -9:9,i*6-4,3,water);
+        for (let i = 0; i < 4; i++)
+          rod(i % 2 ? 9 : -9, i * 6 - 10, i % 2 ? -9 : 9, i * 6 - 4, 3, water);
         break;
       case "lift":
-        rod(0,6,0,26,2);
-        disk(0,-5,16,ink);
-        disk(0,-5,13,color);
-        disk(-4,-10,4,cream);
+        rod(0, 6, 0, 26, 2);
+        disk(0, -5, 16, ink);
+        disk(0, -5, 13, color);
+        disk(-4, -10, 4, cream);
         break;
-      case "flap": case "glide": case "sail":
-        for (const d of [-1,1]) {
+      case "flap":
+      case "glide":
+      case "sail":
+        for (const d of [-1, 1]) {
           c.save();
-          c.scale(d,1);
-          c.rotate(wave * .38);
-          path(ink,0,5,27,-14,23,3,3,11);
-          path(cream,4,5,24,-10,21,1,4,8);
+          c.scale(d, 1);
+          c.rotate(wave * 0.38);
+          path(ink, 0, 5, 27, -14, 23, 3, 3, 11);
+          path(cream, 4, 5, 24, -10, 21, 1, 4, 8);
           c.restore();
         }
         break;
-      case "thrust": case "waterjet":
-        path(ink,-8,6,-8,-5,0,-16,8,-5,8,6);
-        box(-5,-5,10,9,cream,2);
-        path(role==="thrust"?gold:water,-5,7,0,19+wave*5,5,7);
+      case "thrust":
+      case "waterjet":
+        path(ink, -8, 6, -8, -5, 0, -16, 8, -5, 8, 6);
+        box(-5, -5, 10, 9, cream, 2);
+        path(role === "thrust" ? gold : water, -5, 7, 0, 19 + wave * 5, 5, 7);
         break;
-      case "ferry": case "surf": case "skate":
-        path(ink,-24,-6,24,-6,16,6,-16,6);
-        path(color,-20,-4,20,-4,15,3,-15,3);
-        if (role==="ferry") box(-9,-12,18,8,cream,2);
+      case "ferry":
+      case "surf":
+      case "skate":
+        path(ink, -24, -6, 24, -6, 16, 6, -16, 6);
+        path(color, -20, -4, 20, -4, 15, 3, -15, 3);
+        if (role === "ferry") box(-9, -12, 18, 8, cream, 2);
         break;
-      case "roll": case "pedal": case "race":
-        if(role==="race") box(-20,-12,40,16,color,5);
-        rod(-12,0,12,0);
-        for(const d of [-1,1]) wheel(d*13,3);
+      case "roll":
+      case "pedal":
+      case "race":
+        if (role === "race") box(-20, -12, 40, 16, color, 5);
+        rod(-12, 0, 12, 0);
+        for (const d of [-1, 1]) wheel(d * 13, 3);
         break;
       case "paddle":
-        c.rotate(wave*.65); rod(0,-18,0,12); box(-5,6,10,14,gold,2);
+        c.rotate(wave * 0.65);
+        rod(0, -18, 0, 12);
+        box(-5, 6, 10, 14, gold, 2);
         break;
-      case "brake": case "stride": case "swim": case "dive":
-        for(const d of [-1,1]) rod(d*8,0,d*15,4+wave*3,6,water);
+      case "brake":
+      case "stride":
+      case "swim":
+      case "dive":
+        for (const d of [-1, 1]) rod(d * 8, 0, d * 15, 4 + wave * 3, 6, water);
     }
   }
   // A powered rig belongs to the racer, even when the Demo camera
   // follows another seat. Leave the number and the landing edge clear.
-  function flight(role: Tool, p: Point, facing: number, time: number, color: string, markers: RaceMarker[]) {
+  function flight(
+    role: Tool,
+    p: Point,
+    facing: number,
+    time: number,
+    color: string,
+    markers: RaceMarker[],
+  ) {
     c.save();
     c.translate(p.x, p.y);
     c.scale(facing, 1);
@@ -579,9 +629,9 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
     if (o.climbingChalk) return chalkBag(p.x, p.y, Math.min(o.w, o.h) / 22);
     if (o.fieldTool) {
       c.save();
-      c.translate(p.x,p.y);
-      c.scale(o.w / 44,o.h / 44);
-      if (!equipment(c, o.word, time, red)) toolArt(o.fieldTool,time,red);
+      c.translate(p.x, p.y);
+      c.scale(o.w / 44, o.h / 44);
+      if (!equipment(c, o.word, time, red)) toolArt(o.fieldTool, time, red);
       c.restore();
       return;
     }
@@ -1356,7 +1406,12 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
       o,
       o.color ?? (o.bouncy ? "#fb6590" : o.heavy ? "#89929c" : o.floating ? "#59dce5" : "#e99b49"),
     );
-    if (!o.modifiers.length && /^(plank|log|crate|barrel|basket|parcel|package|bell|sled|paper|letter|tray|raft|cork|magnet)$/.test(o.word)) {
+    if (
+      !o.modifiers.length &&
+      /^(plank|log|crate|barrel|basket|parcel|package|bell|sled|paper|letter|tray|raft|cork|magnet)$/.test(
+        o.word,
+      )
+    ) {
       drawItem(c, 0, h / 2, w, h, o.word);
       c.restore();
       return;
@@ -4201,13 +4256,24 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
     route?: { start?: Point; parcel?: boolean; zone?: boolean },
     inspected?: Prop,
     angle = 0,
-    edition?: { seat?: number; maker: number; reduced: boolean; tagTop?: number; identify?: Point;
-      pierDirection?: number; chalk?: Prop; chalkEdit?: ChalkPlacement; pixel?: number },
+    edition?: {
+      seat?: number;
+      maker: number;
+      reduced: boolean;
+      tagTop?: number;
+      identify?: Point;
+      pierDirection?: number;
+      chalk?: Prop;
+      chalkEdit?: ChalkPlacement;
+      pixel?: number;
+    },
   ) => {
     if (edition?.reduced) time = 0;
     const { water } = scene.terrain;
     const land = scene.terrain.landscape;
-    const positions = land ? scene.racers.filter(r => !r.finished).map(r => r.body.translation()) : [];
+    const positions = land
+      ? scene.racers.filter((r) => !r.finished).map((r) => r.body.translation())
+      : [];
     const solved = scene.racers[edition?.seat ?? 0]?.solved;
     if (land) landscapeBack(c, land, time, positions, scene.ecology.nodes, solved);
     else millwater(c, scene.terrain, time, !!edition);
@@ -4478,7 +4544,7 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
       )
         return scene.racers.find((r) => r.mode?.item === item)?.mode?.side;
     }
-    for (const item of [...scene.props, ...scene.crossings[viewer] ?? []]) {
+    for (const item of [...scene.props, ...(scene.crossings[viewer] ?? [])]) {
       if (item.climbPath === "cable") {
         const at = item.body.translation();
         for (const foot of scene.cablePosts(item, at, scene.objectLayer(item)) ?? []) {
@@ -4517,9 +4583,10 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
       if (!r.tether) continue;
       const pos = r.body.translation();
       // Once above the impact point the racer is climbing the support face.
-      const head = r.tether.hit && !r.tether.hit.item && pos.y < r.tether.head.y
-        ? { x: r.tether.hit.top.x, y: Math.max(r.tether.hit.top.y, pos.y - 32) }
-        : r.tether.head;
+      const head =
+        r.tether.hit && !r.tether.hit.item && pos.y < r.tether.head.y
+          ? { x: r.tether.hit.top.x, y: Math.max(r.tether.hit.top.y, pos.y - 32) }
+          : r.tether.head;
       c.save();
       c.beginPath();
       c.moveTo(pos.x, pos.y);
@@ -4535,10 +4602,12 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
       c.restore();
     }
     if (edition) {
-      for (const item of [...scene.props, ...scene.crossings[viewer] ?? []]) {
-        if (item.opacity >= 1) brace(c,scene,item);
+      for (const item of [...scene.props, ...(scene.crossings[viewer] ?? [])]) {
+        if (item.opacity >= 1) brace(c, scene, item);
       }
-      scene.racers.forEach((r,i) => rails(c,r,seatColors[i],edition.reduced));
+      scene.racers.forEach((r, i) => {
+        rails(c, r, seatColors[i], edition.reduced);
+      });
     }
     const driver = scene.racers[viewer];
     const stowed =
@@ -4562,9 +4631,12 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
       c.restore();
     }
     for (const prop of scene.props) {
-      if ((prop.spent && prop.pickupOnly) ||
-          (prop.creator !== undefined && driver?.usedPickups.has(prop)) ||
-          (edition?.chalkEdit && preview && pos && prop === selected)) continue;
+      if (
+        (prop.spent && prop.pickupOnly) ||
+        (prop.creator !== undefined && driver?.usedPickups.has(prop)) ||
+        (edition?.chalkEdit && preview && pos && prop === selected)
+      )
+        continue;
       c.save();
       if (
         edition &&
@@ -4666,8 +4738,8 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
         c.translate(p.x, p.y);
         c.rotate(target.body.rotation());
         for (const turn of [-1, 1]) {
-          c.moveTo(-target.w / 2, turn * target.h / 4);
-          c.lineTo(target.w / 2, -turn * target.h / 4);
+          c.moveTo(-target.w / 2, (turn * target.h) / 4);
+          c.lineTo(target.w / 2, (-turn * target.h) / 4);
         }
         c.roundRect(-target.w / 2, -target.h / 4, target.w, target.h / 2, 5);
       } else {
@@ -4701,8 +4773,10 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
       const unit = Math.max(1, (edition?.pixel ?? 1) * 0.88);
       const y = supply.y - 17 - 13 * unit;
       markers.push({ x: supply.x, y, left: 14 * unit, right: 14 * unit, height: 15 * unit });
-      keepClear.push({ x: supply.x, y, left: 18 * unit, right: 18 * unit, height: 15 * unit },
-        { x: supply.x, y: supply.y, left: 20, right: 20, height: 17 });
+      keepClear.push(
+        { x: supply.x, y, left: 18 * unit, right: 18 * unit, height: 15 * unit },
+        { x: supply.x, y: supply.y, left: 20, right: 20, height: 17 },
+      );
       chalkBag(supply.x, y, unit);
     }
     if (scene.racers.length) {
@@ -4765,11 +4839,14 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
         // Put the control above a stacked device if its label would cover
         // a reaction or another machine directly underneath.
         const below = Math.min(451, y + device.h / 2 + 6);
-        const crowded = scene.props.some(other => {
+        const crowded = scene.props.some((other) => {
           if (other === device || other.pickupOnly) return false;
           const q = other.body.translation();
-          return Math.abs(q.x - x) < other.w / 2 + 32 &&
-            q.y - other.h / 2 < below + 23 && q.y + other.h / 2 > below;
+          return (
+            Math.abs(q.x - x) < other.w / 2 + 32 &&
+            q.y - other.h / 2 < below + 23 &&
+            q.y + other.h / 2 > below
+          );
         });
         const top = crowded ? y - device.h / 2 - 39 : below;
         const state = device.doorway
@@ -4856,12 +4933,18 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
       c.globalAlpha = 0.45;
     for (const mark of scene.impacts) {
       const radius = edition?.reduced ? 12 : 3 + (18 - mark.life) * 0.86;
-      const color = mark.kind === "splash" ? "#78ecff" : mark.kind === "bump" ? "#ff9753" :
-        mark.kind === "pickup" ? "#9cffb0" : "#ffe69d";
+      const color =
+        mark.kind === "splash"
+          ? "#78ecff"
+          : mark.kind === "bump"
+            ? "#ff9753"
+            : mark.kind === "pickup"
+              ? "#9cffb0"
+              : "#ffe69d";
       c.save();
       c.globalAlpha = edition?.reduced ? 1 : mark.life / 18;
       for (let i = 0; i < 5; i++) {
-        const angle = i * Math.PI / 4;
+        const angle = (i * Math.PI) / 4;
         disk(mark.x + radius * Math.cos(angle), mark.y - radius * Math.sin(angle), 2.2, color);
       }
       c.restore();
@@ -4933,13 +5016,29 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
     const held = scene.held();
     const person = scene.hero.translation();
     if (held) facing = Math.sign(held.body.translation().x - person.x) || facing;
-    if (!scene.racers.length) expedition(c, 0, person, facing, time / 1000, Number(person.y > water - 8), !!held, Math.abs(vx) > 5);
+    if (!scene.racers.length)
+      expedition(
+        c,
+        0,
+        person,
+        facing,
+        time / 1000,
+        Number(person.y > water - 8),
+        !!held,
+        Math.abs(vx) > 5,
+      );
     else {
       const loose = scene.carryables(viewer);
       if (loose.length > 1)
         loose.forEach((item, i) => {
-          if (item.bound || item.binding || scene.racers.some((r) =>
-            r.cargo?.item === item || r.cargo?.item.binding?.first.item === item)) return;
+          if (
+            item.bound ||
+            item.binding ||
+            scene.racers.some(
+              (r) => r.cargo?.item === item || r.cargo?.item.binding?.first.item === item,
+            )
+          )
+            return;
           const p = item.body.translation();
           c.save();
           markers.push({ ...p, left: 10, right: 10, height: 10 });
@@ -4990,26 +5089,37 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
           return;
         }
         // Wading retains equipment and progress.
-        const wet = edition.reduced ? 0 : Number(land ? r.swimming : r.body.translation().y > water - 8);
+        const wet = edition.reduced
+          ? 0
+          : Number(land ? r.swimming : r.body.translation().y > water - 8);
         const p = r.body.translation();
         // A launch spends its inventory slot immediately. Only the motion
         // owns the source until landing, cancellation or loss of contact.
-        const powered = land && r.activeTool && flightTools.has(r.activeTool) && r.tools.has(r.activeTool)
-          ? r.activeTool : undefined;
+        const powered =
+          land && r.activeTool && flightTools.has(r.activeTool) && r.tools.has(r.activeTool)
+            ? r.activeTool
+            : undefined;
         if (powered && !r.mode) flight(powered, p, r.facing, time, seatColors[i], markers);
         const rise = land ? undefined : r.rising;
-        const role = rise?.tool ?? (r.activeTool && !highTools.has(r.activeTool) ? r.activeTool : undefined);
+        const role =
+          rise?.tool ?? (r.activeTool && !highTools.has(r.activeTool) ? r.activeTool : undefined);
         if (role && role !== "step" && role !== "climb" && !r.mode) {
-          const side = ["vault","paddle","thrust","waterjet"].includes(role);
+          const side = ["vault", "paddle", "thrust", "waterjet"].includes(role);
           const y = role === "lift" ? -39 : side || role === "flap" ? 0 : 21;
-          if (role === "lift") markers.push({ x: p.x, y: p.y + y, left: 21, right: 21, height: 26 });
+          if (role === "lift")
+            markers.push({ x: p.x, y: p.y + y, left: 21, right: 21, height: 26 });
           c.save();
-          c.translate(p.x + (side ? r.facing * 18 : 0),p.y + y);
-          c.scale(r.facing,1);
+          c.translate(p.x + (side ? r.facing * 18 : 0), p.y + y);
+          c.scale(r.facing, 1);
           const word = rise?.item.word ?? r.tools.get(role)?.word ?? "";
           const clock = edition.reduced ? 0 : time;
           // Dive gear sits in front of the face and is drawn after the rider.
-          if (word !== "mask" && word !== "goggles" && word !== "suit" && !equipment(c, word, clock, seatColors[i], true))
+          if (
+            word !== "mask" &&
+            word !== "goggles" &&
+            word !== "suit" &&
+            !equipment(c, word, clock, seatColors[i], true)
+          )
             toolArt(role, clock, seatColors[i], Math.min(55, (rise?.start ?? p.y) - p.y));
           c.restore();
         }
@@ -5026,16 +5136,7 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
           c.save();
           c.translate(p.x, p.y);
           c.scale(scale, scale);
-          expedition(
-            c,
-            i,
-            { x: 0, y: 0 },
-            r.facing,
-            time / 1000,
-            wet,
-            false,
-            moving,
-          );
+          expedition(c, i, { x: 0, y: 0 }, r.facing, time / 1000, wet, false, moving);
           c.restore();
         } else if (r.mode?.kind === "Drive") {
           const craft = r.mode.item;
@@ -5064,9 +5165,8 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
             disk(p.x, p.y - 32, 2, cream);
             box(p.x - 15, p.y - 14, 30, 5, ink, 2);
           }
-          const seconds = r.mode && !r.mode.item.liftRate
-            ? (r.mode.progress * r.mode.item.h) / 80
-            : time / 1000;
+          const seconds =
+            r.mode && !r.mode.item.liftRate ? (r.mode.progress * r.mode.item.h) / 80 : time / 1000;
           if (r.mode?.item.climbPath === "cable") {
             expedition(c, i, p, r.facing, 0, wet, true);
           } else if (r.mode?.slideSpeed) {
@@ -5076,10 +5176,18 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
             expedition(c, i, { x: 0, y: -24 }, -1, 0, wet, true);
             c.restore();
           } else {
-            const motion = !land && r.gripping ? "grip" : rise?.item.climbingChalk ? "chalk"
-              : role === "climb" ? "grip"
-              : role === "step" || (!land && r.tether?.hit) ? "climb"
-              : !grounded && !r.mode && !scene.staging ? "jump" : undefined;
+            const motion =
+              !land && r.gripping
+                ? "grip"
+                : rise?.item.climbingChalk
+                  ? "chalk"
+                  : role === "climb"
+                    ? "grip"
+                    : role === "step" || (!land && r.tether?.hit)
+                      ? "climb"
+                      : !grounded && !r.mode && !scene.staging
+                        ? "jump"
+                        : undefined;
             expedition(c, i, p, r.facing, seconds, wet, !!r.cargo, moving || !!r.mode, motion);
             if (motion === "chalk") chalkBag(p.x - r.facing * 18, p.y + 13, 0.8);
           }
@@ -5112,11 +5220,17 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
       // Keep numbers readable when the leaders span many floors. Size
       // the marker collision boxes in the same world units as the paint.
       const unit = scene.staging ? 1 : Math.max(1, (edition?.pixel ?? 1) * 0.62);
-      const tags = raceTags(scene, markers, edition?.tagTop, {
-        left: Math.max(scene.bounds.left, -camera.e / camera.a),
-        right: Math.min(scene.bounds.right, (c.canvas.width - camera.e) / camera.a),
-        bottom: Math.min(land?.bottom ?? 480, (c.canvas.height - camera.f) / camera.d),
-      }, unit);
+      const tags = raceTags(
+        scene,
+        markers,
+        edition?.tagTop,
+        {
+          left: Math.max(scene.bounds.left, -camera.e / camera.a),
+          right: Math.min(scene.bounds.right, (c.canvas.width - camera.e) / camera.a),
+          bottom: Math.min(land?.bottom ?? 480, (c.canvas.height - camera.f) / camera.d),
+        },
+        unit,
+      );
       for (const tag of tags) {
         keepClear.push(tag, { x: tag.p.x, y: tag.p.y, left: 36, right: 36, height: 46 });
       }
@@ -5178,13 +5292,13 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
         if (r.typing) {
           // The tag layout reserves space even when all six type at once.
           const tail = y < r.body.translation().y ? 1 : -1;
-          box(x+4,y-12,42,24,ink,11);
-          box(x+6,y-10,38,20,cream,10);
-          box(x+16,y+tail*11-4,8,9,ink,2);
-          box(x+18,y+tail*10-3,4,7,cream,1);
-          for (let j=0;j<3;j++) {
-            const lift = edition?.reduced ? 0 : Math.max(0, Math.sin(time/130-j*1.3))*4;
-            disk(x+21+j*8,y+1-lift,2.7,ink);
+          box(x + 4, y - 12, 42, 24, ink, 11);
+          box(x + 6, y - 10, 38, 20, cream, 10);
+          box(x + 16, y + tail * 11 - 4, 8, 9, ink, 2);
+          box(x + 18, y + tail * 10 - 3, 4, 7, cream, 1);
+          for (let j = 0; j < 3; j++) {
+            const lift = edition?.reduced ? 0 : Math.max(0, Math.sin(time / 130 - j * 1.3)) * 4;
+            disk(x + 21 + j * 8, y + 1 - lift, 2.7, ink);
           }
         }
         disk(x, y, 15, cream);
