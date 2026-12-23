@@ -3207,7 +3207,9 @@ export async function play(options: PartyOptions = {}) {
     noticeUntil = 0;
     drafts.fill(undefined);
     summitChecked.fill(false);
-    failed.forEach(set => set.clear());
+    failed.forEach((set) => {
+      set.clear();
+    });
     if (roundIndex === 0 || !speeds.length) {
       const roll = randomRoll((roomSeed + rematches) ^ 0x5495ab);
       speeds = seats.map(() => typingSpeed(roll));
@@ -3913,7 +3915,10 @@ export async function play(options: PartyOptions = {}) {
       releaseInputs();
     } else if (room && (phase === "race" || phase === "ready")) updateControls();
     if (phase === "build") {
-      if (!room && remaining > 0 && (remaining -= dt) <= 0) submitCourse();
+      if (!room && remaining > 0) {
+        remaining -= dt;
+        if (remaining <= 0) submitCourse();
+      }
     } else if (phase === "ready") {
       if (room && room.isAuthority && (!probe || now - probe >= 250)) {
         probe = performance.now();
@@ -4038,7 +4043,9 @@ export async function play(options: PartyOptions = {}) {
     lobby.observe(canvas);
     get(".modes")
       .querySelectorAll("a")
-      .forEach((a) => a.remove());
+      .forEach((a) => {
+        a.remove();
+      });
     roster.hidden = true;
     addFeatureLink();
     if (studio) room.startStudio();
