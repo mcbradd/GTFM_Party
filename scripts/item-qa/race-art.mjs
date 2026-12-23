@@ -1,9 +1,13 @@
 // Run node scripts/race-sample.mjs art 100 first. Count first effects per
 // racer (used), not offers or builds. Include all ties in the top decile.
 import { readFileSync } from "node:fs";
+
+// Keep the original file reader first in the archived observer.
+
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { runtime } from "./catalog.mjs";
+
 const races = readFileSync("test-results/races/art/races.jsonl", "utf8")
   .trim()
   .split("\n")
@@ -32,8 +36,7 @@ try {
   const checks = await page.evaluate(
     async (models) => {
       const { painter } = await import("/src/games/edition/draw.ts");
-      const { equipment } =
-        await import("/src/games/edition/illustrations/equipment.ts");
+      const { equipment } = await import("/src/games/edition/illustrations/equipment.ts");
       const sheet = document.createElement("canvas"),
         canvas = document.createElement("canvas");
       document.body.append(sheet);
@@ -72,9 +75,7 @@ try {
     },
     top.map(([name]) => g.crossingPiece(name)),
   );
-  await page
-    .locator("canvas")
-    .screenshot({ path: "test-results/races/art/tools.png" });
+  await page.locator("canvas").screenshot({ path: "test-results/races/art/tools.png" });
   console.log(checks);
   for (const [unique, still] of checks) {
     assert.equal(unique, top.length);
