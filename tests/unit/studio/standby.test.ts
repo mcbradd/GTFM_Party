@@ -17,6 +17,10 @@ const roster = standbyRoster(42, 1, players);
 assert(roster);
 
 class Wire extends EventEmitter {
+  sent: unknown[] = [];
+  send(raw: unknown) {
+    this.sent.push(raw);
+  }
   open = false;
   closed = false;
   peer: string;
@@ -230,4 +234,55 @@ test("G06c1 an early rejection retries within bounds and closing stops every pen
   const late = new Wire("player-1", null);
   assert(!mesh.accept(late));
   assert(late.closed);
+});
+
+test("G06d3a standby uses a stable binding per open wire and detaches replaced listeners", () => {
+  const source = guest(1);
+  const seen: unknown[] = [],
+    retired: unknown[] = [];
+  const mesh = standbyLinks(binding(2), "player-2", () => undefined, {
+    data(peer, raw) {
+      seen.push(peer, raw);
+    },
+    lost(peer) {
+      retired.push(peer);
+    },
+  });
+  assert(mesh);
+  try {
+    assert(source.mesh.approve(roster));
+    assert(mesh.approve(roster));
+    const first = new Wire("player-1", source.outgoing[0].metadata);
+    assert(mesh.accept(first));
+    assert.deepEqual(mesh.peers(), []);
+    first.emit("data", "early");
+    assert(!mesh.send(1, "early"));
+    first.ready();
+    const [peer] = mesh.peers();
+    assert(peer);
+    assert.equal(peer, mesh.binding(first));
+    assert(Object.isFrozen(peer));
+    assert(!mesh.send(3, "wrong"));
+    assert(mesh.send(1, "direct"));
+    assert.deepEqual(first.sent, ["direct"]);
+    first.emit("data", "vote");
+    assert.equal(seen[0], peer);
+    first.close();
+    assert.equal(first.listenerCount("data"), 0);
+    assert.equal(retired[0], peer);
+    const replacement = new Wire("player-1", first.metadata);
+    assert(mesh.accept(replacement));
+    replacement.ready();
+    assert.notEqual(mesh.binding(replacement), peer);
+    first.emit("data", "old");
+    mesh.close();
+    replacement.emit("data", "late");
+    assert.equal(replacement.listenerCount("data"), 0);
+    assert.deepEqual(seen, [peer, "vote"]);
+    assert.deepEqual(retired, [peer]);
+    assert(!mesh.send(1, "late"));
+  } finally {
+    source.mesh.close();
+    mesh.close();
+  }
 });

@@ -6,13 +6,19 @@ type Guest = Readonly<{ seat: number; membership: number; peer: string }>;
 type Entry = readonly [number, number, string];
 type Roster = readonly ["standby", 1, number, number, readonly Entry[]];
 
-// This interface deliberately has no game data listener or send method.
+type Hooks = {
+  data(peer: ElectionVoter, raw: unknown): void;
+  lost?(peer: ElectionVoter): void;
+};
 type Wire = {
   readonly peer: string;
   readonly metadata: unknown;
   readonly open: boolean;
   on(event: "close" | "open" | "error", listener: () => void): unknown;
+  on(event: "data", listener: (raw: unknown) => void): unknown;
   off(event: "close" | "open" | "error", listener: () => void): unknown;
+  off(event: "data", listener: (raw: unknown) => void): unknown;
+  send(raw: unknown): void | Promise<void>;
   close(): void;
 };
 
@@ -77,6 +83,7 @@ export function standbyLinks<W extends Wire>(
   local: EventBinding,
   id: string,
   dial: (peer: string, metadata: string) => W | undefined,
+  hooks?: Hooks,
 ) {
   const { game, mode, shareItems, seat, membership, epoch } = local;
   const self = { seat, membership, peer: id };
@@ -95,6 +102,8 @@ export function standbyLinks<W extends Wire>(
   type Slot = {
     guest: Guest;
     wire?: W;
+    binding?: ElectionVoter;
+    lost?: () => void;
     timer?: ReturnType<typeof setTimeout>;
     attempts: number;
     detach?: () => void;
@@ -108,8 +117,16 @@ export function standbyLinks<W extends Wire>(
     slot.detach?.();
     slot.detach = undefined;
     const wire = slot.wire;
+    const binding = slot.binding;
+    slot.binding = undefined;
+    slot.lost = undefined;
     slot.wire = undefined;
     wire?.close();
+    if (binding && !closed) hooks?.lost?.(binding);
+  }
+
+  function current(slot: Slot) {
+    if (!closed && slot.wire?.open && slot.wire.peer === slot.guest.peer) return slot.binding;
   }
 
   function retry(slot: Slot) {
@@ -132,17 +149,36 @@ export function standbyLinks<W extends Wire>(
       retry(slot);
     };
     const ready = () => {
-      if (slot.wire === wire) clearTimeout(slot.timer);
+      if (slot.wire !== wire || !wire.open || slot.binding) return;
+      clearTimeout(slot.timer);
+      const { seat, membership } = slot.guest;
+      slot.binding = Object.freeze({
+        game,
+        mode,
+        shareItems,
+        epoch,
+        seat,
+        membership,
+        controller: membership,
+      });
     };
+    const data = (raw: unknown) => {
+      const binding = current(slot);
+      if (binding && slot.wire === wire) hooks?.data(binding, raw);
+    };
+    slot.lost = lost;
     slot.detach = () => {
       wire.off("open", ready);
       wire.off("close", lost);
       wire.off("error", lost);
+      if (hooks) wire.off("data", data);
     };
     wire.on("open", ready);
     wire.on("close", lost);
     wire.on("error", lost);
+    if (hooks) wire.on("data", data);
     if (!wire.open) slot.timer = setTimeout(lost, 5000);
+    else ready();
   }
 
   function connect(slot: Slot) {
@@ -213,23 +249,25 @@ export function standbyLinks<W extends Wire>(
       return false;
     },
     binding(wire: W): ElectionVoter | undefined {
-      if (!closed && wire.open)
-        for (const slot of slots.values()) {
-          if (slot.wire !== wire || wire.peer !== slot.guest.peer) continue;
-          const { seat, membership } = slot.guest;
-          return Object.freeze({
-            game,
-            mode,
-            shareItems,
-            epoch,
-            seat,
-            membership,
-            controller: membership,
-          });
-        }
+      for (const slot of slots.values()) if (slot.wire === wire) return current(slot);
+    },
+    peers(): ElectionVoter[] {
+      return [...slots.values()].map(current).filter((binding) => binding !== undefined);
+    },
+    send(target: number, raw: unknown) {
+      const slot = slots.get(target);
+      if (!slot?.wire || !slot.lost || !current(slot)) return false;
+      const lost = slot.lost;
+      try {
+        slot.wire.send(raw)?.catch(lost);
+        return !!current(slot);
+      } catch {
+        lost();
+        return false;
+      }
     },
     get connected() {
-      return [...slots.values()].filter((slot) => slot.wire?.open).length;
+      return [...slots.values()].filter(current).length;
     },
     close() {
       closed = true;
