@@ -54,14 +54,16 @@ try {
       assert(g.openRace(scene, cpuCourse(scene.terrain).hash));
       scene.startRace();
       for (let t = 0; t < 16; t++) scene.race(idle);
-      const right = idle.map(input => ({ ...input, direction: 1 }));
+      const right = idle.map((input) => ({ ...input, direction: 1 }));
       for (let tick = 0; tick < 140; tick++) {
-        const before = scene.racers.map(r => p(r).y);
+        const before = scene.racers.map((r) => p(r).y);
         scene.race(right);
         for (const [i, r] of scene.racers.entries()) {
           const delta = before[i] - p(r).y;
-          assert(delta <= g.jumpSpeed / 120 + 0.1,
-            `Demo ${seed} P${i+1} walked up ${delta} px in tick ${tick}`);
+          assert(
+            delta <= g.jumpSpeed / 120 + 0.1,
+            `Demo ${seed} P${i + 1} walked up ${delta} px in tick ${tick}`,
+          );
         }
       }
     } finally {
@@ -75,8 +77,10 @@ try {
     const r = scene.racers[0];
     const before = p(r);
     run(1, () => ({ direction: 1, use: true }));
-    assert(Math.abs(p(r).x - before.x) <= g.walkSpeed / 120 + 0.1,
-      "Wall contact snapped player onto a distant stair");
+    assert(
+      Math.abs(p(r).x - before.x) <= g.walkSpeed / 120 + 0.1,
+      "Wall contact snapped player onto a distant stair",
+    );
     assert(!r.mode);
   });
   race((scene, run) => checkArc(scene, run, 0, true));

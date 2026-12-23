@@ -1480,6 +1480,15 @@ export function river(
     const contact = shape.contactCollider(target, actionReach);
     if (!contact) return Infinity;
     const from = body.translation();
+    // The broad rectangular sensor also covers the empty space under
+    // the staircase. Only board a tread within reach at foot height.
+    if (item.climbPath === "steps" && !item.liftRate && !item.freight) {
+      const center = item.body.translation();
+      const along = (center.y + item.h / 2 - from.y - 24) / item.h;
+      const offset = stairOffset(item, Math.min(1, Math.max(0, along)));
+      if (Math.abs(center.x + offset - from.x) > actionReach || along * item.h < -1)
+        return Infinity;
+    }
     // A dismounted racer can be inside the trunk. The penetration witness
     // may lie below the floor, but there is no intervening space to test.
     if (racers.length && contact.distance <= 0 && target.containsPoint(from))

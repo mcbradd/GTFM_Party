@@ -325,7 +325,9 @@ try {
   });
   check(243, function bareFeatures({ position, run, racers }) {
     // Jump over the raised lip before walking to the village.
-    run(330, (i, t) => (position(i).x < [170, 290, 408][i % 3] ? { ...right, jump: t === 75 } : {}));
+    run(330, (i, t) =>
+      position(i).x < [170, 290, 408][i % 3] ? { ...right, jump: t === 75 } : {},
+    );
     const floor = position(0).y;
     run(480, (i, t) => {
       assert(!racers[i].gripping && floor - position(i).y < 90);
