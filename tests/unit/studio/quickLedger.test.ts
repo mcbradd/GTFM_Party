@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { raceScores } from "../../../src/core/raceScores.ts";
-
-import { type QuickReceipt, quickFinish } from "../../../src/games/edition/maker/finish.ts";
+import { quickFinish } from "../../../src/games/edition/maker/finish.ts";
 import { quickLedger, resultTicks } from "../../../src/games/edition/maker/ledger.ts";
 import { quickBriefing } from "../../../src/ui/makerEntry.ts";
 
@@ -177,14 +176,16 @@ test("G24 invalid or mutable remote receipts cannot change confirmed arithmetic"
     { ...base, points: [6, 4, 3, 2, 0, 0] },
     { ...base, points: Array(6) },
     { ...base, ticks: Array(6) },
+    { ...base, ticks: Object.setPrototypeOf(Array(6), [...base.ticks]) },
+    { ...base, points: Object.setPrototypeOf(Array(6), [...base.points]) },
     { ...base, ticks: base.ticks.slice(1) },
     { ...base, points: base.points.slice(1) },
     ...[-1, 0.5, 2400, Infinity, NaN, "10", undefined].map((t) => ({
       ...base,
-      ticks: base.ticks.with(0, t),
+      ticks: [t, ...base.ticks.slice(1)],
     })),
   ];
-  for (const input of malformed) assert(!ledger.settle(original.match, input as QuickReceipt));
+  for (const input of malformed) assert(!ledger.settle(original.match, input));
   assert.deepEqual(ledger.read(), original);
   const supplied = { ...base, ticks: [...base.ticks], points: [...base.points] };
   assert(ledger.settle(original.match, supplied));
