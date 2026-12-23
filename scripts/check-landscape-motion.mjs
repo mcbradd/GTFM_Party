@@ -9,6 +9,7 @@ import { idle } from "./item-qa/simulation.mjs";
 const g = await runtime();
 const right = { direction: 1 };
 const up = { vertical: -1 };
+const fly = { fly: true };
 const dive = { vertical: 1, down: true };
 const close = (a, b) => Math.abs(a - b) < 2;
 function check(seed, test) {
@@ -56,11 +57,21 @@ function sharedVillage({ scene, racers, position, run, build }) {
   build(1, "equip steps");
   build(3, "equip balloon");
   run(5);
-  const cross = (i) => (i === 2 ? right : [0, 1, 3].includes(i) ? up : {});
+  const pilots = [0, 1, 3];
+  run(95, (i) => (pilots.includes(i) ? up : {}));
+  assert(
+    pilots.every((i) => floor(i) && !racers[i].gripping),
+    "Up scaled the village",
+  );
+  build(0, "equip helicopter");
+  build(1, "equip drone");
+  run(6);
+  const clearRoof = (i) => (position(i).y > rightTree.y - rightTree.height - 32 ? fly : {});
+  const cross = (i) => (i === 2 ? right : pilots.includes(i) ? clearRoof(i) : {});
   assert(position(2).x < house.x - house.width / 2);
   run(85, cross);
   assert(Math.abs(position(2).x - house.x) < 12 && floor(2));
-  assert(racers[0].gripping && racers[1].gripping && !racers[3].gripping);
+  assert(pilots.every((i) => !racers[i].gripping && position(i).y < house.y - 200));
   run(85, cross);
   assert(position(2).x > house.x + house.width / 2 && floor(2), "blocked at exit");
   run(155);
@@ -77,21 +88,39 @@ function sharedVillage({ scene, racers, position, run, build }) {
   build(5, "glue");
   run(20);
   assert(!house.ruined && !house.burn);
-  run(300, (i) => (i <= 1 ? up : {}));
-  assert(roof(1, house) && floor(0), "repair must restore only the intended climb");
+  run(89, (i) => (i <= 1 ? clearRoof(i) : {}));
+  run(211);
+  assert(roof(1, house) && floor(0), "only the repaired roof supports a landing");
 }
 
-function hillside({ land, run, build, racers }) {
-  build(0, "equip gloves");
-  run(440, i => !i ? { ...right, ...up } : {});
-  run(95);
-  const stairs = build(0, "ladder");
+function approachSlope({ run, build, position, racers }, flightTicks) {
+  // Clear the opening ledge, release thrust and walk onto the hillside.
+  build(0, "equip jetpack");
+  run(12);
+  run(120, (i) => (i === 0 ? right : {}));
+  run(flightTicks, (i) => (i === 0 ? fly : {}));
+  run(80);
+  run(115, (i) => (i === 0 && position(i).x < 220 ? right : {}));
+  run(110);
+  assert(position(0).x >= 120 && position(0).x < 300);
+  assert.equal(racers[0].solved.size, 0, "approach already solved the hill");
+}
+
+function hillside(context) {
+  const { land, run, build, racers, position } = context;
+  approachSlope(context, 131);
+  const stairs = build(0, "escalator");
   const { x, y } = stairs.body.translation();
   assert(Math.abs(y + stairs.h / 2 - groundY(land, x, stairs.w - 0.01)) < 0.1);
   run(4);
-  run(1, i => ({use: i === 0}));
-  run(25, i => i === 0 ? up : {});
+  run(1, (i) => ({ use: i === 0, requestedDevice: stairs }));
+  const before = position(0);
+  assert.equal(racers[0].solved.size, 0, "boarding alone granted hill credit");
+  run(31);
+  assert(position(0).y < before.y - 12 && position(0).x > before.x);
   assert(racers[0].solved.has("hill"));
+  assert(racers[0].solutions.has(stairs.useKey));
+  assert(racers.slice(1).every((r) => !r.solved.size));
 }
 
 function staleProgress({ land, scene, racers, run }) {
@@ -107,13 +136,12 @@ function staleProgress({ land, scene, racers, run }) {
     r.body.setTranslation(at, true);
   }
   run(10);
-  assert(racers.every(r => !r.finished));
+  assert(racers.every((r) => !r.finished));
 }
 
-function downhill({ build, run }) {
-  build(0, "equip gloves");
-  run(440, i => !i ? { ...right, ...up } : {});
-  run(30);
+function downhill(context) {
+  const { build, run } = context;
+  approachSlope(context, 131);
   const ball = build(0, "ball");
   assert(ball.round && !ball.fixed);
   const before = ball.body.translation();
@@ -145,8 +173,7 @@ function steerFlight({ build, run, position }) {
   build(1, "equip wing");
   run(10);
   const start = position(0);
-  run(1, () => ({ ...up, ...right, jump: true }));
-  run(50, () => ({ ...up, ...right }));
+  run(51, () => ({ ...fly, ...right }));
   const peak = position(0);
   assert(
     peak.x > start.x + 80 && peak.y < position(1).y - 100 && position(1).y < position(2).y - 60,
@@ -162,7 +189,7 @@ function unrelatedGear({ racers, land, position, run, build }) {
   }
   build(1, "equip jetpack");
   run(8);
-  run(1800, (i, t) => ({ ...right, ...up, jump: t % (47 + i) === 0 }));
+  run(1800, (i, t) => ({ ...right, ...up, fly: i === 1, jump: i !== 1 && t % (47 + i) === 0 }));
   const lake = land.challenges[0];
   assert.equal(lake.kind, "lake");
   assert(racers[0].assists.size >= 3, "probe must use multiple unrelated creations");
@@ -177,28 +204,34 @@ function unrelatedGear({ racers, land, position, run, build }) {
 function distantEffects({ racers, run, build }) {
   build(0, "fan");
   run(3);
-  run(160, i => i === 0 ? right : {});
+  run(160, (i) => (i === 0 ? right : {}));
   assert(racers[0].assists.size, "fan must actually affect a rival");
   assert.equal(racers[0].solved.size, 0, "blowing a rival at spawn cannot cross a lake");
 }
 
-function lakeAlternatives({ racers, run, position, build, land, scene }) {
+function lakeAlternatives({ racers, run, position, build, land }) {
   run(133, () => right);
   run(180);
   const start = position(0);
-  for (const [i, word] of ["equip jetpack", "equip spring", "equip balloon",
-    "equip wing", "equip swimsuit"].entries()) build(i, word);
+  for (const [i, word] of [
+    "equip jetpack",
+    "equip spring",
+    "equip balloon",
+    "equip wing",
+    "equip swimsuit",
+  ].entries())
+    build(i, word);
 
   run(4);
-  run(1, i => ({ use: i === 5 }));
+  run(1, (i) => ({ use: i === 5 }));
   run(5);
 
-  assert(!racers.some(r => r.solved.size), "boarding or equipping is insufficient");
-  run(120, (i, t) => i === 5 ? {} : { ...right, ...up, jump: i < 4 && !t });
+  assert(!racers.some((r) => r.solved.size), "boarding or equipping is insufficient");
+  run(120, (i) => (i === 5 ? {} : { ...right, vertical: i === 4 ? -1 : 0, fly: i < 4 }));
   for (const [i, r] of racers.entries()) {
     if (i === 5) assert.equal(r.solved.size, 0);
     else {
-      assert(r.solved.has("lake"), "P" + (i+1) + " missed lake");
+      assert(r.solved.has("lake"), `P${i + 1} missed lake`);
       assert(position(i).x > land.lake.left + 100);
       if (i < 4) assert(position(i).y < start.y, "aerial crossing");
     }
@@ -225,7 +258,10 @@ try {
     const ladder = build(0, "ladder");
     run(5);
     run(1, () => ({ use: true, requestedDevice: ladder }));
-    assert(racers.every((r) => r.mode?.kind !== "Climb"), "ladder granted grip");
+    assert(
+      racers.every((r) => r.mode?.kind !== "Climb"),
+      "ladder granted grip",
+    );
     run(120, (i, t) => ({ ...up, jump: i % 2 === 0 && t % 3 === 0 }));
     assert(racers.every((r) => !r.gripping && !r.solved.size));
   });
@@ -239,38 +275,56 @@ try {
     run(950, (i, t) => {
       peak[i] = Math.max(peak[i], floor - position(i).y);
       const jump = i === 0 ? !t : t % [1, 2, 13, 7, 5, 17][i] === 0;
-      return { direction: i === 5 && t % 40 < 5 ? -1 : 1, jump,
-        vertical: i % 2 && !jump ? 0 : -1, use: t % 2 === 0 };
+      const powered = i === 3 || i === 4;
+      return {
+        direction: i === 5 && t % 40 < 5 ? -1 : 1,
+        jump: !powered && jump,
+        fly: powered,
+        vertical: powered || (i % 2 && !jump) ? 0 : -1,
+        use: !powered && t % 2 === 0,
+      };
     });
     for (const [i, max] of peak.entries()) {
-      assert(max < [90, 90, 90, 400, 345, 90][i], "Extra jump or grip " + JSON.stringify(peak));
+      assert(max < [90, 90, 90, 400, 345, 90][i], `Extra jump or grip ${JSON.stringify(peak)}`);
       assert(!racers[i].gripping && position(i).x < 8);
     }
     assert(peak[3] > 330 && peak[4] > 300, "legal powered launches still work");
   });
   check(3, function reverseWall({ position, racers, run, build }) {
     // Drop off the starting ledge and try to shimmy back up its other side.
-    run(370, i => position(i).x < 95 ? right : {});
-    run(60, () => ({direction: -1}));
+    run(370, (i) => (position(i).x < 95 ? right : {}));
+    run(60, () => ({ direction: -1 }));
     const floor = position(0).y;
     run(700, (i, t) => {
       assert(!racers[i].gripping && floor - position(i).y < 90 && position(i).x > 58);
-      return { direction: -1, jump: t % (3 + i) === 0, vertical: -1,
-        down: i % 2 && !(t % 11), dropPressed: !(t % 11) };
+      return {
+        direction: -1,
+        jump: t % (3 + i) === 0,
+        vertical: -1,
+        down: i % 2 && !(t % 11),
+        dropPressed: !(t % 11),
+      };
     });
     build(0, "equip gloves");
-    run(110, () => ({ ...up, direction: -1 }));
-    assert(racers[0].gripping && position(0).y < floor - 200);
-    assert(racers.slice(1).every(r => !r.gripping));
-    // Switching midair must cut grip without arming a fresh jump.
+    build(1, "equip steps");
+    run(110, (i, t) => {
+      assert(!racers[i].gripping && floor - position(i).y < 90);
+      return { ...up, ...fly, direction: -1, jump: t % 5 === 0 };
+    });
+    build(0, "equip jetpack");
+    run(6);
+    run(75, (i) => ({ direction: -1, fly: i === 0 }));
+    assert(position(0).y < floor - 200 && racers.every((r) => !r.gripping));
+    assert(racers.slice(1).every((_, i) => close(position(i + 1).y, floor)));
+    // Switching midair must cut thrust without arming a fresh jump.
     build(0, "equip spring");
     run(6);
     const at = position(0).y;
-    run(85, (_, t) => ({ ...up, jump: t % 2 === 0, direction: -1 }));
+    run(155, (_, t) => ({ ...up, jump: t % 2 === 0, direction: -1 }));
     assert(!racers[0].gripping && position(0).y > at);
   });
   check(243, function bareFeatures({ position, run, racers }) {
-    run(330, i => position(i).x < [170, 290, 408][i % 3] ? right : {});
+    run(330, (i) => (position(i).x < [170, 290, 408][i % 3] ? right : {}));
     const floor = position(0).y;
     run(480, (i, t) => {
       assert(!racers[i].gripping && floor - position(i).y < 90);
@@ -278,54 +332,61 @@ try {
     });
   });
   check(9, distantEffects);
-  check(9, function sharedStairs({ run, racers, build }) {
+  check(9, function sharedStairs({ run, racers, build, position }) {
     run(133, () => right);
     run(180);
     const stairs = build(0, "stairs");
     run(5);
-    run(1, () => ({use: true, requestedDevice: stairs}));
+    run(1, () => ({ use: true, requestedDevice: stairs }));
     assert.equal(racers[0].mode?.kind, "Climb");
-    assert(racers.slice(1).every(r => !r.mode));
+    assert(racers.slice(1).every((r) => !r.mode));
+    const foot = position(0);
     run(12, () => up);
     assert.equal(racers[0].mode?.progress, 0, "Up climbed the stairs");
-    run(12, () => ({ ...up, jump: true }));
-    assert.equal(racers[0].mode?.progress ?? 0, 0, "Jump climbed the stairs");
+    run(12, () => ({ jump: true }));
+    assert.equal(racers[0].mode?.progress, 0, "Jump climbed the stairs");
+    assert(close(position(0).y, foot.y));
     assert(racers.every((r) => !r.solved.size));
+    run(12, () => right);
+    assert(position(0).x > foot.x + 10 && position(0).y < foot.y - 10, "walk on shallow stairs");
+    assert(racers.slice(1).every((r) => !r.mode && !r.solved.size));
   });
-  check(9, function idleStairs({scene, run, racers}) {
-    run(133, i => i === 0 ? right : {});
+  check(9, function idleStairs({ scene, run, racers }) {
+    run(133, (i) => (i === 0 ? right : {}));
     run(180);
     assert(scene.buildCrossing(0, "stairs", false));
     run(4);
-    run(1, i => ({ use: !i }));
+    run(1, (i) => ({ use: !i }));
     run(5);
     assert.equal(racers[0].mode?.kind, "Climb");
     assert.equal(racers[0].solved.size, 0);
   });
   check(9, lakeAlternatives);
   check(3, sharedVillage);
-  check(243, function roofContact({run, position, racers, build}) {
-    // With a jump into this climb, feet can travel 1.016 units
-    // through the surface during the step before the solver reacts.
-    run(320, i => position(i).x < 298 + i * 2 ? right : {});
+  check(243, function roofContact({ run, position, racers, build }) {
+    // Fly above the same roof, then let all six land and only alternate seats drop.
+    run(320, (i) => (position(i).x < 298 + i * 2 ? right : {}));
     run(25);
-    for (const [i, tool] of ["gloves", "steps", "wing", "fan", "jetpack", "balloon"].entries())
-      build(i, "equip " + tool);
+    for (const [i, tool] of ["helicopter", "drone", "wing", "fan", "jetpack", "balloon"].entries())
+      build(i, `equip ${tool}`);
     run(6);
-    run(183, (i, t) => position(i).y > -1768 ? {...up, jump: t === 0} : {});
+    run(183, (i) => (position(i).y > -1768 ? fly : {}));
     run(235);
-    assert(racers.every((_, i) => close(position(i).y, -1767)), "lost roof on descent " + JSON.stringify(racers.map((r,i)=>[...r.tools.keys(),position(i)])));
-    run(132, (i, t) => i % 2 ? { ...dive, dropPressed: t === 0 } : {});
+    assert(
+      racers.every((_, i) => close(position(i).y, -1767)),
+      "lost roof on descent " +
+        JSON.stringify(racers.map((r, i) => [...r.tools.keys(), position(i)])),
+    );
+    run(132, (i, t) => (i % 2 ? { ...dive, dropPressed: t === 0 } : {}));
     assert(racers.every((_, i) => close(position(i).y, i % 2 ? -1444 : -1767)));
   });
   check(1, downhill);
   check(1, hillside);
-  check(40, function uphillJump({ position, run, build }) {
-    build(0, "equip gloves");
-    run(720, () => position(0).x < 120 ? { ...right, ...up } : right);
+  check(40, function uphillJump(context) {
+    const { position, run } = context;
+    approachSlope(context, 209);
     const foot = position(0);
-    assert(foot.x >= 120 && foot.x < 300, JSON.stringify(foot));
-    run(18, (i, t) => ({...right, jump: i === 0 && t === 0}));
+    run(18, (i, t) => ({ ...right, jump: i === 0 && t === 0 }));
     assert(position(0).y < foot.y - 30, "uphill jump swallowed");
   });
   check(1, staleProgress);
