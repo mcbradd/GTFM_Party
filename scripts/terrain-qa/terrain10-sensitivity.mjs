@@ -17,7 +17,7 @@ for(const room of manifest.rooms){
   if(!x||!y||x.censored||y.censored)continue;joint++;turnN[turn-1]+=6;
   const fa=first(x),fb=first(y),pa=pair(side(x,fa+120)),pb=pair(side(y,fb+120)),pc=pair(side(y,fa+120));oldCut+=Number(pc);baseCut+=Number(pa);effect+=Number(pc)-Number(pa);
   const la=Math.max(...x.racers.map(p=>p.finish)),lb=Math.max(...y.racers.map(p=>p.finish));
-  [fa,fb,la,lb].forEach((n,i)=>times[i].push(n));
+  [fa,fb,la,lb].forEach((n,i)=>{times[i].push(n);});
   if(pa!==pb)(pb?gains:losses).push({room,turn,first:[fa,fb],last:[la,lb],live:pa,candidate:pb,atLiveCutoff:pc});
   for(const [j,row] of [x,y].entries())for(const p of row.racers){
    const ranges=[[row.shore.near,row.shore.far],[row.geometry.path.creek.left,row.geometry.path.creek.right]];
