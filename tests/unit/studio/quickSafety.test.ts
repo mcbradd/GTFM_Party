@@ -1,15 +1,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { initMatter, sweep } from "../../../src/games/edition/matter/solver.ts";
 import { quickWindow } from "../../../src/games/edition/online/admission.ts";
 import { resolveClaims } from "../../../src/games/edition/online/claims.ts";
 import {
   type Gate,
-  type Pulse,
-  type Sweep,
-  type Step,
   type Proof,
+  type Pulse,
   planEscape,
   readyThrough,
+  type Step,
+  type Sweep,
 } from "../../../src/games/edition/online/safety.ts";
 
 const seats = [0, 1, 2, 3, 4, 5];
@@ -139,8 +140,8 @@ test("G10 no stale clearance, missing follow-through, expired warning or last-ti
   assert.ok(planEscape([], [pulse(1)], () => undefined).refusal);
 });
 
-const clock = quickWindow("run", 0)!;
-function proof(gate: Gate): Proof {
+const clock = quickWindow("run", 0);
+function proof(gate: Gate) {
   const expected = {
     incident: 3,
     coverage: "motor/7",
@@ -148,7 +149,8 @@ function proof(gate: Gate): Proof {
     inputRevision: 4,
     warningRevision: 6,
   };
-  const cutoffMs = clock.cutoff(gate.tick)!;
+  const cutoffMs = clock?.cutoff(gate.tick);
+  assert(typeof cutoffMs === "number");
   return {
     expected,
     cutoffMs,
@@ -183,7 +185,7 @@ test("G10 every host and guest needs display, three 500ms bounds and strictly ti
     { receivedThrough: -1 },
     { closedThrough: 59 },
     { lostAt: 60 },
-    { receivedMs: clock.cutoff(60) },
+    { receivedMs: proof(ready.gates[0]).cutoffMs },
     { seat: 6 },
     { tick: 59 },
     { incident: 4 },
@@ -198,7 +200,7 @@ test("G10 every host and guest needs display, three 500ms bounds and strictly ti
   ]) {
     const answer = readyThrough(ready, 60, (g) => ({
       ...proof(g),
-      receipt: { ...receipt!, seat: g.seat, ...patch },
+      receipt: { ...receipt, seat: g.seat, ...patch },
     }));
     assert.deepEqual(answer, { kind: "hold", tick: 60, seats }, JSON.stringify(patch));
   }
@@ -207,7 +209,7 @@ test("G10 every host and guest needs display, three 500ms bounds and strictly ti
 test("G10 later loss cannot erase a closed miss but every follow-through gates before force", () => {
   const closure = (gate: Gate): Proof => {
     const p = proof(gate);
-    if (gate.seat === 5 || gate.seat === 0) p.receipt = { ...p.receipt!, lostAt: 61 };
+    if (gate.seat === 5 || gate.seat === 0) return { ...p, receipt: { ...p.receipt, lostAt: 61 } };
     return p;
   };
   assert.deepEqual(
@@ -225,8 +227,95 @@ test("G10 later loss cannot erase a closed miss but every follow-through gates b
   assert.deepEqual(
     readyThrough(ready, 70, (g) => ({
       ...proof(g),
-      receipt: { ...proof(g).receipt!, contradiction: true },
+      receipt: { ...proof(g).receipt, contradiction: true },
     })),
     { kind: "halt" },
   );
+});
+
+test("G10 K01 capsule sweep through two moving sensors, then a higher follow-up on only P6", async () => {
+  await initMatter();
+  const pair = [pulse(1), pulse(2)];
+  // Each sensor crosses an entire capsule in one sample. Endpoints alone
+  // cannot distinguish a missed jump from a clear one.
+  const pose = (x: number, y: number) => ({ x, y, angle: 0, vx: 0, vy: 0, spin: 0 });
+  function probe(height: number) {
+    const surfaces = pair.map(({ ordinal }) => ({
+      id: ordinal,
+      width: 0.1,
+      height: 0.1,
+      sensor: true,
+      before: pose(ordinal === 1 ? -2 : 2, 0),
+      after: pose(ordinal === 1 ? 2 : -2, 0),
+    }));
+    return sweep({ x: 0, y: height }, { x: 0, y: 0 }, surfaces).hits;
+  }
+  assert.equal(probe(0).length, 2);
+  assert.equal(probe(0.64).length, 2);
+  assert.equal(probe(0.67).length, 0);
+  const test =
+    (p6: number): Sweep =>
+    (seat) => {
+      const height = seat === 5 ? p6 : 0.67;
+      const steps = route();
+      const failed = probe(height).length !== 0;
+      steps[10] = { ...steps[10], clearance: failed ? -1 : height - 0.65 };
+      return [steps];
+    };
+  assert.equal(planEscape([], pair, test(0.67)).responses.length, 6);
+  assert.equal(planEscape([], pair, test(0.64)).refusal, "no escape for P6");
+});
+
+test("G10 pulse order is by warning then ordinal. Revalidate holds for newly warned seats", () => {
+  const early = { ...pulse(8), exposed: [{ seat: 4, lead: 10 }] };
+  const late = { ...pulse(2, 1), exposed: [{ seat: 4, lead: 9 }] };
+  const combination = planEscape([], [late, early], () => {
+    const steps = route();
+    steps[2] = { ...steps[2], required: true };
+    return [steps];
+  });
+  assert.deepEqual(combination.active, [early, late]);
+  assert.deepEqual(
+    combination.gates.map((g) => [g.tick, g.warning]),
+    [
+      [60, 0],
+      [61, 1],
+      [62, 1],
+      [64, 1],
+    ],
+  );
+  assert.deepEqual(
+    readyThrough(combination, 64, (g) => {
+      const p = proof(g);
+      return { ...p, receipt: { ...p.receipt, display: 0 } };
+    }),
+    { kind: "hold", tick: 61, seats: [4] },
+  );
+});
+
+test("G10 bounded search matches exhaustive six-seat reservations, unavailable proof never spends", () => {
+  let seed = 36769;
+  const choice = () => {
+    seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+    return (seed >>> 16) % 9;
+  };
+  for (let run = 0; run < 128; run++) {
+    const options = seats.map(() => [choice(), choice()]);
+    const possible = Array.from({ length: 64 }, (_, i) => i).some((mask) => {
+      const grips = options
+        .map(([first, second], i) => (mask & (1 << i) ? second : first))
+        .filter(Boolean);
+      return grips.length === new Set(grips).size;
+    });
+    const decision = planEscape([], [pulse(1)], (s) =>
+      options[s].map((g) => route(g ? String(g) : undefined)),
+    );
+    assert.equal(!decision.refusal, possible);
+  }
+  assert.equal(planEscape([], [pulse(1)], () => Array(33).fill(route())).refusal, "probe budget");
+  const depleted = planEscape([], [pulse(1)], (seat) =>
+    Array(5).fill(route(seat === 0 || seat === 5 ? "one" : undefined)),
+  );
+  assert.equal(depleted.refusal, "probe budget");
+  assert.deepEqual(depleted.responses, []);
 });
