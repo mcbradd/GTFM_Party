@@ -143,7 +143,7 @@ test("trusted checks keep the exact event, action pins, cache and deployment cha
     "node scripts/check-objects.mjs",
     "node scripts/check-landforms.mjs",
     "node scripts/check-landscape-motion.mjs",
-    "node --test tests/unit/studio/travel.test.ts",
+    "node --test tests/unit/studio/travel.test.ts tests/unit/studio/ferryWall.test.ts",
     "node scripts/check-landscape-races.mjs",
     "node scripts/check-ecology.mjs",
     "node scripts/check-round-maps.mjs",
