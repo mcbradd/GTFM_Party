@@ -4,7 +4,11 @@
 
 ## Main menu
 
-Start a race with **Host a match**, choose **Solo** against five CPUs, or watch all six in **Demo**. Join friends with a room code. **Explore** opens Sandbox, Studio or Classic. In **Settings**, preview the GTFM_Party or Chibinauts presentation before joining. Choose **Apply** to keep it, or **Cancel** to go back. The choice changes the crew and menu on this device. Friends on the same site can use either look in one race. Settings also controls menu text size, contrast and motion. **Dev panel** lets the host set a map seed or change item sharing before the race.
+Start a race with **Host a match**, choose **Solo** against five CPUs, or watch all six in **Demo**. Join friends with a room code. **Explore** opens Sandbox, Studio or Classic. In **Settings**, preview the GTFM_Party or Chibinauts presentation before joining. Choose **Apply** to keep it, or **Cancel** to go back. The choice changes the crew and menu on this device. Friends on the same site can use either look in one race. You can also adjust menu text size, contrast and motion. Use **Try music** and **Try effects** to check the mix. Master changes both. Mute leaves captions available. Display and sound each have their own reset.
+
+Use Back to close the top panel. In a room, Back asks whether to leave. Choose **Stay** to keep your draft and seat. The race clock keeps running for all six players. In a race lobby, confirming **Leave room** releases your seat. A dropped connection instead reserves it for 15 seconds when replay is available. Leaving as host closes the room.
+
+Before hosting, **Dev panel** lets the host set a map seed or change item sharing before the race.
 
 To compare versions, open **Dev panel** and choose **Copy diagnostics**. During a race you can open it from **Map seed**. With clipboard permission denied, select the prepared text. Frame timing measures browser callbacks while the panel is visible. The lobby has no active course. Sandbox omits profile and geometry because they depend on the room code.
 

@@ -18,3 +18,7 @@ Use these as small, independent examples before integrating. The example oracle 
 ### Verification records
 
 A component receipt contains its story and instance IDs, author, independent reviewer, platform, source and dependency digests, command, expected assertions, execution result and hashed artifacts per [C03](stories/release.md). A room receipt is a gameplay decision. Store them separately. Invalidate consumers of these examples on version change. Release proof always observes fresh public behavior.
+
+From Node 24, run `node scripts/studio/checks.ts fast src/ui/roomExit.ts` with all changed paths, including old names and untracked inputs. For a milestone use `node scripts/studio/checks.ts milestone`. The output lists required checks. Run them separately and collect the job IDs, revision and artifacts. The planner refuses unreviewed workflow or npm script changes. Update the manifest only after classifying the new triggers, jobs and commands.
+
+Keep C03 receipts alongside their evidence. C04 invalidates a receipt when a dependency changes. C05 reconciles the selected set with the reports and rejects missing, duplicate or stale reports. An artifact name alone cannot establish what ran. Check hosted logs and artifact contents before recording a pass. Never reuse a previous release's deployment, online match or jury.

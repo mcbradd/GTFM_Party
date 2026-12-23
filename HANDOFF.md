@@ -32,8 +32,8 @@ Start with the advertised main revision and [public identity](https://mcbradd.gi
 | H18 | Integrator, 5181/4181 | From 49b3a420 with H05, H16 and H06b. Own mapSeed, raceRoom, party and admission rules, diagnostics and check-studio-admission. Network rules remain fixed for six seats. Preserve local seed controls. Independent review by diagnostics. |
 | H04b | Integrator, 5181/4181 | From ea2e062d and H04a 0c67e4e4. Own ui/roomExit, party, raceRoom, check-studio-exit and Sandbox exit assertion. QA through navigation. Keep saved URLs and network clock, confirm before abandoning a seat. |
 
-| H08 | Explore, feat/studio-explore, 5195/4195 | From 80793533 after H04. Own ui/explore, ui/home, home.css and check-studio-explore. Integrator owns main.ts. Verify library access, failure recovery and return to the menu. |
-| H22 | Routes, feat/studio-atlas, 5196/4196 | From 80793533 after H19 and H05. Own src/chibinauts/product/routes, route tests and check-studio-atlas. Agree adapter bindings with integrator. Three distinct existing presets, both presentations. |
+| H08 | Explore, feat/studio-explore, 5195/4195 | From 80793533 after H04. Own ui/explore, ui/home, home.css, main.ts wiring and check-studio-explore. Verify library access, failure recovery and return to the menu. |
+| H22 | Routes, feat/studio-atlas, 5196/4196 | From 80793533 after H19 and H05. Own src/chibinauts/product/routes, product/adapter wiring, route tests and check-studio-atlas. Three distinct existing presets, both presentations. |
 | R05 | Ledger, detached studio-contract-qa | Recheck original inactive clean historical worktrees, independent recovery IDs, dispositions and changed-file guards against ea2e062d. Private evidence only. No removals. |
 
 **Baseline and rollback** — C01 starts from a4e7183e, H01 and H12 from ea6943c2, C02 from a13cf6ba, H02 and H14 from a93967db. Use the story IDs in the commit history for receipts. Revert only the faulty change and its dependent integration, then release and verify again. Recovery starts from the audit manifest. Preserve every original in place on failure.
@@ -42,7 +42,7 @@ Start with the advertised main revision and [public identity](https://mcbradd.gi
 
 **Proposed** — The jury compares a $30 host purchase with five guest passes. The public browser game remains free. No commercial listing or purchase is implied.
 
-**Open** — Working single-page navigation, extension integration, strategic maker proof, content production, cost per accepted family, performance, archive restore, cleanup, full workflow coverage and the actual purchase verdict. Do not prune from the [survey](docs/studio/audit.md) alone.
+**Open** — Remaining navigation and entry paths, library and transfer integration, strategic maker proof, content production, cost per accepted family, performance, archive restore, cleanup, full workflow coverage and the actual purchase verdict. Do not prune from the [survey](docs/studio/audit.md) alone.
 
 ## Public checkpoints
 
@@ -52,6 +52,9 @@ Start with the advertised main revision and [public identity](https://mcbradd.gi
 * [4ab205eb](https://github.com/mcbradd/GTFM_Party/actions/runs/51237746993) passed both hosted jobs including six rounds, rematch and landscape. Four public viewport checks and successful then denied clipboard retries passed. Keep the separate portrait and retry cases in the fast path. The [recovery log](docs/studio/audit.md#recovery-and-retirement-log) records the first six temporary checkouts retired.
 
 * [3a229588](https://github.com/mcbradd/GTFM_Party/actions/runs/51240349784) passed both jobs. The live opening demonstrates bridge creation in the real physics system. Guests can correct a room code without truncation. [PR 39](https://github.com/mcbradd/GTFM_Party/pull/39) is integrated. Chibinauts still needs the generation 7 commission contract for historical links.
+
+* [49b3a420](https://github.com/mcbradd/GTFM_Party/actions/runs/51242191992) passed six rounds and rematch with three clients per presentation. Independent public checks covered admission, Watch, reconnect and Sandbox replacement.
+* [ea2e062d](https://github.com/mcbradd/GTFM_Party/actions/runs/51243370790) passed both jobs. Public admission, read-only rules, terrain reports and diagnostics passed. The host's seed lock applies across rounds and reconnects.
 
 These are generated Race results. Rotating Make & Race, the content catalogue and the ten release judgments are open.
 
