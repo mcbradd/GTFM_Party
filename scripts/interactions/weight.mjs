@@ -23,9 +23,9 @@ try {
         scene.startRace();
         const item = scene.props[0];
         const line = () =>
-          scene.racers.forEach((r, i) =>
-            r.body.setTranslation({ x: i === leader ? 446 : 434, y: 120 }, true),
-          );
+          scene.racers.forEach((r, i) => {
+            r.body.setTranslation({ x: i === leader ? 446 : 434, y: 120 }, true);
+          });
         line();
         scene.race(idle);
         line();
