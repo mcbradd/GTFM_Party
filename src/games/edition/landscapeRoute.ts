@@ -112,6 +112,7 @@ export function landscapeHint(scene: Race, seat: number, controls: Pick<Buttons,
   if (!r.cargo && scene.ropeAt(r.body.translation(), r)) return "Stop + " + action + " Ride rope";
   if (r.rig && firesLine(r.rig.name) && (inside === "cliff" || wall)) return "Face wall · Stop + " + action + " Fire";
   const high = [...r.tools.keys()].find(t => highTools.has(t));
+  if (device && r.target && !device.plate) return "Activate " + r.target.word;
   const pilot = high && flightTools.has(high);
   if (wall && !swimming) {
     if (pilot) return arrow + " + " + action + " Fly with " + r.tools.get(high)!.word;
@@ -119,7 +120,6 @@ export function landscapeHint(scene: Race, seat: number, controls: Pick<Buttons,
       !scene.words.conflicts(creationWords(crossingPiece(word)!, word)).length);
     return kit ? "Wall · Try " + kit : "Wall · Build a way up";
   }
-  if (device && r.target && !device.plate) return "Activate " + r.target.word;
   if (target && Math.abs(dx) < 44 && height > 35) return "↑ Jump";
   if (r.switched && r.target?.creator === undefined && r.target?.instrument && r.grace &&
       Math.abs(r.body.linvel().x) < 10 && !controls.up) return arrow + " + ↑ Jump over bell";

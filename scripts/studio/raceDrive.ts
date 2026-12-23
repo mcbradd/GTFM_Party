@@ -32,7 +32,7 @@ export function raceDrive(
     release: () => hold(),
     async steer(goal: string) {
       assert.doesNotMatch(goal, /↑ (?:Climb|Grip|Fly)|Hold ↑ to climb/i);
-      const fly = goal.match(/[←→] \+ E Fly with (\w+)/i);
+      const fly = goal.match(/[←→] \+ (?:E|Use) Fly with (\w+)/i);
       if (fly) assert.equal(fly[1].toLowerCase(), kit, goal);
       const bell = goal.includes("Use a switch");
       const ring = bell && goal.includes("Activate");

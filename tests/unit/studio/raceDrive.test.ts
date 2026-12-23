@@ -69,3 +69,11 @@ test("J04 disallow stale climbing, jump-powered flight or another player's equip
   assert.deepEqual(events, ["down d", "down w", "up w"]);
   assert(!drive.flew);
 });
+
+test("J04 the touch-capable host sees the Use label and holds its keyboard equivalent", async () => {
+  const { events, drive } = pilot("helicopter");
+  await drive.steer("P1 · Made 3 · Used 1/3 · Next cliff · → + Use Fly with helicopter");
+  assert(drive.flew);
+  assert.deepEqual(events, ["down d", "down e"]);
+  await drive.release();
+});
