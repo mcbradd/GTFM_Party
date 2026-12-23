@@ -1727,7 +1727,7 @@ export async function play(options: PartyOptions = {}) {
   if (room) {
     const refreshCommands = () => {
       const device = keyHint("device");
-      switchName.title = "Next action (" + device + ") · Previous action (Shift+" + device + ")";
+      switchName.title = "Next action (" + device + ") · Previous action (Shift+Page Down)";
     };
     refreshCommands();
     document.addEventListener("controlSettingsApplied", () => {

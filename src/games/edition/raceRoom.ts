@@ -997,7 +997,9 @@ export function raceRoom(
         }
         if (!host && !sandbox && raw.length === 1 && raw[0] === "roomClosed") {
           wire.send(["closedAck"]);
-          if (!electSuccessor()) fail("P1 closed the room. Ask for a new code.");
+          // An explicit, acknowledged shutdown is final. Only an unknown
+          // disconnect can transfer authority to a backup connection.
+          fail("P1 closed the room. Ask for a new code.");
           return;
         }
         if (host) {
