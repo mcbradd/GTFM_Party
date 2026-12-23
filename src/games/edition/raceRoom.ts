@@ -709,9 +709,16 @@ export function raceRoom(
     watching = wantsWatch;
     connect(code, false);
   };
-  const code = query.get("code");
-  if (code) input.value = code;
-  const action = query.get("action");
+  const codes = query.getAll("code");
+  // Single-line inputs strip CR/LF, potentially turning a bad invitation
+  // into a different valid code. Keep the separator visible for correction.
+  input.value = codes.map(value => value.replace(/[\r\n]/g, " ")).join(" ");
+  const ambiguous = codes.length > 1;
+  if (ambiguous) {
+    input.setAttribute("aria-invalid", "true");
+    help.textContent = "This link has more than one code. Enter one room code.";
+  }
+  const action = ambiguous ? null : query.get("action");
   const selector =
     action === "host"
       ? "form button"

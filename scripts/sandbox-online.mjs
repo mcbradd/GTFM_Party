@@ -54,7 +54,9 @@ async function check(pages, builds) {
     pages.map(async (page) => {
       await expect(page.locator("#sandboxCount")).toHaveText(`${cards.length}/6`);
       await expect(page.locator("section article:visible")).toHaveText(cards);
-      await expect(page.locator("section")).not.toContainText("CPU");
+      await expect(page.locator("#standings")).not.toContainText("CPU");
+      await expect(page.locator("main.sandbox time")).toBeHidden();
+      await expect(page.locator("#invitationRules")).toContainText("All players · Room");
       await expect(page.locator("#sandboxCode")).toBeInViewport();
       await expect(page.locator("#exitSandbox")).toBeInViewport();
       await expect(page.locator("#endRace")).toBeHidden();
@@ -82,8 +84,8 @@ try {
   // Match limits must not follow the host into free creation.
   await host.click("#devPanel summary");
   await host.locator("#itemSharing").selectOption("creator");
-  await host.getByRole("spinbutton", { name: "Race time" }).fill("1");
-  await host.getByRole("switch", { name: "Race timer" }).check();
+  await host.locator("#devPanel input[type=number]").fill("1");
+  await host.locator("#devPanel input[type=checkbox]").check();
   await host.click("#devPanel summary");
   await host.click("#sandbox");
   await host.locator("main.sandbox #crossing input").waitFor();
