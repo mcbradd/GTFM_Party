@@ -176,20 +176,37 @@ async function demo(page, site) {
   assert((await (await bundle).text()).includes(sha));
   const style = await page.locator("html").getAttribute("data-presentation");
   assert.equal(style, product);
+  // A cliff immediately after spawn allows the camera to see takeoff.
+  await page.click("#devPanel summary");
+  await page.locator("#devPanel .map-seed-settings input[type=number]").fill("151343");
+  await page.click("#devPanel summary");
   await page.click("#demo");
   await page.locator("time").filter({ hasText: "Ready" }).waitFor();
   const seed = Number((await page.innerText("#inspectTerrain")).match(/\d+/)[0]);
+  assert.equal(seed, 151343);
   const land = generateLandscape(seed);
   await page.evaluate(() => {
     window.recordFlight = true;
   });
   await page.waitForFunction(
-    () =>
+    ({ left, right, top, bottom }) =>
       window.flightFrames.some(
         ({ rigs, dots }) =>
-          rigs.length && dots.some((p) => p.x > 0 && p.x < 1 && p.y > 0 && p.y < 1),
+          rigs.length &&
+          dots.some(
+            (p) =>
+              p.x > 0 &&
+              p.x < 1 &&
+              p.y > 0 &&
+              p.y < 1 &&
+              rigs.some(
+                (r) =>
+                  Math.hypot(left + p.u * (right - left) - r.x, top + p.v * (bottom - top) - r.y) <
+                  0.01,
+              ),
+          ),
       ),
-    undefined,
+    land,
     { timeout: 120000 },
   );
   await page.screenshot({ path: `${dir}/flight.png` });
@@ -213,11 +230,18 @@ async function demo(page, site) {
     const flight = trace.filter((p) => p.role);
     assert(flight.length > 1, `Missing powered P${i + 1}`);
     assert.equal(new Set(flight.map((p) => p.role)).size, 1);
-    const gain = flight[0].y - Math.min(...flight.map((p) => p.y));
-    assert(gain > 24, `P${i + 1} did not rise under power`);
-    const later = trace.slice(trace.lastIndexOf(flight.at(-1)) + 1);
+    // Require a continuous powered rise and then an unpowered landing.
+    // A later flight can cross the finish in midair and end the trace.
+    let launch;
+    const airborne = trace.findIndex((p) => {
+      if (!p.role) launch = undefined;
+      else launch ??= p.y;
+      return launch !== undefined && launch - p.y > 24;
+    });
+    assert(airborne > 0, `P${i + 1} did not rise under power`);
+    const later = trace.slice(airborne + 1);
     assert(
-      later.some((p) => Math.abs(p.y + 24 - groundY(land, p.x)) < 5),
+      later.some((p) => !p.role && Math.abs(p.y + 24 - groundY(land, p.x)) < 5),
       `No unpowered landing P${i + 1}`,
     );
     return flight[0].role;
