@@ -4066,7 +4066,7 @@ export async function play(options: PartyOptions = {}) {
       0,
       0,
       mapScale,
-      raceSpace ? view.mapLeft(raceSpace) * density : canvas.width / 2 - 500 * mapScale,
+      raceSpace ? (view.mapLeft(raceSpace) - canvas.getBoundingClientRect().left) * density : canvas.width / 2 - 500 * mapScale,
       hudBottom * density,
     );
     view.overview(context, display ?? scene, chalkEdit?.center, following ? seatColors : undefined, focus);

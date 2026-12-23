@@ -258,6 +258,14 @@ main.race-player.portrait-test :is(header, .touch-act, #crossing) :is(button, in
     margin-right: 0.25em;
   }
 }
+@media (orientation: landscape) and (max-width: 680px) {
+  .portrait-test #raceScores::after {
+    content: " ⚑ ▾";
+  }
+  .portrait-test #raceScores[aria-expanded="true"]::after {
+    content: " ⚑ ▴";
+  }
+}
 @media (max-width: 370px) {
   #raceScores::after {
     content: " ⚑ ▾";
