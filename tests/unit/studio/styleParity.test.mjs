@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { compareReplay, compareRooms } from "../../../scripts/check-studio-style-parity.mjs";
 import { terrainReceipt } from "../../../src/games/edition/courseInspector.ts";
 import { bank, gap, generateTerrain } from "../../../src/games/edition/terrain.ts";
-import { compareReplay, compareRooms } from "../../../scripts/check-studio-style-parity.mjs";
 
 const seats = [0, 1, 2, 3, 4, 5];
 const styles = ["GTFM_Party", "Chibinauts"];
@@ -16,7 +16,7 @@ function room(reverse) {
       seat,
       style,
       site: `https://example.com/${style}/`,
-      terrain: terrainReceipt(generateTerrain(1008,bank,gap)).id,
+      terrain: terrainReceipt(generateTerrain(1008, bank, gap)).id,
       product: style,
       sha: extension ? "b".repeat(40) : build,
       upstream: extension ? build : undefined,
