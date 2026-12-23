@@ -110,6 +110,8 @@ Start with the advertised main revision and [public identity](https://mcbradd.gi
 
 * [24645edb](https://github.com/mcbradd/GTFM_Party/actions/runs/51254463163) passed [release](https://github.com/mcbradd/GTFM_Party/actions/runs/51254269442), six rounds and rematch, photos, CodeQL and steward. Public checks exercised interrupted imports, stale refusal, transfer choices, cancel, repeat and scene replay. They covered six independent cameras, private drafts, Sandbox replacement and shutdown, admission, Watch, reload and all five library screens. Flag run recorded 3,590 ticks and persisted. The primary checkout followed the verified main.
 
+* [3942eed1](https://github.com/mcbradd/GTFM_Party/actions/runs/51257428114) passed [release](https://github.com/mcbradd/GTFM_Party/actions/runs/51257243314), hosted match, photos, CodeQL and steward. A second public match with CHECK_SETTLEMENT=1 held back P6 in each of six rounds, refused forged or stale acknowledgements, confirmed all six final agreements and reached rematch. Public checks covered guest replay, late Watch, broken cursor rejection, keyboard-only and pointer switching with six users, cancellation and leave. A local two-root comparison reproduced rejection of the same source with different deployment IDs. Binding admission to the shared release let either site host six players and Watch. Verify both published roots after the compatibility deployment.
+
 These are generated Race results. Rotating Make & Race, the content catalogue and the ten release judgments are open.
 
 ## Next check
