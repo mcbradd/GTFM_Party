@@ -171,13 +171,13 @@ export function sweep(start: Point, delta: Point, surfaces: readonly Surface[]):
 }
 
 // Quantize only at command boundaries. Never round an integrated pose.
-function command(value: number) {
+export function command(value: number) {
   check(Number.isFinite(value));
   const units = Math.round(value * 1024);
   check(Number.isInteger(units) && units >= -2147483648 && units <= 2147483647);
   return units / 1024;
 }
-function angleCommand(angle: number) {
+export function angleCommand(angle: number) {
   const turn = Math.PI * 2;
   check(Number.isFinite(angle));
   const units = Math.round(((angle % turn) / turn) * 65536) & 65535;
