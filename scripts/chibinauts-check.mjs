@@ -39,16 +39,91 @@ async function newPage(touch = false) {
   return page;
 }
 
-async function scoreNow(page) {
-  await page.getByRole("button", { name: "End race" }).click();
-  await page.getByRole("button", { name: "Score now" }).click();
+// Count only game commands on the two spectator connections. Never
+// record invitation data, player text or identifiers, or alter packets.
+async function spectator() {
+  const page = await newPage();
+  await page.addInitScript(() => {
+    window.watchCommands = 0;
+    const send = RTCDataChannel.prototype.send;
+    RTCDataChannel.prototype.send = function (bytes) {
+      const [kind] = JSON.parse(new TextDecoder().decode(bytes));
+      if (["event", "keys", "buildCrossing"].includes(kind)) window.watchCommands++;
+      return send.call(this, bytes);
+    };
+  });
+  return page;
 }
 
+async function racing(page) {
+  await page.locator("time").filter({ hasText: /^↑/ }).waitFor({ timeout: 25000 });
+  await page.locator(room).waitFor({ state: "hidden", timeout: 15000 });
+  assert.equal(await page.innerText("#inspectTerrain"), "Seed 1008");
+}
+
+async function checkWatch(page) {
+  assert.equal(await page.innerText("h1"), "Chibinauts · Watch");
+  for (const label of ["Course piece", "Your crossing", "Movement stick"])
+    assert.equal(await page.getByLabel(label, { exact: true }).isVisible(), false);
+  assert.equal(await page.locator("#go").isVisible(), false);
+  await page.keyboard.press("ArrowRight", { delay: 120 });
+  await page.keyboard.press("Enter");
+  assert.equal(await page.getByLabel("Your crossing").isVisible(), false);
+}
+
+async function build(page, word) {
+  const field = page.getByLabel("Your crossing");
+  const before = Number((await page.innerText("#raceGoal")).match(/Made (\d+)/)?.[1]);
+  assert(Number.isInteger(before));
+  await field.fill(word);
+  await field.press("Enter");
+  await page
+    .locator("#raceGoal")
+    .filter({ hasText: `Made ${before + 1}` })
+    .waitFor({ timeout: 8000 });
+  assert.equal(await field.inputValue(), "");
+}
+
+// Use the same P1 kit and visible steering cues as online-match.mjs.
+// On this voted course P1 must collect a parcel and use all three tools.
+async function finish(host) {
+  const hud = host.locator("#raceGoal");
+  let up = false;
+  let held = "";
+  const deadline = Date.now() + 95000;
+  try {
+    while (Date.now() < deadline) {
+      const goal = await hud.innerText();
+      if (goal.includes("You finished")) {
+        assert.match(goal, /Used 3\/3/);
+        return;
+      }
+      const direction = goal.includes("←") ? "a" : "d";
+      if (direction !== held) {
+        if (held) await host.keyboard.up(held);
+        await host.keyboard.down(direction);
+        held = direction;
+      }
+      const rise = /↑ (Swim|Climb|Jump|Push|Fly|Grip)/.test(goal);
+      if (rise !== up) {
+        if (rise) await host.keyboard.down("w");
+        else await host.keyboard.up("w");
+        up = rise;
+      }
+      await host.waitForTimeout(65);
+    }
+    assert.fail(`P1 could not finish: ${await hud.innerText()}`);
+  } finally {
+    if (held) await host.keyboard.up(held);
+    if (up) await host.keyboard.up("w");
+  }
+}
 async function startWithHeldTouch(racer) {
   const stick = racer.getByLabel("Movement stick");
   const clock = racer.locator("time");
   const session = await racer.context().newCDPSession(racer);
   await clock.filter({ hasText: /^Ready / }).waitFor({ timeout: 25000 });
+  assert.match(await racer.innerText("#raceGoal"), /Touch the parcel/);
   const box = await stick.boundingBox();
   assert.ok(box, "Movement stick must be available during Ready");
   const point = {
@@ -67,7 +142,6 @@ async function startWithHeldTouch(racer) {
     await clock.filter({ hasText: /^↑/ }).waitFor({ timeout: 5000 });
     // Seed 1008 has a personal parcel on the far edge of the starting
     // platform. Only physical contact by this racer removes that task.
-    assert.match(await racer.innerText("#raceGoal"), /Touch the parcel/);
     await racer.waitForFunction(
       () => {
         const goal = document.querySelector("#raceGoal")?.textContent;
@@ -76,7 +150,7 @@ async function startWithHeldTouch(racer) {
       undefined,
       { timeout: 6000 },
     );
-    assert.ok(await stick.evaluate(element => element.classList.contains("steering")));
+    assert.ok(await stick.evaluate((element) => element.classList.contains("steering")));
   } finally {
     await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
     await session.detach();
@@ -89,7 +163,7 @@ async function watchMatch() {
   const host = await newPage();
   const peers = [];
   for (let i = 0; i < 5; i++) peers.push(await newPage(i === 4));
-  const watcher = await newPage();
+  const watcher = await spectator();
   const lobby = new URL("?online", site);
   await Promise.all([host, ...peers, watcher].map((page) => page.goto(lobby.href)));
   await host
@@ -117,59 +191,69 @@ async function watchMatch() {
     }),
   );
   await startWithHeldTouch(peers[4]);
-  assert.match(await watcher.locator("h1").innerText(), /Chibinauts · Watch/);
-  assert.equal(await watcher.getByLabel("Course piece").isVisible(), false);
-  assert.equal(await watcher.locator("#go").isVisible(), false);
+  const racers = [host, ...peers];
+  await Promise.all([...racers, watcher].map(racing));
+  const labels = await Promise.all(racers.map((page) => page.innerText("h1")));
+  assert.deepEqual(
+    labels.toSorted(),
+    racers.map((_, i) => `Chibinauts · P${i + 1}`),
+  );
   // Each side got three votes. P1 breaks the tie for The Night Exchange.
-  assert.equal(await host.innerText("#inspectTerrain"), "Seed 1008");
+  // Supplies belong to Studio and stay hidden during a shared race.
+  const supplies = host.locator('select[aria-label="Atlas supplies"]');
+  assert(!(await supplies.isVisible()));
+  assert((await supplies.locator("option").allTextContents()).includes("lamp"));
   assert.match(await host.innerText("#raceGoal"), /Touch the parcel/);
-  await Promise.all(
-    [host, ...peers, watcher].map((page) =>
-      page
-        .locator("time")
-        .filter({ hasText: /^↑/ })
-        .waitFor({ timeout: 12000 }),
-    ),
-  );
-  assert.equal(await watcher.getByLabel("Your crossing").isVisible(), false);
-  const late = await newPage();
+  await checkWatch(watcher);
+  for (const item of ["equip wheel", "equip paddle", "equip gloves"]) await build(host, item);
+
+  const late = await spectator();
   await late.goto(new URL(`?online&action=watch&code=${code}`, site).href);
-  await late
-    .locator("header strong")
-    .filter({ hasText: /Round 1\/6 .* finished/ })
-    .waitFor({ timeout: 25000 });
-  assert.match(await late.locator("h1").innerText(), /Chibinauts · Watch/);
-  assert.equal(await late.getByLabel("Your crossing").isVisible(), false);
+  await racing(late);
+  await checkWatch(late);
   const returning = peers[0];
-  const seat = await returning.locator("h1").innerText();
   await returning.reload({ waitUntil: "domcontentloaded" });
-  await returning
-    .locator("header strong")
-    .filter({ hasText: /Round 1\/6 .* finished/ })
-    .waitFor({ timeout: 15000 });
-  assert.equal(
-    await returning.locator("h1").innerText(),
-    seat,
-    "Rejoin must keep the original seat",
-  );
-  const crossing = returning.getByLabel("Your crossing");
-  await crossing.fill("wings");
-  await crossing.press("Enter");
-  await returning.waitForFunction(() => document.querySelector("#crossing input")?.value === "");
-  await scoreNow(host);
+  await racing(returning);
+  assert.equal(await returning.innerText("h1"), labels[1], "Rejoin must keep the original seat");
+  const field = returning.getByLabel("Your crossing");
+  const resume = returning.getByRole("button", { name: "Resume", exact: true });
+  await field.filter({ visible: true }).or(resume).first().waitFor({ timeout: 15000 });
+  if (await resume.isVisible()) await resume.click();
+  await field.waitFor();
+  await build(returning, "wings");
+
+  const all = [...racers, watcher, late];
+  await finish(host);
   await Promise.all(
-    [host, ...peers, watcher, late].map((page) =>
-      page
-        .locator("#dispatch")
-        .filter({ hasText: /Round 1/ })
-        .waitFor({ timeout: 85000 }),
-    ),
+    all.map((page) => page.locator("time").filter({ hasText: /^↓/ }).waitFor({ timeout: 15000 })),
   );
-  const result = await host.locator("#dispatch").innerText();
-  assert.equal(await watcher.locator("#dispatch").innerText(), result);
-  assert.equal(await late.locator("#dispatch").innerText(), result);
+  const results = await Promise.all(
+    all.map(async (page) => {
+      await page
+        .locator("p[role=status]")
+        .filter({ hasText: "Settled" })
+        .waitFor({ timeout: 95000 });
+      assert.equal(await page.innerText("header strong"), "Round 1 complete");
+      const dispatch = await page.innerText("#dispatch");
+      assert.match(dispatch, /Round 1/);
+      const cards = await page.locator("section article").allInnerTexts();
+      assert.equal(cards.length, 6);
+      assert.match(cards[0], /^P1\s*#1 \d+\.\d{3}s$/);
+      for (let i = 1; i < 6; i++) assert.match(cards[i], new RegExp(`^P${i + 1}\\s*Missed .+`));
+      return { dispatch, cards };
+    }),
+  );
+  for (const result of results)
+    assert.deepEqual(result, results[0], "All seats and both viewers agree");
+  const touchSeat = Number(labels.at(-1).split("P").at(-1));
+  assert.doesNotMatch(results[0].cards[touchSeat - 1], /parcel/i);
+  for (const viewer of [watcher, late]) {
+    assert.equal(await viewer.evaluate(() => window.watchCommands), 0);
+    assert(!(await viewer.locator("#go").isVisible()));
+  }
   console.log(
-    "Six player seats plus read-only early and late Watch synchronized on the voted Atlas route, including a resumed race input after same-tab reconnect",
+    "Six player seats and early and late Watch settled on Seed 1008 after reconnect and natural expiry",
+    results[0].cards,
   );
 }
 
