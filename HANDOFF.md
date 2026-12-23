@@ -2,6 +2,22 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • Pilot findings and next decisions
+
+At e04c4da8 the six-browser preview charged only P2 and all five denied racers kept their words and stamps. Use `CHECK_PRINT=1` with the published SITE and RELEASE_SHA when running `node scripts/maker-online.mjs` for the dispute alone. Unset CHECK_PRINT for full rotations. Same-tick losses name a seat. A later print against an existing spring can only establish occupancy.
+
+The first removal comparison at 3c25ffbd accidentally skipped Jump after Undo. Keep that observation as a road control. G28c restored the identical takeoff at tick 499. An independent reverse-order replay measured 18 contests and 108 finishes across stock, removal and block.
+
+| Independent Pin Ferry comparison | Maker finish tick | Other five | Maker points | Route |
+| --- | ---: | ---: | ---: | --- |
+| Maker jumps on the spring | 1027 | 1685 | 6 | Clear the middle deck |
+| Undo spring, repeat that jump | 1673 | 1685 | 6 | Land on the middle deck |
+| Rival adds overhead spring at tick 485 | 1701 | 1685 | 1 | Land on the middle deck |
+
+The spring changed the route and saved 646 ticks against the paired removal. It earned no extra points. A rival could counter it, but these fixed tactics tied after rotating makers. Keep G28–30 open. `node scripts/studio/ferryTrial.ts` exercises the eight baseline arms, including a separate wait. The strategy plan enumerates controls and assignments. Neither distinct obstacle orders nor a best-response reversal has been demonstrated. Next require a maker response to the overhead spring and compare against an equally capable rival and an unedited start.
+
+K56a assigns empty slots only. No private intentions, negative prompts or cold judgments have been collected. K10a reproduced the pinned [source audit](docs/production2/language.md#offline-audit-performed-for-this-report) with 97,618 noun and 21,575 adjective labels. These are offline source counts. No dictionary is packaged or credited as playable coverage. K56 must finish before new content authoring.
+
 ## Issue 3 • From the spring pilot to a contested crossing
 
 At c7abecd6 [Release](https://github.com/mcbradd/GTFM_Party/actions/runs/51298148759), [online Race](https://github.com/mcbradd/GTFM_Party/actions/runs/51298358180) and [Chibinauts 7bb5c1a3](https://github.com/mcbradd/Chibinauts/actions/runs/51298371719) passed. Both public sites held one jump at the cliff and returned to the ground between four takeoffs in 40 taps. In the separate maker pilot the six clients finished all 36 crossings and tied at 16. That scripted result leaves the strategic comparison open.
