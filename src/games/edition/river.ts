@@ -3029,7 +3029,7 @@ export function river(
       new R.Ray(p, { x: 0, y: 1 }),
       30,
       true,
-      undefined,
+      R.QueryFilterFlags.EXCLUDE_SENSORS,
       playerGroups,
       undefined,
       hero,

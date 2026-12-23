@@ -8,6 +8,8 @@ Start with the advertised main revision and [public identity](https://mcbradd.gi
 
 | Issue 3 ticket | Owner and checkout | State at the opening cut |
 | --- | --- | --- |
+| J06 | Integrator, release/studio-unification 5181/4181 | 7f7b8506, archived course simulation, attachments and control adapters. Retire legacy wall/ladder launches and airborne fuel from Jump. |
+| J06 tests | Controls, feat/studio-atlas 5196/4196 | 7f7b8506, check-flight.mjs only. Preserve shared gear, launch budget, rest, anti-shortcut and 252 historic route checks using deliberate device controls. |
 | J02 landscape compatibility | Solver, feat/studio-sound 5192/4192 | At 3b3b6b5d update check-landscape-motion.mjs only, replace retired grip expectations with negative assertions plus equivalent powered routes and explicit control. Keep all six-seat physics checks on the release path. |
 | J01,J02 | Integrator, release/studio-unification 5181/4181 | User correction 23 Dec supersedes G13. From 62dbf63b own river, landscapeRoute, raceChoices, raceTools, party controls, motion, generated tests and release guard. |
 | J03 | Solver, feat/studio-sound 5192/4192 | From 62dbf63b own matter/travel and focused tests. No lip jump or wall grip even with forged inputs. |

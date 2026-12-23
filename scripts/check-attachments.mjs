@@ -235,6 +235,7 @@ try {
     return { s, r, rival, step };
   }
   const jump = { vertical: -1, jump: true };
+  const operate = { use:true };
   for (const shared of [true, false]) {
     const { s, r, step } = approach(32, 140);
     try {
@@ -259,7 +260,7 @@ try {
       assert.ok(first.local.y - second.local.y > 80);
       for (let n = 0; n < 200 && r.body.translation().x > first.local.x + 6; n++) step({ direction: -1 });
       step({}, 40);
-      step(jump, 1, jump);
+      step(operate, 1, operate);
       assert.equal(r.tether?.tool, coil);
       assert.ok(s.racers.slice(1).every(p => !p.tether));
       step({}, 220);
@@ -279,7 +280,7 @@ try {
     try {
       assert.ok(s.buildCrossing(0, "grappling gun", true));
       step({}, 10);
-      step(jump);
+      step(operate);
       assert.ok(r.tether && !r.rig);
       step({}, 60);
       assert.ok(!r.tether && !s.ropes.length && !r.assists.size && !r.solved.size);
@@ -297,7 +298,7 @@ try {
       const item = s.buildsBySeat[0][0];
       assert.ok(item.spent && s.racers.slice(1).every(p => !p.usedPickups.has(item)));
       const start = r.body.translation();
-      step(jump, 1, gun ? {} : jump);
+      step(gun ? operate : jump, 1, gun ? {} : jump);
       if (gun) {
         assert.ok(r.tether && !r.tether.hit && !r.assists.size && !r.rig);
         step({}, 60);
@@ -305,17 +306,19 @@ try {
         assert.ok(hit.collider && Math.abs(hit.point.x - 212) < 0.1 && hit.point.y < start.y - 400);
         step({}, 100);
         assert.ok(r.body.translation().y < start.y - 250);
-        step({}, 1, jump);
+        step({}, 1, operate);
         assert.ok(s.racers.slice(1).every(p => !p.tether));
         step({}, 150);
         assert.ok(rival.body.translation().y > start.y - 90);
       } else {
         const hold = { vertical: -1 };
         step(hold, 60, hold);
-        assert.ok(r.body.translation().y < rival.body.translation().y - 35, "Grip must improve on bare hands");
-        if (tool === "climbing chalk") assert.ok(!r.chalk);
+        assert.ok(Math.abs(r.body.translation().y-rival.body.translation().y)<1, "No grip advantage");
+        assert.ok(start.y - r.body.translation().y < 81 && !r.gripping);
+        if (tool === "climbing chalk") assert.ok(r.chalk);
       }
-      assert.ok(r.solved.has("cliff") && r.assists.has(item.useKey));
+      assert.equal(r.solved.has("cliff"),gun);
+      assert.equal(r.assists.has(item.useKey),gun);
       assert.ok(s.racers.slice(1).every(p => !p.solved.size && !p.assists.size));
     } finally {
       s.dispose();
