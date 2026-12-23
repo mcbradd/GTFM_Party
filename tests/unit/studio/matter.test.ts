@@ -89,7 +89,9 @@ test("K01 nonfinite or duplicate commands cannot advance even one seat", async (
     }
     assert.throws(() => field.step(requests.slice(1)));
     const snapshot = field.snapshot();
-    await assert.rejects(restoreMatter({ ...snapshot, version: 99 }));
+    const stale = structuredClone(snapshot);
+    Reflect.set(stale, "version", 99);
+    await assert.rejects(restoreMatter(stale));
     await assert.rejects(
       restoreMatter({ ...snapshot, seats: starts.with(2, { x: Infinity, y: 0 }) }),
     );
@@ -101,7 +103,8 @@ test("K01 nonfinite or duplicate commands cannot advance even one seat", async (
 test("K01 canonical construction and quantized input survive a fresh worker restore", async () => {
   const left = await createMatter({ boxes, starts });
   const right = await createMatter({ boxes: boxes.toReversed(), starts });
-  const worker = new Worker(new URL("./matterWorker.ts", import.meta.url));
+  const entry = new URL("./matterWorker.ts", import.meta.url);
+  let worker = new Worker(entry);
   async function ask(packet: unknown) {
     const reply = once(worker, "message");
     worker.postMessage(packet);
@@ -121,7 +124,13 @@ test("K01 canonical construction and quantized input survive a fresh worker rest
     const resumed = await restoreMatter(snapshot);
     try {
       for (let n = 0; n < 12; n++) left.step(requests);
+      assert.deepEqual(await ask({ kind: "dispose" }), { closed: true });
+      await worker.terminate();
+      worker = new Worker(entry);
       await ask({ kind: "restore", snapshot });
+      const stale = once(worker, "message");
+      worker.postMessage({ kind: "step", tick: 0, requests });
+      assert((await stale)[0].error);
       for (let tick = 1; tick <= 12; tick++) {
         const frame = resumed.step(reversed);
         assert.deepEqual(frame, right.step(requests));
@@ -135,5 +144,29 @@ test("K01 canonical construction and quantized input survive a fresh worker rest
     await worker.terminate();
     left.dispose();
     right.dispose();
+  }
+});
+test("K01 a 24 m/s mobile prop cannot pass through a 2 mm solid between two 60 Hz frames", async () => {
+  const field = await createMatter({
+    starts: ids.map(() => ({ x: -4, y: 0 })),
+    gravity: 0,
+    boxes: [
+      { id: 1, x: 0, y: 0, width: 0.002, height: 3 },
+      { id: 2, x: -0.2, y: 0, width: 0.02, height: 0.02, dynamic: true, vx: 24 },
+    ],
+  });
+  try {
+    const frame = field.step(
+      ids.map((seat) => ({ seat, dx: 0, dy: 0 })),
+      (r, pos, surfaces) => {
+        assert(surfaces[1].after.x > surfaces[1].before.x);
+        return sweep(pos, { x: r.dx, y: r.dy }, surfaces);
+      },
+    );
+    const prop = frame.surfaces[1];
+    assert(prop.after.x <= -prop.width / 2);
+    assert(Math.abs(prop.after.vx) < 0.01);
+  } finally {
+    field.dispose();
   }
 });
