@@ -1,0 +1,131 @@
+import type { Point } from "../matter/solver.ts";
+import type { Rider, TravelInput } from "../matter/travel.ts";
+import { phaseTicks } from "../online/admission.ts";
+import type { MakeAction, Stamp } from "./edit.ts";
+import { type FerryPrint, ferry, ferryRoute } from "./opening.ts";
+import type { FerrySheet } from "./proof.ts";
+import type { RunAction, StampSeat } from "./stampBank.ts";
+
+type MakeView = FerrySheet & { closed: boolean; pending: boolean; proof: boolean };
+type ProofView = { revision: number; tick: number; riders: readonly Point[] };
+type RunView = {
+  tick: number;
+  remaining: number;
+  closed: boolean;
+  riders: readonly Rider[];
+  finished: readonly boolean[];
+  seats: readonly StampSeat[];
+  edits: readonly FerryPrint[];
+};
+type Move = { input: TravelInput; action?: RunAction };
+
+// Pilot only. The publicly visible upper quay and the end of the middle
+// deck define the two lines. No hidden crossing trace or future simulator.
+const lip = ferry.decks[0].x + ferry.decks[0].width / 2;
+const farEdge = ferry.decks[1].x + ferry.decks[1].width / 2;
+const spring = (x: number, y: number): Stamp => ({
+  phrase: "spring",
+  x: x * 1024,
+  y: y * 1024,
+  turn: 0,
+});
+const main = () => spring(lip - 1, 25.5);
+const plans = [
+  { second: [50, 28], lead: 2.55, print: 0 },
+  { second: [53, 29], lead: 2.7, print: 4.2 },
+  { second: [52, 29], lead: 2.4, print: 3.8 },
+  { second: [49, 28], lead: 0, print: 0 },
+  { second: [56, 28], lead: 2.85, print: 3.4 },
+  { second: [55, 30], lead: 2.55, print: 0 },
+];
+const valid = (index: number) => Number.isInteger(index) && index >= 0 && index < 6;
+
+// Authority samples once per sealed tick. Style is reassigned by public
+// order. Takeover uses the existing revision, clock and accepted edits.
+export function cpuMake(
+  seat: number,
+  tick: number,
+  sheet: MakeView,
+  proof?: ProofView,
+  style = seat,
+): MakeAction | undefined {
+  if (
+    !valid(seat) ||
+    !valid(style) ||
+    seat !== sheet.maker ||
+    sheet.closed ||
+    sheet.pending ||
+    !Number.isInteger(tick) ||
+    tick < 0 ||
+    tick >= phaseTicks.make
+  )
+    return;
+  if (tick >= 936 + style * 12) return "go";
+  if (tick % 12 !== 0) return;
+  if (sheet.revision === 0 && !sheet.edits.length && tick >= 72 && tick < 180)
+    return sheet.proof ? "aim" : main();
+  const first = sheet.edits[0]?.body;
+  if (!first || first.x !== lip - 1 || first.y !== 25.5) return;
+  if (sheet.revision === 1 && sheet.edits.length === 1 && tick >= 144 && tick <= 228) {
+    if (sheet.proof) return "aim";
+    if (tick >= 204) {
+      const [x, y] = plans[style].second;
+      return spring(x, y);
+    }
+  }
+  // At this point the rehearsal should have cleared the switchback.
+  // Only undo the trial pad after watching the same published revision.
+  if (
+    sheet.revision === 2 &&
+    sheet.edits.length === 2 &&
+    sheet.proof &&
+    proof?.revision === sheet.revision &&
+    proof.tick >= 640
+  ) {
+    const [x, y] = plans[style].second;
+    const pad = sheet.edits[1].body;
+    if (pad.x === x && pad.y === y && proof.riders[seat].x <= farEdge) return "undo";
+  }
+}
+
+export function cpuRun(seat: number, state: RunView, style = seat): Move {
+  if (!valid(seat) || !valid(style) || state.closed || state.remaining || state.finished[seat])
+    return { input: { axis: 0, jump: false } };
+  const rider = state.riders[seat];
+  const input = ferryRoute(rider, false);
+  const { lead, print } = plans[style];
+  if (!lead || rider.y < 24 || rider.x >= lip) return { input };
+  const pad = state.edits.find(
+    ({ body }) => Math.abs(body.x - (lip - 1)) <= 0.5 && Math.abs(body.y - 25.5) <= 0.1,
+  )?.body;
+  const target = pad?.x ?? lip - 1;
+  const distance = target - rider.x;
+  // Low overhead changes spoil the launch. Stay on the marked road.
+  const blocked = state.edits.some(
+    ({ body }) =>
+      body !== pad && body.x > target - 3 && body.x < target + 2 && body.y > 25 && body.y < 28.75,
+  );
+  if (blocked) return { input };
+  if (pad) {
+    // Grounded approach and an already held jump are distinct. Never
+    // issue a new jump on expiry of a grace or buffer timer.
+    const launch =
+      rider.support?.id === 1 && !rider.held && rider.vx > 4.5 && distance <= lead && distance >= 2;
+    input.jump = launch || (rider.held && rider.lift !== undefined && distance > 0);
+    return { input };
+  }
+  const purse = state.seats[seat];
+  // Crossing the aiming mark gives one ordinary press, not a per-tick
+  // retry. Inspect a rival's accepted shortcut on the following sample.
+  if (
+    print &&
+    distance <= print &&
+    distance + rider.displacement.x > print &&
+    rider.support?.id === 1 &&
+    !purse.pending &&
+    purse.remaining &&
+    state.tick >= purse.ready
+  )
+    return { input, action: main() };
+  return { input };
+}
