@@ -203,3 +203,38 @@ test("G06d3a leave, expiry, failed installs and queue exhaustion cannot deliver 
     box.close();
   }
 });
+
+test("G06d3a a continuation too deeply nested to retain stops before install", () => {
+  const { box, events, almost } = follower();
+  almost();
+  const nested = JSON.parse(
+    "[".repeat(20000) + JSON.stringify("x".repeat(524288)) + "]".repeat(20000),
+  );
+  box.receive(wires[1], packet(nested), 7100);
+  assert.deepEqual(events, ["stop"]);
+});
+
+test("G06d3a wrong term and repeated peer votes never release or amplify a split", () => {
+  const { box, events, frames, start, votes, ready } = follower();
+  const past = { ...record, epoch: 8 };
+  const other = directBallot(
+    past,
+    { ...wires[1], epoch: 8 },
+    others(1).map((w) => ({ ...w, epoch: 8 })),
+    0,
+    7000,
+  );
+  assert(other);
+  start();
+  for (let i = 0; i < 1000; i++) {
+    box.receive(wires[1], other.vote, 7001);
+    for (const w of others(5).slice(1)) {
+      box.receive(w, votes[w.seat]?.vote, 7001);
+      box.receive(w, ready[w.seat], 7001);
+    }
+  }
+  assert.equal(frames.length, 7);
+  assert.deepEqual(events, []);
+  box.tick(13000);
+  assert.deepEqual(events, ["stop"]);
+});
