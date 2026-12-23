@@ -65,7 +65,11 @@ try {
   await expect(late.locator("time")).toBeEmpty();
   await expect(late.locator("#raceRoom")).toBeVisible();
   assert.deepEqual(errors, []);
-  console.log("H07", sha, "offline tools, closed room, editable retry, seat reclaim, late entry and Home passed");
+  console.log(
+    "H07",
+    sha,
+    "offline tools, closed room, editable retry, seat reclaim, late entry and Home passed",
+  );
 } finally {
   await browser.close();
   await server?.close();

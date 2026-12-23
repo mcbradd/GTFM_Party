@@ -6,7 +6,8 @@ const server = process.env.SITE
   ? undefined
   : await preview({ preview: { host: "127.0.0.1", port: 4181, strictPort: true } });
 const site = new URL(process.env.SITE ?? server.resolvedUrls.local[0]);
-const manifest = async (root) => (await fetch(new URL("build.json", root), { cache: "no-store" })).json();
+const manifest = async (root) =>
+  (await fetch(new URL("build.json", root), { cache: "no-store" })).json();
 const { sha, upstream } = await manifest(site);
 const source = upstream ?? sha;
 const alternate = process.env.PEER_SITE ? new URL(process.env.PEER_SITE) : site;
@@ -39,7 +40,7 @@ async function open(query = "", root = site) {
   const target = new URL(query || root.href, root);
   const revision = root === site ? sha : peer.sha;
   target.searchParams.set("rev", revision);
-  const response = page.waitForResponse(r => /\/assets\/party-[\w-]+\.js$/.test(r.url()));
+  const response = page.waitForResponse((r) => /\/assets\/party-[\w-]+\.js$/.test(r.url()));
   await page.goto(target.href);
   assert((await (await response).text()).includes(revision), "Wrong loaded bundle");
   return page;
@@ -83,7 +84,7 @@ try {
       const offers = await p.evaluate(() => window.offers);
       assert(offers.length > 0, "No visible rules before entry");
       for (const offer of offers) {
-        assert.equal(await p.getByRole("button", {name: "Rewind scene"}).count(), 0);
+        assert.equal(await p.getByRole("button", { name: "Rewind scene" }).count(), 0);
         assert.match(offer, /Race · [1-6]\/6 seats/);
         assert.ok(offer.includes(source.slice(0, 8)));
         assert.ok(offer.includes("Creator only · Locked 0"));

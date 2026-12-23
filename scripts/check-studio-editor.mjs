@@ -114,8 +114,14 @@ try {
   ]) {
     await host.setViewportSize({ width, height });
     assert(await host.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    assert(await word(host).evaluate(e=>e.scrollWidth<=e.clientWidth),"Spring must fit the word field");
-    assert(await action(host,"Go").evaluate(e=>e.getBoundingClientRect().bottom <= innerHeight),"Go must fit");
+    assert(
+      await word(host).evaluate((e) => e.scrollWidth <= e.clientWidth),
+      "Spring must fit the word field",
+    );
+    assert(
+      await action(host, "Go").evaluate((e) => e.getBoundingClientRect().bottom <= innerHeight),
+      "Go must fit",
+    );
     await host.screenshot({ path: `${root}/maker-${width}.png`, fullPage: true });
   }
   await action(host, "Undo").click();
