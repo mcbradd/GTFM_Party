@@ -46,6 +46,25 @@ try {
   const button = (name) => page.getByRole("button", { name, exact: true });
   const word = page.getByRole("textbox", { name: "Your word" });
   const shot = (name) => page.screenshot({ path: `${root}/${name}.png` });
+  const compact = async (name) => {
+    for (const [width, height] of [
+      [320, 568],
+      [568, 320],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await page.evaluate(() => document.body.style.setProperty("--menu-scale", "1.5"));
+      await shot(`${name}-large-${width}`);
+      assert.ok(
+        await page.locator(".quickBody").evaluate((el) => el.scrollWidth <= el.clientWidth),
+        `Clipped ${name} at ${width}`,
+      );
+      for (const b of await page.locator("button:visible,input:visible,select:visible").all()) {
+        assert.ok(await b.evaluate((el) => el.offsetWidth >= 44 && el.offsetHeight >= 44));
+      }
+    }
+    await page.evaluate(() => document.body.style.removeProperty("--menu-scale"));
+    await page.setViewportSize({ width: 320, height: 568 });
+  };
   const send = (reply, settled = false, state = game.read()) =>
     page.evaluate(({ state, reply, settled }) => window.ui.update(state, reply, settled), {
       state,
@@ -165,6 +184,7 @@ try {
   await expect(page.getByText(/Pinned.*spring/i).first()).toBeVisible();
   await page.setViewportSize({ width: 320, height: 568 });
   await shot("recap-phone");
+  await compact("recap");
   await button("Rematch").click();
   await expect(button("Rematch")).toBeDisabled();
   assert.deepEqual(await take(), ["rematch"]);
@@ -173,6 +193,14 @@ try {
   await expect(word).toHaveValue("");
   await button("Leave").click();
   assert.deepEqual(await take(), ["leave"]);
+  await mount(0);
+  await send(undefined, false, start);
+  const oldButton = await button("Go").elementHandle();
+  await send(undefined, false, race);
+  await oldButton.evaluate((el) => el.click());
+  assert.deepEqual(await take(), [], "Retired editor sent a Make command during Run");
+  await send(undefined, false, start);
+  await expect(button("Go")).toHaveCount(0);
   for (const local of [null, 5]) {
     await mount(local);
     await send(undefined, false, start);
@@ -180,6 +208,7 @@ try {
     await expect(word).toHaveCount(local === null ? 0 : 1);
     await send(undefined, false, race);
     await shot(local === null ? "watch" : "guest");
+    await compact(local === null ? "watch" : "guest");
     await page.keyboard.press("ArrowRight");
     assert.equal((await sample()).axis, local === null ? 0 : 1);
     await send(undefined, true, final);
