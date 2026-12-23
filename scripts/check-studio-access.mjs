@@ -100,9 +100,60 @@ async function keyboard(page) {
   );
 }
 
-async function explore(page) {
-  await reach(page, page.getByRole("link", { name: "Fieldbook", exact: true }));
-  await page.keyboard.press("Enter");
+async function switchAway(page, target, key) {
+  await target.scrollIntoViewIfNeeded();
+  const { x, y, width, height } = await target.boundingBox();
+  await page.mouse.move(x + width / 2, y + height / 2);
+  await page.mouse.down();
+  await expect(target).toBeFocused();
+  await page.keyboard.press(key);
+  await page.mouse.up();
+}
+
+async function mixed(page) {
+  await code(page).click();
+  await page.keyboard.type("abc");
+  const join = button(page, "Join");
+  await switchAway(page, join, "Tab");
+  assert.equal(
+    await page.evaluate(() => window.joinAttempts),
+    0,
+    "Stale pointer release submitted Join after keyboard navigation",
+  );
+  await expect(button(page, "Watch")).toBeFocused();
+  const hint = () =>
+    page
+      .locator(".homeJoin")
+      .evaluate(
+        (node) => new Promise((resolve) => requestAnimationFrame(() => resolve(node.textContent))),
+      );
+  assert.match(await hint(), /Enter to join/);
+  await join.click();
+  assert.match(await hint(), /Click Join/);
+  assert.equal(await page.evaluate(() => window.joinAttempts), 1);
+  await expect(code(page)).toBeFocused();
+  await dev(page).click();
+  await page.getByRole("spinbutton", { name: "Map seed" }).click();
+  await page.keyboard.type("0");
+  await page.keyboard.press("Escape");
+  await expect(dev(page)).toBeFocused();
+  await button(page, "Settings").click();
+  await expect(page.getByLabel("Menu text size")).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await button(page, "Apply").click();
+  await expect(button(page, "Settings")).toBeFocused();
+  await expect(page.locator("html")).toHaveCSS("--menu-scale", "1.25");
+  await code(page).click();
+  await expect(code(page)).toHaveValue("abc");
+}
+
+async function explore(page, pointer) {
+  const link = page.getByRole("link", { name: "Fieldbook", exact: true });
+  if (pointer) await link.click();
+  else {
+    await reach(page, link);
+    await page.keyboard.press("Enter");
+  }
   await reach(page, page.getByRole("link", { name: "Main menu", exact: true }));
   await page.keyboard.press("Enter");
   await expect(hostButton(page)).toBeFocused();
@@ -114,9 +165,7 @@ async function confirmExit(page) {
   await reach(page, button(page, "Leave room"));
 }
 
-try {
-  const { sha } = await (await fetch(new URL("build.json", site), { cache: "no-store" })).json();
-  if (process.env.RELEASE_SHA) assert.equal(sha, process.env.RELEASE_SHA);
+async function match(sha, pointer) {
   const pages = await Promise.all(
     Array.from({ length: 6 }, async () => {
       const p = await browser.newPage();
@@ -134,13 +183,15 @@ try {
       const bundle = p.waitForResponse((r) => /\/assets\/party-[\w-]+\.js$/.test(r.url()));
       await p.goto(new URL(`?online&rev=${sha}`, site).href);
       assert((await (await bundle).text()).includes(sha));
-      await keyboard(p);
+      if (pointer) await mixed(p);
+      else await keyboard(p);
       return p;
     }),
   );
   const [host, ...guests] = pages;
-  await explore(host);
-  await host.keyboard.press("Enter");
+  await explore(host, pointer);
+  if (pointer) await hostButton(host).click();
+  else await host.keyboard.press("Enter");
   const status = host.locator("#raceRoom output[aria-live=polite]");
   await status.filter({ hasText: "Share code" }).waitFor();
   const invite = (await status.innerText()).split(" ")[2];
@@ -155,7 +206,8 @@ try {
     guests.map(async (guest) => {
       await guest.keyboard.press("Control+a");
       await guest.keyboard.type(invite);
-      await guest.keyboard.press("Enter");
+      if (pointer) await button(guest, "Join").click();
+      else await guest.keyboard.press("Enter");
       assert.equal(await guest.evaluate(() => window.joinAttempts), 2);
     }),
   );
@@ -163,8 +215,13 @@ try {
   // One confirmed departure ends this session. Everyone must be able
   // to reach both choices first, then return via the normal closed-room link.
   await Promise.all(pages.map(confirmExit));
+  if (pointer) {
+    await switchAway(host, button(host, "Leave room"), "Shift+Tab");
+    await expect(button(host, "Stay")).toBeFocused();
+  }
   await Promise.all(guests.map((guest) => guest.keyboard.press("Escape")));
-  await host.keyboard.press("Enter");
+  if (pointer) await button(host, "Leave room").click();
+  else await host.keyboard.press("Enter");
   await expect(hostButton(host)).toBeFocused({ timeout: 15000 });
   await Promise.all(
     guests.map(async (guest) => {
@@ -174,7 +231,20 @@ try {
     }),
   );
   assert.deepEqual(errors, []);
-  console.log("H27", sha, "six keyboard users entered, edited, joined and left");
+  await Promise.all(pages.map((page) => page.close()));
+  console.log(
+    "H27",
+    sha,
+    pointer ? "pointer + keys" : "keyboard",
+    "six users entered, edited, joined and left",
+  );
+}
+
+try {
+  const { sha } = await (await fetch(new URL("build.json", site), { cache: "no-store" })).json();
+  if (process.env.RELEASE_SHA) assert.equal(sha, process.env.RELEASE_SHA);
+  await match(sha, false);
+  await match(sha, true);
 } finally {
   await browser.close();
   await server?.close();
