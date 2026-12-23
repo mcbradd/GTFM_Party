@@ -33,6 +33,7 @@ const styles = ["GTFM_Party", "Chibinauts"];
 const portrait = { width: 320, height: 568 };
 const desktop = { width: 1280, height: 800 };
 let sha;
+let product;
 
 async function load(page, query) {
   const url = new URL(query, site);
@@ -49,7 +50,8 @@ async function client(style, viewport, query) {
   await page.route("**/assets/party-*.js", (route) => route.continue());
   page.setDefaultTimeout(20000);
   await load(page, query);
-  if (style === "Chibinauts") {
+  await expect(page.locator("html")).toHaveAttribute("data-presentation", product);
+  if (style !== product) {
     await page.click("#homeSettings");
     await page.locator("#displaySettings [name=presentation]").selectOption(style);
     await page.getByRole("button", { name: "Apply", exact: true }).click();
@@ -191,6 +193,9 @@ async function hosted(index, locked = false) {
 try {
   const build = await (await fetch(new URL("build.json", site), { cache: "no-store" })).json();
   sha = build.sha;
+  product = build.product;
+  assert(styles.includes(product));
+  if (process.env.RELEASE_UPSTREAM) assert.equal(build.upstream, process.env.RELEASE_UPSTREAM);
   if (process.env.RELEASE_SHA) assert.equal(sha, process.env.RELEASE_SHA);
   assert.equal(build.courseGeneration, currentCourseGeneration);
   console.log("H22", sha);
