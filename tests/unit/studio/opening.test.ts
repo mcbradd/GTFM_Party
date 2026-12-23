@@ -27,7 +27,7 @@ test("G18c a spring opens a faster crossing without closing the original", async
     else {
       assert(path.length < stage.trace.length - 120);
       assert(path.some((q) => q.y > 28));
-      assert(path.at(-1)!.x >= stage.to.x);
+      assert(path[path.length - 1].x >= stage.to.x);
     }
   }
   const [noPrint] = await crossFerry([], strategies);
