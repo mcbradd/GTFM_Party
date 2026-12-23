@@ -31,6 +31,7 @@ jobs:
         run: |
           node scripts/check-landforms.mjs
           node scripts/check-landscape-motion.mjs
+          node --test tests/unit/studio/travel.test.ts
           node scripts/check-landscape-races.mjs
           node scripts/check-ecology.mjs
           node scripts/check-round-maps.mjs

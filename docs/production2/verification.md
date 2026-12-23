@@ -66,7 +66,7 @@ The companion job also checks the actual Demo and race HUD on Pages. It renders 
 
 ### Single jump measurements
 
-The required landscape motion check imports `scripts/check-studio-single-jump.mjs`. It drives six real capsules against both faces of steep props. The 455 px/s launch under 1,300 px/s² gravity gives a theoretical rise of 79.625 px. Confirm one impulse on hold, no extra rise on rapid presses and a new launch only after a real landing. Reject climbing with chalk, gloves, ladders, ledges and Jump-assisted equipment. The Quick controller also checks both ends of moving support and old grip state in `tests/unit/studio/travel.test.ts`.
+The required landscape motion check imports `scripts/check-studio-single-jump.mjs`. It drives six real capsules against both faces of steep props. The 455 px/s launch under 1,300 px/s² gravity gives a theoretical rise of 79.625 px. Confirm one impulse on hold, no extra rise on rapid presses and a new launch only after a real landing. Reject climbing with chalk, gloves, ladders, ledges and Jump-assisted equipment. Each release also runs `node --test tests/unit/studio/travel.test.ts` for Quick. It covers steering, grip, edge departures, rotation, repeated input and six racers sharing moving support.
 
 For the [public checks](#single-jump-regression), set `RELEASE_UPSTREAM` as well for Chibinauts. Measure P1 under continuous steering at the 798 px cliff on seed 1. Match six active devices to six racer positions and check an unpowered landing on seed 151343. Repeat after changes to controls, contact, equipment, terrain or replay. Keep per-build traces under `test-results/` outside `playwright/`. The browser runner clears only its own subdirectory at startup.
 

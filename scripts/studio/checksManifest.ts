@@ -10,7 +10,7 @@ const workflowPins: Record<string, string> = {
   "boards.yml": "8efbe7648fe8b841cdf035950401f607f8d4ae050f37e5f3a08cbc87ed737431",
   "contributions.yml": "b721fa1c66326250501a82002ab052c030081f3925b04a01df9ee731b603359d",
   "online-match.yml": "d705a929b6e51c3c4bd326796584642c8cd5f30c37f01337e9db6a7526f0484e",
-  "pages.yml": "f80e23a425a3ad9f3239e3b7dc26ae9a2bebe6f7543f92771affef1aaaac9d7e",
+  "pages.yml": "e48b0d940ceda2c48fd9dbf05e1de6867e0a78842693b87eb243d624783e7eb0",
   "studio.yml": "88e9d6411ce6e928f452de1f790571ba4d94b74ca7de3a8a8dd3e22340d4e380",
 };
 const sha = (text: string) => createHash("sha256").update(text).digest("hex");
