@@ -100,7 +100,13 @@ async function mobile(sha) {
     const header = await p.locator("header").boundingBox();
     if (caption?.height)
       assert(caption.y >= header.y + header.height - 1, "Sound caption covers race time");
-    for (const target of [field, build, p.getByRole("button", { name: "Jump", exact: true })]) {
+    const jump = p.getByRole("button", { name: "Jump", exact: true });
+    const pad = await jump.boundingBox();
+    assert(
+      world.y + world.height <= pad.y || world.x + world.width <= pad.x,
+      "Jump covers the course and racers at the shared start",
+    );
+    for (const target of [field, build, jump]) {
       await expect(target).toBeInViewport({ ratio: 1 });
       const rect = await target.boundingBox();
       assert(rect.width >= 44 && rect.height >= 44, `Undersized action ${target}`);
