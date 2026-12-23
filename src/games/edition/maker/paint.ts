@@ -198,9 +198,9 @@ function spring(c: Canvas, cam: Camera, print: FerryPrint) {
   c.restore();
 }
 
-function aimMark(c: Canvas, p: Point, scale: number) {
+function aimMark(c: Canvas, p: Point, scale: number, run = false) {
   const { line, dot } = brush(c);
-  const r = clamp(scale * 1.4, 12, 34);
+  const r = run ? clamp(scale * 0.45, 10, 18) : clamp(scale * 1.4, 12, 34);
   for (const [color, w] of [
     [ink, 5],
     ["#89fff0", 2.5],
@@ -389,7 +389,7 @@ export function paintFerry(canvas: HTMLCanvasElement, view: FerryView) {
   }
   for (const print of view.edits) spring(c, cam, print);
   crew(c, cam, view, riders, w, h);
-  if (view.aim) aimMark(c, cam.project(view.aim), cam.scale);
+  if (view.aim) aimMark(c, cam.project(view.aim), cam.scale, view.run);
   if (view.run) inset(c, cam, view, riders, w, h);
   c.restore();
   return cam;

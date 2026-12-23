@@ -75,7 +75,7 @@ export function quickRun(root: HTMLElement, options: Options) {
       </div>
       <input aria-label="Your word" placeholder="Type spring" maxlength="128" autocomplete="off" spellcheck="false"
         aria-description="Use arrows to race. Shift and arrows select text. Escape returns to aim.">
-      <button type="submit">Print</button><button type="button" class="quickLift">Lift</button>
+      <button type="submit">Print</button><button type="button" class="quickLift" title="Spend one stamp to remove your spring">Lift</button>
       <small></small>
     </form>
   </div>`;
@@ -118,11 +118,14 @@ export function quickRun(root: HTMLElement, options: Options) {
   let notice = "";
   const playable = () =>
     !disposed && local !== null && !!page && !page.finished && !page.remaining && page.tick < 2400;
-  const busy = () => !playable() || !!page?.pending || sent || !!page?.cooldown;
+  const busy = () =>
+    !playable() || !!page?.pending || sent || !!page?.cooldown || (page?.spent ?? 0) >= 3;
+  let press: Lift | undefined;
   function reset() {
     keys.clear();
     held.clear();
     taps = 0;
+    press = undefined;
   }
   function target(): Point {
     if (pinned) return pinned;
@@ -153,13 +156,16 @@ export function quickRun(root: HTMLElement, options: Options) {
   function refresh() {
     if (!page || disposed) return;
     const { remaining, tick, finished, spent, pending, cooldown } = page;
-    player.textContent = local === null ? "Watch" : `P${local + 1}`;
+    const who = local === null ? "Watch" : `P${local + 1}`;
+    if (player.textContent !== who) player.textContent = who;
     count.hidden = !remaining;
     if (remaining) count.textContent = `Ready · ${(remaining / 60).toFixed(1)}`;
-    timer.textContent = `${Math.max(0, Math.ceil((2400 - tick) / 60))}s`;
-    bank.textContent = `${3 - spent}/3 stamps`;
+    const time = `${Math.max(0, Math.ceil((2400 - tick) / 60))}s`;
+    if (timer.textContent !== time) timer.textContent = time;
+    const balance = `${3 - spent}/3 stamps`;
+    if (bank.textContent !== balance) bank.textContent = balance;
     input.disabled = finished || tick >= 2400;
-    print.disabled = busy() || spent >= 3;
+    print.disabled = busy();
     lift.disabled = busy() || !selected();
     for (const button of moves) button.disabled = !playable();
     const msg = finished
@@ -210,8 +216,8 @@ export function quickRun(root: HTMLElement, options: Options) {
       return;
     }
     const phrase = input.value.trim();
-    if (kind === "print" && (!phrase || page.spent >= 3)) {
-      notice = phrase ? reasons.exhausted : "Type spring to print";
+    if (kind === "print" && !phrase) {
+      notice = "Type spring to print";
       input.focus({ preventScroll: true });
       refresh();
       return;
@@ -228,7 +234,27 @@ export function quickRun(root: HTMLElement, options: Options) {
     e.preventDefault();
     submit("print");
   };
-  lift.onclick = () => submit("lift");
+  // A held mouse or Space key must never pick up a newer generation
+  // at the old location. A fresh click may use the replacement.
+  function bindLift() {
+    const current = selected();
+    press = current && { ...current };
+  }
+  lift.onpointerdown = bindLift;
+  lift.onkeydown = (e) => {
+    if (e.key === " " && !e.repeat) bindLift();
+  };
+  lift.onclick = (e) => {
+    const current = selected();
+    const stale =
+      (e.detail > 0 || press) &&
+      (!press || press.id !== current?.id || press.generation !== current.generation);
+    press = undefined;
+    if (stale) {
+      notice = reasons.stale;
+      refresh();
+    } else submit("lift");
+  };
   input.addEventListener("compositionstart", () => {
     composing = true;
     reset();
