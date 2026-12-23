@@ -36,8 +36,8 @@ We’re building toward a **US$30 Double-A quality target**. The browser prototy
 Host a match for 1–6 players. Start early to fill open slots with CPU racers.
 
 1. Open [GTFM_Party](https://mcbradd.github.io/GTFM_Party/) on six devices. One player chooses **Host a match**. The other five enter the six-letter room code and choose **Join**.
-2. Read the bell or parcel task during **Ready**. All six start together on the left. Use WASD, the arrow keys or the floating thumbstick. Up or Space jumps. On a phone, drag on the left side to move and tap **Jump** on the right.
-3. Use a different creation of your own on each marked obstacle. Try `equip bike` on a hill, `equip paddle` in a lake or `equip gloves` at a cliff. Climbing requires your own gear. If another racer claims your idea, try another way up.
+2. Read the bell or parcel task during **Ready**. All six start together on the left. Steer with A/D, the arrow keys or the floating thumbstick. Press W, Up or Space, or tap **Jump** on the right. Land before jumping again. You cannot climb or jump off walls and steep faces.
+3. Type a different creation of your own into **Your crossing** for each marked obstacle. Press Enter or **Build**. Try `equip bike` on a hill, `equip swimsuit` in a lake or `equip jetpack` at a cliff. To fly, release Jump and hold **Use** (E by default) while steering clear of other devices. If a rival already claimed the jetpack, try `equip fan`.
 4. Complete your tasks and reach the right platform. The clock counts up until the first finish, then down from that time. Finish before or at zero to place. After each race a fresh seed changes the course unless **Lock seed** is checked.
 
 [Full instructions](docs/play.md) · [Tools and developer console](#tools-and-developer-console)
@@ -48,7 +48,7 @@ Host a match for 1–6 players. Start early to fill open slots with CPU racers.
 
 ### Set the rules for your match
 
-Open **Dev panel** before hosting. Under **Items built by racers**, **All players** lets others use a bridge you build. **Creator only** keeps it private. In either case, climbing gear and personal progress belong to the creator.
+Open **Dev panel** before hosting. Under **Items built by racers**, **All players** lets others use a bridge you build. **Creator only** keeps it private. In either case, each racer must use their own creations to earn progress.
 
 Enter a **Map seed** to choose an opening course. Check **Lock seed** to repeat it across rounds and rematches. Leave it unchecked to get a new random course after each race.
 
