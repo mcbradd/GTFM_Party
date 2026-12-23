@@ -2,6 +2,14 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Single jump • Issue 3, J01–06
+
+The 23 December movement rule replaces the grip mechanic. Jump has one takeoff speed of 455 on dry ground and needs walkable support at the capsule’s feet. A fresh press shortly before landing may queue, but it cannot fire without support. Use operates equipped flight independently. Archived underwater exits keep their bed push-off, with the same landing test.
+
+* Reproduce with `node scripts/check-studio-single-jump.mjs`. This runs inside the mandatory landscape motion check. A dry jump reaches about 79 pixels. Check both directions at 48°, 65°, 80°, 89° and 90°, sustained and pulsed input, reserved fuel, all gear, and the 17.45 px horizontal-only snap on Demo 242 tick 101.
+* Exercise six seats through `node scripts/check-landscape-motion.mjs`, `node scripts/check-landscape-races.mjs`, `node scripts/check-attachments.mjs` and `node scripts/check-flight.mjs`. On 642a3bc1 the 32 delayed bank cases and 252 archived routes passed, averaging 31.78 s on foot and 31.68 s for the diagonal pilots. Recheck with the final integrated gate.
+* Verify the deployed revision using SITE and RELEASE_SHA with `node scripts/check-studio-demo-flight.mjs` and the online match. Require six visible devices, unpowered landings and each racer's independent credit. Keep the six-turn maker pilot separate from the generated Race match.
+
 ## Wave 1 • Integration
 
 Start with the advertised main revision and [public identity](https://mcbradd.github.io/GTFM_Party/build.json). Check for later commits, worktree changes and active assignments before using these notes. Reject a claim if main moved beyond its declared base without reconciliation, its owner has exited, or a second writer owns a listed path. Check the worktree status, current thread handle and remote tip before reassignment. Never infer inactivity from timestamps. Preserve pending changes and record a fresh owner before resuming. Keep one writer per path and serialize on the integrated revision. Use a separate checkout and checkout-local outputs. Handoff by ticket, owned paths, predecessor, command, observed result, unresolved risk and next test.
