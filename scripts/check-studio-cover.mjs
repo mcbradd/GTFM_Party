@@ -5,6 +5,10 @@ import { chromium } from "playwright";
 const site = process.env.SITE ?? "http://localhost:5189/GTFM_Party/";
 const shots = process.env.COVER_SHOTS;
 if (shots) await mkdir(shots, { recursive: true });
+if (process.env.RELEASE_SHA) {
+  const { sha } = await (await fetch(new URL("build.json", site), { cache: "no-store" })).json();
+  assert.equal(sha, process.env.RELEASE_SHA);
+}
 const browser = await chromium.launch();
 try {
   for (const [width, height] of [
@@ -47,11 +51,19 @@ try {
     await page.locator("#raceRoom[open]").waitFor();
     assert.ok(await scene.isVisible(), "Six-racer bridge preview missing");
     await phase("typing");
+    for (const target of [scene, solo]) {
+      const box = await target.boundingBox();
+      assert.ok(
+        box && box.y >= 0 && box.y + box.height <= height,
+        "Preview and Solo in first view",
+      );
+    }
     const before = await image();
     await solo.click({ trial: true });
     await phase("crossing");
     const during = await image();
     assert.notEqual(before, during);
+    assert.match(await page.locator(".raceCover").innerText(), /Type .bridge. to cross the lake/);
     await phase("across");
     assert.notEqual(during, await image());
     assert.equal(await page.evaluate(() => window.sounds), 0);
@@ -65,6 +77,7 @@ try {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await phase("still");
     const still = await image();
+    assert.match(await page.locator(".raceCover").innerText(), /Type .bridge. to cross the lake/);
     await page.waitForTimeout(250);
     assert.equal(await image(), still);
     await page.reload();

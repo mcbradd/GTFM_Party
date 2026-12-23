@@ -263,3 +263,63 @@ html[data-high-contrast] #raceRoom.home {
     margin-top: 0;
   }
 }
+
+#raceRoom.home:has(.raceCover) .passes {
+  display: none;
+}
+#raceRoom.home .raceCover {
+  position: relative;
+  border: 2px solid var(--ink);
+  border-radius: 7px;
+  overflow: hidden;
+  margin: 0.45em auto 0.65em;
+  max-width: 46em;
+  pointer-events: none;
+}
+#raceRoom.home .raceCover canvas {
+  position: static;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 800 / 265;
+  object-fit: cover;
+  object-position: bottom;
+}
+#raceRoom.home .raceCover span {
+  position: absolute;
+  top: 3%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: clamp(14px, 3.9vw, 21px);
+  padding: 0.16em 0.65em;
+  white-space: nowrap;
+  font-weight: 900;
+}
+@media (max-width: 760px) {
+  #raceRoom.home .raceCover canvas {
+    aspect-ratio: 800 / 320;
+  }
+}
+@media (min-width: 520px) and (max-height: 500px) {
+  #raceRoom.home:has(.raceCover) h2,
+  #raceRoom.home .raceCover {
+    display: inline-block;
+    vertical-align: middle;
+    margin: 0 0 10px;
+  }
+  #raceRoom.home:has(.raceCover) h2 {
+    width: 39%;
+  }
+  #raceRoom.home .raceCover {
+    width: 59%;
+  }
+  #raceRoom.home .raceCover canvas {
+    aspect-ratio: 800 / 320;
+  }
+  #raceRoom.home .raceCover span {
+    font-size: 14px;
+  }
+}
