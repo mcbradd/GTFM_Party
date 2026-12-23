@@ -2,6 +2,21 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • From the spring pilot to a contested crossing
+
+At c7abecd6 [Release](https://github.com/mcbradd/GTFM_Party/actions/runs/51298148759), [online Race](https://github.com/mcbradd/GTFM_Party/actions/runs/51298358180) and [Chibinauts 7bb5c1a3](https://github.com/mcbradd/Chibinauts/actions/runs/51298371719) passed. Both public sites held one jump at the cliff and returned to the ground between four takeoffs in 40 taps. In the separate maker pilot the six clients finished all 36 crossings and tied at 16. That scripted result leaves the strategic comparison open.
+
+The next decisions belong to six simultaneous players. One makes a shared shortcut, five prepare responses. All six retain their own commands, clock, three Run prints and independent finish credit. An overlapping print gets one winner under G09. Losing players keep their print and phrase. Never award a shortcut to a particular seat by construction.
+
+| Story | Owner, paths, ports | Check before integration |
+| --- | --- | --- |
+| K10a | Source QA, feat/studio-gates, scripts/craft/source, tests/unit/studio/wordnet*, 5184/4184 | C01. Verify the 2025 standard XML pin, provenance and exclusion from assets before expanding accepted words. Integrator verifies the audit. |
+| K56a | Steward, feat/studio-atlas, scripts/craft/seal, tests/unit/studio/intentGrid*, 5191/4191 | C01. Verify balance on empty allocation slots. Integrator reviews only allocation logic. Keep actual cases private and separate. |
+| G28a | Strategy QA, feat/studio-sound, scripts/studio/strategyPlan.ts and tests/unit/studio/strategyPlan.test.ts, 5192/4192 | G27f. Freeze comparison coordinates and refusal controls. Integrator verifies counts and differences from G28b. |
+| G28b | Integrator, release/studio-unification, scripts/studio/ferryTrial.ts and tests/unit/studio/ferryTrial.test.ts, 5181/4181 | G27f. Measure real baseline tactics and refusals with replay before changing content. Strategy QA verifies independently. |
+
+Use Node 24, separate checkouts from c7abecd6 and the schedule's story checks. Revert a failing module and its tests together. No player-facing changes or new challenge material in this measurement batch.
+
 ## Steering on steep slopes • Issue 3, J07
 
 On 6323885a the six-seat physics probe found a second source of lift. Alternating directions every fourth tick on a 65° fixed plank gained 170 px without a jump. One jump on a 55° plank with reversals every seventh tick reached 157 px. Steady steering passed. The integrator owns river.ts and check-studio-single-jump.mjs on release/studio-unification, Node 24, 5181/4181. Independent slope QA uses 5198/4198. Preserve contacts, jump speed and the common clock. Revert this slice if bank, ramp, rig or Demo controls regress. Recheck on both public sites.
