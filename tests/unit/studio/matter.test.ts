@@ -1,0 +1,139 @@
+import assert from "node:assert/strict";
+import { once } from "node:events";
+import { test } from "node:test";
+import { Worker } from "node:worker_threads";
+import {
+  createMatter,
+  initMatter,
+  type Motion,
+  restoreMatter,
+  type Surface,
+  sweep,
+} from "../../../src/games/edition/matter/solver.ts";
+
+const ids = [0, 1, 2, 3, 4, 5];
+const starts = ids.map(() => ({ x: 0, y: 1 }));
+const boxes = [
+  { id: 3, x: 0.57, y: 1, width: 0.01, height: 3 },
+  { id: 4, x: 0.64, y: 1, width: 0.006, height: 3, sensor: true },
+  { id: 2, x: 0.4, y: 1, width: 0.006, height: 3, sensor: true },
+  { id: 1, x: -3, y: 2, width: 0.5, height: 0.5, dynamic: true, mass: 2 },
+];
+const requests: Motion[] = ids.map((seat) => ({
+  seat,
+  dx: 0.4,
+  dy: 0,
+  pushes: [{ id: 1, x: seat + 1, y: 0 }],
+}));
+
+test("K01 six independent hulls hit a thin plate before the wall and never reach a later sensor", async () => {
+  const field = await createMatter({ boxes, starts });
+  try {
+    const frame = field.step(requests.toReversed());
+    assert.equal(frame.tick, 1);
+    assert.deepEqual(
+      frame.seats.map((p) => p.seat),
+      ids,
+    );
+    for (const p of frame.seats) {
+      assert(p.x > 0.22 && p.x < 0.24);
+      assert.deepEqual(
+        p.hits.map((h) => h.id),
+        [2, 3],
+      );
+      assert(p.hits[0].time < p.hits[1].time && p.hits[1].time < 1);
+      assert(p.hits[1].nx < -0.99);
+    }
+    const body = frame.surfaces[0];
+    assert.equal(body.id, 1);
+    assert(Math.abs(body.after.vx - 21 / 2 / 60) < 1e-5);
+    assert(Math.abs(body.after.vy + 24 / 60) < 1e-5);
+  } finally {
+    field.dispose();
+  }
+});
+
+test("K01 true continuous shape casts catch a skipped 2 mm gate and ignore tangent contact", async () => {
+  await initMatter();
+  const pose = { x: 2, y: 0, angle: 0, vx: 0, vy: 0, spin: 0 };
+  const plate: Surface = {
+    id: 1,
+    width: 0.002,
+    height: 3,
+    sensor: false,
+    before: pose,
+    after: pose,
+  };
+  const impact = sweep({ x: 0, y: 0 }, { x: 4, y: 0 }, [plate]);
+  assert(impact.x < 1.68 && impact.x > 1.66);
+  const walk = sweep(impact, { x: 0, y: 1 }, [plate]);
+  assert(Math.abs(walk.y - 1) < 0.001);
+  const moving = { ...plate, after: { ...pose, x: -2 } };
+  const hit = sweep({ x: 0, y: 0 }, { x: 0, y: 0 }, [moving]);
+  assert(hit.hits[0].time > 0 && hit.hits[0].time < 0.5);
+  assert(hit.x < -2.32);
+});
+
+test("K01 nonfinite or duplicate commands cannot advance even one seat", async () => {
+  await assert.rejects(createMatter({ boxes, starts: [...starts.slice(1), { x: NaN, y: 2 }] }));
+  const field = await createMatter({ boxes, starts });
+  try {
+    const before = field.frame();
+    for (const invalid of [
+      requests[0],
+      { ...requests[5], dx: Infinity },
+      { ...requests[5], pushes: [{ id: 1, x: 0, y: NaN }] },
+    ]) {
+      assert.throws(() => field.step(requests.with(5, invalid)));
+      assert.deepEqual(field.frame(), before);
+    }
+    assert.throws(() => field.step(requests.slice(1)));
+    const snapshot = field.snapshot();
+    await assert.rejects(restoreMatter({ ...snapshot, version: 99 }));
+    await assert.rejects(
+      restoreMatter({ ...snapshot, seats: starts.with(2, { x: Infinity, y: 0 }) }),
+    );
+  } finally {
+    field.dispose();
+  }
+});
+
+test("K01 canonical construction and quantized input survive a fresh worker restore", async () => {
+  const left = await createMatter({ boxes, starts });
+  const right = await createMatter({ boxes: boxes.toReversed(), starts });
+  const worker = new Worker(new URL("./matterWorker.ts", import.meta.url));
+  async function ask(packet: unknown) {
+    const reply = once(worker, "message");
+    worker.postMessage(packet);
+    const [response] = await reply;
+    assert.equal(response.error, undefined);
+    return response;
+  }
+  try {
+    const init = await ask({ kind: "open", field: { boxes, starts } });
+    assert.deepEqual(init.frame, left.frame());
+    const reversed = requests.toReversed().map((r) => ({ ...r, dx: r.dx - 0.00001 }));
+    const first = left.step(requests);
+    assert.deepEqual(right.step(reversed), first);
+    assert.deepEqual((await ask({ kind: "step", tick: 0, requests: reversed })).frame, first);
+    const { snapshot } = await ask({ kind: "snapshot" });
+    assert.deepEqual(snapshot.bytes, left.snapshot().bytes);
+    const resumed = await restoreMatter(snapshot);
+    try {
+      for (let n = 0; n < 12; n++) left.step(requests);
+      await ask({ kind: "restore", snapshot });
+      for (let tick = 1; tick <= 12; tick++) {
+        const frame = resumed.step(reversed);
+        assert.deepEqual(frame, right.step(requests));
+        assert.deepEqual((await ask({ kind: "step", tick, requests })).frame, frame);
+      }
+      assert.deepEqual(left.frame(), resumed.frame());
+    } finally {
+      resumed.dispose();
+    }
+  } finally {
+    await worker.terminate();
+    left.dispose();
+    right.dispose();
+  }
+});
