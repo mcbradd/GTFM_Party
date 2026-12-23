@@ -3,6 +3,7 @@ import { sceneSlots } from "../games/edition/studioStorage";
 import { temporary, temporaryNotice } from "./settings/saveAccess";
 import { showCover } from "./cover";
 import { prepareExplore } from "./explore";
+import { bindMenuInput } from "./input/menu";
 import { applyDisplaySettings } from "./settings/display";
 import { bindHomeNavigation } from "./surfaces";
 
@@ -23,6 +24,7 @@ export function prepareHome(room: HTMLDialogElement) {
   const tools = room.querySelector(".homeTools");
   if (!settings || !dev || !tools) throw new Error("Missing menu controls");
   prepareExplore(room, sceneSlots());
+  bindMenuInput();
   bindHomeNavigation(room, settings, dev);
   tools.append(dev);
   const heading = room.querySelector("h2");

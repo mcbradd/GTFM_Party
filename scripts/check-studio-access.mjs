@@ -1,0 +1,181 @@
+import assert from "node:assert/strict";
+import { chromium, expect } from "@playwright/test";
+import { preview } from "vite";
+
+const server = process.env.SITE
+  ? undefined
+  : await preview({
+      preview: {
+        host: "127.0.0.1",
+        port: Number(process.env.PREVIEW_PORT ?? 4196),
+        strictPort: true,
+      },
+    });
+const site = new URL(process.env.SITE ?? server.resolvedUrls.local[0]);
+const browser = await chromium.launch({
+  args: [
+    "--disable-background-timer-throttling",
+    "--disable-backgrounding-occluded-windows",
+    "--disable-renderer-backgrounding",
+  ],
+});
+const errors = [];
+const button = (page, name) => page.getByRole("button", { name, exact: true });
+const code = (page) => page.getByLabel("Room code");
+const hostButton = (page) => button(page, "Host a match");
+const dev = (page) => page.locator("#devPanel summary");
+
+// Exercise the browser's tab order. Locator.focus() and locator.press()
+// would allow a test to jump straight to an unreachable control.
+async function reach(page, target, key = "Tab") {
+  await target.waitFor();
+  for (let i = 0; i < 36; i++) {
+    if (await target.evaluate((e) => document.activeElement === e)) {
+      await expect(target).toBeInViewport();
+      const box = await target.evaluate((e) => {
+        const hit = e.type === "checkbox" && e.labels.length ? e.labels[0] : e;
+        const { width, height } = hit.getBoundingClientRect();
+        return { width, height };
+      });
+      assert(box.width >= 44 && box.height >= 44, `${target}: ${box.width}x${box.height}`);
+      return;
+    }
+    await page.keyboard.press(key);
+  }
+  assert.fail(`Cannot reach ${target} with ${key}`);
+}
+
+async function hold(page, key) {
+  await page.keyboard.down(key);
+  await page.keyboard.down(key);
+  await page.keyboard.up(key);
+}
+
+async function keyboard(page) {
+  const k = page.keyboard;
+  await expect(hostButton(page)).toBeFocused();
+  await reach(page, dev(page), "Shift+Tab");
+  await hold(page, "Enter");
+  assert(await page.locator("#devPanel").evaluate((d) => d.open), "Holding Enter closed Dev panel");
+  await reach(page, page.getByLabel("Items built by racers"));
+  await k.press("ArrowDown");
+  await expect(page.locator("#itemSharing")).toHaveValue("creator");
+  await reach(page, page.getByRole("spinbutton", { name: "Map seed" }));
+  await k.type("0");
+  const lock = page.getByRole("checkbox", { name: "Lock seed" });
+  await reach(page, lock);
+  await k.press("Space");
+  await expect(lock).toBeChecked();
+  await k.press("Escape");
+  await expect(dev(page)).toBeFocused();
+
+  const settings = button(page, "Settings");
+  await reach(page, settings, "Shift+Tab");
+  await k.press("Space");
+  const size = page.getByLabel("Menu text size");
+  await expect(size).toBeFocused();
+  await k.press("ArrowDown");
+  await expect(size).toHaveValue("125");
+  const defaults = button(page, "Restore defaults");
+  await reach(page, defaults);
+  await k.press("Enter");
+  await expect(button(page, "Back")).toBeFocused();
+  await hold(page, "Escape");
+  await expect(defaults).toBeFocused();
+  await reach(page, button(page, "Apply"));
+  await k.press("Enter");
+  await expect(settings).toBeFocused();
+  await expect(page.locator("html")).toHaveCSS("--menu-scale", "1.25");
+
+  await reach(page, code(page));
+  await k.type("abc");
+  await hold(page, "Enter");
+  await expect(code(page)).toBeFocused();
+  await expect(code(page)).toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator("#roomHelp[aria-live=polite]")).toContainText("six letters");
+  assert.equal(
+    await page.evaluate(() => window.joinAttempts),
+    1,
+    "Held Enter submitted the code twice",
+  );
+}
+
+async function explore(page) {
+  await reach(page, page.getByRole("link", { name: "Fieldbook", exact: true }));
+  await page.keyboard.press("Enter");
+  await reach(page, page.getByRole("link", { name: "Main menu", exact: true }));
+  await page.keyboard.press("Enter");
+  await expect(hostButton(page)).toBeFocused();
+}
+
+async function confirmExit(page) {
+  await page.keyboard.press("Escape");
+  await expect(button(page, "Stay")).toBeFocused();
+  await reach(page, button(page, "Leave room"));
+}
+
+try {
+  const { sha } = await (await fetch(new URL("build.json", site), { cache: "no-store" })).json();
+  if (process.env.RELEASE_SHA) assert.equal(sha, process.env.RELEASE_SHA);
+  const pages = await Promise.all(
+    Array.from({ length: 6 }, async () => {
+      const p = await browser.newPage();
+      p.on("pageerror", (e) => errors.push(e.message));
+      await p.addInitScript(() => {
+        window.joinAttempts = 0;
+        document.addEventListener(
+          "submit",
+          (event) => {
+            if (event.target.closest("#raceRoom")) window.joinAttempts++;
+          },
+          true,
+        );
+      });
+      const bundle = p.waitForResponse((r) => /\/assets\/party-[\w-]+\.js$/.test(r.url()));
+      await p.goto(new URL(`?online&rev=${sha}`, site).href);
+      assert((await (await bundle).text()).includes(sha));
+      await keyboard(p);
+      return p;
+    }),
+  );
+  const [host, ...guests] = pages;
+  await explore(host);
+  await host.keyboard.press("Enter");
+  const status = host.locator("#raceRoom output[aria-live=polite]");
+  await status.filter({ hasText: "Share code" }).waitFor();
+  const invite = (await status.innerText()).split(" ")[2];
+  assert(/^[A-Z]{6}$/.test(invite));
+  await expect(button(host, "Settings")).toBeFocused();
+  await reach(host, host.locator("#startRoom"));
+  await host.keyboard.press("Escape");
+  await expect(button(host, "Stay")).toBeFocused();
+  await host.keyboard.press("Enter");
+  await expect(host.locator("#startRoom")).toBeFocused();
+  await Promise.all(
+    guests.map(async (guest) => {
+      await guest.keyboard.press("Control+a");
+      await guest.keyboard.type(invite);
+      await guest.keyboard.press("Enter");
+      assert.equal(await guest.evaluate(() => window.joinAttempts), 2);
+    }),
+  );
+  await Promise.all(pages.map((page) => page.locator("time").filter({ hasText: /^↑/ }).waitFor()));
+  // One confirmed departure ends this session. Everyone must be able
+  // to reach both choices first, then return via the normal closed-room link.
+  await Promise.all(pages.map(confirmExit));
+  await Promise.all(guests.map((guest) => guest.keyboard.press("Escape")));
+  await host.keyboard.press("Enter");
+  await expect(hostButton(host)).toBeFocused({ timeout: 15000 });
+  await Promise.all(
+    guests.map(async (guest) => {
+      await reach(guest, guest.getByRole("link", { name: "Home", exact: true }));
+      await guest.keyboard.press("Enter");
+      await expect(hostButton(guest)).toBeFocused({ timeout: 15000 });
+    }),
+  );
+  assert.deepEqual(errors, []);
+  console.log("H27", sha, "six keyboard users entered, edited, joined and left");
+} finally {
+  await browser.close();
+  await server?.close();
+}
