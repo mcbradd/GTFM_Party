@@ -65,7 +65,11 @@ function drawMapSeed(current?: number) {
 
 // Only the authority selects a new map. Opening a saved course preserves
 // pending preferences. Atlas is an explicit alternative to Automatic.
-export function takeMapSeed({ replay, route, opening }: {
+export function takeMapSeed({
+  replay,
+  route,
+  opening,
+}: {
   replay?: number;
   route?: number;
   opening?: ReturnType<typeof openingPolicy>;
@@ -169,7 +173,9 @@ export function mapSeedControls(container: HTMLElement, onChange?: () => void) {
   // Reloading a focused number input can skip change entirely. Keep the
   // valid edit immediately, without rewriting the caret or filling a cleared
   // field mid-keystroke. An invalid suffix must not commit a valid prefix.
-  field.onfocus = () => { beforeEdit = read(); };
+  field.onfocus = () => {
+    beforeEdit = read();
+  };
   field.oninput = () => {
     if (!save()) update(beforeEdit);
   };

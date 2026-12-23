@@ -1,5 +1,8 @@
 import { generateLandscape, type Landscape } from "./landform.ts";
 import { rangeFor } from "./random.ts";
+
+// Preserve module initialization order.
+
 import { field, galleries, pitch, rise } from "./collapse.ts";
 export const courseGenerations = [6, 7, 8, 9, 10, 11] as const;
 export type CourseGeneration = (typeof courseGenerations)[number];
@@ -102,8 +105,8 @@ export function checkCreationGap(
 ) {
   const apex = (speed: number) => speed ** 2 / (2 * gravity);
   const reach = Math.max(stepHeight + apex(jumpSpeed), apex(recoverySpeed)) + 4;
-  const highestGround = Math.min(bank, ...solids.map(p => p.y));
-  const lowestDeck = Math.max(...shelves.map(p => p.y), ...ledges.map(p => p.y));
+  const highestGround = Math.min(bank, ...solids.map((p) => p.y));
+  const lowestDeck = Math.max(...shelves.map((p) => p.y), ...ledges.map((p) => p.y));
   if (!shelves.length || !ledges.length || !(highestGround - lowestDeck > reach))
     throw new Error("Generated race needs an ascent beyond running and jumping");
 }
@@ -114,7 +117,13 @@ function legacyTrail(far: number, bank: number, index: number, seed: number) {
   const upstream = index % 2 === 0;
   const left = far + (upstream ? 330 : 1280) + (index % 3) * 38;
   const width = 610 + ((seed * 137 + Math.floor(seed / 6)) % 7) * 30;
-  const creek = { attachmentPoint: "Held" as const, rigidity: 0, left, right: left + width, floor: bank + bedDepth };
+  const creek = {
+    attachmentPoint: "Held" as const,
+    rigidity: 0,
+    left,
+    right: left + width,
+    floor: bank + bedDepth,
+  };
   const land = upstream ? creek.right : far;
   const bluff = land + (upstream ? 240 : 1010);
   const log = upstream ? left - 144 : creek.right + 176;
@@ -125,9 +134,33 @@ function legacyTrail(far: number, bank: number, index: number, seed: number) {
     { kind: "bluff", x: bluff },
   ] as const;
   const solids = [
-    { kind: "log", attachmentPoint: "Single" as const, rigidity: 8, x: log - 66, width: 132, y: bank - 46, bottom: bank },
-    { kind: "rock", attachmentPoint: "Single" as const, rigidity: 10, x: bluff - 186, width: 372, y: bank - height, bottom: bank },
-    { kind: "rock", attachmentPoint: "Single" as const, rigidity: 10, x: bluff - 65, width: 130, y: bank - height - 56, bottom: bank - height },
+    {
+      kind: "log",
+      attachmentPoint: "Single" as const,
+      rigidity: 8,
+      x: log - 66,
+      width: 132,
+      y: bank - 46,
+      bottom: bank,
+    },
+    {
+      kind: "rock",
+      attachmentPoint: "Single" as const,
+      rigidity: 10,
+      x: bluff - 186,
+      width: 372,
+      y: bank - height,
+      bottom: bank,
+    },
+    {
+      kind: "rock",
+      attachmentPoint: "Single" as const,
+      rigidity: 10,
+      x: bluff - 65,
+      width: 130,
+      y: bank - height - 56,
+      bottom: bank - height,
+    },
   ] as const;
   return { sections, creek, solids };
 }
@@ -142,7 +175,9 @@ function ground(seed: number, bank: number, far: number, mill: number, floor: nu
   const creek = { attachmentPoint: "Held" as const, rigidity: 0, left, right: left + width, floor };
   const wood = rangeFor(seed, 3);
   const length = wood(114, 166);
-  const log = upstream ? wood(far + 195, left - length - 65) : wood(creek.right + 66, mill - length - 40);
+  const log = upstream
+    ? wood(far + 195, left - length - 65)
+    : wood(creek.right + 66, mill - length - 40);
   const rock = rangeFor(seed, 4);
   const wide = rock(324, 414);
   const narrow = rock(110, 162);
@@ -152,9 +187,33 @@ function ground(seed: number, bank: number, far: number, mill: number, floor: nu
   const step = bank - rock(49, 60);
   const upper = bluff + rock(78, wide - narrow - 78);
   const solids = [
-    { kind: "log", attachmentPoint: "Single", rigidity: 8, x: log, width: length, y: bank - wood(44, 56), bottom: bank },
-    { kind: "rock", attachmentPoint: "Single", rigidity: 10, x: bluff, width: wide, y: step, bottom: bank },
-    { kind: "rock", attachmentPoint: "Single", rigidity: 10, x: upper, width: narrow, y: step - rock(48, 58), bottom: step },
+    {
+      kind: "log",
+      attachmentPoint: "Single",
+      rigidity: 8,
+      x: log,
+      width: length,
+      y: bank - wood(44, 56),
+      bottom: bank,
+    },
+    {
+      kind: "rock",
+      attachmentPoint: "Single",
+      rigidity: 10,
+      x: bluff,
+      width: wide,
+      y: step,
+      bottom: bank,
+    },
+    {
+      kind: "rock",
+      attachmentPoint: "Single",
+      rigidity: 10,
+      x: upper,
+      width: narrow,
+      y: step - rock(48, 58),
+      bottom: step,
+    },
   ] as const;
   const sections = [
     { kind: "creek", x: left + width / 2 },
@@ -177,7 +236,7 @@ function floodplain(seed: number, bank: number, far: number, mill: number, floor
     const j = draw(0, i);
     [kinds[i], kinds[j]] = [kinds[j], kinds[i]];
   }
-  const widths = kinds.map(k => k === "creek" ? 610 : k === "log" ? 92 : 120);
+  const widths = kinds.map((k) => (k === "creek" ? 610 : k === "log" ? 92 : 120));
   const spaces = [200, ...Array<number>(count).fill(100), 90];
   let slack = length - [...widths, ...spaces].reduce((a, b) => a + b);
   if (slack < 0) throw Error("Insufficient shore clearance");
@@ -189,25 +248,39 @@ function floodplain(seed: number, bank: number, far: number, mill: number, floor
   const weights = Array.from({ length: widths.length + spaces.length }, () => draw(1, 12));
   weights[basin] = 0;
   const total = weights.reduce((a, b) => a + b);
-  const share = (i: number) => Math.floor(slack * weights[i] / total);
+  const share = (i: number) => Math.floor((slack * weights[i]) / total);
   const solids = [];
   const sections = [];
-  let x = far, left = far;
+  let x = far,
+    left = far;
   for (const [i, kind] of kinds.entries()) {
     x += spaces[i] + share(i + widths.length);
     const width = widths[i] + share(i);
     sections.push({ kind, x: x + width / 2 });
     if (kind === "creek") left = x;
     else if (kind === "log") {
-      solids.push({ kind, attachmentPoint: "Single", rigidity: 8,
-        x, width, y: bank - draw(44, 62), bottom: bank } as const);
+      solids.push({
+        kind,
+        attachmentPoint: "Single",
+        rigidity: 8,
+        x,
+        width,
+        y: bank - draw(44, 62),
+        bottom: bank,
+      } as const);
     } else {
       // Narrow isolated stacks or a pair of offset outcrops. Each face
       // is below a single jump and supported all the way to the bank.
-      const stone = (at: number, span: number, h: number) => solids.push({
-        kind: "rock", attachmentPoint: "Single", rigidity: 10,
-        x: at, width: span, y: bank - h, bottom: bank,
-      } as const);
+      const stone = (at: number, span: number, h: number) =>
+        solids.push({
+          kind: "rock",
+          attachmentPoint: "Single",
+          rigidity: 10,
+          x: at,
+          width: span,
+          y: bank - h,
+          bottom: bank,
+        } as const);
       const h = draw(47, 68);
       if (width < 148 || draw(0, 2) === 0) stone(x, width, h);
       else {
@@ -219,7 +292,13 @@ function floodplain(seed: number, bank: number, far: number, mill: number, floor
     }
     x += width;
   }
-  const creek = { attachmentPoint: "Held" as const, rigidity: 0, left, right: left + widths[basin], floor };
+  const creek = {
+    attachmentPoint: "Held" as const,
+    rigidity: 0,
+    left,
+    right: left + widths[basin],
+    floor,
+  };
   return { sections, creek, solids };
 }
 
@@ -235,7 +314,7 @@ function shoals(seed: number, near: number, far: number, floor: number, water: n
     let x = side < 0 ? near : far;
     for (let i = 0; i < count; i++) {
       const width = draw(11, 26);
-      const y = floor - Math.round(depth * (count - i) / count);
+      const y = floor - Math.round((depth * (count - i)) / count);
       rocks.push({ x: side < 0 ? x : x - width, width, y, bottom: floor });
       x -= side * width;
     }
@@ -248,7 +327,9 @@ function shoals(seed: number, near: number, far: number, floor: number, water: n
 function summitSteps(seed: number) {
   const draw = rangeFor(seed, 5);
   const steps: [number, number, number][] = [];
-  let x = draw(12, 72), y = 0, width = draw(338, 382);
+  let x = draw(12, 72),
+    y = 0,
+    width = draw(338, 382);
   for (const layer of [0, 1, 2]) {
     if (layer) {
       const inset = draw(34, 64);
@@ -273,17 +354,35 @@ export function generateTerrain(
     const landscape = generateLandscape(round);
     const { start, finish, lake } = landscape;
     return {
-      landscape, generation, biome, seed: round, index: round % biome.profiles.length,
+      landscape,
+      generation,
+      biome,
+      seed: round,
+      index: round % biome.profiles.length,
       start: { x: start.x + Math.floor(start.width / 2), y: start.y - 26 },
-      flag: { attachmentPoint: "Single" as const, rigidity: 3,
-        x: finish.x + Math.floor(finish.width / 2), y: finish.y - 50 },
-      bank: start.y, water: lake.water, riverbed: lake.floor, near: lake.left, far: lake.right,
+      flag: {
+        attachmentPoint: "Single" as const,
+        rigidity: 3,
+        x: finish.x + Math.floor(finish.width / 2),
+        y: finish.y - 50,
+      },
+      bank: start.y,
+      water: lake.water,
+      riverbed: lake.floor,
+      near: lake.left,
+      far: lake.right,
       // Older course adapters still use horizontal layers and mill parts.
-      path: undefined, shelves: [], ledges: [], shoals: [],
-      base: finish.y, mill: finish.x, upperOffset: 0,
+      path: undefined,
+      shelves: [],
+      ledges: [],
+      shoals: [],
+      base: finish.y,
+      mill: finish.x,
+      upperOffset: 0,
       house: { x: 0, y: 0, width: 0, height: 0, windows: 0 },
       wheel: { x: 0, bottom: 0, size: 0 },
-      jumpAhead: () => false, layerBelow: () => 0,
+      jumpAhead: () => false,
+      layerBelow: () => 0,
     };
   }
   const index = round % biome.profiles.length;
@@ -295,30 +394,60 @@ export function generateTerrain(
   // Keep the shared origin within reach of the starting rock. The channel
   // exceeds the jump envelope but remains within the ordinary plank span.
   const spawn = varied ? coast(74, 238) : procedural ? quay(130, 170) : 500 - gap / 2 - 205;
-  const near = varied ? spawn + coast(175, Math.min(274, 530 - span)) : procedural ? spawn + quay(188, 216) : 500 - gap / 2;
+  const near = varied
+    ? spawn + coast(175, Math.min(274, 530 - span))
+    : procedural
+      ? spawn + quay(188, 216)
+      : 500 - gap / 2;
   const far = varied ? near + span : procedural ? near + quay(284, 320) : 500 + gap / 2;
   // Surfing holds the body 34 units above the water. Leave more
   // than 10 below the quay so bank recovery stays available in motion.
   const surface = varied ? bank + coast(46, 64) : procedural ? bank + quay(46, 59) : water;
   const riverbed = bank + (varied ? coast(94, 119) : procedural ? quay(90, 102) : bedDepth);
   const tower = rangeFor(round, 6);
-  const mill = varied ? coast(2420, 2900) : procedural ? tower(2730, 2840) : far + (extended ? trailLength : 0);
-  const layout = varied ? {
-    tiers: coast(4, 7), mill, quay: Math.min(212, Math.max(90, spawn + coast(-35, 35))),
-  } : undefined;
-  const path = varied ? biome.floodplain(round, bank, far, mill, riverbed)
-    : procedural ? biome.ground(round, bank, far, mill, riverbed)
-    : extended ? legacyTrail(far, bank, index, round) : undefined;
-  const upperOffset = varied ? tower(-90, 105) : procedural ? tower(0, 108)
-    : path && generation >= 7 ? [0, 92, 116][(Math.floor(round / 6) + round) % 3] : 0;
+  const mill = varied
+    ? coast(2420, 2900)
+    : procedural
+      ? tower(2730, 2840)
+      : far + (extended ? trailLength : 0);
+  const layout = varied
+    ? {
+        tiers: coast(4, 7),
+        mill,
+        quay: Math.min(212, Math.max(90, spawn + coast(-35, 35))),
+      }
+    : undefined;
+  const path = varied
+    ? biome.floodplain(round, bank, far, mill, riverbed)
+    : procedural
+      ? biome.ground(round, bank, far, mill, riverbed)
+      : extended
+        ? legacyTrail(far, bank, index, round)
+        : undefined;
+  const upperOffset = varied
+    ? tower(-90, 105)
+    : procedural
+      ? tower(0, 108)
+      : path && generation >= 7
+        ? [0, 92, 116][(Math.floor(round / 6) + round) % 3]
+        : 0;
   const shelves = path
-    ? field(round, bank, mill, (x, half) =>
-        x + half > near && x - half < far
-          ? riverbed
-          : x + half > path.creek.left && x - half < path.creek.right
-            ? path.creek.floor
-            : bank,
-        { layout, upperOffset, landingWidth: procedural ? tower(294, 316) * 2 : generation >= 7 ? 608 : 368, procedural },
+    ? field(
+        round,
+        bank,
+        mill,
+        (x, half) =>
+          x + half > near && x - half < far
+            ? riverbed
+            : x + half > path.creek.left && x - half < path.creek.right
+              ? path.creek.floor
+              : bank,
+        {
+          layout,
+          upperOffset,
+          landingWidth: procedural ? tower(294, 316) * 2 : generation >= 7 ? 608 : 368,
+          procedural,
+        },
       )
     : [];
   if (generation >= 8) galleries(shelves, round, procedural);
@@ -328,7 +457,8 @@ export function generateTerrain(
     x: mill + offset + upperOffset,
     y: base - height,
     width,
-    attachmentPoint: "Single" as const, rigidity: 10,
+    attachmentPoint: "Single" as const,
+    rigidity: 10,
     layer: i + 1,
   }));
   if (path) checkCreationGap(bank, path.solids, shelves, ledges);
@@ -341,13 +471,17 @@ export function generateTerrain(
   const top = summit.y - (procedural ? machinery(64, 92) : 66);
   const house = {
     x: summit.x + summit.width - (procedural ? width : 91),
-    y: top, width, height: base - top, windows,
+    y: top,
+    width,
+    height: base - top,
+    windows,
   };
   const room = Math.min(deck.y - summit.y, gates.y - deck.y);
-  const size = procedural ? Math.round(room * machinery(158, 184) / 100) : 122;
+  const size = procedural ? Math.round((room * machinery(158, 184)) / 100) : 122;
   const wheel = {
     x: summit.x + (procedural ? size / 2 : 44),
-    bottom: deck.y + (procedural ? size / 2 : 55), size,
+    bottom: deck.y + (procedural ? size / 2 : 55),
+    size,
   };
   // Project the footprint downwards. A fixed object uses the very same
   // first contact as a falling one, without changing its world position.
@@ -395,6 +529,11 @@ export function generateTerrain(
     water: surface,
     riverbed,
     start: { x: spawn, y: bank - 26 },
-    flag: { attachmentPoint: "Single" as const, rigidity: 3, x: summit.x + summit.width / 2 + (procedural ? tower(-32, 32) : 0), y: summit.y - 54 },
+    flag: {
+      attachmentPoint: "Single" as const,
+      rigidity: 3,
+      x: summit.x + summit.width / 2 + (procedural ? tower(-32, 32) : 0),
+      y: summit.y - 54,
+    },
   };
 }

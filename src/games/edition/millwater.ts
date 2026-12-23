@@ -1,12 +1,19 @@
 import { foundation } from "./foundations";
+
+// Preserve module initialization order.
+
 import { millGrips } from "./airspace";
+
+// Preserve module initialization order.
+
 import { brass, brush, type Canvas, ink, ivory } from "../../chibinauts/art/brush";
 import { drawItem } from "../../chibinauts/art/items";
 import { drawMachine, drawPlatform, drawSky } from "../../chibinauts/art/world";
 import { randomSource } from "../../core/random";
 import { rangeFor } from "./random";
 import { bank, type generateTerrain } from "./terrain";
-export { names, pressColors, portrait, courier } from "./couriers";
+
+export { courier, names, portrait, pressColors } from "./couriers";
 
 export function millwater(
   c: Canvas,
@@ -33,7 +40,10 @@ export function millwater(
   c.save();
   const span = Math.max(width * 1.16, height * 2);
   const progress = Math.max(0, Math.min(1, (left + width / 2) / terrain.mill));
-  const altitude = Math.max(0, Math.min(1, (bank - top - height / 2) / Math.max(1, bank - terrain.base)));
+  const altitude = Math.max(
+    0,
+    Math.min(1, (bank - top - height / 2) / Math.max(1, bank - terrain.base)),
+  );
   c.translate(left + (width - span) / 2 + width * 0.16 * (0.5 - progress), top);
   drawSky(c, span, height, light, time / 1000, altitude, seed, district);
   c.restore();
@@ -44,8 +54,9 @@ export function millwater(
   // or looking from another seat must never change the visible details.
   function texture(x: number, y: number) {
     if (seed === undefined) return;
-    return randomSource(Math.imul(seed + 19, 2654435761) ^
-      Math.imul(2 * x, 0x45d9f3b) ^ Math.imul(2 * y, 0x1b873593));
+    return randomSource(
+      Math.imul(seed + 19, 2654435761) ^ Math.imul(2 * x, 0x45d9f3b) ^ Math.imul(2 * y, 0x1b873593),
+    );
   }
   // Only the land below the walkable cap is cut away. Use the physical
   // shore as the origin, since the camera crops both outside banks.
@@ -56,7 +67,8 @@ export function millwater(
     const material = Math.floor(random() * 3);
     const timber = material === 1;
     const warm = timber || light === 1 || light === 3 || light === 4;
-    const y = bank + 14, floor = bank + h;
+    const y = bank + 14,
+      floor = bank + h;
     const face = warm
       ? grad(y, floor, "#c87c4f", "#87533f", "#453b40")
       : grad(y, floor, "#7495a6", "#446278", "#24384c");
@@ -75,7 +87,7 @@ export function millwater(
       line("#fff4ca52", 1, x, row + 2, x + w, row + 2);
       if (!timber) {
         const block = pitch / 2;
-        for (let at = first - (i % 2) * block / 2; at < end; at += block) {
+        for (let at = first - ((i % 2) * block) / 2; at < end; at += block) {
           const mottled = texture(at, row);
           line("#152d3d80", 2, at, row, at, row + course);
           if (mottled && mottled() < 0.4)
@@ -107,7 +119,14 @@ export function millwater(
         const bars = radius > 38 ? 3 : 2;
         for (let i = 1 - bars; i < bars; i++) {
           const dx = (radius * i) / bars;
-          line("#718890", 4, cx + dx, spring - Math.sqrt(radius ** 2 - dx ** 2) + 6, cx + dx, floor);
+          line(
+            "#718890",
+            4,
+            cx + dx,
+            spring - Math.sqrt(radius ** 2 - dx ** 2) + 6,
+            cx + dx,
+            floor,
+          );
         }
       } else if (timber) {
         const [from, to] = opening < 0.5 ? [floor, y] : [y, floor];
@@ -127,7 +146,9 @@ export function millwater(
   function platform(x: number, y: number, w: number, h: number, oneWay = false) {
     const anchor = y === bank && x < near ? near : x;
     const random = texture(anchor, y);
-    const joints = random ? { pitch: 19 + Math.floor(random() * 13), phase: random() * 30 } : undefined;
+    const joints = random
+      ? { pitch: 19 + Math.floor(random() * 13), phase: random() * 30 }
+      : undefined;
     const shore = district && y === bank;
     if (shore) retainingWall(x, w, h, anchor);
     drawPlatform(c, x, y, w, shore ? 16 : h, light, oneWay, joints);
@@ -138,7 +159,7 @@ export function millwater(
     rect(x, water, end - x, floor - water, grad(water, floor, "#36b4bed9", "#23647ee6"));
     line("#baffef", 4, x, water, end, water);
     const random = texture(x, water);
-    const count = random ? Math.round((end - x) * (floor - water) / 350) : 38;
+    const count = random ? Math.round(((end - x) * (floor - water)) / 350) : 38;
     for (let i = 0; i < count; i++) {
       const span = end - x - 26;
       const at = x + (((random ? random() * span : i * 71) + time * 0.034) % span);
@@ -277,17 +298,29 @@ export function millwater(
   }
   for (const p of shelves) {
     if (p.y + 48 < top || p.y > bottom || !visible(p.x, p.width)) continue;
-    if (terrain.generation >= 7 && p.kind === "viaduct" &&
-        p.bearings.some(b => b.foot === "bank" || b.foot === "bed")) {
+    if (
+      terrain.generation >= 7 &&
+      p.kind === "viaduct" &&
+      p.bearings.some((b) => b.foot === "bank" || b.foot === "bed")
+    ) {
       // Span both lower arch heads and the overhang with a single riveted
       // face inside the 48-unit slab. Only the walkable lip catches light.
       const { x, y, width } = p;
-      rect(x + 1, y + 16, width - 2, 31, grad(y + 22, y + 47, "#1d394a", "#416373", "#243e4d"), 3, ink, 2);
+      rect(
+        x + 1,
+        y + 16,
+        width - 2,
+        31,
+        grad(y + 22, y + 47, "#1d394a", "#416373", "#243e4d"),
+        3,
+        ink,
+        2,
+      );
       rect(x + 2, y + 41, width - 4, 5, "#193342", 1);
       const random = texture(x, y);
       const panels = random ? Math.round(width / (65 + random() * 18)) : 8;
       for (let i = 0; i <= panels; i++) {
-        const joint = x + 9 + i * (width - 18) / panels;
+        const joint = x + 9 + (i * (width - 18)) / panels;
         rect(joint - 6, y + 23, 12, 18, "#4c6d76", 1, ink, 1.5);
         for (const dy of [28, 36]) dot(joint, y + dy, 1.8, brass, ink, 1);
       }
@@ -314,7 +347,10 @@ export function millwater(
       const y = bearing.foot === "bed" ? bank : bearing.floor;
       if (y < top) continue;
       for (const x of Object.values(millGrips(terrain, y))) {
-        for (const [color, weight] of [[ink, 8], [ivory, 4]] as const) {
+        for (const [color, weight] of [
+          [ink, 8],
+          [ivory, 4],
+        ] as const) {
           line(color, weight, x - 8, y - 15, x - 2, y - 31);
           line(color, weight, x + 2, y - 15, x + 8, y - 31);
           line(color, weight, x - 9, cap.y + 10, x, cap.y + 18, x + 9, cap.y + 10);
