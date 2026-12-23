@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { directBallot, voteAfterMs } from "../../../src/games/edition/online/ballot.ts";
 import { type RaceOrigin, raceCheckpoint } from "../../../src/games/edition/online/checkpoint.ts";
 
 const origin: RaceOrigin = {
@@ -265,4 +266,185 @@ test("G05b replicated controller changes keep the clock and let remaining human 
   for (const diff of history) assert(spectator.apply(diff, () => true));
   assert(spectator.settled);
   assert(spectator.matches(host.cursor));
+});
+
+const decision = { authority: 1, epoch: origin.epoch + 1, seats: [1, 2, 3, 4, 5] };
+
+test("G06d2 the electorate retains covered humans and latest generations, never original CPUs", () => {
+  const members = [1, 1, 2, 3, 4, 0];
+  const journal = run(opening, { ...origin, members });
+  const original = journal.members;
+  assert(Object.isFrozen(original) && Object.isFrozen(journal.controllers));
+  assert.deepEqual(original, members);
+  members.fill(0);
+  assert(journal.append(["controller", 0, 2, 0]));
+  assert.deepEqual(journal.members, original);
+  assert.deepEqual(journal.controllers, [1, 1, 0, 3, 4, 0]);
+  assert(journal.append(["controller", 0, 2, 8]));
+  assert(journal.append(["controller", 0, 4, 0]));
+  assert.deepEqual(journal.members, [1, 1, 8, 3, 4, 0]);
+  assert.deepEqual(original, [1, 1, 2, 3, 4, 0]);
+  assert.equal(journal.epoch, origin.epoch);
+  const cursor = journal.cursor;
+  for (const seats of [
+    [1, 2],
+    [1, 2, 4],
+    [1, 2, 5],
+  ])
+    assert(!journal.transfer({ ...decision, seats }, cursor));
+  assert(journal.transfer({ ...decision, seats: [1, 2, 3] }, cursor));
+  assert.deepEqual(journal.controllers, [0, 1, 8, 3, 0, 0]);
+  assert.deepEqual(journal.members, [1, 1, 8, 3, 4, 0]);
+});
+
+test("G06d2 each successor keeps seat identities, time and the same committed prefix", () => {
+  const before = [...opening, step(3)];
+  const different = new Set<number>();
+  for (const authority of decision.seats) {
+    const host = run(before),
+      peer = run(before);
+    const old = host.cursor;
+    const seats = [1, 2, 3, 4, 5].filter((id) => id !== (authority % 5) + 1);
+    for (const j of [host, peer]) {
+      assert(j.transfer({ ...decision, authority, seats }, { ...old }));
+      assert.equal(j.epoch, decision.epoch);
+      assert.deepEqual(j.members, origin.members);
+      assert.deepEqual(
+        j.controllers,
+        origin.members.map((v, id) => (seats.includes(id) ? v : 0)),
+      );
+      assert.deepEqual(j.cursor, { ...old, sequence: old.sequence + 1, digest: j.cursor.digest });
+      assert(!j.matches(old));
+      assert(!j.available);
+      assert.equal(j.replay(), undefined);
+      assert(!j.transfer({ ...decision, epoch: decision.epoch + 1 }, j.cursor));
+      assert(!j.append(["controller", 0, authority, 0]));
+      assert(!j.rebind(authority, 99));
+      assert(!j.append(["controller", 0, 0, 9]));
+    }
+    different.add(host.cursor.digest);
+    for (const packet of [step(3), finish]) {
+      const diff = host.append(packet);
+      assert(diff);
+      assert(
+        peer.apply(diff, (body) => {
+          assert.deepEqual(body, packet);
+          return true;
+        }),
+      );
+    }
+    assert(peer.matches(host.cursor));
+    assert.equal(peer.cursor.tick, 6);
+    assert(peer.provisional);
+    assert.equal(host.replay(), undefined);
+  }
+  assert.equal(different.size, 5);
+});
+
+test("G06d2 a direct ballot on a pending finish requires new votes, then settles exactly once", () => {
+  const host = run(),
+    peer = run();
+  const checkpoint = host.cursor;
+  for (const id of [0, 1, 2, 3, 4]) assert(!host.acknowledge(id, origin.members[id], checkpoint));
+  const record = { ...origin, checkpoint, authority: 0, members: host.members };
+  const voters = [1, 2, 3, 4].map((seat) => ({
+    seat,
+    epoch: host.epoch,
+    mode: "Race" as const,
+    game: origin.game,
+    shareItems: origin.shareItems,
+    membership: host.members[seat],
+    controller: host.controllers[seat],
+  }));
+  const boxes = voters.map((v) => {
+    const box = directBallot(
+      record,
+      v,
+      voters.filter((other) => v !== other),
+      0,
+      voteAfterMs,
+    );
+    assert(box);
+    return box;
+  });
+  for (const box of boxes)
+    for (const [i, other] of boxes.entries())
+      if (other !== box) assert(box.receive(voters[i], other.vote, voteAfterMs));
+  const ready = boxes.map((box) => box.ready(voteAfterMs));
+  for (const [i, j] of [host, peer].entries()) {
+    for (const [k, receipt] of ready.entries())
+      if (i !== k) assert(boxes[i].receive(voters[k], receipt, voteAfterMs));
+    const installed = boxes[i].install(checkpoint, voteAfterMs);
+    assert(installed);
+    assert(j.transfer(installed, checkpoint));
+    assert(j.provisional);
+    assert.equal(j.cursor.tick, checkpoint.tick);
+    assert.deepEqual(j.controllers, [0, 1, 2, 3, 4, 0]);
+  }
+  for (const id of decision.seats) assert(!host.acknowledge(id, id, checkpoint));
+  for (const id of [0, 5, 2, 3, 4]) assert(!host.acknowledge(id, origin.members[id], host.cursor));
+  const settled = host.acknowledge(1, 1, host.cursor);
+  assert(settled);
+  assert(peer.apply(settled, () => true));
+  assert(peer.settled && host.settled);
+  assert(!host.acknowledge(1, 1, host.cursor));
+});
+
+test("G06d2 a settled verdict stays final through handoff and rematch", () => {
+  const host = run();
+  for (const [id, m] of origin.members.entries()) host.acknowledge(id, m, host.cursor);
+  const final = host.cursor;
+  assert(host.settled && host.transfer(decision, final));
+  assert(host.settled && !host.provisional);
+  assert(!host.acknowledge(1, 1, final));
+  for (let round = 1; round <= 6; round++) {
+    const next = ["next", round - 1, origin.seed];
+    assert(host.append(next));
+    assert(!host.append(next));
+    for (const packet of commands) assert(host.append(packet.with(1, round)));
+    for (const id of decision.seats) host.acknowledge(id, id, host.cursor);
+    assert(host.settled);
+  }
+  assert.equal(host.cursor.round, 6);
+  assert.equal(host.epoch, decision.epoch);
+  assert.equal(host.controllers[0], 0);
+});
+
+test("G06d2 stale, forged, repeated and stalled handovers cannot move the journal", () => {
+  const host = run();
+  const old = host.cursor,
+    replay = host.replay();
+  for (const edit of [
+    { authority: 0 },
+    { authority: 6 },
+    { authority: 1.5 },
+    { authority: 5, seats: [1, 2, 3, 4] },
+    { epoch: origin.epoch },
+    { epoch: origin.epoch + 2 },
+    { seats: [1, 2, 3] },
+    { seats: [1, 2, 3, 3] },
+    { seats: [0, 1, 2, 3, 4] },
+    { seats: [1, 2, 3, 6] },
+    { seats: [1, 2, 3, 4.5] },
+    { seats: [1, 2, 3, NaN] },
+  ])
+    assert(!host.transfer({ ...decision, ...edit }, old));
+  for (const cursor of [
+    { ...old, tick: 0 },
+    { ...old, digest: old.digest + 1 },
+    { ...old, round: 1 },
+  ])
+    assert(!host.transfer(decision, cursor));
+  assert(host.matches(old));
+  assert.equal(host.epoch, origin.epoch);
+  assert.deepEqual(host.replay(), replay);
+  assert.deepEqual(host.controllers, origin.members);
+  const overflow = run(commands, { ...origin, epoch: 0xffff_ffff });
+  assert(!overflow.transfer({ ...decision, epoch: 0x1_0000_0000 }, overflow.cursor));
+  assert(!host.apply(null, () => true));
+  assert(!host.transfer(decision, old));
+  const peer = run(opening);
+  const obsolete = run(opening).append(step(2));
+  assert(peer.transfer(decision, peer.cursor));
+  assert(!peer.apply(obsolete, () => assert.fail("old authority advanced the game")));
 });
