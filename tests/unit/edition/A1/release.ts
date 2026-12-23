@@ -138,11 +138,12 @@ test("trusted checks keep the exact event, action pins, cache and deployment cha
     release,
     /build:\n +if: github.event_name != 'pull_request' \|\| !github.event.pull_request.draft[\s\S]*npm ci [^\n]*\n +- run: node scripts\/check-objects\.mjs/,
   );
-  assert.deepEqual(workflows["pages.yml"].commands.slice(0, 10), [
+  assert.deepEqual(workflows["pages.yml"].commands.slice(0, 11), [
     "npm ci --prefer-offline --no-audit --no-fund",
     "node scripts/check-objects.mjs",
     "node scripts/check-landforms.mjs",
     "node scripts/check-landscape-motion.mjs",
+    "node --test tests/unit/studio/travel.test.ts",
     "node scripts/check-landscape-races.mjs",
     "node scripts/check-ecology.mjs",
     "node scripts/check-round-maps.mjs",
