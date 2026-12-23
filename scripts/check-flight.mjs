@@ -22,6 +22,7 @@ try {
   const idle = {
     direction: 0,
     vertical: 0,
+    fly: false,
     jump: false,
     down: false,
     dropPressed: false,
@@ -30,6 +31,31 @@ try {
     nextCargo: false,
     nextDevice: false,
   };
+  // A gen-10 link must not translate ordinary Jump into gear actuation.
+  // Compare each device with the same supported takeoff without equipment.
+  {
+    const s = start();
+    const tools = ["equip fan", "equip gloves", "equip steps", "grappling gun", "climbing chalk"];
+    const tick = (action = {}) => s.race(s.racers.map(() => ({ ...idle, ...action })));
+    for (const [i, r] of s.racers.entries()) {
+      r.body.setTranslation({ x: s.terrain.mill + 350, y: bank - 24 }, true);
+      if (tools[i]) s.buildCrossing(i, tools[i]);
+    }
+    for (let i = 0; i < 12; i++) tick();
+    assert(s.racers[0].tools.has("fan") && s.racers[3].rig);
+    tick({ jump: true, vertical: -1 });
+    assert(s.racers.every(r => !r.rising && !r.tether), "Jump activated a device");
+    const control = s.racers[5];
+    assert(control.body.linvel().y < 0);
+    for (let i = 0; i < 24; i++) {
+      tick({ fly: true, use: true, jump: i % 3 === 0, vertical: -1 });
+      for (const r of s.racers) {
+        assert(!r.rising && !r.tether && !r.assists.size, "Device started in midair");
+        assert(Math.abs(r.body.translation().y - control.body.translation().y) < 0.01);
+      }
+    }
+    s.dispose();
+  }
   // A submerged tread can lift a capsule (274410) or bounce it clear
   // of the next tread while a jump travels from the guest (71118).
   for (const seed of [274410, 71118, 199831, 154707]) for (const delay of [0, 10, 17, 24, 53, 60, 66, 90]) {
