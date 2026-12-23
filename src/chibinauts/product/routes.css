@@ -1,0 +1,21 @@
+#roomAtlas:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  margin-block: 0.75em;
+  font-weight: 800;
+}
+
+#roomAtlas select,
+nav select[aria-label="Atlas supplies"] {
+  min-height: 44px;
+  max-width: 100%;
+  font: inherit;
+  padding-inline: 0.45em;
+  color: #132e3e;
+  background-color: #fff6df;
+  border: 2px solid;
+  border-radius: 8px;
+}

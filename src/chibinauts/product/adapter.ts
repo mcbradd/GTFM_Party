@@ -4,6 +4,7 @@ import { preferences } from "../../ui/settings/store";
 import { drawExpedition, expeditionPass } from "../art";
 import { routes } from "./routes";
 import "../art/style.css";
+import "./routes.css";
 
 // The lobby and painter retain these callbacks before Settings opens. Read
 // the local choice at paint time without rebuilding the room or its roster.

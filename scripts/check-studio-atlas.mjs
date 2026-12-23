@@ -3,6 +3,7 @@ import { chromium, expect } from "@playwright/test";
 import { preview } from "vite";
 import { routes } from "../src/chibinauts/product/routes.ts";
 import { terrainReceipt } from "../src/games/edition/courseInspector.ts";
+import { firesLine } from "../src/games/edition/raceTools.ts";
 import {
   bank,
   currentCourseGeneration,
@@ -64,11 +65,14 @@ async function reachable(control) {
   assert(bounds.width >= 44 && bounds.height >= 44, await control.getAttribute("aria-label"));
 }
 
-async function inspect(page, profile) {
+async function inspect(page, profile, generation = currentCourseGeneration) {
   await page.click("#inspectTerrain");
   const id = await page.innerText("#terrainId");
   assert.equal(await page.innerText("#terrainMapSeed"), String(profile));
-  assert.equal(id, terrainReceipt(generateTerrain(profile, bank, gap)).id);
+  assert.equal(
+    id,
+    terrainReceipt(generateTerrain(profile, bank, gap, undefined, true, generation)).id,
+  );
   await page
     .locator("#terrainInspector")
     .getByRole("button", { name: "Close", exact: true })
@@ -101,20 +105,41 @@ async function studio(style, viewport) {
     await link.click();
     await expect(page.locator("html")).toHaveAttribute("data-presentation", style);
     await reachable(supplies);
-    await expect(supplies.locator("option")).toHaveText(["Atlas supplies", ...route.supplies]);
-    for (const label of route.supplies) {
+    // Like 0dc15b99, Studio offers placeable course pieces. The launcher
+    // stays a Race tool exercised by the release's check-attachments.mjs.
+    const pieces = route.seed === 87 ? ["wooden ladder", "tiny crate"] : route.supplies;
+    if (route.seed === 87) assert(firesLine(route.supplies[1]));
+    await expect(supplies.locator("option")).toHaveText(["Atlas supplies", ...pieces]);
+    for (const label of pieces) {
       await supplies.selectOption({ label });
       await expect(page.getByLabel("Course piece", { exact: true })).toHaveValue(label);
     }
     const id = await inspect(page, route.seed * 6);
-    console.log(style, "Studio", viewport.width, route.name, id, ...route.supplies);
+    if (viewport === portrait) {
+      const editor = page.getByLabel("Course piece", { exact: true });
+      await editor.tap();
+      await editor.selectText();
+      const keyboard = page.getByRole("group", { name: "Item keyboard" });
+      const box = await supplies.boundingBox();
+      assert(box.y + box.height <= (await keyboard.boundingBox()).y);
+      for (const letter of "lo") await keyboard.locator(`[data-letter="${letter}"]`).tap();
+      await editor.blur();
+      await keyboard.locator('[data-letter="g"]').tap();
+      await expect(editor).toHaveValue("log");
+    }
+    console.log(style, "Studio", viewport.width, route.name, id, ...pieces);
   }
+  // Explicit replay keeps its versioned geometry even with a named preset.
+  const hash = `#race=7.${encodeURIComponent(JSON.stringify([42, null, [], false, 0]))}`;
+  await load(page, `?studio&route=The+Long+Estuary${hash}`);
+  console.log(style, "Studio replay", await inspect(page, 42, 7));
   await page.close();
 }
 
 // The last guest can trigger Ready automatically. Vote in the invitation
-// before connecting. Split 3:3 so every seat must follow the host's tie break.
-async function hosted(index) {
+// before connecting. A tie favors P1. A majority can overrule P1's vote,
+// but never overrules the advertised lock.
+async function hosted(index, locked = false) {
   const route = routes[index];
   const pages = await Promise.all(
     Array.from({ length: 6 }, (_, seat) =>
@@ -123,7 +148,14 @@ async function hosted(index) {
   );
   const [host, ...guests] = pages;
   const choice = host.getByLabel("Atlas route");
-  await choice.selectOption({ label: route.name });
+  const majority = index === 1;
+  await choice.selectOption({ label: majority ? routes[0].name : route.name });
+  if (locked) {
+    await host.click("#devPanel summary");
+    await host.locator("#devPanel input[type=number]").fill("0");
+    await host.locator("#devPanel input[type=checkbox]").check();
+    await host.click("#devPanel summary");
+  }
   await host.getByRole("button", { name: "Host a match" }).click();
   const status = host.locator("#raceRoom output");
   await status.filter({ hasText: "Share code" }).waitFor();
@@ -132,7 +164,7 @@ async function hosted(index) {
   await reachable(choice);
   await Promise.all(
     guests.map((p, guest) => {
-      const vote = guest < 2 ? route : routes[(index + 1) % routes.length];
+      const vote = guest < (majority ? 4 : 2) ? route : routes[(index + 1) % routes.length];
       return load(
         p,
         `?${new URLSearchParams({ online: "", action: "join", code, route: vote.name })}`,
@@ -146,12 +178,13 @@ async function hosted(index) {
         "data-presentation",
         styles[(seat + index) % 2],
       );
-      const id = await inspect(p, route.seed * 6);
+      const id = await inspect(p, locked ? 0 : route.seed * 6);
       return { seat: (await p.innerText("h1")).split(" · ").at(-1), id };
     }),
   );
   assert.deepEqual(seats.map((s) => s.seat).sort(), ["P1", "P2", "P3", "P4", "P5", "P6"]);
-  console.log("Hosted", route.name, seats[0].id, "agreed across six mixed-style seats");
+  const decision = locked ? "locked zero" : majority ? "guest majority" : "host tie break";
+  console.log("Hosted", route.name, decision, seats[0].id, "agreed across six mixed-style seats");
   await Promise.all(pages.map((p) => p.close()));
 }
 
@@ -164,6 +197,7 @@ try {
   await studio(styles[0], portrait);
   await studio(styles[1], desktop);
   for (const index of routes.keys()) await hosted(index);
+  await hosted(0, true);
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();
