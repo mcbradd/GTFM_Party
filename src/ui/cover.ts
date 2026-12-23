@@ -27,6 +27,7 @@ function crossing() {
       nextDevice: false,
     };
   });
+  const jumped = new Set<number>();
   let tick = 0;
   const lead = scene.racers[0];
   function advance(seconds: number) {
@@ -36,6 +37,13 @@ function crossing() {
         return false;
       inputs.forEach((input, seat) => {
         input.direction = Number(time >= 1.5 + seat * 0.25 && time < 3.06);
+        // The bridge deck sits above the bank. Each runner must clear
+        // the lip with a normal jump before the deck can carry them.
+        input.jump =
+          !!input.direction &&
+          !jumped.has(seat) &&
+          scene.racers[seat].body.translation().x >= near - 85;
+        if (input.jump) jumped.add(seat);
       });
       scene.race(inputs);
       tick++;
@@ -72,18 +80,21 @@ function crossing() {
       }
     }
     const leadX = lead.body.translation().x;
-    const across = leadX > far && !lead.standing;
+    const across =
+      leadX > far && !lead.standing && Math.abs(lead.body.translation().y + 24 - bank) < 1;
     const height = 72 + Math.min(1, Math.max(0, seconds - 1.5)) * 14;
     scene.racers.forEach(({ body }, seat) => {
       const { x, y } = body.translation();
       const pose =
         !seat && !bridge
           ? "print"
-          : Math.abs(body.linvel().x) > 1
-            ? "run"
-            : !seat && across
-              ? "win"
-              : "idle";
+          : Math.abs(body.linvel().y) > 20
+            ? "jump"
+            : Math.abs(body.linvel().x) > 1
+              ? "run"
+              : !seat && across
+                ? "win"
+                : "idle";
       drawCourier(context, x, y + 24, height, seat, seconds, pose);
     });
     context.restore();
