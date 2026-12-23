@@ -1,5 +1,14 @@
 import { toolNames } from "./raceTools";
-import { coursePiece, describe as parseNoun, raceSuggestions, rejectedModifier, UnknownWord } from "./words";
+import {
+  coursePiece,
+  describe as parseNoun,
+  raceSuggestions,
+  rejectedModifier,
+  UnknownWord,
+} from "./words";
+
+// Load the course dictionary before the menu painter.
+
 import { painter } from "./draw";
 import type { Prop } from "./river";
 
@@ -67,9 +76,12 @@ export function courseWordMenu(
   function show() {
     clear();
     const prefix = input.value.trim().toLowerCase();
-    const names = crossing && prefix.startsWith("equip")
-      ? Array.from(toolNames.keys(), word => "equip " + word).filter(name => name.startsWith(prefix)).slice(0, 8)
-      : raceSuggestions(input.value, target(), crossing);
+    const names =
+      crossing && prefix.startsWith("equip")
+        ? Array.from(toolNames.keys(), (word) => "equip " + word)
+            .filter((name) => name.startsWith(prefix))
+            .slice(0, 8)
+        : raceSuggestions(input.value, target(), crossing);
     for (const name of names) {
       const index = options.length;
       const option = document.createElement("button");
@@ -169,7 +181,11 @@ export function courseWordMenu(
     show,
     clear,
     dismissEmptyPrompt() {
-      if (document.activeElement !== input && !input.value.trim() && status.textContent === matchPrompt)
+      if (
+        document.activeElement !== input &&
+        !input.value.trim() &&
+        status.textContent === matchPrompt
+      )
         status.textContent = "";
     },
     choose,
