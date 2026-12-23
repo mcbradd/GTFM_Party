@@ -1,0 +1,9 @@
+{
+  "name": "Chibinauts",
+  "start_url": "../",
+  "scope": "../",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "theme_color": "#162D38",
+  "background_color": "#162D38"
+}

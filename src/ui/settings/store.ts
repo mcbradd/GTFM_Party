@@ -3,6 +3,8 @@ import { defaultPreferences, isPreferences, type Preferences, record, snapshot }
 
 export { defaultPreferences, isPreferences, type Preferences } from "./schema.ts";
 
+declare const __BUILD__: { product: string };
+
 type LocalStorage = Pick<Storage, "getItem" | "setItem">;
 function systemPreferences() {
   return {
@@ -15,7 +17,11 @@ const key = "gtfm.preferences.1";
 const sessionOnly = "Settings could not be saved. Changes apply only for this session.";
 
 export function createPreferenceStore(storage?: LocalStorage, system = systemPreferences) {
-  let original = defaultPreferences;
+  // Both Pages roots share storage. Respect a saved choice on either root.
+  let original =
+    typeof __BUILD__ !== "undefined" && __BUILD__.product === "Chibinauts"
+      ? snapshot({ ...defaultPreferences, presentation: "Chibinauts" })
+      : defaultPreferences;
   let notice = "";
   let incompatible = false;
   let reset = false;

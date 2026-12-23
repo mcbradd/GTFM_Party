@@ -1,6 +1,5 @@
 import "./display.css";
 import adapter from "virtual:game-product";
-import { gameProduct } from "../../games/edition/product";
 import { soundSettings } from "./sound";
 import { defaultPreferences, type Preferences, preferences } from "./store";
 
@@ -44,10 +43,8 @@ function choice(select: HTMLSelectElement) {
 
 export function openDisplaySettings(trigger: HTMLElement) {
   if (document.getElementById("displaySettings")) return;
-  // The parallel publisher still owns its own adapter. Lock the choice
-  // when the lobby form gives way to an active connection or race.
+  // Both sites use the shared crew. Lock the choice once admission starts.
   const canChoose =
-    gameProduct === "GTFM_Party" &&
     !!adapter.crew &&
     !document.querySelector("#raceRoom form[hidden], main.race-active");
   function displayFields({ textSize, contrast, reducedMotion, presentation }: Preferences) {

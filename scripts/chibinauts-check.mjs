@@ -205,7 +205,7 @@ try {
   await page.locator("#raceRoom").waitFor();
   assert.equal(await page.locator("html").getAttribute("data-presentation"), "Chibinauts");
   await page.click("#homeSettings");
-  const style = page.getByLabel("Presentation", { exact: true });
+  const style = page.getByRole("combobox", { name: "Presentation", exact: true });
   await style.selectOption("GTFM_Party");
   await page.getByRole("button", { name: "Apply", exact: true }).click();
   await page.reload();
