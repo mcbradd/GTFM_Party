@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { dt, initMatter, type Surface } from "../../../src/games/edition/matter/solver.ts";
+import {
+  createMatter,
+  dt,
+  initMatter,
+  type Surface,
+} from "../../../src/games/edition/matter/solver.ts";
 import { startTravel, travel } from "../../../src/games/edition/matter/travel.ts";
 
 await initMatter();
@@ -133,6 +138,62 @@ test("K02 run across real level gaps and raised landings at full speed", () => {
   }
 });
 
+test("K02 actual shared field keeps six feet planted through rotation in either command order", async () => {
+  const starts = [-2, -1, 0, 0, 1, 2].map((x) => ({ x, y: 1 }));
+  const requests = starts.map((_, seat) => ({ seat, dx: 0, dy: 0 }));
+  async function ride(reverse: boolean) {
+    const field = await createMatter({
+      gravity: 0,
+      starts,
+      boxes: [
+        {
+          id: 1,
+          x: 0,
+          y: -0.1,
+          width: 10,
+          height: 0.2,
+          vx: 1.2,
+          spin: 0.18,
+          dynamic: true,
+        },
+      ],
+    });
+    try {
+      const riders = field.frame().seats.map(startTravel);
+      const anchors: number[] = [];
+      for (let tick = 1; tick <= 110; tick++) {
+        const frame = field.step(
+          reverse ? requests.toReversed() : requests,
+          ({ seat }, start, surfaces) => {
+            const rider = travel(
+              { ...riders[seat], ...start },
+              tick >= 105 + seat ? leap : idle,
+              surfaces,
+            );
+            riders[seat] = rider;
+            return rider;
+          },
+        );
+        for (const { seat, x, y } of frame.seats) {
+          const rider = riders[seat];
+          assert.equal(rider.x, x);
+          assert.equal(rider.y, y);
+          if (tick >= 20 && tick < 105 + seat) {
+            assert.ok(rider.support);
+            anchors[seat] ??= rider.support.local.x;
+            near(rider.support.local.x, anchors[seat], 0.015);
+          }
+          assert.equal(rider.jumped, tick === 105 + seat);
+        }
+      }
+      return riders;
+    } finally {
+      field.dispose();
+    }
+  }
+  assert.deepEqual(await ride(false), await ride(true));
+});
+
 test("K02 straight 132 m reference trace leaves at least 0.1 m overhead clearance", () => {
   const corridor = [deck(66, 0, 140), deck(66, 1.52, 140, 2)];
   let rider = startTravel({ x: 0, y: 0.615 });
@@ -144,5 +205,7 @@ test("K02 straight 132 m reference trace leaves at least 0.1 m overhead clearanc
     rider = step;
   }
   assert.ok(tick * dt >= 22 && tick * dt <= 30 && rider.x >= 132);
+  assert.equal(tick, 1472);
+  near(rider.x, 132.038333);
   near(rider.vx, 5.4);
 });
