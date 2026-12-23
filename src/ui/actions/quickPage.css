@@ -1,0 +1,230 @@
+.quickPage {
+  --ink: #132e3e;
+  --gold: #ffc652;
+  --paper: #fff2d1;
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  font:
+    750 calc(1rem * var(--menu-scale, 1)) / 1.2 "Nunito Sans",
+    sans-serif;
+  color: var(--ink);
+  background: radial-gradient(ellipse at 14% 0, #4b96a0, #195568 54%, #102f40);
+  pointer-events: auto;
+}
+.quickPage * {
+  box-sizing: border-box;
+}
+.quickPage [hidden] {
+  display: none;
+}
+.quickTop,
+.quickVerdict,
+.quickScores nav {
+  display: flex;
+  gap: 0.55em;
+  align-items: center;
+}
+.quickTop {
+  background: var(--ink);
+  color: var(--paper);
+  padding: max(0.15em, env(safe-area-inset-top)) max(0.65em, env(safe-area-inset-right)) 0.15em
+    max(0.65em, env(safe-area-inset-left));
+}
+.quickTop strong,
+.quickScores h2,
+.quickScores b {
+  font:
+    1.5em "Lilita One",
+    sans-serif;
+}
+.quickTop strong {
+  color: var(--gold);
+}
+.quickTop span {
+  margin-right: auto;
+}
+.quickTop button,
+.quickScores :is(button, select) {
+  min-height: 44px;
+  min-width: 44px;
+  max-width: 100%;
+  padding: 0.3em 0.75em;
+  border-radius: 9px;
+  border: 2px solid var(--ink);
+  color: var(--ink);
+  background: #fffbf0;
+  font: inherit;
+  font-weight: 900;
+  cursor: pointer;
+}
+.quickTop button {
+  color: var(--paper);
+  background: #215261;
+  border-color: #64858c;
+}
+.quickTop button:hover,
+.quickScores button:last-child {
+  color: var(--ink);
+  background: var(--gold);
+}
+.quickScores button:disabled {
+  color: #546572;
+  background: #dcd9c9;
+  cursor: default;
+}
+.quickTop button:focus-visible,
+.quickScores :focus-visible {
+  outline: 3px solid #0089a0;
+  outline-offset: 2px;
+}
+.quickBody {
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+.quickBody .ferryMake,
+.quickBody .ferryObserver {
+  flex-shrink: 0;
+}
+.quickBody .quickRun {
+  position: relative;
+  flex: 1 0 180px;
+  min-height: 0;
+  height: auto;
+}
+.quickBody .ferryObserver {
+  border-radius: 0;
+  padding-bottom: max(0.45em, env(safe-area-inset-bottom));
+}
+.quickScores {
+  width: min(95%, 72rem);
+  margin: auto;
+  border: 3px solid var(--ink);
+  box-shadow: 0 0.5em #102f4080;
+  border-radius: 1.3em;
+  background: var(--paper);
+  padding: clamp(0.6em, 2vw, 1.5em);
+}
+.quickVerdict {
+  justify-content: space-between;
+  color: #165c6c;
+}
+.quickVerdict span {
+  padding: 0.25em 0.6em;
+  border-radius: 2em;
+  color: var(--paper);
+  background: var(--ink);
+}
+.quickScores h2 {
+  margin: 0.25em 0 0;
+  font-size: clamp(1.5em, 4vw, 3em);
+  line-height: 1.05;
+}
+.quickScores p {
+  margin: 0.4em 0;
+  overflow-wrap: anywhere;
+}
+.quickScores nav {
+  flex-wrap: wrap;
+  margin: 0.75em 0;
+}
+.quickScores nav button:last-child {
+  margin-left: auto;
+}
+.quickScores ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(17em, 100%), 1fr));
+  gap: 0.65em;
+  padding: 0;
+  margin: 0.75em 0 0;
+  list-style: none;
+}
+.quickScores li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.25em 0.5em;
+  align-items: center;
+  color: var(--ink);
+  background: #fffdf7;
+  border: 2px solid var(--ink);
+  border-radius: 0.8em;
+  padding: 0.65em;
+  box-shadow: 0 0.2em #19384440;
+  font-variant-numeric: tabular-nums;
+}
+.quickScores img {
+  width: 3em;
+  height: 3em;
+  background: #ace0db;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+}
+.quickScores strong {
+  font-weight: 950;
+}
+.quickScores li span {
+  font-size: 0.9em;
+}
+.quickScores small {
+  grid-column: 1 / span 2;
+}
+.quickScores b {
+  justify-self: end;
+  white-space: nowrap;
+}
+.quickScores .quickMine {
+  background: #ffdc8a;
+}
+.quickPin {
+  color: #155760;
+}
+@media (max-width: 500px) {
+  .quickTop strong {
+    display: none;
+  }
+  .quickTop span {
+    font-size: 0.86em;
+  }
+  .quickScores li {
+    padding: 0.42em;
+    font-size: 0.88em;
+  }
+  .quickScores img {
+    width: 2.4em;
+    height: 2.4em;
+  }
+  .quickScores b {
+    font-size: 1.2em;
+  }
+  .quickScores nav {
+    gap: 0.3em;
+  }
+  .quickScores :is(button, select) {
+    padding: 0.2em 0.4em;
+  }
+}
+@media (max-height: 420px) {
+  .quickBody:has(.ferryObserver) .quickRun {
+    flex-basis: 145px;
+  }
+  .quickBody:has(.ferryObserver) .quickDock {
+    padding-block: 0.1em;
+    font-size: 0.8em;
+  }
+  .quickBody:has(.ferryObserver) .quickDock header {
+    margin-bottom: 0;
+  }
+  .quickBody .ferryObserver {
+    padding: 0.28em;
+    gap: 0.24em;
+    font-size: 0.88em;
+  }
+  .quickBody .ferryObserver p {
+    font-size: 0.85em;
+  }
+}

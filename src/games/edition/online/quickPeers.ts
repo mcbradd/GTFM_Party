@@ -35,6 +35,7 @@ export type QuickPeersOptions = {
   fail: (message: string) => void;
   lost: () => void;
   connected?: (seat: number | null, membership: number) => void;
+  disconnected?: (membership: number) => void;
 };
 const label = "quick-v1";
 const random = () => crypto.getRandomValues(new Uint32Array(1))[0];
@@ -149,7 +150,10 @@ export function quickPeers(options: QuickPeersOptions) {
     if (stopped || !links.delete(l)) return;
     l.wire.close();
     if (!host) fail("Quick host unavailable. Check the room code and connection.");
-    else if (l.grant && lobby.drop(l.grant.membership, now(), departed)) publish();
+    else if (l.grant && lobby.drop(l.grant.membership, now(), departed)) {
+      options.disconnected?.(l.grant.membership);
+      publish();
+    }
   }
   function reject(l: Link, message: string) {
     sendLink(l, ["deny", message]);
