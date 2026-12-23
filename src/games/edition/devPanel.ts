@@ -1,5 +1,7 @@
-import { isCourseProfile } from "./terrain";
+import { attachDiagnostics, type Connection } from "./diagnostics";
 import { mapSeedControls } from "./mapSeed";
+import { isCourseProfile } from "./terrain";
+import "./diagnostics.css";
 
 export type MatchSettings = { shareItems: boolean; mapSeed?: number };
 export const buildingSeconds = 35;
@@ -13,7 +15,10 @@ export function validSettings(value: unknown): value is MatchSettings {
   );
 }
 
-export function devPanel(dialog: HTMLDialogElement) {
+export function devPanel(
+  dialog: HTMLDialogElement,
+  connection: () => Connection = () => "Not connected",
+) {
   const panel = document.createElement("details");
   panel.id = "devPanel";
   panel.innerHTML = `<summary>Dev panel</summary>
@@ -26,6 +31,7 @@ export function devPanel(dialog: HTMLDialogElement) {
   dialog.querySelector("form")!.after(panel);
   const sharing = panel.querySelector("select")!;
   const seeds = mapSeedControls(panel);
+  attachDiagnostics(panel, () => ({ mode: "Lobby", connection: connection() }));
   return {
     show() {
       panel.open = true;

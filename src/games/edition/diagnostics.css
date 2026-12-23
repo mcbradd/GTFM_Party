@@ -1,0 +1,37 @@
+#terrainInspector .terrainDiagnostics {
+  border-top: 1px solid #fff8df77;
+  margin-top: 1em;
+}
+#terrainInspector .terrainDiagnostics summary {
+  cursor: pointer;
+  padding: 0.8em;
+  min-height: 44px;
+}
+#terrainInspector .buildDiagnostics dl,
+#devPanel .buildDiagnostics dl {
+  display: grid;
+  grid-template-columns: minmax(0, 8em) minmax(0, 1fr);
+  margin-block: 1em;
+  gap: 0.45em 0.8em;
+  text-align: left;
+  font-size: 0.9em;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.buildDiagnostics dt {
+  font-weight: 700;
+}
+.buildDiagnostics dd {
+  margin: 0;
+  user-select: text;
+  font-variant-numeric: tabular-nums;
+}
+.buildDiagnostics textarea {
+  box-sizing: border-box;
+  width: 100%;
+  font-size: 16px;
+  margin-top: 1em;
+}
+#terrainInspector .buildDiagnostics button {
+  min-height: 44px;
+}

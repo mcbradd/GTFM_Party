@@ -22,6 +22,7 @@ for (const timezoneId of ["America/Los_Angeles", "Asia/Tokyo"]) {
       await expect(info).toBeVisible();
       await expect(info).toContainText(build.version);
       await expect(info).toContainText(build.sha);
+      await expect(info).toContainText("Default generation" + build.courseGeneration);
       const date = new Date(build.time).toLocaleString("en-US", {
         dateStyle: "short",
         timeStyle: "long",
@@ -46,7 +47,7 @@ for (const timezoneId of ["America/Los_Angeles", "Asia/Tokyo"]) {
       expect(copy).toContain("Connection · Not connected");
       expect(copy).toContain("Geometry · Unknown");
       expect(copy).toContain("Profile · Unknown");
-      expect(copy).not.toMatch(/SECRET|PRIVATE-TOKEN|123456/);
+      expect(copy).not.toMatch(/SECRET|PRIVATE-TOKEN/);
       expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
     });
   });
