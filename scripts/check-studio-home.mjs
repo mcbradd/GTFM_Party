@@ -50,11 +50,20 @@ try {
       );
     await page.locator("#devPanel summary").click();
     assert.equal(await room.getByText("Make & Race", { exact: true }).count(), 0);
-    if (width > height) {
+    {
       const start = Date.now();
       await page.locator("#soloRace").click();
       await page.locator("time").filter({ hasText: /^↑/ }).waitFor({ timeout: 5000 });
       assert.ok(Date.now() - start < 5000);
+      assert.equal(
+        await page.locator("#rotateDevice[open]").count(),
+        0,
+        "Race started behind rotation gate",
+      );
+      if (height > width) {
+        for (const key of "bri") await page.locator(`[data-letter="${key}"]`).tap();
+        assert.equal(await page.getByLabel("Your crossing").inputValue(), "bri");
+      }
     }
     assert.deepEqual(errors, []);
     console.log("H02", sha, width, height, "pass");
