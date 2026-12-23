@@ -89,6 +89,38 @@ try {
     checkArc(scene, run, 1);
   });
   for (const dir of [-1, 1]) {
+    // Re-entering contact at speed used to project horizontal input into
+    // another ascent. Test one turn away every 3–8 ticks across the room.
+    for (const degrees of [65, 55, 42.0001, 43, 45, 48, 60, 80, 89, 90, 0]) {
+      race((s, run) => {
+        const { x, y } = p(s.racers[0]);
+        const a = (degrees * Math.PI) / 180;
+        const wall = { ...g.coursePiece("plank"), fixed: true };
+        if (degrees) {
+          s.drop(
+            { ...wall, w: 360, h: 12 },
+            { x: x + dir * (65 + 135 * Math.cos(a)), y: y + 24 - 135 * Math.sin(a) },
+            -dir * a,
+          );
+        } else {
+          s.drop({ ...wall, oneWay: false, w: 100, h: 83 }, { x: x + dir * 115, y: y + 24 - 41.5 }, 0);
+        }
+        const peaks = s.racers.map(() => 0);
+        run(260, (i, t) => {
+          const r = s.racers[i];
+          const rise = y - p(r).y;
+          const tag = (degrees ? degrees + "°" : "83px lip") + " P" + (i + 1) + " tick " + t;
+          assert(rise < (t <= 70 ? 1 : maximum + 1), tag + " rose " + rise);
+          if (t === 200) assert(rise < 1, tag + " clung to wall " + rise);
+          peaks[i] = Math.max(peaks[i], rise);
+          return {
+            direction: t % (i + 3) === 0 && (degrees || i) ? -dir : dir,
+            jump: t === 70 || (t > 200 && t % 3 === 0),
+          };
+        });
+        for (const peak of peaks) assert(peak > maximum - 3, "missed normal jump at " + degrees);
+      });
+    }
     for (const degrees of [90, 89, 80, 65, 48]) {
       race((s, run) => {
         const a = (degrees * Math.PI) / 180;
