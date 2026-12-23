@@ -4,6 +4,7 @@ import { prepareHome } from "../../ui/home";
 import Peer, { type DataConnection } from "peerjs";
 import { devPanel, type MatchSettings } from "./devPanel";
 import { admitStart, lobbyCount, roomSeed, watchCountLimit } from "./online/admit";
+import { type EventBinding, type EventFrame, eventReceiver, eventSender } from "./online/events";
 import { portraitTest } from "./landscape";
 import { openingPolicy, takeMapSeed } from "./mapSeed";
 import { acceptsInvitation, assignedRole, confirmsStart, type Invitation, invitationText } from "./admission";
@@ -33,6 +34,7 @@ type Options = {
   home?: string;
   routes?: readonly PartyRoute[];
   onSeatLost?: (seat: number) => void;
+  eventFrame: () => EventFrame;
   releaseInputs: () => void;
 };
 const seatKeyPattern = /^[0-9a-f]{32}$/;
@@ -53,7 +55,7 @@ function matchingSeatKey(code: string) {
 function newSandboxCode() {
   return String(crypto.getRandomValues(new Uint32Array(1))[0] % 10000).padStart(4, "0");
 }
-type Receive = (seat: number, packet: unknown[]) => void;
+type Receive = (seat: number, packet: unknown[]) => boolean | void;
 
 // Like Classic, the host binds each connection to a seat. Only that connection
 // can provide the seat's controls. Matches freeze the roster at launch. In a
@@ -256,10 +258,25 @@ export function raceRoom(
     exit?.rejoin(retry.href);
     if (!dialog.open) dialog.showModal();
   }
+  let encode: ReturnType<typeof eventSender> | undefined;
   function send(packet: unknown[]) {
-    if (closed || watching || replaying) return;
+    if (closed || watching || replaying) return false;
+    if (seat !== 0) {
+      const host = wires.get(0);
+      if (!host?.open || departing) return false;
+      // Only these non-game messages bypass the command stream. Never
+      // echo a host simulation packet or resend an unwrapped user action.
+      if (active ? packet[0] === "echo" || packet[0] === "caught-up" : packet[0] === "route") {
+        host.send(packet);
+        return true;
+      }
+      const event = active && encode?.(options.eventFrame(), packet);
+      if (!event) return false;
+      host.send(event);
+      return true;
+    }
     for (const wire of wires.values()) if (wire.open) wire.send(packet);
-    if (seat !== 0 || sandboxCode || !historyPacketKinds.has(String(packet[0]))) return;
+    if (sandboxCode || !historyPacketKinds.has(String(packet[0]))) return;
     if (!historyTruncated) {
       const previous = history.at(-1);
       // Identical consecutive masks advance the same fixed steps. Compact the
@@ -435,6 +452,16 @@ export function raceRoom(
       deadline = later(() => fail("Room unavailable. Check the code or network."), 20000);
     const p = host ? new Peer(address(code)) : new Peer();
     peer = p;
+    // Scope membership to this host incarnation, separately from course
+    // entropy. Reclaiming a reserved seat always creates a new stream.
+    const epoch = host ? new DataView(crypto.getRandomValues(new Uint8Array(4)).buffer).getUint32(0) || 1 : 0;
+    let membership = 0;
+    function binding(seat: number, generation: number, member: number): EventBinding {
+      return {
+        game: code, mode: sandbox ? "Sandbox" : "Race", shareItems: invitation!.shareItems,
+        seat, epoch: generation, membership: member,
+      };
+    }
     function report() {
       const n = wires.size + 1;
       if (invitation) showRules({ ...invitation, seats: n });
@@ -456,6 +483,7 @@ export function raceRoom(
       let confirmation: ReturnType<typeof setTimeout> | undefined;
       let acceptedRules = false;
       let confirmedRole: ReturnType<typeof assignedRole>;
+      let accept: ReturnType<typeof eventReceiver<boolean | void>> | undefined;
       let count: number | undefined;
       const lost = () => {
         cancelTimer(confirmation);
@@ -590,7 +618,8 @@ export function raceRoom(
         if (supplied) seatKeys.set(id, supplied);
         const vote = wire.metadata?.route;
         if (!sandbox && !active && Number.isInteger(vote) && routes[vote]) votes.set(id, vote);
-        wire.send(["seat", id]);
+        accept = eventReceiver<boolean | void>(binding(id, epoch, ++membership));
+        wire.send(["seat", id, epoch, membership]);
         if (sandbox) {
           // Every guest starts from P1 alone. Its ordered replay follows
           // begin and ends with the new seat entering the running world.
@@ -605,7 +634,8 @@ export function raceRoom(
       }
       wire.on("data", (raw) => {
         if (closed || peer !== p) return;
-        if (!Array.isArray(raw) || raw.length > 10) {
+        if (!Array.isArray(raw) ||
+          (raw.length > 10 && !(host && active && raw.length === 14 && raw[0] === "event"))) {
           if (!host && !active && !departing) fail(changedRules);
           return;
         }
@@ -646,11 +676,22 @@ export function raceRoom(
             return;
           }
           if (pendingReplay) {
-            if (raw[0] === "caught-up") pendingReplay = false;
+            if (raw.length === 1 && raw[0] === "caught-up") pendingReplay = false;
             return;
           }
-          if (active) receive(id, raw);
-          else if (raw[0] === "route") {
+          if (active) {
+            const frame = options.eventFrame();
+            if (raw[0] === "echo" && raw.length === 5 && frame.phase === "ready" &&
+              raw[1] === frame.round && Number.isFinite(raw[2]) && Number.isFinite(raw[3]) &&
+              (raw[4] === null || Number.isFinite(raw[4]))) {
+              receive(id, raw);
+              return;
+            }
+            accept?.(frame, raw, receive, (reason, round) => {
+              if (wire.open && round === frame.round)
+                wire.send(["rejectCrossing", round, id, reason]);
+            });
+          } else if (raw.length === 2 && raw[0] === "route") {
             if (raw[1] === -1) votes.delete(id);
             else if (Number.isInteger(raw[1]) && routes[raw[1]]) votes.set(id, raw[1]);
           }
@@ -679,7 +720,10 @@ export function raceRoom(
         } else if (!acceptedRules || !invitation) {
           fail(changedRules);
         } else if (confirmedRole === undefined) {
-          const role = assignedRole(raw, watching);
+          if (!watching && (raw.length !== 4 ||
+            !raw.slice(2).every(n => Number.isInteger(n) && n > 0 && n <= 0xffff_ffff)))
+            return fail(changedRules);
+          const role = assignedRole(watching ? raw : raw.slice(0, 2), watching);
           if (role === undefined) return fail(changedRules);
           confirmedRole = role;
           if (role === "watch") {
@@ -687,6 +731,7 @@ export function raceRoom(
             return;
           }
           seat = role;
+          encode = eventSender(binding(role, raw[2], raw[3]));
           if (!sandbox) {
             rejoinUrl = lobbyUrl + "&action=join&code=" + code;
             exit?.rejoin(rejoinUrl);
