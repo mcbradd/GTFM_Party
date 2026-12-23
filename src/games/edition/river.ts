@@ -2887,7 +2887,7 @@ export function river(
     let grounded = jumper.waterRide && overWater(jumper.body.translation().x) && depth > 0 && depth < jumper.h;
     world.contactPairsWith(sole, (other) => {
       const hit = sole.contactCollider(other, 0.8);
-      if (hit && hit.normal1.y > 0.65) grounded = true;
+      if (hit && hit.normal1.y >= walkable) grounded = true;
     });
     if (grounded) jumper.body.setLinvel({ x: jumper.body.linvel().x, y: -speed }, true);
     return grounded;
@@ -2918,8 +2918,41 @@ export function river(
     }
   }
   // Both modes commit object effects once per fixed physics frame.
+  const walkable = Math.cos(42 * Math.PI / 180);
+  const innerRunner = new R.Capsule(10, 13);
+  // The solver projects a runner's speed onto a contacted plane. Continually
+  // restoring horizontal speed into a steep slope would feed that projection
+  // every frame, even with the jump key released. Limit only inward steering.
+  function blockWallDrive(body: R.RigidBody) {
+    const v = body.linvel();
+    if (!v.x) return;
+    const shape = body.collider(0);
+    const p = body.translation();
+    const reach = Math.abs(v.x) * physicsStep + 0.1;
+    let speed = Math.abs(v.x);
+    world.collidersWithAabbIntersectingAabb(p, {x:14+reach, y:24+reach}, other => {
+      if (other.handle === shape.handle || other.isSensor() || !other.isEnabled()) return true;
+      const groups = shape.collisionGroups(), theirs = other.collisionGroups();
+      if (!((groups >>> 16) & theirs) || !((theirs >>> 16) & groups)) return true;
+      // Leave a pixel of separation in the query. Exact tangency on a
+      // rotated edge can otherwise yield an undefined contact normal.
+      const contact = other.contactShape(innerRunner,p,0,reach+1);
+      if (!contact) return true;
+      const { x, y } = contact.normal2;
+      if (x*v.x <= 0 || y <= 0.00001 || y >= walkable) return true;
+      // Don't spend the same jump on horizontal steering twice. Let
+      // horizontal separation grow as the runner rises past the edge.
+      const allowed = Math.max(0, contact.distance - 1.02) / physicsStep;
+      // When sliding down, keep the downhill velocity the solver already
+      // earned. Discarding it each tick would leave a runner hanging.
+      speed = Math.min(speed, (allowed - Math.max(0, v.y) * y) / Math.abs(x));
+      return true;
+    });
+    if (speed < Math.abs(v.x)) body.setLinvel({x:Math.sign(v.x)*speed, y:v.y},true);
+  }
   function integrate(active: readonly R.RigidBody[]) {
     if (active.length) react(props, active);
+    for (const body of active) blockWallDrive(body);
     impact.step(world);
   }
   function advance() {
@@ -3003,7 +3036,7 @@ export function river(
       dropping === undefined ? undefined : (shape) => shape.parent()?.handle !== dropping,
     );
     const hit = floorHit && !floorHit.collider.isSensor() &&
-      -floorHit.normal.y >= Math.cos(42 * Math.PI / 180) &&
+      -floorHit.normal.y >= walkable &&
       Math.abs((floorHit.timeOfImpact - 10) * -floorHit.normal.y - 14) <= 0.6
       ? floorHit : undefined;
     const underfoot = hit?.collider.parent()?.handle;
@@ -3879,6 +3912,8 @@ export function river(
   }
 
   function canOperate(item: Prop, racer: Racer) {
+    if (modeFor(item) === "Climb" && !item.liftRate && item.climbPath !== "steps" &&
+        item.climbPath !== "cable") return false;
     if (land && (item.fieldTool || item.climbingChalk || rigs.includes(item.name) ||
         modeFor(item) === "Climb")) return owns(item, racer);
     if (sandbox) return true;
@@ -4688,8 +4723,7 @@ export function river(
           if (progress !== r.mode.progress && cableClear(r, item, progress))
             r.mode.progress = progress;
         } else if (kind === "Climb" && !item.liftRate) {
-          const vertical = m.vertical ?? (m.down ? 1 : m.jump ? -1 : 0);
-          const walk = -vertical || (item.climbPath === "steps" ? m.direction : 0);
+          const walk = item.climbPath === "steps" && item.w - 20 >= item.h ? m.direction : 0;
           let ascend = walk * 158 + stairLift(item);
           if (item.slideRate && item.climbPath === "steps") {
             // Each rider grips the rail going up. Release to accelerate
