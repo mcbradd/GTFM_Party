@@ -32,6 +32,9 @@ Run the relevant scripts serially with Node to avoid competing for browser time.
 * [Stop](../../scripts/check-studio-stop.mjs) checks that five survivors recover the same course without exposing the invitation, awarding a finish or saving private text. The maximum interruption is 13 seconds.
 * [Touch](../../scripts/check-studio-touch.mjs) covers cancellation, focus changes and navigation. [Gamepad](../../scripts/check-studio-gamepad.mjs) uses simulated devices. Run the [keyboard and pointer checks](../../scripts/check-studio-access.mjs) separately.
 
+* [Partition](../../scripts/check-studio-partition.mjs) tests a delayed finish acknowledgment and expired presence. An isolated host must stop. An authenticated returning player may confirm contact while reviewing CPU cover. Only current controllers can approve a result.
+* [Focus](../../scripts/check-studio-focus.mjs) delays the queued close event after Stay. [Viewport](../../scripts/check-studio-viewport.mjs) checks simultaneous movement, draft retention, cancellation, composition and the shared course at phone sizes.
+
 ### Round maps
 
 Follow the [landscape contract and audit](landscape.md). Release runs the following checks against the release source before deployment.

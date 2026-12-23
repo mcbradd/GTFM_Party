@@ -130,6 +130,8 @@ Start with the advertised main revision and [public identity](https://mcbradd.gi
 
 * [7951dd10](https://github.com/mcbradd/GTFM_Party/actions/runs/51261154547) passed the [release](https://github.com/mcbradd/GTFM_Party/actions/runs/51261003813), photos, match, CodeQL and steward. [6cc0f847](https://github.com/mcbradd/Chibinauts/actions/runs/51261176728) passed sync, build, promotion, deployment and live verification, including both Watch arrivals and reconnect. Both ran six rounds and reached rematch. Source, tests, runtime assets, scripts, shared Vite config and package files compared equal. The primary and extension checkouts both advanced to their verified tips.
 
+* [f06096ad](https://github.com/mcbradd/GTFM_Party/actions/runs/51263062059) passed the [release](https://github.com/mcbradd/GTFM_Party/actions/runs/51262885997), photos, match, CodeQL and steward. [398cf904](https://github.com/mcbradd/Chibinauts/actions/runs/51263106764) passed both Watch arrivals, reconnect, six rounds and rematch. Public checks passed touch navigation, four menu sizes, six simulated gamepads, departure, silence, explicit Resume, settlement, ten standby connections and a five-guest recap. Keyboard return to Start failed after Stay. Delayed close reproduced the failure. A separate test reproduced settlement without a majority. Local f89d47a0 passed both regressions, checkpoint, viewport and 108 focused tests. Require fresh public proof.
+
 These are generated Race results. Rotating Make & Race, the content catalogue and the ten release judgments are open.
 
 ## Next check
