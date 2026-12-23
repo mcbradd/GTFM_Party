@@ -32,7 +32,14 @@ export function guardRoomExit(home: string, release: () => void, leave: () => vo
     dialog.innerHTML = `<h2 id="roomExitTitle">Leave this room?</h2>
     <p id="roomExitNotice">Leaving discards unfinished text. If you host, leaving closes the room for everyone.</p>
     <form method="dialog"><button value="stay" autofocus>Stay</button><button value="leave">Leave room</button></form>`;
-    dialog.onkeydown = (event) => event.stopPropagation();
+    dialog.onkeydown = (event) => {
+      event.stopPropagation();
+      // Back may open this prompt without a fresh user activation. Escape
+      // would then cancel the lobby in the same native close-watcher group.
+      if (event.key !== "Escape" || event.isComposing || event.defaultPrevented) return;
+      event.preventDefault();
+      if (!event.repeat) dialog.close("stay");
+    };
     // Modal focus restoration precedes the queued close event. Settle in
     // the current microtask checkpoint before another Tab or Escape arrives.
     const closed = new MutationObserver(() => {

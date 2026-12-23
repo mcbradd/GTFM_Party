@@ -4,7 +4,7 @@ import { chromium } from "playwright";
 import { writeFileSync, appendFileSync, mkdirSync } from "node:fs";
 import assert from "node:assert/strict";
 import { generateTerrain, bank, gap } from "../src/games/edition/terrain.ts";
-import { observeTyping } from "./race-sample/typing.ts";
+import { controlMapDraw, observeTyping } from "./race-sample/typing.ts";
 // PHOTO_PROOF=1 node scripts/race-sample.mjs photo-1
 // Reproduce six fixed maps starting at 294336 for Photo 1. The instrumented
 // sampler controls map draws separately from the room's CPU typing seed.
@@ -89,9 +89,7 @@ await build({
       transform(s, id) {
         if (legacyPhoto && id.endsWith("/edition/terrain.ts"))
           return inject(s, "currentCourseGeneration = 11", "currentCourseGeneration = 10");
-        if (id.endsWith("/mapSeed.ts"))
-          return inject(s, "function drawMapSeed() {",
-            "function drawMapSeed() { return globalThis.sampleProfile++;");
+        if (id.endsWith("/mapSeed.ts")) return controlMapDraw(s);
         if (id.endsWith("/raceRoom.ts"))
           return inject(
             s,
