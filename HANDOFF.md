@@ -2,6 +2,10 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Steering on steep slopes • Issue 3, J07
+
+On 6323885a the six-seat physics probe found a second source of lift. Alternating directions every fourth tick on a 65° fixed plank gained 170 px without a jump. One jump on a 55° plank with reversals every seventh tick reached 157 px. Steady steering passed. The integrator owns river.ts and check-studio-single-jump.mjs on release/studio-unification, Node 24, 5181/4181. Independent slope QA uses 5198/4198. Preserve contacts, jump speed and the common clock. Revert this slice if bank, ramp, rig or Demo controls regress. Recheck on both public sites.
+
 ## Single jump • Issue 3, J01–06
 
 The 23 December movement rule replaces the grip mechanic. Jump has one takeoff speed of 455 on dry ground and needs walkable support at the capsule’s feet. A fresh press shortly before landing may queue, but it cannot fire without support. Use operates equipped flight independently. Archived underwater exits keep their bed push-off, with the same landing test.
