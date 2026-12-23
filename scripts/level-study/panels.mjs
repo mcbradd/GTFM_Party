@@ -14,7 +14,7 @@ import { observeSupply, scenario } from "./approach.mjs";
 
 const [out, sha, port = "4527", fresh = "96", common = "0", panel = "both"] = process.argv.slice(2);
 const scope = process.argv[8];
-assert.ok(!scope || ["standard","challenge"].includes(scope));
+assert.ok(!scope || ["standard", "challenge"].includes(scope));
 assert.ok(["both", "common", "fresh"].includes(panel));
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
 const sourceTree = git("rev-parse", "HEAD:src");
@@ -59,9 +59,9 @@ assert.equal(
   panel === "both" ? 192 : 96,
 );
 writeFileSync(join(out, "freeze.json"), JSON.stringify({ ...manifest, plans, panel }, null, 2));
-const b = await startBrowser(Number(port), (s,id) => {
-  const piers = observePiers(s,id);
-  return scope ? observeSupply(piers ?? s,id) ?? piers : piers;
+const b = await startBrowser(Number(port), (s, id) => {
+  const piers = observePiers(s, id);
+  return scope ? (observeSupply(piers ?? s, id) ?? piers) : piers;
 });
 try {
   for (const seconds of [45, 120]) {
@@ -105,7 +105,7 @@ try {
                 task.site = scenario(profile, task.recipe);
               }
               const rows = await w.match(task);
-              if(scope) assert(rows.every(r=>r.approach.every(a=>a===0)));
+              if (scope) assert(rows.every((r) => r.approach.every((a) => a === 0)));
               verify(rows, task, seconds * 120);
               blocks.push({ ...task, type: "match", rows });
             }

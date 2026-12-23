@@ -52,9 +52,11 @@ assert.equal(git("status", "--porcelain", "--", "src", "package-lock.json", "vit
 const previous = bytes(join(args.previous, "events.jsonl"));
 const old = previous.toString().trim().split("\n").map(JSON.parse);
 assert.equal(old.at(-1).type, "complete");
-const index=JSON.parse(bytes(join(args.previous,"manifest.json")));
-assert.equal(index.revision,"8cb3f26a49df29eb0331a83a9862035fbbe5299b");
-const exclude=[...new Set([...index.exclude, ...old.filter(e=>e.type==="level").map(e=>e.room)])].sort((a,b)=>a-b);
+const index = JSON.parse(bytes(join(args.previous, "manifest.json")));
+assert.equal(index.revision, "8cb3f26a49df29eb0331a83a9862035fbbe5299b");
+const exclude = [
+  ...new Set([...index.exclude, ...old.filter((e) => e.type === "level").map((e) => e.room)]),
+].sort((a, b) => a - b);
 function profiles(state) {
   const excluded = new Set(exclude);
   const rooms = Array.from({ length: 49152 }, (_, i) => i).filter((i) => !excluded.has(i));
@@ -65,12 +67,16 @@ function profiles(state) {
   return rooms.map((_, i) => {
     const j = i + pick(rooms.length - i);
     [rooms[i], rooms[j]] = [rooms[j], rooms[i]];
-    return { profile: rooms[i] * 6 + pick(6), recipe: pick(54),priorRecipe:pick(8) };
+    return { profile: rooms[i] * 6 + pick(6), recipe: pick(54), priorRecipe: pick(8) };
   });
 }
 const queue = args.pilot
-  ? [280874,134267,113150,141212,90722,280827,192467,23087,100451,88638,137166,273410].map((profile,i)=>({
-      profile, recipe:[4,8,9,17,22,26,27,32,35,38,46,53][i],priorRecipe:i%8,
+  ? [
+      280874, 134267, 113150, 141212, 90722, 280827, 192467, 23087, 100451, 88638, 137166, 273410,
+    ].map((profile, i) => ({
+      profile,
+      recipe: [4, 8, 9, 17, 22, 26, 27, 32, 35, 38, 46, 53][i],
+      priorRecipe: i % 8,
     }))
   : profiles(seed);
 assert.ok(!activeTargetMs || (!args.pilot && !args.count && activeTargetMs >= 3600000));
@@ -102,7 +108,11 @@ const manifest = {
   baseline: git("rev-parse", "161b435"),
   sourceTree,
   node: process.version,
-  protocol: args.pilot?null:git("rev-parse","HEAD:docs/level-design/loop-03/protocol.md"), xs,ys,gear,allocation,
+  protocol: args.pilot ? null : git("rev-parse", "HEAD:docs/level-design/loop-03/protocol.md"),
+  xs,
+  ys,
+  gear,
+  allocation,
   args,
   seed,
   seconds,
@@ -116,9 +126,16 @@ const manifest = {
   exclude,
   previous: sha(previous),
   scripts: Object.fromEntries(
-    ["instrument", "approach", "analysis", "ascent", "contact-metrics", "flight","flight-metrics","flight-run"].map(
-      (file) => [file, sha(bytes(new URL(file + ".mjs", import.meta.url)))],
-    ),
+    [
+      "instrument",
+      "approach",
+      "analysis",
+      "ascent",
+      "contact-metrics",
+      "flight",
+      "flight-metrics",
+      "flight-run",
+    ].map((file) => [file, sha(bytes(new URL(file + ".mjs", import.meta.url)))]),
   ),
   time: "Sum of unions of racing intervals per completed level. No setup, idle time, suspended samples or double counting workers.",
   dominance:
@@ -139,7 +156,8 @@ try {
     const room = Math.floor(profile / 6),
       layout = profile % 6;
     const path = join(out, "levels", profile + ".jsonl.gz");
-    const event = (type, entry) => log(type, { profile, room, layout, recipe, priorRecipe, ...entry });
+    const event = (type, entry) =>
+      log(type, { profile, room, layout, recipe, priorRecipe, ...entry });
     const arms = variants(profile, recipe, priorRecipe);
     event("level", { count, activeMs, site: arms.trial.site });
     const stats = {},
@@ -148,7 +166,16 @@ try {
     let base;
     async function batch(list) {
       const tasks = list.flatMap((arm) =>
-        [0, 1].map((block) => ({ profile, room, layout, recipe, priorRecipe, arm, block, ...arms[arm] })),
+        [0, 1].map((block) => ({
+          profile,
+          room,
+          layout,
+          recipe,
+          priorRecipe,
+          arm,
+          block,
+          ...arms[arm],
+        })),
       );
       const results = [];
       let next = 0;
@@ -192,7 +219,13 @@ try {
               t.beats +
               " beats, " +
               t.earlyLaunches +
-              " launched first without chalk, "+t.airborne+" active early paths, "+t.changed+" changed steering steps on at least one tick, "+t.priorities.reduce((n,x)=>n+x.used,0)+" assigned kit launches",
+              " launched first without chalk, " +
+              t.airborne +
+              " active early paths, " +
+              t.changed +
+              " changed steering steps on at least one tick, " +
+              t.priorities.reduce((n, x) => n + x.used, 0) +
+              " assigned kit launches",
           )
           .join(". ");
         const note =

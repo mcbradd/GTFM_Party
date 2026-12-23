@@ -21,27 +21,29 @@ const revision = git("rev-parse", sha);
 const source = git("rev-parse", "HEAD:src");
 assert.equal(source, git("rev-parse", revision + ":src"));
 assert.equal(git("status", "--porcelain", "--", "src", "package-lock.json", "vite.config.ts"), "");
-const controls = rise ? [
-  // Same generated geometry, accepted supply positions and objectives as
-  // discovery. Record the actual six ordinary policies, not pilot steering.
-  [301712, 2],
-  [81603, 22, 3080, 175],
-  [140843, 7, 3108, 237],
-  [147731, 50, 3088, 52],
-  [240279, 44, 3116, 78],
-  [91918, 53, 3116, 52],
-  [185536, 53, 3116, 52],
-] : [
-  [103175],
-  [192467],
-  [280874, 4],
-  [134267, 2],
-  [280827, 4],
-  [344513],
-  [351671],
-  [367535],
-  [42761],
-];
+const controls = rise
+  ? [
+      // Same generated geometry, accepted supply positions and objectives as
+      // discovery. Record the actual six ordinary policies, not pilot steering.
+      [301712, 2],
+      [81603, 22, 3080, 175],
+      [140843, 7, 3108, 237],
+      [147731, 50, 3088, 52],
+      [240279, 44, 3116, 78],
+      [91918, 53, 3116, 52],
+      [185536, 53, 3116, 52],
+    ]
+  : [
+      [103175],
+      [192467],
+      [280874, 4],
+      [134267, 2],
+      [280827, 4],
+      [344513],
+      [351671],
+      [367535],
+      [42761],
+    ];
 const queue = [];
 if (report) {
   const data = JSON.parse(gunzipSync(readFileSync(join(report, "45-supplies.json.gz"))));
@@ -49,7 +51,8 @@ if (report) {
   assert.equal(meta.to, revision);
   for (const rows of Object.values(Object.groupBy(data, (r) => r.id.slice(0, 2).join("-")))) {
     const affected = (s) =>
-      s.lost || (s.a.received && !s.b.received) ||
+      s.lost ||
+      (s.a.received && !s.b.received) ||
       (s.a.credited >= 3 && s.b.credited < 3) ||
       (mode === "misses" && !s.b.completed);
     if (!rows.some((r) => r.seats.some(affected))) continue;
@@ -76,10 +79,14 @@ const host = await startBrowser(Number(port), (s, id) => {
   if (rise && id.endsWith("/edition/river.ts")) {
     const key = "r.rested = landing?.y ?? bank;";
     assert.equal(normal.split(key).length, 2);
-    return normal.replace(key, key + `
+    return normal.replace(
+      key,
+      key +
+        `
       if (r.trace?.launch && !r.trace.landed && landing)
         r.trace.landed = [raceTick, terrain.shelves.indexOf(landing), x, r.rested];
-    `);
+    `,
+    );
   }
   if (rise && id.endsWith("/edition/party.ts")) {
     const key = "s.direction = direction;\n        return move;";
@@ -88,24 +95,35 @@ const host = await startBrowser(Number(port), (s, id) => {
     // Only count the bag window, not subsequent lane steering after contact.
     const mark = "if (r.typing) t.typing++;";
     assert.equal(normal.split(mark).length, 2);
-    return normal.replace(key, `
+    return normal
+      .replace(
+        key,
+        `
       const observerRunner = scene.racers[s.i], traced = observerRunner.trace;
       if (traced?.launch && !traced.touch && !traced.landed &&
           traced.route.length === 1 && (observerRunner.rising || observerRunner.tether)) {
         const input = traced.axis ??= [];
         if (input.at(-1)?.[1] !== move.direction) input.push([ticks + 1, move.direction]);
       }
-    ` + key).replace(mark, `
+    ` + key,
+      )
+      .replace(
+        mark,
+        `
       if (r.firstAscent && !t.window?.end) {
         const {tick,tool,first,direction,neutral,stop,end} = r.firstAscent;
         t.window = {tick,tool,first,direction,neutral,stop,end};
       }
-    ` + mark);
+    ` + mark,
+      );
   }
   if (mode !== "misses" || !id.endsWith("/edition/party.ts")) return normal;
   const key = "const seek = approachChalk(scene, s.i, mill, ticks + 1, s);";
   assert.equal(normal.split(key).length, 2);
-  return normal.replace(key, key + `
+  return normal.replace(
+    key,
+    key +
+      `
     if (seek) {
       const attempt = mill.pursuits.get(mill.pursuing);
       if (!attempt || attempt.steps > 480 || ticks + 1 - attempt.first >= 1200)
@@ -115,7 +133,8 @@ const host = await startBrowser(Number(port), (s, id) => {
       if (count !== attempt.steps) throw Error("Missing intervention");
       seen[attempt.first] = {...attempt,last:ticks+1};
     }
-  `);
+  `,
+  );
 });
 try {
   for (const seconds of report ? [120] : [45, 120]) {
@@ -153,7 +172,12 @@ try {
                 touch: p.touch,
                 pursuits: p.pursuits,
                 launch: p.route[0],
-                ...(rise && { position: p.launch, axis: p.axis, window: p.window, landed: p.landed }),
+                ...(rise && {
+                  position: p.launch,
+                  axis: p.axis,
+                  window: p.window,
+                  landed: p.landed,
+                }),
                 funded: p.chalk,
                 top: p.roof,
                 used: p.used,
@@ -208,6 +232,10 @@ if (!report) {
 save("cases.json.gz", gzipSync(JSON.stringify(evidence)));
 save(
   "complete.json",
-  JSON.stringify({ revision, source, report, mode: rise ? "rise" : mode, races: evidence.length, hashes }, null, 2),
+  JSON.stringify(
+    { revision, source, report, mode: rise ? "rise" : mode, races: evidence.length, hashes },
+    null,
+    2,
+  ),
 );
 console.log(revision, source, evidence.length);
