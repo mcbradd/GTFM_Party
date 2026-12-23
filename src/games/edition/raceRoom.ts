@@ -104,11 +104,15 @@ export function raceRoom(
       </div>
       <div class="homeJoin">
         <h3>Join friends</h3>
-        <p>Six letters for a race or four digits for Sandbox.</p>
+        <p>Use a Race code or four digits for Sandbox.</p>
         <span class="joinRoom"><input aria-label="Room code" aria-describedby="roomHelp" placeholder="Code" required pattern="[A-Za-z]{6}|[0-9]{4}"
           title="4 digits for Sandbox or 6 letters for a match" autocapitalize="characters" spellcheck="false" autocomplete="off">
         <button>Join</button><button type="submit" id="watchRoom" formnovalidate>Watch</button></span>
         <p class="homeNote">Watch a friend’s race or choose Demo to watch six CPUs. Camera icons mark the racers Demo follows.</p>
+      </div>
+      <div class="homeQuick">
+        <a href="?quick=1" aria-describedby="quickHelp">Make &amp; Race</a>
+        <p id="quickHelp">Spring pilot · Take turns placing springs, then race all six together for points. Host, join or watch here.</p>
       </div>
       <div class="homeExplore">
         <h3>Explore</h3>
