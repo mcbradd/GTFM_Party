@@ -57,7 +57,9 @@ export function succession(hooks: Hooks) {
     a.clock = now;
     if (a.installed) return a;
     const elapsed = now - a.lastContact;
-    if (elapsed >= recoveryMs) return stop();
+    // The 13 s budget ends when the recap is visible. Leave time for
+    // the next timer task, room teardown, layout and a browser paint.
+    if (elapsed >= recoveryMs - 1000) return stop();
     if (elapsed < voteAfterMs) return;
     if (!a.ballot) {
       a.ballot = directBallot(a.record, a.local, [...peers.values()], a.lastContact, now);
