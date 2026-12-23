@@ -56,6 +56,16 @@ try {
       `${ids[i]} · CPU`,
     );
   };
+  // Reload while all five rivals remain active. The host must still
+  // show this seat in CPU control until its owner explicitly takes over.
+  await lost.reload();
+  const reclaim = lost.getByRole("button", { name: "Resume", exact: true });
+  await reclaim.waitFor();
+  await Promise.all([host, leaving, silent, ...rest].map((page) => covered(page, 1)));
+  await expect(lost.getByLabel("Your crossing")).toBeHidden();
+  await reclaim.click();
+  await expect(lost.getByLabel("Your crossing")).toBeVisible();
+  await expect(host.locator("header strong")).not.toContainText(/CPU/);
   await leaving.keyboard.press("Escape");
   await leaving.locator("#roomExit button[value=leave]").click();
   await expect(leaving.getByRole("button", { name: "Host a match" })).toBeVisible();
@@ -111,9 +121,9 @@ try {
   await expect(silent.getByLabel("Your crossing")).toBeVisible();
   assert.deepEqual(errors, []);
   console.log(
-    "G05b",
+    "G05b/c",
     sha,
-    "active leave, close, silent wire, three CPU substitutes, late Watch and one settled result",
+    "six-seat Resume, leave, close, silence, three substitutes, Watch, settled result, repeated and expired claims",
   );
 } finally {
   await browser.close();

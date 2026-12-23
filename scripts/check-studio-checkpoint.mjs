@@ -135,7 +135,7 @@ try {
   const resume = guest.getByRole("button", { name: "Resume", exact: true });
   await expect(resume).toBeVisible();
   await expect(guest.locator("#raceRoom output")).toContainText(/P2.*CPU/);
-  await expect(guest.locator("#roomHelp")).toContainText("equip wheel");
+  await expect(guest.locator("#roomHelp")).toContainText("wheel");
   await expect(field).toBeHidden();
   await guest.keyboard.press("ArrowLeft");
   assert.equal(await guest.evaluate(() => window.recovery.events), 0);

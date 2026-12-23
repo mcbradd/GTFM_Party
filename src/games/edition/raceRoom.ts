@@ -37,6 +37,7 @@ type Options = {
   home?: string;
   routes?: readonly PartyRoute[];
   onController: (seat: number, covered: boolean) => void;
+  seatSummary: (seat: number) => string;
   eventFrame: () => EventFrame;
   releaseInputs: () => void;
   onSettled: () => void;
@@ -122,6 +123,11 @@ export function raceRoom(
   const form = dialog.querySelector("form")!;
   const start = dialog.querySelector<HTMLButtonElement>("#startRoom")!;
   const output = dialog.querySelector("output")!;
+  const resume = document.createElement("button");
+  resume.textContent = "Resume";
+  resume.setAttribute("aria-describedby", "roomHelp");
+  resume.hidden = true;
+  start.after(resume);
   const input = dialog.querySelector("input")!;
   const help = dialog.querySelector<HTMLElement>("#roomHelp")!;
   const rules = dialog.querySelector<HTMLElement>("#invitationRules")!;
@@ -171,6 +177,7 @@ export function raceRoom(
   let initial: Cursor;
   const generations = [1, 0, 0, 0, 0, 0];
   let replayFrame: (() => void) | undefined;
+  let showSeat: (() => void) | undefined;
   let watching = false;
   let replaying = false;
   let beginPacket: unknown[] | undefined;
@@ -255,6 +262,7 @@ export function raceRoom(
   function fail(reason: string) {
     if (closed) return;
     close();
+    resume.hidden = true;
     start.hidden = true;
     output.textContent = reason;
     help.hidden = true;
@@ -314,7 +322,7 @@ export function raceRoom(
       if (!diff) return fail("Race replay stopped. Start a new room.");
       broadcastRace(diff);
       if (journal.provisional) {
-        for (const wire of wires.values()) awaitResult(wire);
+        for (const [id, wire] of wires) if (guests.get(id)?.controller) awaitResult(wire);
         acknowledge(0, generations[0], journal.cursor);
       }
       return true;
@@ -529,6 +537,7 @@ export function raceRoom(
       let id = -1;
       let observer = false;
       let pendingReplay: Cursor | undefined;
+      let reviewing: Cursor | undefined;
       let refused = false;
       let boundEpoch = 0;
       let member = 0;
@@ -658,7 +667,7 @@ export function raceRoom(
         const reservation = prior !== undefined ? reservations.get(prior) : undefined;
         const reclaim = reservation && reservation.until > Date.now() ? reservation : undefined;
 
-        if (wires.size >= 5) return reject("Room full.");
+        if ((!active || sandbox) && wires.size >= 5) return reject("Room full.");
         if (active && !sandbox) {
           if (prior === undefined || !journal?.available ||
               !guests.get(prior)?.claim(supplied, membership + 1, performance.now()))
@@ -738,7 +747,33 @@ export function raceRoom(
           wire.send(["caught-up", receipt]);
           return;
         }
-        if (raw[0] === "resume" && (watching ? raw.length === 2 : raw.length === 3 && seatToken(raw[2])) &&
+        if (raw[0] === "review" && !watching && replaying && receipt &&
+            raw.length === 2 && cursorMatches(receipt, raw[1])) {
+          cancelTimer(confirmation);
+          resume.hidden = resume.disabled = help.hidden = false;
+          help.setAttribute("aria-live", "off");
+          let shown = options.eventFrame();
+          showSeat = () => {
+            shown = options.eventFrame();
+            const { round, phase } = shown;
+            const stage = phase === "result" ? "Result" : phase === "race" ? "Race" : "Ready";
+            const title = "P" + (seat + 1) + " · CPU cover · Round " + (round % 6 + 1) + " · " + stage;
+            if (output.textContent !== title) output.textContent = title;
+            const details = options.seatSummary(seat);
+            if (help.textContent !== details) help.textContent = details;
+          };
+          resume.onclick = () => {
+            if (resume.disabled || closed || !wire.open) return;
+            resume.disabled = true;
+            wire.send(["takeSeat", shown.round, shown.phase]);
+            confirmation = later(replayFailed, 15000);
+          };
+          showSeat();
+          resume.focus();
+          return;
+        }
+        if (raw[0] === "resume" && (watching ? raw.length === 2 :
+            !!showSeat && resume.disabled && raw.length === 3 && seatToken(raw[2])) &&
             replaying && receipt &&
             cursorMatches(receipt, raw[1])) {
           cancelTimer(confirmation);
@@ -747,6 +782,9 @@ export function raceRoom(
               sessionStorage.setItem("gtfm.match-seat." + code, String(raw[2]));
             } catch { /* This tab cannot retain another reservation. */ }
           }
+          showSeat = undefined;
+          resume.hidden = true;
+          resume.onclick = null;
           options.releaseInputs();
           replaying = false;
           dialog.close();
@@ -822,14 +860,9 @@ export function raceRoom(
             cancelTimer(confirmation);
             if (observer) wire.send(["resume", pendingReplay]);
             else {
-              const guest = guests.get(id);
-              const fresh = newSeatKey();
-              const frame = options.eventFrame();
-              if (!guest?.caughtUp(member) || !guest.resume(member, frame, frame, fresh, performance.now()))
-                return wire.close();
-              seatKeys.set(id, fresh);
-              controller(id, member);
-              wire.send(["resume", pendingReplay, fresh]);
+              if (!guests.get(id)?.caughtUp(member)) return wire.close();
+              reviewing = pendingReplay;
+              wire.send(["review", reviewing]);
             }
             pendingReplay = undefined;
             return;
@@ -849,6 +882,22 @@ export function raceRoom(
               report();
               later(() => wire.close(), 800);
             }
+            return;
+          }
+          if (reviewing) {
+            // A stale press cannot take over a different round or phase.
+            // Continue streaming the CPU's decisions until a fresh choice.
+            if (raw.length !== 3 || raw[0] !== "takeSeat") return;
+            const frame = options.eventFrame();
+            if (raw[1] !== frame.round || raw[2] !== frame.phase)
+              return wire.send(["review", reviewing]);
+            const fresh = newSeatKey();
+            if (!guests.get(id)?.resume(member, { round: raw[1], phase: raw[2] }, frame,
+                fresh, performance.now())) return wire.close();
+            seatKeys.set(id, fresh);
+            controller(id, member);
+            wire.send(["resume", reviewing, fresh]);
+            reviewing = undefined;
             return;
           }
           if (active && !sandbox && raw.length === 2 && raw[0] === "finishAck") {
@@ -1095,6 +1144,7 @@ export function raceRoom(
     },
     catchUp() {
       replayFrame?.();
+      if (!closed) showSeat?.();
       return replaying;
     },
     get replaying() {
