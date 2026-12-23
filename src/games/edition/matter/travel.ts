@@ -93,19 +93,25 @@ function ground(p: Point, surfaces: readonly Surface[], reach: number, when: "be
   return { y, contact: { id: hit.id, local, normal } };
 }
 
-// A hand can hold a nearby top corner, never the middle of a wall.
-function ledge(p: Point, body: Surface, side: number): Contact | undefined {
-  const pos = rotate(difference(p, body.after), -body.after.angle);
-  const local = { x: (side * body.width) / 2, y: body.height / 2 };
-  const normal = rotate({ x: side, y: 0 }, body.after.angle);
-  if (
-    Math.abs(pos.x - local.x - side * radius) > skin ||
-    local.y < pos.y ||
-    local.y - pos.y > 0.6 ||
-    Math.abs(normal.y) > 0.25
-  )
-    return;
-  return { id: body.id, local, normal };
+// A rounded cap can still roll off a corner after its foot has left the
+// deck. Only a real face below the foot can launch the next jump. Check
+// the same face at both ends of a rotating platform's step.
+function footing(p: Point, body: Surface) {
+  const cap = rotate(difference({ x: p.x, y: p.y - halfSegment }, body.before), -body.before.angle);
+  const width = body.width / 2,
+    height = body.height / 2;
+  const local = {
+    x: Math.max(-width, Math.min(width, cap.x)),
+    y: Math.max(-height, Math.min(height, cap.y)),
+  };
+  const { x, y } = difference(cap, local);
+  const distance = Math.sqrt(x * x + y * y);
+  if (Math.abs(distance - radius) > 0.002) return;
+  const bearing = { x: x / distance, y: y / distance };
+  const normal = rotate(bearing, body.before.angle);
+  if (normal.y < walkable) return;
+  const face = (x === 0 || y === 0) && rotate(bearing, body.after.angle).y >= walkable;
+  return { id: body.id, local, normal, face };
 }
 
 function approach(value: number, target: number, acceleration: number) {
@@ -122,19 +128,19 @@ export function travel(prev: Rider, input: TravelInput, surfaces: readonly Surfa
     (input.grip !== undefined && typeof input.grip !== "boolean")
   )
     throw new RangeError("Invalid travel input");
-  const support =
-    prev.support ??
-    (!prev.grip && prev.vy === 0 ? ground(prev, surfaces, 0.002, "before")?.contact : undefined);
-  const anchor = support ?? prev.grip;
-  const body = anchor && surfaces.find((s) => s.id === anchor.id && !s.sensor);
-  const carry = anchor && body ? motion(anchor, body) : { x: 0, y: 0 };
-  const hanging = !!(prev.grip && body && input.grip);
+  // A prior contact is a reason to probe, never a grant. Old grip and
+  // grace fields remain readable for compatibility and have no effect.
+  const candidate =
+    prev.support ?? (prev.vy === 0 ? ground(prev, surfaces, 0.002, "before")?.contact : undefined);
+  const body = candidate && surfaces.find((s) => s.id === candidate.id && !s.sensor);
+  const support = body && footing(prev, body);
+  const carry = support && body ? motion(support, body) : { x: 0, y: 0 };
   const walking = !!(support && body);
   const buffer = input.jump && !prev.held ? 8 : prev.buffer;
-  const jumped = buffer > 0 && (!!body || prev.grace > 0);
+  const jumped = buffer > 0 && !!support?.face;
   const target = input.axis * 5.4;
   const pace = walking ? approach(prev.pace, target, 30) : 0;
-  const carrierY = body ? carry.y / dt : prev.carrierY;
+  const carrierY = walking ? carry.y / dt : prev.carrierY;
   let vx = approach(prev.vx, target, 20),
     vy = prev.vy - 24 * dt;
   let lift = prev.lift;
@@ -147,9 +153,6 @@ export function travel(prev: Rider, input: TravelInput, surfaces: readonly Surfa
     const shift = difference(normal, support.normal);
     vx = (carry.x + radius * shift.x) / dt + normal.y * pace;
     vy = (carry.y + radius * shift.y) / dt - normal.x * pace;
-  } else if (hanging || (prev.grip && body && jumped)) {
-    vx = carry.x / dt;
-    vy = carrierY;
   }
   if (jumped) {
     lift = carrierY;
@@ -165,30 +168,19 @@ export function travel(prev: Rider, input: TravelInput, surfaces: readonly Surfa
   // A shape cast slides along a steep wall too. Stop the uphill component
   // at first contact instead of turning horizontal input into a wall climb.
   const steep = move.hits.find((h) => !h.sensor && h.ny < walkable && h.ny > 0 && h.nx * vx < 0);
-  if (steep && vy <= 0 && move.y > prev.y + 0.00001) {
+  if (steep && move.y > prev.y + Math.max(0, vy * dt) + 0.00001) {
     vx *= steep.time;
     move = sweep(prev, { x: vx * dt, y: vy * dt }, surfaces);
   }
+  const snap = prev.support && vy <= 0 && (walking || !buffer);
   const landing =
     jumped || (!walking && vy > 0)
       ? undefined
-      : ground(move, surfaces, prev.support && vy <= 0 ? 0.1 : walking ? skin : 0.002, "after");
-  let grip: Contact | undefined;
-  if (!landing && !jumped && input.grip) {
-    if (prev.grip && body) grip = ledge(move, body, Math.sign(prev.grip.local.x));
-    else if (vy <= 0) {
-      const hit = move.hits.find(
-        (h) => !h.sensor && Math.abs(h.ny) < 0.25 && input.axis * h.nx < 0,
-      );
-      const wall = hit && surfaces.find((s) => s.id === hit.id);
-      if (wall && hit) grip = ledge(move, wall, Math.sign(hit.nx));
-    }
-  }
+      : ground(move, surfaces, snap ? 0.1 : walking ? skin : 0.002, "after");
   const y = landing?.y ?? move.y;
-  if (grip || landing) {
+  if (landing) {
     lift = undefined;
-    if (!walking || grip) vy = carry.y / dt;
-    if (grip) vx = carry.x / dt;
+    if (!walking) vy = carry.y / dt;
   }
   for (const hit of move.hits) {
     if (hit.sensor) continue;
@@ -205,12 +197,11 @@ export function travel(prev: Rider, input: TravelInput, surfaces: readonly Surfa
     carry,
     displacement: { x: move.x - prev.x, y: y - prev.y },
     support: landing?.contact,
-    grip,
     held: input.jump,
     jumped,
     lift,
     carrierY,
-    grace: landing || grip ? 6 : jumped ? 0 : Math.max(0, prev.grace - 1),
+    grace: 0,
     buffer: jumped ? 0 : Math.max(0, buffer - 1),
   };
 }

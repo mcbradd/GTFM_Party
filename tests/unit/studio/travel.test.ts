@@ -108,7 +108,7 @@ test("J03 stale supports and forged grip, grace and landing records never supply
     assert(!next.jumped && !next.grip && !next.support && next.y < prev.y);
   }
   assert(!travel(planted, leap, [{ ...deck(), sensor: true }]).jumped);
-  const tilting = deck();
+  const tilting = deck(0, 0, 4);
   tilting.after = { ...tilting.before, angle: Math.PI / 4 };
   assert(!travel(planted, leap, [tilting]).jumped);
   for (const direction of [-1, 1]) {
