@@ -166,6 +166,35 @@ async function confirmExit(page) {
   await reach(page, button(page, "Leave room"));
 }
 
+// The browser can complete Escape's history traversal after Enter has
+// already started hosting. Hold that one real traversal until admission
+// to exercise the ordering deterministically on fast and slow devices.
+async function rapidHost(page) {
+  await reach(page, dev(page), "Shift+Tab");
+  await page.keyboard.press("Enter");
+  await page.evaluate(() => {
+    const go = history.go.bind(history);
+    history.go = (steps) => {
+      history.go = go;
+      window.finishMenuReturn = () =>
+        new Promise((resolve) => {
+          window.addEventListener("popstate", () => resolve(), { once: true });
+          go(steps);
+        });
+    };
+  });
+  await page.keyboard.press("Escape");
+  await reach(page, hostButton(page));
+  await page.keyboard.press("Enter");
+  await page.locator("#raceRoom output").filter({ hasText: "Share code" }).waitFor();
+  await page.evaluate(() => window.finishMenuReturn());
+  await expect(page.locator("#roomExit[open]")).toHaveCount(0, { timeout: 500 });
+  await page.goBack();
+  await expect(button(page, "Stay")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(button(page, "Settings")).toBeFocused();
+}
+
 async function match(sha, pointer) {
   const pages = await Promise.all(
     Array.from({ length: 6 }, async () => {
@@ -192,7 +221,7 @@ async function match(sha, pointer) {
   const [host, ...guests] = pages;
   await explore(host, pointer);
   if (pointer) await hostButton(host).click();
-  else await host.keyboard.press("Enter");
+  else await rapidHost(host);
   const status = host.locator("#raceRoom output[aria-live=polite]");
   await status.filter({ hasText: "Share code" }).waitFor();
   const invite = (await status.innerText()).split(" ")[2];
