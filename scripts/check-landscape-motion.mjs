@@ -324,7 +324,8 @@ try {
     assert(!racers[0].gripping && position(0).y > at);
   });
   check(243, function bareFeatures({ position, run, racers }) {
-    run(330, (i) => (position(i).x < [170, 290, 408][i % 3] ? right : {}));
+    // Jump over the raised lip before walking to the village.
+    run(330, (i, t) => (position(i).x < [170, 290, 408][i % 3] ? { ...right, jump: t === 75 } : {}));
     const floor = position(0).y;
     run(480, (i, t) => {
       assert(!racers[i].gripping && floor - position(i).y < 90);
@@ -365,7 +366,8 @@ try {
   check(3, sharedVillage);
   check(243, function roofContact({ run, position, racers, build }) {
     // Fly above the same roof, then let all six land and only alternate seats drop.
-    run(320, (i) => (position(i).x < 298 + i * 2 ? right : {}));
+    // Jump over the raised lip before walking to the village.
+    run(320, (i, t) => (position(i).x < 298 + i * 2 ? { ...right, jump: t === 75 } : {}));
     run(25);
     for (const [i, tool] of ["helicopter", "drone", "wing", "fan", "jetpack", "balloon"].entries())
       build(i, `equip ${tool}`);
