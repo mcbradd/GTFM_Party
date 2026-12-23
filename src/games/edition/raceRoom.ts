@@ -89,7 +89,7 @@ export function raceRoom(
         <span class="joinRoom"><input aria-label="Room code" maxlength="6" placeholder="Code" required pattern="[A-Za-z]{6}|[0-9]{4}"
           title="4 digits for Sandbox or 6 letters for a match" autocapitalize="characters" spellcheck="false" autocomplete="off">
         <button>Join</button><button type="submit" id="watchRoom" formnovalidate>Watch</button></span>
-        <p class="homeNote">Watch a friend’s race or choose Demo to watch six CPUs. Camera icons mark the racers in view.</p>
+        <p class="homeNote">Watch a friend’s race or choose Demo to watch six CPUs. Camera icons mark the racers Demo follows.</p>
       </div>
       <div class="homeExplore">
         <h3>Explore</h3>
@@ -634,12 +634,13 @@ export function raceRoom(
     e.preventDefault();
     if (active || closed || peer) return;
     const code = input.value.toUpperCase();
-    watching = (e.submitter as HTMLButtonElement | null)?.id === "watchRoom";
-    if (watching && !/^[A-Z]{6}$/.test(code)) {
+    const wantsWatch = (e.submitter as HTMLButtonElement | null)?.id === "watchRoom";
+    if (wantsWatch && !/^[A-Z]{6}$/.test(code)) {
       input.focus();
       help.textContent = "Enter the six letters from P1 to watch a match.";
       return;
     }
+    watching = wantsWatch;
     connect(code, false);
   };
   const code = query.get("code");
