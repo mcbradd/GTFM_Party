@@ -159,25 +159,25 @@ html:not([data-reduced-motion]) #displayTitle span {
   }
 }
 
-#displaySettings .soundSettings {
+#displaySettings :is(.soundSettings, .controlSettings) {
   min-inline-size: 0;
   margin: 1em 0;
   padding: 0.4em 0.65em;
   border: 2px solid var(--teal);
   border-radius: 12px;
 }
-#displaySettings .soundSettings legend {
+#displaySettings :is(.soundSettings, .controlSettings) legend {
   color: var(--teal);
   padding: 0 0.3em;
 }
-#displaySettings .soundSettings label {
+#displaySettings :is(.soundSettings, .controlSettings) label {
   gap: 0;
   min-height: 44px;
   margin: 0.25em 0;
   cursor: pointer;
   font-variant-numeric: tabular-nums;
 }
-#displaySettings .soundSettings input {
+#displaySettings :is(.soundSettings, .controlSettings) input {
   cursor: pointer;
   max-width: 100%;
   margin: 0;
@@ -192,6 +192,34 @@ html:not([data-reduced-motion]) #displayTitle span {
 }
 #displaySettings input[type="checkbox"] {
   width: 44px;
+}
+#displaySettings .controlSettings input {
+  flex: none;
+}
+#displaySettings .controlSettings label:has(input[type="checkbox"]) {
+  display: grid;
+  grid-template-columns: 1fr 44px;
+  gap: 0.3em;
+}
+#displaySettings .controlSettings select {
+  width: 6em;
+}
+#displaySettings .controlSettings [name="command"] {
+  width: 8.5em;
+}
+#displaySettings .controlSettings [name="key"] {
+  width: 4em;
+}
+#displaySettings .controlSettings button {
+  width: 100%;
+  margin-bottom: 0.35em;
+}
+#displaySettings .controlPrompt {
+  color: var(--teal);
+}
+#displaySettings button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 #soundCaption:not(:empty) {
   align-self: center;
