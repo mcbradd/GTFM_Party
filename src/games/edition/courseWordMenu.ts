@@ -1,5 +1,5 @@
 import { toolNames } from "./raceTools";
-import { coursePiece, describe, raceSuggestions, rejectedModifier, UnknownWord } from "./words";
+import { coursePiece, describe as parseNoun, raceSuggestions, rejectedModifier, UnknownWord } from "./words";
 import { painter } from "./draw";
 import type { Prop } from "./river";
 
@@ -107,7 +107,7 @@ export function courseWordMenu(
     show();
     input.setAttribute("aria-invalid", "true");
     try {
-      const idea = describe(input.value, target());
+      const idea = parseNoun(input.value, target());
       if (crossing && coursePiece(input.value)) {
         const range = rejectedModifier(input.value, idea.word, undefined, crossing);
         if (range) {
