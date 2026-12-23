@@ -49,6 +49,18 @@ try {
     }),
   );
   assert.deepEqual(ids.sort(), ["P2", "P3", "P4", "P5", "P6"]);
+  // Lose the host and every secondary channel together. No cohort can
+  // confirm the last cursor, even when all five guest tabs survive.
+  await Promise.all(
+    guests.map((p) =>
+      p.evaluate(() => {
+        const send = RTCDataChannel.prototype.send;
+        RTCDataChannel.prototype.send = function (bytes) {
+          if (this.label !== "race-standby-v1") return send.call(this, bytes);
+        };
+      }),
+    ),
+  );
   const seed = await host.innerText("#inspectTerrain");
   const field = guests[0].getByLabel("Your crossing");
   await field.fill("draftcanary");
