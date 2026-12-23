@@ -19,7 +19,7 @@ test("the exact release gate includes design before unit and fails on a detector
     pkg.scripts.design,
     "impeccable detect --github README.md docs/welcome index.html src",
   );
-  const pin = "4.13.8";
+  const pin = "4.13.16";
   const lock = JSON.parse(read("package-lock.json")).packages;
   assert.equal(pkg.devDependencies.impeccable, pin);
   assert.equal(lock[""].devDependencies.impeccable, pin);
