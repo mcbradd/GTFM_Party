@@ -35,14 +35,12 @@ test("G09 72 grip decisions rotate by contest and phase tick independently of ho
         assert(result);
         assert.deepEqual(result.accepted, [batch[lead]]);
         wins[result.accepted[0].seat]++;
-        const losers = seats
-          .slice(1)
-          .map((n) => ({
-            seat: (lead + n) % 6,
-            seq: 1,
-            reason: "claimed",
-            winner: { seat: lead, seq: 1 },
-          }));
+        const losers = seats.slice(1).map((n) => ({
+          seat: (lead + n) % 6,
+          seq: 1,
+          reason: "claimed",
+          winner: { seat: lead, seq: 1 },
+        }));
         assert.deepEqual(result.refused, losers);
         cases++;
       }
