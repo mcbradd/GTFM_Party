@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+559.1** · [3a22958](https://github.com/mcbradd/GTFM_Party/commit/3a2295886e4f69248bcfe3d3c782b63393fb802c) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51240172909) · Built 2026-12-23T03:43:17.388Z
+Verified **v0.1.2+560.1** · [49b3a42](https://github.com/mcbradd/GTFM_Party/commit/49b3a420042536225215c1cc37afd8d23cc4d291) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51242030932) · Built 2026-12-23T03:55:42.790Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
-| 2026-12-23 | [3a22958](https://github.com/mcbradd/GTFM_Party/commit/3a2295886e4f69248bcfe3d3c782b63393fb802c) | Explain first-finish rankings in the generated Race lobby (&#35;3 H05) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [37bfa94](https://github.com/mcbradd/GTFM_Party/commit/37bfa9420247fc1ba05793955cca7d94315d9be4) | Require finish-time rankings without retired lobby vocabulary (&#35;3 H05) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [f16da91](https://github.com/mcbradd/GTFM_Party/commit/f16da919da42e3bed2b1b3d99c49b896d4bde541) | Assign client-side style integration without changing room rules (&#35;3 H19) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [11bba93](https://github.com/mcbradd/GTFM_Party/commit/11bba9330600036df708d5c0ab21db91b3934f03) | Preserve whole room codes and validate before connecting (&#35;3 H06a) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [8fe10fb](https://github.com/mcbradd/GTFM_Party/commit/8fe10fb4e16926449b1eb01874b80058555937e4) | Show six racers using a typed bridge before joining Race (&#35;3 H03) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [49b3a42](https://github.com/mcbradd/GTFM_Party/commit/49b3a420042536225215c1cc37afd8d23cc4d291) | Log archived integrated topics and remaining exclusions (&#35;3 R06) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [1f7329b](https://github.com/mcbradd/GTFM_Party/commit/1f7329b1980c88d1e4fafde0d63406594d98f4ee) | Enable GTFM&#95;Party and Chibinauts in one shared room and explain reconnects (&#35;3 H19) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [fa3f499](https://github.com/mcbradd/GTFM_Party/commit/fa3f499ecfc58bdfd59b3a050826e6c43cb8c24c) | Check presentation reset and alternate three of six clients in the hosted proof (&#35;3 H19) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [fc6b509](https://github.com/mcbradd/GTFM_Party/commit/fc6b50933a3aafcaa4dc9b47090d4dab51d213c8) | Reserve rejoining seats, require role confirmation and protect opening map (&#35;3 H06b) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [b0ffcfb](https://github.com/mcbradd/GTFM_Party/commit/b0ffcfbdc6e88a26c3f5cb1f4ab41a70e30726f1) | Reproduce interrupted admission, changed preferences and early role packets (&#35;3 H06b) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
