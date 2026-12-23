@@ -156,19 +156,50 @@
 #raceRoom.home:has(form:not([hidden])) #leaveRoom {
   display: none;
 }
+#raceRoom.home #devPanel summary {
+  color: var(--sea);
+}
+#raceRoom.home .homeHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1em;
+}
+#raceRoom.home .homeHead h2 {
+  margin: 0;
+}
 #raceRoom.home .homeTools {
   justify-content: center;
-  margin-top: 0.45em;
+  max-width: 100%;
+}
+#raceRoom.home .homeHead:has(#devPanel[open]) .homeTools {
+  flex-basis: 100%;
+}
+#raceRoom.home .homeHead :is(#homeSettings, #devPanel summary) {
+  text-decoration: none;
+  border: 1px solid var(--rule);
+  border-radius: 7px;
+  padding: 0.55em 0.82em;
+}
+#raceRoom.home .homeHead #devPanel[open] summary {
+  margin: 0 auto 0.5em;
+  width: fit-content;
+}
+@media (max-width: 760px) {
+  #raceRoom.home .homeHead {
+    justify-content: center;
+    gap: 0.36em;
+  }
+  #raceRoom.home .homeHead h2 {
+    flex-basis: 100%;
+  }
 }
 #raceRoom.home #devPanel {
   border: 0;
   padding: 0;
   margin: 0;
   max-width: 100%;
-}
-#raceRoom.home #devPanel summary {
-  padding: 0.75em 0.5em;
-  color: var(--sea);
 }
 #raceRoom.home #devPanel[open] {
   flex: 1 0 100%;
@@ -304,14 +335,25 @@ html[data-high-contrast] #raceRoom.home {
   }
 }
 @media (min-width: 520px) and (max-height: 500px) {
-  #raceRoom.home:has(.raceCover) h2,
+  #raceRoom.home:has(.raceCover) .homeHead,
   #raceRoom.home .raceCover {
     display: inline-block;
     vertical-align: middle;
     margin: 0 0 10px;
   }
-  #raceRoom.home:has(.raceCover) h2 {
+  #raceRoom.home:has(.raceCover) .homeHead {
     width: 39%;
+  }
+  #raceRoom.home .homeTools {
+    font-size: 0.9em;
+    gap: 0.35em;
+    margin-top: 0.36em;
+  }
+  #raceRoom.home .homeHead :is(#homeSettings, #devPanel summary) {
+    padding-inline: 0.4em;
+  }
+  #raceRoom.home:has(.raceCover) .homeHead:has(#devPanel[open]) {
+    width: 100%;
   }
   #raceRoom.home .raceCover {
     width: 59%;

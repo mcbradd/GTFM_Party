@@ -24,6 +24,14 @@ export function prepareHome(room: HTMLDialogElement) {
   prepareExplore(room, sceneSlots());
   bindHomeNavigation(room, settings, dev);
   tools.append(dev);
+  const heading = room.querySelector("h2");
+  if (heading) {
+    const head = document.createElement("div");
+    head.className = "homeHead";
+    heading.before(head);
+    head.append(heading, tools);
+  }
+  room.querySelector("form button")?.setAttribute("autofocus", "");
   showCover(room);
   dev.addEventListener("toggle", () => {
     if (dev.open) dev.scrollIntoView({ block: "nearest" });
