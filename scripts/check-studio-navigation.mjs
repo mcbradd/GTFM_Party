@@ -115,6 +115,22 @@ try {
     await page.goBack();
     await expect(page).toHaveURL(before.href);
   }
+  // H04b owns history as soon as admission hides the form. Simulate that
+  // synchronous boundary without connecting a peer or relying on its protocol.
+  await page.goto(site.href);
+  await dev.tap();
+  await expect(page.locator("#devPanel[open]")).toBeVisible();
+  await page.evaluate(() => {
+    document.querySelector("#devPanel").open = false;
+    document.querySelector("#raceRoom form").hidden = true;
+    history.replaceState({ session: true }, "", "#admitted");
+  });
+  await settings.tap();
+  await expect(size).toBeVisible();
+  await page.getByRole("button", { name: "Cancel" }).tap();
+  await expect(settings).toBeFocused();
+  await expect(page).toHaveURL(new URL("#admitted", site).href);
+  assert.deepEqual(await page.evaluate(() => history.state), { session: true });
   assert.deepEqual(peers, []);
   assert.deepEqual(errors, []);
   console.log("H04a", sha, "Back, Forward, Escape, drafts, saved settings and direct links passed");
