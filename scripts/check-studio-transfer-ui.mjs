@@ -55,6 +55,61 @@ try {
     sha,
     "export, private-key exclusion, preview, cancellation and future file refusal passed",
   );
+  // A real shared course, one collision and a source-only reply. Keep the
+  // destination proof separate from the archive, even after a reload.
+  const pins = "gtfm.course-studio.1.pinned";
+  const slot = "gtfm.course-studio.1.slot0";
+  const proof = "chibinauts.fieldbook.2.proof0.0";
+  const course = "#race=7.%5B6%2Cnull%2C%5B%5D%2Cfalse%2C0%5D";
+  const transfer = {...file, buffer:Buffer.from(JSON.stringify({
+    ...parsed,
+    records: [...parsed.records,{kind:"scene",key:slot,raw:JSON.stringify({format:"shared-race-link",title:"First crossing",course})}]
+  }))};
+  const dst = await browser.newPage({viewport:{width:360,height:780},hasTouch:true});
+  dst.on("pageerror", (error)=>errors.push(error.message));
+  await dst.goto(new URL("?library=studio",site).href);
+  await dst.evaluate(key=>localStorage.setItem(key,JSON.stringify(["plank"])), pins);
+  const selector = dst.getByLabel("Preview progress file");
+  const choice=dst.locator("#transferPreview select");
+  const apply=dst.getByRole("button",{name:"Apply import"});
+  const review = dst.getByRole("button",{name:"Review import"});
+  const info=dst.locator("#transferStatus");
+  await selector.setInputFiles(transfer);
+  await expect(review).toBeDisabled();
+  await choice.selectOption("both");
+  await review.click();
+  await dst.getByRole("button",{name:"Back to choices"}).click();
+  assert.deepEqual(await dst.evaluate(()=>({...localStorage})),{[pins]:'["plank"]'});
+  await review.click();
+  await dst.evaluate(key=>localStorage.setItem(key,'["cork"]'),pins);
+  await apply.click();
+  await expect(info).toContainText(/changed/i);
+  assert.deepEqual(await dst.evaluate(()=>({...localStorage})),{[pins]:'["cork"]'});
+  await selector.setInputFiles(transfer);
+  await choice.selectOption("both");
+  await review.click();
+  await apply.click();
+  await expect(info).toContainText("Import complete");
+  await dst.reload();
+  const data=await dst.evaluate(()=>({...localStorage}));
+  assert.equal(data[proof],undefined);
+  assert.equal(data["gtfm.transfer.1.proof0.0"],"[3758]");
+  assert.equal(data["gtfm.transfer.1.pending"],undefined);
+  assert.deepEqual(JSON.parse(data[pins]),["cork","log","iron drum"]);
+  assert.equal(JSON.parse(data[slot]).course,course);
+  await selector.setInputFiles(transfer);
+  await expect(dst.locator("#transferPreview")).toContainText("Already saved");
+  await expect(review).toBeDisabled();
+  await dst.getByRole("link",{name:"Main menu"}).click();
+  await dst.locator("#homeSettings").click();
+  await dst.getByRole("combobox",{name:"Presentation",exact:true}).selectOption("Chibinauts");
+  await dst.getByRole("button",{name:"Apply",exact:true}).click();
+  await dst.getByRole("link",{name:"First crossing"}).click();
+  await expect(dst.locator("p[role=status]")).toContainText("Shared course");
+  await expect(dst.locator("html")).toHaveAttribute("data-presentation","Chibinauts");
+  assert.equal(new URL(dst.url()).hash,course);
+  assert.deepEqual(errors,[]);
+  console.log("H24",sha,"choice, cancel, stale refusal, keep both, archival time, repeat import, replay passed");
 } finally {
   await browser.close();
   await server?.close();
