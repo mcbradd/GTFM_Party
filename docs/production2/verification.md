@@ -21,6 +21,17 @@ Use focused checks for simultaneous first arrivals, the final inclusive tick and
 
 Investigate failed runs using the reported round and assertion. Distinguish connection failures from gameplay failures. Fix forward and repeat the affected interaction unattended. Keep physical devices and subjective experience separate from browser evidence.
 
+### Room recovery and compatibility
+
+Use the target site's build.json to set SITE to its base URL and RELEASE_SHA to its deployment sha. Pass RELEASE_UPSTREAM from the upstream field for the extension match. A client must load the exact deployment bundle. Invitations bind to the shared source. Repeat admission in both directions when that contract changes. The compatibility publisher owns its shell, release automation and default appearance. Its game source comes from main.
+
+Run the relevant scripts serially with Node to avoid competing for browser time.
+
+* [Guest](../../scripts/check-studio-guest.mjs) covers explicit departure, connection loss, silence, return before expiry, review, Resume, closed claims and watching through settlement.
+* [Standby](../../scripts/check-studio-standby.mjs) checks all ten guest connections and replaces the returning seat's links. A backup connection grants no input authority.
+* [Stop](../../scripts/check-studio-stop.mjs) checks that five survivors recover the same course without exposing the invitation, awarding a finish or saving private text. The maximum interruption is 13 seconds.
+* [Touch](../../scripts/check-studio-touch.mjs) covers cancellation, focus changes and navigation. [Gamepad](../../scripts/check-studio-gamepad.mjs) uses simulated devices. Run the [keyboard and pointer checks](../../scripts/check-studio-access.mjs) separately.
+
 ### Round maps
 
 Follow the [landscape contract and audit](landscape.md). Release runs the following checks against the release source before deployment.

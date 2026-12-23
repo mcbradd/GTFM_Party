@@ -122,6 +122,10 @@ Start with the advertised main revision and [public identity](https://mcbradd.gi
 
 * [3942eed1](https://github.com/mcbradd/GTFM_Party/actions/runs/51257428114) passed [release](https://github.com/mcbradd/GTFM_Party/actions/runs/51257243314), hosted match, photos, CodeQL and steward. A second public match with CHECK_SETTLEMENT=1 held back P6 in each of six rounds, refused forged or stale acknowledgements, confirmed all six final agreements and reached rematch. Public checks covered guest replay, late Watch, broken cursor rejection, keyboard-only and pointer switching with six users, cancellation and leave. A local two-root comparison reproduced rejection of the same source with different deployment IDs. Binding admission to the shared release let either site host six players and Watch. Verify both published roots after the compatibility deployment.
 
+* [63447e9e](https://github.com/mcbradd/GTFM_Party/actions/runs/51258722192) and the [9057b8a5 extension](https://github.com/mcbradd/Chibinauts/actions/runs/51259052406) accepted one another's rooms. Both served the five library screens, transfer, replay and all 20 checked routes. Eight six-player rooms agreed on Atlas. Flag run recorded 3,590 ticks on each site. The extension's eight-client test passed but the subsequent match expected the deployment ID in a shared invitation and failed.
+
+* [7951dd10](https://github.com/mcbradd/GTFM_Party/actions/runs/51261154547) passed the [release](https://github.com/mcbradd/GTFM_Party/actions/runs/51261003813), photos, match, CodeQL and steward. [6cc0f847](https://github.com/mcbradd/Chibinauts/actions/runs/51261176728) passed sync, build, promotion, deployment and live verification, including both Watch arrivals and reconnect. Both ran six rounds and reached rematch. Source, tests, runtime assets, scripts, shared Vite config and package files compared equal. The primary and extension checkouts both advanced to their verified tips.
+
 These are generated Race results. Rotating Make & Race, the content catalogue and the ten release judgments are open.
 
 ## Next check
