@@ -17,6 +17,15 @@ function read(): SeedPreference {
   }
 }
 
+export function openingPolicy(replay?: number) {
+  if (replay !== undefined) return { policy: "Replay", seed: replay } as const;
+  const { seed, locked } = read();
+  return {
+    policy: locked ? "Locked" : seed === undefined ? "Draw" : "Next",
+    seed: seed ?? null,
+  } as const;
+}
+
 function write(preference: SeedPreference) {
   try {
     if (preference.seed === undefined && !preference.locked) localStorage.removeItem(key);

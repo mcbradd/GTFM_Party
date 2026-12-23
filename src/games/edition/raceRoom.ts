@@ -3,7 +3,8 @@ import { prepareHome } from "../../ui/home";
 import Peer, { type DataConnection } from "peerjs";
 import { devPanel, type MatchSettings, validSettings } from "./devPanel";
 import { portraitTest } from "./landscape";
-import { takeMapSeed } from "./mapSeed";
+import { openingPolicy, takeMapSeed } from "./mapSeed";
+import { acceptsInvitation, confirmsStart, type Invitation, invitationText } from "./admission";
 import { replayProfile } from "./raceLink";
 import { isCourseProfile, legacyRoomMap } from "./terrain";
 import { names, portrait } from "./millwater";
@@ -102,6 +103,7 @@ export function raceRoom(
     </form>
     <label id="roomAtlas" hidden>Atlas route <select aria-label="Atlas route"></select></label>
     <output aria-live="polite"></output><button id="startRoom" hidden>Start match</button>
+    <p id="invitationRules" class="homeNote" hidden></p>
     <p id="roomHelp" aria-live="polite"></p>
     <a id="retryRoom" href="?online" hidden>Try again</a> <a id="leaveRoom" href="?party">Other modes</a>
     <div class="homeTools"><button id="homeSettings" type="button">Settings</button></div>`;
@@ -112,6 +114,11 @@ export function raceRoom(
   const output = dialog.querySelector("output")!;
   const input = dialog.querySelector("input")!;
   const help = dialog.querySelector<HTMLElement>("#roomHelp")!;
+  const rules = dialog.querySelector<HTMLElement>("#invitationRules")!;
+  function showRules(facts: Invitation) {
+    rules.textContent = invitationText(facts);
+    rules.hidden = false;
+  }
   const retry = dialog.querySelector<HTMLAnchorElement>("#retryRoom")!;
   const leave = dialog.querySelector<HTMLAnchorElement>("#leaveRoom")!;
   leave.href = options.home ?? "?party";
@@ -279,6 +286,8 @@ export function raceRoom(
   }
   let hostSettings: MatchSettings | undefined;
   const replay = replayProfile(location.hash);
+  let invitation: Invitation | undefined;
+  const changedRules = "Room rules changed. Return to the menu and reconnect.";
   function firstMap() {
     return takeMapSeed({ replay, route: routeIndex >= 0 ? legacyRoomMap(seed) : undefined });
   }
@@ -301,7 +310,9 @@ export function raceRoom(
   start.onclick = () => {
     if (seat !== 0 || closed || active) return;
     const humans = [0, ...wires.keys()];
-    if (!hostSettings) return;
+    if (!hostSettings || !invitation) return;
+    const opening = openingPolicy(replay);
+    if (opening.policy !== invitation.policy || opening.seed !== invitation.seed) return fail(changedRules);
     for (const [id, { timer }] of reservations) {
       clearTimeout(timer);
       seatKeys.delete(id);
@@ -310,6 +321,7 @@ export function raceRoom(
     reservations.clear();
     setRoute(selectedRoute());
     const settings = { ...hostSettings, mapSeed: firstMap() };
+    if (!confirmsStart(invitation, settings)) return fail(changedRules);
     beginPacket = ["begin", humans, settings, seed, routeIndex];
     send(beginPacket);
     for (const wire of observers) if (wire.open) wire.send(beginPacket);
@@ -323,6 +335,12 @@ export function raceRoom(
     if (host) {
       hostSettings = sandbox ? sandboxSettings : panel.read(replay === undefined);
       if (!hostSettings) return;
+      invitation = {
+        mode: sandbox ? "Sandbox" : "Race", watching: false, seats: 1, build: __BUILD__.sha,
+        shareItems: hostSettings.shareItems,
+        ...(sandbox ? { policy: "Room" as const, seed: null } : openingPolicy(replay)),
+      };
+      showRules(invitation);
     }
     panel.lock(host && !sandbox);
     seed = parseInt(code, 36) % 65536;
@@ -344,6 +362,7 @@ export function raceRoom(
     peer = p;
     function report() {
       const n = wires.size + 1;
+      if (invitation) showRules({ ...invitation, seats: n });
       const audience = observers.size ? " · " + observers.size + " watching" : "";
       output.textContent = "Share code " + code + " · P1 · " + n + "/6" + audience;
       send(["count", n, observers.size]);
@@ -357,7 +376,12 @@ export function raceRoom(
       let observer = false;
       let pendingReplay = false;
       let disconnectTimer: ReturnType<typeof setTimeout>;
+      let offered: Invitation | undefined;
+      let confirmation: ReturnType<typeof setTimeout> | undefined;
+      let admitted = false;
       const lost = () => {
+        clearTimeout(confirmation);
+        offered = undefined;
         clearTimeout(disconnectTimer);
         if (closed) return;
         if (!host) {
@@ -415,6 +439,26 @@ export function raceRoom(
           wires.set(0, wire);
           return;
         }
+        const revision = typeof wire.metadata === "string" ? wire.metadata : wire.metadata?.revision;
+        if (revision !== __BUILD__.sha || !invitation) {
+          reject(mismatch);
+          if (!sandbox) void versionHelp("host");
+          return;
+        }
+        if (sandbox && wire.metadata?.watch === true) return reject("Use Join for a sandbox.");
+        offered = { ...invitation, seats: wires.size + 1, watching: wire.metadata?.watch === true };
+        wire.send(["rules", offered]);
+        confirmation = setTimeout(() => {
+          offered = undefined;
+          wire.close();
+        }, 12000);
+      });
+      function reject(reason: string) {
+        wire.send(["reject", reason, __BUILD__.sha]);
+        setTimeout(() => wire.close(), 500);
+      }
+      function admit() {
+        if (!wire.open || closed || peer !== p) return;
         if (wire.metadata?.watch === true) {
           const reason =
             wire.metadata.revision !== __BUILD__.sha
@@ -438,17 +482,6 @@ export function raceRoom(
             wire.send(beginPacket);
             for (const packet of history) wire.send(packet);
           } else report();
-          return;
-        }
-        function reject(reason: string) {
-          wire.send(["reject", reason, __BUILD__.sha]);
-          setTimeout(() => wire.close(), 500);
-        }
-        const revision =
-          typeof wire.metadata === "string" ? wire.metadata : wire.metadata?.revision;
-        if (revision !== __BUILD__.sha) {
-          reject(mismatch);
-          if (!sandbox) void versionHelp("host");
           return;
         }
         const token = wire.metadata?.token;
@@ -489,10 +522,20 @@ export function raceRoom(
           for (const packet of history) wire.send(packet);
           wire.send(["caught-up"]);
         } else report();
-      });
+      }
       wire.on("data", (raw) => {
         if (closed || !Array.isArray(raw) || raw.length > 10) return;
         if (host) {
+          if (offered) {
+            clearTimeout(confirmation);
+            const offer = offered;
+            offered = undefined;
+            if (raw.length !== 2 || raw[0] !== "acceptRules" ||
+              !acceptsInvitation(raw[1], offer) ||
+              raw[1].seats !== offer.seats || raw[1].shareItems !== offer.shareItems ||
+              raw[1].policy !== offer.policy || raw[1].seed !== offer.seed) return reject(changedRules);
+            return admit();
+          }
           if (observer || wires.get(id) !== wire) return;
           if (pendingReplay) {
             if (raw[0] === "caught-up") pendingReplay = false;
@@ -512,6 +555,21 @@ export function raceRoom(
           if (raw[1] === mismatch || raw[1] === "Refresh to match the host version.")
             void versionHelp("rejected", raw[2]);
           else fail(String(raw[1]).slice(0, 80));
+        } else if (raw[0] === "rules") {
+          if (invitation || !acceptsInvitation(raw[1], {
+            build: __BUILD__.sha, mode: sandbox ? "Sandbox" : "Race", watching,
+          })) return fail(changedRules);
+          const facts = raw[1];
+          invitation = facts;
+          showRules(facts);
+          // Leave the rules visible before the last seat can trigger automatic Ready.
+          confirmation = setTimeout(() => {
+            if (closed || !wire.open || peer !== p) return;
+            admitted = true;
+            wire.send(["acceptRules", facts]);
+          }, 1000);
+        } else if (!admitted || !invitation) {
+          fail(changedRules);
         } else if (raw[0] === "watch" && watching) {
           clearTimeout(deadline);
           output.textContent = "Watching " + code + " · Waiting for P1";
@@ -532,6 +590,8 @@ export function raceRoom(
         } else if ((seat > 0 || watching) && raw[0] === "count" && Number.isInteger(raw[1])) {
           const audience =
             Number.isInteger(raw[2]) && raw[2] > 0 ? " · " + raw[2] + " watching" : "";
+          if (raw[1] < 1 || raw[1] > 6) return fail(changedRules);
+          showRules({ ...invitation, seats: raw[1] });
           output.textContent =
             "Room " +
             code +
@@ -549,6 +609,7 @@ export function raceRoom(
           (sandbox || watching || raw[1].includes(seat)) &&
           validSettings(raw[2])
         ) {
+          if (!confirmsStart(invitation, raw[2])) return fail(changedRules);
           clearTimeout(deadline);
           if (sandbox) launch([0], sandboxSettings);
           else {
