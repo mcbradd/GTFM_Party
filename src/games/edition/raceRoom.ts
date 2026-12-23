@@ -267,6 +267,18 @@ export function raceRoom(
     for (const wire of observers) if (wire.open) wire.send(packet);
   }
 
+  // A silent or inconsistent receipt cannot hold an otherwise live room
+  // forever. Retire only that connection, using the normal seat reservation
+  // and authenticated replay path to restore the player's decision.
+  const resultTimers = new Map<DataConnection, ReturnType<typeof setTimeout>>();
+  function clearResultTimer(wire: DataConnection) {
+    cancelTimer(resultTimers.get(wire));
+    resultTimers.delete(wire);
+  }
+  function awaitResult(wire: DataConnection) {
+    clearResultTimer(wire);
+    resultTimers.set(wire, later(() => wire.close(), seatHoldMs));
+  }
   function acknowledge(seat: number, generation: number, cursor: unknown) {
     const receipt = journal?.acknowledge(seat, generation, cursor);
     if (!receipt) return;
@@ -294,7 +306,10 @@ export function raceRoom(
       const diff = journal.append(packet);
       if (!diff) return fail("Race replay stopped. Start a new room.");
       broadcastRace(diff);
-      if (journal.provisional) acknowledge(0, generations[0], journal.cursor);
+      if (journal.provisional) {
+        for (const wire of wires.values()) awaitResult(wire);
+        acknowledge(0, generations[0], journal.cursor);
+      }
       return true;
     }
     for (const wire of wires.values()) if (wire.open) wire.send(packet);
@@ -499,6 +514,7 @@ export function raceRoom(
       let accept: ReturnType<typeof eventReceiver<boolean | void>> | undefined;
       let count: number | undefined;
       const lost = () => {
+        clearResultTimer(wire);
         cancelTimer(confirmation);
         offered = undefined;
         cancelTimer(disconnectTimer);
@@ -770,6 +786,7 @@ export function raceRoom(
             }
             cancelTimer(confirmation);
             wire.send(["resume", pendingReplay]);
+            if (!observer && journal?.provisional) awaitResult(wire);
             pendingReplay = undefined;
             return;
           }
@@ -788,7 +805,10 @@ export function raceRoom(
             return;
           }
           if (active && !sandbox && raw.length === 2 && raw[0] === "finishAck") {
-            acknowledge(id, member, raw[1]);
+            if (journal?.provisional && journal.matches(raw[1])) {
+              clearResultTimer(wire);
+              acknowledge(id, member, raw[1]);
+            }
             return;
           }
           if (active) {
