@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import test from "node:test";
 import pkg from "../../../../package.json" with { type: "json" };
 import { listed, stewardSummary, summaryLine } from "../../../../scripts/contributions.ts";
+import { checkInventory } from "../../../../scripts/studio/checksManifest.ts";
 
 const read = (path: string) => readFileSync(path, "utf8").replaceAll("\r\n", "\n");
 
@@ -50,6 +52,15 @@ test("the exact release gate includes design before unit and fails on a detector
   assert.match(bad.stdout, /probe\.css/);
 });
 
+function verifyWorkflow(file: string, source: string, digest: string) {
+  // Use the reviewed C05 pins before extracting fields from those exact YAML layouts.
+  assert.equal(
+    createHash("sha256").update(source).digest("hex"),
+    digest,
+    "workflow drift in " + file,
+  );
+}
+
 test("trusted checks keep the exact event, action pins, cache and deployment chain", () => {
   const workflow = (id: string) => read(`.github/workflows/${id}.yml`);
   const pins = new Set([
@@ -60,18 +71,60 @@ test("trusted checks keep the exact event, action pins, cache and deployment cha
     "actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
     "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
   ]);
-  for (const [id, jobs] of Object.entries({
-    pages: 1,
-    studio: 3,
-    boards: 1,
-    contributions: 1,
-    audit: 1,
-  })) {
+  const { workflows } = checkInventory();
+  const expected = {
+    pages: {
+      events: ["push", "pull_request", "workflow_dispatch"],
+      nodes: 1,
+      jobs: { build: [], deploy: ["pages", "id-token"] },
+    },
+    studio: {
+      events: ["issue_comment"],
+      nodes: 4,
+      jobs: {
+        assign: ["issues"],
+        validate: [],
+        publish: ["contents", "issues", "actions"],
+        verify: [],
+      },
+    },
+    boards: {
+      events: ["issue_comment"],
+      nodes: 1,
+      jobs: { validate: [], publish: ["contents", "pull-requests", "actions"] },
+    },
+    contributions: {
+      events: ["workflow_run", "schedule", "workflow_dispatch"],
+      nodes: 1,
+      jobs: { reconcile: ["actions", "contents", "pull-requests", "issues"] },
+    },
+    audit: { events: ["workflow_dispatch"], nodes: 1, jobs: { compare: [] } },
+    "online-match": {
+      events: ["workflow_run", "workflow_dispatch"],
+      nodes: 1,
+      jobs: { match: [] },
+    },
+  };
+  assert.equal(Object.keys(workflows).length, Object.keys(expected).length);
+  for (const [id, { events, nodes, jobs }] of Object.entries(expected)) {
+    const file = id + ".yml";
+    const pinned = workflows[file];
     const yaml = workflow(id);
+    verifyWorkflow(file, yaml, pinned.digest);
+    assert.deepEqual(pinned.events, events, file);
+    assert.deepEqual(pinned.jobs, Object.keys(jobs), file);
+    const [defaults, steps] = yaml.split("\njobs:\n");
+    assert.doesNotMatch(defaults, /: write$/m);
+    for (const [job, writes] of Object.entries(jobs)) {
+      const body = steps.split("  " + job + ":\n")[1].split(/\n  [\w-]+:\n/)[0];
+      const scopes = Array.from(body.matchAll(/^ {6}([\w-]+): write$/gm), (match) => match[1]);
+      assert.deepEqual(scopes, writes, file + " " + job);
+    }
     for (const [, name] of yaml.matchAll(/\buses: (\S+)/g)) assert.ok(pins.has(name), name);
-    const cache = id === "pages" ? "cache: npm" : "package-manager-cache: false";
-    assert.equal(yaml.split(cache).length - 1, jobs);
-    assert.equal(yaml.split("actions/setup-node@").length - 1, jobs);
+    const cache =
+      id === "pages" || id === "online-match" ? "cache: npm" : "package-manager-cache: false";
+    assert.equal(yaml.split(cache).length - 1, nodes);
+    assert.equal(yaml.split("actions/setup-node@").length - 1, nodes);
   }
   const release = workflow("pages");
   assert.match(release, /^name: Release\n/);
@@ -83,8 +136,20 @@ test("trusted checks keep the exact event, action pins, cache and deployment cha
   );
   assert.match(
     release,
-    /build:\n +if: github.event_name != 'pull_request' \|\| !github.event.pull_request.draft[\s\S]*npm ci [^\n]*\n +- run: npm run build/,
+    /build:\n +if: github.event_name != 'pull_request' \|\| !github.event.pull_request.draft[\s\S]*npm ci [^\n]*\n +- run: node scripts\/check-objects\.mjs/,
   );
+  assert.deepEqual(workflows["pages.yml"].commands.slice(0, 10), [
+    "npm ci --prefer-offline --no-audit --no-fund",
+    "node scripts/check-objects.mjs",
+    "node scripts/check-landforms.mjs",
+    "node scripts/check-landscape-motion.mjs",
+    "node scripts/check-landscape-races.mjs",
+    "node scripts/check-ecology.mjs",
+    "node scripts/check-round-maps.mjs",
+    "node scripts/check-millwater.mjs",
+    "node scripts/check-cpu-maps.mjs",
+    "npm run build",
+  ]);
   assert.match(
     release,
     /upload-pages-artifact@[^\n]*\n +if: github.ref == 'refs\/heads\/main'[\s\S]*path: dist/,
@@ -125,8 +190,47 @@ test("trusted checks keep the exact event, action pins, cache and deployment cha
     studio,
     /validate:[\s\S]*node scripts\/studio\.ts check[\s\S]*publish:\n +needs: validate[\s\S]*if: needs.validate.result == 'success'\n +run: node scripts\/studio\.ts publish/,
   );
+  assert.match(
+    studio,
+    /verify:\n +needs: \[validate, publish\]\n +if: needs.publish.result == 'success' && .*needs.validate.result == 'success'\n[\s\S]*persist-credentials: false[\s\S]*node scripts\/play-object\.mjs live/,
+  );
+  const online = workflow("online-match");
+  assert.match(
+    online,
+    /head_sha == github.sha &&[\s\S]*head_repository.full_name == github.repository &&[\s\S]*conclusion == 'success'/,
+  );
+  assert.match(
+    online,
+    /check: \[match, photo\][\s\S]*ref: \$\{\{ env.RELEASE_SHA \}\}[\s\S]*npm run match:online[\s\S]*node scripts\/race-sample.mjs photo-1/,
+  );
   assert.ok(studio.includes("ref: ${{ github.sha }}"));
   assert.ok(read("scripts/studio.ts").includes('git("push", "origin", "HEAD:refs/heads/main")'));
+});
+
+test("the pinned workflows reject changed triggers, job dependencies, write scopes and action pins", () => {
+  const { workflows } = checkInventory();
+  const edits = [
+    ["studio", "types: [created]", "types: [edited]"],
+    ["studio", "needs: [validate, publish]", "needs: publish"],
+    ["studio", "needs.validate.result == 'success'\n        run:", "always()\n        run:"],
+    [
+      "studio",
+      "permissions:\n      contents: read\n    steps:",
+      "permissions:\n      contents: write\n    steps:",
+    ],
+    ["boards", "needs: validate", "if: always()"],
+    ["audit", "actions/checkout@3d3c42e5", "actions/checkout@00000000"],
+    ["contributions", "head_branch == 'main'", "head_branch != 'main'"],
+    ["online-match", "head_sha == github.sha", "true"],
+    ["pages", "          node scripts/check-cpu-maps.mjs\n", ""],
+  ];
+  for (const [name, before, after] of edits) {
+    const file = name + ".yml";
+    const source = read(workflows[file].path);
+    const changed = source.replace(before, after);
+    assert.notEqual(changed, source, before);
+    assert.throws(() => verifyWorkflow(file, changed, workflows[file].digest), /workflow drift/);
+  }
 });
 
 test("only complete Classic links and safe job text count as delivery", () => {

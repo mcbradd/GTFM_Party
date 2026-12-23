@@ -6,7 +6,13 @@ const server = process.env.SITE
   ? undefined
   : await preview({ preview: { host: "127.0.0.1", port: 4181, strictPort: true } });
 const site = new URL(process.env.SITE ?? server.resolvedUrls.local[0]);
-const { sha } = await (await fetch(new URL("build.json", site), { cache: "no-store" })).json();
+const manifest = async (root) => (await fetch(new URL("build.json", root), { cache: "no-store" })).json();
+const { sha, upstream } = await manifest(site);
+const source = upstream ?? sha;
+const alternate = process.env.PEER_SITE ? new URL(process.env.PEER_SITE) : site;
+const peer = await manifest(alternate);
+assert.equal(peer.upstream ?? peer.sha, source, "Different source trees");
+if (process.env.PEER_SITE) assert.notEqual(peer.sha, sha, "Missing secondary release");
 if (process.env.RELEASE_SHA) assert.equal(sha, process.env.RELEASE_SHA);
 const browser = await chromium.launch({
   args: [
@@ -17,7 +23,7 @@ const browser = await chromium.launch({
 });
 const errors = [];
 const pages = [];
-async function open(query = "") {
+async function open(query = "", root = site) {
   const page = await browser.newPage();
   pages.push(page);
   page.setDefaultTimeout(18000);
@@ -30,9 +36,12 @@ async function open(query = "") {
         window.offers.push(panel.textContent);
     }).observe(document.body ?? document, { childList: true, attributes: true, subtree: true });
   });
-  const target = new URL(query || site.href, site);
-  target.searchParams.set("rev", sha);
+  const target = new URL(query || root.href, root);
+  const revision = root === site ? sha : peer.sha;
+  target.searchParams.set("rev", revision);
+  const response = page.waitForResponse(r => /\/assets\/party-[\w-]+\.js$/.test(r.url()));
   await page.goto(target.href);
+  assert((await (await response).text()).includes(revision), "Wrong loaded bundle");
   return page;
 }
 try {
@@ -46,9 +55,9 @@ try {
   const status = host.locator("#raceRoom output");
   await status.filter({ hasText: "Share code" }).waitFor();
   const code = (await status.innerText()).split(" ")[2];
-  const audience = await open(`?online&action=watch&code=${code}`);
+  const audience = await open(`?online&action=watch&code=${code}`, alternate);
   await status.filter({ hasText: "1 watching" }).waitFor();
-  const returning = await open(`?online&action=join&code=${code.toLowerCase()}`);
+  const returning = await open(`?online&action=join&code=${code.toLowerCase()}`, alternate);
   await status.filter({ hasText: "2/6" }).waitFor();
   await returning.reload();
   await returning.locator("#invitationRules").waitFor();
@@ -62,7 +71,7 @@ try {
   const guests = await Promise.all(
     Array.from({ length: 5 }, async (_, index) => {
       if (!index) return returning;
-      const page = await open();
+      const page = await open("", index % 2 ? site : alternate);
       await page.getByLabel("Room code").fill(code);
       await page.getByRole("button", { name: "Join", exact: true }).click();
       return page;
@@ -74,8 +83,9 @@ try {
       const offers = await p.evaluate(() => window.offers);
       assert(offers.length > 0, "No visible rules before entry");
       for (const offer of offers) {
+        assert.equal(await p.getByRole("button", {name: "Rewind scene"}).count(), 0);
         assert.match(offer, /Race · [1-6]\/6 seats/);
-        assert.ok(offer.includes(sha.slice(0, 8)));
+        assert.ok(offer.includes(source.slice(0, 8)));
         assert.ok(offer.includes("Creator only · Locked 0"));
       }
       assert.match(await p.innerText("#inspectTerrain"), /Seed 0$/);

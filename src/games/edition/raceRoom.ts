@@ -14,7 +14,10 @@ import { isCourseProfile, legacyRoomMap } from "./terrain";
 import { names, portrait } from "./millwater";
 import type { PartyOptions, PartyRoute } from "./product";
 
-declare const __BUILD__: { sha: string };
+declare const __BUILD__: { sha: string; upstream?: string };
+// The compatibility publisher pins every game path to a verified upstream
+// commit. Its deployment ID remains separate for diagnostics and updates.
+const roomRevision = __BUILD__.upstream ?? __BUILD__.sha;
 const address = (code: string) => "gtfm-river-" + code;
 const mismatch = "Different game versions. Reload the game and ask P1 for a new code.";
 const sandboxSettings: MatchSettings = { shareItems: true };
@@ -330,7 +333,7 @@ export function raceRoom(
         cache: "no-store",
         signal: AbortSignal.timeout(5000),
       });
-      const { sha } = await response.json();
+      const { sha, upstream } = await response.json();
       if (!response.ok || typeof sha !== "string" || !/^[a-f0-9]{40}$/.test(sha)) throw new Error();
       if (host && (active || closed)) return;
       if (sha === __BUILD__.sha) {
@@ -350,7 +353,7 @@ export function raceRoom(
           "Your game needs an update. Loading it closes this room. Host again and share the new code with everyone.";
       else
         output.textContent =
-          sha === hostSha
+          (upstream ?? sha) === hostSha
             ? "Update your game, then join with the same code."
             : "Update your game and ask P1 for a new code.";
     } catch {
@@ -448,7 +451,7 @@ export function raceRoom(
       if (!hostSettings) return;
       opening = sandbox ? undefined : openingPolicy(replay);
       invitation = {
-        mode: sandbox ? "Sandbox" : "Race", watching: false, seats: 1, build: __BUILD__.sha,
+        mode: sandbox ? "Sandbox" : "Race", watching: false, seats: 1, build: roomRevision,
         shareItems: hostSettings.shareItems,
         ...(opening ?? { policy: "Room" as const, seed: null }),
       };
@@ -578,7 +581,7 @@ export function raceRoom(
           return;
         }
         const revision = typeof wire.metadata === "string" ? wire.metadata : wire.metadata?.revision;
-        if (revision !== __BUILD__.sha || !invitation) {
+        if (revision !== roomRevision || !invitation) {
           reject(mismatch);
           if (!sandbox) void versionHelp("host");
           return;
@@ -592,14 +595,14 @@ export function raceRoom(
         }, 12000);
       });
       function reject(reason: string) {
-        wire.send(["reject", reason, __BUILD__.sha]);
+        wire.send(["reject", reason, roomRevision]);
         later(() => wire.close(), 500);
       }
       function admit() {
         if (!wire.open || closed || departing || peer !== p) return;
         if (wire.metadata?.watch === true) {
           const reason =
-            wire.metadata.revision !== __BUILD__.sha
+            wire.metadata.revision !== roomRevision
               ? mismatch
               : sandbox
                 ? "Use Join for a sandbox."
@@ -609,7 +612,7 @@ export function raceRoom(
                     ? "Watch is full for this match. Try again for the next match."
                     : "";
           if (reason) {
-            wire.send(["reject", reason, __BUILD__.sha]);
+            wire.send(["reject", reason, roomRevision]);
             later(() => wire.close(), 500);
             return;
           }
@@ -836,7 +839,7 @@ export function raceRoom(
           else fail(String(raw[1]).slice(0, 80));
         } else if (raw[0] === "rules") {
           if (raw.length !== 2 || invitation || !acceptsInvitation(raw[1], {
-            build: __BUILD__.sha, mode: sandbox ? "Sandbox" : "Race", watching,
+            build: roomRevision, mode: sandbox ? "Sandbox" : "Race", watching,
           })) return fail(changedRules);
           const facts = raw[1];
           invitation = facts;
@@ -925,10 +928,10 @@ export function raceRoom(
                 ? {
                     watch: watching,
                     route: Number(routeChoice.value),
-                    revision: __BUILD__.sha,
+                    revision: roomRevision,
                     token: key?.token,
                   }
-                : __BUILD__.sha,
+                : roomRevision,
           }),
         );
     });
