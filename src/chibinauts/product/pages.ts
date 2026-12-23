@@ -230,7 +230,7 @@ function studio(app: HTMLElement) {
   };
   drawSlots();
   main.append(node("h2", "Local scenes"), upload, status, grid);
-  main.append(progressPreview(init, download));
+  main.append(progressPreview(init, download, drawSlots));
   const old = container("grid slots");
   for (const [i, text] of oldSlots().entries()) {
     if (!text || text === "null") continue;
@@ -291,11 +291,8 @@ function index(app: HTMLElement, selected = pairs[0]) {
     "Compare two words from the shared dictionary and bring your choice into Studio.",
   );
   const pins = container("row");
-  const original = getNotes("press-pins");
-  if (!getNotes("chibinauts.pins.migrated") && Array.isArray(original)) {
-    for (const word of original)
-      if (pinnedWords().length < 24 && typeof word === "string" && coursePiece(word)) pinWord(word);
-    saveNotes("chibinauts.pins.migrated", true);
+  if (Array.isArray(getNotes("press-pins")) && !getNotes("chibinauts.pins.migrated")) {
+    main.append(link("Review older pins in Studio", "?library=studio"));
   }
   function listPins() {
     pins.replaceChildren(

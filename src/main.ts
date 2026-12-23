@@ -1,24 +1,20 @@
 import "./chibinauts/art/fonts.css";
-import adapter from "virtual:game-product";
-import { gameRoute, reloadForFragment } from "./games/edition/routes";
-import { exploreFailure, exploreReturn } from "./ui/explore";
-import { applyDisplaySettings } from "./ui/settings/display";
+import { recoverImport } from "./chibinauts/product/importCommit";
 
-applyDisplaySettings();
-const { entry, allowProduct } = gameRoute(new URL(location.href), history.state?.partyMatch?.url);
-if (entry === "classic") {
-  import("./classic.ts").then(exploreReturn).catch(exploreFailure);
-} else {
-  window.addEventListener("hashchange", () => {
-    if (reloadForFragment(entry, location.hash)) location.reload();
-  });
-  if (allowProduct && adapter.mountPage?.()) {
+// The settings store takes a snapshot on import. Resolve an interrupted
+// transaction before evaluating that module or reading the Studio shelf.
+async function start() {
+  try {
+    await recoverImport();
+  } catch {
+    document.body.innerHTML =
+      '<p>Could not recover the last progress import. Your saved files are still here. <a href="">Retry recovery</a></p>';
     document.body.hidden = false;
-  } else {
-    const start =
-      entry === "crossing"
-        ? import("./games/edition/crossing.ts").then(({ play }) => play())
-        : import("./games/edition/party.ts").then(({ play }) => play(adapter)).then(exploreReturn);
-    start.catch(exploreFailure);
+    return;
   }
+  await import("./launch");
 }
+void start().catch(() => {
+  document.body.innerHTML = '<p>Game unavailable. <a href="">Retry</a></p>';
+  document.body.hidden = false;
+});

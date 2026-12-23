@@ -1,3 +1,4 @@
+import { reviewProgress } from "./review";
 import { exportTransfer, previewTransfer, type TransferRecord, transferLimit } from "./transfer";
 
 const names: Record<TransferRecord["kind"], string> = {
@@ -34,6 +35,7 @@ function description({ kind, key, raw }: TransferRecord) {
 export function progressPreview(
   init: () => Promise<unknown>,
   download: (name: string, contents: string) => void,
+  refresh: () => void,
 ) {
   const area = document.createElement("section");
   area.innerHTML = `<h2>Move your progress</h2>
@@ -74,7 +76,8 @@ export function progressPreview(
       if (file.size > transferLimit) throw Error("File too large");
       const [data] = await Promise.all([file.text(), init()]);
       if (selection !== current) return;
-      const { records } = previewTransfer(data);
+      const fileData = previewTransfer(data);
+      const { records } = fileData;
       const title = document.createElement("h3");
       title.textContent = `Preview · ${records.length} ${records.length === 1 ? "record" : "records"}`;
       const explanation = document.createElement("p");
@@ -97,6 +100,16 @@ export function progressPreview(
         input.focus();
       };
       preview.append(title, explanation, cancel, list);
+      reviewProgress(
+        fileData,
+        preview,
+        status,
+        (saving) => {
+          cancel.disabled = input.disabled = button.disabled = saving;
+        },
+        description,
+        refresh,
+      );
       preview.hidden = false;
     } catch {
       if (selection === current)
