@@ -28,7 +28,7 @@ test("G20 Count is 90 neutral steps for every maker, with held controls fenced i
     const active = idle.with(maker, pressed);
     assert.equal(start.read().remaining, 90);
     assert.throws(() => start.step(active.slice(1)));
-    assert.throws(() => start.step(active.with(5, { axis: NaN, jump: false })));
+    assert.throws(() => start.step(active.with(5, { ...still, axis: NaN })));
     for (let step = 1; step <= 90; step++) {
       const view = start.step(active);
       assert.equal(view.remaining, 90 - step);
