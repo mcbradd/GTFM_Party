@@ -3118,9 +3118,10 @@ export function river(
       // One absolute launch speed. Never stack a jump on the step solver.
       vy = submerged ? -recoverySpeed : -jumpSpeed;
       grace = 0;
-    } else if (hit && (direction || down) && landing && !stride) {
-      // Sample the next tread and keep the capsule clear above and below it.
-      const ahead = { x: p.x + facing * (down ? 26 : 17), y: p.y - 24 };
+    } else if (hit && down && landing && !stride) {
+      // Descending a tread may move the feet down. Walking into a riser
+      // never moves the capsule up, even if its top is close to our feet.
+      const ahead = { x: p.x + facing * 26, y: p.y - 24 };
       const ledge = world.castRay(
         new R.Ray(ahead, { x: 0, y: 1 }),
         99,
@@ -3132,49 +3133,7 @@ export function river(
         (collider) => !hand || collider.parent()?.handle !== hand.handle,
       );
       const rise = ledge ? 48 - ledge.timeOfImpact : -100;
-      const lifted = { x: p.x, y: p.y - rise - 0.5 };
-      const cargoAt = cargo?.body.translation();
-      const liftedCargo = cargoAt && { x: cargoAt.x, y: cargoAt.y + lifted.y - p.y };
-      if (
-        !down &&
-        !(incline && ahead.x >= incline.x && ahead.x <= incline.x + incline.width) &&
-        !jump && rise > 0.8 && rise <= 17.1 &&
-        !(
-          cargo &&
-          liftedCargo &&
-          world.intersectionWithShape(
-            liftedCargo,
-            cargo.body.rotation(),
-            cargo.body.collider(0).shape,
-            undefined,
-            queryGroups,
-            courier,
-            cargo.body,
-          )
-        ) &&
-        !world.intersectionWithShape(
-          lifted,
-          0,
-          courier.shape,
-          undefined,
-          queryGroups,
-          courier,
-          cargo?.body,
-        ) &&
-        !world.intersectionWithShape(
-          { x: ahead.x, y: lifted.y },
-          0,
-          courier.shape,
-          undefined,
-          queryGroups,
-          courier,
-          cargo?.body,
-        )
-      ) {
-        if (cargo && liftedCargo) cargo.body.setTranslation(liftedCargo, true);
-        hero.setTranslation(lifted, true);
-        vy = 0;
-      } else if (down && rise < -1) {
+      if (rise < -1) {
         direction = facing;
         stride = 8;
         vy = Math.max(vy, 90);
