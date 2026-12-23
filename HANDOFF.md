@@ -59,6 +59,8 @@ Start with the advertised main revision and [public identity](https://mcbradd.gi
 | R05 / R06 primary | Integrator, E integration and C primary | From 48eecc02 with recovered R01 tree 1. Integrate its two QA research documents at original paths. Require exact inventoried blob IDs in the replacement before switching primary to published main. Refuse if index, other untracked work, ignored collisions, owner, checkout, branch ancestry or live identity changes. Preserve local caches. |
 | H24c | Integrator, 5181/4181 | After H23 preview 4881170e. Own preview, pages, main startup and transfer UI test. Saves additionally owns settings/schema and store re-export for validation before preferences load. |
 
+| R05 / R06 follow-up | Ledger, detached studio-contract-qa | From 48eecc02 with the 36-tree receipts. Review the now-unbound 36 local branches and the next original batches where each proposal, review or fix was merged but has since changed. Identify future replacement and refusal proofs. No destructive actions. |
+
 **Baseline and rollback** — C01 starts from a4e7183e, H01 and H12 from ea6943c2, C02 from a13cf6ba, H02 and H14 from a93967db. Use the story IDs in the commit history for receipts. Revert only the faulty change and its dependent integration, then release and verify again. Recovery starts from the audit manifest. Preserve every original in place on failure.
 
 **Fixed** — One project and entry, independent controls, separate generated Race and rotating Make & Race rules, original licensed presentation, unattended proof and ten fresh live votes. Plan approval is recorded at [hearing 2](docs/studio/reviews/round-2.md).
