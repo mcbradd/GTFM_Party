@@ -79,10 +79,11 @@ test("arch piers grip but an opening or a suspended bearing cannot", () => {
   }
 });
 
-test("gloves require continuous support for every seat", () => {
+test("gloves never alter a single jump, even at a cliff, on any seat", () => {
   for (let i = 0; i < 6; i++) {
     for (const scenario of ["normal", "gap", "grace", "drop", "drift"]) {
       const trial = toolTrial(g, "equip gloves", "climb", i, !!(i % 2), scenario);
+      assert.equal(trial.observations.jumpFrames, 160);
       assert.deepEqual(
         trial.checks.filter((c) => !c.ok),
         [],
@@ -92,17 +93,20 @@ test("gloves require continuous support for every seat", () => {
   }
 });
 
-test("simultaneous shots and delayed strokes respect ownership", () => {
+test("only explicit transport can lift the owner, with no credit for wall gear", () => {
   for (const seat of [0, 5]) {
     for (const [word, role, scenario] of [
       ["rope gun", "line", "normal"],
+      ["equip fan", "fan", "normal"],
+      ["equip steps", "step", "normal"],
+      ["equip drone", "drone", "normal"],
+      ["equip helicopter", "rotor", "normal"],
       ["ice axe", "climb", "drop"],
       ["pitons", "climb", "drop"],
     ]) {
-      assert.deepEqual(
-        toolTrial(g, word, role, seat, true, scenario).checks.filter((c) => !c.ok),
-        [],
-      );
+      const trial = toolTrial(g, word, role, seat, true, scenario);
+      assert.equal(trial.observations.jumpFrames, 160, word);
+      assert.deepEqual(trial.checks.filter((c) => !c.ok), [], word);
     }
   }
 });
@@ -131,6 +135,26 @@ test("catch the original exploit even if ownership and placement are valid", () 
   };
   const trial = toolTrial(mutant, "equip gloves", "climb", 0, false, "gap");
   assert(trial.checks.some((c) => c.name === "no air climb" && !c.ok));
+});
+
+test("even a one-tick midair boost hidden by a normal landing is detected", () => {
+  const mutant = {
+    ...g,
+    river(...args) {
+      const s = g.river(...args);
+      const race = s.race;
+      let frame = 0;
+      s.race = (inputs) => {
+        const result = race(inputs);
+        if ((inputs[4].jump || frame) && ++frame === 19)
+          s.racers[4].body.setLinvel({ x: 0, y: -g.jumpSpeed }, true);
+        return result;
+      };
+      return s;
+    },
+  };
+  const trial = toolTrial(mutant, "equip gloves", "climb", 4, true, "normal");
+  assert(trial.checks.some((c) => c.name === "ordinary jump" && c.actual === 19 && !c.ok));
 });
 
 test("the rule probes reject invented cutting, heat and missing reactions", () => {
