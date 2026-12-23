@@ -39,3 +39,37 @@ The report verifies checksums, empty openings and emitted physical dimensions. T
 The original `wideUpperPath` was a no-op because the Vite transform discarded the edited source. All 122 rounds failed the 440-width preflight. It is excluded. The corrected `wideUpperVerified` has six verified decks, with the upper five at 440 and the first at 608. It completed 19 of 21 matches, with the same two censored rooms as control, and zero qualifying riders or close pairs. The other archived groups pass physical preflight.
 
 The path-enabled control and mirror reruns matched their earlier gameplay rows exactly after removing the passive path field. The targeted input captures for 15318 likewise matched after removing targets and controls. Earlier observer hashes differ because passive instrumentation was added over time. The manifest records each original hash and source revision. The first control observer is preserved in `terrain-demo-v1.mjs` with its original line endings. Current replay adds preflight checks and can produce different serialized hashes.
+
+## First control observer
+
+The [archived observer](terrain-demo-v1.mjs) preserves all 21,434 original bytes, including 484 CRLF line endings. Its SHA-256 is
+`bf81bf55137c61a927d37e135147cb7e74addb7b57845c35b6a748c777ff059b`. The [runnable source](../../../scripts/level-study/terrain-demo-v1.mjs) keeps the same command and imports. Its manifest records the digest of the formatted source.
+
+To reproduce the original digest and resolve `./piers.mjs`, restore the archive beside that helper in a separate, complete checkout of the recorded simulation. Run these commands from the repository root with an unused output directory and port.
+
+```powershell
+$history = 'test-results/terrain-01-original'
+$archive = 'docs/level-design/terrain-01/terrain-demo-v1.mjs'
+if (Test-Path $history) { throw 'Choose a fresh checkout path' }
+node --test tests/unit/studio/level-study.test.ts
+if ($LASTEXITCODE) { throw 'Observer integrity check failed' }
+git clone --no-checkout . $history
+if ($LASTEXITCODE) { throw 'Clone failed' }
+git -C $history checkout --detach 9c20eb783afe37e22fa0c6670c218f28f673d27a
+if ($LASTEXITCODE) { throw 'Historical source unavailable' }
+Copy-Item -LiteralPath $archive -Destination "$history/scripts/level-study/terrain-demo-v1.mjs" -ErrorAction Stop
+Push-Location $history
+try {
+  npm ci
+  if ($LASTEXITCODE) { throw 'Dependency installation failed' }
+  npx playwright install chromium --only-shell
+  if ($LASTEXITCODE) { throw 'Browser installation failed' }
+  New-Item -ItemType Directory -Force test-results | Out-Null
+  node scripts/level-study/terrain-demo-v1.mjs test-results/control 4192 15318 control 14400 1
+  if ($LASTEXITCODE) { throw 'Control replay failed' }
+} finally {
+  Pop-Location
+}
+```
+
+With the optional Demo environment flags unset, the original and formatted observers both recorded four rounds for room 15318. The fourth reached the 14,400-step observation limit. Their compressed room records matched byte for byte.

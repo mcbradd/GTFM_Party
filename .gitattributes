@@ -3,4 +3,4 @@
 *.ogg binary
 *.woff2 binary
 *.glb binary
-scripts/level-study/terrain-demo-v1.mjs -text
+docs/level-design/terrain-01/terrain-demo-v1.mjs -text whitespace=cr-at-eol

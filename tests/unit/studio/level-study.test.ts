@@ -24,20 +24,22 @@ test("the first Terrain 01 observer retains its original bytes including all 484
 test("the runnable observer matches the formatted archive and resolves the original piers helper", async () => {
   const formatted = execFileSync(
     process.execPath,
-    ["node_modules/@biomejs/biome/bin/biome", "format", "--stdin-file-path=" + runnable],
+    ["node_modules/@biomejs/biome/bin/biome", "format", `--stdin-file-path=${runnable}`],
     { input: readFileSync(archive), encoding: "utf8" },
   );
   const source = readFileSync(runnable, "utf8");
   assert.equal(source, formatted);
+  await checkHelper(source);
+  await assert.rejects(checkHelper(source.replace("./piers.mjs", "./missing-piers.mjs")));
+});
+
+async function checkHelper(source: string) {
   const sibling = source.match(/import \{ observePiers \} from "([^"]+)";/)?.[1];
   assert.equal(sibling, "./piers.mjs");
-  const helper = new URL(sibling, new URL("../../../" + runnable, import.meta.url));
+  const helper = new URL(sibling, new URL(`../../../${runnable}`, import.meta.url));
   assert.equal(
     sha(readFileSync(helper)),
     "3cb18361ca027024b75c8ce4a5932d50a1ab933e19c280cfbab8be0e9ff8c9e0",
   );
   assert.equal(typeof (await import(helper.href)).observePiers, "function");
-  await assert.rejects(import(new URL("./missing-piers.mjs", helper).href), {
-    code: "ERR_MODULE_NOT_FOUND",
-  });
-});
+}
