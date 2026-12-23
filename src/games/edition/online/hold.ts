@@ -39,6 +39,48 @@ const same = (a: Intent, b: Intent) =>
   a.digest === b.digest;
 const last = phaseTicks.run - 1;
 
+type Vacancy = "vacant" | "missing" | "choice";
+export type Renewal = {
+  seat: number;
+  controller: number;
+  tick: number;
+  incident: number;
+  warningRevision: number;
+  inputRevision: number;
+  coverage: string;
+  id: string;
+  // Both ordered records must rule out a sampled input or effective carry.
+  local: Vacancy;
+  authority: Vacancy;
+  unavailable: boolean;
+  // Conservative U, O and S on the monotonic authority clock.
+  visibleMs: number;
+  opensMs: number;
+  expiresMs: number;
+  uncertaintyMs: number;
+};
+const movements = ["jump", "left", "right", "dismount", "release", "miss"] as const;
+type Movement = (typeof movements)[number];
+export type Response = {
+  seat: number;
+  token: string;
+  action: Movement;
+  fresh: boolean;
+  sampledMs: number;
+  receivedMs: number;
+  clearThroughMs: number;
+  lostAtMs?: number;
+  contradiction?: boolean;
+};
+type Choice = { seat: number; actor: "human" | "cpu"; action: Movement };
+type Slot = {
+  offer: Renewal;
+  token: string;
+  kind: "open" | "cpu";
+  choice?: Choice;
+  usable?: boolean;
+};
+
 // Per Run. G02 authenticates the controller generation and binds each digest
 // to its immutable payload. Never send another seat's private record.
 export function runHold(startMs: number, controller: (seat: number) => number) {
@@ -53,6 +95,8 @@ export function runHold(startMs: number, controller: (seat: number) => number) {
     incidents = new Set<number>();
   let failed = false,
     wakeDelay = 0;
+  const slots = new Map<number, Slot>();
+  const resumed = new Map<number, { emergency: Choice[]; suppress: number[] }>();
   const stamps = new Set<number>();
   const seen = new Set<string>();
   const waiting = new Map<number, Intent[]>();
@@ -68,6 +112,8 @@ export function runHold(startMs: number, controller: (seat: number) => number) {
     release: number;
   }>;
   let stop: Stop | undefined;
+  let roster: number[] = [];
+  let lastProof = 0;
   let seal: string | undefined,
     sealedAt = 0;
   return {
@@ -123,6 +169,7 @@ export function runHold(startMs: number, controller: (seat: number) => number) {
       if (
         stop ||
         gate.kind !== "hold" ||
+        resumed.has(tick) ||
         tick !== next ||
         tick > last ||
         !cursor ||
@@ -136,6 +183,8 @@ export function runHold(startMs: number, controller: (seat: number) => number) {
         !time(h + 2000)
       )
         return;
+      roster = Array.from({ length: 6 }, (_, seat) => controller(seat));
+      if (!roster.every(valid)) return;
       incidents.add(incident);
       for (const s of seats) spent.add(s);
       // First old tick ending >= H+250 ms. Compare H to the end shifted
@@ -166,12 +215,13 @@ export function runHold(startMs: number, controller: (seat: number) => number) {
       )
         return;
       const commands = Array.from(waiting.values()).flat().sort(order);
-      const roster = [];
+      const commitments = [];
       for (const record of records.toSorted((a, b) => a.seat - b.seat)) {
         const { seat, visibleMs, leaseMs, entries } = record;
         const expected = commands.filter((c) => c.seat === seat);
         if (
-          seat !== roster.length ||
+          seat !== commitments.length ||
+          roster[seat] !== record.controller ||
           record.controller !== controller(seat) ||
           !record.complete ||
           record.through !== stop.through ||
@@ -185,17 +235,122 @@ export function runHold(startMs: number, controller: (seat: number) => number) {
           !expected.every((c, i) => same(c, entries[i]))
         )
           return;
-        roster.push([seat, record.controller, record.salted]);
+        commitments.push([seat, record.controller, record.salted]);
       }
       closed = stop.through;
-      seal = JSON.stringify(["run", stop, roster]);
+      seal = JSON.stringify(["run", stop, commitments]);
       sealedAt = now;
       return seal;
+    },
+    // One slot per initiator. A failed display budget offers no shortened
+    // human window. All occupied and unproved slots retain original choices.
+    offer(terms: Renewal) {
+      const { seat, tick, incident, visibleMs: u, opensMs: o, expiresMs: s, uncertaintyMs } = terms;
+      if (
+        !stop ||
+        failed ||
+        slots.has(seat) ||
+        !stop.seats.includes(seat) ||
+        tick !== stop.tick ||
+        incident !== stop.incident ||
+        terms.controller !== controller(seat) ||
+        !terms.coverage ||
+        !terms.id ||
+        !valid(terms.warningRevision) ||
+        !valid(terms.inputRevision) ||
+        !terms.unavailable ||
+        terms.local !== "vacant" ||
+        terms.authority !== "vacant" ||
+        waiting.get(tick)?.some((c) => c.seat === seat && c.kind !== "stamp") ||
+        ![u, o, s, uncertaintyMs].every(time) ||
+        u < stop.start
+      )
+        return;
+      const token = JSON.stringify([
+        seat,
+        tick,
+        incident,
+        terms.controller,
+        terms.coverage,
+        terms.warningRevision,
+        terms.inputRevision,
+        terms.id,
+        u,
+        o,
+        s,
+        uncertaintyMs,
+      ]);
+      const kind =
+        o >= u + 500 &&
+        s >= o + 500 + uncertaintyMs &&
+        s <= stop.start + 1500 &&
+        u + 1000 <= stop.release
+          ? "open"
+          : "cpu";
+      slots.set(seat, { offer: { ...terms }, token, kind });
+      return { token, kind };
+    },
+    answer(reply: Response) {
+      const { seat, action, sampledMs, receivedMs } = reply;
+      const slot = slots.get(seat);
+      if (!stop || failed || !slot || slot.token !== reply.token || slot.kind !== "open")
+        return false;
+      if (reply.contradiction) {
+        failed = true;
+        return false;
+      }
+      const { offer } = slot;
+      if (
+        slot.choice ||
+        offer.controller !== controller(seat) ||
+        !movements.includes(action) ||
+        !time(sampledMs) ||
+        sampledMs < offer.opensMs ||
+        sampledMs > offer.expiresMs ||
+        (action === "miss" ? sampledMs !== offer.expiresMs : !reply.fresh) ||
+        !time(receivedMs) ||
+        receivedMs < sampledMs ||
+        receivedMs >= stop.start + 1750
+      )
+        return false;
+      // Loss tied with a press invalidates protection, not the sampled edge.
+      lastProof = Math.max(lastProof, receivedMs);
+      slot.choice = { seat, actor: "human", action };
+      slot.usable =
+        time(reply.clearThroughMs) &&
+        reply.clearThroughMs >= sampledMs &&
+        (reply.lostAtMs === undefined || (time(reply.lostAtMs) && reply.lostAtMs > sampledMs));
+      return true;
+    },
+    // A changed input scheme, coverage or renewed obstruction retires the
+    // invitation. Never turn a completed choice into a vacancy.
+    revoke(seat: number) {
+      const slot = slots.get(seat);
+      if (slot && !slot.choice) slot.kind = "cpu";
+    },
+    substitute(seat: number, token: string, action: Movement, certified: boolean) {
+      const slot = slots.get(seat);
+      if (
+        failed ||
+        !stop ||
+        !slot ||
+        slot.choice ||
+        slot.token !== token ||
+        slot.kind !== "cpu" ||
+        !movements.includes(action) ||
+        !certified
+      )
+        return false;
+      // The caller certifies the ordinary CPU's public opportunity from W.
+      slot.choice = { seat, actor: "cpu", action };
+      slot.usable = true;
+      return true;
     },
     // Require six verified seals and installation of the same schedule.
     // A CPU supplies the local confirmations. No reply changes a prior result.
     release(acks: readonly Ack[]) {
       if (failed || !stop || !seal || acks.length !== 6) return false;
+      const decided = Math.max(lastProof, ...acks.map((a) => a.receivedMs));
       const fence = stop.start + 1750,
         restart = stop.release;
       if (
@@ -204,19 +359,32 @@ export function runHold(startMs: number, controller: (seat: number) => number) {
           .every(
             (a, i) =>
               a.seat === i &&
+              controller(i) === roster[i] &&
               a.seal === seal &&
               time(a.receivedMs) &&
               a.receivedMs >= sealedAt &&
               a.receivedMs < fence &&
               time(a.installedMs) &&
-              a.installedMs >= a.receivedMs &&
+              a.installedMs >= decided &&
               a.installedMs <= restart,
           )
       )
         return false;
+      const emergency: Choice[] = [],
+        suppress: number[] = [];
+      for (const seat of stop.seats) {
+        const slot = slots.get(seat);
+        if (slot?.choice) emergency.push(slot.choice);
+        if (!slot?.usable) suppress.push(seat);
+      }
+      resumed.set(stop.tick, { emergency, suppress });
+      slots.clear();
+      lastProof = 0;
       // A delayed authority wake cannot backdate execution or move an old cutoff.
       wakeDelay = stop.start - starts(stop.tick + 1 + onlineTransitTicks);
-      offset += restart - stop.start;
+      // Every full stop is exactly two seconds. Subtracting two rounded
+      // deadlines can add a phantom tick to the next incident's K.
+      offset = startMs + 2000 * epoch;
       clock = quickWindow("run", offset);
       epoch++;
       seal = undefined;
@@ -232,7 +400,9 @@ export function runHold(startMs: number, controller: (seat: number) => number) {
       const commands = (waiting.get(tick) ?? []).sort(order);
       waiting.delete(tick);
       for (const c of commands) if (c.kind === "stamp") stamps.delete(c.seat);
-      return { tick, commands };
+      const decision = resumed.get(tick) ?? { emergency: [], suppress: [] };
+      resumed.delete(tick);
+      return { tick, commands, ...decision };
     },
   };
 }

@@ -117,6 +117,7 @@ test("G11 no leak, lost purchase, lease hole, disputed release or new deadline",
     { seal: "other" },
     { receivedMs: H + 1750 },
     { installedMs: R + 1 },
+    { receivedMs: H + 455, installedMs: H + 456 },
     { receivedMs: H + 449 },
   ]) {
     const state = stop();
@@ -190,4 +191,25 @@ test("G11 delayed stop cannot restart before the actual two seconds, repeated ch
   assert(agreed);
   assert(failed.interrupted(R));
   assert(!failed.release(release(agreed)));
+});
+test("G11 six consecutive incidents consume exactly twelve seconds, never an extra tick", () => {
+  const state = run();
+  for (const j of seats) {
+    const h = 2000 * j + at(j + 13),
+      k = j + 27;
+    const notice = state.begin({ kind: "hold", seats: [j], tick: j }, j, "f", h);
+    assert.equal(notice?.through, k);
+    const seal = state.seal(
+      prefix().map((record) => ({ ...record, leaseMs: h + 200, visibleMs: h + 110, through: k })),
+      h + 475,
+    );
+    assert(seal);
+    assert(
+      state.release(
+        release(seal).map((ack) => ({ ...ack, receivedMs: h + 1500, installedMs: h + 2000 })),
+      ),
+    );
+    assert.equal(state.take(h + 2000)?.tick, j);
+  }
+  assert(!state.begin({ kind: "hold", seats: [0], tick: 6 }, 7, "f", 13000));
 });

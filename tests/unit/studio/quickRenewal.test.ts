@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  runHold,
   type Intent,
   type Renewal,
   type Response,
+  runHold,
 } from "../../../src/games/edition/online/hold.ts";
 
 const H = 250,
@@ -13,8 +13,8 @@ const H = 250,
   R = 2250;
 const seats = [0, 1, 2, 3, 4, 5];
 const controller = (s: number) => 1 + s;
-function session(commands: Intent[] = []) {
-  const run = runHold(0, controller);
+function session(commands: Intent[] = [], generation = controller) {
+  const run = runHold(0, generation);
   assert(run.take(220));
   assert(run.take(240));
   for (const c of commands) assert.equal(run.capture(c, H - 1), "custody");
@@ -155,4 +155,26 @@ test("G11 strict proof deadline, explicit miss, coincident loss and contradictor
     if (choice === "loss") assert.equal(batch?.emergency[0].action, "jump");
     if (choice === "miss") assert.equal(batch?.emergency[0].action, "miss");
   }
+});
+
+test("G11 control change expires an offer, rebind after sealing cannot borrow the original roster", () => {
+  let changed = false;
+  const { run, release } = session([], (seat) => controller(seat) + Number(changed && seat === 5));
+  const slot = run.offer(offer);
+  assert(slot?.kind === "open");
+  run.revoke(5);
+  assert(!run.answer(answer(slot.token, 1200)));
+  assert(!run.offer({ ...offer, id: "different" }));
+  changed = true;
+  assert(!release());
+  assert(run.interrupted(R));
+});
+test("G11 installation must follow every acknowledgement and emergency reply, never overwrite a scheduled choice", () => {
+  const first = session();
+  const slot = first.run.offer(offer);
+  assert(slot);
+  assert(first.run.answer({ ...answer(slot.token, 900), receivedMs: H + 1700 }));
+  assert(first.release());
+  assert(!first.run.begin({ kind: "hold", tick: J, seats: [3] }, 12, "same-J", R));
+  assert.equal(first.run.take(R)?.emergency[0].action, "jump");
 });
