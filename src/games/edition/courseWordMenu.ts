@@ -1,5 +1,14 @@
 import { toolNames } from "./raceTools";
-import { coursePiece, describe, raceSuggestions, rejectedModifier, UnknownWord } from "./words";
+import {
+  coursePiece,
+  describe as parseNoun,
+  raceSuggestions,
+  rejectedModifier,
+  UnknownWord,
+} from "./words";
+
+// Load the course dictionary before the menu painter.
+
 import { painter } from "./draw";
 import type { Prop } from "./river";
 
@@ -53,7 +62,9 @@ export function courseWordMenu(
   function highlight(index: number) {
     if (!options.length) return;
     active = (index + options.length) % options.length;
-    options.forEach((button, i) => button.setAttribute("aria-selected", String(i === active)));
+    options.forEach((button, i) => {
+      button.setAttribute("aria-selected", String(i === active));
+    });
     input.setAttribute("aria-activedescendant", options[active].id);
     options[active].scrollIntoView({ block: "nearest", inline: "nearest" });
   }
@@ -65,9 +76,12 @@ export function courseWordMenu(
   function show() {
     clear();
     const prefix = input.value.trim().toLowerCase();
-    const names = crossing && prefix.startsWith("equip")
-      ? Array.from(toolNames.keys(), word => "equip " + word).filter(name => name.startsWith(prefix)).slice(0, 8)
-      : raceSuggestions(input.value, target(), crossing);
+    const names =
+      crossing && prefix.startsWith("equip")
+        ? Array.from(toolNames.keys(), (word) => "equip " + word)
+            .filter((name) => name.startsWith(prefix))
+            .slice(0, 8)
+        : raceSuggestions(input.value, target(), crossing);
     for (const name of names) {
       const index = options.length;
       const option = document.createElement("button");
@@ -105,7 +119,7 @@ export function courseWordMenu(
     show();
     input.setAttribute("aria-invalid", "true");
     try {
-      const idea = describe(input.value, target());
+      const idea = parseNoun(input.value, target());
       if (crossing && coursePiece(input.value)) {
         const range = rejectedModifier(input.value, idea.word, undefined, crossing);
         if (range) {
@@ -167,7 +181,11 @@ export function courseWordMenu(
     show,
     clear,
     dismissEmptyPrompt() {
-      if (document.activeElement !== input && !input.value.trim() && status.textContent === matchPrompt)
+      if (
+        document.activeElement !== input &&
+        !input.value.trim() &&
+        status.textContent === matchPrompt
+      )
         status.textContent = "";
     },
     choose,

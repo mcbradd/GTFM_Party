@@ -1,4 +1,4 @@
-import { canTurn, describe, flagTask, type river } from "./river";
+import { canTurn, flagTask, describe as parseNoun, type river } from "./river";
 
 type Scene = ReturnType<typeof river>;
 const single = ".one";
@@ -105,7 +105,7 @@ export function openChallenge(scene: Scene, hash: string) {
     const [phrase, x, y, angle, vx, vy, spin, direction, lit, heat, fuel, cargo, length, hydrated] =
       row;
     check(typeof phrase === "string" && phrase.length > 0 && phrase.length <= 64);
-    const idea = describe(phrase);
+    const idea = parseNoun(phrase);
     // Older links used the plain noun before these objects gained a default lock.
     const legacyLock =
       ["lock", "padlock", "cash box", "strongbox"].includes(idea.word) &&
