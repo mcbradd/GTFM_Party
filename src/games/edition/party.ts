@@ -1,3 +1,6 @@
+import { runKeyboard } from "../../ui/input/runKeyboard";
+import { type RunAction, runPrompt, runKeys } from "../../ui/settings/controls";
+import { preferences } from "../../ui/settings/store";
 import { anchorPosition, attachmentLabel } from "./attachments";
 import { typingSpeed, typingTime } from "./typing";
 import { randomRoll, preference, choices, buildPriorities, hasAscentKit, recoveryChoices, jumpChoices, cpuBuildLimit } from "./raceChoices";
@@ -197,11 +200,6 @@ const keys = [
   ["KeyA", "KeyD", "KeyW", "KeyS", "KeyE", "KeyF", "KeyQ", "KeyR"],
   ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Enter", "ShiftRight", "Comma", "Period"],
 ];
-// Each online browser owns one seat. Track physical keys separately so
-// releasing one binding cannot cancel another held for the same action.
-const onlineKeys = keys[0].map((code, i) =>
-  i === 2 ? [code, keys[1][i], "Space"] : i < 4 ? [code, keys[1][i]] : [code],
-);
 const typingBit = 1 << 8;
 const previousDevice = 1 << 20;
 const jumpButton = 1 << 29;
@@ -454,6 +452,7 @@ export async function play(options: PartyOptions = {}) {
       ? "Click open space for a checkpoint, or click an object to attach it. Everyone must touch the parcel."
       : "Place a course piece or start the race.";
   };
+  const keyboard = runKeyboard();
   const pressed = new Set<string>();
   const taps = new Set<string>();
   let changedAt: number | undefined;
@@ -650,7 +649,7 @@ export async function play(options: PartyOptions = {}) {
       ? "Each runner must " +
         (scene.raceDevices().some((item) => item.courseControl === "plate" || item.doorway)
           ? switchTask().toLowerCase()
-          : (room && touchScreen ? "tap " : "press ") + switchControl + " near a device") +
+          : (room && touchScreen ? "tap " : "press ") + switchControl() + " near a device") +
         " before finishing."
       : "Switches are optional again.";
   };
@@ -708,6 +707,15 @@ export async function play(options: PartyOptions = {}) {
   }
   const switchName = document.createElement("button");
   switchName.hidden = true;
+  function keyHint(action: RunAction) {
+    return runPrompt(action, preferences.original).split(" / ")[0];
+  }
+  function raceKeys() {
+    const settings = preferences.original;
+    const {jump,left,drop,right}=runKeys(settings);
+    const movement = settings.shortcuts ? (jump+left+drop+right).toUpperCase()+" or arrows" : "Arrows";
+    return movement + " · " + keyHint("action") + " activate · " + keyHint("grab") + " grab";
+  }
   switchName.title = "Next action (R) · Previous action (Shift+R)";
   switchName.onclick = (e) => {
     controlChanged(e);
@@ -832,7 +840,7 @@ export async function play(options: PartyOptions = {}) {
         // Boarding its route moves the lock to the secondary button.
         const lock = actionLabel(gate, true);
         const primary = actionLabel(gate);
-        if (runner.mode) tasks.push(touchScreen ? "Tap " + lock : lock + " gate (F)");
+        if (runner.mode) tasks.push(touchScreen ? "Tap " + lock : lock + " gate (" + keyHint("grab") + ")");
         else if (primary !== lock) tasks.push(primary + " then " + lock);
         else tasks.push(lock + " gate");
       }
@@ -1004,7 +1012,7 @@ export async function play(options: PartyOptions = {}) {
       if (progress.dataset.ready !== String(!tasks.length)) progress.dataset.ready = String(!tasks.length);
       if (!personalBuilds.hidden) {
         const items = own.map(item => ((land ? runner.solutions : runner.assists).has(item.useKey) ? "✓ " : "○ ") + item.word);
-        const controls = touchScreen ? "Drag on left · Tap Jump" : "WASD or arrows · E activate · F grab · Q/R cycle";
+        const controls = touchScreen ? "Drag on left · Tap Jump" : raceKeys() + " · " + keyHint("cargo") + "/" + keyHint("device") + " cycle";
         const detail = (shareItems ? "Shared objects" : "Creator only") +
           " · Unlimited builds · " + (items.length ? "✓ Used · ○ Unused — " + items.join(" · ") : controls);
         if (personalBuilds.textContent !== detail) personalBuilds.textContent = detail;
@@ -1666,6 +1674,7 @@ export async function play(options: PartyOptions = {}) {
           // Preserve the simulation and accepted words. No old key sample,
           // tap or unsent build gets replayed against the new authority.
           if (!room) return;
+          keyboard.clear();
           pressed.clear();
           taps.clear();
           touch.clear();
@@ -1701,6 +1710,7 @@ export async function play(options: PartyOptions = {}) {
     () => {
       view.clear();
       touch.clear();
+      keyboard.clear();
       pressed.clear();
       taps.clear();
     },
@@ -1711,8 +1721,19 @@ export async function play(options: PartyOptions = {}) {
     portraitTest,
   );
   // Each online player uses their own keyboard or touch controls.
-  const switchControl = room ? (touchScreen ? "Switch" : "E") : "E, Enter or gamepad X";
-  const grabControl = room ? "F" : "F, right Shift or gamepad LT";
+  const switchControl = () => room ? (touchScreen ? "Switch" : keyHint("action")) : "E, Enter or gamepad X";
+  const grabControl = () => room ? keyHint("grab") : "F, right Shift or gamepad LT";
+  if (room) {
+    const refreshCommands = () => {
+      const device = keyHint("device");
+      switchName.title = "Next action (" + device + ") · Previous action (Shift+" + device + ")";
+    };
+    refreshCommands();
+    document.addEventListener("controlSettingsApplied", () => {
+      releaseInputs();
+      refreshCommands();
+    });
+  }
   // Keep action targets outside the bit field so IDs cannot alias after 63.
   type Controls = [buttons: number, device: number, cargo: number];
   const neutral: Controls = [0,0,0];
@@ -1855,7 +1876,7 @@ export async function play(options: PartyOptions = {}) {
     touch.show(portraitTest || touchScreen);
     status.textContent = touchScreen || portraitTest
       ? "Type an item. Tap the world to place it or Build to create nearby."
-      : "Type an item. Click to place or press Enter to build nearby. · WASD move · E use · F grab";
+      : "Type an item. Click to place or press Enter to build nearby. · " + raceKeys();
   }
   function setSandboxSeat(i: number, active: boolean) {
     const seat = seats[i];
@@ -2209,9 +2230,9 @@ export async function play(options: PartyOptions = {}) {
     // A background tab keeps its focused draft. Drop the public typing
     // indicator on blur and resume it only when the player returns.
     const typing = document.activeElement === crossingInput && document.hasFocus() && !document.hidden;
-    const mask = onlineKeys.reduce(
-      (n, codes, i) => n | (codes.some((code) => held(code) || taps.has(code)) ? 1 << i : 0),
-      (typing ? typingBit : 0) |
+    const mask = keys[0].reduce(
+      (n, code, i) => n | (touch.held(code) || taps.has(code) ? 1 << i : 0),
+      keyboard.sample() | (typing ? typingBit : 0) |
       (taps.has("PreviousDevice") ? previousDevice : 0) |
         (Math.abs(touch.x) << 21) |
         (Math.abs(touch.y) << 25) |
@@ -3043,7 +3064,7 @@ export async function play(options: PartyOptions = {}) {
     else if (idea.handling === "carry")
       status.textContent = touchScreen
         ? "Tap Grab near this item. Closest wins a contested grab."
-        : "Grab or drop with " + grabControl + ". Closest wins a contested grab.";
+        : "Grab or drop with " + grabControl() + ". Closest wins a contested grab.";
     else if (idea.courseControl === "plate")
       status.textContent = "Jump onto the plate or drive over it at road level. Choose Require switch for a checkpoint.";
     else if (idea.courseControl)
@@ -3057,12 +3078,12 @@ export async function play(options: PartyOptions = {}) {
     else if (idea.switchedOff)
       status.textContent = touchScreen
         ? "Starts off. Move closer and tap Start to turn it on for everyone."
-        : "Starts off. Run close and press " + switchControl + " to switch it for everyone.";
+        : "Starts off. Run close and press " + switchControl() + " to switch it for everyone.";
     else if (idea.bouncy && idea.trigger === "device")
       status.textContent = touchScreen
         ? "Land on top to bounce. Add firm for steady ground, or tap Stop nearby."
         : "Land on top to bounce. Add firm for a steady surface, or switch the bounce with " +
-          switchControl +
+          switchControl() +
           ".";
     else if (idea.magnetic)
       status.textContent =
@@ -3234,6 +3255,7 @@ export async function play(options: PartyOptions = {}) {
     const controls = scene.raceDevices();
     const deviceCount = controls.filter((item) => item.courseControl !== "plate").length;
     touch.show(onScreen && !room?.replaying);
+    keyboard.clear();
     pressed.clear();
     taps.clear();
     remaining = 2;
@@ -3250,7 +3272,7 @@ export async function play(options: PartyOptions = {}) {
       briefing = room.watching ? "Watching the race"
         : demo ? "Demo · Six CPU racers"
         : touchScreen ? "Drag on left to move · Tap Jump · Use each word once"
-        : "WASD or arrows · E activate · F grab · Use each word once";
+        : raceKeys() + " · Use each word once";
       status.textContent = briefing;
       return;
     }
@@ -3350,6 +3372,17 @@ export async function play(options: PartyOptions = {}) {
       if (e.key === "Escape") crossingInput.blur();
       return;
     }
+    if (room && (phase === "race" || phase === "ready")) {
+      if (e.isComposing || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey ||
+          e.target instanceof Element && e.target.closest("input,textarea,select,[contenteditable],dialog[open]")) return;
+      if (portrait()) return;
+      if (preferences.original.shortcuts && view.key(e)) return;
+      if (keyboard.down(e, preferences.original, phase === "race")) {
+        e.preventDefault();
+        controlChanged(e);
+      } else if (e.repeat && keyboard.owns(e.code)) e.preventDefault();
+      return;
+    }
     if (portrait() || view.key(e)) return;
     if (e.key === "Delete" && selected && e.target !== input && !e.repeat && !writing) {
       e.preventDefault();
@@ -3371,23 +3404,19 @@ export async function play(options: PartyOptions = {}) {
     }
     if (
       (phase === "race" || phase === "ready") &&
-      (room ? onlineKeys : keys).some((codes) => codes.includes(e.code))
+      !room && keys.some((codes) => codes.includes(e.code))
     ) {
       e.preventDefault();
       if (!e.repeat) controlChanged(e);
-      if (room && phase === "race" && e.code === "KeyR") {
-        if (!e.repeat) taps.add(e.shiftKey ? "PreviousDevice" : "KeyR");
-        return;
-      }
-      if (room && e.repeat && !pressed.has(e.code)) return;
       pressed.add(e.code);
       if (phase === "race" && !e.repeat) taps.add(e.code);
     }
   };
   window.onkeyup = (e) => {
-    if (pressed.delete(e.code)) controlChanged(e);
+    if (keyboard.up(e.code) || pressed.delete(e.code)) controlChanged(e);
   };
   function releaseInputs() {
+    keyboard.clear();
     pressed.clear();
     taps.clear();
     if (!room?.live) return;
