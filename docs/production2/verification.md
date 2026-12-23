@@ -9,6 +9,14 @@
 * **Publishing.** Build on main, deploy the output to Pages and confirm the expected SHA at [build.json](https://mcbradd.github.io/GTFM_Party/build.json). A failed build leaves the previous site in place. On a bad deployment, fix forward or revert the offending change and confirm the replacement. A public SHA identifies the release. Only play can establish whether it is fun.
 * **Community input.** Continue to validate permissions, reservations, filenames and untrusted data. Keep licensing and secret protections. These safeguards apply throughout development.
 
+## Single jump regression
+
+Each of six racers can start one ordinary jump from a supporting face up to 42° from horizontal. Holding Jump cannot repeat it. A new press can take effect on landing. Touching a wall, turning, equipping a tool or sitting on a board cannot grant another impulse. Powered transport uses a separate action.
+
+Run `node scripts/check-studio-single-jump.mjs` for movement changes. The required `check-landscape-motion.mjs` release step runs this automatically. Keep the 42° ride control alongside the steeper board and bike cases. In the accepted 45° setup, use a fast skateboard at tick 3, steer from tick 15 and jump at tick 25. Before J09 every seated driver could gain 271 px on the board alone. Require the board to stay inside its single-jump envelope and return to the bank, including under repeated input. The type and placement checks run in simulation.
+
+Run `npm run qa:test-interactions` to compare equipped and unequipped trajectories every tick and reject injected one-frame boosts. The original rope fixture uses generation 8. Keep the live Demo and the current wall separate. Set `SITE` and `RELEASE_SHA` for `node scripts/check-studio-wall.mjs` and `node scripts/check-studio-demo-flight.mjs`. The first measures held and repeated presses against a real wall. The second checks for visible equipment during powered ascent. Run the online match below for route and scoring regressions.
+
 ## Automated online match
 
 For the shared sandbox, run `node scripts/sandbox-online.mjs` with `RELEASE_SHA` set to the published commit. Six isolated browsers check the loaded revision, a solo start without CPUs, drop-in access to earlier items, simultaneous duplicate builds, shared pickup state, seat replacement and host exit.

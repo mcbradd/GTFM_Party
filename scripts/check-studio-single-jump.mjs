@@ -20,7 +20,7 @@ function race(test, scene = g.river(undefined, undefined, undefined, g.courseBou
   }
 }
 const p = (r) => r.body.translation();
-function ride(seat, name, degrees, legal) {
+function ride(seat, name, degrees, legal, spam = false) {
   race(
     (s, run) => {
       const rider = s.racers[seat];
@@ -50,8 +50,8 @@ function ride(seat, name, degrees, legal) {
         }
         return {
           use: t === 3,
-          direction: t < 15 ? 0 : 1,
-          jump: legal && t === 25,
+          direction: t < 15 ? 0 : spam && t % 13 === 0 ? -1 : 1,
+          jump: legal && (t === 25 || (spam && t > 25 && t < 450 && t % 3 === 0)),
         };
       });
       if (degrees > 42) {
@@ -93,6 +93,9 @@ function checkArc(s, run, dir, hold = false) {
 }
 try {
   ride(0, "skateboard", 43, true);
+  ride(4, "fast skateboard", 45, true);
+  ride(3, "fast skateboard", 45, true, true);
+  ride(0, "skateboard", 42, false);
   ride(1, "bike", 43, false);
   ride(2, "skateboard", 42.01, true);
   ride(3, "bike", 30, false);
@@ -257,7 +260,7 @@ try {
     assert.equal(s.racers[1].fuel.length, 3, "Jump spent stored fuel in the air");
   });
   console.log(
-    "J01/J07 single jump, gear, fuel, 36 edge departures and mirrored steering above 42° passed",
+    "J01/J07–09 single jump, gear, fuel, 36 edge departures, mirrored steering and mounted slopes passed",
   );
 } finally {
   await g.server.close();

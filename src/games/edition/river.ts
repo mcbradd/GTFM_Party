@@ -2872,7 +2872,8 @@ export function river(
     let grip = 0;
     world.contactPairsWith(chassis, (road) => {
       const hit = chassis.contactCollider(road, 0.6);
-      if (!hit || hit.normal1.y <= 0.65) return;
+      // Reapplying drive torque to a steep face turns contact into a climb.
+      if (!hit || hit.normal1.y < walkable) return;
       // Racers have zero friction to slide along walls. Let a driver
       // roll off their heads when a wide car lands on the starting pack.
       if (road.friction() || (seat !== undefined && racers.some((r) => r.body === road.parent()))) {
@@ -2927,13 +2928,13 @@ export function river(
       }
     }
   }
-  // Both modes commit object effects once per fixed physics frame.
-  const walkable = Math.cos(42 * Math.PI / 180);
+  // Match Rapier's single-precision normals at the inclusive boundary.
+  const walkable = Math.fround(Math.cos(42 * Math.PI / 180));
   const innerRunner = new R.Capsule(10, 13);
   // The solver projects a runner's speed onto a contacted plane. Continually
   // restoring horizontal speed into a steep slope would feed that projection
   // every frame, even with the jump key released. Limit only inward steering.
-  function blockWallDrive(body: R.RigidBody) {
+  function blockWallDrive(body: R.RigidBody, mount?: Prop) {
     const v = body.linvel();
     if (!v.x) return;
     const shape = body.collider(0);
@@ -2944,13 +2945,16 @@ export function river(
     const margin = world.integrationParameters.normalizedPredictionDistance * world.lengthUnit + 0.1;
     const reach = (Math.abs(v.x) + fall) * physicsStep + margin;
     let speed = Math.abs(v.x);
-    world.collidersWithAabbIntersectingAabb(p, {x:14+reach, y:24+reach}, other => {
+    const half = mount ? { x: mount.w / 2, y: mount.h / 2 } : { x: 14, y: 24 };
+    world.collidersWithAabbIntersectingAabb(p, { x: half.x + reach, y: half.y + reach }, other => {
       if (other.handle === shape.handle || other.isSensor() || !other.isEnabled()) return true;
       const groups = shape.collisionGroups(), theirs = other.collisionGroups();
       if (!((groups >>> 16) & theirs) || !((theirs >>> 16) & groups)) return true;
-      // Leave a pixel of separation in the query. Exact tangency on a
-      // rotated edge can otherwise yield an undefined contact normal.
-      const contact = other.contactShape(innerRunner,p,0,reach+1);
+      // Query the real chassis. Only the runner capsule needs a one-pixel
+      // inset to keep exact tangency from losing the contact normal.
+      const contact = mount
+        ? other.contactCollider(shape, reach)
+        : other.contactShape(innerRunner, p, 0, reach + 1);
       if (!contact) return true;
       const { x, y } = contact.normal2;
       if (x*v.x <= 0 || y <= 0.00001) return true;
@@ -2958,11 +2962,12 @@ export function river(
       // normal while still below the lip. Require a face under the foot.
       const edge = y >= walkable;
       if (edge) {
+        if (mount) return true;
         if (p.y + 24 <= contact.point1.y + 0.1 || Math.abs(x) < 0.001) return true;
         const floor = other.castRayAndGetNormal(new R.Ray(p, { x: 0, y: 1 }), 40, true);
         if (floor && -floor.normal.y >= walkable) return true;
       }
-      const allowed = Math.max(0, contact.distance - 1 - margin) / physicsStep;
+      const allowed = Math.max(0, contact.distance - (mount ? 0 : 1) - margin) / physicsStep;
       // When sliding down, keep the downhill velocity the solver already
       // earned. Discarding it each tick would leave a runner hanging.
       const limit = (allowed - fall * y) / Math.abs(x);
@@ -2974,6 +2979,11 @@ export function river(
   function integrate(active: readonly R.RigidBody[]) {
     if (active.length) react(props, active);
     for (const body of active) blockWallDrive(body);
+    for (const r of racers) {
+      const item = r.mode?.item;
+      if (item?.roadRide && !item.flying && r.mode?.kind !== "Climb" && !r.finished)
+        blockWallDrive(item.body, item);
+    }
     impact.step(world);
   }
   function advance() {
