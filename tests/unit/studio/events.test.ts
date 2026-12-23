@@ -205,3 +205,44 @@ test("G02a Sandbox placement uses authoritative bounds with private refusals and
   );
   assert.deepEqual(result, [2, packet]);
 });
+
+test("G02a a retired connection and caller mutations cannot transplant a command to another seat", () => {
+  const context = { ...binding };
+  const encode = eventSender(context);
+  const accept = eventReceiver(context);
+  const packet = encode(frame, keys);
+  assert(packet);
+  context.seat = 4;
+  context.membership = 5;
+  assert.equal(
+    eventReceiver(context)(frame, packet, () => assert.fail()),
+    undefined,
+  );
+  const received: number[] = [];
+  accept(frame, packet, (seat) => {
+    received.push(seat);
+  });
+  assert.deepEqual(received, [2]);
+  assert.deepEqual(encode(frame, keys)?.slice(6, 8), [3, 2]);
+});
+
+test("G02a expired builds are refused privately once without stalling fresh input", () => {
+  const encode = eventSender(binding);
+  const accept = eventReceiver(binding);
+  const sent = encode(frame, build);
+  const delayed = { ...frame, tick: 80 };
+  const refused: unknown[] = [];
+  for (let attempt = 0; attempt < 2; attempt++)
+    assert.equal(
+      accept(
+        delayed,
+        sent,
+        () => assert.fail(),
+        (why, round) => refused.push([why, round]),
+      ),
+      undefined,
+    );
+  assert.deepEqual(refused, [["stale", 1]]);
+  assert.equal(accept(delayed, encode(delayed, build), () => {})?.seq, 2);
+  assert.equal(eventSender(binding, 0xffff_ffff)(frame, keys), undefined);
+});
