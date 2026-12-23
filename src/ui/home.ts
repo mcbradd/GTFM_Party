@@ -24,7 +24,7 @@ export function prepareHome(room: HTMLDialogElement) {
   const tools = room.querySelector(".homeTools");
   if (!settings || !dev || !tools) throw new Error("Missing menu controls");
   prepareExplore(room, sceneSlots());
-  bindMenuInput();
+  bindMenuInput(room);
   bindHomeNavigation(room, settings, dev);
   tools.append(dev);
   const heading = room.querySelector("h2");

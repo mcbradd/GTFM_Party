@@ -104,6 +104,7 @@ async function switchAway(page, target, key) {
   await target.scrollIntoViewIfNeeded();
   const { x, y, width, height } = await target.boundingBox();
   await page.mouse.move(x + width / 2, y + height / 2);
+  await expect(target).not.toBeFocused();
   await page.mouse.down();
   await expect(target).toBeFocused();
   await page.keyboard.press(key);
@@ -123,7 +124,7 @@ async function mixed(page) {
   await expect(button(page, "Watch")).toBeFocused();
   const hint = () =>
     page
-      .locator(".homeJoin")
+      .locator(".homeJoin .joinHint:visible")
       .evaluate(
         (node) => new Promise((resolve) => requestAnimationFrame(() => resolve(node.textContent))),
       );
@@ -216,6 +217,7 @@ async function match(sha, pointer) {
   // to reach both choices first, then return via the normal closed-room link.
   await Promise.all(pages.map(confirmExit));
   if (pointer) {
+    await host.keyboard.press("Shift+Tab");
     await switchAway(host, button(host, "Leave room"), "Shift+Tab");
     await expect(button(host, "Stay")).toBeFocused();
   }
