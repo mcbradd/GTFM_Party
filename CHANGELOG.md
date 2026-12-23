@@ -2,10 +2,15 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+567.1** · [3942eed](https://github.com/mcbradd/GTFM_Party/commit/3942eed123325bf40d44fd4647ac5007204c3164) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51257243314) · Built 2026-12-23T05:33:48.411Z
+Verified **v0.1.2+568.1** · [63447e9](https://github.com/mcbradd/GTFM_Party/commit/63447e9ee033eb64ffb60700327535f7274f3939) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51258525687) · Built 2026-12-23T05:42:02.553Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-23 | [63447e9](https://github.com/mcbradd/GTFM_Party/commit/63447e9ee033eb64ffb60700327535f7274f3939) | Document shared publishing, checked guest agreement and Studio rewind (&#35;3 H25 G04) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [0041410](https://github.com/mcbradd/GTFM_Party/commit/0041410a2b12d70a66a941cfc4c86bd25f3f565e) | Exercise eight Chibinauts clients through Watch, reconnect and natural race settlement | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [c32bb25](https://github.com/mcbradd/GTFM_Party/commit/c32bb25a08f3ad1c8e85d1cd2b8a2eb02f4ebee8) | Keep a byte-exact Terrain 01 observer alongside the runnable formatted CLI (&#35;3 P05c) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [fc0ebb6](https://github.com/mcbradd/GTFM_Party/commit/fc0ebb6cd8ab89193cb945208a11cbdd2d2fb4af) | Prove held touch earns a personal parcel through Ready and expose stale Watch recovery | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [009406d](https://github.com/mcbradd/GTFM_Party/commit/009406d9b5bffb8b59806cb9a80b676c6919847e) | Require the exact Terrain 01 archive, runnable source and sibling import (&#35;3 P05c) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-23 | [3942eed](https://github.com/mcbradd/GTFM_Party/commit/3942eed123325bf40d44fd4647ac5007204c3164) | Assign extension Watch and historical replay verification (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-23 | [6cd8556](https://github.com/mcbradd/GTFM_Party/commit/6cd8556e14760e8e934e851b5edab21a536f98c8) | Preserve original UTF-8 room labels throughout admission (&#35;3 H25b) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-23 | [776a7c9](https://github.com/mcbradd/GTFM_Party/commit/776a7c9fe3e984c7f850067791fab0d9d2d6695c) | Distinguish delayed menu returns from an explicit room Back action | [@mcbradd](https://github.com/mcbradd) | +1 |
