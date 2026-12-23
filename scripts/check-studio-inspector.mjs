@@ -100,6 +100,15 @@ try {
       const report = await page.evaluate(() => document.body.dataset.attempt);
       assert.equal(report.split("\n").length, 5);
       assert.ok(report.includes(await page.innerText("#terrainId")));
+      await page.evaluate(() => {
+        window.allowCopy = false;
+        window.rejectPending = true;
+      });
+      await inspector.locator("#copyTerrain").tap();
+      const manual = inspector.getByLabel("Terrain report for manual copying");
+      await manual.waitFor();
+      assert.equal(await manual.inputValue(), report);
+      assert.equal(await inspector.locator("#copyTerrain").innerText(), "Copy terrain report");
       assert.match(report, /Lake width.*units\nElevation change.*units\nObstacles/);
     }
     await page.close();
