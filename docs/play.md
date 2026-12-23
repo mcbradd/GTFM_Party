@@ -10,6 +10,8 @@ Use Back to close the top panel. In a room, Back asks whether to leave. Choose *
 
 Before hosting, **Dev panel** lets the host set a map seed or change item sharing before the race.
 
+In **Explore**, open **Fieldbook** to pick a challenge from eight settlements. **Attempt challenge** opens the original course. **Studio library** offers templates, saved scenes and JSON files. **Index** compares two phrases and lets you pin words. Try the cork and log in **Guide** or take a **Community** answer into Studio. Answers stay on this device. No message is posted.
+
 **Atlas route** offers The Long Estuary, The Hanging Line and The Night Exchange. Choose before opening Studio for a practice course and its supplies. Race guests may vote while waiting for P1. Automatic casts no vote. The highest count wins, with P1 breaking a tie when their choice is among the leaders. A replay or an explicit map seed takes priority.
 
 Choose **Home** to leave an unavailable room or **Try again** to edit its code. Use **Rejoin this seat** after a dropped connection. If P1 closes the room, ask for a fresh code.

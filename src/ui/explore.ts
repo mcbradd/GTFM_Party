@@ -28,6 +28,14 @@ export function prepareExplore(room: HTMLDialogElement, slots: (Scene | undefine
   const scenes = slots.flatMap((slot, index) =>
     slot ? [link(slot.title || `Studio slot ${index + 1}`, `?studio${slot.course}`)] : [],
   );
+  group(
+    "Library",
+    link("Fieldbook", "?library=fieldbook"),
+    link("Studio library", "?library=studio"),
+    link("Index", "?library=index"),
+    link("Guide", "?library=guide"),
+    link("Community", "?library=community"),
+  );
   if (scenes.length) group("Saved scenes", ...scenes);
   group(
     "Preview words",

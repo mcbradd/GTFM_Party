@@ -1,0 +1,155 @@
+body:has(#libraryApp) {
+  margin: 0;
+  background: #174353;
+  color: #132e3e;
+  font:
+    650 calc(17px * var(--menu-scale, 1)) / 1.5 "Nunito Sans",
+    sans-serif;
+}
+#libraryApp {
+  --ink: #132e3e;
+  --paper: #fff2d1;
+  --sun: #ffc652;
+  --tile: #fffbec;
+  --sea: #15586a;
+  min-height: 100dvh;
+  padding: max(env(safe-area-inset-top), 2vw, 12px) max(3vw, env(safe-area-inset-left), 10px)
+    max(env(safe-area-inset-bottom), 4vh) max(3vw, env(safe-area-inset-right), 10px);
+  background: var(--landscape, none) center / cover fixed;
+  color: var(--ink);
+}
+#libraryApp,
+#libraryApp * {
+  box-sizing: border-box;
+}
+#libraryApp .library {
+  margin: auto;
+  max-width: 64em;
+  padding: clamp(1em, 3.2vw, 2.4em);
+  background: var(--paper);
+  border-radius: 14px;
+  box-shadow: 0 12px 30px #09263755;
+  outline: 2px solid var(--ink);
+  outline-offset: -7px;
+  overflow-wrap: anywhere;
+}
+#libraryApp :is(h1, h2, p) {
+  margin: 0;
+}
+#libraryApp :is(h1, h2) {
+  font-family: "Lilita One", sans-serif;
+  font-weight: 400;
+  line-height: 1.08;
+}
+#libraryApp h1 {
+  font-size: clamp(1.8em, 6vw, 3.8em);
+  text-shadow: 0 0.05em 0 var(--sun);
+}
+#libraryApp > main > :is(h2, .row, .grid, label, p, .showcase) {
+  margin-block: 1em;
+}
+#libraryApp > main > .row:first-child {
+  justify-content: space-between;
+  border-bottom: 4px double;
+  padding-bottom: 1em;
+  margin-top: 0;
+}
+#libraryApp :is(.row, label) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6em;
+}
+#libraryApp .grid {
+  display: grid;
+  gap: 1.1em;
+  grid-template-columns: repeat(auto-fit, minmax(min(16em, 100%), 1fr));
+}
+#libraryApp :is(.slot, .sample) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7em;
+  min-width: 0;
+  padding: 1em;
+  border-radius: 6px;
+  background: var(--tile);
+  box-shadow: 0 3px #0b364526;
+}
+#libraryApp :is(a, button, input, select) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  max-width: 100%;
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 800;
+  padding: 0.42em 0.7em;
+}
+#libraryApp :is(input, select) {
+  background: white;
+  color: #132e3e;
+  border: 2px solid var(--ink);
+  min-width: 0;
+}
+#libraryApp :is(button, a) {
+  color: white;
+  background: var(--sea);
+  border: 0;
+  text-decoration: none;
+  cursor: pointer;
+}
+#libraryApp .commissions a + a {
+  color: var(--ink);
+  background: transparent;
+  text-decoration: underline;
+}
+#libraryApp :is(button:enabled, a):hover,
+#libraryApp .commissions a:first-of-type {
+  background: var(--sun);
+  color: #132e3e;
+}
+#libraryApp button:disabled {
+  opacity: 0.58;
+  cursor: default;
+}
+#libraryApp :focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+#libraryApp p:empty {
+  display: none;
+}
+#libraryApp canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: auto auto 0;
+}
+#libraryApp .showcase {
+  text-align: center;
+}
+#libraryApp .showcase canvas {
+  border-radius: 6px;
+  margin-bottom: 1em;
+}
+html[data-presentation="Chibinauts"] #libraryApp {
+  --ink: #fff6d7;
+  --paper: #162d38;
+  --sea: #166279;
+  --tile: #244350;
+}
+html[data-presentation="Chibinauts"] #libraryApp h1 {
+  color: var(--sun);
+  text-shadow: 0 0.05em 0 #9a3820;
+}
+html[data-high-contrast] #libraryApp {
+  --ink: black;
+  --paper: white;
+  --tile: white;
+  --sea: black;
+}
+html[data-high-contrast] #libraryApp h1 {
+  color: black;
+  text-shadow: none;
+}
