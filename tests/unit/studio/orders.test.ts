@@ -30,7 +30,7 @@ test("G27b all humans queue the same final boundary, one maker, no late entry", 
     for (let i = 1; i <= 13; i++) await table.advance(at(i + 13));
     assert.equal(table.read().phase, "count");
     assert.equal(table.submit(frame, print, at(27)), "closed");
-    assert.equal(table.frame().startMs, at(26));
+    assert.equal(table.frame()?.startMs, at(26));
   } finally {
     table.dispose();
   }
@@ -46,6 +46,7 @@ test("G27b responsive CPU make and Run use normal commands. Cover drops stale he
       const { phase, tick } = table.read();
       const when = table.due();
       const frame = table.frame();
+      assert(frame);
       if (phase === "run" && tick === 0) {
         assert.equal(
           table.submit(
@@ -68,7 +69,9 @@ test("G27b responsive CPU make and Run use normal commands. Cover drops stale he
         assert((table.read().run?.riders[5].x ?? 0) >= 2);
         changed = true;
       }
-      edits += Number(phase === "make" && step.replies.some((r) => r.reason === "accepted"));
+      // A CPU has no private return channel. Observe the accepted body.
+      if (phase === "make") edits = Math.max(edits, table.read().sheet.edits.length);
+      assert(step.replies.every((r) => r.seat === 5));
       trace.push(step.at);
       assert(trace.length < 4651);
     }

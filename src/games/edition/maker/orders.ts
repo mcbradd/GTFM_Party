@@ -1,0 +1,190 @@
+import { quickWindow } from "../online/admission.ts";
+import type { QuickCommand, QuickFrame } from "../online/quickWire.ts";
+import { isCourseProfile } from "../terrain.ts";
+import { cpuMake, cpuRun } from "./cpu.ts";
+import type { pinFerry } from "./opening.ts";
+import { type Boundary, type FrameCommand, quickRotation } from "./rotation.ts";
+import { countTicks } from "./start.ts";
+
+const seats = [0, 1, 2, 3, 4, 5];
+const still = () => ({ axis: 0, jump: false });
+const changes = (a: Boundary, b: Boundary) =>
+  a.phase !== b.phase || a.match !== b.match || a.contest !== b.contest;
+
+// Commands have already passed the connection-specific G27c envelope.
+// Buffer only actual inputs. Keep a single outstanding stamp per player.
+// Arrival and phase deadlines are always on the authority's monotonic clock.
+export function quickOrders(
+  stage: Awaited<ReturnType<typeof pinFerry>>,
+  seed: number,
+  humans: readonly number[],
+  startMs: number,
+) {
+  if (
+    !isCourseProfile(seed) ||
+    !humans.every((s) => seats.includes(s)) ||
+    new Set(humans).size !== humans.length ||
+    !quickWindow("make", startMs)
+  )
+    throw Error("Invalid Quick opening");
+  const rotation = quickRotation(stage);
+  const covered = seats.map((seat) => !humans.includes(seat));
+  const held = seats.map(still);
+  const last = seats.map(() => -1);
+  const queue = seats.map(() => new Map<number, QuickCommand>());
+  const pending = new Set<number>();
+  let sealing = -1;
+  let busy = false;
+  let at = rotation.cursor();
+  let origin = startMs;
+
+  function clear(seat: number) {
+    queue[seat].clear();
+    pending.delete(seat);
+    held[seat] = still();
+    last[seat] = -1;
+  }
+  function frame(): QuickFrame | undefined {
+    const { phase, match, contest, tick } = at;
+    if (phase === "result" || phase === "complete") return;
+    return { phase, match, contest, seed, startMs: origin, through: Math.max(tick - 1, sealing) };
+  }
+  function windowFor(f: QuickFrame) {
+    return quickWindow(f.phase === "count" ? "run" : f.phase, f.startMs);
+  }
+  function due() {
+    const f = frame();
+    if (!f) return at.phase === "complete" ? Infinity : origin + ((at.tick + 1) * 1000) / 60;
+    return windowFor(f)?.cutoff(at.tick) ?? Infinity;
+  }
+  function submit(grant: QuickFrame | undefined, command: QuickCommand, receivedMs: number) {
+    const f = frame();
+    const { seat, tick, action } = command;
+    if (
+      !grant ||
+      !f ||
+      grant.seed !== seed ||
+      grant.match !== f.match ||
+      grant.contest !== f.contest ||
+      grant.phase !== f.phase ||
+      grant.startMs !== origin ||
+      !seats.includes(seat) ||
+      covered[seat] ||
+      tick < at.tick ||
+      tick <= sealing ||
+      (f.phase === "count" && tick >= countTicks)
+    )
+      return "closed";
+    const status = windowFor(f)?.admit(seat, tick, receivedMs);
+    if (status !== "admit") return status ?? "invalid";
+    if (action !== undefined) {
+      if (f.phase === "make" && seat !== at.contest) return "maker";
+      if (f.phase === "count") return "invalid";
+      if (pending.has(seat)) return "busy";
+    }
+    const batch = queue[seat];
+    const earlier = batch.get(tick);
+    if (!earlier && batch.size >= 32) return "busy";
+    if (action !== undefined) pending.add(seat);
+    // A newer directional sample in the same tick cannot erase a press.
+    if (earlier?.action !== undefined) earlier.input = { ...command.input };
+    else batch.set(tick, structuredClone(command));
+    return "pending";
+  }
+  function commands(now: Boundary) {
+    const samples: FrameCommand[] = [];
+    const sourceSeq = new Map<number, number>();
+    if (now.phase === "result") return { samples, sourceSeq };
+    const state = covered.some(Boolean) ? rotation.read() : undefined;
+    for (const seat of seats) {
+      const tick = now.tick;
+      // Canonical event identity belongs to the sealed simulation tick.
+      // Private channel sequences may change during CPU substitution.
+      const seq = tick + 1;
+      if (covered[seat] && state) {
+        const style = (seed + seat + now.contest) % 6;
+        if (now.phase === "make" && seat === now.contest) {
+          const action = cpuMake(seat, tick, state.sheet, state.proof, style);
+          if (action) samples.push({ seat, seq, input: still(), action });
+        } else if (now.phase === "run" && state.run)
+          samples.push({ seat, seq, ...cpuRun(seat, state.run, style) });
+        continue;
+      }
+      const row = queue[seat].get(tick);
+      if (row) {
+        queue[seat].delete(tick);
+        held[seat] = row.input;
+        last[seat] = tick;
+        if (row.action !== undefined) {
+          sourceSeq.set(seat, row.seq);
+          pending.delete(seat);
+        }
+      }
+      if (now.phase === "make" && row?.action === undefined) continue;
+      if (tick - last[seat] > 15) held[seat] = still();
+      samples.push({
+        seat,
+        seq,
+        input: held[seat],
+        ...(row?.action === undefined ? {} : { action: row.action }),
+      });
+    }
+    return { samples, sourceSeq };
+  }
+  return {
+    read: rotation.read,
+    frame,
+    due,
+    submit,
+    cover(seat: number, value: boolean) {
+      if (!humans.includes(seat)) return false;
+      if (covered[seat] !== value) {
+        clear(seat);
+        covered[seat] = value;
+      }
+      return true;
+    },
+    async advance(now: number) {
+      const next = due();
+      if (busy || !Number.isFinite(now) || now < next) return;
+      busy = true;
+      const before = at;
+      sealing = before.tick;
+      try {
+        const { samples, sourceSeq } = commands(before);
+        const decisions = await rotation.step(before, samples);
+        const replies = decisions.flatMap((reply) => {
+          const seq = sourceSeq.get(reply.seat);
+          return seq === undefined ? [] : [{ ...reply, seq }];
+        });
+        at = rotation.cursor();
+        if (changes(before, at)) {
+          origin = next;
+          for (const seat of seats) {
+            for (const command of queue[seat].values())
+              if (command.action !== undefined)
+                replies.push({ seat, seq: command.seq, reason: "closed" });
+            // Preserve held controls from Count until the player's next
+            // release. The run start also rejects pre-fired actions.
+            const carry = held[seat];
+            clear(seat);
+            if (before.phase === "count" && at.phase === "run") held[seat] = carry;
+          }
+        }
+        return { at: before, commands: samples, replies };
+      } finally {
+        sealing = -1;
+        busy = false;
+      }
+    },
+    rematch(ms: number) {
+      if (!Number.isFinite(ms) || ms < origin || busy || !rotation.rematch()) return false;
+      at = rotation.cursor();
+      origin = ms;
+      seats.forEach(clear);
+      return true;
+    },
+    dispose: rotation.dispose,
+  };
+}
+export type QuickOrders = ReturnType<typeof quickOrders>;
