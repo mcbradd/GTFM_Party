@@ -1,9 +1,19 @@
 import assert from "node:assert/strict";
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
+
+// Keep path resolution after the archive reader.
+
 import { join } from "node:path";
+
+// Keep hashing after the archived file imports.
+
 import { createHash } from "node:crypto";
+
+// Preserve the original subprocess initialization order.
+
 import { execFileSync } from "node:child_process";
+
 const [root, liveDir, out] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 const src = execFileSync("git", ["rev-parse", "HEAD:src"], {
@@ -76,30 +86,15 @@ function panel(name) {
   };
 }
 const strip = (r) =>
-  JSON.parse(
-    JSON.stringify(r, (key, v) =>
-      ["inlet", "attempt"].includes(key) ? undefined : v,
-    ),
-  );
-const beats = (row, j) =>
-  row.racers.filter((p) => p.finish > row.racers[j].finish).length;
+  JSON.parse(JSON.stringify(r, (key, v) => (["inlet", "attempt"].includes(key) ? undefined : v)));
+const beats = (row, j) => row.racers.filter((p) => p.finish > row.racers[j].finish).length;
 function denied(room, r, old, seat, phrase) {
-  const earlier = old.draws.find(
-    (d) => d.phrase === phrase && d.seat === seat && d.accepted,
-  );
-  const d = r.draws.find(
-    (v) => v.phrase === phrase && v.seat === seat && !v.accepted,
-  );
+  const earlier = old.draws.find((d) => d.phrase === phrase && d.seat === seat && d.accepted);
+  const d = r.draws.find((v) => v.phrase === phrase && v.seat === seat && !v.accepted);
   assert(earlier && d);
   assert.deepEqual(
     [d.tick, d.submitted, d.x, d.y, d.attempt.position],
-    [
-      earlier.tick,
-      earlier.submitted,
-      earlier.x,
-      earlier.y,
-      earlier.attempt.position,
-    ],
+    [earlier.tick, earlier.submitted, earlier.x, earlier.y, earlier.attempt.position],
   );
   assert.equal(d.attempt.reason, "no legal placement");
   assert.deepEqual(d.attempt.conflicts, []);
@@ -166,15 +161,7 @@ function compareLive(r) {
   const n = native.completed[r.maker];
   assert.equal(n.generation, 8);
   assert(n.completed);
-  for (const key of [
-    "room",
-    "profile",
-    "hash",
-    "maker",
-    "wpm",
-    "totals",
-    "scores",
-  ])
+  for (const key of ["room", "profile", "hash", "maker", "wpm", "totals", "scores"])
     assert.deepEqual(n[key], r[key]);
   assert.deepEqual(n.solids, r.geometry.path.solids);
   assert.deepEqual(
@@ -199,9 +186,7 @@ function compareLive(r) {
   const accepted = r.draws.filter((d) => d.accepted);
   assert.equal(accepted.length, n.accepted.length);
   for (const v of accepted) {
-    const a = n.accepted.find(
-      (p) => p.owner === v.seat && p.tick === v.submitted,
-    );
+    const a = n.accepted.find((p) => p.owner === v.seat && p.tick === v.submitted);
     const { x, y, w, h, name } = v.placed;
     assert.deepEqual([a.name, a.at.x, a.at.y, a.w, a.h], [name, x, y, w, h]);
     npc.placed++;
@@ -235,27 +220,21 @@ function compareLive(r) {
     const [tick, owner, key, ids] = n.stood[seat];
     assert.deepEqual([tick, owner, key], [standTick, 3, "plank"]);
     assert.equal(ids.includes(key), seat === 3);
-    assert.deepEqual(
-      r.racers[seat].supports.find((p) => p[0] === "fixed plank").slice(0, 3),
-      ["fixed plank", 3, tick],
-    );
+    assert.deepEqual(r.racers[seat].supports.find((p) => p[0] === "fixed plank").slice(0, 3), [
+      "fixed plank",
+      3,
+      tick,
+    ]);
     const trace = native.observed.observations[seat].filter(
       (a) => a[0] >= hitTick && a[0] <= hitTick + 12,
     );
     const other = r.racers[seat].inlet;
     const hit = trace[0];
-    assert(
-      Math.abs(hit[1] - 338) < 1 && Math.abs(hit[2] + hit[8] - 304) < 0.01,
-    );
+    assert(Math.abs(hit[1] - 338) < 1 && Math.abs(hit[2] + hit[8] - 304) < 0.01);
     assert(hit[8] > 24 && hit[8] < 27 && trace[1][5] === 10);
-    assert(
-      trace.every((t) => !t[7] && t[6] === 1) && trace.some((t) => t[4] < -80),
-    );
+    assert(trace.every((t) => !t[7] && t[6] === 1) && trace.some((t) => t[4] < -80));
     for (const f of trace)
-      assert.deepEqual(
-        f.slice(0, 9),
-        other.find((a) => a[0] === f[0]).slice(0, 9),
-      );
+      assert.deepEqual(f.slice(0, 9), other.find((a) => a[0] === f[0]).slice(0, 9));
     npc.plank.casts.push({
       seat: seat + 1,
       hit: hit.slice(0, 9),
@@ -303,19 +282,13 @@ for (const [part, prior] of [
       stats.crests += +has;
       assert.equal(r.geometry.path.solids.length, has ? 4 : 3);
       if (has) assert.deepEqual(r.geometry.path.solids.at(-1), stone);
-      stats.submitted += r.draws.filter(
-        (d) => d.submitted !== undefined,
-      ).length;
+      stats.submitted += r.draws.filter((d) => d.submitted !== undefined).length;
       if (r.censored) {
         assert.equal(r.scores, null);
         assert.equal(r.totals, null);
         assert.equal(r.ticks, 14400);
         assert.equal(rows.length, i + 1);
-        receipt.censored.push([
-          room,
-          i + 1,
-          r.racers.findIndex((p) => !p.finish) + 1,
-        ]);
+        receipt.censored.push([room, i + 1, r.racers.findIndex((p) => !p.finish) + 1]);
       } else stats.scored++;
       for (const [j, p] of r.racers.entries()) {
         if (p.finish !== null) {
@@ -335,19 +308,12 @@ for (const [part, prior] of [
         [27856, 1, 3, "plank"],
         [48012, 1, 4, "railway"],
       ]) {
-        if (id === room && turn === i + 1)
-          denied(room, r, old[i], seat - 1, phrase);
+        if (id === room && turn === i + 1) denied(room, r, old[i], seat - 1, phrase);
       }
     }
   }
 }
 assert.equal(receipt.newDenials.length, 4);
-assert.deepEqual(
-  receipt.censored.map((q) => q[0]).sort(),
-  [17598, 18536, 47611, 48012],
-);
+assert.deepEqual(receipt.censored.map((q) => q[0]).sort(), [17598, 18536, 47611, 48012]);
 console.log(receipt.panels, npc.placed, npc.uses);
-writeFileSync(
-  join(out, "parity8.json"),
-  JSON.stringify(receipt, null, 2) + "\n",
-);
+writeFileSync(join(out, "parity8.json"), JSON.stringify(receipt, null, 2) + "\n");

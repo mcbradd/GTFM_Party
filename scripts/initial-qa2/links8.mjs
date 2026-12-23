@@ -1,9 +1,16 @@
 import { build, preview } from "vite";
+
+// Keep the original observer startup order.
+
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { chromium } from "playwright";
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+
+// Keep file access after the original engine imports.
+
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+
 const out = process.argv[2];
 mkdirSync(out, { recursive: true });
 const data = {
@@ -18,16 +25,10 @@ const data = {
   invalid: [],
   peers: [],
 };
-const save = () =>
-  writeFileSync(join(out, "links8.json"), JSON.stringify(data, null, 2));
+const save = () => writeFileSync(join(out, "links8.json"), JSON.stringify(data, null, 2));
 const mk = (v, seed = 0, marker = null, rows = []) =>
-  "#race=" +
-  v +
-  "." +
-  encodeURIComponent(JSON.stringify([seed, marker, rows, false, 0]));
-const archive = JSON.parse(
-  readFileSync("docs/level-design/initial-01/qa/production.json"),
-).rounds;
+  "#race=" + v + "." + encodeURIComponent(JSON.stringify([seed, marker, rows, false, 0]));
+const archive = JSON.parse(readFileSync("docs/level-design/initial-01/qa/production.json")).rounds;
 const old = mk(6, 0, [3230, 0]),
   current = mk(7, 0, [3300, 0]),
   conflict = mk(7, 0, [3230, 0]),
@@ -37,10 +38,7 @@ const old = mk(6, 0, [3230, 0]),
 function transform(source, id) {
   const after = (key, value, before = false) => {
     assert.equal(source.split(key).length, 2, key);
-    source = source.replace(
-      key,
-      before ? value + "\n" + key : key + "\n" + value,
-    );
+    source = source.replace(key, before ? value + "\n" + key : key + "\n" + value);
   };
   if (id.endsWith("/edition/raceRoom.ts")) {
     after(
@@ -51,10 +49,7 @@ function transform(source, id) {
     `,
       true,
     );
-    after(
-      "function send(packet: unknown[]) {",
-      "globalThis.qaWire.push(structuredClone(packet));",
-    );
+    after("function send(packet: unknown[]) {", "globalThis.qaWire.push(structuredClone(packet));");
     return source;
   }
   if (id.endsWith("/edition/river.ts")) {
@@ -146,13 +141,9 @@ function check(w, link) {
 
   const d = gen >= 7 ? [0, 92, 116][(Math.floor(seed / 6) + seed) % 3] : 0;
   assert.equal(w.d, d);
-  assert.deepEqual(
-    w.deck,
-    gen >= 7 ? [2674, 3282, -1, 11] : [2794, 3162, -1, 11],
-  );
+  assert.deepEqual(w.deck, gen >= 7 ? [2674, 3282, -1, 11] : [2794, 3162, -1, 11]);
   assert.deepEqual(w.upper, [2794 + d, 3162 + d, -376, -364]);
-  if (Array.isArray(marker) || marker === null)
-    assert.deepEqual(w.parcel, marker);
+  if (Array.isArray(marker) || marker === null) assert.deepEqual(w.parcel, marker);
   assert(w.link.startsWith("#race=" + gen + "."));
   return {
     seed,
@@ -197,14 +188,7 @@ try {
     save();
   }
   const p = await open(old);
-  for (const link of [
-    current,
-    old,
-    priorBank,
-    candidate,
-    priorBank,
-    candidate,
-  ]) {
+  for (const link of [current, old, priorBank, candidate, priorBank, candidate]) {
     const w = await p.evaluate((h) => qa.load(h), link);
     data.sameSeed.push(check(w, link));
     assert.equal(await copy(p), link);
@@ -249,9 +233,7 @@ try {
       "#race=" +
       v +
       "." +
-      encodeURIComponent(
-        JSON.stringify([0, null, [["apple", 180, 180]], false, 1]),
-      );
+      encodeURIComponent(JSON.stringify([0, null, [["apple", 180, 180]], false, 1]));
     const w = await p.evaluate(([h, g]) => qa.fresh(h, g), [link, v]);
     assert(w, link);
     check(w, link);
@@ -291,8 +273,7 @@ try {
   }
   await p.close();
   for (const v of [4, 5, 6, 7, 8]) {
-    const link =
-        v === 8 ? candidate : v === 7 ? priorBank : mk(v, 0, [3230, 0]),
+    const link = v === 8 ? candidate : v === 7 ? priorBank : mk(v, 0, [3230, 0]),
       other = v === 8 ? priorBank : candidate;
     const page = await open(other);
     await page.evaluate(
@@ -338,32 +319,18 @@ try {
       good = mk(8, draw * 6, [310, 289]),
       earlier = mk(7, draw * 6, [310, 296]),
       blocked = mk(8, draw * 6, [310, 296]);
-    const packets = [good, earlier, wrong, blocked, link].map((h) => [
-      "preview",
-      0,
-      h,
-      true,
-    ]);
+    const packets = [good, earlier, wrong, blocked, link].map((h) => ["preview", 0, h, true]);
     packets.push(["start", 0, link]);
     for (let sid = 0; sid < 6; sid++) {
       const page = await open();
-      const result = await page.evaluate(
-        (a) => qa.peer(...a),
-        [sid, draw, packets],
-      );
+      const result = await page.evaluate((a) => qa.peer(...a), [sid, draw, packets]);
       await page.close();
       const w = result.readings.at(-1);
       assert.equal(w.world.phase, "ready");
       check(w.world, link);
       assert.equal(w.opening, link);
       if (sid) {
-        for (const [n, source] of [
-          good,
-          earlier,
-          earlier,
-          earlier,
-          link,
-        ].entries())
+        for (const [n, source] of [good, earlier, earlier, earlier, link].entries())
           check(result.readings[n].world, source);
       } else {
         assert.deepEqual(
@@ -375,22 +342,13 @@ try {
           [["start", 0, link]],
         );
       }
-      data.peers.push([
-        sid,
-        w.world.seed,
-        w.world.g,
-        w.world.d,
-        w.world.deck[1],
-      ]);
+      data.peers.push([sid, w.world.seed, w.world.g, w.world.d, w.world.deck[1]]);
       save();
     }
   }
   assert.deepEqual(errors, []);
   save();
-  console.log(
-    "Verified",
-    Object.fromEntries(Object.entries(data).map(([k, v]) => [k, v.length])),
-  );
+  console.log("Verified", Object.fromEntries(Object.entries(data).map(([k, v]) => [k, v.length])));
 } finally {
   await browser.close();
   await srv.close();

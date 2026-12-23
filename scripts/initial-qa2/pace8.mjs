@@ -1,9 +1,19 @@
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
+
+// Keep path resolution after the archive reader.
+
 import { join } from "node:path";
+
+// Keep hashing after the archived file imports.
+
 import { createHash } from "node:crypto";
+
+// Retain the original capture order.
+
 import { draw } from "../level-analysis-demo-draw.mjs";
+
 const [root, out] = process.argv.slice(2);
 const read = (...p) => readFileSync(join(root, ...p));
 const sha = (b) => createHash("sha256").update(b).digest("hex");
@@ -34,14 +44,8 @@ function panel(arm, src) {
     return p.rows;
   };
 }
-const original = panel(
-  "v7-fresh-replay",
-  "6381dfd48f9ac21c5e9e6b5edb8a6e7e30537a95",
-);
-const proposed = panel(
-  "v8-fresh-replay",
-  "051a0e8216a733550eefba8738e053962584c6a7",
-);
+const original = panel("v7-fresh-replay", "6381dfd48f9ac21c5e9e6b5edb8a6e7e30537a95");
+const proposed = panel("v8-fresh-replay", "051a0e8216a733550eefba8738e053962584c6a7");
 const slow = [];
 for (const room of rooms) {
   const a = original(room),
@@ -126,8 +130,7 @@ const sums = (rows) => {
   const values = rows.map((q) => q.delay).sort((a, b) => a - b),
     n = values.length;
   const sum = (x) => x.reduce((t, v) => t + v, 0);
-  const median =
-    (values[Math.floor((n - 1) / 2)] + values[Math.floor(n / 2)]) / 2;
+  const median = (values[Math.floor((n - 1) / 2)] + values[Math.floor(n / 2)]) / 2;
   const slower = values.filter((a) => a > 0),
     faster = values.filter((a) => a < 0);
   return {
@@ -144,18 +147,13 @@ const sums = (rows) => {
     reversal: rows.filter((x) => x.reversal).length,
   };
 };
-const changed = slow
-  .filter((p) => [1, 5, 6].includes(p.turn))
-  .sort((a, b) => a.delay - b.delay);
+const changed = slow.filter((p) => [1, 5, 6].includes(p.turn)).sort((a, b) => a.delay - b.delay);
 report.overall = sums(slow);
 report.changed = sums(changed);
 report.limit = 60;
 report.passed = report.changed.total <= report.limit * report.changed.n;
 report.byTurn = Object.fromEntries(
-  [1, 2, 3, 4, 5, 6].map((turn) => [
-    turn,
-    sums(slow.filter((p) => p.turn === turn)),
-  ]),
+  [1, 2, 3, 4, 5, 6].map((turn) => [turn, sums(slow.filter((p) => p.turn === turn))]),
 );
 report.columns = ["room", "turn", "seat", "WPM", "delay"];
 report.pairs = changed.map((p) => [p.room, p.turn, p.seat, p.wpm, p.delay]);
