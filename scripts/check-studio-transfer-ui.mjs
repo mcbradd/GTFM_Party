@@ -108,6 +108,21 @@ try {
   await expect(dst.locator("p[role=status]")).toContainText("Shared course");
   await expect(dst.locator("html")).toHaveAttribute("data-presentation","Chibinauts");
   assert.equal(new URL(dst.url()).hash,course);
+  // Interrupt a preferences transaction after its first write. The restored
+  // device style must be the very first one read on the next page.
+  await dst.evaluate(async()=>{
+    const key="gtfm.preferences.1";
+    const before=localStorage.getItem(key);
+    const after=JSON.stringify({...JSON.parse(before),presentation:"GTFM_Party"});
+    const changes=[{key,before,after}];
+    const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify(changes)));
+    localStorage.setItem("gtfm.transfer.1.pending",JSON.stringify({version:1,changes,digest:[...new Uint8Array(digest)]}));
+    localStorage.setItem(key,after);
+  });
+  await dst.goto(site.href);
+  await dst.locator("#raceRoom").waitFor();
+  await expect(dst.locator("html")).toHaveAttribute("data-presentation","Chibinauts");
+  assert.equal(await dst.evaluate(()=>localStorage.getItem("gtfm.transfer.1.pending")),null);
   assert.deepEqual(errors,[]);
   console.log("H24",sha,"choice, cancel, stale refusal, keep both, archival time, repeat import, replay passed");
 } finally {
