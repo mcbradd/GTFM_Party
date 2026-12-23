@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+553.1** · [cae544e](https://github.com/mcbradd/GTFM_Party/commit/cae544e03ddde28039c5dff3f446287709fde1f6) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51055488332) · Built 2026-12-22T12:18:52.879Z
+Verified **v0.1.2+554.1** · [4f32ef6](https://github.com/mcbradd/GTFM_Party/commit/4f32ef6766e0df677a720ec06d33ccac7e5d5aeb) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51233913968) · Built 2026-12-23T03:03:51.536Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
-| 2026-12-22 | [cae544e](https://github.com/mcbradd/GTFM_Party/commit/cae544e03ddde28039c5dff3f446287709fde1f6) | Make generated courses, personal climbs and first-finish timing permanent for &#35;3 | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-22 | [7ae7920](https://github.com/mcbradd/GTFM_Party/commit/7ae79203b021bc810e377852b70fcb7de99a011c) | Verify automatic six-racer countdown, round seeds and finish UI in the browser (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-22 | [9166bd3](https://github.com/mcbradd/GTFM_Party/commit/9166bd35d85f1a6a1bd69107518e4ae8a2413365) | Race six online clients through generated rounds and first-finisher expiry (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-22 | [5b19671](https://github.com/mcbradd/GTFM_Party/commit/5b19671ba910d7a0edfd69368d3b8a7b59c2caa2) | Run generated rounds on a first-finish clock and require personal gear for climbs (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-22 | [e0e6ee5](https://github.com/mcbradd/GTFM_Party/commit/e0e6ee54e17c51fbf4b3bae8d69f0d385614c706) | Reserve one fresh map at each six-player result unless the host locks the seed (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [4f32ef6](https://github.com/mcbradd/GTFM_Party/commit/4f32ef6766e0df677a720ec06d33ccac7e5d5aeb) | Open six-seat Race, Join, Explore, Settings and Dev panel from one responsive menu (&#35;3 H02) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [98fa65f](https://github.com/mcbradd/GTFM_Party/commit/98fa65f050857a9c3dad210a39daf4a9a04635cb) | Preview and save private H14 menu readability settings (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [f1def93](https://github.com/mcbradd/GTFM_Party/commit/f1def93f4bb8a310973aad3919f7ef6438074759) | Expose missing H14 display controls against real H12 storage (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [c733413](https://github.com/mcbradd/GTFM_Party/commit/c733413279cf71c093cc05faf0a620233e4772f3) | Require accessible live choices, settings and dev panel on phones and desktop (&#35;3 H02) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [a93967d](https://github.com/mcbradd/GTFM_Party/commit/a93967db5bb6e29ea6d41218ebc9eed59efd6b4b) | Keep H12 preference previews local and recover settings safely (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
