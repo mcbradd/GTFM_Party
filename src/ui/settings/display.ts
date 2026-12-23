@@ -1,5 +1,6 @@
 import "./display.css";
 import adapter from "virtual:game-product";
+import { controlEditor } from "./controlEditor";
 import { soundSettings } from "./sound";
 import { defaultPreferences, type Preferences, preferences } from "./store";
 
@@ -75,6 +76,7 @@ export function openDisplaySettings(trigger: HTMLElement) {
       <label>High contrast<select name="contrast">${options}</select></label>
       <label>Reduced motion<select name="motion">${options}</select></label>
       <button type="button" class="defaults">Restore defaults</button>
+      <fieldset class="controlSettings"></fieldset>
       <fieldset class="soundSettings"></fieldset>
       </div>
       <div class="displayActions">
@@ -106,6 +108,8 @@ export function openDisplaySettings(trigger: HTMLElement) {
   const close = field(".close");
   const editor = field(".displayEditor");
   const sound = soundSettings(field(".soundSettings"));
+  const apply = field<HTMLButtonElement>(".displayEditor .primary");
+  const controls = controlEditor(field(".controlSettings"), apply);
   // Preserve any valid intermediate size saved by another settings surface.
   for (const value of [...new Set([100, 125, 150, initial.textSize])].sort((a, b) => a - b)) {
     size.add(new Option(`${value}%`, String(value)));
@@ -137,23 +141,31 @@ export function openDisplaySettings(trigger: HTMLElement) {
   };
   const note = field("#resetNote");
   const displayNote = note.textContent;
-  let resetAudio = false;
   field(".defaults").onclick = () => {
-    resetAudio = false;
     reset.dataset.kind = "display";
     note.textContent = displayNote;
     reset.showModal();
   };
   field(".soundReset").onclick = () => {
-    resetAudio = true;
     reset.dataset.kind = "sound";
     note.textContent =
       "Preview full volume with captions on and mute off. Choose Apply to keep these changes.";
     reset.showModal();
   };
+  field(".controlReset").onclick = () => {
+    reset.dataset.kind = "controls";
+    note.textContent =
+      "Preview the original race keys, shortcuts on, left thumb movement and 100% touch size. Choose Apply to keep them.";
+    reset.showModal();
+  };
   field(".back").onclick = () => reset.close();
   field(".restore").onclick = () => {
-    if (resetAudio) {
+    if (reset.dataset.kind === "controls") {
+      reset.close();
+      controls.restore();
+      return;
+    }
+    if (reset.dataset.kind === "sound") {
       sound.restore();
       reset.close();
       field("[name=master]").focus();
@@ -165,12 +177,18 @@ export function openDisplaySettings(trigger: HTMLElement) {
     size.focus();
   };
 
-  field(".displayEditor .primary").onclick = () => {
+  apply.onclick = () => {
     sound.dispose();
     // Retain unrelated pending edits, including audio fields the player left untouched.
     const pending = preferences.draft;
-    preferences.preview({ ...preferences.original, ...displayFields(pending), ...sound.changes });
+    preferences.preview({
+      ...preferences.original,
+      ...displayFields(pending),
+      ...sound.changes,
+      ...controls.changes,
+    });
     const saved = preferences.apply();
+    document.dispatchEvent(new Event("controlSettingsApplied"));
     document.dispatchEvent(new Event("soundSettingsApplied"));
     preferences.preview(pending);
     applied = true;
@@ -184,7 +202,7 @@ export function openDisplaySettings(trigger: HTMLElement) {
   dialog.onclose = () => {
     sound.dispose();
     if (!applied) {
-      preferences.preview({ ...initial, ...sound.initial });
+      preferences.preview({ ...initial, ...sound.initial, ...controls.initial });
       applyDisplaySettings();
     }
     dialog.remove();
