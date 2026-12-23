@@ -1,8 +1,17 @@
 import { openServer, shots, source } from "./control-host.mjs";
-import { start, layout } from "./policy.mjs";
+import { layout, start } from "./policy.mjs";
+
+// Load the shared observer after the host and policy.
+
 import { summary, validate } from "../level-qa2/observe.mjs";
-import { writeFileSync, mkdirSync } from "node:fs";
+
+// Write the recorded runs.
+
+import { mkdirSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
+
+// Resolve the output paths.
+
 import { join } from "node:path";
 
 const out = process.env.QA3_OUT ?? "test-results/p3/" + source.slice(0, 8);
@@ -41,20 +50,13 @@ try {
             const q = qa.guest,
               follow = q.reader.decide;
             const first =
-              kind === "grip"
-                ? 1746
-                : kind === "pending"
-                  ? 2249
-                  : kind === "retry"
-                    ? 1788
-                    : 1728;
+              kind === "grip" ? 1746 : kind === "pending" ? 2249 : kind === "retry" ? 1788 : 1728;
             q.decisions = [];
             q.reader = {
               at: first,
               decide(goal, t) {
                 if (t < first + 3) return { mask: 4 };
-                if (kind === "retry" && mode === "guided")
-                  return follow(goal, t);
+                if (kind === "retry" && mode === "guided") return follow(goal, t);
                 if (
                   !q.decisions.length &&
                   goal.includes("Steps · keep straight") &&
@@ -81,11 +83,7 @@ try {
             let first;
             q.reader.decide = (goal, t) => {
               const normal = next(goal, t);
-              if (
-                !first &&
-                t > 1728 &&
-                /ball · Chalk · (stay straight|steer)/.test(goal)
-              ) {
+              if (!first && t > 1728 && /ball · Chalk · (stay straight|steer)/.test(goal)) {
                 first = t;
                 q.decisions.push(["fixed", t, goal, t + 6, t + 30]);
               }
@@ -100,19 +98,13 @@ try {
             next = q.reader.decide;
           let takeoff;
           q.reader.decide = (goal, t) => {
-            if (
-              !takeoff &&
-              t > 2120 &&
-              goal.includes("Heights") &&
-              /Stop . ↑ Launch/.test(goal)
-            )
+            if (!takeoff && t > 2120 && goal.includes("Heights") && /Stop . ↑ Launch/.test(goal))
               takeoff = t + 6;
             if (takeoff && t >= takeoff && t < takeoff + 3) return { mask: 4 };
             return next(goal, t);
           };
         });
-      if (frames)
-        await shots(p, out, name, frames.split(",").map(Number), true);
+      if (frames) await shots(p, out, name, frames.split(",").map(Number), true);
       await p.evaluate(() => qa.run());
       const host = await p.evaluate(summary, 0);
       const player = await p.evaluate(summary, 1);
@@ -143,9 +135,7 @@ try {
                 r[15],
               ];
             }),
-            queue: qa.schedule.filter(
-              ([n, t]) => n === seat && t >= f - 80 && t <= l + 20,
-            ),
+            queue: qa.schedule.filter(([n, t]) => n === seat && t >= f - 80 && t <= l + 20),
           };
         });
         const all = qa.trace.at(-1).map((r) => [r[7], r[16], r[5], r[27].bags]);

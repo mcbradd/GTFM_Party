@@ -35,8 +35,7 @@ async function edit(portrait) {
       arena: document.querySelector(".arena").getBoundingClientRect().toJSON(),
       edge: Math.max(
         ...["#raceGoal", "#chalkPlacement"].map(
-          (id) =>
-            document.querySelector(id)?.getBoundingClientRect().bottom ?? 0,
+          (id) => document.querySelector(id)?.getBoundingClientRect().bottom ?? 0,
         ),
       ),
       width: document.querySelector("canvas").clientWidth,
@@ -87,8 +86,7 @@ async function edit(portrait) {
     await page.waitForFunction(
       () => document.querySelector("#copyCourse").textContent === "Copied!",
     );
-    return new URL(await page.evaluate(() => navigator.clipboard.readText()))
-      .hash;
+    return new URL(await page.evaluate(() => navigator.clipboard.readText())).hash;
   };
   const reload = async (hash) => {
     await page.close();
@@ -158,11 +156,7 @@ async function edit(portrait) {
     assert.equal(restored.hash, launch);
     fs.writeFileSync(
       resolve(out, `${type}.json`),
-      JSON.stringify(
-        { source, profile, portrait, launch, samples, rows },
-        null,
-        2,
-      ),
+      JSON.stringify({ source, profile, portrait, launch, samples, rows }, null, 2),
     );
   } finally {
     await page.close();

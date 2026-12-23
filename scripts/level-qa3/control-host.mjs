@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { setup } from "../level-qa2/control-host.mjs";
-export { capture, shots, source, issue } from "../level-qa2/control-host.mjs";
+
+export { capture, issue, shots, source } from "../level-qa2/control-host.mjs";
+
 function observe(src, id) {
   if (!id.endsWith("/edition/party.ts")) return;
   function add(mark, text) {

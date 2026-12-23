@@ -1,8 +1,15 @@
-import { openServer, capture, source } from "./control-host.mjs";
-import { start, layout } from "./policy.mjs";
+import { capture, openServer, source } from "./control-host.mjs";
+import { layout, start } from "./policy.mjs";
+
+// Load the shared observer after the host and policy.
+
 import { summary, validate } from "../level-qa2/observe.mjs";
+
+// Write the recorded runs.
+
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
+
 const lowerLeft = process.argv.includes("--lower-left");
 const root = process.env.QA3_OUT ?? "test-results/p3/" + source.slice(0, 8);
 const out = lowerLeft ? join(root, "lower-left") : root;
@@ -52,21 +59,13 @@ try {
           Object.defineProperty(e, "timeStamp", {
             value: qa.zero + (t * 1000) / 120 + 0.001,
           });
-          qa.pointers.push([
-            t,
-            e.type,
-            e.target.className,
-            e.isTrusted,
-            e.clientX,
-            e.clientY,
-          ]);
+          qa.pointers.push([t, e.type, e.target.className, e.isTrusted, e.clientX, e.clientY]);
         },
         true,
       );
   });
   await run(2169);
-  const key = (k) =>
-    p.locator('[data-letter="' + k + '"]').tap({ timeout: 2500 });
+  const key = (k) => p.locator('[data-letter="' + k + '"]').tap({ timeout: 2500 });
   await key("b");
   await shot("typing", 2173);
   await p.locator("#crossing input").blur();
@@ -114,11 +113,7 @@ try {
     await touch("Move", { ...origin, x: origin.x + 55 });
     await shot("press", 2244);
     const first = await p.evaluate(() => {
-      while (
-        !/release sides|Chalk ×/i.test(qa.state().goal) &&
-        qa.state().ticks < 2275
-      )
-        qa.step();
+      while (!/release sides|Chalk ×/i.test(qa.state().goal) && qa.state().ticks < 2275) qa.step();
       return qa.state().ticks;
     });
     await shot("release", first);
@@ -134,10 +129,7 @@ try {
     pointers: qa.pointers,
     queue: qa.schedule.filter(([s, t]) => !s && t >= 2160 && t < 2400),
   }));
-  writeFileSync(
-    join(out, "touch.json"),
-    JSON.stringify({ source, rows, host, other }),
-  );
+  writeFileSync(join(out, "touch.json"), JSON.stringify({ source, rows, host, other }));
   validate(host);
   console.log("contact", host.contact?.[0], "first", host.first);
 } finally {

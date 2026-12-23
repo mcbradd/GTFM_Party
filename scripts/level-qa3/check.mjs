@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import { gunzipSync } from "node:zlib";
+
+// Read local archives and validate their observations.
+
 import { readFileSync as read, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { validate } from "../level-qa2/observe.mjs";
@@ -24,16 +27,10 @@ function load(rev, name) {
   if (p.finish[1]) {
     assert(p.used.length >= 3);
     assert.equal(p.contact[2], 6);
-    assert(
-      p.launches.some(
-        ([t, n, , , d]) => n === "climbing chalk" && d < 6 && t > p.contact[0],
-      ),
-    );
+    assert(p.launches.some(([t, n, , , d]) => n === "climbing chalk" && d < 6 && t > p.contact[0]));
   }
   const edges = p.rows
-    .filter(
-      ([t], i, a) => t >= q.f - 45 && t <= q.l && a[i - 1]?.[1] !== a[i][1],
-    )
+    .filter(([t], i, a) => t >= q.f - 45 && t <= q.l && a[i - 1]?.[1] !== a[i][1])
     .map((a) => a.slice(0, 2));
   races[(rev === release ? "parent-" : "") + name] = {
     first: p.launches[0],
@@ -73,8 +70,7 @@ const {
   release: releaseKey,
 } = entries;
 const tape = (r) => r.extra.tape[1];
-const saw = (r, regex) =>
-  r.player.goals.filter(([, text]) => regex.test(text)).map((a) => a[0]);
+const saw = (r, regex) => r.player.goals.filter(([, text]) => regex.test(text)).map((a) => a[0]);
 assert.deepEqual(g.player, repeat.player);
 assert.equal(g.player.hash, old.player.hash);
 assert.deepEqual(g.player.launches[0], old.player.launches[0]);
@@ -96,9 +92,7 @@ for (const [issue, key, schedule] of [
   [1765, 0, 1775],
 ]) {
   assert(g.player.physical.some(([t, k]) => t === issue && k === key));
-  assert(
-    tape(g).queue.some(([, , k, , , , at]) => k === key && at === schedule),
-  );
+  assert(tape(g).queue.some(([, , k, , , , at]) => k === key && at === schedule));
   assert(tape(g).frames.some(([t, k]) => t === schedule + 1 && k === key));
 }
 assert.equal(late.player.finish[1], 3660);
@@ -128,15 +122,11 @@ assert.equal(pending.player.launches[0][5], 2);
 assert.equal(tape(pending).frames.find((a) => a[10] === 2)[0], 2252);
 assert(saw(fire, /Fire line · no steering/).length);
 assert(saw(grip, /Stay on pier/).length);
-const land = (r) =>
-  tape(r).frames.find(
-    (a) => a[0] > tape(r).l && a[4] < 0 && a[11] > 0 && a[12],
-  );
+const land = (r) => tape(r).frames.find((a) => a[0] > tape(r).l && a[4] < 0 && a[11] > 0 && a[12]);
 assert.equal(land(entries.touchdown)[0], 1873);
 assert.equal(land(entries["step-touchdown"])[0], 1870);
 assert(saw(step, /Steps · keep straight/).length);
-for (const r of [step, entries.break])
-  assert.equal(saw(r, /steer (left|right)/).length, 0);
+for (const r of [step, entries.break]) assert.equal(saw(r, /steer (left|right)/).length, 0);
 const delta = (r) =>
   Math.max(
     ...tape(r)
@@ -194,9 +184,7 @@ if (previous) {
   // Earlier recordings have a shorter post-rise tail. Compare every sample
   // retained on both sides as well as the complete action and score records.
   for (const name of names) {
-    const before = JSON.parse(
-      gunzipSync(read(file(previous, name + ".json.gz"))),
-    );
+    const before = JSON.parse(gunzipSync(read(file(previous, name + ".json.gz"))));
     const now = entries[name];
     assert.equal(before.source, previous);
     for (const field of ["host", "player"])
@@ -213,12 +201,8 @@ if (previous) {
   assert.deepEqual(touch.other.queue, before.other.queue);
   for (const view of ["wide", "portrait"]) {
     const name = "maker/" + view + ".json";
-    const refs = ({ rows }) =>
-      rows.map(({ stem, hash, locator }) => [stem, hash, locator]);
-    assert.deepEqual(
-      refs(readJSON(name)),
-      refs(JSON.parse(read(file(previous, name)))),
-    );
+    const refs = ({ rows }) => rows.map(({ stem, hash, locator }) => [stem, hash, locator]);
+    assert.deepEqual(refs(readJSON(name)), refs(JSON.parse(read(file(previous, name)))));
   }
   console.log("Matching player records and maker links against", previous);
 }
@@ -233,8 +217,7 @@ const evidence = {
 };
 writeFileSync(
   "docs/level-design/loop-03/qa/player-results.json",
-  JSON.stringify(evidence, null, 2).replace(/\[[^\[\]]*\]/g, (s) =>
-    JSON.stringify(JSON.parse(s)),
-  ) + "\n",
+  JSON.stringify(evidence, null, 2).replace(/\[[^\[\]]*\]/g, (s) => JSON.stringify(JSON.parse(s))) +
+    "\n",
 );
 console.log(Object.keys(races).length, makers, evidence.stepOffsets);
