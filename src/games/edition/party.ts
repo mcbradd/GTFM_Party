@@ -3208,7 +3208,7 @@ export async function play(options: PartyOptions = {}) {
     // A deliberate fresh start supersedes an imported opening. Retain the
     // chosen sharing rules, even when browser storage is blocked.
     if (location.hash.startsWith("#race="))
-      history.replaceState(history.state, "", location.pathname + location.search);
+      room?.replaceUrl(location.pathname + location.search);
     beginTurn(0, takeMapSeed());
   };
   remix.onclick = () => {

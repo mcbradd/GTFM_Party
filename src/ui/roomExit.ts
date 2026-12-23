@@ -51,6 +51,7 @@ export function guardRoomExit(home: string, release: () => void, leave: () => vo
     () => {
       // Stay on the current session URL even when the guest's seat link changed.
       history.pushState(marker, "", currentUrl);
+      if (prompt) return prompt.close("stay");
       const layer =
         document.querySelector<HTMLDialogElement>(
           "#displaySettings dialog[open], #terrainInspector[open], #studioLibrary[open]",

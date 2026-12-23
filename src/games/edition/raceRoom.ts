@@ -163,9 +163,36 @@ export function raceRoom(
   let deadline: ReturnType<typeof setTimeout>;
   let rejoinUrl = lobbyUrl;
   let exit: ReturnType<typeof guardRoomExit> | undefined;
-  function leaveNow() {
+  const timers = new Set<ReturnType<typeof setTimeout>>();
+  function later(callback: () => void, delay: number) {
+    const timer = setTimeout(() => {
+      timers.delete(timer);
+      if (!closed) callback();
+    }, delay);
+    timers.add(timer);
+    return timer;
+  }
+  function cancelTimer(timer?: ReturnType<typeof setTimeout>) {
+    if (timer !== undefined) timers.delete(timer);
+    clearTimeout(timer);
+  }
+  let departing = false;
+  function finishDeparture() {
+    if (closed) return;
     close();
     location.replace(options.home ?? lobbyUrl);
+  }
+  function leaveNow() {
+    if (departing) return;
+    rejoinUrl = options.home ?? lobbyUrl;
+    departing = true;
+    const authority = wires.get(0);
+    if (!sandboxCode && seat > 0 && authority?.open) {
+      // Wait for the host to release this seat. A dropped acknowledgement
+      // must never strand a player who has already chosen to leave.
+      later(finishDeparture, 800);
+      authority.send(["depart"]);
+    } else finishDeparture();
   }
   function protectRoom() {
     exit ??= guardRoomExit(options.home ?? lobbyUrl, options.releaseInputs, leaveNow);
@@ -181,8 +208,8 @@ export function raceRoom(
   function close() {
     closed = true;
     exit?.dispose();
-    clearTimeout(deadline);
-    for (const { timer } of reservations.values()) clearTimeout(timer);
+    for (const timer of timers) clearTimeout(timer);
+    timers.clear();
     reservations.clear();
     peer?.destroy();
   }
@@ -372,7 +399,7 @@ export function raceRoom(
           : "Keep this tab active. P1 starts the match.";
     output.textContent = "Connecting…";
     if (!attempt)
-      deadline = setTimeout(() => fail("Room unavailable. Check the code or network."), 20000);
+      deadline = later(() => fail("Room unavailable. Check the code or network."), 20000);
     const p = host ? new Peer(address(code)) : new Peer();
     peer = p;
     function report() {
@@ -397,11 +424,12 @@ export function raceRoom(
       let acceptedRules = false;
       let confirmedRole = false;
       const lost = () => {
-        clearTimeout(confirmation);
+        cancelTimer(confirmation);
         offered = undefined;
-        clearTimeout(disconnectTimer);
+        cancelTimer(disconnectTimer);
         if (closed) return;
         if (!host) {
+          if (departing) return finishDeparture();
           if (sandbox && active) fail("Sandbox closed. P1 disconnected.");
           else if (!watching && seat > 0 && !sandbox) {
             retry.href = rejoinUrl;
@@ -424,7 +452,7 @@ export function raceRoom(
         }
         if (active) options.onSeatLost?.(id);
         if (seatKeys.has(id) && !historyTruncated) {
-          const timer = setTimeout(() => {
+          const timer = later(() => {
             reservations.delete(id);
             seatKeys.delete(id);
             votes.delete(id);
@@ -446,9 +474,9 @@ export function raceRoom(
       // disconnects. Give transient network changes time to recover first.
       if (sandbox || host)
         wire.on("iceStateChanged", (state) => {
-          clearTimeout(disconnectTimer);
+          cancelTimer(disconnectTimer);
           if (state === "disconnected" && wire.open)
-            disconnectTimer = setTimeout(() => wire.close(), 3000);
+            disconnectTimer = later(() => wire.close(), 3000);
         });
       wire.on("open", () => {
         if (closed || p !== peer) return wire.close();
@@ -465,14 +493,14 @@ export function raceRoom(
         if (sandbox && wire.metadata?.watch === true) return reject("Use Join for a sandbox.");
         offered = { ...invitation, seats: wires.size + 1, watching: wire.metadata?.watch === true };
         wire.send(["rules", offered]);
-        confirmation = setTimeout(() => {
+        confirmation = later(() => {
           offered = undefined;
           wire.close();
         }, 12000);
       });
       function reject(reason: string) {
         wire.send(["reject", reason, __BUILD__.sha]);
-        setTimeout(() => wire.close(), 500);
+        later(() => wire.close(), 500);
       }
       function admit() {
         if (!wire.open || closed || peer !== p) return;
@@ -489,7 +517,7 @@ export function raceRoom(
                     : "";
           if (reason) {
             wire.send(["reject", reason, __BUILD__.sha]);
-            setTimeout(() => wire.close(), 500);
+            later(() => wire.close(), 500);
             return;
           }
           observer = true;
@@ -515,7 +543,7 @@ export function raceRoom(
           return reject("Room already playing. Try Watch.");
         if (wires.size >= 5) return reject("Room full.");
         if (reclaim && prior !== undefined) {
-          clearTimeout(reclaim.timer);
+          cancelTimer(reclaim.timer);
           reservations.delete(prior);
           id = prior;
         } else {
@@ -542,9 +570,13 @@ export function raceRoom(
       }
       wire.on("data", (raw) => {
         if (closed || !Array.isArray(raw) || raw.length > 10) return;
+        if (!host && departing) {
+          if (raw[0] === "departed") finishDeparture();
+          return;
+        }
         if (host) {
           if (offered) {
-            clearTimeout(confirmation);
+            cancelTimer(confirmation);
             const offer = offered;
             offered = undefined;
             if (raw.length !== 2 || raw[0] !== "acceptRules" ||
@@ -554,6 +586,18 @@ export function raceRoom(
             return admit();
           }
           if (observer || wires.get(id) !== wire) return;
+          if (!sandbox && raw.length === 1 && raw[0] === "depart") {
+            seatKeys.delete(id);
+            votes.delete(id);
+            wires.delete(id);
+            wire.send(["departed"]);
+            if (active) fail("P" + (id + 1) + " left. Match stopped.");
+            else {
+              report();
+              later(() => wire.close(), 800);
+            }
+            return;
+          }
           if (pendingReplay) {
             if (raw[0] === "caught-up") pendingReplay = false;
             return;
@@ -580,7 +624,7 @@ export function raceRoom(
           invitation = facts;
           showRules(facts);
           // Leave the rules visible before the last seat can trigger automatic Ready.
-          confirmation = setTimeout(() => {
+          confirmation = later(() => {
             if (closed || !wire.open || peer !== p) return;
             acceptedRules = true;
             wire.send(["acceptRules", facts]);
@@ -592,13 +636,13 @@ export function raceRoom(
           if (role === undefined) return fail(changedRules);
           confirmedRole = true;
           if (role === "watch") {
-            clearTimeout(deadline);
+            cancelTimer(deadline);
             output.textContent = "Watching " + code + " · Waiting for P1";
             return;
           }
           seat = role;
           if (!sandbox) {
-            clearTimeout(deadline);
+            cancelTimer(deadline);
             rejoinUrl = lobbyUrl + "&action=join&code=" + code;
             exit?.rejoin(rejoinUrl);
           }
@@ -628,7 +672,7 @@ export function raceRoom(
           validSettings(raw[2])
         ) {
           if (!confirmsStart(invitation, raw[2])) return fail(changedRules);
-          clearTimeout(deadline);
+          cancelTimer(deadline);
           if (sandbox) launch([0], sandboxSettings);
           else {
             if (Number.isInteger(raw[3]) && raw[3] >= 0 && raw[3] < 65536) seed = raw[3];
@@ -643,7 +687,7 @@ export function raceRoom(
       if (closed || peer !== p || active) return;
       if (host) {
         seat = 0;
-        clearTimeout(deadline);
+        cancelTimer(deadline);
         if (sandbox) launch([0], sandboxSettings);
         else report();
       } else
@@ -693,7 +737,7 @@ export function raceRoom(
       // Existing data channels survive a signalling interruption. Restore
       // the host's registration so new players can still find this sandbox.
       else if (sandbox && host)
-        setTimeout(() => {
+        later(() => {
           if (!closed && !p.destroyed && p.disconnected) p.reconnect();
         }, 1500);
     });
@@ -782,6 +826,10 @@ export function raceRoom(
     sendTo(id: number, packet: unknown[]) {
       const wire = wires.get(id);
       if (!closed && wire?.open) wire.send(packet);
+    },
+    replaceUrl(url: string) {
+      if (exit) exit.rejoin(url);
+      else history.replaceState(history.state, "", url);
     },
     leave() {
       if (exit && !closed) exit.ask();
