@@ -409,7 +409,7 @@ export const courseBounds = { left: -500, right: 1500 + trailLength };
 // claims and controls. Consumable boosts, mounts and loose scenery still
 // work as solutions, but can disappear, so never rely on them here.
 const reliableGear = {
-  cliff: ["gloves", "steps", "fan", "wing", "balloon", "jetpack"],
+  cliff: ["helicopter", "drone", "fan", "wing", "balloon", "jetpack"],
   lake: ["boat", "paddle", "mask", "tube", "board", "fins"],
   hill: ["wheel", "shoe", "bike", "skis", "sail", "car", "brake"],
 };
@@ -1016,7 +1016,7 @@ export function river(
         if (kind !== "cliff" && r.solved.has(kind)) return true;
         return [...gear.values()].some(item => {
           const role = item.fieldTool!;
-          if (kind === "cliff") return (gripTools.has(role) || flightTools.has(role)) &&
+          if (kind === "cliff") return flightTools.has(role) &&
             (r.solved.has(kind) || (item !== spend && !r.solutions.has(item.useKey)));
           if (highTools.has(role) || r.solutions.has(item.useKey)) return false;
           return kind === "lake" ? slot(role) === "water" && role !== "waterjet"
