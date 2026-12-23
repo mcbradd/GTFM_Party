@@ -172,3 +172,137 @@
     margin-bottom: 0.25em;
   }
 }
+
+/* Touch uses one continuous playfield above the dock. Steering begins
+   under the thumb. Keep the Jump button clear of the landing surface. */
+.quickTouch {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.quickTouch .quickField {
+  overflow: hidden;
+}
+.quickTouch :is(button, canvas) {
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.quickStick {
+  position: absolute;
+  width: calc(82px * var(--touch-size));
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #10283833;
+  outline: 2px solid #fff2d1ba;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.quickStick div {
+  width: 40%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid var(--navy);
+  background: #ffc652aa;
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+.quickTouch .quickDock {
+  padding: 3px 4px;
+  border-width: 2px;
+}
+.quickTouch .quickDock header {
+  display: grid;
+  grid-template-columns: auto auto auto minmax(0, 1fr);
+  gap: 5px;
+  font-size: min(1em, 14px);
+  min-height: 2.4em;
+  margin-bottom: 3px;
+}
+.quickTouch .quickDock [role="status"] {
+  width: auto;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.quickTouch .quickDock form {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 3px;
+}
+.quickTouch .quickDock :is(button, input) {
+  padding: 2px;
+  font-size: min(1em, 16px);
+  height: 44px;
+}
+.quickTouch .quickMove {
+  display: contents;
+}
+.quickTouch .quickMove button:not(:last-child),
+.quickTouch .quickDock small {
+  display: none;
+}
+.quickTouch .quickMove button:last-child {
+  order: 1;
+  flex: 0 0 calc(54px * var(--touch-size));
+  background: #a1ebdf;
+  color: var(--navy);
+  border-color: #a1ebdf;
+}
+.quickMirrored .quickMove button:last-child {
+  order: -1;
+}
+.quickTouch .quickDock input {
+  flex: 1 1 0;
+  min-width: 44px;
+}
+.quickLetters {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(44px, 1fr));
+  grid-auto-rows: minmax(44px, 1fr);
+  padding: 2px 4px 4px;
+  gap: 2px;
+  width: min(100%, 440px);
+  margin: auto;
+}
+.quickRun .quickTouchKey {
+  border: 0;
+  border-radius: 6px;
+  padding: 0;
+  text-transform: uppercase;
+  color: var(--paper);
+  background: #255466;
+  font:
+    800 min(1.1em, 21px) / 1 "Nunito Sans",
+    sans-serif;
+}
+.quickRun .quickTouchKey[data-letter="Backspace"],
+.quickRun .quickTouchKey[data-letter="Space"] {
+  background: #a1ebdf;
+  color: var(--navy);
+}
+.quickRun .quickTouchKey[data-letter="Space"] {
+  text-transform: none;
+  font-size: 13px;
+}
+.quickRun .quickTouchKey.quickFollow,
+.quickRun .quickTouchKey:active {
+  background: var(--gold);
+  color: var(--navy);
+}
+@media (min-width: 540px) and (orientation: landscape) {
+  .quickTouch {
+    grid-template-columns: minmax(0, 1fr) clamp(282px, 42vw, 430px);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .quickTouch .quickLetters {
+    grid-area: 1 / 2 / 3 / 3;
+    height: min(100%, 370px);
+  }
+  .quickMirrored {
+    grid-template-columns: clamp(282px, 42vw, 430px) minmax(0, 1fr);
+  }
+  .quickMirrored .quickLetters {
+    grid-area: 1 / 1 / 3 / 2;
+  }
+}
