@@ -1,4 +1,4 @@
-type Entry = "classic" | "party" | "crossing";
+type Entry = "quick" | "classic" | "party" | "crossing";
 
 // Resolve the entry module only. The product and room keep their full original URL.
 export function gameRoute(url: URL, savedMatch?: string): { entry: Entry; allowProduct: boolean } {
@@ -14,6 +14,8 @@ export function gameRoute(url: URL, savedMatch?: string): { entry: Entry; allowP
     params.has("solo") ||
     url.hash.startsWith("#challenge=") ||
     savedMatch === url.href;
+  if (!crossing && !url.hash.startsWith("#race=") && params.has("quick"))
+    return { entry: "quick", allowProduct: false };
   return {
     entry: crossing ? "crossing" : "party",
     allowProduct: !url.hash.startsWith("#race="),

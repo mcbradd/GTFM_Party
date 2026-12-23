@@ -5,7 +5,11 @@ import { applyDisplaySettings } from "./ui/settings/display";
 
 applyDisplaySettings();
 const { entry, allowProduct } = gameRoute(new URL(location.href), history.state?.partyMatch?.url);
-if (entry === "classic") {
+if (entry === "quick") {
+  import("./games/edition/quickSession.ts")
+    .then(({ playQuick }) => playQuick(adapter))
+    .catch(exploreFailure);
+} else if (entry === "classic") {
   import("./classic.ts").then(exploreReturn).catch(exploreFailure);
 } else {
   window.addEventListener("hashchange", () => {
