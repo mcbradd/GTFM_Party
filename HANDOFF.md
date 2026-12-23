@@ -2,6 +2,14 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • P05f unit coverage
+
+At a2561cfc the integrated command reached 1,276 unit results with nine failures across three groups. Keep the no-grace rule and player scoring intact. Use an independent commit per fix, the release backlog criteria and the same three development ports as P05e. Integration owns full suite verification and live release.
+
+* feat/studio-atlas owns scripts/edition/cases/A2/manifest.json, tests/unit/edition/A2/oracle.ts and a separate A2 digest migration test. Maintain the exact old pack and protect against unapproved changes.
+* feat/studio-sound owns tests/unit/match.test.ts. Exercise all 768 turn cases using real movement and independent expected scores.
+* feat/studio-gates owns tests/unit/river.test.ts. Use the existing Vite harness or local equivalent without changing runtime resolution or movement.
+
 ## Issue 3 • Source checks P05c and P05e
 
 At 498898c5 the development check still stops before running the six-player suite. Freeze separate tickets per module using the names, effects and styles criteria in the release backlog. Preserve module evaluation order and generated bundles or prove equivalent behavior when line or variable names differ. Keep observer masks functional. One local Node 24 checkout per owner, no shared outputs. Integration reviews comparisons, release motion, six clients, both styles and production builds. Roll back by module. No suppression or scope expansion.
