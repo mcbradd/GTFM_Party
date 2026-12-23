@@ -185,3 +185,22 @@ test("G06c2 slow consecutive confirmations use the actual send time even with ea
   assert.equal(lease.lastQuorum, 1000);
   assert(!lease.live(leaseMs + 1000));
 });
+
+test("G06d3b only the installed authority and its live peers can renew the original majority", () => {
+  const controllers = [0, 1, 2, 3, 4, 0];
+  const lease = authorityLease(77, members, 0, 2, controllers);
+  assert(lease);
+  assert.equal(lease.majority, 4);
+  const pulse = lease.pulse(500, finish);
+  assert(!lease.retire(2, 2));
+  for (const id of [0, 2, 5, 1, 3])
+    assert(!lease.confirm(id, members[id], receipt(pulse, members[id]), 600));
+  assert.equal(lease.lastQuorum, 0);
+  assert.equal(lease.confirm(4, 4, receipt(pulse, 4), 600), finish);
+  assert.equal(lease.lastQuorum, 500);
+  assert(lease.retire(4, 4));
+  assert(!lease.live(500 + leaseMs));
+  for (const id of [0, 5, 6, -1, 1.5]) assert(!authorityLease(77, members, 0, id, controllers));
+  assert(!authorityLease(77, members, 0, 2, controllers.with(1, 7)));
+  assert(!authorityLease(77, members, 0, 2, controllers.with(0, 1)));
+});
