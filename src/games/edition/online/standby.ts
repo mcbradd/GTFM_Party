@@ -176,8 +176,7 @@ export function standbyLinks<W extends Wire>(
       if (closed) return false;
       const next = readRoster(raw, epoch, revision);
       if (
-        !next ||
-        !next.entries.some((g) => g.seat === seat && g.membership === membership && g.peer === id)
+        !next?.entries.some((g) => g.seat === seat && g.membership === membership && g.peer === id)
       )
         return false;
       const others = new Map<number, Guest>();
