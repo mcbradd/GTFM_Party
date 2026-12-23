@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+557.1** · [4ab205e](https://github.com/mcbradd/GTFM_Party/commit/4ab205ebd24c3ef2893186628db5398680193889) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51237579903) · Built 2026-12-23T03:26:47.001Z
+Verified **v0.1.2+558.1** · [2571fd1](https://github.com/mcbradd/GTFM_Party/commit/2571fd1a7085aee9516bd9c79ca5eeaf5afe3b1f) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51238991105) · Built 2026-12-23T03:36:07.914Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
-| 2026-12-23 | [4ab205e](https://github.com/mcbradd/GTFM_Party/commit/4ab205ebd24c3ef2893186628db5398680193889) | Open the landscape seed probe outside the portrait fullscreen window (&#35;3 H17) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [20e519b](https://github.com/mcbradd/GTFM_Party/commit/20e519b7400bfdaf9993d4dc5622c88b9c8412eb) | Clear previous copy success when trying again (&#35;3 H17) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [c5db02a](https://github.com/mcbradd/GTFM_Party/commit/c5db02a554d8a8e07f9e9d8cdf2d37346d32d957) | Check the clipboard status after a denied retry and assign next stories (&#35;3 H17) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [0c20d0c](https://github.com/mcbradd/GTFM_Party/commit/0c20d0ce89629466beb32b73f33ed8b6b3ab2343) | Format terrain receipt inputs for H17 (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [22b8f8b](https://github.com/mcbradd/GTFM_Party/commit/22b8f8b3af2effcdef261b21266108232c2fd719) | Port the terrain report from 861da3bf with current fields, private room protection and fallback (&#35;3 H17) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [2571fd1](https://github.com/mcbradd/GTFM_Party/commit/2571fd1a7085aee9516bd9c79ca5eeaf5afe3b1f) | Record public checks, recovery limits and first six retirements (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [07fef2b](https://github.com/mcbradd/GTFM_Party/commit/07fef2b7e373da437c9d9bd5575b53a1695fefa4) | Claim the two tooling proposals for one integration check (&#35;3 C06) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [12a093b](https://github.com/mcbradd/GTFM_Party/commit/12a093b72ff974156cb87299828bdb30666f9587) | Enter spectator mode only after validating the invitation (&#35;3 H05) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [f3b4b3a](https://github.com/mcbradd/GTFM_Party/commit/f3b4b3a18f5fb6f09b37fd024a3aef0a5b150606) | Check that a refused Watch invitation leaves Solo playable (&#35;3 H05) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [a318afe](https://github.com/mcbradd/GTFM_Party/commit/a318afec390d573ecc74070e8d5022ef2c2d5c10) | Assign cover, impact analysis and first verified retirements (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
