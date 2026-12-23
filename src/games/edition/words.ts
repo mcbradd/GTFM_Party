@@ -3165,7 +3165,7 @@ function sharedNouns(text: string, single?: CoursePiece, alternatives = false) {
   const parts = text.split(/(\s+and\s+|\s*,\s*(?:and\s+)?)/i);
   if (parts.length < 3) return text;
   const entries = parts.map((part, i) => {
-    if (i % 2) return;
+    if (i % 2) return undefined;
     const name = searchKey(part).trim();
     const bare = name.replace(/^(?:an?|the) /, "").replace(quantityPrefix, "");
     const [first, ...rest] = bare.split(" ");
