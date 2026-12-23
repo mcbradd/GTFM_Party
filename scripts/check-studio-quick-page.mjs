@@ -118,6 +118,11 @@ try {
     for (let i = 0; i < 90; i++) await step();
     await send();
     if (!maker) {
+      const position = await page
+        .locator(".quickRun canvas")
+        .evaluate((c) => [Number(c.dataset.x), Number(c.dataset.y)]);
+      const racer = game.read().run.riders[0];
+      assert.deepEqual(position, [racer.x, racer.y]);
       await word.fill("private");
       await page.keyboard.down("ArrowRight");
       assert.equal((await sample()).axis, 1);
@@ -165,6 +170,11 @@ try {
     for (const [seat, row] of settled.rows[maker].entries()) {
       const card = page.locator(`[data-seat="${seat}"]`);
       await expect(card).toContainText(`P${seat + 1}`);
+      const tick = settled.receipts[maker].ticks[seat];
+      assert.equal(await card.getAttribute("data-finish-tick"), String(tick ?? "miss"));
+      await expect(card).toContainText(
+        tick === null ? "Missed" : `${((tick + 1) / 60).toFixed(2)}s`,
+      );
       await expect(card).toContainText(String(row.after).replace("-", "−"));
     }
     if (maker === 1) await expect(page.getByText(/−5/).first()).toBeVisible();
@@ -180,6 +190,19 @@ try {
   await expect(button("Rematch")).toBeEnabled();
   await shot("standings");
   await button("Recap").click();
+  for (const sheet of final.ledger.receipts) {
+    await page
+      .getByRole("combobox", { name: "Turn", exact: true })
+      .selectOption(String(sheet.maker));
+    const ticks = await page
+      .locator("[data-finish-tick]")
+      .evaluateAll((cards) =>
+        cards.map((card) =>
+          card.dataset.finishTick === "miss" ? null : Number(card.dataset.finishTick),
+        ),
+      );
+    assert.deepEqual(ticks, sheet.ticks);
+  }
   await page.getByRole("combobox", { name: "Turn", exact: true }).selectOption("0");
   await expect(page.getByText(/Pinned.*spring/i).first()).toBeVisible();
   await page.setViewportSize({ width: 320, height: 568 });
