@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium, expect } from "@playwright/test";
 import { preview } from "vite";
+import { raceDrive } from "./studio/raceDrive.ts";
 
 const server = process.env.SITE
   ? undefined
@@ -29,8 +30,8 @@ const seed = 1008;
 // The Night Exchange carries a parcel at the start, followed by cliff,
 // lake and hill. Leave balloon, boat and sail available to the substitute.
 const kits = [
-  ["gloves", "paddle", "wheel"],
-  ["steps", "swimsuit", "bike"],
+  ["helicopter", "paddle", "wheel"],
+  ["drone", "swimsuit", "bike"],
   ["jetpack", "board", "skis"],
   ["fan", "mask", "shoe"],
   ["wing", "tube", "car"],
@@ -46,9 +47,8 @@ async function build(p, i, piece) {
 // Like online-match, drive from each player's own visible hints. No
 // simulation access, clock overrides, forced progress or packet injection.
 async function drive(p, i) {
-  let up = false,
-    side = "",
-    used = 0,
+  const pilot = raceDrive(p.keyboard, kits[i][0]);
+  let used = 0,
     goal = "";
   const end = Date.now() + 100000;
   try {
@@ -67,25 +67,13 @@ async function drive(p, i) {
         used = progress;
       }
       if (goal.includes("You finished")) break;
-      const direction = goal.includes("←") ? "a" : "d";
-      if (direction !== side) {
-        if (side) await p.keyboard.up(side);
-        await p.keyboard.down(direction);
-        side = direction;
-      }
-      const rise = /↑ (Swim|Climb|Jump|Push|Fly|Grip)/.test(goal);
-      if (rise !== up) {
-        if (rise) await p.keyboard.down("w");
-        else await p.keyboard.up("w");
-        up = rise;
-      }
+      await pilot.steer(goal);
       await delay(75);
     }
     assert(Date.now() < end, `No result for P${i + 2}: ${goal}`);
-    return used;
+    return { used, flew: pilot.flew };
   } finally {
-    if (side) await p.keyboard.up(side);
-    if (up) await p.keyboard.up("w");
+    await pilot.release();
   }
 }
 
@@ -119,7 +107,10 @@ function record(round, cards, used) {
   for (const [i, t] of times.entries()) {
     if (!Number.isFinite(t)) continue;
     assert(t <= 2 * first + 0.001, cards[i]);
-    if (i) assert.equal(used[i - 1], 3, cards[i]);
+    if (i) {
+      assert(used[i - 1].flew, cards[i]);
+      assert.equal(used[i - 1].used, 3, cards[i]);
+    }
     assert(cards[i].includes(`#${1 + times.filter((x) => x < t).length} `), cards[i]);
   }
   return `| ${round} | ${cells.join(" | ")} |`;
