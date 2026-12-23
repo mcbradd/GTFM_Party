@@ -1,0 +1,65 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+
+const site = new URL(process.env.SITE ?? "http://127.0.0.1:4181/GTFM_Party/");
+const { sha } = await (await fetch(new URL("build.json", site), { cache: "no-store" })).json();
+if (process.env.RELEASE_SHA) assert.equal(sha, process.env.RELEASE_SHA);
+const browser = await chromium.launch();
+try {
+  for (const [width, height] of [
+    [1280, 800],
+    [320, 568],
+    [568, 320],
+    [390, 844],
+  ]) {
+    const page = await browser.newPage({
+      viewport: { width, height },
+      hasTouch: width < 800,
+      isMobile: width < 800,
+    });
+    page.setDefaultTimeout(6000);
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    const bundle = page.waitForResponse((response) =>
+      /\/assets\/party-[\w-]+\.js$/.test(response.url()),
+    );
+    await page.goto(site.href);
+    assert.ok((await (await bundle).text()).includes(sha));
+    await page.locator("#raceRoom").waitFor();
+    assert.equal(await page.locator("#rotateDevice[open]").count(), 0, "Menu must work upright");
+    const room = page.locator("#raceRoom");
+    assert.match(await room.innerText(), /Explore/);
+    for (const name of ["Host a match", "Solo", "Demo", "Sandbox", "Join", "Watch", "Settings"]) {
+      const control = room.getByRole("button", { name, exact: true });
+      await control.click({ trial: true });
+      assert.ok((await control.boundingBox()).height >= 44, name);
+    }
+    for (const link of ["Studio", "Classic"])
+      await room.getByRole("link", { name: link, exact: true }).click({ trial: true });
+    await page.locator("#homeSettings").click();
+    await page.getByRole("dialog", { name: "Settings", exact: true }).waitFor();
+    assert.equal(await page.evaluate(() => !!document.fullscreenElement), false);
+    await page.keyboard.press("Escape");
+    await page.locator("#homeSettings:focus").waitFor();
+    await page.locator("#devPanel summary").filter({ hasText: "Dev panel" }).click();
+    await page.locator("#devPanel input[type=number]").waitFor();
+    for (const name of ["#raceRoom", "#devPanel"])
+      assert.ok(
+        await page.locator(name).evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+        `${name} overflow at ${width}`,
+      );
+    await page.locator("#devPanel summary").click();
+    assert.equal(await room.getByText("Make & Race", { exact: true }).count(), 0);
+    if (width > height) {
+      const start = Date.now();
+      await page.locator("#soloRace").click();
+      await page.locator("time").filter({ hasText: /^↑/ }).waitFor({ timeout: 5000 });
+      assert.ok(Date.now() - start < 5000);
+    }
+    assert.deepEqual(errors, []);
+    console.log("H02", sha, width, height, "pass");
+    await page.close();
+  }
+} finally {
+  await browser.close();
+}
