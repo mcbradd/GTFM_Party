@@ -73,7 +73,10 @@ async function contest(game: Rotation, arm: Arm, reverse: boolean) {
         arm === "follow" ||
         arm === "recover" ||
         ((arm === "stock" || arm === "block") && seat === maker);
-      const input = crossings[seat] === null ? ferryRoute(r, aim && edits.length > 0) : idle;
+      // Delete the spring, not the maker’s takeoff. Use the same feedback
+      // rule thereafter so a real landing on the middle deck can reroute.
+      const springAttempt = (aim && edits.length > 0) || (arm === "remove" && seat === maker);
+      const input = crossings[seat] === null ? ferryRoute(r, springAttempt) : idle;
       const last = controls[seat].at(-1);
       if (last?.axis !== input.axis || last.jump !== input.jump)
         controls[seat].push({ tick, axis: input.axis, jump: input.jump });
