@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+569.1** · [7951dd1](https://github.com/mcbradd/GTFM_Party/commit/7951dd104a984fd432c9d12dff712ade29b9d6aa) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51261003813) · Built 2026-12-23T05:58:00.679Z
+Verified **v0.1.2+570.1** · [f06096a](https://github.com/mcbradd/GTFM_Party/commit/f06096ad2191ccc14351820a96874899ef98d2f6) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51262885997) · Built 2026-12-23T06:09:39.245Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
-| 2026-12-23 | [7951dd1](https://github.com/mcbradd/GTFM_Party/commit/7951dd104a984fd432c9d12dff712ade29b9d6aa) | Exercise both published defaults and alternate styles in library, Atlas and transfer checks (&#35;3 H25c) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [47f047e](https://github.com/mcbradd/GTFM_Party/commit/47f047e08803ba7bd7f5474382a43f8738a96e3f) | Require a different presentation after restoring a transferred scene on each site (&#35;3 H25c) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [250e9e9](https://github.com/mcbradd/GTFM_Party/commit/250e9e9345707fd650acf62f476aa5f845997dc5) | Verify the pinned game source on every invitation and the deployment in the loaded bundle (&#35;3 H25b) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [63447e9](https://github.com/mcbradd/GTFM_Party/commit/63447e9ee033eb64ffb60700327535f7274f3939) | Document shared publishing, checked guest agreement and Studio rewind (&#35;3 H25 G04) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [0041410](https://github.com/mcbradd/GTFM_Party/commit/0041410a2b12d70a66a941cfc4c86bd25f3f565e) | Exercise eight Chibinauts clients through Watch, reconnect and natural race settlement | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [f06096a](https://github.com/mcbradd/GTFM_Party/commit/f06096ad2191ccc14351820a96874899ef98d2f6) | Record two published matches and reproducible six-player interruption checks (&#35;3 H25 G05 G06) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [3241c2d](https://github.com/mcbradd/GTFM_Party/commit/3241c2dea91e491280e77f1e6ee35314d557e138) | Assign partition safety and another recovery comparison (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [dad6264](https://github.com/mcbradd/GTFM_Party/commit/dad6264f20dbc87cd846b1a82cad8128af7384cc) | Preserve assignments and callback effects in six-seat study reports (&#35;3 P05c) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [e94b4d7](https://github.com/mcbradd/GTFM_Party/commit/e94b4d74834e02ecd862db2bfb4d6ed0bdc89b9c) | Connect only current Race guests on isolated standby channels and retire links on cover (&#35;3 G06c1) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [b64f364](https://github.com/mcbradd/GTFM_Party/commit/b64f3644e1b1a641c116a5f3f05b20cdf96414c3) | Cancel stale touch confirmation and keep Join reachable inside the scrolling menu | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
