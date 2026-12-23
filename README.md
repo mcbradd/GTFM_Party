@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+558.1** · [2571fd1](https://github.com/mcbradd/GTFM_Party/commit/2571fd1a7085aee9516bd9c79ca5eeaf5afe3b1f) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51238991105) · Built 2026-12-23T03:36:07.914Z
+Verified **v0.1.2+559.1** · [3a22958](https://github.com/mcbradd/GTFM_Party/commit/3a2295886e4f69248bcfe3d3c782b63393fb802c) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51240172909) · Built 2026-12-23T03:43:17.388Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
-| 2026-12-23 | [2571fd1](https://github.com/mcbradd/GTFM_Party/commit/2571fd1a7085aee9516bd9c79ca5eeaf5afe3b1f) | Record public checks, recovery limits and first six retirements (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [07fef2b](https://github.com/mcbradd/GTFM_Party/commit/07fef2b7e373da437c9d9bd5575b53a1695fefa4) | Claim the two tooling proposals for one integration check (&#35;3 C06) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [12a093b](https://github.com/mcbradd/GTFM_Party/commit/12a093b72ff974156cb87299828bdb30666f9587) | Enter spectator mode only after validating the invitation (&#35;3 H05) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [f3b4b3a](https://github.com/mcbradd/GTFM_Party/commit/f3b4b3a18f5fb6f09b37fd024a3aef0a5b150606) | Check that a refused Watch invitation leaves Solo playable (&#35;3 H05) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [a318afe](https://github.com/mcbradd/GTFM_Party/commit/a318afec390d573ecc74070e8d5022ef2c2d5c10) | Assign cover, impact analysis and first verified retirements (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [3a22958](https://github.com/mcbradd/GTFM_Party/commit/3a2295886e4f69248bcfe3d3c782b63393fb802c) | Explain first-finish rankings in the generated Race lobby (&#35;3 H05) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [37bfa94](https://github.com/mcbradd/GTFM_Party/commit/37bfa9420247fc1ba05793955cca7d94315d9be4) | Require finish-time rankings without retired lobby vocabulary (&#35;3 H05) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [f16da91](https://github.com/mcbradd/GTFM_Party/commit/f16da919da42e3bed2b1b3d99c49b896d4bde541) | Assign client-side style integration without changing room rules (&#35;3 H19) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [11bba93](https://github.com/mcbradd/GTFM_Party/commit/11bba9330600036df708d5c0ab21db91b3934f03) | Preserve whole room codes and validate before connecting (&#35;3 H06a) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [8fe10fb](https://github.com/mcbradd/GTFM_Party/commit/8fe10fb4e16926449b1eb01874b80058555937e4) | Show six racers using a typed bridge before joining Race (&#35;3 H03) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 

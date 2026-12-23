@@ -2,12 +2,24 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+558.1** · [2571fd1](https://github.com/mcbradd/GTFM_Party/commit/2571fd1a7085aee9516bd9c79ca5eeaf5afe3b1f) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51238991105) · Built 2026-12-23T03:36:07.914Z
+Verified **v0.1.2+559.1** · [3a22958](https://github.com/mcbradd/GTFM_Party/commit/3a2295886e4f69248bcfe3d3c782b63393fb802c) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51240172909) · Built 2026-12-23T03:43:17.388Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-23 | [3a22958](https://github.com/mcbradd/GTFM_Party/commit/3a2295886e4f69248bcfe3d3c782b63393fb802c) | Explain first-finish rankings in the generated Race lobby (&#35;3 H05) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [37bfa94](https://github.com/mcbradd/GTFM_Party/commit/37bfa9420247fc1ba05793955cca7d94315d9be4) | Require finish-time rankings without retired lobby vocabulary (&#35;3 H05) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [f16da91](https://github.com/mcbradd/GTFM_Party/commit/f16da919da42e3bed2b1b3d99c49b896d4bde541) | Assign client-side style integration without changing room rules (&#35;3 H19) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [11bba93](https://github.com/mcbradd/GTFM_Party/commit/11bba9330600036df708d5c0ab21db91b3934f03) | Preserve whole room codes and validate before connecting (&#35;3 H06a) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [8fe10fb](https://github.com/mcbradd/GTFM_Party/commit/8fe10fb4e16926449b1eb01874b80058555937e4) | Show six racers using a typed bridge before joining Race (&#35;3 H03) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [c3be245](https://github.com/mcbradd/GTFM_Party/commit/c3be2450bdfe044ed12b5d00245aebfd02d77060) | Withhold C04 reuse on indirect loader references (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [ff6eb3a](https://github.com/mcbradd/GTFM_Party/commit/ff6eb3a49b613216c22e6ec7b44130117bc46013) | Catch truncated joins and mismatched watch codes before a connection (&#35;3 H06a) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [a8a25be](https://github.com/mcbradd/GTFM_Party/commit/a8a25be541d63985b102ecd93f9e6014692ac277) | Expose indirect read and runtime loader false negatives in C04 (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [5d29077](https://github.com/mcbradd/GTFM_Party/commit/5d29077c942451493ff08e56bf830fa2ff34f4e0) | Split invitation editing and room admission tests before implementation (&#35;3 H06) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-23 | [2571fd1](https://github.com/mcbradd/GTFM_Party/commit/2571fd1a7085aee9516bd9c79ca5eeaf5afe3b1f) | Record public checks, recovery limits and first six retirements (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [150def2](https://github.com/mcbradd/GTFM_Party/commit/150def24f49b50d02631656edf03483b2fffb9ba) | Resolve isolated component inputs and broaden uncertain checks for C04 (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-23 | [07fef2b](https://github.com/mcbradd/GTFM_Party/commit/07fef2b7e373da437c9d9bd5575b53a1695fefa4) | Claim the two tooling proposals for one integration check (&#35;3 C06) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [61c46d1](https://github.com/mcbradd/GTFM_Party/commit/61c46d199a05bcdfe67500a9c96f07ac12e05c9c) | Check the silent six-racer bridge demonstration before implementation (&#35;3 H03) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [999f4b8](https://github.com/mcbradd/GTFM_Party/commit/999f4b8244c2d18249676bece6a4bb99e8bd4ec3) | Specify C04 shared rule and uncertain dependency invalidation (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-23 | [12a093b](https://github.com/mcbradd/GTFM_Party/commit/12a093b72ff974156cb87299828bdb30666f9587) | Enter spectator mode only after validating the invitation (&#35;3 H05) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-23 | [f3b4b3a](https://github.com/mcbradd/GTFM_Party/commit/f3b4b3a18f5fb6f09b37fd024a3aef0a5b150606) | Check that a refused Watch invitation leaves Solo playable (&#35;3 H05) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-23 | [a318afe](https://github.com/mcbradd/GTFM_Party/commit/a318afec390d573ecc74070e8d5022ef2c2d5c10) | Assign cover, impact analysis and first verified retirements (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
@@ -810,6 +822,7 @@ Verified **v0.1.2+558.1** · [2571fd1](https://github.com/mcbradd/GTFM_Party/com
 | 2026-12-19 | [ade078f](https://github.com/mcbradd/GTFM_Party/commit/ade078fb1e70aadba09053c4df1330a7e8b12943) | Put all four directions on the left and support running jumps with one thumb (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [2329576](https://github.com/mcbradd/GTFM_Party/commit/23295768b654b310bfc851b9879dee38261d2d63) | Magnify touch placement and show valid targets during maker turns (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [1091b0b](https://github.com/mcbradd/GTFM_Party/commit/1091b0b53fb6e99d6aa83fb04577cd98e5b53cd4) | Make drinks shared sprint pickups and lures for thirsty animals (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-19 | [ff08058](https://github.com/mcbradd/GTFM_Party/commit/ff080585e39a5036a05d58245c887d0d481e9d5d) | Bump impeccable from 4.13.8 to 4.13.16 in the tooling group | [@dependabot&#91;bot&#93;](https://github.com/dependabot%5Bbot%5D) | — |
 | 2026-12-19 | [57496d5](https://github.com/mcbradd/GTFM_Party/commit/57496d558db97aa20bae0190a7b0e3368dc76f68) | Set a per-runner snack target for six-player collection races (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [bcb4594](https://github.com/mcbradd/GTFM_Party/commit/bcb459421e324273b4dd8e92cbe60ce9ac7c865c) | Add adjective-rubberized from &#35;5 (comment 7875463650) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-19 | [d6fea4e](https://github.com/mcbradd/GTFM_Party/commit/d6fea4e9776ea4d5c0c0455b8db399f50371474e) | Fill the browser, prompt for landscape and add simultaneous touch controls for P1 (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
