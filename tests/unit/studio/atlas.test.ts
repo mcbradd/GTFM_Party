@@ -13,3 +13,12 @@ test("H22.26 The Long Estuary keeps its first profile and three supplies", () =>
   });
   assert.equal(legacyRoomMap(routes[0].seed), 156);
 });
+
+test("H22.87 The Hanging Line keeps its first profile and three supplies", () => {
+  assert.deepEqual(routes[1], {
+    name: "The Hanging Line",
+    seed: 87,
+    supplies: ["wooden ladder", "grappling gun", "tiny crate"],
+  });
+  assert.equal(legacyRoomMap(routes[1].seed), 522);
+});
