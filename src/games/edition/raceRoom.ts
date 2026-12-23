@@ -7,6 +7,7 @@ import { admitStart, lobbyCount, roomSeed, watchCountLimit } from "./online/admi
 import { type EventBinding, type EventFrame, eventReceiver, eventSender } from "./online/events";
 import { type Cursor, cursorMatches, raceCheckpoint } from "./online/checkpoint";
 import { guestSeat, seatToken, seatHoldMs } from "./online/guest";
+import { authorityLease, presenceReply } from "./online/lease";
 import { standbyLinks, standbyRoster } from "./online/standby";
 import { portraitTest } from "./landscape";
 import { openingPolicy, takeMapSeed } from "./mapSeed";
@@ -176,6 +177,8 @@ export function raceRoom(
   let journal: ReturnType<typeof raceCheckpoint>;
   let standby: ReturnType<typeof standbyLinks<DataConnection>>;
   let rosterRevision = 0;
+  let lease: ReturnType<typeof authorityLease>;
+  let fenced = false;
   let hostEpoch = 0;
   let hostCode = "";
   let initial: Cursor;
@@ -302,15 +305,41 @@ export function raceRoom(
     clearResultTimer(wire);
     resultTimers.set(wire, later(() => wire.close(), seatHoldMs));
   }
-  function acknowledge(seat: number, generation: number, cursor: unknown) {
-    const receipt = journal?.acknowledge(seat, generation, cursor);
+  // One terminal handoff point for G06d. Until an agreed successor can
+  // restore this checkpoint, use the existing interruption and recap.
+  function authorityLost(reason: string) {
+    if (closed || fenced) return;
+    if (!active || !journal || watching || sandboxCode) return fail(reason);
+    fenced = true;
+    fail(reason);
+  }
+  function authorized() {
+    if (closed || fenced) return false;
+    if (!lease || lease.live(performance.now())) return true;
+    authorityLost("Lost contact with a majority. The race stopped.");
+    return false;
+  }
+  const pendingAcks = new Set<number>();
+  function completeResult(cursor: Cursor) {
+    if (!authorized() || !journal?.provisional || pendingAcks.size || !journal.matches(cursor)) return;
+    const receipt = journal.acknowledge(0, generations[0], cursor);
     if (!receipt) return;
     broadcastRace(receipt);
     options.onSettled();
   }
+  function probeAuthority() {
+    if (!lease || !authorized()) return;
+    // Only the host vote can close the journal. Withhold it until a fresh
+    // liveness round initiated after all current controllers confirmed.
+    const cursor = journal?.provisional && !pendingAcks.size ? journal.cursor : undefined;
+    if (cursor && lease.majority === 1) completeResult(cursor);
+    const pulse = lease.pulse(performance.now(), cursor);
+    if (!pulse) return authorityLost("Race authority expired. The race stopped.");
+    broadcastRace(pulse);
+  }
 
   function send(packet: unknown[]) {
-    if (closed || watching || replaying) return false;
+    if (closed || watching || replaying || !authorized()) return false;
     if (seat !== 0) {
       const host = wires.get(0);
       if (!host?.open || departing) return false;
@@ -330,8 +359,12 @@ export function raceRoom(
       if (!diff) return fail("Race replay stopped. Start a new room.");
       broadcastRace(diff);
       if (journal.provisional) {
-        for (const [id, wire] of wires) if (guests.get(id)?.controller) awaitResult(wire);
-        acknowledge(0, generations[0], journal.cursor);
+        pendingAcks.clear();
+        for (const [id, wire] of wires) if (guests.get(id)?.controller) {
+          pendingAcks.add(id);
+          awaitResult(wire);
+        }
+        if (!pendingAcks.size) probeAuthority();
       }
       return true;
     }
@@ -447,7 +480,8 @@ export function raceRoom(
       game: hostCode, epoch: hostEpoch, build: invitation.build, policy: invitation.policy,
       shareItems: settings.shareItems, roomSeed: seed, seed: settings.mapSeed, members: generations,
     });
-    if (!journal) return fail(changedRules);
+    lease = authorityLease(hostEpoch, generations, performance.now());
+    if (!journal || !lease) return fail(changedRules);
     for (const id of wires.keys()) {
       const guest = guestSeat(id, generations[id], seatKeys.get(id));
       if (!guest) return fail(changedRules);
@@ -461,10 +495,10 @@ export function raceRoom(
     shareStandby();
     // A silent peer connection may remain open well beyond the recovery budget.
     // Include results, where the simulation sends no further ticks.
-    let pulse = 0;
     function markPresence() {
       if (closed || departing) return;
-      broadcastRace(["presence", hostEpoch, ++pulse]);
+      probeAuthority();
+      if (closed) return;
       later(markPresence, 500);
     }
     later(markPresence, 500);
@@ -488,7 +522,7 @@ export function raceRoom(
     if (!member) shareStandby();
   }
   function checkGuests() {
-    if (!guests.size) return;
+    if (!guests.size || !authorized()) return;
     const now = performance.now();
     const frame = options.eventFrame();
     for (const [id, guest] of guests) {
@@ -584,7 +618,7 @@ export function raceRoom(
         cancelTimer(confirmation);
         offered = undefined;
         cancelTimer(disconnectTimer);
-        if (closed) return;
+        if (!authorized()) return;
         if (host && departing) return acknowledgeClosure(wire);
         if (!host) {
           if (departing) return finishDeparture();
@@ -592,7 +626,7 @@ export function raceRoom(
           else if (!watching && seat > 0 && !sandbox) {
             retry.href = rejoinUrl;
             retry.textContent = "Rejoin this seat";
-            fail("Connection lost. Rejoin from this tab within 15 seconds.");
+            authorityLost("Connection lost. Rejoin from this tab within 15 seconds.");
           } else if (!active && seat > 0) void versionHelp("lost");
           else fail("Host disconnected or room full.");
           return;
@@ -604,6 +638,7 @@ export function raceRoom(
         }
         if (wires.get(id) !== wire) return;
         wires.delete(id);
+        lease?.retire(id, member);
         if (!active) generations[id] = 0;
         if (sandbox) {
           changeSeat(id, false);
@@ -638,7 +673,7 @@ export function raceRoom(
             disconnectTimer = later(() => wire.close(), 3000);
         });
       wire.on("open", () => {
-        if (closed || p !== peer) return wire.close();
+        if (p !== peer || !authorized()) return wire.close();
         if (!host) {
           wires.set(0, wire);
           return;
@@ -869,7 +904,8 @@ export function raceRoom(
       }
 
       wire.on("data", (raw) => {
-        if (closed || peer !== p) return;
+        if (closed || peer !== p || !authorized()) return;
+        if (!host && journal && !departing && performance.now() - lastContact >= 5000) return lost();
         if (!Array.isArray(raw) ||
           (raw.length > 10 && !(host && active && raw.length === 14 && raw[0] === "event"))) {
           if (!host && !active && !departing) fail(changedRules);
@@ -900,6 +936,13 @@ export function raceRoom(
             return admit();
           }
           if (observer ? !observers.has(wire) : wires.get(id) !== wire) return;
+          if (lease && raw[0] === "present") {
+            if (!observer && !pendingReplay && (reviewing || guests.get(id)?.controller === member)) {
+              const cursor = lease.confirm(id, member, raw, performance.now());
+              if (cursor) completeResult(cursor);
+            }
+            return;
+          }
           if (pendingReplay && !departing && raw[0] !== "depart") {
             // Seat assignment can queue one pre-start route choice before
             // the returning client learns the match is already underway.
@@ -911,7 +954,7 @@ export function raceRoom(
             cancelTimer(confirmation);
             if (observer) wire.send(["resume", pendingReplay]);
             else {
-              if (!guests.get(id)?.caughtUp(member)) return wire.close();
+              if (!guests.get(id)?.caughtUp(member) || !lease?.review(id, member)) return wire.close();
               reviewing = pendingReplay;
               wire.send(["review", reviewing]);
             }
@@ -923,6 +966,7 @@ export function raceRoom(
             seatKeys.delete(id);
             votes.delete(id);
             wires.delete(id);
+            lease?.retire(id, member);
             if (!active) generations[id] = 0;
             wire.send(["departed"]);
             if (active) {
@@ -953,9 +997,11 @@ export function raceRoom(
             return;
           }
           if (active && !sandbox && raw.length === 2 && raw[0] === "finishAck") {
-            if (journal?.provisional && journal.matches(raw[1])) {
+            if (journal?.provisional && journal.matches(raw[1]) &&
+                guests.get(id)?.controller === member && pendingAcks.delete(id)) {
               clearResultTimer(wire);
-              acknowledge(id, member, raw[1]);
+              journal.acknowledge(id, member, raw[1]);
+              if (!pendingAcks.size) probeAuthority();
             }
             return;
           }
@@ -987,6 +1033,8 @@ export function raceRoom(
           if (sandbox) receive(0, raw);
           else if (journal && raw.length === 3 && raw[0] === "presence" &&
               raw[1] === observedEpoch && Number.isSafeInteger(raw[2]) && raw[2] > lastPulse) {
+            const receipt = presenceReply(raw, observedEpoch, member, lastPulse);
+            if (receipt && !watching && (!replaying || showSeat)) wire.send(receipt);
             lastPulse = raw[2];
             lastContact = performance.now();
           } else {
@@ -1204,6 +1252,8 @@ export function raceRoom(
       return watching;
     },
     get settled() {
+      // A closed room still needs the last settled result for its recap.
+      if (!closed && lease && !authorized()) return false;
       return !journal || journal.settled;
     },
     catchUp() {
@@ -1221,14 +1271,15 @@ export function raceRoom(
       return seat;
     },
     get live() {
-      return active && !closed;
+      // Check before the first animation frame after a suspended tab.
+      return active && authorized();
     },
     get sandboxCode() {
       return sandboxCode;
     },
     sendTo(id: number, packet: unknown[]) {
       const wire = wires.get(id);
-      if (!closed && wire?.open) wire.send(packet);
+      if (wire?.open && authorized()) wire.send(packet);
     },
     replaceUrl(url: string) {
       if (exit) exit.rejoin(url);
