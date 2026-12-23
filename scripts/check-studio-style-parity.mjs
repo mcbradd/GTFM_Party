@@ -50,6 +50,7 @@ function verifyQuick(room) {
     assert.equal(round.controls.length, 6);
     for (const [seat, c] of round.controls.entries()) {
       assert.equal(c.seat, seat);
+      assert.equal(c.delayMs, 0);
       assert.equal(c.start.x, 2);
       assert(Math.abs(c.start.y - 24.615) < 0.001);
       assert.equal(c.press.x, c.start.x);
@@ -60,6 +61,8 @@ function verifyQuick(room) {
       } else {
         assert.equal(c.jump, null);
         assert.equal(c.peak, null);
+        assert(c.turn.x >= 50 && c.turn.x < 56 && c.turn.y > 16 && c.turn.y <= 17);
+        assert(c.drop.x < 30 && c.drop.y > 4 && c.drop.y <= 11);
       }
     }
   }

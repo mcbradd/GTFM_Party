@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { setTimeout as wait } from "node:timers/promises";
 import { chromium, expect } from "@playwright/test";
 import { preview } from "vite";
 import { buildPair, scoreTurn, standings } from "./studio/makerMatch.ts";
@@ -134,17 +133,17 @@ async function make(maker) {
 
 // Read only positions of the current on-screen racer. Once another racer
 // takes the camera, that view can no longer prove a crossing or a bounce.
-async function pose(page, minX = 0, minY = 0) {
+async function pose(page, minX = 0, minY = 0, maxY = 36) {
   const sample = await page.waitForFunction(
-    ({ minX, minY }) => {
+    ({ minX, minY, maxY }) => {
       const canvas = document.querySelector(".quickRun canvas");
       if (!canvas || document.querySelector(".ferryObserver")) throw Error("Lost local racer");
       const x = Number(canvas.dataset.x),
         y = Number(canvas.dataset.y);
-      if (x >= minX && y >= minY) return { x, y };
+      if (x >= minX && y >= minY && y <= maxY) return { x, y };
       if (minY && x > 58) throw Error("Missed spring");
     },
-    { minX, minY },
+    { minX, minY, maxY },
     { timeout: 30000 },
   );
   const point = await sample.jsonValue();
@@ -158,8 +157,6 @@ async function run(page, seat, maker) {
   assert.equal(start.x, 2);
   assert(Math.abs(start.y - 24.615) < 0.001);
   await expect(count).toBeHidden();
-  const delayMs = ((seat - maker + 6) % 6) * 350;
-  await wait(delayMs);
   const key = async (action, key) => {
     trace(action, { maker, seat, key });
     await page.keyboard[action](key);
@@ -168,17 +165,29 @@ async function run(page, seat, maker) {
   assert(press.x === start.x && Math.abs(press.y - start.y) < 0.01);
   await key("down", "ArrowRight");
   let jump = null,
-    peak = null;
+    peak = null,
+    turn = null,
+    drop = null;
   if (maker === seat) {
     // The view trails live input by the 12 tick admission window.
     jump = await pose(page, 44.75);
     await key("down", "ArrowUp");
     peak = await pose(page, 47, 28);
     await key("up", "ArrowUp");
+  } else {
+    // Follow the visible switchback using this seat's own camera.
+    turn = await pose(page, 50, 0, 17);
+    assert(turn.x < 56 && turn.y > 16);
+    await key("up", "ArrowRight");
+    await key("down", "ArrowLeft");
+    drop = await pose(page, 0, 0, 11);
+    assert(drop.x < 30 && drop.y > 4);
+    await key("up", "ArrowLeft");
+    await key("down", "ArrowRight");
   }
   const finish = await pose(page, 90);
   assert(finish.y < 5);
-  const record = { seat, start, press, jump, peak, finish, delayMs };
+  const record = { seat, start, press, jump, peak, turn, drop, finish, delayMs: 0 };
   trace("nearFlag", { maker, ...record });
   return record;
 }
@@ -297,8 +306,8 @@ async function play(browser) {
     const result = scoreTurn(maker, totals, scores);
     assert(!result.ticks.includes(null), "All six humans must finish");
     assert(
-      result.ticks[(maker + 5) % 6] - result.ticks[maker] > 45,
-      "The independent delayed start must change the finish",
+      result.ticks.every((tick, i) => i === maker || tick - result.ticks[maker] > 120),
+      "A spring crossing must beat every switchback by at least two seconds",
     );
     assert.equal(await session(players, code, build, 1), seed);
     const record = { maker, phrase, controls, scores, ...result };

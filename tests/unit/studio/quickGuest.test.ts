@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { pinFerry } from "../../../src/games/edition/maker/opening.ts";
+import { ferryRoute, pinFerry } from "../../../src/games/edition/maker/opening.ts";
 import { quickGuest } from "../../../src/games/edition/online/quickGuest.ts";
 import { quickHost } from "../../../src/games/edition/online/quickHost.ts";
 import type { QuickPeersView } from "../../../src/games/edition/online/quickPeers.ts";
@@ -76,7 +76,9 @@ test("G27d3b fresh and late replay agree with host, next maker and lost heartbea
       await guest.pump();
       if (i >= 410) await watch.pump();
       if (i === 0) assert(host.input({ axis: 0, jump: false }, "go"));
-      if (guest.read()?.phase === "run") guest.input({ axis: 1, jump: false });
+      const current = guest.read();
+      if (current?.phase === "run" && current.run)
+        guest.input(ferryRoute(current.run.riders[1], false));
       if (host.read().phase === "result" && !host.settled()) {
         sawPending = true;
         assert.equal(host.read().tick, 0);
