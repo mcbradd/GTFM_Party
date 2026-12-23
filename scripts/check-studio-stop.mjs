@@ -54,27 +54,40 @@ try {
   await field.fill("draftcanary");
   const start = performance.now();
   await host.close();
-  const recapLinks = await Promise.all(guests.map(async (p) => {
-    const stopped = p.locator("#raceRecap");
-    await stopped.waitFor({timeout: 13000});
-    assert(performance.now() - start <= 13000);
-    await expect(stopped).toContainText("No settled rounds");
-    const link = stopped.getByRole("link", {name: "Open course in Studio"});
-    await expect(link).toBeVisible();
-    const href = await link.getAttribute("href");
-    assert.match(href, /^\?studio#race=11\./);
-    assert(!href.includes(code) && !decodeURIComponent(href).includes("draftcanary"));
-    assert(!(await stopped.innerText()).includes("draftcanary"));
-    await expect(p.getByRole("link", {name: "Home", exact: true})).toBeVisible();
-    return href;
-  }));
+  const recapLinks = await Promise.all(
+    guests.map(async (p) => {
+      const stopped = p.locator("#raceRecap");
+      await stopped.waitFor({ timeout: 13000 }).catch(async (error) => {
+        console.log(
+          errors,
+          await p.locator("#raceRoom").evaluate((d) => ({
+            dialog: d.open,
+            recap: !!d.querySelector("#raceRecap"),
+            message: d.querySelector("output")?.innerText.replace(/[A-Z]{6}/g, "******"),
+            size: d.querySelector("#raceRecap")?.getBoundingClientRect().height,
+          })),
+        );
+        throw error;
+      });
+      assert(performance.now() - start <= 13000);
+      await expect(stopped).toContainText("No settled rounds");
+      const link = stopped.getByRole("link", { name: "Open course in Studio" });
+      await expect(link).toBeVisible();
+      const href = await link.getAttribute("href");
+      assert.match(href, /^\?studio#race=11\./);
+      assert(!href.includes(code) && !decodeURIComponent(href).includes("draftcanary"));
+      assert(!(await stopped.innerText()).includes("draftcanary"));
+      await expect(p.getByRole("link", { name: "Home", exact: true })).toBeVisible();
+      return href;
+    }),
+  );
   assert.equal(new Set(recapLinks).size, 1, "All five recover the same course");
   const guest = guests[0];
-  await guest.getByRole("link", {name: "Open course in Studio"}).click();
+  await guest.getByRole("link", { name: "Open course in Studio" }).click();
   await guest.getByLabel("Course piece", { exact: true }).waitFor();
   await expect(guest.locator("#inspectTerrain")).toHaveText(seed.replace(/^Seed /, "Map seed "));
   assert.deepEqual(errors, []);
-  console.log("G06b",sha,seed,"five survivors recovered the opening without awarding results");
+  console.log("G06b", sha, seed, "five survivors recovered the opening without awarding results");
 } finally {
   await browser.close();
   await server?.close();

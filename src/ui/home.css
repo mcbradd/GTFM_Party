@@ -427,3 +427,19 @@ body:has(#rotateDevice[open]) header .exploreHome {
     margin-left: 0;
   }
 }
+
+#raceRecap {
+  margin: 1em auto;
+  border-block: 1px solid var(--rule);
+  padding: 0.6em;
+  line-height: 1.5;
+}
+#raceRecap :is(h3, p) {
+  margin: 0 0 0.5em;
+  text-wrap: balance;
+}
+#raceRecap a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}

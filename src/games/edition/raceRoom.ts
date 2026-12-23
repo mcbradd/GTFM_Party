@@ -41,6 +41,7 @@ type Options = {
   eventFrame: () => EventFrame;
   releaseInputs: () => void;
   onSettled: () => void;
+  stoppedRace: () => HTMLElement;
 };
 function newSeatKey() {
   return Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
@@ -261,7 +262,10 @@ export function raceRoom(
   });
   function fail(reason: string) {
     if (closed) return;
+    const stopped = active && !sandboxCode && invitation;
+    if (stopped) options.releaseInputs();
     close();
+    if (stopped) retry.before(options.stoppedRace());
     resume.hidden = true;
     start.hidden = true;
     output.textContent = reason;
@@ -450,6 +454,15 @@ export function raceRoom(
     for (const wire of observers) if (wire.open) wire.send(beginPacket);
     initial = journal.cursor;
     broadcastRace(["checkpoint", hostEpoch, generations, initial, null]);
+    // A silent peer connection may remain open well beyond the recovery budget.
+    // Include results, where the simulation sends no further ticks.
+    let pulse = 0;
+    function markPresence() {
+      if (closed || departing) return;
+      broadcastRace(["presence", hostEpoch, ++pulse]);
+      later(markPresence, 500);
+    }
+    later(markPresence, 500);
     launch(humans, settings);
   };
   function controller(id: number, member: number) {
@@ -721,6 +734,14 @@ export function raceRoom(
         }
         fail("Race replay interrupted. Reconnect to recover.");
       }
+      let observedEpoch = 0;
+      let lastPulse = 0;
+      let lastContact = 0;
+      function checkPresence() {
+        if (closed || departing) return;
+        if (performance.now() - lastContact >= 5000) return lost();
+        later(checkPresence, 500);
+      }
       function readHeader(raw: unknown[]) {
         const [, generation, members, start, end] = raw;
         if (!admission || !invitation || invitation.policy === "Room" ||
@@ -736,6 +757,9 @@ export function raceRoom(
           members,
         });
         if (!journal || !journal.matches(start)) return replayFailed();
+        observedEpoch = generation;
+        lastContact = performance.now();
+        later(checkPresence, 500);
         target = end;
         if (!replaying) cancelTimer(confirmation);
       }
@@ -933,7 +957,14 @@ export function raceRoom(
           }
         } else if (active) {
           if (sandbox) receive(0, raw);
-          else incoming(raw);
+          else if (journal && raw.length === 3 && raw[0] === "presence" &&
+              raw[1] === observedEpoch && Number.isSafeInteger(raw[2]) && raw[2] > lastPulse) {
+            lastPulse = raw[2];
+            lastContact = performance.now();
+          } else {
+            incoming(raw);
+            if (journal && !closed && raw[0] === "diff") lastContact = performance.now();
+          }
         } else if (raw[0] === "reject") {
           if (raw[1] === mismatch || raw[1] === "Refresh to match the host version.")
             void versionHelp("rejected", raw[2]);
