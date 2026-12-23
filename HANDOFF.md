@@ -9,6 +9,7 @@ On 498854a8 straight Right ties the stock spring at tick 1027. A forced turn in 
 * Integration release/studio-unification owns opening.ts, ferryWall.test.ts and scripts/maker-online.mjs. Use existing deck boxes, a 1 × 5 m post centred at (56.5,18.5), id 7. G28d,f.
 * Strategy feat/studio-sound 5192/4192 owns scripts/studio/ferryTrial.ts and ferryTrial.test.ts. G28e.
 * Presentation feat/studio-atlas 5191/4191 owns maker/paint.ts, related focused render tests and check-studio-maker-paint.mjs. H31d,e.
+* Integration also owns G28f guest replay test and style parity receipts. Require guest-view steering with five points and matching replay, reject a delay or missing turn in either presentation.
 * Independent QA feat/studio-gates 5184/4184 owns diagnosis of impacted Quick checks. Read only.
 
 Pin separate failing checks first, revert the integrated changes together on regression. Validate both presentations at release.
