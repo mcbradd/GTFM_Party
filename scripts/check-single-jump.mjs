@@ -48,6 +48,21 @@ try{
   run(170,()=>({direction:1}));
   checkArc(scene,run,1);
  });
+ for(const dir of [-1,1]){
+  for(const degrees of [90,89,80,65,48]){
+   race((s,run)=>{
+    const a = degrees * Math.PI / 180;
+    const {x,y}=p(s.racers[0]);
+    s.drop({...g.coursePiece("plank"),fixed:true,w:360,h:12},
+      {x:x+dir*(65+135*Math.cos(a)),y:y+24-135*Math.sin(a)},-dir*a);
+    run(70,()=>({direction:dir}));
+    const rise=y-p(s.racers[0]).y;
+    assert(rise<1,`${degrees} degree wall converted walking into ${rise} px of lift`);
+    assert(Math.abs(p(s.racers[0]).x-x)<70,"wall missing");
+    checkArc(s,run,dir);
+   })
+  }
+ }
  for(const kit of [["climbing chalk"],["equip gloves","equip steps","equip wheel","equip jetpack","equip fan","equip wing"],["equip helicopter","equip drone","equip balloon","equip pole","equip ball"],["equip spring"]]){
   race((s,run)=>{
    kit.forEach((word,i)=>assert(s.buildCrossing(i,word,false),word));
