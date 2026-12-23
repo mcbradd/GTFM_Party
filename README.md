@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+555.1** · [6798ed3](https://github.com/mcbradd/GTFM_Party/commit/6798ed3660455ef497a8f50a425ab750bca48092) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51235383549) · Built 2026-12-23T03:13:21.935Z
+Verified **v0.1.2+556.1** · [0c20d0c](https://github.com/mcbradd/GTFM_Party/commit/0c20d0ce89629466beb32b73f33ed8b6b3ab2343) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51236637984) · Built 2026-12-23T03:21:02.038Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-23 | [0c20d0c](https://github.com/mcbradd/GTFM_Party/commit/0c20d0ce89629466beb32b73f33ed8b6b3ab2343) | Format terrain receipt inputs for H17 (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [22b8f8b](https://github.com/mcbradd/GTFM_Party/commit/22b8f8b3af2effcdef261b21266108232c2fd719) | Port the terrain report from 861da3bf with current fields, private room protection and fallback (&#35;3 H17) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [5b49d68](https://github.com/mcbradd/GTFM_Party/commit/5b49d6821adb2c625fd820c2e980ef284bc1e813) | Pin current and legacy report labels, rejected clipboard and stale demo result (&#35;3 H17) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-23 | [6798ed3](https://github.com/mcbradd/GTFM_Party/commit/6798ed3660455ef497a8f50a425ab750bca48092) | Show actual six-seat connection and terrain in the in-game Dev panel (&#35;3 H16) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-23 | [7a9a512](https://github.com/mcbradd/GTFM_Party/commit/7a9a51299b5a6e049a7fc4faeaeb3aff4717ff6b) | Show copyable local build, course, channel and measured frame diagnostics (&#35;3 H16) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [3fc1b51](https://github.com/mcbradd/GTFM_Party/commit/3fc1b51fac2db36cf5be216726858e9a7ea8b3ec) | Reject sandbox and lobby terrain leaks and cover historic profiles (&#35;3 H16 red) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [9b1ae09](https://github.com/mcbradd/GTFM_Party/commit/9b1ae09cc840862c978293892179b7cbd479afa6) | Require copyable local build and measured frame diagnostics (&#35;3 H16 red) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [974e159](https://github.com/mcbradd/GTFM_Party/commit/974e159e282c2a2a18b5c1da36e8f2543f651d35) | Check diagnostics against the actual Demo and Solo course before wiring H16 (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
