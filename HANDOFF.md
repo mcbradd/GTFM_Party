@@ -32,6 +32,10 @@ Start with the advertised main revision and [public identity](https://mcbradd.gi
 | H18 | Integrator, 5181/4181 | From 49b3a420 with H05, H16 and H06b. Own mapSeed, raceRoom, party and admission rules, diagnostics and check-studio-admission. Network rules remain fixed for six seats. Preserve local seed controls. Independent review by diagnostics. |
 | H04b | Integrator, 5181/4181 | From ea2e062d and H04a 0c67e4e4. Own ui/roomExit, party, raceRoom, check-studio-exit and Sandbox exit assertion. QA through navigation. Keep saved URLs and network clock, confirm before abandoning a seat. |
 
+| H08 | Explore, feat/studio-explore, 5195/4195 | From 80793533 after H04. Own ui/explore, ui/home, home.css and check-studio-explore. Integrator owns main.ts. Verify library access, failure recovery and return to the menu. |
+| H22 | Routes, feat/studio-atlas, 5196/4196 | From 80793533 after H19 and H05. Own src/chibinauts/product/routes, route tests and check-studio-atlas. Agree adapter bindings with integrator. Three distinct existing presets, both presentations. |
+| R05 | Ledger, detached studio-contract-qa | Recheck original inactive clean historical worktrees, independent recovery IDs, dispositions and changed-file guards against ea2e062d. Private evidence only. No removals. |
+
 **Baseline and rollback** — C01 starts from a4e7183e, H01 and H12 from ea6943c2, C02 from a13cf6ba, H02 and H14 from a93967db. Use the story IDs in the commit history for receipts. Revert only the faulty change and its dependent integration, then release and verify again. Recovery starts from the audit manifest. Preserve every original in place on failure.
 
 **Fixed** — One project and entry, independent controls, separate generated Race and rotating Make & Race rules, original licensed presentation, unattended proof and ten fresh live votes. Plan approval is recorded at [hearing 2](docs/studio/reviews/round-2.md).
