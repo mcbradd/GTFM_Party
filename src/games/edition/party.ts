@@ -1291,9 +1291,11 @@ export async function play(options: PartyOptions = {}) {
     terrainInspector.showModal();
   };
   function bindCopy(button: HTMLButtonElement, field: HTMLInputElement | HTMLTextAreaElement) {
+    const label = button.textContent;
     let attempt = 0;
     button.onclick = async () => {
       if (button.hidden || !field.value || !terrainInspector.open) return;
+      button.textContent = label;
       const view = inspectorRevision;
       const request = ++attempt;
       const current = () => terrainInspector.open && view === inspectorRevision && request === attempt;
