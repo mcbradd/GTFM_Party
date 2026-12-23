@@ -1,0 +1,64 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+import { preview } from "vite";
+
+const server = process.env.SITE
+  ? undefined
+  : await preview({
+      preview: { host: "127.0.0.1", port: 4181, strictPort: true },
+    });
+const site = new URL(process.env.SITE ?? server.resolvedUrls.local[0]);
+const { sha } = await (await fetch(new URL("build.json", site), { cache: "no-store" })).json();
+if (process.env.RELEASE_SHA) assert.equal(sha, process.env.RELEASE_SHA);
+const browser = await chromium.launch();
+try {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  page.setDefaultTimeout(5000);
+  const peers = [];
+  await page.routeWebSocket(/.*/, (socket) => {
+    peers.push(socket.url());
+  });
+  await page.route(/peerjs.*\/id\?/, (route) => route.fulfill({ body: "editor-test" }));
+  const code = page.getByLabel("Room code");
+  const join = page.getByRole("button", { name: "Join", exact: true });
+  const watch = page.getByRole("button", { name: "Watch", exact: true });
+  const form = page.locator("#raceRoom form");
+  await page.goto(site.href);
+  for (const value of ["ABCDEFG", "ABCDE1", "ABCDß", "a bcdef", "00012", "0012"]) {
+    await code.fill("");
+    await page.keyboard.insertText(value);
+    assert.equal(await code.inputValue(), value);
+    await (value === "0012" || value === "ABCDß" ? watch : join).tap();
+    assert.ok(await form.isVisible());
+    assert.equal(await code.inputValue(), value);
+    assert.ok(await code.evaluate((el) => el === document.activeElement));
+    assert.equal(await code.getAttribute("aria-invalid"), "true");
+  }
+  assert.deepEqual(peers, []);
+  for (const [draft, expected] of [
+    ["  AbXdEf  ", "ABCDEF"],
+    [" 0012 ", "0012"],
+  ]) {
+    await code.fill(draft);
+    if (expected === "ABCDEF") {
+      await code.evaluate((el) => el.setSelectionRange(4, 5));
+      await page.keyboard.insertText("C");
+    }
+    await join.tap();
+    await form.waitFor({ state: "hidden" });
+    assert.equal(await code.inputValue(), expected);
+    await page.goto(new URL(`?online&action=join&code=%20${expected.toLowerCase()}%20`, site).href);
+    await page.locator("#raceRoom").waitFor();
+    await form.waitFor({ state: "hidden" });
+    assert.equal(await code.inputValue(), expected);
+    await page.goto(site.href);
+  }
+  console.log("H06a", sha, "whole input, correction, Watch rejection, padded invitations passed");
+} finally {
+  await browser.close();
+  await server?.close();
+}
