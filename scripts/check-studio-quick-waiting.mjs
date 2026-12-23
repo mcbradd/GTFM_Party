@@ -101,6 +101,7 @@ try {
   await expect(ready).toBeEnabled();
   await page.setViewportSize({ width: 320, height: 568 });
   await layout();
+  await expect(ready).toBeInViewport({ ratio: 1 });
   await shot("guest");
   await page.evaluate(() => Object.defineProperty(navigator, "clipboard", { value: undefined }));
   await button("Copy").tap();
@@ -126,6 +127,7 @@ try {
   await expect(ready).toHaveText("Resume");
   await page.setViewportSize({ width: 568, height: 320 });
   await layout();
+  await expect(ready).toBeInViewport({ ratio: 1 });
   await shot("review");
   await ready.tap();
   assert.deepEqual(await calls(), ["ready", "start", "ready", "ready"]);
