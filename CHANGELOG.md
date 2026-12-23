@@ -2,10 +2,13 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+556.1** · [0c20d0c](https://github.com/mcbradd/GTFM_Party/commit/0c20d0ce89629466beb32b73f33ed8b6b3ab2343) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51236637984) · Built 2026-12-23T03:21:02.038Z
+Verified **v0.1.2+557.1** · [4ab205e](https://github.com/mcbradd/GTFM_Party/commit/4ab205ebd24c3ef2893186628db5398680193889) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51237579903) · Built 2026-12-23T03:26:47.001Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-23 | [4ab205e](https://github.com/mcbradd/GTFM_Party/commit/4ab205ebd24c3ef2893186628db5398680193889) | Open the landscape seed probe outside the portrait fullscreen window (&#35;3 H17) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [20e519b](https://github.com/mcbradd/GTFM_Party/commit/20e519b7400bfdaf9993d4dc5622c88b9c8412eb) | Clear previous copy success when trying again (&#35;3 H17) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [c5db02a](https://github.com/mcbradd/GTFM_Party/commit/c5db02a554d8a8e07f9e9d8cdf2d37346d32d957) | Check the clipboard status after a denied retry and assign next stories (&#35;3 H17) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-23 | [0c20d0c](https://github.com/mcbradd/GTFM_Party/commit/0c20d0ce89629466beb32b73f33ed8b6b3ab2343) | Format terrain receipt inputs for H17 (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-23 | [22b8f8b](https://github.com/mcbradd/GTFM_Party/commit/22b8f8b3af2effcdef261b21266108232c2fd719) | Port the terrain report from 861da3bf with current fields, private room protection and fallback (&#35;3 H17) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-23 | [5b49d68](https://github.com/mcbradd/GTFM_Party/commit/5b49d6821adb2c625fd820c2e980ef284bc1e813) | Pin current and legacy report labels, rejected clipboard and stale demo result (&#35;3 H17) | [@mcbradd](https://github.com/mcbradd) | +1 |
