@@ -206,6 +206,29 @@ function lakeAlternatives({ racers, run, position, build, land, scene }) {
 }
 
 try {
+  check(1, function chalkWall({ scene, racers, position, run }) {
+    run(16);
+    assert(scene.buildCrossing(0, "climbing chalk", false));
+    run(170, () => right);
+    const base = position(0).y;
+    assert.equal(racers[0].chalk?.doses, 1);
+    run(200, (i, t) => {
+      assert(!racers[i].chalkGrip && !racers[i].gripping && base - position(i).y < 90);
+      return { ...right, ...up, jump: i % 2 === 0 && t % 5 === 0, fly: true };
+    });
+    assert.equal(racers[0].chalk?.doses, 1);
+    assert(racers.every((r) => !r.solved.size));
+  });
+  check(9, function unpoweredLadder({ run, racers, build }) {
+    run(133, () => right);
+    run(180);
+    const ladder = build(0, "ladder");
+    run(5);
+    run(1, () => ({ use: true, requestedDevice: ladder }));
+    assert(racers.every((r) => r.mode?.kind !== "Climb"), "ladder granted grip");
+    run(120, (i, t) => ({ ...up, jump: i % 2 === 0 && t % 3 === 0 }));
+    assert(racers.every((r) => !r.gripping && !r.solved.size));
+  });
   check(1, function wallSpam({ build, position, racers, run }) {
     build(2, "equip wheel");
     build(3, "equip spring");
@@ -255,7 +278,7 @@ try {
     });
   });
   check(9, distantEffects);
-  check(9, function sharedStairs({ scene, run, racers, build }) {
+  check(9, function sharedStairs({ run, racers, build }) {
     run(133, () => right);
     run(180);
     const stairs = build(0, "stairs");
@@ -263,6 +286,11 @@ try {
     run(1, () => ({use: true, requestedDevice: stairs}));
     assert.equal(racers[0].mode?.kind, "Climb");
     assert(racers.slice(1).every(r => !r.mode));
+    run(12, () => up);
+    assert.equal(racers[0].mode?.progress, 0, "Up climbed the stairs");
+    run(12, () => ({ ...up, jump: true }));
+    assert.equal(racers[0].mode?.progress ?? 0, 0, "Jump climbed the stairs");
+    assert(racers.every((r) => !r.solved.size));
   });
   check(9, function idleStairs({scene, run, racers}) {
     run(133, i => i === 0 ? right : {});
