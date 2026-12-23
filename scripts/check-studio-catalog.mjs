@@ -106,6 +106,10 @@ try {
     original: 1,
   });
   assert.ok(validCourse(original.hash));
+  const repeated = importedCourse({ ...archived, pieces: [...archived.pieces, ...archived.pieces] });
+  assert.equal(repeated.original, 2);
+  assert.equal(repeated.migrated, 1, "Studio cannot accept a repeated word");
+  assert.equal(repeated.hash, original.hash);
   const partial = importedCourse({
     ...archived,
     seed: -1,
