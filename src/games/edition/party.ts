@@ -20,6 +20,7 @@ import { buildingSeconds } from "./devPanel";
 import { painter, seatColors as defaultSeatColors } from "./draw";
 import { names as defaultNames, portrait as defaultPortrait } from "./millwater";
 import { acceptsNext } from "./admission";
+import { staleTicks, validMask } from "./online/events";
 import { mapSeedControls, planNextMap, takeMapSeed } from "./mapSeed";
 import { gameProduct, type PartyOptions, productFeatureUrl, productRevision } from "./product";
 import { checkpoint, type RoundRecord, readMatch } from "./raceHistory";
@@ -1634,6 +1635,10 @@ export async function play(options: PartyOptions = {}) {
         crew,
         home: location.pathname,
         routes: options.routes,
+        eventFrame: () => ({
+          round: turn(), phase, tick: ticks, seed: mapSeed,
+          bounds: { ...courseBounds, ceiling, riverbed: scene.terrain.riverbed },
+        }),
         onSeatLost: clearSeatInputs,
         releaseInputs,
       })
@@ -1661,7 +1666,6 @@ export async function play(options: PartyOptions = {}) {
   // Six-player races use 120 ticks per second. Refresh held inputs every
   // eighth of a second, and stop after half a second without a fresh sample.
   const refreshTicks = 15;
-  const staleTicks = 60;
   // Keep the host's view of each seat for every tick still accepting input.
   // Bind E and F to the objects shown on that frame. In a mode E is
   // Exit and F is the nearby action.
@@ -1710,7 +1714,7 @@ export async function play(options: PartyOptions = {}) {
       (mask !== 0 && ticks - viewed >= staleTicks) ||
       sample < lastSample[seat]
     )
-      return;
+      return false;
     lastSample[seat] = sample;
     // One render can span several physics steps. Place the event on the
     // host's fixed-step timeline, even if this frame hasn't advanced yet.
@@ -1747,11 +1751,10 @@ export async function play(options: PartyOptions = {}) {
       next.set(seat, held);
       queued.set(at + 1, next);
     }
+    return true;
   }
   let sent = -1;
   const turn = () => rematches * 6 + roundIndex;
-  const validMask = (n: unknown): n is number =>
-    typeof n === "number" && Number.isInteger(n) && n >= 0 && n <= 0x3fffffff && (n & 0xffe00) === 0;
 
   function startSandbox(code: string) {
     get("main").classList.add("sandbox");
@@ -2058,6 +2061,10 @@ export async function play(options: PartyOptions = {}) {
   });
   function requestCrossing(phrase: string, at?: Point) {
     if (!room || crossingForm.hidden) return;
+    if (room.watching || room.replaying || catchingUp) {
+      showConflict("Wait for the course to catch up, then try again.");
+      return;
+    }
     blockedUntil = 0;
     const idea = resolveItem(phrase);
     // A known adjective may also make this combination unsuitable for
@@ -2087,21 +2094,29 @@ export async function play(options: PartyOptions = {}) {
     if (portraitTest && draft === draftId) crossingInput.value = "";
     const packet: unknown[] = ["buildCrossing", turn(), phrase];
     if (at) packet.push([at.x, at.y]);
-    if (room.seat) room.send(packet);
-    else receive(0, packet);
+    if (!room.seat) receive(0, packet);
+    else if (!room.send(packet)) buildReply(false, "unsent");
   }
-  function buildReply(accepted: boolean) {
+  function buildReply(accepted: boolean, reason?: unknown) {
     // A CPU host has seat zero too. Only a live local submission owns
     // the field, error feedback and receipt. Replay has no pending draft.
     if (!room || demo || room.watching || room.replaying || catchingUp) return false;
-    const request = pendingBuilds.shift();
+    // A local failure happened before transmission. Earlier drafts still
+    // have their own replies in flight on the ordered channel.
+    const request = reason === "unsent" ? pendingBuilds.pop() : pendingBuilds.shift();
     if (!request) return false;
-    if (!accepted) rejected.add(request.phrase.trim().toLowerCase());
+    if (!accepted && !reason) rejected.add(request.phrase.trim().toLowerCase());
     if (request.draft !== undefined) {
       if (request.draft !== draftId) return false;
       crossingInput.value = accepted ? "" : request.phrase;
     }
     if (!accepted) {
+      if (reason) {
+        showConflict(reason === "stale" ? "The course advanced. Try your word again."
+          : reason === "invalid" ? "Check the word and placement, then try again."
+          : "Build not received. Check the connection and try again.");
+        return false;
+      }
       // Ordered delivery has already replayed the winner of a simultaneous request.
       const idea = resolveItem(request.phrase);
       const blocked = idea && conflictMessage(idea, request.phrase);
@@ -2134,17 +2149,17 @@ export async function play(options: PartyOptions = {}) {
     if (sent === mask && (!mask || ticks - sentAt < refreshTicks)) return;
     sentAt = ticks;
     sent = mask;
-    if (room.seat) room.send(["keys", turn(), mask, ticks, displayedTick, stamp]);
-    else schedule(0, mask, ticks, displayedTick, stamp);
+    if (!room.seat) schedule(0, mask, ticks, displayedTick, stamp);
+    else if (!room.send(["keys", turn(), mask, ticks, displayedTick, stamp])) sent = -1;
   }
   // The host sequences the same inputs for every deterministic physics step.
   // Only the host advances the race clock. Clients replay ordered frame batches.
-  function receive(from: number, packet: unknown[]) {
+  function receive(from: number, packet: unknown[]): boolean | void {
     if (!room?.live) return;
     if (catchingUp) catchingUp.enqueue(packet);
-    else applyPacket(from, packet);
+    else return applyPacket(from, packet);
   }
-  function applyPacket(from: number, packet: unknown[]) {
+  function applyPacket(from: number, packet: unknown[]): boolean | void {
     if (!room?.live) return;
     const [kind, round, value, ...values] = packet;
     if (round !== turn()) return;
@@ -2157,7 +2172,7 @@ export async function play(options: PartyOptions = {}) {
     // Only the host assigns the owner. Ordered delivery puts each construction
     // between the same two step packets on all six devices.
     if (!host && kind === "rejectCrossing" && value === room.seat) {
-      buildReply(false);
+      buildReply(false, values[0]);
       return;
     }
     if (kind === "buildCrossing" && (phase === "ready" || phase === "race")) {
@@ -2178,8 +2193,8 @@ export async function play(options: PartyOptions = {}) {
       ) {
         if (sandbox && !host) room.fail("Could not sync sandbox items. Rejoin with the same code.");
         else if (seat === room.seat) buildReply(false);
-        else if (host) room.send(["rejectCrossing", turn(), seat]);
-        return;
+        else if (host) room.sendTo(from, ["rejectCrossing", turn(), from]);
+        return false;
       }
       // One continuous notice per accepted build, never a fallback between tool uses.
       seats[seat].builtUntil = ticks + Math.ceil(1 / scene.dt);
@@ -2199,7 +2214,7 @@ export async function play(options: PartyOptions = {}) {
           " · " + receipt + " · " + buildHint(built);
         if (!sandbox) expireNotice(5);
       }
-      return;
+      return true;
     }
     if (phase === "ready" && typeof value === "number" && Number.isFinite(value)) {
       if (!host && kind === "sync") {
@@ -2229,7 +2244,7 @@ export async function play(options: PartyOptions = {}) {
       validMask(value) &&
       (phase === "ready" || phase === "race")
     ) {
-      schedule(from, value, values[0], values[1], values[2]);
+      return schedule(from, value, values[0], values[1], values[2]);
     } else if (!host && kind === "start" && phase === "build" && typeof value === "string") {
       // Guests reconstruct the seeded course. A participant cannot insert
       // a build phase or supply a replacement layout.
@@ -2282,6 +2297,8 @@ export async function play(options: PartyOptions = {}) {
     lastHostStep = performance.now();
     waitingForHost = false;
     phase = "race";
+    // Re-sample held controls if the final Ready packet arrived after Go.
+    if (room?.seat) sent = -1;
     if (room && status.textContent === briefing) status.textContent = "";
     remaining = raceSeconds;
     timer = roundClock();
