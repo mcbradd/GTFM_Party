@@ -64,11 +64,11 @@ restarts that return to seed 1 after checking 2 and 8. Set `SITE` and
 `RELEASE_SHA` for Pages or run it after a local build.
 The companion job also checks the actual Demo and race HUD on Pages. It renders cutaways, effect states, live collision edges and the overview from the matching source with `check-landscape-art.mjs`.
 
-### Single jump
+### Single jump measurements
 
 The required landscape motion check imports `scripts/check-studio-single-jump.mjs`. It drives six real capsules against both faces of steep props. The 455 px/s launch under 1,300 px/s² gravity gives a theoretical rise of 79.625 px. Confirm one impulse on hold, no extra rise on rapid presses and a new launch only after a real landing. Reject climbing with chalk, gloves, ladders, ledges and Jump-assisted equipment. The Quick controller also checks both ends of moving support and old grip state in `tests/unit/studio/travel.test.ts`.
 
-With SITE and RELEASE_SHA pinned to the public build, run `node scripts/check-studio-wall.mjs` and `node scripts/check-studio-demo-flight.mjs`. Set RELEASE_UPSTREAM as well for Chibinauts. The first measures P1 under continuous steering at the 798 px cliff on seed 1. The second matches six active devices to six racer positions and checks an unpowered landing on seed 151343. Keep the per-build traces under test-results. Re-run after any change to controls, contact, equipment, terrain or replay.
+For the [public checks](#single-jump-regression), set `RELEASE_UPSTREAM` as well for Chibinauts. Measure P1 under continuous steering at the 798 px cliff on seed 1. Match six active devices to six racer positions and check an unpowered landing on seed 151343. Repeat after changes to controls, contact, equipment, terrain or replay. Keep per-build traces under `test-results/` outside `playwright/`. The browser runner clears only its own subdirectory at startup.
 
 ### Generated race regressions
 

@@ -4,6 +4,8 @@ const port = Number(process.env.PREVIEW_PORT || 4173);
 const url = `http://127.0.0.1:${port}/GTFM_Party/`;
 export default defineConfig({
   testDir: "tests/browser",
+  // Playwright clears its output before each run. Keep other match evidence intact.
+  outputDir: "test-results/playwright",
   use: { baseURL: process.env.LIVE_URL || url, trace: "retain-on-failure" },
   webServer: process.env.LIVE_URL
     ? undefined
