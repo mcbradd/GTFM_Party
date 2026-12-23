@@ -2,6 +2,14 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • P05g browser coverage
+
+At a2561cfc the desktop and phone suite has six failures out of 32. P05f adds test coverage without changing production. Use the P05e checkout ports and the new P05g stories. Each owner keeps separate output under test-results, tests on both layouts and commits locally for integration verification.
+
+* feat/studio-gates owns tests/browser/river.spec.ts. Test the original single-player bridge via ?solo, including the real crossing and no wall ascent. No handoff work.
+* feat/studio-atlas owns tests/browser/title.spec.ts and the specific cause of mobile title overflow only. Verify actual visible bounds. No global clipping fix.
+* Integration owns tests/browser/circuit.spec.ts and playwright.config.ts. Keep all 32 cases and run the unmodified npm test command with isolated browser output.
+
 ## Issue 3 • P05f unit coverage
 
 At a2561cfc the integrated command reached 1,276 unit results with nine failures across three groups. Keep the no-grace rule and player scoring intact. Use an independent commit per fix, the release backlog criteria and the same three development ports as P05e. Integration owns full suite verification and live release.
