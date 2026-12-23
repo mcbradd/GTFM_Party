@@ -66,10 +66,15 @@ export function issue({ profile, layout = profile % 6, bag, stone, objective }) 
   return `#race=6.${encodeURIComponent(JSON.stringify([profile, parcel, pieces, trigger, 0]))}`;
 }
 export const setup = async (port = 4552, observer) => {
-  const b = await server(port, observer ? (source, id) => {
-    const normal = extra(source, id);
-    if (normal !== undefined) return observer(normal, id) ?? normal;
-  } : extra);
+  const b = await server(
+    port,
+    observer
+      ? (source, id) => {
+          const normal = extra(source, id);
+          if (normal !== undefined) return observer(normal, id) ?? normal;
+        }
+      : extra,
+  );
   const open = async (opts) => {
     const task = { block: 0, maker: 0, seconds: 45, humans: [0], reference: [{}], ...opts };
     if (!task.link) task.link = issue(task);

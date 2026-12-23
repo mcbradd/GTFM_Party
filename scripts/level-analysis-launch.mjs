@@ -6,6 +6,9 @@ import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { startBrowser } from "./level-study/instrument.mjs";
+
+// Initialize the study host before the observation hooks.
+
 import { observeApproach } from "./level-study/approach.mjs";
 import { verifyContact } from "./level-study/contact-metrics.mjs";
 

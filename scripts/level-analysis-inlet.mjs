@@ -1,10 +1,19 @@
 // #3. Rebuild the Initial 02 evidence from pure Demo room logs.
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
+
+// Fingerprint the archives.
+
 import { createHash } from "node:crypto";
+
+// Validate the records.
+
 import assert from "node:assert/strict";
 import { classify } from "./level-study/piers.mjs";
+
+// Load the exclusion list after the pier classifier.
+
 import { draw } from "./level-analysis-demo-draw.mjs";
 
 const hash = (b) => createHash("sha256").update(b).digest("hex");

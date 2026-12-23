@@ -3,17 +3,17 @@
 import assert from "node:assert/strict";
 import {
   auditRecords,
-  roles,
-  count,
-  sum,
-  combine,
   by,
-  outcomes,
-  paired,
+  checkResults,
+  combine,
+  count,
+  dominates,
   firstLoop,
   margin,
-  dominates,
-  checkResults,
+  outcomes,
+  paired,
+  roles,
+  sum,
 } from "./level-analysis-assignments.mjs";
 
 const screen = ["base", "prior", "stock", "trial"],

@@ -8,7 +8,13 @@ import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { startBrowser } from "./level-study/instrument.mjs";
+
+// Initialize the study host before the observation hooks.
+
 import { observeFlight } from "./level-study/flight.mjs";
+
+// Load the contact check after the flight observer.
+
 import { verifyContact } from "./level-study/contact-metrics.mjs";
 
 const [dir, out, port = "4573"] = process.argv.slice(2);
@@ -236,8 +242,11 @@ const results = [];
 try {
   const workers = await Promise.all([browser.worker(45), browser.worker(45)]);
   for (let j = 0; j < 24; j++) {
-    let level;
-    while (!(level = available()[j])) await sleep(5000);
+    let level = available()[j];
+    while (!level) {
+      await sleep(5000);
+      level = available()[j];
+    }
     const { profile, recipe, priorRecipe } = level;
     const raw = readFileSync(join(dir, "levels", profile + ".jsonl.gz"));
     assert.equal(sha(raw), level.sha256);

@@ -1,7 +1,14 @@
 // #3. Unchanged Demo rooms, independent of boot order and host timing.
 import { readFileSync } from "node:fs";
+
+// Rank the eligible rooms.
+
 import { createHash } from "node:crypto";
+
+// Validate the sample.
+
 import assert from "node:assert/strict";
+
 const historical = JSON.parse(
   readFileSync(new URL("../docs/level-design/initial-01/excluded.json", import.meta.url)),
 );
