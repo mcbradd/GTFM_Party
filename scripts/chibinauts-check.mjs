@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { chromium } from "playwright";
+import { chromium, expect } from "@playwright/test";
 import { preview } from "vite";
 import { currentCourseGeneration } from "../src/games/edition/terrain.ts";
 
@@ -314,13 +314,23 @@ try {
   await page.getByRole("button", { name: "Inspect terrain", exact: true }).waitFor();
   await page.goto(site.href);
   await page.getByRole("link", { name: "Fieldbook" }).click();
-  assert.equal(await page.getByRole("link", { name: "Attempt challenge" }).count(), 6);
-  const commission = await page
-    .getByRole("link", { name: "Attempt challenge" })
-    .nth(2)
-    .getAttribute("href");
-  assert.match(commission, /commission=0.2/);
-  const scene = page.getByRole("link", { name: "Open in Studio" }).nth(2);
+  // The library mounts from a lazy module after document navigation.
+  await page.getByRole("heading", { name: "Fieldbook", level: 1, exact: true }).waitFor();
+  const attempts = page.getByRole("link", { name: "Attempt challenge", exact: true });
+  const scenes = page.getByRole("link", { name: "Open in Studio", exact: true });
+  await expect(attempts).toHaveCount(6);
+  await expect(scenes).toHaveCount(6);
+  for (let variant = 0; variant < 6; variant++) {
+    const editor = await scenes.nth(variant).getAttribute("href");
+    const hash = new URL(editor, site).hash;
+    assert.equal(layout(hash)[0], 6 + variant, "Opening Fieldbook station seed");
+    assert.equal(editor, `?studio${hash}`);
+    assert.equal(
+      await attempts.nth(variant).getAttribute("href"),
+      `?studio&commission=0.${variant}${hash}`,
+    );
+  }
+  const scene = scenes.nth(2);
   const starting = layout(new URL(await scene.getAttribute("href"), site).hash);
   assert.ok(starting[3], "The chosen Fieldbook commission must require a switch");
   await scene.click();
