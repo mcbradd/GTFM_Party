@@ -107,16 +107,34 @@ try {
     }
     const prior = racers.map(() => ({ ...idle, up: false }));
     const solved = racers.map(() => []);
+    const rang = new Set();
+    const collected = new Set();
     for (let tick = 0; tick < 120 / race.dt && racers.some(r => !r.finished); tick++) {
-      race.race(racers.map((r, i) => {
+      const inputs = racers.map((r, i) => {
         const last = prior[i];
         const move = landscapeMove(race, i, last, tick);
         prior[i] = move;
         return { ...idle, ...move, vertical: Number(move.down) - Number(move.up),
           jump: move.up && !last.up, dropPressed: move.down && !last.down,
           use: move.use && !last.use, nextDevice: move.nextDevice && !last.nextDevice };
-      }));
+      });
+      const { events } = race.race(inputs);
+      for (const { device, users } of events) {
+        if (device.creator !== undefined) continue;
+        assert.equal(device.word, "bell");
+        for (const player of users) {
+          assert(inputs[player - 1].use, "Bell credit without a personal action");
+          rang.add(player - 1);
+        }
+      }
       for (const [seat, r] of racers.entries()) {
+        assert.equal(r.switched, rang.has(seat), "A rival rang my bell on " + seed);
+        if (r.collected && !collected.has(seat)) {
+          const { x, y } = r.body.translation();
+          assert(race.parcel && Math.abs(x - race.parcel.x) < 30 && Math.abs(y - race.parcel.y) < 38,
+            "Parcel credit without personal contact on " + seed);
+          collected.add(seat);
+        }
         if (r.solved.size > solved[seat].length) {
           const pending = order[solved[seat].length];
           assert.ok(r.solved.has(pending), "Skipped " + pending);
