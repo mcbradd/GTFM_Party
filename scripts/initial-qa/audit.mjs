@@ -44,7 +44,7 @@ try {
     assert.equal(complete.rooms, rooms.length);
     assert.deepEqual(events.map((e) => e.room).sort(), rooms.slice().sort());
     assert.equal(new Set(rooms).size, rooms.length);
-    const data = (report[panel] = {
+    const data = {
       revision,
       src,
       arm,
@@ -78,7 +78,8 @@ try {
       gap: 1e4,
       foundations: 1e4,
       bound: 1e4,
-    });
+    };
+    report[panel] = data;
     for (const event of events) {
       const { room } = event;
       assert(Number.isInteger(room) && room >= 0 && room < 65536);
@@ -103,7 +104,9 @@ try {
           seed,
           ...layouts[i],
         ]);
-        r.wpm.forEach((v, j) => assert(Math.abs(v - speeds[j]) < 1e-8));
+        r.wpm.forEach((v, j) => {
+          assert(Math.abs(v - speeds[j]) < 1e-8);
+        });
         const t = r.geometry,
           control = generateTerrain(seed, 320, 320);
         const caps = t.shelves.filter(

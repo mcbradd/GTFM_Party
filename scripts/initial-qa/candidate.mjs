@@ -84,14 +84,15 @@ try {
     assert.equal(prev.generation, 6);
     if (legacy)
       for (const k of Object.keys(legacy)) assert.deepEqual(prev[k], legacy[k]);
-    const metrics = (data.overlaps[d] ??= {
+    data.overlaps[d] ??= {
       profiles: 0,
       bearing: 1e4,
       adjacent: 1e4,
       sky: 1e4,
       floor: 1e4,
       outer: 1e4,
-    });
+    };
+    const metrics = data.overlaps[d];
     metrics.profiles++;
     const caps = next.shelves.filter(
       (p) => p.kind === "mill" || p.kind === "viaduct",
@@ -249,10 +250,11 @@ try {
           const grips = millGrips(next, c.rested, { x: c.x, y: c.start });
           const face = grips.left ? "left" : grips.right ? "right" : null;
           assert(face);
-          const counts = (data.landings[d] ??= Array.from(
+          data.landings[d] ??= Array.from(
             { length: 6 },
             () => ({ left: 0, right: 0 }),
-          ));
+          );
+          const counts = data.landings[d];
           counts[index - 1][face]++;
         }
       }

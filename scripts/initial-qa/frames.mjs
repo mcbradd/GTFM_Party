@@ -78,7 +78,8 @@ async function take([device, width, height]) {
     // Estimate screenshot windows from public GO text and elapsed browser frames.
     // Never step, throttle, replace or pause the game clock.
     const timer = document.querySelector("time");
-    const readout = (globalThis.observer = { round: -1, t: 0 });
+    const readout = { round: -1, t: 0 };
+    globalThis.observer = readout;
     let prev,
       nowGO = false;
     function listen(now) {
