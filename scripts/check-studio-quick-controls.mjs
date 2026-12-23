@@ -49,10 +49,10 @@ window.remap=shortcuts=>{
  preferences.preview({shortcuts,bindings:{"keyboard.run.left":"z","keyboard.run.jump":"x"}});
  preferences.apply();
 };
-window.lift=()=>{
+window.lift=(generation=1)=>{
   const stamp=actions[0],body=inspect(stamp,[]);
   if(typeof body!=="object")throw Error(String(body));
-  update({edits:[{stamp,body}],lifts:[{id:body.id,x:body.x,y:body.y,generation:1}]});
+  update({edits:[{stamp,body}],lifts:[{id:body.id,x:body.x,y:body.y,generation}]});
 };
 window.end=()=>controls.dispose();
 mount(2,90);
@@ -130,8 +130,14 @@ try {
   await expect(button("Print")).toBeDisabled();
   await update({ cooldown: 0 });
   await page.evaluate(() => window.lift());
+  const lift = await button("Lift").boundingBox();
+  await page.mouse.move(lift.x + 12, lift.y + 12);
+  await page.mouse.down();
+  await page.evaluate(() => window.lift(2));
+  await page.mouse.up();
+  assert.equal((await actions()).length, 2, "Stale press cannot lift the replacement");
   await button("Lift").click();
-  assert.deepEqual((await actions()).at(-1), { lift: 10, generation: 1 });
+  assert.deepEqual((await actions()).at(-1), { lift: 10, generation: 2 });
   await update({ pending: true });
   await update({ pending: false, lifts: [], edits: [], refusal: "stale" });
   await key.press("Escape");
@@ -154,8 +160,10 @@ try {
   await page.mouse.move(12, 12);
   await page.mouse.up();
   await neutral();
+  await page.evaluate(() => window.lift());
   await update({ spent: 3 });
   await expect(button("Print")).toBeDisabled();
+  await expect(button("Lift")).toBeDisabled();
   await update({ finished: true });
   await key.press("ArrowUp");
   await neutral();
@@ -175,13 +183,19 @@ try {
     await expect(field).toHaveValue("spring");
     if (!seat) await shot("private-reply");
   }
-  for (const [width, height] of [
+  for (const [width, height, scale = 1] of [
     [320, 568],
     [568, 320],
     [780, 390],
     [1280, 760],
+    [320, 568, 1.5],
+    [568, 320, 1.5],
   ]) {
     await page.setViewportSize({ width, height });
+    await page.evaluate(
+      (s) => document.documentElement.style.setProperty("--menu-scale", String(s)),
+      scale,
+    );
     await page.evaluate(() => window.mount(1));
     await field.fill("spring");
     await expect(button("Print")).toBeEnabled();
@@ -198,7 +212,7 @@ try {
         JSON.stringify({ width, height, b }),
       );
     }
-    await shot(`run-${width}`);
+    await shot(`run-${width}${scale === 1 ? "" : "-large"}`);
   }
   await page.evaluate(() => window.mount(null));
   await expect(field).toHaveCount(0);
