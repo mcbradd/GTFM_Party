@@ -22,6 +22,21 @@ try {
       isMobile: true,
     });
     page.setDefaultTimeout(5000);
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "clipboard", {
+        value: {
+          async writeText(value) {
+            document.body.dataset.attempt = value;
+            if (!window.rejectPending) {
+              return new Promise((_, reject) => {
+                window.rejectPending = reject;
+              });
+            }
+            throw Error("Permission denied");
+          },
+        },
+      });
+    });
     await page.goto(new URL(`?online&action=${action}`, root).href);
     await page.locator("#inspectTerrain").tap();
     const inspector = page.locator("#terrainInspector");
@@ -43,6 +58,37 @@ try {
       "Inspector overflow",
     );
     await inspector.getByRole("button", { name: "Close", exact: true }).tap();
+    if (action === "demo") {
+      const report = inspector.getByRole("button", { name: "Copy terrain report" });
+      const fallback = inspector.getByLabel("Terrain report for manual copying");
+      await page.locator("#inspectTerrain").tap();
+      const original = await page.innerText("#terrainMapSeed");
+      await report.tap();
+      const next = original === "10" ? "11" : "10";
+      await inspector.locator("#terrainSeedControls input[type=number]").fill(next);
+      await inspector.getByRole("button", { name: "Restart demo" }).tap();
+      await page.locator("#inspectTerrain").tap();
+      assert.equal(await page.innerText("#terrainMapSeed"), next);
+      await page.evaluate(() => window.rejectPending(Error("old invocation")));
+      assert.equal(await fallback.isVisible(), false);
+      await report.tap();
+      await fallback.waitFor();
+      const expected = await inspector
+        .locator("dl")
+        .first()
+        .locator("dt")
+        .evaluateAll((labels) =>
+          labels
+            .map((label) => label.textContent + " · " + label.nextElementSibling.textContent)
+            .join("\n"),
+        );
+      assert.equal(await fallback.inputValue(), expected);
+      assert.equal(await page.evaluate(() => document.body.dataset.attempt), expected);
+      assert.equal(
+        await fallback.evaluate((el) => el.selectionEnd - el.selectionStart),
+        expected.length,
+      );
+    }
     await page.close();
     console.log("H16", sha, mode, "pass");
   }
