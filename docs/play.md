@@ -2,6 +2,12 @@
 
 [Six-player race](#six-player-race) · [Sandbox](#sandbox) · [Two-player challenge](#two-player-challenge) · [Classic](#classic)
 
+## Main menu
+
+Start a race with **Host a match**, choose **Solo** against five CPUs, or watch all six in **Demo**. Join friends with a room code. **Explore** opens Sandbox, Studio or Classic. **Settings** changes text size, contrast and motion for the menu on this device. **Dev panel** lets the host set a map seed or change item sharing before the race.
+
+Open the main page with your phone upright for the on-screen keyboard. Start sideways for the landscape layout. If you rotate after opening the game, return to the original orientation when prompted. Refresh before joining to change layouts.
+
 ## Sandbox
 
 Choose **Sandbox** in the [main menu](https://mcbradd.github.io/GTFM_Party/). Type an item like `red tiny light crate`. Click or tap the playfield to place it, or use Enter or **Build** for automatic placement. Everyone can create and use items at the same time. Try repeating a word or building several things at once with `a dog, a dog and a ball`. There are no CPU players, turns, timers, scores or word reservations.

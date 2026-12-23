@@ -1,13 +1,21 @@
 import "./landscape.css";
 
-export const portraitTest = new URLSearchParams(location.search).has("portrait");
+export const touchScreen =
+  navigator.maxTouchPoints > 0 || matchMedia("(any-pointer: coarse)").matches;
+
+// Choose the matching controls before creating the room. Never spend Ready behind
+// a rotation prompt. Explicit portrait links still request the upright layout.
+const params = new URLSearchParams(location.search);
+export const portraitTest =
+  params.has("portrait") ||
+  (touchScreen &&
+    matchMedia("(orientation: portrait)").matches &&
+    !["party", "handoff", "solo", "object", "adjective"].some((key) => params.has(key)) &&
+    !location.hash.startsWith("#challenge="));
 if (portraitTest) {
   const manifest = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
   if (manifest) manifest.href = new URL("portrait.webmanifest", manifest.href).href;
 }
-
-export const touchScreen =
-  navigator.maxTouchPoints > 0 || matchMedia("(any-pointer: coarse)").matches;
 
 const root = document.documentElement as HTMLElement & {
   webkitRequestFullscreen?: () => Promise<void> | void;
@@ -89,9 +97,7 @@ export function landscapePrompt(
   document.body.append(prompt);
   prompt.oncancel = (e) => e.preventDefault();
   // A native room-code keyboard may shorten the viewport without rotating the phone.
-  const lobby = document.querySelector<HTMLDialogElement>("#raceRoom");
   const blocked = () => {
-    if (lobby?.open) return false;
     if (
       upright &&
       document.activeElement?.matches("#raceRoom input") &&
@@ -107,7 +113,6 @@ export function landscapePrompt(
       if (!prompt.open) prompt.showModal();
     } else prompt.close();
   };
-  lobby?.addEventListener("close", sync);
   portrait.addEventListener("change", sync);
   sync();
   if (upright) {
