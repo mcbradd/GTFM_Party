@@ -43,9 +43,47 @@ try {
   await expect(page).toHaveURL(saved.href);
   await expect(page.locator("p[role=status]")).toContainText("Shared course");
   await home();
+  await expect(menu).toContainText("Archive");
+  await link("Classic").click();
+  await expect(page.locator("#menu")).toBeVisible();
+  await home();
+
+  for (const [label, query, draft] of [
+    ["Building", "?object=building", "building"],
+    ["Shirt", "?object=shirt", "shirt"],
+    ["Rubberized crate", "?adjective=rubberized", "rubberized crate"],
+  ]) {
+    await link(label).click();
+    await expect(page).toHaveURL(new URL(query, site).href);
+    await expect(page.getByLabel("Course piece")).toHaveValue(draft);
+    await expect(page.locator("#raceRoom")).toHaveCount(0);
+    await home();
+  }
+
+  for (const [control, chunk, target] of [
+    ["Studio slot 1", /\/assets\/party-[\w-]+\.js$/, saved],
+    ["Classic", /\/assets\/classic-[\w-]+\.js$/, new URL("?classic", site)],
+  ]) {
+    await page.route(chunk, (route) => route.abort(), { times: 1 });
+    await link(control).click();
+    await expect(link("Home")).toBeVisible();
+    await page.getByRole("button", { name: "Retry" }).click();
+    await expect(page).toHaveURL(target.href);
+    if (control === "Classic") await expect(page.locator("#menu")).toBeVisible();
+    else await expect(page.locator("p[role=status]")).toContainText("Shared course");
+    await home();
+  }
+
+  await page.setViewportSize({ width: 320, height: 568 });
+  await expect(menu).toBeVisible();
+  assert.ok(await menu.evaluate((el) => el.scrollWidth <= el.clientWidth + 1));
+  for (const a of await menu.getByRole("link").all()) {
+    await a.click({ trial: true });
+    assert.ok((await a.boundingBox()).height >= 44);
+  }
   assert.deepEqual(peers, []);
   assert.deepEqual(errors, []);
-  console.log("H08", sha, "Saved Studio layout reopened from Explore");
+  console.log("H08", sha, "Studio, archive, previews, retry and Home passed");
 } finally {
   await browser.close();
   await server?.close();
