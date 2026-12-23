@@ -103,6 +103,22 @@ try {
   await dev.tap();
   await dev.tap();
   await expect(page.locator("#devPanel[open]")).toHaveCount(0);
+  await settings.tap();
+  const soundReset = page.getByRole("button", { name: "Restore sound defaults" });
+  await soundReset.tap();
+  await page.goBack();
+  await expect(soundReset).toBeFocused();
+  await page.goBack();
+  await expect(settings).toBeFocused();
+  await page.goForward();
+  await expect(size).toHaveValue("125");
+  await page.goForward();
+  await expect(reset).toBeVisible();
+  await expect(reset).toContainText("full volume");
+  await page.goBack();
+  await expect(soundReset).toBeFocused();
+  await page.goBack();
+  await expect(settings).toBeFocused();
   // No phantom entries from user dismissals or stale handlers.
   await page.goBack();
   await expect(page).toHaveURL(before.href);

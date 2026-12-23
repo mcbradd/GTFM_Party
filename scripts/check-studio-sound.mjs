@@ -82,6 +82,8 @@ try {
     await page.reload();
     await open();
     await settings.getByLabel("Menu text size").selectOption("150");
+    await expect(button("Apply")).toBeInViewport({ ratio: 1 });
+    await expect(button("Cancel")).toBeInViewport({ ratio: 1 });
     assert.ok(await settings.evaluate((el) => el.scrollWidth <= el.clientWidth));
     for (const input of await settings
       .locator(".soundSettings input, .soundSettings button")
