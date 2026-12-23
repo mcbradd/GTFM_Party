@@ -38,6 +38,9 @@ Start with the advertised main revision and [public identity](https://mcbradd.gi
 
 | H07 | Integrator, 5181/4181 | From 3d88f715 and H04/H06. Own invitation recovery in raceRoom, ui/recovery and check-studio-recovery. Keep retained code, offline tools, explicit Home, bounded failure and host closure separate from seat reclaim. Atlas owns the route selector and Studio link only. |
 
+| H13/H04b regression | Audio QA, feat/studio-sound, 5192/4192 | At 3d88f715 public photo check 51245667207 failed. Fix landscape Demo map clearance and Race map under touch action at 568 and 804 without reducing visibility criteria. Own scoped layout styles outside home.css. Preserve every HUD assertion. |
+| R06 | Integrator, local Git | From ea2e062d and completed R04/R05 comparison through 3d88f715. Verify each of 36 superseded and fully merged prototype and terrain review checkouts in the private 041626 register. Keep original refs during removal. Stop on activity, archive or checkout drift. |
+
 **Baseline and rollback** — C01 starts from a4e7183e, H01 and H12 from ea6943c2, C02 from a13cf6ba, H02 and H14 from a93967db. Use the story IDs in the commit history for receipts. Revert only the faulty change and its dependent integration, then release and verify again. Recovery starts from the audit manifest. Preserve every original in place on failure.
 
 **Fixed** — One project and entry, independent controls, separate generated Race and rotating Make & Race rules, original licensed presentation, unattended proof and ten fresh live votes. Plan approval is recorded at [hearing 2](docs/studio/reviews/round-2.md).

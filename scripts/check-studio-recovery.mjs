@@ -62,7 +62,8 @@ try {
   await expect(late.locator("#raceRoom output")).toContainText("Room already playing");
   await late.locator("#leaveRoom").click();
   await expect(late.getByLabel("Room code")).toHaveValue("");
-  await expect(late.locator("time")).toHaveCount(0);
+  await expect(late.locator("time")).toBeEmpty();
+  await expect(late.locator("#raceRoom")).toBeVisible();
   assert.deepEqual(errors, []);
   console.log("H07", sha, "offline tools, closed room, editable retry, seat reclaim, late entry and Home passed");
 } finally {
