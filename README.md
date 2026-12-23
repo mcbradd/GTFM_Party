@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+576.1** · [bbca17e](https://github.com/mcbradd/GTFM_Party/commit/bbca17e10cf258458b9e16f451fd9c3ea7a5ac8d) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51290816834) · Built 2026-12-23T08:51:19.921Z
+Verified **v0.1.2+577.1** · [2254e9d](https://github.com/mcbradd/GTFM_Party/commit/2254e9d6083596269f3bd36ed01893bf8c622d93) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51293951715) · Built 2026-12-23T09:07:43.764Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
-| 2026-12-23 | [bbca17e](https://github.com/mcbradd/GTFM_Party/commit/bbca17e10cf258458b9e16f451fd9c3ea7a5ac8d) | Document the movement contract and repeatable six-seat jump checks | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [7317c65](https://github.com/mcbradd/GTFM_Party/commit/7317c6589b75d18d46ff9f9d890efae5b27d5670) | Register the single-jump check in the studio inventory and keep its release import | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [642a3bc](https://github.com/mcbradd/GTFM_Party/commit/642a3bc1623b7d4c26fe984de2055436c86cbff3) | Hop onto raised spans with supported jumps across the archived starts (&#35;3 J06) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [3c1fcc3](https://github.com/mcbradd/GTFM_Party/commit/3c1fcc3e686fb197d2f6209c6a1f4e0aecf0b09c) | Require nearby treads to board a stairway | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [6ce7b72](https://github.com/mcbradd/GTFM_Party/commit/6ce7b72c78093a31ac7fb970dfe1569292adfa88) | Reproduce remote stair boarding at the foot of the first cliff | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [2254e9d](https://github.com/mcbradd/GTFM_Party/commit/2254e9d6083596269f3bd36ed01893bf8c622d93) | Publish spring pilot rules, evidence and cross-site qualification scope | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [05a2c10](https://github.com/mcbradd/GTFM_Party/commit/05a2c100f6b42db5378a9fbf0f62f80ea446040d) | Offer the verified six-turn spring pilot from the shared main menu | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [8c6fcbc](https://github.com/mcbradd/GTFM_Party/commit/8c6fcbce403afdd5441d18763db73c09084f7633) | Require a reachable spring pilot through the main menu and verify return to Solo | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [9e30910](https://github.com/mcbradd/GTFM_Party/commit/9e30910f5230065eec2ee8a9400d58bd9bd039fa) | Jump onto the bridge and show the preview finish only after landing | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [14880af](https://github.com/mcbradd/GTFM_Party/commit/14880af98430c021a6ebdac267fccefe3453d440) | Record the live bridge preview regression and its acceptance checks | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
