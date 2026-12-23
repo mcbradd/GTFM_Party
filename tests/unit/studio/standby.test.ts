@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { standbyLinks, standbyRoster } from "../../../src/games/edition/online/standby.ts";
 
 const guests = [1, 2, 3, 4, 5];
-const players = guests.map((seat) => ({ seat, membership: seat + 10, peer: "player-" + seat }));
+const players = guests.map((seat) => ({ seat, membership: seat + 10, peer: `player-${seat}` }));
 const binding = (seat: number) => ({
   seat,
   membership: seat + 10,
@@ -39,7 +39,7 @@ class Wire extends EventEmitter {
 }
 function guest(seat: number) {
   const outgoing: Wire[] = [];
-  const mesh = standbyLinks(binding(seat), "player-" + seat, (peer, metadata) => {
+  const mesh = standbyLinks(binding(seat), `player-${seat}`, (peer, metadata) => {
     const wire = new Wire(peer, metadata);
     outgoing.push(wire);
     return wire;
@@ -198,7 +198,8 @@ test("G06c1 CPU cover and handback retire old links without disturbing the other
     assert(
       !mesh.approve(standbyRoster(42, 5, [...without, { ...replacement, peer: "different" }])),
     );
-    const latest = outgoing.at(-1)!;
+    const latest = outgoing.at(-1);
+    assert(latest);
     assert.equal(latest.peer, "fresh");
     latest.ready();
     assert.equal(mesh.binding(latest)?.controller, 22);
