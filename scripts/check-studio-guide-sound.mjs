@@ -31,58 +31,68 @@ try {
         body: '<button id="try">Try</button><output></output>',
       }),
     );
-    await page.goto(new URL("guide-test", server.resolvedUrls.local[0]).href);
-    await page.evaluate(async (presentation) => {
-      const { preferences } = await import("./src/ui/settings/store.ts");
-      const { cue } = await import("./src/chibinauts/art/sound.ts");
-      document.documentElement.dataset.presentation = presentation;
-      window.apply = (patch) => {
-        preferences.preview(patch);
-        preferences.apply();
-        document.dispatchEvent(new Event("soundSettingsApplied"));
-      };
-      window.apply({ presentation, master: 0.5, effects: 0.25, music: 0 });
-      const contexts = (window.contexts = []);
-      const notes = (window.notes = []);
-      const peaks = (window.peaks = []);
-      window.AudioContext = class extends AudioContext {
-        constructor() {
-          super();
-          contexts.push(this);
-        }
-        resume() {
-          return window.deny ? Promise.reject(Error("denied")) : super.resume();
-        }
-      };
-      const ramps = new WeakMap();
-      for (const method of [
-        "setValueAtTime",
-        "exponentialRampToValueAtTime",
-        "linearRampToValueAtTime",
-      ]) {
-        const original = AudioParam.prototype[method];
-        AudioParam.prototype[method] = function (value, time) {
-          if (method === "linearRampToValueAtTime") peaks.push(value);
-          if (!ramps.has(this)) ramps.set(this, []);
-          ramps.get(this).push([value, time]);
-          return original.call(this, value, time);
+    // A Playwright evaluate call grants transient activation. Run the first
+    // request in the page's own startup instead, before any input.
+    await page.addInitScript((presentation) => {
+      document.addEventListener("DOMContentLoaded", async () => {
+        const { preferences } = await import("./src/ui/settings/store.ts");
+        const { cue } = await import("./src/chibinauts/art/sound.ts");
+        document.documentElement.dataset.presentation = presentation;
+        window.apply = (patch) => {
+          preferences.preview(patch);
+          preferences.apply();
+          document.dispatchEvent(new Event("soundSettingsApplied"));
         };
-      }
-      const start = OscillatorNode.prototype.start;
-      OscillatorNode.prototype.start = function (t) {
-        const [[from, at], [to, end]] = ramps.get(this.frequency);
-        notes.push([from, to, at, end, this.type]);
-        return start.call(this, t);
-      };
-      const sample = () => {
-        const status = document.querySelector("output");
-        cue(window.kind, status);
-        cue(window.kind, status);
-      };
-      window.kind = "log";
-      document.querySelector("button").onclick = sample;
-      sample();
+        window.apply({ presentation, master: 0.5, effects: 0.25, music: 0 });
+        window.contexts = [];
+        window.notes = [];
+        window.peaks = [];
+        window.AudioContext = class extends AudioContext {
+          constructor() {
+            super();
+            window.contexts.push(this);
+          }
+          resume() {
+            return window.deny ? Promise.reject(Error("denied")) : super.resume();
+          }
+        };
+        const ramps = new WeakMap();
+        for (const method of [
+          "setValueAtTime",
+          "exponentialRampToValueAtTime",
+          "linearRampToValueAtTime",
+        ]) {
+          const original = AudioParam.prototype[method];
+          AudioParam.prototype[method] = function (value, time) {
+            if (method === "linearRampToValueAtTime") window.peaks.push(value);
+            if (!ramps.has(this)) ramps.set(this, []);
+            ramps.get(this).push([value, time]);
+            return original.call(this, value, time);
+          };
+        }
+        const start = OscillatorNode.prototype.start;
+        OscillatorNode.prototype.start = function (t) {
+          const [[from, at], [to, end]] = ramps.get(this.frequency);
+          window.notes.push([from, to, at, end, this.type]);
+          return start.call(this, t);
+        };
+        const sample = () => {
+          const status = document.querySelector("output");
+          cue(window.kind, status);
+          cue(window.kind, status);
+        };
+        window.kind = "log";
+        document.querySelector("button").onclick = sample;
+        sample();
+        console.log("Guide loaded", navigator.userActivation.isActive);
+      });
     }, style);
+    const ready = page.waitForEvent("console", {
+      predicate: (message) => message.text().startsWith("Guide loaded"),
+      timeout: 5000,
+    });
+    await page.goto(new URL("guide-test", server.resolvedUrls.local[0]).href);
+    assert.equal((await ready).text(), "Guide loaded false");
     const trace = () =>
       page.evaluate(() => ({
         states: window.contexts.map((c) => c.state),
@@ -101,7 +111,8 @@ try {
     for (const [kind, notes] of Object.entries(expected)) {
       await page.evaluate((kind) => {
         window.kind = kind;
-        window.notes.length = window.peaks.length = 0;
+        window.notes.length = 0;
+        window.peaks.length = 0;
       }, kind);
       await button.click();
       await expect(caption).toContainText(kind === "log" ? /log/i : /cork/i);
