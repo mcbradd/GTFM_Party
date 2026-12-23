@@ -4257,11 +4257,15 @@ export function river(
   }
 
   // The submerged bed has a separate push-off to clear the water.
-  // This is a hint only. The drive solver checks current support again.
-  function canRecover(r: Racer, at: Point) {
-    if (land || r.mode || r.cargo || at.y <= bank || !r.grace) return false;
+  // Proximity only changes input buffering. Drive still requires actual support.
+  function atBank(r: Racer, at: Point) {
+    if (land || r.mode || r.cargo || at.y <= bank) return false;
     return Math.min(Math.abs(at.x - near), Math.abs(at.x - far)) < 130 ||
       !!creek && Math.min(Math.abs(at.x - creek.left), Math.abs(at.x - creek.right)) < 130;
+  }
+
+  function canRecover(r: Racer, at: Point) {
+    return !!r.grace && atBank(r, at);
   }
 
   function launchReady(r: Racer, pos: Point) {
@@ -4643,7 +4647,8 @@ export function river(
       // Remember a press just before touchdown, including the first
       // physics frame. Consume it once, never auto-jump on a held stick.
       if (m.jump && (!r.mode || r.mode.item.riderJumpSpeed))
-        r.jumpBuffer = Math.round(0.1 / world.timestep);
+        // Narrow submerged treads can knock a capsule clear for 20+ ticks.
+        r.jumpBuffer = Math.round((atBank(r, at) ? 0.3 : 0.1) / world.timestep);
       if (m.dropPressed) r.jumpBuffer = 0;
       if (r.mode) {
         const { kind, item } = r.mode;
@@ -4710,9 +4715,9 @@ export function river(
         r.cargo?.item,
         r.sprint > 0,
         m.cpuTyping,
-        canRecover(r, at),
+        atBank(r, at),
       );
-      if (r.jumpBuffer && !waitForLanding && (grounded || r.grace || r.fuel.length)) r.jumpBuffer = 0;
+      if (r.jumpBuffer && !waitForLanding && grounded) r.jumpBuffer = 0;
       else if (r.jumpBuffer) r.jumpBuffer--;
       if (r.body.linvel().y < -100) {
         r.ascending = true;
