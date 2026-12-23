@@ -33,27 +33,40 @@ try {
       labels.push(label);
       text(label, ...args);
     };
+    // The shared sky now paints cable lanterns where the old banner had
+    // pennants. Compare the two overlays over the same full-size background.
+    let backdrop;
+    const image = c.drawImage.bind(c);
+    c.drawImage = (layer, ...args) => {
+      if (layer.width !== 1800 || layer.height !== 900) throw Error("Unexpected background scale");
+      backdrop = layer;
+      image(layer, ...args);
+    };
     let frames = 0;
     for (const style of ["GTFM_Party", "Chibinauts"]) {
       document.documentElement.dataset.presentation = style;
       for (const log of [false, true]) {
         for (const tick of [0, 118, 119, 358, 359, 365, 366, 720]) {
           const seconds = (tick + 0.1) / 240;
-          const stamp = style + " / " + (log ? "log" : "cork") + " / " + tick;
+          const stamp = `${style} / ${log ? "log" : "cork"} / ${tick}`;
           const sample = wheelAt(log ? "log" : "cork", seconds);
           const before = JSON.stringify(sample);
           labels.length = 0;
+          backdrop = undefined;
           opening(c, seconds, log);
-          if (JSON.stringify(sample) !== before) throw Error("Contact mutated: " + stamp);
-          if (labels.includes("Splash!") !== (log && tick >= 359)) throw Error("Splash: " + stamp);
+          if (JSON.stringify(sample) !== before) throw Error(`Contact mutated: ${stamp}`);
+          if (labels.includes("Splash!") !== (log && tick >= 359)) throw Error(`Splash: ${stamp}`);
           if (labels.includes("CORK · delivered") !== (!log && tick >= 366))
-            throw Error("Landing: " + stamp);
+            throw Error(`Landing: ${stamp}`);
           if (labels.includes("LOG · jammed") !== (log && tick >= 359))
-            throw Error("Jam: " + stamp);
+            throw Error(`Jam: ${stamp}`);
           if (original) {
             const source = canvas.cloneNode();
-            original(source.getContext("2d"), seconds, log);
-            if (source.toDataURL() !== canvas.toDataURL()) throw Error("Image differs: " + stamp);
+            const context = source.getContext("2d");
+            const draw = context.drawImage.bind(context);
+            context.drawImage = (_layer, ...args) => draw(backdrop, ...args);
+            original(context, seconds, log);
+            if (source.toDataURL() !== canvas.toDataURL()) throw Error(`Image differs: ${stamp}`);
           }
           frames++;
         }
@@ -68,7 +81,7 @@ try {
     "H20 paint",
     count,
     "frames across two styles",
-    process.env.GUIDE_REFERENCE === "1" ? "matched 0dc15b99" : "passed",
+    process.env.GUIDE_REFERENCE === "1" ? "matched 0dc15b99 on shared sky" : "passed",
   );
 } finally {
   await browser.close();
