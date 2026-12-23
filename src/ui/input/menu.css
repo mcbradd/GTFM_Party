@@ -2,14 +2,9 @@
   min-height: 44px;
 }
 
-/* Reserve the same space for both cues before the first press. */
+/* Keep the target still when switching between touch, mouse and keyboard. */
 #raceRoom.home .joinHint {
-  display: none;
-}
-@media (pointer: fine) {
-  #raceRoom.home .joinHint {
-    display: inline-block;
-    min-width: 7em;
-    font-weight: 800;
-  }
+  display: inline-block;
+  min-width: 7em;
+  font-weight: 800;
 }

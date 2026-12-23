@@ -48,6 +48,22 @@ async function check(sha, width, height) {
   await p.goto(new URL(`?online&rev=${sha}`, site).href);
   assert((await (await bundle).text()).includes(sha));
   await room.waitFor();
+  const before = await room.evaluate((dialog) => dialog.scrollTop);
+  const swipe = (type, y) =>
+    c.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: [{ id: 1, x: width / 2, y: height * y }],
+    });
+  await swipe("touchStart", 0.72);
+  await swipe("touchMove", 0.52);
+  await swipe("touchMove", 0.32);
+  await end("touchEnd");
+  await p.waitForFunction(
+    (prior) => document.querySelector("#raceRoom").scrollTop > prior,
+    before,
+    { timeout: 2500 },
+  );
+  assert.equal(await p.evaluate(() => window.scrollY), 0);
   await p.evaluate(() => {
     window.attempts = 0;
     document.addEventListener(
@@ -73,6 +89,7 @@ async function check(sha, width, height) {
   await end("touchCancel");
   assert.equal(await p.evaluate(() => window.attempts), 0, "A cancelled finger submitted Join");
   await tap(join);
+  await expect(p.locator(".joinHint")).toHaveText("Tap Join.");
   assert.equal(await p.evaluate(() => window.attempts), 1);
   await expect(code).toBeFocused();
   await expect(p.locator("#roomHelp[aria-live=polite]")).toContainText("six letters");
