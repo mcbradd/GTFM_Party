@@ -23,6 +23,8 @@ export function bindHomeNavigation(
   const watch = (node: HTMLElement) => observer.observe(node, { attributeFilter: ["open"] });
   watch(dev);
   watch(room);
+  const form = room.querySelector("form");
+  if (form) observer.observe(form, { attributeFilter: ["hidden"] });
 
   function openSettings() {
     openDisplaySettings(settings);
@@ -33,10 +35,10 @@ export function bindHomeNavigation(
   }
 
   function sync() {
-    if (!room.open) {
+    if (!room.open || form?.hidden) {
       observer.disconnect();
       controller.abort();
-      // A post-launch connection error can show the same dialog again.
+      // Admission takes over history. Keep Settings usable in the waiting room.
       settings.onclick = () => openDisplaySettings(settings);
       return;
     }
@@ -66,7 +68,7 @@ export function bindHomeNavigation(
   }
 
   function traverse(event: PopStateEvent) {
-    if (!room.open) return;
+    if (!room.open || form?.hidden) return;
     const entry = event.state?.homeSurfaces;
     const previous = stack;
     stack = entry?.owner === owner ? entry.layers : [];
