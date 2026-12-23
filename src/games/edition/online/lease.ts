@@ -24,20 +24,33 @@ export function presenceReply(raw: unknown, epoch: number, member: number, previ
 // A response proves only that this host is still in touch with one bound
 // human. It never constitutes a finish acknowledgement or an election vote.
 // The local authority contributes one seat. Every challenge is independent.
-export function authorityLease(epoch: number, agreed: readonly number[], start: number) {
+export function authorityLease(
+  epoch: number,
+  agreed: readonly number[],
+  start: number,
+  authority = 0,
+  controllers: readonly number[] = agreed,
+) {
   if (
     !positive(epoch) ||
     !Array.isArray(agreed) ||
     agreed.length !== 6 ||
     !agreed[0] ||
     !Array.from(agreed).every((m) => m === 0 || positive(m)) ||
+    (authority !== 0 && !positive(authority, 5)) ||
+    !Array.isArray(controllers) ||
+    controllers.length !== 6 ||
+    !controllers[authority] ||
+    (authority !== 0 && controllers[0] !== 0) ||
+    !Array.from(controllers).every((m, i) => m === 0 || m === agreed[i]) ||
     !Number.isFinite(start) ||
     start < 0
   )
     return;
-  const active: number[] = [...agreed];
-  const latest = [...active];
-  const majority = Math.floor(active.filter(Boolean).length / 2) + 1;
+  // The old host and covered humans still count in the denominator.
+  const active = [...controllers];
+  const latest = [...agreed];
+  const majority = Math.floor(agreed.filter(Boolean).length / 2) + 1;
   const pending = new Map<number, { issued: number; seats: Set<number>; seal?: Cursor }>();
   let clock = start;
   let confirmed = start;
@@ -60,7 +73,8 @@ export function authorityLease(epoch: number, agreed: readonly number[], start: 
       return confirmed;
     },
     retire(seat: number, member: number) {
-      if (expired || !positive(seat, 5) || !member || active[seat] !== member) return false;
+      if (expired || seat === authority || !positive(seat, 5) || !member || active[seat] !== member)
+        return false;
       active[seat] = 0;
       pending.clear();
       return true;
@@ -70,6 +84,7 @@ export function authorityLease(epoch: number, agreed: readonly number[], start: 
     review(seat: number, member: number) {
       if (
         expired ||
+        seat === authority ||
         !positive(seat, 5) ||
         !latest[seat] ||
         active[seat] ||
@@ -89,12 +104,13 @@ export function authorityLease(epoch: number, agreed: readonly number[], start: 
       for (const [id, round] of pending) if (now - round.issued >= freshMs) pending.delete(id);
       if (pending.size >= 16) pending.delete(serial - 15);
       serial++;
-      pending.set(serial, { issued: now, seats: new Set([0]), seal });
+      pending.set(serial, { issued: now, seats: new Set([authority]), seal });
       return ["presence", epoch, serial];
     },
     confirm(seat: number, member: number, raw: unknown, now: number) {
       if (
         !live(now) ||
+        seat === authority ||
         !positive(seat, 5) ||
         !member ||
         active[seat] !== member ||
