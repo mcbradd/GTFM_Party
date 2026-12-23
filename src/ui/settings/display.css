@@ -21,6 +21,34 @@
   border-radius: 20px;
   box-shadow: 0 5px var(--teal);
 }
+#displaySettings[open]:has(.displayEditor:not([hidden])),
+#displaySettings .displayEditor:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+#displaySettings .settingFields {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin-inline: -6px;
+  padding-inline: 6px;
+  scroll-padding-block: 8px;
+}
+#displaySettings .displayEditor > .displayActions {
+  flex: none;
+  border-top: 1px solid var(--teal);
+  padding-top: 0.65em;
+  margin-bottom: 0;
+}
+@media (max-height: 420px) {
+  #displaySettings #displayNote {
+    display: none;
+  }
+  #displaySettings[open] {
+    padding-block: 8px;
+  }
+}
 #displaySettings::backdrop,
 #displaySettings dialog::backdrop {
   background: #061b2aba;

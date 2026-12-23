@@ -65,6 +65,7 @@ export function openDisplaySettings(trigger: HTMLElement) {
     <p id="displayNote">Display on this device</p>
     <p id="displayStatus" role="status"></p>
     <div class="displayEditor">
+      <div class="settingFields">
       <label>Menu text size<select name="size" autofocus></select></label>
       ${
         canChoose
@@ -78,6 +79,7 @@ export function openDisplaySettings(trigger: HTMLElement) {
       <label>Reduced motion<select name="motion">${options}</select></label>
       <button type="button" class="defaults">Restore defaults</button>
       <fieldset class="soundSettings"></fieldset>
+      </div>
       <div class="displayActions">
         <button type="button" class="cancel">Cancel</button>
         <button type="button" class="primary">Apply</button>
@@ -141,11 +143,13 @@ export function openDisplaySettings(trigger: HTMLElement) {
   let resetAudio = false;
   field(".defaults").onclick = () => {
     resetAudio = false;
+    reset.dataset.kind = "display";
     note.textContent = displayNote;
     reset.showModal();
   };
   field(".soundReset").onclick = () => {
     resetAudio = true;
+    reset.dataset.kind = "sound";
     note.textContent =
       "Preview full volume with captions on and mute off. Choose Apply to keep these changes.";
     reset.showModal();

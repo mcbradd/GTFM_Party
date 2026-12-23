@@ -1,6 +1,6 @@
 import { openDisplaySettings } from "./settings/display";
 
-type Layer = "dev" | "settings" | "defaults";
+type Layer = "dev" | "settings" | "defaults" | "soundDefaults";
 
 // This instance owns only user-opened menu layers, never entry URLs or sessions.
 // Keep the form and pending edits in place. History only needs the layer names.
@@ -47,7 +47,7 @@ export function bindHomeNavigation(
     if (dev.open && userDev) layers.push("dev");
     if (!dev.open) userDev = false;
     if (editor?.open) layers.push("settings");
-    if (reset?.open) layers.push("defaults");
+    if (reset?.open) layers.push(reset.dataset.kind === "sound" ? "soundDefaults" : "defaults");
 
     // Native Escape, Apply, Cancel and the summary can dismiss a layer directly.
     // Consume its entry before recording another user action.
@@ -79,7 +79,7 @@ export function bindHomeNavigation(
     }
     // Restore the same controls on Forward. Closing the dialogs runs their
     // normal cancellation handlers, including preview rollback and focus.
-    if (!stack.includes("defaults")) reset?.close();
+    if (!stack.includes("defaults") && !stack.includes("soundDefaults")) reset?.close();
     if (!stack.includes("settings")) editor?.close();
     if (previous.includes("dev") && !stack.includes("dev")) {
       dev.open = false;
@@ -102,9 +102,11 @@ export function bindHomeNavigation(
       }
       openSettings();
     }
-    if (stack.includes("defaults") && !reset?.open) {
-      editor?.querySelector<HTMLButtonElement>(".defaults")?.focus();
-      reset?.showModal();
+    const sound = stack.includes("soundDefaults");
+    if ((stack.includes("defaults") || sound) && !reset?.open) {
+      const trigger = editor?.querySelector<HTMLButtonElement>(sound ? ".soundReset" : ".defaults");
+      trigger?.focus();
+      trigger?.click();
     }
   }
 
