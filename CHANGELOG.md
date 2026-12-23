@@ -2,15 +2,22 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+577.1** · [2254e9d](https://github.com/mcbradd/GTFM_Party/commit/2254e9d6083596269f3bd36ed01893bf8c622d93) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51293951715) · Built 2026-12-23T09:07:43.764Z
+Verified **v0.1.2+578.1** · [6323885](https://github.com/mcbradd/GTFM_Party/commit/6323885a6895647b86f0a9678807925a104c1bc3) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51296037352) · Built 2026-12-23T09:18:31.210Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-23 | [6323885](https://github.com/mcbradd/GTFM_Party/commit/6323885a6895647b86f0a9678807925a104c1bc3) | Keep Quick scoring details in the dedicated spring briefing | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [d7c8c8d](https://github.com/mcbradd/GTFM_Party/commit/d7c8c8d5f1e3f5ca720caf8e721c8612150ddf68) | Record the lobby failure and verify single-jump holds on both touch layouts | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [3479164](https://github.com/mcbradd/GTFM_Party/commit/3479164df0aaa03e715e1b6d8dfc982a11580fae) | Preserve controller holds through Quick Run and rearm after disconnection | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [2d22246](https://github.com/mcbradd/GTFM_Party/commit/2d22246052300109e6fa9ad0105b40a07af03649) | Reproduce missing standard controller input across six Quick Run views | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [a8051dd](https://github.com/mcbradd/GTFM_Party/commit/a8051dd06c23a423553773e9a50377732c269dab) | Claim the pad integration and record letter wheel and release tests before wiring | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [dcad6eb](https://github.com/mcbradd/GTFM_Party/commit/dcad6ebca5392d8e5f20199e670a139d4ba6085f) | Steer, jump and print independently through Quick on both touch layouts (&#35;3 H29b) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-23 | [2254e9d](https://github.com/mcbradd/GTFM_Party/commit/2254e9d6083596269f3bd36ed01893bf8c622d93) | Publish spring pilot rules, evidence and cross-site qualification scope | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-23 | [05a2c10](https://github.com/mcbradd/GTFM_Party/commit/05a2c100f6b42db5378a9fbf0f62f80ea446040d) | Offer the verified six-turn spring pilot from the shared main menu | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-23 | [8c6fcbc](https://github.com/mcbradd/GTFM_Party/commit/8c6fcbce403afdd5441d18763db73c09084f7633) | Require a reachable spring pilot through the main menu and verify return to Solo | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-23 | [9e30910](https://github.com/mcbradd/GTFM_Party/commit/9e30910f5230065eec2ee8a9400d58bd9bd039fa) | Jump onto the bridge and show the preview finish only after landing | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-23 | [14880af](https://github.com/mcbradd/GTFM_Party/commit/14880af98430c021a6ebdac267fccefe3453d440) | Record the live bridge preview regression and its acceptance checks | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [b8dcf6c](https://github.com/mcbradd/GTFM_Party/commit/b8dcf6c54ad67dded3512521e7091705c1ae19d5) | Require two-thumb movement, single jumps and private typing on a real six-body Quick field (&#35;3 H29b) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-23 | [d5a1916](https://github.com/mcbradd/GTFM_Party/commit/d5a1916dc24a815965715cc8195a3495e9df1e00) | Sample isolated Quick pad movement, guarded jump holds and one-shot aim or stamp actions | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-23 | [a141690](https://github.com/mcbradd/GTFM_Party/commit/a14169027bdf5baf4b0ae34d12fc46e43e28c4e2) | Pin the live wall test and revoke stale climb and ledge-grace instructions | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-23 | [fa75f68](https://github.com/mcbradd/GTFM_Party/commit/fa75f68ef6402cdf1babec20fa3383666567216a) | Exercise Quick gamepad holds on six independent K02 riders through landing and reconnect | [@mcbradd](https://github.com/mcbradd) | +1 |
