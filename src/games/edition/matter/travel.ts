@@ -151,9 +151,15 @@ export function travel(prev: Rider, input: TravelInput, surfaces: readonly Surfa
   let vx = approach(prev.vx, target, 20),
     vy = prev.vy - 24 * dt;
   let lift = prev.lift;
-  if (walking && support) {
-    vx = carry.x / dt + support.normal.y * pace;
-    vy = carrierY - support.normal.x * pace;
+  if (support && body) {
+    // The capsule stays vertical. As its contact plane turns, the centre
+    // of the lower cap must rotate around the planted foot as well.
+    const normal = jumped
+      ? support.normal
+      : rotate(support.normal, body.after.angle - body.before.angle);
+    const shift = difference(normal, support.normal);
+    vx = (carry.x + radius * shift.x) / dt + normal.y * pace;
+    vy = (carry.y + radius * shift.y) / dt - normal.x * pace;
   } else if (hanging || (prev.grip && body && jumped)) {
     vx = carry.x / dt;
     vy = carrierY;
