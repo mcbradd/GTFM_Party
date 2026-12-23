@@ -193,6 +193,7 @@ export function raceRoom(
     active = false,
     closed = false;
   let seat = -1;
+  let authority = 0;
   let sandboxCode: string | undefined;
   let deadline: ReturnType<typeof setTimeout>;
   let rejoinUrl = lobbyUrl;
@@ -1266,6 +1267,12 @@ export function raceRoom(
     },
     get seed() {
       return seed;
+    },
+    get authority() {
+      return authority;
+    },
+    get isAuthority() {
+      return seat === authority && !watching;
     },
     get seat() {
       return seat;

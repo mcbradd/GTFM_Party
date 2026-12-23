@@ -1024,7 +1024,7 @@ export async function play(options: PartyOptions = {}) {
         scores.setAttribute("aria-label", "Racers · " + finished + " of 6 finished");
       }
       const heading = waitingForHost
-        ? "Waiting for P1 to resume"
+        ? "Waiting for P" + ((room?.authority ?? 0) + 1) + " to resume"
         : player ? "Round " + (roundIndex + 1) + "/6"
         : "Round " + (roundIndex + 1) + "/6 · " + finished + "/6 finished";
       const label = covered.size ? heading + " · CPU ×" + covered.size : heading;
@@ -1097,7 +1097,7 @@ export async function play(options: PartyOptions = {}) {
     }
     if (room && sandbox) {
       showAction(room.seat, devices);
-      const message = waitingForHost ? "Waiting for P1 to resume" : "";
+      const message = waitingForHost ? "Waiting for P" + ((room?.authority ?? 0) + 1) + " to resume" : "";
       if (goalText.textContent !== message) goalText.textContent = message;
       goalBar.hidden = !message && switchName.hidden;
     } else if (room) onlineGoal(viewedSeat(), devices);
@@ -1300,8 +1300,8 @@ export async function play(options: PartyOptions = {}) {
         : "New seed each round";
       summary.textContent = (shareItems ? "All players" : "Creator only") + " · " + policy;
     }
-    get("#roundSeedRule").hidden = !!agreement || !room || !!room.seat || studio || sandbox;
-    seedEditor.show(terrain.seed, !agreement && !sandbox && (!room || room.seat === 0));
+    get("#roundSeedRule").hidden = !!agreement || !room || !room.isAuthority || studio || sandbox;
+    seedEditor.show(terrain.seed, !agreement && !sandbox && (!room || room.isAuthority));
     copyMapSeed.textContent = "Copy map seed";
     copyTerrain.textContent = "Copy terrain report";
     copyMapSeed.hidden = copyTerrain.hidden = sandbox;
@@ -1890,7 +1890,7 @@ export async function play(options: PartyOptions = {}) {
     // transplanted into a newly generated cliff.
     if (fresh.terrain.generation !== currentCourseGeneration &&
         fresh.terrain.generation !== scene.terrain.generation &&
-        !(turn() === 0 && (hash === location.hash || (room && room.seat !== 0 && roundIndex === 0)))) {
+        !(turn() === 0 && (hash === location.hash || (room && !room.isAuthority && roundIndex === 0)))) {
       fresh.dispose();
       return false;
     }
@@ -1915,7 +1915,7 @@ export async function play(options: PartyOptions = {}) {
       else room.fail("Unable to open this course. Refresh and rejoin.");
       return;
     }
-    if (!room.seat) room.send(["start", turn(), hash]);
+    if (room.isAuthority) room.send(["start", turn(), hash]);
     masks.fill(neutral);
     openingPieces = scene.props.slice();
     targets[0].fill(neutral);
@@ -1926,14 +1926,14 @@ export async function play(options: PartyOptions = {}) {
     probe = 0;
     bestTrip.fill(Infinity);
     offsets.fill(NaN);
-    offsets[0] = 0;
+    offsets[room?.authority ?? 0] = 0;
     displayedTick = 0;
     sent = -1;
     start();
   }
   function submitCourse() {
     if (!room) return start();
-    if (studio && !room.seat && phase === "build") startSharedCourse(new URL(raceLink(scene)).hash);
+    if (studio && room.isAuthority && phase === "build") startSharedCourse(new URL(raceLink(scene)).hash);
   }
   const crossingForm = get<HTMLFormElement>("#crossing");
   const crossingInput = get<HTMLInputElement>("#crossing input");
@@ -2139,7 +2139,7 @@ export async function play(options: PartyOptions = {}) {
     if (portraitTest && draft === draftId) crossingInput.value = "";
     const packet: unknown[] = ["buildCrossing", turn(), phrase];
     if (at) packet.push([at.x, at.y]);
-    if (!room.seat) receive(0, packet);
+    if (room.isAuthority) receive(room.seat, packet);
     else if (!room.send(packet)) buildReply(false, "unsent");
   }
   function buildReply(accepted: boolean, reason?: unknown) {
@@ -2196,12 +2196,12 @@ export async function play(options: PartyOptions = {}) {
     changedAt = undefined;
     // Use the displayed frame for targeting even when replay has advanced.
     const now = performance.now();
-    const heartbeat = room.seat > 0 && !sandbox && phase === "race" && now - lastHeartbeat >= heartbeatMs;
+    const heartbeat = !room.isAuthority && !sandbox && phase === "race" && now - lastHeartbeat >= heartbeatMs;
     if (!heartbeat && sent === mask && (!mask || ticks - sentAt < refreshTicks)) return;
     lastHeartbeat = now;
     sentAt = ticks;
     sent = mask;
-    if (!room.seat) schedule(0, mask, ticks, displayedTick, stamp);
+    if (room.isAuthority) schedule(room.seat, mask, ticks, displayedTick, stamp);
     else if (!room.send(["keys", turn(), mask, ticks, displayedTick, stamp])) sent = -1;
   }
   // The host sequences the same inputs for every deterministic physics step.
@@ -2215,7 +2215,7 @@ export async function play(options: PartyOptions = {}) {
     if (!room?.live) return;
     const [kind, round, value, ...values] = packet;
     if (round !== turn()) return;
-    const host = room.seat === 0;
+    const host = room.isAuthority;
     if (!sandbox && !host && kind === "controller" && typeof value === "number") {
       // The checkpoint has already validated the admitted seat and generation.
       changeController(value, values[0] === 0);
@@ -2278,7 +2278,7 @@ export async function play(options: PartyOptions = {}) {
         room.send(["echo", turn(), value, performance.now(), performance.timeOrigin]);
         return;
       }
-      if (host && kind === "echo" && from > 0 && probe && value === probe) {
+      if (host && kind === "echo" && from !== room.authority && probe && value === probe) {
         const trip = performance.now() - probe;
         const remote = values[0];
         if (typeof remote === "number" && Number.isFinite(remote) && trip < bestTrip[from]) {
@@ -2297,7 +2297,7 @@ export async function play(options: PartyOptions = {}) {
     if (
       kind === "keys" &&
       host &&
-      from > 0 &&
+      from !== room.authority &&
       validMask(value) &&
       (phase === "ready" || phase === "race")
     ) {
@@ -2346,7 +2346,7 @@ export async function play(options: PartyOptions = {}) {
       finish();
       return true;
     } else if (!host && kind === "next" && phase === "result") {
-      if (!acceptsNext(room.invitation, mapSeed, value, from))
+      if (!acceptsNext(room.invitation, mapSeed, value, from, room.authority))
         return room.fail("Invalid map seed. Refresh and rejoin.");
       advance(value);
       return turn() === round + 1 && mapSeed === value;
@@ -2361,7 +2361,7 @@ export async function play(options: PartyOptions = {}) {
     waitingForHost = false;
     phase = "race";
     // Re-sample held controls if the final Ready packet arrived after Go.
-    if (room?.seat) sent = -1;
+    if (room && !room.isAuthority) sent = -1;
     if (room && status.textContent === briefing) status.textContent = "";
     remaining = raceSeconds;
     timer = roundClock();
@@ -2415,7 +2415,7 @@ export async function play(options: PartyOptions = {}) {
       get("nav").hidden = true;
       go.hidden = input.hidden = true;
       title.textContent = "Round " + (roundIndex + 1) + "/6";
-      if (!room.seat) {
+      if (room.isAuthority) {
         // Only a standalone Demo can explicitly replay a historic layout.
         // A shared race always uses the selected seed and generated goals.
         const replay = demo && source && loadLayout(source, true);
@@ -3298,7 +3298,7 @@ export async function play(options: PartyOptions = {}) {
   };
   go.onclick = () => {
     if (phase === "build") submitCourse();
-    else if (phase === "result" && !room?.seat && (!room || room.settled)) {
+    else if (phase === "result" && (!room || room.isAuthority) && (!room || room.settled)) {
       const seed = nextMap ? nextMap.take() : takeMapSeed();
       room?.send(["next", turn(), seed]);
       advance(seed);
@@ -3422,7 +3422,7 @@ export async function play(options: PartyOptions = {}) {
     }
     const label = room?.invitation ? "Settled · " : "";
     const result = roundIndex === 5 ? "Six rounds complete" : "Finish times · Ties share a place";
-    status.textContent = label + result + (room?.seat ? ". P1 advances the match." : "");
+    status.textContent = label + result + (room && !room.isAuthority ? ". P" + (room.authority + 1) + " advances the match." : "");
   }
   function resultsScreen() {
     phase = "result";
@@ -3434,10 +3434,10 @@ export async function play(options: PartyOptions = {}) {
     title.textContent = "Round " + (roundIndex + 1) + " complete";
     resultAgreement();
     get("nav").hidden = false;
-    go.hidden = !!room?.seat || studio;
+    go.hidden = (!!room && !room.isAuthority) || studio;
     saveSceneButton.hidden = rewindScene.hidden = !studio;
     showCourse(roundIndex);
-    if (room?.seat === 0 && !studio && !sandbox) {
+    if (room?.isAuthority && !studio && !sandbox) {
       nextMap = planNextMap(room.invitation
         ? { locked: room.invitation.policy === "Locked", seed: mapSeed }
         : undefined);
@@ -3836,7 +3836,7 @@ export async function play(options: PartyOptions = {}) {
     ticks++;
     scene.racers.forEach((r, i) => {
       if (!scene.terrain.landscape) releaseChalk(scene, i, millRoutes[i]);
-      if (room?.seat === 0)
+      if (room?.isAuthority)
         targets[ticks % staleTicks][i] = [0,
           pieceId(i, r.mode?.item ?? r.target),
           pieceId(i, r.mode ? r.target : (r.cargo?.item ?? r.nearby))];
@@ -3895,24 +3895,24 @@ export async function play(options: PartyOptions = {}) {
       else reconnect();
       if (phase === "result" || phase === "build") makerControls(dt);
     }
-    if (room?.seat && phase === "race" && now - lastHostStep >= staleTicks * scene.dt * 1000) {
+    if (room && !room.isAuthority && phase === "race" && now - lastHostStep >= staleTicks * scene.dt * 1000) {
       waitingForHost = true;
       releaseInputs();
     } else if (room && (phase === "race" || phase === "ready")) updateControls();
     if (phase === "build") {
       if (!room && remaining > 0 && (remaining -= dt) <= 0) submitCourse();
     } else if (phase === "ready") {
-      if (room && !room.seat && (!probe || now - probe >= 250)) {
+      if (room && room.isAuthority && (!probe || now - probe >= 250)) {
         probe = performance.now();
         room.send(["sync", turn(), probe]);
       }
       remaining = Math.max(0, remaining - dt);
-      if (!remaining && !room?.seat) {
+      if (!remaining && (!room || room.isAuthority)) {
         room?.send(["go", turn()]);
         raceStart = now;
         launchRace();
       }
-    } else if (phase === "race" && !room?.seat) {
+    } else if (phase === "race" && (!room || room.isAuthority)) {
       lag += dt;
       while (lag >= scene.dt && timeLeft() > 0) {
         if (room && !sandbox && ticks % 6 === 0) buildForCPUs();

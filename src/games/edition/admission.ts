@@ -59,9 +59,11 @@ export function acceptsNext(
   current: number,
   seed: unknown,
   sender: number,
+  authority = 0,
 ): seed is number {
   return (
-    sender === 0 &&
+    Number.isInteger(authority) && authority >= 0 && authority < 6 &&
+    sender === authority &&
     facts?.mode === "Race" &&
     isCourseProfile(seed) &&
     (facts.policy !== "Locked" || seed === current)
