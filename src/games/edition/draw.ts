@@ -4538,7 +4538,9 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
       for (const item of [...scene.props, ...scene.crossings[viewer] ?? []]) {
         if (item.opacity >= 1) brace(c,scene,item);
       }
-      scene.racers.forEach((r,i) => rails(c,r,seatColors[i],edition.reduced));
+      scene.racers.forEach((r, i) => {
+        rails(c, r, seatColors[i], edition.reduced);
+      });
     }
     const driver = scene.racers[viewer];
     const stowed =
