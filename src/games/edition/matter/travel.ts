@@ -133,7 +133,13 @@ export function travel(prev: Rider, input: TravelInput, surfaces: readonly Surfa
   const candidate =
     prev.support ?? (prev.vy === 0 ? ground(prev, surfaces, 0.002, "before")?.contact : undefined);
   const body = candidate && surfaces.find((s) => s.id === candidate.id && !s.sensor);
-  const support = body && footing(prev, body);
+  const contact = body && footing(prev, body);
+  // Keep the downhill roll as the feet leave a deck. A corner cannot
+  // redirect an incoming rider up onto that same deck.
+  const support =
+    contact && (contact.face || (prev.support && contact.normal.x * prev.pace > 0))
+      ? contact
+      : undefined;
   const carry = support && body ? motion(support, body) : { x: 0, y: 0 };
   const walking = !!(support && body);
   const buffer = input.jump && !prev.held ? 8 : prev.buffer;
@@ -152,7 +158,8 @@ export function travel(prev: Rider, input: TravelInput, surfaces: readonly Surfa
       : rotate(support.normal, body.after.angle - body.before.angle);
     const shift = difference(normal, support.normal);
     vx = (carry.x + radius * shift.x) / dt + normal.y * pace;
-    vy = (carry.y + radius * shift.y) / dt - normal.x * pace;
+    const slope = normal.x * pace;
+    vy = (carry.y + radius * shift.y) / dt - (support.face ? slope : Math.max(0, slope));
   }
   if (jumped) {
     lift = carrierY;
@@ -167,10 +174,22 @@ export function travel(prev: Rider, input: TravelInput, surfaces: readonly Surfa
   let move = sweep(prev, { x: vx * dt, y: vy * dt }, surfaces);
   // A shape cast slides along a steep wall too. Stop the uphill component
   // at first contact instead of turning horizontal input into a wall climb.
-  const steep = move.hits.find((h) => !h.sensor && h.ny < walkable && h.ny > 0 && h.nx * vx < 0);
-  if (steep && move.y > prev.y + Math.max(0, vy * dt) + 0.00001) {
-    vx *= steep.time;
-    move = sweep(prev, { x: vx * dt, y: vy * dt }, surfaces);
+  if (move.y > prev.y + Math.max(0, vy * dt) + 0.00001) {
+    const block = move.hits.find((h) => {
+      if (h.sensor || h.ny <= 0 || h.nx * vx >= 0) return false;
+      if (h.ny < walkable) return true;
+      const hit = surfaces.find((s) => s.id === h.id);
+      if (!hit) return true;
+      // The sweep samples intermediate deck poses. A genuine face may
+      // have turned by up to this step's angular displacement.
+      const n = rotate({ x: h.nx, y: h.ny }, -hit.before.angle);
+      const turn = Math.abs(hit.after.angle - hit.before.angle);
+      return Math.min(Math.abs(n.x), Math.abs(n.y)) > turn + 0.00001;
+    });
+    if (block) {
+      vx *= block.time;
+      move = sweep(prev, { x: vx * dt, y: vy * dt }, surfaces);
+    }
   }
   const snap = prev.support && vy <= 0 && (walking || !buffer);
   const landing =
