@@ -146,7 +146,7 @@ test("G06c1 a claimed seat cannot substitute for a host-approved peer or a curre
     assert(source.mesh.approve(roster));
     const outgoing = source.outgoing[0];
     const metadata = outgoing.metadata;
-    assert(typeof metadata === 'string');
+    assert(typeof metadata === "string");
     const header = JSON.parse(metadata);
     assert.deepEqual(header, ["standby-link", 1, 42, 1, 11, 2, 12]);
     const early = new Wire("player-1", metadata);

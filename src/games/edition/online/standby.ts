@@ -5,7 +5,6 @@ import { seatToken } from "./guest.ts";
 type Guest = Readonly<{ seat: number; membership: number; peer: string }>;
 type Entry = readonly [number, number, string];
 type Roster = readonly ["standby", 1, number, number, readonly Entry[]];
-type Link = readonly ["standby-link", 1, number, number, number, number, number];
 
 // This interface deliberately has no game data listener or send method.
 type Wire = {
@@ -77,7 +76,7 @@ function readRoster(raw: unknown, epoch: number, revision: number) {
 export function standbyLinks<W extends Wire>(
   local: EventBinding,
   id: string,
-  dial: (peer: string, metadata: Link) => W | undefined,
+  dial: (peer: string, metadata: string) => W | undefined,
 ) {
   const { game, mode, shareItems, seat, membership, epoch } = local;
   const self = { seat, membership, peer: id };
@@ -101,15 +100,8 @@ export function standbyLinks<W extends Wire>(
     detach?: () => void;
   };
   const slots = new Map<number, Slot>();
-  const metadata = (from: Guest, to: Guest): Link => [
-    "standby-link",
-    1,
-    epoch,
-    from.seat,
-    from.membership,
-    to.seat,
-    to.membership,
-  ];
+  const metadata = (from: Guest, to: Guest) =>
+    JSON.stringify(["standby-link", 1, epoch, from.seat, from.membership, to.seat, to.membership]);
 
   function release(slot: Slot) {
     clearTimeout(slot.timer);
@@ -206,19 +198,13 @@ export function standbyLinks<W extends Wire>(
       return true;
     },
     accept(wire: W) {
-      const raw = wire.metadata;
-      if (!Array.isArray(raw) || raw.length !== 7) {
-        wire.close();
-        return false;
-      }
-      const slot = slots.get(raw[3]);
+      const slot = [...slots.values()].find((s) => s.guest.peer === wire.peer);
       if (
         !closed &&
         slot &&
         slot.guest.seat < seat &&
         !slot.wire &&
-        wire.peer === slot.guest.peer &&
-        metadata(slot.guest, self).every((v, i) => v === raw[i])
+        metadata(slot.guest, self) === wire.metadata
       ) {
         attach(slot, wire);
         return true;
