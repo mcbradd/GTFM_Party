@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "cases": [
+    {"id":"six-letter","example":{"kind":"route","mode":"race","code":"ABCDEF"},"decision":"accept"},
+    {"id":"sandbox-zero","example":{"kind":"route","mode":"sandbox","code":"0021"},"decision":"accept"},
+    {"id":"ambiguous-code","example":{"kind":"route","mode":"race","code":"1234"},"decision":"code"},
+    {"id":"host-settings","example":{"kind":"settings","phase":"lobby","seat":0,"shareItems":true,"mapSeed":36},"decision":"accept"},
+    {"id":"guest-lock","example":{"kind":"settings","phase":"lobby","seat":3,"shareItems":true,"mapSeed":36},"decision":"forbidden"},
+    {"id":"six-seats","example":{"kind":"session","protocol":1,"mode":"quick","round":1,"epoch":2,"seats":[0,1,2,3,4,5],"seed":36,"style":"Chibinauts"},"decision":"accept"},
+    {"id":"stale-protocol","example":{"kind":"session","protocol":0,"mode":"quick","round":1,"epoch":2,"seats":[0,1,2,3,4,5],"seed":36,"style":"Chibinauts"},"decision":"version"},
+    {"id":"missing-member","example":{"kind":"session","protocol":1,"mode":"quick","round":1,"epoch":2,"seats":[0,1,2,3,4,4],"seed":36,"style":"Chibinauts"},"decision":"roster"},
+    {"id":"new-claim","example":{"kind":"event","mode":"quick","seat":2,"currentEpoch":2,"epoch":2,"seq":11,"last":10,"tick":2399,"action":"claim","target":"drum"},"decision":"accept"},
+    {"id":"repeated-claim","example":{"kind":"event","mode":"quick","seat":2,"currentEpoch":2,"epoch":2,"seq":10,"last":10,"tick":2399,"action":"claim","target":"drum"},"decision":"duplicate"},
+    {"id":"stale-claim","example":{"kind":"event","mode":"quick","seat":2,"currentEpoch":2,"epoch":1,"seq":11,"last":10,"tick":2399,"action":"claim","target":"drum"},"decision":"stale"},
+    {"id":"quick-tie","example":{"kind":"receipt","mode":"quick","maker":0,"ticks":[10,10,20,2399,null,null],"points":[5,4,3,2,0,0]},"decision":"accept"},
+    {"id":"quick-wipeout","example":{"kind":"receipt","mode":"quick","maker":4,"ticks":[null,null,null,null,null,null],"points":[0,0,0,0,-5,0]},"decision":"accept"},
+    {"id":"miscredit","example":{"kind":"receipt","mode":"quick","maker":0,"ticks":[10,10,20,2399,null,null],"points":[6,4,3,2,0,0]},"decision":"credit"},
+    {"id":"race-tie","example":{"kind":"receipt","mode":"race","ticks":[20,10,10,null,null,null],"places":[3,1,1,null,null,null],"deadline":20},"decision":"accept"},
+    {"id":"race-with-maker","example":{"kind":"receipt","mode":"race","ticks":[20,10,10,null,null,null],"places":[3,1,1,null,null,null],"deadline":20,"maker":0},"decision":"wrong-mode"},
+    {"id":"drum","example":{"kind":"content","sense":"drum","traits":["floating","noisy"],"source":"original","onContact":["support","wake"],"withoutNoise":["support"]},"decision":"accept"},
+    {"id":"cosmetic-noise","example":{"kind":"content","sense":"drum","traits":["floating","noisy"],"source":"original","onContact":["support","wake"],"withoutNoise":["support","wake"]},"decision":"no-contrast"}
+  ]
+}

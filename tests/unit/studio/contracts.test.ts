@@ -21,9 +21,17 @@ test("C01 all shared examples give the declared independent decision", () => {
   }
   assert.deepEqual(kinds, new Set(["route", "settings", "session", "event", "receipt", "content"]));
   for (const kind of kinds) {
-    const cases = corpus.cases.filter((row: { example: { kind: string } }) => row.example.kind === kind);
-    assert.ok(cases.some((row: { decision: string }) => row.decision === "accept"), String(kind));
-    assert.ok(cases.some((row: { decision: string }) => row.decision !== "accept"), String(kind));
+    const cases = corpus.cases.filter(
+      (row: { example: { kind: string } }) => row.example.kind === kind,
+    );
+    assert.ok(
+      cases.some((row: { decision: string }) => row.decision === "accept"),
+      String(kind),
+    );
+    assert.ok(
+      cases.some((row: { decision: string }) => row.decision !== "accept"),
+      String(kind),
+    );
   }
 });
 
@@ -52,7 +60,9 @@ test("C01 maker and generated receipts agree with separate production rules", ()
   const generated = exampleFor("race-tie");
   const clock = roundClock();
   assert.equal(clock.remaining(45), Infinity);
-  for (const tick of generated.ticks.filter((tick: number | null) => tick !== null).sort((a: number, b: number) => a - b)) {
+  for (const tick of generated.ticks
+    .filter((tick: number | null) => tick !== null)
+    .sort((a: number, b: number) => a - b)) {
     clock.finish(tick);
   }
   assert.equal(clock.remaining(0), generated.deadline);
