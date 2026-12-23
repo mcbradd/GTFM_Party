@@ -68,6 +68,7 @@ Start with the advertised main revision and [public identity](https://mcbradd.gi
 | G04a–c | Recovery, feat/studio-explore 5195/4195 | After G02. Start with G04a in online/checkpoint. Coordinate G04b and G04c after G03 releases party and associated tests. |
 | H24c damaged recovery | Integrator | A damaged pending record must preserve original bytes and keep the six-player menu available in session-only mode. Own startup, local save adapters, preview, menu notice and transfer UI test. Require valid restart rollback and no writes to protected data under recovery failure. |
 
+| H25 | Integrator, 5181/4181 | Following H24 and H01, H20–22. Check legacy links, manifests, upstream build and compatibility on both roots. Own launch, product adapter, build and site compatibility checks. Preserve both histories and old links. |
 | G12 | Race, feat/studio-atlas 5196/4196 | After G03 1f948815. Validate the four generated objectives, common start, personal credit and contested alternatives with pure runner tests using original CPU course definitions. Own focused tests, coordinate any runtime fixes first. |
 | Release/P05 development check | Build QA, feat/studio-sound 5192/4192 | At 1f948815 after C05. Reproduce reported Biome errors and identify the smallest independent repairs, affected gate consumers and test selection. Prove unchanged behavior and pass relevant checks before integration. No suppressed rules or assertion changes. |
 
@@ -96,6 +97,8 @@ Start with the advertised main revision and [public identity](https://mcbradd.gi
 * [a108b8ad](https://github.com/mcbradd/GTFM_Party/actions/runs/51247505848) passed both jobs including six generated rounds, rematch and all four landscape regressions. Public Atlas votes agreed across all six seats on three presets, a host tie, guest majority and locked zero. Studio opened the generation 7 replay. Recovery, Explore and admission passed.
 
 * [48eecc02](https://github.com/mcbradd/GTFM_Party/actions/runs/51249060513) passed both jobs with six rounds and rematch. The main site served all five library routes, 48 commission links, saved trials, typed replies, Watch, rejoin and Sandbox. A fresh browser finished Flag run through ordinary inputs in 3,684 simulation ticks. Its 30.700 s and 1/48 persisted on reload. The new controlled-clock run measured 3,590 ticks and also persisted. This verifies one delivery. It does not establish all 48 are playable.
+
+* [3f02d990](https://github.com/mcbradd/GTFM_Party/actions/runs/51251545605) passed [release](https://github.com/mcbradd/GTFM_Party/actions/runs/51251358383) and both online jobs. Live checks covered return focus at four viewports, admission, six moving seats, Sandbox replacement with a 128-character phrase, five library pages and progress export and preview. Flag run recorded 3,599 ticks (29.992 s) and retained the result. Windows WebKit exercised command validation separately. Fullscreen intercepted Host and the signaling connection failed there. Physical Safari remains unmeasured.
 
 These are generated Race results. Rotating Make & Race, the content catalogue and the ten release judgments are open.
 
