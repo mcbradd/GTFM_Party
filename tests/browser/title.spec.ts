@@ -62,7 +62,9 @@ test("renders the released scene and toggles audio", async ({ page, request }, i
       }
       for (const name of ["h1", "h1 em"]) {
         const range = document.createRange();
-        range.selectNodeContents(document.querySelector(name)!.firstChild!);
+        const text = document.querySelector(name)?.firstChild;
+        if (!text) throw Error(name);
+        range.selectNodeContents(text);
         check(name, range.getBoundingClientRect());
       }
       for (const name of [
@@ -75,16 +77,17 @@ test("renders the released scene and toggles audio", async ({ page, request }, i
         "#version",
         "time",
       ]) {
-        const el = document.querySelector(name)!;
+        const el = document.querySelector(name);
+        if (!el) throw Error(name);
         const box = el.getBoundingClientRect();
         check(name, box);
         if (el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight)
-          failures.push(name + " text");
+          failures.push(`${name} text`);
         if (
           innerWidth > innerHeight &&
           !el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2))
         )
-          failures.push(name + " covered");
+          failures.push(`${name} covered`);
       }
       return failures;
     });
