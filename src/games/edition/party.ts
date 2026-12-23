@@ -1012,7 +1012,7 @@ export async function play(options: PartyOptions = {}) {
       if (progress.dataset.ready !== String(!tasks.length)) progress.dataset.ready = String(!tasks.length);
       if (!personalBuilds.hidden) {
         const items = own.map(item => ((land ? runner.solutions : runner.assists).has(item.useKey) ? "✓ " : "○ ") + item.word);
-        const controls = touchScreen ? "Drag on left · Tap Jump" : raceKeys() + " · " + keyHint("cargo") + "/" + keyHint("device") + " cycle";
+        const controls = touchScreen ? "Drag on " + touch.side + " · Tap Jump" : raceKeys() + " · " + keyHint("cargo") + "/" + keyHint("device") + " cycle";
         const detail = (shareItems ? "Shared objects" : "Creator only") +
           " · Unlimited builds · " + (items.length ? "✓ Used · ○ Unused — " + items.join(" · ") : controls);
         if (personalBuilds.textContent !== detail) personalBuilds.textContent = detail;
@@ -1147,7 +1147,7 @@ export async function play(options: PartyOptions = {}) {
         control === "Touch"
           ? ""
           : control === "WASD"
-            ? "E"
+            ? room ? keyHint("action") : "E"
             : control === "Arrows"
               ? "Enter"
               : control === "CPU"
@@ -1160,7 +1160,7 @@ export async function play(options: PartyOptions = {}) {
           : "";
       const grabKey =
         control === "WASD"
-          ? "F"
+          ? room ? keyHint("grab") : "F"
           : control === "Arrows"
             ? "RShift"
             : control === "CPU"
@@ -1179,7 +1179,7 @@ export async function play(options: PartyOptions = {}) {
             (cargo ? " Drop" : " Grab") +
             number +
             (item && pickupWeight(item) === "hard" ? " · Heavy" : "") +
-            cycleHint(cargoOptions.length, "Q", ",", "LB")
+            cycleHint(cargoOptions.length, room ? keyHint("cargo") : "Q", ",", "LB")
           : "";
       const support = scene.racers[i].standing;
       const riding =
@@ -1195,7 +1195,7 @@ export async function play(options: PartyOptions = {}) {
             raceAction(target, !!mode, i) +
             (target && scene.fastener(scene.racers[i]) ? " " + target.word : "") +
             (device ? " " + device : "") +
-            cycleHint(deviceOptions.length, "R", ".", "RB")
+            cycleHint(deviceOptions.length, room ? keyHint("device") : "R", ".", "RB")
           : grab || mode
             ? ""
             : riding
@@ -3271,7 +3271,7 @@ export async function play(options: PartyOptions = {}) {
     if (room) {
       briefing = room.watching ? "Watching the race"
         : demo ? "Demo · Six CPU racers"
-        : touchScreen ? "Drag on left to move · Tap Jump · Use each word once"
+        : touchScreen ? "Drag on " + touch.side + " to move · Tap Jump · Use each word once"
         : raceKeys() + " · Use each word once";
       status.textContent = briefing;
       return;
@@ -3375,7 +3375,7 @@ export async function play(options: PartyOptions = {}) {
     if (room && (phase === "race" || phase === "ready")) {
       if (e.isComposing || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey ||
           e.target instanceof Element && e.target.closest("input,textarea,select,[contenteditable],dialog[open]")) return;
-      if (portrait()) return;
+      if (portrait() || (e.key === " " && e.target instanceof HTMLButtonElement)) return;
       if (preferences.original.shortcuts && view.key(e)) return;
       if (keyboard.down(e, preferences.original, phase === "race")) {
         e.preventDefault();
