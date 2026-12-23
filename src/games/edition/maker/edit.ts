@@ -43,6 +43,7 @@ export function makeTurn<T extends object>(maker: number, startMs: number, inspe
       maker,
       closed,
       revision,
+      pending: !!pending,
       edits: structuredClone(edits),
       remaining: 6 - edits.length,
     }),
