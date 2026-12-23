@@ -2,10 +2,29 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+579.1** · [c7abecd](https://github.com/mcbradd/GTFM_Party/commit/c7abecd69891b59478467fe49ef8ce1f2072c9bc) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51298148759) · Built 2026-12-23T09:29:42.412Z
+Verified **v0.1.2+580.1** · [e60d51c](https://github.com/mcbradd/GTFM_Party/commit/e60d51c5df1eb376e1d7f1be52038620502e5818) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51302818340) · Built 2026-12-23T09:54:30.450Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-23 | [e60d51c](https://github.com/mcbradd/GTFM_Party/commit/e60d51c5df1eb376e1d7f1be52038620502e5818) | Record six-seat controls, causal limits and the next tactical test | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [f35c342](https://github.com/mcbradd/GTFM_Party/commit/f35c342d12fcdb2325f7c9715b682b68e3a8a2cf) | Challenge one overlapping print in six browsers and check private notices against actual spending | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [77579f6](https://github.com/mcbradd/GTFM_Party/commit/77579f6d30cbab2cc7320e6ee135b4596418ab1e) | Jump at the same mark after Undo and compare a rival blocking the approach | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [ff7b87e](https://github.com/mcbradd/GTFM_Party/commit/ff7b87e76dbb889f64985434e929e57c5515277a) | Fail a removal control that silently cancels the runner’s launch | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [86bb81e](https://github.com/mcbradd/GTFM_Party/commit/86bb81e434a9b46b8e10c60b26b7745e8486c895) | Define paired takeoff and live contested-print proof before extending trials | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [727645d](https://github.com/mcbradd/GTFM_Party/commit/727645d817c6e515539f0274880973f76431ab15) | Name the winning seat in each private Quick claim refusal | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [71d8f46](https://github.com/mcbradd/GTFM_Party/commit/71d8f4621287eb8a62ca03dce4a3c81a961457b4) | Tell each denied racer who claimed the spring and confirm their retained stamp | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [8f32165](https://github.com/mcbradd/GTFM_Party/commit/8f3216584f4ee823cf0d4a00b10e28e58c1fe17f) | Reproduce missing winner on private host and guest claim replies | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [f65e61a](https://github.com/mcbradd/GTFM_Party/commit/f65e61a19cb8f33f5557b427796b4d1b821de494) | Require an accurate personal refund notice through steering and typing | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [cb268f1](https://github.com/mcbradd/GTFM_Party/commit/cb268f1b9cde4672b56e3c2faa4302b8d8ec3087) | Specify the winning seat and retained stamp for a disputed shortcut | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [c86f63a](https://github.com/mcbradd/GTFM_Party/commit/c86f63abdc2f90752f38bb3461592aa786af72e9) | Preregister separate historical and six-seat Quick strategy comparisons for G28a | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [ac04270](https://github.com/mcbradd/GTFM_Party/commit/ac042708138326ea7f32ca2043b9edc7f6eb14c0) | Allocate neutral Q16 slots and expose hidden timing losses (&#35;3 K56a) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [fc2963f](https://github.com/mcbradd/GTFM_Party/commit/fc2963f490c9f3db2ed73a9cec9bbf4f86774654) | Verify the standard Open English Wordnet source, measured inventory and distribution exclusions | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [3c25ffb](https://github.com/mcbradd/GTFM_Party/commit/3c25ffbd7374b8ccce39db971d1779a8fddb2dc1) | Measure contested spring tactics against the real clock in both seat orders | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [3d2039b](https://github.com/mcbradd/GTFM_Party/commit/3d2039bffeff4070549909e8f186828e3fdb47f3) | Pin failing K10a lexical audit controls | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [1af6e46](https://github.com/mcbradd/GTFM_Party/commit/1af6e46582b2cee84d261bf6fa3d4082950fd25c) | Require a complete empty Q16 allocation before intent collection (&#35;3 K56a) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [6d60b89](https://github.com/mcbradd/GTFM_Party/commit/6d60b89c1f6047be72df1c14e10b8cbfc0cc2ddd) | Require real six-seat strategy evidence, paired controls and rejection of inflated coverage | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [f4c0627](https://github.com/mcbradd/GTFM_Party/commit/f4c0627935d461e43539155c4b904d585043cacd) | Test G28a historical policy and control denominators | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [6401f4f](https://github.com/mcbradd/GTFM_Party/commit/6401f4f7c55499aa35651fe04968854701cff3f0) | Freeze six-player tactics comparisons and source and blind-study checks before expansion | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-23 | [c7abecd](https://github.com/mcbradd/GTFM_Party/commit/c7abecd69891b59478467fe49ef8ce1f2072c9bc) | Guard six walk-off timings on three deck heights in both directions | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-23 | [b013035](https://github.com/mcbradd/GTFM_Party/commit/b0130352e50a0c5d2dd54da36c989232d1ef16f3) | Keep steering out of steep contacts and prevent lift from rounded feet at a lip | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-23 | [44dcb21](https://github.com/mcbradd/GTFM_Party/commit/44dcb214f8d12ad0e05547ab646e5617c0943ea3) | Reproduce direction reversals that lift six runners above a normal jump | [@mcbradd](https://github.com/mcbradd) | +1 |
