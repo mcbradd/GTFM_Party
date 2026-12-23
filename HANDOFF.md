@@ -32,6 +32,15 @@ Start with the advertised main revision and [public identity](https://mcbradd.gi
 
 **Open** — Working single-page navigation, extension integration, strategic maker proof, content production, cost per accepted family, performance, archive restore, cleanup, full workflow coverage and the actual purchase verdict. Do not prune from the [survey](docs/studio/audit.md) alone.
 
+## Public checkpoints
+
+* [4f32ef67](https://github.com/mcbradd/GTFM_Party/actions/runs/51234066950) passed the generated race. Upright Solo still needed a separate navigation fix.
+* [6798ed36](https://github.com/mcbradd/GTFM_Party/actions/runs/51235595466) passed the hosted match, portrait play and initial diagnostics checks.
+* [0c20d0ce](https://github.com/mcbradd/GTFM_Party/actions/runs/51236822616) passed the six-client race. Photo verification hit a fullscreen resize error. Independent review reproduced a stale success message on clipboard refusal.
+* [4ab205eb](https://github.com/mcbradd/GTFM_Party/actions/runs/51237746993) passed both hosted jobs including six rounds, rematch and landscape. Four public viewport checks and successful then denied clipboard retries passed. Keep the separate portrait and retry cases in the fast path. The [recovery log](docs/studio/audit.md#recovery-and-retirement-log) records the first six temporary checkouts retired.
+
+These are generated Race results. Rotating Make & Race, the content catalogue and the ten release judgments are open.
+
 ## Next check
 
 Use `node --test tests/unit/studio/*.test.ts` with Node 24. Follow the [release guide](docs/production2/verification.md) and [wave gates](docs/studio/schedule.md). Verify revision, loaded routes and six clients on Pages. Reopen any failed claim and keep the last good evidence separately.

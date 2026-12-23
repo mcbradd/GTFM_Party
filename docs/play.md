@@ -22,7 +22,7 @@ Share the four-digit code at the top of the screen. Up to five friends can enter
 
 [Play six online](https://mcbradd.github.io/GTFM_Party/?online). One player chooses **Host a match**. The other five open the same page, enter the six-letter code and choose **Join**. Use the same game version and keep all six tabs open. Connections are peer-to-peer. A disconnect ends the match. P1 runs the race clock, so keep the host tab in the foreground. If the race stops receiving controls from a player for half a second, it releases their inputs. Press again after returning.
 
-Choose **Solo** to race five CPU players or **Demo** to watch six. A host can also start early and fill open seats with CPU racers. When the room fills or the host starts, everyone gets two seconds of **Ready**. All six start together on the left. The course is already built.
+Choose **Solo** to race five CPU players or **Demo** to watch six. A camera icon on a racer’s card means the Demo camera is following them. It tracks the three unfinished racers closest to the flag, or everyone still racing if fewer remain. A host can also start early and fill open seats with CPU racers. When the room fills or the host starts, everyone gets two seconds of **Ready**. All six start together on the left. The course is already built.
 
 ### Make a route
 
