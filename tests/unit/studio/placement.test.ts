@@ -148,3 +148,24 @@ test("G21b Lift checks owner, generation, grip, support and range before removin
   assert.equal(field.read().seats[2].spent, 3);
   assert.equal(field.read().edits.length, 0);
 });
+
+test("G21b a high spring clears six running heads but cannot interrupt a buffered jump", () => {
+  const approach = () => Array.from({ length: 6 }, () => ({ ...rider(45.1), vx: 5.4, pace: 5.4 }));
+  for (const jump of [false, true]) {
+    const field = run();
+    const riders = approach();
+    if (jump) riders[0] = { ...riders[0], buffer: 5, held: true };
+    for (const seat of six.toReversed()) field.request(seat, 1, 485, spring(49));
+    const result = field.advance(485, riders);
+    if (jump) {
+      assert.equal(result.accepted.length, 0);
+      assert(result.refused.every((r) => r.reason === "short warning"));
+    } else {
+      assert.deepEqual(
+        result.accepted.map((a) => a.seat),
+        [5],
+      );
+      assert.equal(result.refused.length, 5);
+    }
+  }
+});

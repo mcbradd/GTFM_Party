@@ -49,7 +49,7 @@ function guard(tick: number, riders: readonly Rider[], solids: Box[]) {
     const pose = { x, y, vx: 0, vy: 0, spin: 0, angle: 0 };
     return { id, width, height, sensor: false, before: pose, after: pose };
   });
-  const paths = riders.map((start) => {
+  function project(start: Rider) {
     let p = start;
     const path: Rider[] = [];
     const input = {
@@ -60,14 +60,28 @@ function guard(tick: number, riders: readonly Rider[], solids: Box[]) {
     for (let i = 0; i < 60 && tick + i < 2400; i++) {
       const next = ferryStep(p, input, surfaces);
       path.push(next);
-      if (next.x === p.x && next.y === p.y && next.support) break;
+      if (next.vx === 0 && !input.axis && next.support && !next.buffer) break;
       p = next;
     }
     return path;
-  });
+  }
+  const paths: Rider[][] = [];
   return (body: Box) => {
-    for (const [seat, path] of paths.entries()) {
-      const index = path.findIndex((p) => near(p, body, 0.001));
+    for (const [seat, rider] of riders.entries()) {
+      // The fixed, flat decks cannot impart upward velocity. Without
+      // a queued jump or an existing pad below head height, coasting
+      // runners can only stay level or fall away from an overhead print.
+      const overhead = (b: Box) => b.y - b.height / 2 > rider.y + 0.6 + skin + 0.002;
+      if (
+        rider.vy <= 0 &&
+        !rider.buffer &&
+        !rider.grip &&
+        overhead(body) &&
+        solids.every((b) => b.id < 10 || overhead(b))
+      )
+        continue;
+      paths[seat] ??= project(rider);
+      const index = paths[seat].findIndex((p) => near(p, body, 0.001));
       if (index < 0) continue;
       // No delayed force is available for an immediate physical change.
       // G10 rejects the uncovered exposure before anything is purchased.
