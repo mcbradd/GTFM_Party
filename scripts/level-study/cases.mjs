@@ -3,12 +3,12 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
-import { gzipSync, gunzipSync } from "node:zlib";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { observePiers, classify, closePiers } from "./piers.mjs";
+import { gunzipSync, gzipSync } from "node:zlib";
 import { verify } from "./analysis.mjs";
 import { startBrowser } from "./instrument.mjs";
+import { classify, closePiers, observePiers } from "./piers.mjs";
 
 function controls(source, id) {
   let s = observePiers(source, id) ?? source;

@@ -1,7 +1,8 @@
+import assert from "node:assert/strict";
 import fs from "node:fs";
 import z from "node:zlib";
-import assert from "node:assert/strict";
 import { classify } from "./piers.mjs";
+
 const [root, baseGroup, candidateGroup] = process.argv.slice(2);
 function load(group) {
   let d = root + "/" + group,

@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { classify } from "./piers.mjs";
+
 const [root, out, ...groups] = process.argv.slice(2);
 assert(root && out && groups.length);
 const receipts = {},

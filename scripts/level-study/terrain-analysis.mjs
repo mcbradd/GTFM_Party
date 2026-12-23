@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import z from "node:zlib";
 import { classify } from "../level-study/piers.mjs";
+
 const dir = process.argv[2],
   order = [
     12067, 15949, 25096, 1514, 26170, 13762, 21775, 11646, 27173, 29018, 22208, 28449, 15318, 2968,

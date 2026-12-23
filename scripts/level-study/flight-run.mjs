@@ -3,23 +3,24 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
-import { mkdirSync, appendFileSync, writeFileSync, readFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { gzipSync } from "node:zlib";
-import { startBrowser, openings } from "./instrument.mjs";
-import { observeFlight, variants, xs, ys, gear, allocation } from "./flight.mjs";
+import { dominant, observe } from "./analysis.mjs";
+import { ascentLeader, ascentStats } from "./ascent.mjs";
+import { allocation, gear, observeFlight, variants, xs, ys } from "./flight.mjs";
 import {
-  verifyFlight,
-  leaders,
-  plan,
   conclude,
   conditions,
   flightStats,
+  leaders,
   names,
+  plan,
+  verifyFlight,
 } from "./flight-metrics.mjs";
-import { dominant, observe } from "./analysis.mjs";
-import { ascentLeader, ascentStats } from "./ascent.mjs";
+import { openings, startBrowser } from "./instrument.mjs";
+
 const string = { type: "string" };
 const { values: args } = parseArgs({
   options: {

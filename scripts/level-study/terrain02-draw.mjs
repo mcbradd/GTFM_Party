@@ -1,7 +1,8 @@
-import { readFileSync } from "node:fs";
-import { createHash } from "node:crypto";
-import { gunzipSync } from "node:zlib";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
+
 const base = new URL("../../docs/level-design/", import.meta.url);
 const read = (p) => readFileSync(new URL(p, base));
 const excluded = new Set(JSON.parse(read("initial-01/excluded.json")));

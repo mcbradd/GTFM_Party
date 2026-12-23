@@ -1,5 +1,6 @@
 // Loop 2. Issue legal maker layouts and local decisions to the unchanged host.
 import assert from "node:assert/strict";
+
 const MAKER = `
     const site=globalThis.study.site;
     const pieces=[...original.layout[1]];

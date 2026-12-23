@@ -1,8 +1,9 @@
 // Rebuild the conservative prior-room snapshot from archived receipts and the
 // historical evidence directory. Numeric profile filenames exclude both the
 // direct number and the enclosing six-turn room.
-import { readFileSync, readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
+
 const root = process.argv[2];
 if (!root) throw Error("Pass the historical evidence directory");
 const docs = new URL("../../docs/level-design/", import.meta.url);

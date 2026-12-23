@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import z from "node:zlib";
 import { closePiers } from "./piers.mjs";
+
 const [base, trial] = process.argv.slice(2);
 const rooms = JSON.parse(fs.readFileSync(base + "/manifest.json", "utf8")).rooms;
 function read(dir, room) {

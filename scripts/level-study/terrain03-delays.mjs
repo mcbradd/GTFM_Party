@@ -1,7 +1,8 @@
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { classify } from "./piers.mjs";
+
 const [root, out, ...pairs] = process.argv.slice(2),
   result = {};
 function read(g, f) {

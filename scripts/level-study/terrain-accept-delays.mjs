@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
+
 const [root, report, base, candidate] = process.argv.slice(2);
 const severe = JSON.parse(readFileSync(report)).comparison.severe;
 const read = (g, n) => JSON.parse(gunzipSync(readFileSync(join(root, g, n + ".json.gz")))).rows;

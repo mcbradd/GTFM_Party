@@ -1,11 +1,11 @@
 // Pack the signed comparisons without distributing raw movement or machine timings.
 // The full paired records and per-level archives stay in the evidence directory.
 import assert from "node:assert/strict";
-import { seatSummary } from "./seat-summary.mjs";
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { gzipSync, gunzipSync } from "node:zlib";
+import { gunzipSync, gzipSync } from "node:zlib";
+import { seatSummary } from "./seat-summary.mjs";
 
 const [dir, out, candidate = "49cf1dd", hud = "bfdeee9"] = process.argv.slice(2);
 const read = (...names) => readFileSync(join(dir, ...names));

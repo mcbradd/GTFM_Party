@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+
 const excluded = new Set(
   JSON.parse(
     readFileSync(new URL("../../docs/level-design/terrain-03/prior-rooms.json", import.meta.url)),

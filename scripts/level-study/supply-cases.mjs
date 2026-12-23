@@ -2,14 +2,14 @@
 // Re-run both clocks or extend affected races from a paired panel.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { gzipSync, gunzipSync } from "node:zlib";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { observeSupply, scenario } from "./approach.mjs";
-import { observePiers } from "./piers.mjs";
+import { gunzipSync, gzipSync } from "node:zlib";
 import { verify } from "./analysis.mjs";
+import { observeSupply, scenario } from "./approach.mjs";
 import { startBrowser } from "./instrument.mjs";
+import { observePiers } from "./piers.mjs";
 
 const [out, sha, port = "4546", requested, mode = "losses"] = process.argv.slice(2);
 const rise = requested === "rise";

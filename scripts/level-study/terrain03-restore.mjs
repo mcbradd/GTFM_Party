@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
+
 const [archive, manifestPath, destination] = process.argv.slice(2);
 assert(archive && manifestPath && destination);
 const versions = JSON.parse(gunzipSync(readFileSync(archive))),

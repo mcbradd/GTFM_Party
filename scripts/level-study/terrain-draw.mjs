@@ -1,8 +1,10 @@
 // Independent terrain-only room draws. Preserve previous observed room exclusions.
-import { readFileSync } from "node:fs";
-import { createHash } from "node:crypto";
-import { gunzipSync } from "node:zlib";
+
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
+
 const base = new URL("../../docs/level-design/", import.meta.url);
 const read = (path) => readFileSync(new URL(path, base));
 const unzip = (path) => JSON.parse(gunzipSync(read(path)));

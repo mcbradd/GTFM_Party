@@ -1,7 +1,8 @@
-import { readFileSync, readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
 import { classify } from "./piers.mjs";
+
 const [root, ...groups] = process.argv.slice(2);
 for (const group of groups) {
   let starts = { left: 0, right: 0, other: 0 },

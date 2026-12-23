@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
+
 const [root] = process.argv.slice(2);
 for (const [old, actual, generation] of [
   ["controlPath", "liveAcceptance", 7],
