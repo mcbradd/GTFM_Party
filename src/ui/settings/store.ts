@@ -1,3 +1,4 @@
+import { savedProgress } from "./saveAccess.ts";
 import { defaultPreferences, isPreferences, type Preferences, record, snapshot } from "./schema.ts";
 
 export { defaultPreferences, isPreferences, type Preferences } from "./schema.ts";
@@ -19,7 +20,7 @@ export function createPreferenceStore(storage?: LocalStorage, system = systemPre
   let incompatible = false;
   let reset = false;
   try {
-    storage ??= window.localStorage;
+    storage ??= savedProgress();
     const raw = storage.getItem(key);
     if (raw !== null) {
       let value: unknown;

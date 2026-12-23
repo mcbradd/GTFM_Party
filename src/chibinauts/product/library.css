@@ -70,6 +70,21 @@ body:has(#libraryApp) {
 #libraryApp main > section :is(h2,p,.row) {
   margin-bottom: 0.8em;
 }
+#transferPreview fieldset {
+  min-width: 0;
+  margin: 1em 0;
+  padding: 1em;
+}
+#transferPreview pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 12em;
+  overflow: auto;
+}
+#transferPreview summary {
+  min-height: 44px;
+  cursor: pointer;
+}
 #libraryApp .grid {
   display: grid;
   gap: 1.1em;

@@ -1,10 +1,11 @@
+import { savedProgress } from "../../ui/settings/saveAccess.ts";
 const storagePrefix = "gtfm.course-studio.1.";
 const memory = new Map<string, string | null>();
 
 function read(key: string) {
   if (memory.has(key)) return memory.get(key) ?? null;
   try {
-    return localStorage.getItem(storagePrefix + key);
+    return savedProgress().getItem(storagePrefix + key);
   } catch {
     return null;
   }
@@ -12,8 +13,8 @@ function read(key: string) {
 
 function write(key: string, value: string | null) {
   try {
-    if (value === null) localStorage.removeItem(storagePrefix + key);
-    else localStorage.setItem(storagePrefix + key, value);
+    if (value === null) savedProgress().removeItem(storagePrefix + key);
+    else savedProgress().setItem(storagePrefix + key, value);
     memory.delete(key);
     return true;
   } catch {

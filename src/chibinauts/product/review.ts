@@ -36,12 +36,12 @@ export function reviewProgress(
         if (record.kind === "pins" || record.kind === "legacyPins")
           return JSON.parse(raw).join(", ");
         if (record.kind === "reply") return JSON.parse(raw);
-        return raw;
+        return describe({ ...record, raw });
       };
       const current = document.createElement("p");
       const incoming = document.createElement("p");
-      current.textContent = "Current · " + text(conflict.before);
-      incoming.textContent = "Incoming · " + text(conflict.after);
+      current.textContent = `Current · ${text(conflict.before)}`;
+      incoming.textContent = `Incoming · ${text(conflict.after)}`;
       const select = document.createElement("select");
       select.setAttribute("aria-label", `Choose for ${label.textContent}`);
       select.add(new Option("Choose an action", ""));
@@ -57,7 +57,20 @@ export function reviewProgress(
           status.textContent = "Saves changed. Reopen this progress file to check it again.";
         }
       };
-      group.append(label, current, incoming, select);
+      group.append(label, current, incoming);
+      if (!["pins", "legacyPins", "reply"].includes(record.kind)) {
+        const details = document.createElement("details");
+        const summary = document.createElement("summary");
+        summary.textContent = "Compare saved details";
+        details.append(summary);
+        for (const value of [conflict.before, conflict.after]) {
+          const detail = document.createElement("pre");
+          detail.textContent = JSON.stringify(JSON.parse(value), null, 2);
+          details.append(detail);
+        }
+        group.append(details);
+      }
+      group.append(select);
       controls.append(group);
       if (focus === key) target = select;
     }

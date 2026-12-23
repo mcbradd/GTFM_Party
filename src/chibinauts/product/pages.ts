@@ -1,3 +1,4 @@
+import { temporary, temporaryNotice } from "../../ui/settings/saveAccess";
 import R from "@dimforge/rapier2d-deterministic-compat";
 import { validCourse } from "../../games/edition/savedCourse";
 import {
@@ -74,6 +75,7 @@ function page(app: HTMLElement, title: string, summary: string) {
   const note = node("p");
   note.id = "trialStatus";
   note.setAttribute("role", "status");
+  if (temporary) main.append(node("p", temporaryNotice));
   main.append(note);
   app.replaceChildren(main);
   return main;
@@ -230,7 +232,7 @@ function studio(app: HTMLElement) {
   };
   drawSlots();
   main.append(node("h2", "Local scenes"), upload, status, grid);
-  main.append(progressPreview(init, download, drawSlots));
+  if (!temporary) main.append(progressPreview(init, download, drawSlots));
   const old = container("grid slots");
   for (const [i, text] of oldSlots().entries()) {
     if (!text || text === "null") continue;

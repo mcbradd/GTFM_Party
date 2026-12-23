@@ -1,5 +1,6 @@
 import { drawSky } from "../chibinauts/art/world";
 import { sceneSlots } from "../games/edition/studioStorage";
+import { temporary, temporaryNotice } from "./settings/saveAccess";
 import { showCover } from "./cover";
 import { prepareExplore } from "./explore";
 import { applyDisplaySettings } from "./settings/display";
@@ -32,6 +33,11 @@ export function prepareHome(room: HTMLDialogElement) {
     head.append(heading, tools);
   }
   room.querySelector("form button")?.setAttribute("autofocus", "");
+  if (temporary) {
+    const notice = document.createElement("p");
+    notice.textContent = temporaryNotice;
+    room.querySelector("form")?.before(notice);
+  }
   showCover(room);
   dev.addEventListener("toggle", () => {
     if (dev.open) dev.scrollIntoView({ block: "nearest" });

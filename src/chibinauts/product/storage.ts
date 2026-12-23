@@ -1,3 +1,4 @@
+import { savedProgress } from "../../ui/settings/saveAccess.ts";
 import { decode } from "../../games/edition/studioStorage";
 
 const scenes = "chibinauts.fieldbook.2.";
@@ -7,7 +8,7 @@ const memory = new Map<string, string | null>();
 function read(key: string): string | null {
   if (memory.has(key)) return memory.get(key) ?? null;
   try {
-    return localStorage.getItem(key);
+    return savedProgress().getItem(key);
   } catch {
     return null;
   }
@@ -15,8 +16,8 @@ function read(key: string): string | null {
 
 function write(key: string, value: string | null) {
   try {
-    if (value === null) localStorage.removeItem(key);
-    else localStorage.setItem(key, value);
+    if (value === null) savedProgress().removeItem(key);
+    else savedProgress().setItem(key, value);
     memory.delete(key);
     return true;
   } catch {
