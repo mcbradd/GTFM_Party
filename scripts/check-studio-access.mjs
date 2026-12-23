@@ -256,6 +256,9 @@ async function match(sha, pointer) {
   await expect(hostButton(host)).toBeFocused({ timeout: 15000 });
   await Promise.all(
     guests.map(async (guest) => {
+      await expect(guest.locator("#raceRoom output[aria-live=polite]")).toContainText(
+        "P1 closed the room",
+      );
       await reach(guest, guest.getByRole("link", { name: "Home", exact: true }));
       await guest.keyboard.press("Enter");
       await expect(hostButton(guest)).toBeFocused({ timeout: 15000 });

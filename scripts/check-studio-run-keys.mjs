@@ -56,6 +56,7 @@ try {
         for (const [command, value] of [
           ["right", move],
           ["action", actions[index]],
+          ["device", "1"],
         ]) {
           await options.getByLabel("Race command").selectOption(command);
           await options.getByLabel("Shortcut key").selectOption(value);
@@ -81,6 +82,10 @@ try {
   await Promise.all(
     pages.map(async (p, i) => {
       await p.locator("time").filter({ hasText: /^↑/ }).waitFor();
+      await expect(p.locator('button[title^="Next action ("]')).toHaveAttribute(
+        "title",
+        `Next action (${i === 5 ? "Page Down" : "1"}) · Previous action (Shift+Page Down)`,
+      );
       await p.locator("#raceScores").click();
       await expect(p.locator("#personalBuilds")).toContainText(
         `${i === 5 ? "Home" : actions[i].toUpperCase()} activate`,
