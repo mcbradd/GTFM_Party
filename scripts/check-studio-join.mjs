@@ -38,6 +38,12 @@ try {
     assert.ok(await code.evaluate((el) => el === document.activeElement));
     assert.equal(await code.getAttribute("aria-invalid"), "true");
   }
+  for (const value of ["abc%0Adef", "abc%0Ddef", "00%0A12", "ABCDEF&code=ABCXYZ"]) {
+    await page.goto(new URL(`?online&action=join&code=${value}`, site).href);
+    await page.locator("#raceRoom").waitFor();
+    assert.ok(await form.isVisible(), "Ambiguous code started a room");
+    assert.equal(await code.getAttribute("aria-invalid"), "true");
+  }
   assert.deepEqual(peers, []);
   for (const [draft, expected] of [
     ["  AbXdEf  ", "ABCDEF"],

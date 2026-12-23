@@ -25,6 +25,7 @@ Start with the advertised main revision and [public identity](https://mcbradd.gi
 | C06 | Tooling QA, detached studio-tooling, 5190/4190 | From 4ab205eb. Compare GTFM_Party PR 39 to Chibinauts PR 1, pinned install and scan before and after, mismatch control. Integrator owns final dependency edits. |
 | H06a–b | Integrator, 5181/4181 | From 2571fd1a with H05. Editor, room code and admission protocol in ui/join and raceRoom. Own check-studio-join script. Independent review by diagnostics. H06 remains open through both child stories. |
 | H19 | Style, feat/studio-style, 5191/4191 | At 2571fd1a, H12 and H14. Own ui/settings/display, src/chibinauts/product/adapter, art/index and scoped style, focused tests. Integrator wires main.ts and home cover. Verify same six positions, controls and seed, independent QA. |
+| H06b Sandbox verification | Integrator, 4181 | Sandbox test timed out on obsolete Race time after the new admission handshake. Check isolation with the active lock and sharing settings, and require an untimed room. Keep peer, grab, replacement and exit assertions. |
 
 **Baseline and rollback** — C01 starts from a4e7183e, H01 and H12 from ea6943c2, C02 from a13cf6ba, H02 and H14 from a93967db. Use the story IDs in the commit history for receipts. Revert only the faulty change and its dependent integration, then release and verify again. Recovery starts from the audit manifest. Preserve every original in place on failure.
 
