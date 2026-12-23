@@ -11,5 +11,8 @@
     "lib": ["ES2023", "WebWorker"]
   },
   "files": ["realm.ts"],
-  "include": ["../../../../src/games/edition/worker/**/*.ts"]
+  "include": [
+    "../../../../src/games/edition/worker/**/*.ts",
+    "../../../../src/games/edition/matter/worker.ts"
+  ]
 }

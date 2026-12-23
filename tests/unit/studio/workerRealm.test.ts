@@ -17,7 +17,7 @@ test("K01 the no-DOM compiler checks the production worker, including physics", 
     .split(/\r?\n/);
   for (const entry of ["worker/realm.ts", "matter/worker.ts", "matter/solver.ts"]) {
     assert(
-      list.some((path) => path.endsWith("/" + entry)),
+      list.some((path) => path.endsWith(`/${entry}`)),
       entry,
     );
   }
