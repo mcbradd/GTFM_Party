@@ -66,7 +66,8 @@ export function flightStats(rows, deadline, openings) {
         x.contacts += Number(!!p.touch);
         x.finishes += Number(!!p.finish);
       }
-      const observed = (t.tools[tool] ??= empty());
+      t.tools[tool] ??= empty();
+      const observed = t.tools[tool];
       add(observed);
       observed.used += Number(!!p.chalk);
       if (r.assigned.length) {

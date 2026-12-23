@@ -12,12 +12,13 @@ for (const group of groups) {
     const { rows } = JSON.parse(gunzipSync(readFileSync(join(root, group, file))));
     for (const row of rows) {
       const offset = row.geometry.upperOffset;
-      const a = (alignments[offset] ??= {
+      alignments[offset] ??= {
         starts: { left: 0, right: 0, other: 0 },
         firsts: { left: 0, right: 0, other: 0 },
         close: 0,
         both: 0,
-      });
+      };
+      const a = alignments[offset];
       const sides = row.racers.map((p, i) => classify(p, i, row.geometry) ?? "other");
       const first = Math.min(...row.racers.map((p) => p.finish ?? Infinity));
       const winners = row.racers.map((p, i) => (p.finish === first ? i : -1)).filter((i) => i >= 0);

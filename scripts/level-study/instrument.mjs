@@ -2,6 +2,9 @@
 // Adapted from scripts/race-sample.mjs. The host still steps all six bodies at once.
 import assert from "node:assert/strict";
 import { build, preview } from "vite";
+
+// Vite must initialize before Playwright so the study starts with the same Node resources.
+
 import { chromium } from "playwright";
 
 export const openings = [

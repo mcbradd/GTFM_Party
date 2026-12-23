@@ -53,7 +53,7 @@ for (const room of ids)
       fy = close(py);
     const ox = close(paths(x, first(x) + 120)),
       oy = close(paths(y, first(y) + 120));
-    const g = (groups[offset] ??= {
+    groups[offset] ??= {
       n: 0,
       fixed: [0, 0],
       own: [0, 0],
@@ -62,7 +62,8 @@ for (const room of ids)
       left: [0, 0],
       right: [0, 0],
       firstDelay: 0,
-    });
+    };
+    const g = groups[offset];
     g.n++;
     g.fixed[0] += Number(fx);
     g.fixed[1] += Number(fy);

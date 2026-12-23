@@ -200,7 +200,8 @@ try {
       for (const [j, task] of tasks.entries()) verifyFlight(results[j], task, base, deadline);
       for (const [j, arm] of list.entries()) {
         const rows = results.slice(2 * j, 2 * j + 2).flat();
-        const summary = (stats[arm] = flightStats(rows, deadline, openings));
+        const summary = flightStats(rows, deadline, openings);
+        stats[arm] = summary;
         const course = rows[0].hash;
         const sameLayout = Object.keys(hashes).filter((key) => hashes[key] === course);
         hashes[arm] = course;
