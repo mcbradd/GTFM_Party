@@ -94,6 +94,11 @@ test("G28e the post stops Right and the lip jump, and every seat can copy a two-
   assert(slow !== null && fast !== null && slow > fast);
   const approach = (row: typeof retreat) => row.controls[row.maker].filter((c) => c.tick <= 612);
   assert.deepEqual(approach(without), approach(retreat));
+  // Crossing the takeoff longitude on the bottom road cannot trigger another Jump.
+  assert.deepEqual(
+    without.controls[without.maker].filter((c) => c.jump),
+    retreat.controls[retreat.maker].filter((c) => c.jump),
+  );
   assert.equal(approach(retreat).find((c) => c.jump)?.tick, 583);
   for (const row of [retreat, copy, without]) {
     const rival = (row.maker + 1) % 6;
