@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+580.1** · [e60d51c](https://github.com/mcbradd/GTFM_Party/commit/e60d51c5df1eb376e1d7f1be52038620502e5818) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51302818340) · Built 2026-12-23T09:54:30.450Z
+Verified **v0.1.2+581.1** · [498898c](https://github.com/mcbradd/GTFM_Party/commit/498898c54f1cda1c8d4550c6b03a3012ea2b3a84) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51305626677) · Built 2026-12-23T10:08:44.792Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
-| 2026-12-23 | [e60d51c](https://github.com/mcbradd/GTFM_Party/commit/e60d51c5df1eb376e1d7f1be52038620502e5818) | Record six-seat controls, causal limits and the next tactical test | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [f35c342](https://github.com/mcbradd/GTFM_Party/commit/f35c342d12fcdb2325f7c9715b682b68e3a8a2cf) | Challenge one overlapping print in six browsers and check private notices against actual spending | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [77579f6](https://github.com/mcbradd/GTFM_Party/commit/77579f6d30cbab2cc7320e6ee135b4596418ab1e) | Jump at the same mark after Undo and compare a rival blocking the approach | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [ff7b87e](https://github.com/mcbradd/GTFM_Party/commit/ff7b87e76dbb889f64985434e929e57c5515277a) | Fail a removal control that silently cancels the runner’s launch | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [86bb81e](https://github.com/mcbradd/GTFM_Party/commit/86bb81e434a9b46b8e10c60b26b7745e8486c895) | Define paired takeoff and live contested-print proof before extending trials | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [498898c](https://github.com/mcbradd/GTFM_Party/commit/498898c54f1cda1c8d4550c6b03a3012ea2b3a84) | Stop mounted steering from lifting drivers up steep faces and preserve the 42 degree boundary | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [328ae9b](https://github.com/mcbradd/GTFM_Party/commit/328ae9b9c100a4a0c5b29803c465c5ef3b89125e) | Reproduce mounted ascents with a legal 43 degree ramp, a bike and flat controls | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [2dcc0ac](https://github.com/mcbradd/GTFM_Party/commit/2dcc0acb5df758b626a8877b5eabf50a5a0425ff) | Define mounted slope controls and adversarial checks before changing traction | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [fceec5e](https://github.com/mcbradd/GTFM_Party/commit/fceec5e85c56ba35845711e54977f69b47cd2f17) | Catch Jump gear activation, repeated impulses and false climb credit before release | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [1e76d01](https://github.com/mcbradd/GTFM_Party/commit/1e76d011f874be2b11299a761f052b2276b7bde4) | Format initial QA2 tools without changing archive or capture initialization | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
