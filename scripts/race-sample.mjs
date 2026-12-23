@@ -4,6 +4,7 @@ import { chromium } from "playwright";
 import { writeFileSync, appendFileSync, mkdirSync } from "node:fs";
 import assert from "node:assert/strict";
 import { generateTerrain, bank, gap } from "../src/games/edition/terrain.ts";
+import { observeTyping } from "./race-sample/typing.ts";
 // PHOTO_PROOF=1 node scripts/race-sample.mjs photo-1
 // Reproduce six fixed maps starting at 294336 for Photo 1. The instrumented
 // sampler controls map draws separately from the room's CPU typing seed.
@@ -168,9 +169,7 @@ await build({
           });
           const timing = typingTime(`,
         );
-        s = inject(s, "          masks[s.i] = [typingBit,0,0];", `
-          masks[s.i] = [typingBit,0,0];
-          (scene.draws ??= []).push({seat:s.i,phrase,eligible,x:Math.round(p.x),y:Math.round(p.y),tick:ticks,wpm:speeds[s.i],due:drafts[s.i].due,corrections:timing.corrections});`);
+        s = observeTyping(s);
         s = inject(s, "        s.nextCargo = nextCargo;", `
           const origin = racer.body.translation();
           racer.origin ??= [origin.x,origin.y];

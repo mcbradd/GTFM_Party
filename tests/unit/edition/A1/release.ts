@@ -19,7 +19,12 @@ test("the exact release gate includes design before unit and fails on a detector
     pkg.scripts.design,
     "impeccable detect --github README.md docs/welcome index.html src",
   );
-  assert.equal(pkg.devDependencies.impeccable, "4.13.8");
+  const pin = "4.13.16";
+  const lock = JSON.parse(read("package-lock.json")).packages;
+  assert.equal(pkg.devDependencies.impeccable, pin);
+  assert.equal(lock[""].devDependencies.impeccable, pin);
+  assert.equal(lock["node_modules/impeccable"].version, pin);
+  assert.equal(JSON.parse(read("node_modules/impeccable/package.json")).version, pin);
   mkdirSync("test-results", { recursive: true });
   const cwd = mkdtempSync(resolve("test-results", "A1 design "));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
