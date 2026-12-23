@@ -1,6 +1,6 @@
 # How to play GTFM_Party
 
-[Six-player race](#six-player-race) · [Sandbox](#sandbox) · [Two-player challenge](#two-player-challenge) · [Classic](#classic)
+[Six-player race](#six-player-race) · [Make & Race](#make--race) · [Sandbox](#sandbox) · [Two-player challenge](#two-player-challenge) · [Classic](#classic)
 
 ## Main menu
 
@@ -31,6 +31,15 @@ Open the main page with your phone upright for the on-screen keyboard. Start sid
 Choose **Sandbox** in the [main menu](https://mcbradd.github.io/GTFM_Party/). Type an item like `red tiny light crate`. Click or tap the playfield to place it, or use Enter or **Build** for automatic placement. Everyone can create and use items at the same time. Try repeating a word or building several things at once with `a dog, a dog and a ball`. There are no CPU players, turns, timers, scores or word reservations.
 
 Share the four-digit code at the top of the screen. Up to five friends can enter the code in **Room code** and press **Join**, even after play has started. Keep the host tab active. **Exit sandbox** returns a guest to the menu and frees their seat. Their creations stay in the world. When the host exits, the sandbox closes for everyone.
+
+## Make & Race
+
+Choose **Make & Race** to play the spring pilot on Pin Ferry. Open **Host** or **Solo with five CPUs**, or use a Make & Race room code to **Join** or **Watch**. The regular Race code field opens a different game.
+
+1. **Make.** Each player gets one turn as maker. Take up to 36 seconds to type `spring`, choose a spot and print. Try a shortcut, test it and undo if needed. You can make six edits. The other five can plan privately.
+2. **Race.** A 1.5-second countdown starts everyone together. Move right, jump from real footing and aim for the exit within 40 seconds. You have three stamps to add springs or remove your own. A rejected request costs nothing. Holding Jump never gives you another jump.
+3. **Score.** Each rival you beat or leave unfinished earns you one point if you finish. Ties earn no points against each other. A finishing maker adds one. A maker who misses gets −5, including when all six miss.
+4. **Rotate.** Play all six turns. The highest total wins. Open **Recap** to review any turn. The host can start a rematch.
 
 ## Six-player race
 

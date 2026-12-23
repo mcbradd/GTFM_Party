@@ -10,6 +10,12 @@ The 23 December movement rule replaces the grip mechanic. Jump has one takeoff s
 * Exercise six seats through `node scripts/check-landscape-motion.mjs`, `node scripts/check-landscape-races.mjs`, `node scripts/check-attachments.mjs` and `node scripts/check-flight.mjs`. On 642a3bc1 the 32 delayed bank cases and 252 archived routes passed, averaging 31.78 s on foot and 31.68 s for the diagonal pilots. Recheck with the final integrated gate.
 * Verify the deployed revision using SITE and RELEASE_SHA with `node scripts/check-studio-demo-flight.mjs` and the online match. Require six visible devices, unpowered landings and each racer's independent credit. Keep the six-turn maker pilot separate from the generated Race match.
 
+## Movement verification • 23 December
+
+The required jump tests and six orders passed in [Release 51290816834](https://github.com/mcbradd/GTFM_Party/actions/runs/51290816834). [Online match 51291076352](https://github.com/mcbradd/GTFM_Party/actions/runs/51291076352) and [extension 51291104083](https://github.com/mcbradd/Chibinauts/actions/runs/51291104083) passed with common upstream bbca17e1. On seed 1 the loaded GTFM_Party and Chibinauts bundles each produced one launch on hold and four ground-separated launches during 40 taps, peaking at 79.15 and 79.12 pixels respectively. All six powered devices and landings were observed on Demo 151343 on each site.
+
+G27f and H26 passed on bbca17e1 and ee0ca4ad. Each publisher hosted the same rotating pilot with alternating styles. All 36 opportunities per room finished, all six scores agreed at 16 each and a fresh rematch opened in both rooms. In generated Race the two separate host-loss trials kept the same settled results within each room. The local identical-input replay matched physics and camera traces across styles for both modes. These are automated cases. They establish neither strategic depth nor release approval.
+
 ## Preview correction • Issue 3, H03 after J01
 
 Integrator owns `src/ui/cover.ts` at bbca17e1. Live `check-studio-cover.mjs` timed out waiting for the shared raised bridge crossing after removal of the upward step warp. Require a real supported jump to board the bridge, actual contact through the midpoint and an unaided far landing. Keep the silent start, skip, motion suppression, narrow portrait and landscape checks. Never change the simulation or substitute a timer for measured crossing.

@@ -8,7 +8,7 @@ Use the [release handoff](../../HANDOFF.md) and current wave in the [schedule](.
 
 **Race today.** All six competitors play simultaneously on one generated field using independent controls, personal creations and private cameras. Verify [timing and places](scoring.md), seed rotation, six rounds and rematch with six independent browsers on the published build. Do not substitute CPU fill or a one-browser demonstration.
 
-**Make & Race target.** Six players take turns changing the shared challenge with words. All six race each creation. Verify personal points, maker bonus or miss, all six turns, profitable creative choices and counterplay independently of Race. Keep this option out of the live menu until playable.
+**Make & Race pilot.** On Pin Ferry, six players alternate placing springs. All six race every edit together. Keep the single-course, single-invention limit visible in the menu. Test with `scripts/maker-online.mjs` on the published build. Verify personal points, maker bonus or miss, six turns, recap and rematch separately from generated Race. Profitable creative choices, counterplay and the full Board remain open.
 
 ## Work in order
 

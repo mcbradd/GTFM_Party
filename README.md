@@ -11,6 +11,8 @@
 
 **[Play GTFM_Party online](https://mcbradd.github.io/GTFM_Party/)** — Start here for the current six-player proof of concept. Race across a changing landscape with five rivals. Type what you need to get over the hill, across the lake and up the cliff. Choose **Demo** to watch or **Solo** to race five CPU players.
 
+**[Make & Race](https://mcbradd.github.io/GTFM_Party/?quick=1)** — Try the spring pilot on Pin Ferry. Type `spring` and place a shortcut. Race all six together, then pass the maker role to the next player. Score a point for each opponent you beat. The maker earns one extra point for finishing or loses five for missing. Choose **Host**, **Solo with five CPUs**, **Join** or **Watch** inside Make & Race. This pilot has one course and one kind of invention.
+
 Choose **Sandbox** to build freely without CPUs or timers. Reuse any word. Friends can drop in anytime by entering the four-digit code and choosing **Join**.
 
 Under **Explore**, open **Studio** to edit a course or resume a saved scene. Choose an **Atlas route** before opening Studio or vote on the first course with friends. To copy saved scenes and progress to another browser, [export a file from Studio library](docs/play.md) and review it there before applying changes.
