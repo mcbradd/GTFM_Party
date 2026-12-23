@@ -120,4 +120,26 @@ test("G28e the post stops Right and the lip jump, and every seat can copy a two-
     ]);
   }
   verifyTrial(orders, trial, await ferryTrial(orders, true));
+  // Corrupt both copies. A matching replay alone cannot establish a legal route.
+  for (const corrupt of [
+    (rows: typeof trial.rounds) => {
+      rows[0].post[2] = null;
+    },
+    (rows: typeof trial.rounds) => {
+      rows[3].spent[3] = 0;
+    },
+    (rows: typeof trial.rounds) => {
+      rows[4].boosts[1].pop();
+    },
+    (rows: typeof trial.rounds) => {
+      rows[4].controls[0][0].axis = 0;
+    },
+    (rows: typeof trial.rounds) => {
+      rows[5].middle[5] = false;
+    },
+  ]) {
+    const bad = structuredClone(trial);
+    corrupt(bad.rounds);
+    assert.throws(() => verifyTrial(orders, bad, bad));
+  }
 });
