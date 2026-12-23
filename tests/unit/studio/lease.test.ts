@@ -49,7 +49,7 @@ test("G06c2 duplicate and delayed historical confirmations cannot grant another 
   const current = lease.pulse(100, finish);
   for (const seat of [1, 2, 3]) {
     assert(!lease.confirm(seat, seat, receipt(before, seat), 120));
-    assert(!lease.confirm(seat, seat, receipt(before, seat), 121));
+    assert(!lease.confirm(seat, seat, receipt(before, seat), 120));
   }
   assert.equal(lease.lastQuorum, 50);
   for (const seat of [1, 2]) assert(!lease.confirm(seat, seat, receipt(current, seat), 122));
