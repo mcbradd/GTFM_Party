@@ -5,6 +5,7 @@ import { join, resolve } from "node:path";
 import test from "node:test";
 import pkg from "../../../../package.json" with { type: "json" };
 import { listed, stewardSummary, summaryLine } from "../../../../scripts/contributions.ts";
+import { checkInventory } from "../../../../scripts/studio/checksManifest.ts";
 
 const read = (path: string) => readFileSync(path, "utf8").replaceAll("\r\n", "\n");
 
@@ -128,6 +129,29 @@ test("trusted checks keep the exact event, action pins, cache and deployment cha
   assert.ok(studio.includes("ref: ${{ github.sha }}"));
   assert.ok(read("scripts/studio.ts").includes('git("push", "origin", "HEAD:refs/heads/main")'));
 });
+
+test("the pinned workflows reject changed triggers, job dependencies, write scopes and action pins", () => {
+  const { workflows } = checkInventory();
+  const edits = [
+    ["studio", "types: [created]", "types: [edited]"],
+    ["studio", "needs: [validate, publish]", "needs: publish"],
+    ["studio", "needs.validate.result == 'success'\n        run:", "always()\n        run:"],
+    ["studio", "permissions:\n      contents: read\n    steps:", "permissions:\n      contents: write\n    steps:"],
+    ["boards", "needs: validate", "if: always()"],
+    ["audit", "actions/checkout@3d3c42e5", "actions/checkout@00000000"],
+    ["contributions", "head_branch == 'main'", "head_branch != 'main'"],
+    ["online-match", "head_sha == github.sha", "true"],
+    ["pages", "          node scripts/check-cpu-maps.mjs\n", ""],
+  ];
+  for (const [name, before, after] of edits) {
+    const file = name + ".yml";
+    const source = read(workflows[file].path);
+    const changed = source.replace(before, after);
+    assert.notEqual(changed, source, before);
+    assert.throws(() => verifyWorkflow(file, changed, workflows[file].digest), /workflow drift/);
+  }
+});
+
 
 test("only complete Classic links and safe job text count as delivery", () => {
   const row = "- [ember-jump](https://mcbradd.github.io/GTFM_Party/?tactic=ember-jump) · tactic";
