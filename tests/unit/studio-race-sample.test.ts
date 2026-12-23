@@ -9,7 +9,7 @@ test("Photo 1 records one draft after setting the typing mask before and after f
   const source = readFileSync(file, "utf8");
   const formatted = execFileSync(
     process.execPath,
-    ["node_modules/@biomejs/biome/bin/biome", "format", "--stdin-file-path=" + file],
+    ["node_modules/@biomejs/biome/bin/biome", "format", `--stdin-file-path=${file}`],
     { input: source, encoding: "utf8" },
   );
   for (const code of [source, formatted]) {
@@ -25,7 +25,7 @@ test("Photo 1 records one draft after setting the typing mask before and after f
 test("Photo 1 refuses missing, altered or ambiguous typing masks", () => {
   const compact = "          masks[s.i] = [typingBit,0,0];";
   const spaced = "          masks[s.i] = [typingBit, 0, 0];";
-  for (const code of ["", compact.replace("0,0", "1,0"), compact + "\n" + spaced]) {
+  for (const code of ["", compact.replace("0,0", "1,0"), `${compact}\n${spaced}`]) {
     assert.throws(() => observeTyping(code), /typing mask/);
   }
 });
