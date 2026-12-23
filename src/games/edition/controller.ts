@@ -79,7 +79,9 @@ export function controller(stage: HTMLElement, input: HTMLInputElement) {
       group =
         (Math.round((Math.atan2(dx || dy ? dx : x, dx || dy ? -dy : -y) * 4) / Math.PI) + 8) % 8;
     }
-    sectors.forEach((s, i) => s.classList.toggle("active", i === group));
+    sectors.forEach((s, i) => {
+      s.classList.toggle("active", i === group);
+    });
     const face = [3, 1, 0, 2].findIndex((i) => pressed[i]);
     const char = pressed[4] ? "⌫" : pressed[5] ? " " : groups[group][face];
     if (!char) return;
