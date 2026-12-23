@@ -160,15 +160,13 @@ async function rejoin(players, code, sha) {
 async function settled(p) {
   await expect(p.locator(".quickVerdict [role=status]")).toHaveText("Agreed", { timeout: 60000 });
   await expect(p.locator(".quickScores h2")).toContainText("Turn 1");
-  const rows = await p
-    .locator(".quickScores li")
-    .evaluateAll((els) =>
-      els.map((el) => ({
-        seat: Number(el.dataset.seat),
-        tick: el.dataset.finishTick,
-        sum: el.querySelector("b").textContent.replaceAll("−", "-"),
-      })),
-    );
+  const rows = await p.locator(".quickScores li").evaluateAll((els) =>
+    els.map((el) => ({
+      seat: Number(el.dataset.seat),
+      tick: el.dataset.finishTick,
+      sum: el.querySelector("b").textContent.replaceAll("−", "-"),
+    })),
+  );
   assert.deepEqual(
     rows.map((r) => r.seat),
     [0, 1, 2, 3, 4, 5],
