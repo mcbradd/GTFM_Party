@@ -27,6 +27,20 @@ export function acceptsInvitation(raw: unknown, expected: Expected): raw is Invi
   return (policy === "Locked" || policy === "Replay" || policy === "Next") && isCourseProfile(seed);
 }
 
+export function assignedRole(packet: unknown[], watching: boolean): number | "watch" | undefined {
+  if (watching) return packet.length === 1 && packet[0] === "watch" ? "watch" : undefined;
+  const seat = packet[1];
+  if (
+    packet.length === 2 &&
+    packet[0] === "seat" &&
+    typeof seat === "number" &&
+    Number.isInteger(seat) &&
+    seat >= 1 &&
+    seat <= 5
+  )
+    return seat;
+}
+
 export function confirmsStart(
   facts: Invitation | undefined,
   settings: { shareItems: boolean; mapSeed?: number },

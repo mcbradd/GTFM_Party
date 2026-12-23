@@ -65,10 +65,17 @@ function drawMapSeed() {
 
 // Only the authority selects a new map. Opening a saved course preserves
 // pending preferences. Atlas is an explicit alternative to Automatic.
-export function takeMapSeed({ replay, route }: { replay?: number; route?: number } = {}) {
+export function takeMapSeed({ replay, route, opening }: {
+  replay?: number;
+  route?: number;
+  opening?: ReturnType<typeof openingPolicy>;
+} = {}) {
   const preference = read();
-  const seed = replay ?? preference.seed ?? route ?? drawMapSeed();
-  return remember(seed, replay === undefined ? preference : undefined);
+  // Never consume a different tab's later draft or replace an advertised opening.
+  const current = openingPolicy(replay);
+  const changed = opening && (opening.seed !== current.seed || opening.policy !== current.policy);
+  const seed = replay ?? (opening ? opening.seed : preference.seed) ?? route ?? drawMapSeed();
+  return remember(seed, replay === undefined && !changed ? preference : undefined);
 }
 
 // Reserve a random draw at round end. A host can still lock or unlock
