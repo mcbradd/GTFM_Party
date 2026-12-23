@@ -1,16 +1,19 @@
 import { makerScore } from "../../core/makerScore.ts";
 import { type Paths, trace } from "./paths";
+
+// Preserve module initialization order.
+
 import { challengeLink, openChallenge } from "./challenge";
 import {
-  keyFits,
-  lockHint,
   audibleAt,
-  flagTask,
   canCut,
   canTurn,
+  flagTask,
+  type Idea,
+  keyFits,
+  lockHint,
   outlet,
   type Point,
-  type Idea,
   type Prop,
   type river,
 } from "./river";

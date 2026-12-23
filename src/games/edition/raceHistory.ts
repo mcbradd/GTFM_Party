@@ -50,7 +50,9 @@ export function readMatch(): Checkpoint | undefined {
       !Number.isSafeInteger(saved.rematches) ||
       saved.rematches < 0 ||
       (saved.roomSeed !== undefined &&
-        (!Number.isInteger(saved.roomSeed) || saved.roomSeed < 0 || saved.roomSeed >= roomSeedCount)) ||
+        (!Number.isInteger(saved.roomSeed) ||
+          saved.roomSeed < 0 ||
+          saved.roomSeed >= roomSeedCount)) ||
       !Array.isArray(saved.rounds) ||
       saved.rounds.length < 1 ||
       saved.rounds.length > 6 ||
@@ -80,10 +82,16 @@ export function readMatch(): Checkpoint | undefined {
   }
 }
 
-export function checkpoint(rounds: RoundRecord[], controls: string[], rematches: number, roomSeed: number) {
+export function checkpoint(
+  rounds: RoundRecord[],
+  controls: string[],
+  rematches: number,
+  roomSeed: number,
+) {
   try {
     const state = { ...history.state };
-    if (rounds.length) state.sixSeatMatch = { url: location.href, rounds, controls, rematches, roomSeed };
+    if (rounds.length)
+      state.sixSeatMatch = { url: location.href, rounds, controls, rematches, roomSeed };
     else delete state.sixSeatMatch;
     history.replaceState(state, "");
   } catch {

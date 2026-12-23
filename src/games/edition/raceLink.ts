@@ -1,4 +1,7 @@
 import { groundY } from "./landform";
+
+// Preserve module initialization order.
+
 import { ceiling } from "./collapse";
 import { courseBounds, type Idea, type Point, type Prop, type river } from "./river";
 import {
@@ -17,7 +20,9 @@ const prefix = /^#race=([1-9]\d*)\./;
 export function replayGeneration(hash: string): CourseGeneration | undefined {
   const header = prefix.exec(hash);
   const version = Number(header?.[1]);
-  return version === 4 || version === 5 ? 6 : courseGenerations.find((generation) => generation === version);
+  return version === 4 || version === 5
+    ? 6
+    : courseGenerations.find((generation) => generation === version);
 }
 
 function layoutFrom(hash: string) {
@@ -69,8 +74,15 @@ export function parcelClear(scene: Scene, at: Point) {
   );
 }
 
-export function courseHash(layout: RaceLayout, switches = false, snacks = 0, generation: CourseGeneration = currentCourseGeneration) {
-  return "#race=" + generation + "." + encodeURIComponent(JSON.stringify([...layout, switches, snacks]));
+export function courseHash(
+  layout: RaceLayout,
+  switches = false,
+  snacks = 0,
+  generation: CourseGeneration = currentCourseGeneration,
+) {
+  return (
+    "#race=" + generation + "." + encodeURIComponent(JSON.stringify([...layout, switches, snacks]))
+  );
 }
 
 export function raceLink(scene: Scene, generation = scene.terrain.generation) {
@@ -79,9 +91,11 @@ export function raceLink(scene: Scene, generation = scene.terrain.generation) {
   const layout: RaceLayout = [
     scene.terrain.seed,
     marker(scene.parcel, scene.parcelCarrier),
-    scene.props.map((p) => p.placementGroup
-      ? [p.name, ...pair(p.body.translation()), p.placementGroup.source, p.placementGroup.index]
-      : [p.name, ...pair(p.body.translation())]),
+    scene.props.map((p) =>
+      p.placementGroup
+        ? [p.name, ...pair(p.body.translation()), p.placementGroup.source, p.placementGroup.index]
+        : [p.name, ...pair(p.body.translation())],
+    ),
   ];
   const hash = courseHash(layout, scene.requireSwitch, scene.snackGoal, generation);
   return location.origin + location.pathname + hash;
@@ -147,15 +161,20 @@ export function openRace(scene: Scene, hash: string) {
       if (!idea || idea.name !== savedName || boundaryHint(at, idea)) return false;
       // Replay the original request locally. Never trust supplied claims.
       if (row.length === 5) {
-        if (typeof source !== "string" || source.length > 256 || !Number.isInteger(index)) return false;
+        if (typeof source !== "string" || source.length > 256 || !Number.isInteger(index))
+          return false;
         const group = coursePiece(source);
-        if (!group?.placementGroup || index < 0 || index >= group.placementGroup.inputs.length) return false;
+        if (!group?.placementGroup || index < 0 || index >= group.placementGroup.inputs.length)
+          return false;
         const expected = index === 0 ? group : coursePiece(group.nextBuilds![index - 1]);
         if (expected?.name === idea.name) {
           idea.placementGroup = { ...group.placementGroup, index };
         } else {
           // A legacy shared item pays its own word cost on replay.
-          if (expected?.perRacer?.name !== idea.name || !legacySharedPiece(source, index, idea.name))
+          if (
+            expected?.perRacer?.name !== idea.name ||
+            !legacySharedPiece(source, index, idea.name)
+          )
             return false;
         }
       }

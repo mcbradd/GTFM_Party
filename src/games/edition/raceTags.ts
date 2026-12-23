@@ -12,14 +12,18 @@ const beside = [-50, 50, -84, 84, -118, 118];
 const rows = [-58, 0, -92, 47, 81, -126, 115, -160, 149, -194, 183, -228, 217];
 
 export function raceTags(
-  scene: Scene, markers: RaceMarker[], top = 0,
-  view = { ...scene.bounds, bottom: 480 }, unit = 1,
+  scene: Scene,
+  markers: RaceMarker[],
+  top = 0,
+  view = { ...scene.bounds, bottom: 480 },
+  unit = 1,
 ) {
   const active = scene.racers.flatMap((r, i) => {
     if (r.finished) return [];
     const p = r.body.translation();
     return p.y < top || p.y > view.bottom || p.x < view.left || p.x > view.right
-      ? [] : [{ i, r, p }];
+      ? []
+      : [{ i, r, p }];
   });
   const flag = scene.flag;
   const parcel = scene.parcel;
@@ -47,8 +51,13 @@ export function raceTags(
   const gaps = new Set<number>();
   const height = 16 * unit;
   for (const shelf of [...shelves, ...ledges, ...(path?.solids ?? [])]) {
-    if (shelf.y + 24 < top || shelf.y > view.bottom ||
-        shelf.x > view.right || shelf.x + shelf.width < view.left) continue;
+    if (
+      shelf.y + 24 < top ||
+      shelf.y > view.bottom ||
+      shelf.x > view.right ||
+      shelf.x + shelf.width < view.left
+    )
+      continue;
     markers.push({ x: shelf.x, y: shelf.y + 11, height: 13, left: 0, right: shelf.width });
     // A staggered gallery may leave space for just one badge row
     // between two treads. Always try the edges of that space.
@@ -56,7 +65,11 @@ export function raceTags(
     gaps.add(shelf.y + height + 25);
   }
   if (path && bank >= top && bank <= view.bottom) {
-    for (const [x, end] of [[view.left, near], [far, path.creek.left], [path.creek.right, view.right]])
+    for (const [x, end] of [
+      [view.left, near],
+      [far, path.creek.left],
+      [path.creek.right, view.right],
+    ])
       if (end > x) markers.push({ x, y: bank, left: 0, right: end - x, height: 7 });
   }
   const used: RaceMarker[] = [];
@@ -65,24 +78,27 @@ export function raceTags(
     const right = (r.typing ? 47 : r.glide?.open ? 36 : r.liftTicks ? 31 : 16) * unit;
     let best = Infinity;
     let chosen: RaceMarker | undefined;
-    const nearby = [...gaps].filter(y => Math.abs(y - p.y) <= 155 * unit);
-    for (const dy of rows.concat(nearby.map(y => (y - p.y) / unit))) {
+    const nearby = [...gaps].filter((y) => Math.abs(y - p.y) <= 155 * unit);
+    for (const dy of rows.concat(nearby.map((y) => (y - p.y) / unit))) {
       const y = p.y + dy * unit;
       if (y < top + height + 2 || y > view.bottom - height - 2) continue;
       for (const dx of dy === 0 ? beside : dy === -92 || dy === 81 ? staggered : offsets) {
-        const x = Math.max(
-          view.left + left + 2,
-          Math.min(view.right - 2 - right, p.x + dx * unit),
-        );
+        const x = Math.max(view.left + left + 2, Math.min(view.right - 2 - right, p.x + dx * unit));
         const side = Math.abs(x - p.x) / unit;
-        const distance = side + Math.abs(dy) + (dy > 25 ? 100 : dy > -25 ? 18 : 0) + (side > 55 ? 40 : 0);
+        const distance =
+          side + Math.abs(dy) + (dy > 25 ? 100 : dy > -25 ? 18 : 0) + (side > 55 ? 40 : 0);
         if (distance >= best) continue;
         const overlaps = (b: RaceMarker) =>
-          Math.abs(b.y - y) < b.height + height && x - left < b.x + b.right && x + right > b.x - b.left;
+          Math.abs(b.y - y) < b.height + height &&
+          x - left < b.x + b.right &&
+          x + right > b.x - b.left;
         if (used.some(overlaps)) continue;
         const crowd = active.some(
-          (a) => y + height > a.p.y - 41 && y - height < a.p.y + 26 &&
-            a.p.x > x - left - 32 && a.p.x < x + right + 32,
+          (a) =>
+            y + height > a.p.y - 41 &&
+            y - height < a.p.y + 26 &&
+            a.p.x > x - left - 32 &&
+            a.p.x < x + right + 32,
         );
         const cost = distance + (crowd ? 600 : 0) + (markers.some(overlaps) ? 300 : 0);
         if (cost >= best) continue;

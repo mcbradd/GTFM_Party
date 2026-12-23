@@ -1,4 +1,5 @@
 import { savedProgress } from "../../ui/settings/saveAccess.ts";
+
 const storagePrefix = "gtfm.course-studio.1.";
 const memory = new Map<string, string | null>();
 
@@ -43,7 +44,8 @@ export function sceneFrom(value: unknown): Scene | undefined {
   return {
     format: value.format,
     course,
-    title: "title" in value && typeof value.title === "string" ? value.title.slice(0, 100) : undefined,
+    title:
+      "title" in value && typeof value.title === "string" ? value.title.slice(0, 100) : undefined,
   };
 }
 
@@ -72,7 +74,8 @@ export function pinnedWords(): string[] {
 export function pinWord(phrase: string) {
   const value = phrase.trim();
   const words = pinnedWords();
-  if (value && !words.includes(value)) write("pinned", JSON.stringify([...words, value].slice(-24)));
+  if (value && !words.includes(value))
+    write("pinned", JSON.stringify([...words, value].slice(-24)));
 }
 
 export function unpinWord(phrase: string) {
