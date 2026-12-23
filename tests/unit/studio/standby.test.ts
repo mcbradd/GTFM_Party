@@ -145,8 +145,10 @@ test("G06c1 a claimed seat cannot substitute for a host-approved peer or a curre
   try {
     assert(source.mesh.approve(roster));
     const outgoing = source.outgoing[0];
-    const metadata = outgoing.metadata as unknown[];
-    assert.deepEqual(metadata, ["standby-link", 1, 42, 1, 11, 2, 12]);
+    const metadata = outgoing.metadata;
+    assert(typeof metadata === 'string');
+    const header = JSON.parse(metadata);
+    assert.deepEqual(header, ["standby-link", 1, 42, 1, 11, 2, 12]);
     const early = new Wire("player-1", metadata);
     assert(!target.mesh.accept(early));
     assert(early.closed);
@@ -155,9 +157,9 @@ test("G06c1 a claimed seat cannot substitute for a host-approved peer or a curre
       new Wire("watch", metadata),
       new Wire("player-3", metadata),
       new Wire("player-1", null),
-      ...[1, 2, 3, 4, 5, 6].map((i) => new Wire("player-1", metadata.with(i, 77))),
-      new Wire("player-1", [...metadata, "token"]),
-      new Wire("player-3", ["standby-link", 1, 42, 3, 13, 2, 12]),
+      ...[1, 2, 3, 4, 5, 6].map((i) => new Wire("player-1", JSON.stringify(header.with(i, 77)))),
+      new Wire("player-1", JSON.stringify([...header, "token"])),
+      new Wire("player-3", JSON.stringify(["standby-link", 1, 42, 3, 13, 2, 12])),
     ]) {
       assert(!target.mesh.accept(wire));
       assert(wire.closed);
