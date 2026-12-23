@@ -41,7 +41,8 @@ test("G21b six disjoint prints preserve existing bodies and simultaneous jump", 
       .sort((a, b) => a - b),
     [10, 16, 19, 22, 25, 28, 31],
   );
-  result.accepted[0].body!.x = 0;
+  assert(result.accepted[0].body);
+  result.accepted[0].body.x = 0;
   field.read().edits.pop();
   const snapshot = field.read();
   assert(snapshot.edits.every((e) => e.body.x > 0));
