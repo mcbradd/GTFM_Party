@@ -33,8 +33,10 @@ Start with the advertised main revision and [public identity](https://mcbradd.gi
 | H04b | Integrator, 5181/4181 | From ea2e062d and H04a 0c67e4e4. Own ui/roomExit, party, raceRoom, check-studio-exit and Sandbox exit assertion. QA through navigation. Keep saved URLs and network clock, confirm before abandoning a seat. |
 
 | H08 | Explore, feat/studio-explore, 5195/4195 | From 80793533 after H04. Own ui/explore, ui/home, home.css, main.ts wiring and check-studio-explore. Verify library access, failure recovery and return to the menu. |
-| H22 | Routes, feat/studio-atlas, 5196/4196 | From 80793533 after H19 and H05. Own src/chibinauts/product/routes, product/adapter wiring, route tests and check-studio-atlas. Three distinct existing presets, both presentations. |
+| H22 | Routes, feat/studio-atlas, 5196/4196 | From 80793533 after H19 and H05. Own src/chibinauts/product/routes, product/adapter wiring, scoped routes.css, Studio href in raceRoom, route tests and check-studio-atlas. Three distinct existing presets, both presentations. |
 | R05 | Ledger, detached studio-contract-qa | Recheck original inactive clean historical worktrees, independent recovery IDs, dispositions and changed-file guards against ea2e062d. Private evidence only. No removals. |
+
+| H07 | Integrator, 5181/4181 | From 3d88f715 and H04/H06. Own invitation recovery in raceRoom, ui/recovery and check-studio-recovery. Keep retained code, offline tools, explicit Home, bounded failure and host closure separate from seat reclaim. Atlas owns the route selector and Studio link only. |
 
 **Baseline and rollback** — C01 starts from a4e7183e, H01 and H12 from ea6943c2, C02 from a13cf6ba, H02 and H14 from a93967db. Use the story IDs in the commit history for receipts. Revert only the faulty change and its dependent integration, then release and verify again. Recovery starts from the audit manifest. Preserve every original in place on failure.
 
