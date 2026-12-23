@@ -1,6 +1,7 @@
 import { drawSky } from "../chibinauts/art/world";
 import { showCover } from "./cover";
-import { applyDisplaySettings, openDisplaySettings } from "./settings/display";
+import { applyDisplaySettings } from "./settings/display";
+import { bindHomeNavigation } from "./surfaces";
 import "./home.css";
 
 // Paint the same illustrated landscape as the course without running a second match.
@@ -19,7 +20,7 @@ export function prepareHome(room: HTMLDialogElement) {
   const dev = room.querySelector<HTMLDetailsElement>("#devPanel");
   const tools = room.querySelector(".homeTools");
   if (!settings || !dev || !tools) throw new Error("Missing menu controls");
-  settings.onclick = () => openDisplaySettings(settings);
+  bindHomeNavigation(room, settings, dev);
   tools.append(dev);
   showCover(room);
   dev.addEventListener("toggle", () => {
