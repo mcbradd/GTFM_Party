@@ -60,12 +60,28 @@ try {
       );
     await page.goBack();
     await page.locator("#devPanel:not([open]) summary:focus").waitFor();
-    await page.waitForFunction(() => {
-      const dialog = document.querySelector("#raceRoom").getBoundingClientRect();
-      const rect = document.querySelector("#devPanel summary").getBoundingClientRect();
-      return rect.top >= dialog.top && rect.bottom <= dialog.bottom;
-    }, undefined, { timeout: 1500 });
-    assert.equal(await room.getByText("Make & Race", { exact: true }).count(), 0);
+    await page.waitForFunction(
+      () => {
+        const dialog = document.querySelector("#raceRoom").getBoundingClientRect();
+        const rect = document.querySelector("#devPanel summary").getBoundingClientRect();
+        return rect.top >= dialog.top && rect.bottom <= dialog.bottom;
+      },
+      undefined,
+      { timeout: 1500 },
+    );
+    const quick = room.getByRole("link", { name: "Make & Race", exact: true });
+    assert.equal(await quick.count(), 1, "Missing Quick entry");
+    assert.match(await room.innerText(), /spring/i);
+    assert((await quick.boundingBox()).height >= 44);
+    await quick.click();
+    await page.locator(".makerEntry").waitFor();
+    assert.equal(new URL(page.url()).searchParams.get("quick"), "1");
+    for (const name of ["Host", "Solo with five CPUs", "Join", "Watch"]) {
+      await page.getByRole("button", { name, exact: true }).click({ trial: true });
+    }
+    await page.locator(".makerBack").click();
+    await room.waitFor();
+    assert(!new URL(page.url()).searchParams.has("quick"));
     {
       const start = Date.now();
       await page.locator("#soloRace").click();
