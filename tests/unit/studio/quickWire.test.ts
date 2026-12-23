@@ -236,3 +236,37 @@ test("G27c a personal receipt replays only identical content and expires after 6
     );
   assert.equal(receive(frame, first, at(99), fail), undefined);
 });
+
+test("G27c a delayed callback cannot unseal the prefix and a new phase clears that prefix", () => {
+  const receive = quickReceiver<number>(grant);
+  const send = quickSender(grant);
+  const old = send(frame, 2, zero),
+    delayed = send(frame, 3, held);
+  const gaps: number[] = [];
+  assert.equal(
+    receive(frame, delayed, at(3), fail, (n) => gaps.push(n)),
+    undefined,
+  );
+  assert.deepEqual(gaps, [1]);
+  assert.equal(receive({ ...frame, through: 4 }, old, at(17), fail)?.status, "closed");
+  assert.equal(receive(frame, delayed, at(4), fail)?.status, "closed");
+  const fresh = { ...make, match: 2, contest: 0, seed: 36, startMs: at(9000) };
+  const now = send(fresh, 0, zero);
+  assert.equal(receive(fresh, now, fresh.startMs, (c) => c.seq)?.decision, 3);
+  assert.equal(receive(frame, wire(), at(0), fail), undefined);
+  assert.equal(send(frame, 25, held), undefined);
+});
+
+test("G27c membership rotates without exporting private adapter state or reusing a prior sequence", () => {
+  const privateGrant = { ...grant, token: "held by adapter" };
+  const send = quickSender(privateGrant);
+  const original = send(frame, 0, held, stamp);
+  assert.ok(original && !("token" in original));
+  privateGrant.membership++;
+  assert.equal(send(frame, 1, zero)?.membership, grant.membership);
+  const renewed = quickReceiver<number>(privateGrant, 1);
+  assert.equal(renewed(frame, original, at(1), fail), undefined);
+  assert.equal(renewed(frame, quickSender(privateGrant)(frame, 1, zero), at(1), fail), undefined);
+  const next = quickSender(privateGrant, 1)(frame, 1, zero);
+  assert.equal(renewed(frame, next, at(1), (c) => c.seq)?.decision, 2);
+});
