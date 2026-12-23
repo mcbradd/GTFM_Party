@@ -19,6 +19,8 @@ try {
   const { sha } = await (await fetch(new URL("build.json", site), { cache: "no-store" })).json();
   if (process.env.RELEASE_SHA) assert.equal(sha, process.env.RELEASE_SHA);
   const p = await browser.newPage({ viewport: { width: 320, height: 568 }, hasTouch: true });
+  // Force a readable response body on each reload instead of a cached 304.
+  await p.route("**/assets/party-*.js", (route) => route.continue());
   p.on("pageerror", (e) => errors.push(e.message));
   const open = async () => {
     const loaded = p.waitForResponse((r) => /\/assets\/party-[\w-]+\.js$/.test(r.url()));
@@ -28,7 +30,7 @@ try {
   };
   const settings = () => p.locator("#homeSettings").tap();
   const dialog = p.locator("#displaySettings");
-  const label = (name) => dialog.getByLabel(name, { exact: true });
+  const label = (name) => dialog.getByRole("combobox", { name, exact: true });
   const button = (name) => dialog.getByRole("button", { name, exact: true });
   const saved = () => p.evaluate((k) => localStorage.getItem(k), key);
   const finish = async (name) => {
@@ -39,7 +41,10 @@ try {
   const binding = label("Shortcut key");
   const mirror = label("Movement thumb");
   const scale = label("Touch size");
-  const shortcuts = label("Letter and number shortcuts");
+  const shortcuts = dialog.getByRole("checkbox", {
+    name: "Letter and number shortcuts",
+    exact: true,
+  });
   const prompt = dialog.locator(".controlPrompt");
   const trial = button("Test keys");
   await open();
