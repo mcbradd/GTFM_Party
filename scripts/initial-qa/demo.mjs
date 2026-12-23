@@ -1,10 +1,17 @@
 // After npm run build, call with an output directory. No page input after Demo through final scorecard.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+
+// Preserve the original subprocess initialization order.
+
 import { execFileSync } from "node:child_process";
+
+// Keep the original observer startup order.
+
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { preview } from "vite";
+
 const out = process.argv[2];
 mkdirSync(out, { recursive: true });
 const observe = process.argv[3] === "--observe";
@@ -29,8 +36,7 @@ try {
     errors: [],
     started: new Date().toISOString(),
   };
-  const save = () =>
-    writeFileSync(join(out, "demo.json"), JSON.stringify(rec, null, 2));
+  const save = () => writeFileSync(join(out, "demo.json"), JSON.stringify(rec, null, 2));
   page.on("pageerror", (e) => {
     rec.errors.push(e.message);
     save();
@@ -61,16 +67,10 @@ try {
   const totals = Array(6).fill(0);
   for (let maker = 0; maker < 6; maker++) {
     const now = () => Date.now() - started;
-    await page
-      .locator("time")
-      .filter({ hasText: "Ready" })
-      .waitFor({ timeout: 15000 });
+    await page.locator("time").filter({ hasText: "Ready" }).waitFor({ timeout: 15000 });
     const ready = now();
     assert.match(await page.innerText("h1"), /Demo/);
-    await page
-      .locator("time")
-      .filter({ hasText: "Untimed" })
-      .waitFor({ timeout: 20000 });
+    await page.locator("time").filter({ hasText: "Untimed" }).waitFor({ timeout: 20000 });
     const untimed = now();
     assert.ok(
       (await page.locator("#endRace").isVisible()) &&
@@ -127,21 +127,11 @@ try {
   if (!rec.censored) {
     for (let i = 5; i >= 0; i--) {
       if (i < 5) await page.click("#prior");
-      assert.match(
-        await page.innerText("#courseName"),
-        new RegExp("Course " + (i + 1) + " of 6"),
-      );
+      assert.match(await page.innerText("#courseName"), new RegExp("Course " + (i + 1) + " of 6"));
       await page.click("#copyCourse");
-      await page
-        .locator("#copyCourse")
-        .filter({ hasText: "Copied!" })
-        .waitFor();
-      const hash = new URL(
-        await page.evaluate(() => navigator.clipboard.readText()),
-      ).hash;
-      const layout = JSON.parse(
-        decodeURIComponent(hash.split(".").slice(1).join(".")),
-      );
+      await page.locator("#copyCourse").filter({ hasText: "Copied!" }).waitFor();
+      const hash = new URL(await page.evaluate(() => navigator.clipboard.readText())).hash;
+      const layout = JSON.parse(decodeURIComponent(hash.split(".").slice(1).join(".")));
       const room = (layout[0] - i) / 6;
       assert(Number.isInteger(room) && room >= 0 && room <= 65535);
       rec.room ??= room;

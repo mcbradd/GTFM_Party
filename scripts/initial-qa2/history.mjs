@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
+
 const [root, out] = process.argv.slice(2);
 const get = (...path) => readFileSync(join(root, ...path));
 const sha = (b) => createHash("sha256").update(b).digest("hex");
@@ -15,19 +16,17 @@ assert.equal(raw.completed.length, 4);
 assert.deepEqual(last.priorTotals, raw.completed.at(-1).totals);
 assert(last.active && last.ticks === 14400);
 const compare = {};
-for (const folder of [
-  "initial-01/candidate-1d54414-fresh",
-  "initial-02/control-regression",
-]) {
+for (const folder of ["initial-01/candidate-1d54414-fresh", "initial-02/control-regression"]) {
   const bytes = get(folder, "48116.json.gz");
   const { rows } = JSON.parse(gunzipSync(bytes));
-  const result = (compare[folder] = {
+  const result = {
     sha: sha(bytes),
     accepted: 0,
     placementChecks: 0,
     finishChecks: 0,
     scoredRounds: 0,
-  });
+  };
+  compare[folder] = result;
   assert.equal(rows.length, 5);
   for (const [index, live] of [...raw.completed, last].entries()) {
     const r = rows[index];
@@ -50,12 +49,7 @@ for (const folder of [
       assert.deepEqual(live.totals, r.totals);
       result.scoredRounds++;
     } else {
-      assert(
-        r.censored &&
-          r.scores === null &&
-          r.totals === null &&
-          r.ticks === live.ticks,
-      );
+      assert(r.censored && r.scores === null && r.totals === null && r.ticks === live.ticks);
       assert.deepEqual(
         live.held.map((items) => items.length),
         r.racers.map((p) => p.assists),
@@ -66,9 +60,7 @@ for (const folder of [
       .sort((a, b) => a.submitted - b.submitted || a.seat - b.seat);
     assert.equal(submitted.length, live.accepted.length);
     for (const d of submitted) {
-      const v = live.accepted.find(
-        (e) => e.owner === d.seat && e.tick === d.submitted,
-      );
+      const v = live.accepted.find((e) => e.owner === d.seat && e.tick === d.submitted);
       assert(v);
       result.accepted++;
       if (!d.placed) continue;
@@ -127,22 +119,11 @@ for (const arm of ["control-ray", "cap1-ray", "cap4-ray", "freight-long"]) {
     assert(records.length >= 12 && !records.some((f) => f[7]));
     const hit = records.find((f) => f[0] >= p.nearTick && f[8] !== null);
     if (arm === "freight-long") {
-      assert(
-        hit && hit[0] === p.nearTick && Math.abs(hit[2] + hit[8] - 304) < 0.01,
-      );
+      assert(hit && hit[0] === p.nearTick && Math.abs(hit[2] + hit[8] - 304) < 0.01);
     } else if (arm === "cap4-ray") {
-      assert(
-        hit &&
-          hit[0] === p.nearTick + 5 &&
-          Math.abs(hit[2] + hit[8] - 320) < 0.01,
-      );
+      assert(hit && hit[0] === p.nearTick + 5 && Math.abs(hit[2] + hit[8] - 320) < 0.01);
     } else assert(!hit);
-    return [
-      seat + 1,
-      p.nearTick,
-      p.farTick ?? null,
-      hit ? [hit[0], hit[1], hit[2], hit[8]] : null,
-    ];
+    return [seat + 1, p.nearTick, p.farTick ?? null, hit ? [hit[0], hit[1], hit[2], hit[8]] : null];
   });
   edgeChecks[arm] = {
     sha: sha(file),
@@ -165,18 +146,7 @@ const receipt = {
   priorTotals: last.priorTotals,
   cards: raw.cards,
   plank,
-  columns: [
-    "tick",
-    "x",
-    "y",
-    "vx",
-    "vy",
-    "grace",
-    "direction",
-    "jump",
-    "rayTOI",
-    "solverPairs",
-  ],
+  columns: ["tick", "x", "y", "vx", "vy", "grace", "direction", "jump", "rayTOI", "solverPairs"],
   samples,
 };
 writeFileSync(out, JSON.stringify(receipt, null, 2) + "\n");

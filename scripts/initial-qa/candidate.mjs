@@ -1,7 +1,16 @@
 import assert from "node:assert/strict";
+
+// Initialize physics in its original position.
+
 import R from "@dimforge/rapier2d-deterministic-compat";
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+
+// Keep file access after the original engine imports.
+
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+
+// Preserve the original subprocess initialization order.
+
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { gunzipSync } from "node:zlib";
@@ -39,10 +48,7 @@ function loadPanel(name) {
   const terminal = rows.pop();
   assert.equal(terminal.complete, true);
   assert.equal(terminal.rooms, manifest.rooms.length);
-  assert.deepEqual(
-    rows.map((r) => r.room).sort(),
-    manifest.rooms.slice().sort(),
-  );
+  assert.deepEqual(rows.map((r) => r.room).sort(), manifest.rooms.slice().sort());
   return {
     manifest,
     read(room) {
@@ -67,9 +73,7 @@ const s = await createServer({
 });
 try {
   await R.init();
-  const { generateTerrain } = await s.ssrLoadModule(
-    "/src/games/edition/terrain.ts",
-  );
+  const { generateTerrain } = await s.ssrLoadModule("/src/games/edition/terrain.ts");
   const { airspace, millGrips, anchor, hasGrip } = await s.ssrLoadModule(
     "/src/games/edition/airspace.ts",
   );
@@ -82,20 +86,18 @@ try {
     assert.equal(next.upperOffset, d);
     assert.equal(prev.upperOffset, 0);
     assert.equal(prev.generation, 6);
-    if (legacy)
-      for (const k of Object.keys(legacy)) assert.deepEqual(prev[k], legacy[k]);
-    const metrics = (data.overlaps[d] ??= {
+    if (legacy) for (const k of Object.keys(legacy)) assert.deepEqual(prev[k], legacy[k]);
+    data.overlaps[d] ??= {
       profiles: 0,
       bearing: 1e4,
       adjacent: 1e4,
       sky: 1e4,
       floor: 1e4,
       outer: 1e4,
-    });
+    };
+    const metrics = data.overlaps[d];
     metrics.profiles++;
-    const caps = next.shelves.filter(
-      (p) => p.kind === "mill" || p.kind === "viaduct",
-    );
+    const caps = next.shelves.filter((p) => p.kind === "mill" || p.kind === "viaduct");
     assert.equal(caps.length, 7);
     const first = caps[0],
       last = caps.at(-1);
@@ -123,18 +125,11 @@ try {
       else {
         assert.deepEqual(prior, l);
         if (l.y >= -49 && l.y <= 47)
-          metrics.adjacent = Math.min(
-            metrics.adjacent,
-            first.x - l.x - l.width,
-          );
+          metrics.adjacent = Math.min(metrics.adjacent, first.x - l.x - l.width);
       }
     }
     for (const l of next.ledges) {
-      metrics.floor = Math.min(
-        metrics.floor,
-        l.x - last.x,
-        last.x + last.width - l.x - l.width,
-      );
+      metrics.floor = Math.min(metrics.floor, l.x - last.x, last.x + last.width - l.x - l.width);
       metrics.sky = Math.min(metrics.sky, l.y - 66 - ceiling);
     }
     const bank = millGrips(next, 320);
@@ -157,10 +152,7 @@ try {
       if (n) {
         const floor = caps[n - 1];
         assert.equal(b.floor, floor.y);
-        const span = Math.min(
-          x - b.half - floor.x,
-          floor.x + floor.width - x - b.half,
-        );
+        const span = Math.min(x - b.half - floor.x, floor.x + floor.width - x - b.half);
         assert(span >= 4);
         if (n === 1) metrics.bearing = Math.min(metrics.bearing, span);
         assert.deepEqual(millGrips(next, floor.y), {
@@ -210,8 +202,7 @@ try {
       assert.equal(row.geometry.generation, 7);
       assert.equal(row.geometry.upperOffset, d);
       alignments.add([d, m % 2].join());
-      for (const k of Object.keys(row.geometry))
-        assert.deepEqual(row.geometry[k], next[k]);
+      for (const k of Object.keys(row.geometry)) assert.deepEqual(row.geometry[k], next[k]);
       assert(row.hash.startsWith("#race=7."));
       assert(reference[m].hash.startsWith("#race=6."));
       const normalized = structuredClone(row);
@@ -249,10 +240,8 @@ try {
           const grips = millGrips(next, c.rested, { x: c.x, y: c.start });
           const face = grips.left ? "left" : grips.right ? "right" : null;
           assert(face);
-          const counts = (data.landings[d] ??= Array.from(
-            { length: 6 },
-            () => ({ left: 0, right: 0 }),
-          ));
+          data.landings[d] ??= Array.from({ length: 6 }, () => ({ left: 0, right: 0 }));
+          const counts = data.landings[d];
           counts[index - 1][face]++;
         }
       }

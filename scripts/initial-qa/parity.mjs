@@ -3,7 +3,11 @@ import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
+
+// Preserve the original subprocess initialization order.
+
 import { execFileSync } from "node:child_process";
+
 const [out, panel, first, second] = process.argv.slice(2);
 const sha = (s) => createHash("sha256").update(s).digest("hex");
 const file = readFileSync(join(out, "observed/demo.json"));
@@ -38,8 +42,7 @@ for (const room of manifest.rooms) {
   const name = room + ".json.gz",
     original = readFileSync(join(panel, name));
   hashes[room] = sha(original);
-  for (const dir of [first, second])
-    assert.equal(sha(readFileSync(join(dir, name))), hashes[room]);
+  for (const dir of [first, second]) assert.equal(sha(readFileSync(join(dir, name))), hashes[room]);
 }
 const report = {
   tree,

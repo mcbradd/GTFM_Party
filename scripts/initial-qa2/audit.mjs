@@ -4,7 +4,11 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
 import { createServer } from "vite";
+
+// Retain the original capture order.
+
 import { draw } from "../level-analysis-demo-draw.mjs";
+
 // Verify the new telemetry against the independent 7c6144c source at this checkout.
 const [out, root, ...panels] = process.argv.slice(2);
 const srv = await createServer({
@@ -30,27 +34,14 @@ const layouts = [
 const normalize = (r) =>
   JSON.parse(
     JSON.stringify(r, (key, value) =>
-      ["inlet", "bankUse", "totals", "walkEnd"].includes(key)
-        ? undefined
-        : value,
+      ["inlet", "bankUse", "totals", "walkEnd"].includes(key) ? undefined : value,
     ),
   );
 const baseline = "6381dfd48f9ac21c5e9e6b5edb8a6e7e30537a95";
 const match = (s, re) => Number(s.match(re)?.[1] ?? 0);
 function expected(arm, generated, seed) {
-  if (arm === "freight")
-    arm = [0, 4, 5].includes(seed % 6) ? "wide16" : "control";
-  const {
-    base,
-    mill,
-    ledges,
-    path,
-    shelves,
-    start,
-    flag,
-    generation,
-    upperOffset,
-  } = generated;
+  if (arm === "freight") arm = [0, 4, 5].includes(seed % 6) ? "wide16" : "control";
+  const { base, mill, ledges, path, shelves, start, flag, generation, upperOffset } = generated;
   const t = JSON.parse(
     JSON.stringify({
       base,
@@ -106,13 +97,10 @@ try {
     assert.equal(shore, true);
     assert([14400, 57600].includes(censor));
     assert(
-      rooms.every(
-        (room) => scheduled.includes(room) || previous.includes(room),
-      ),
+      rooms.every((room) => scheduled.includes(room) || previous.includes(room)),
       panel,
     );
-    if (panel === "control" || rooms.length === 21)
-      assert.deepEqual(rooms, scheduled.slice(0, 21));
+    if (panel === "control" || rooms.length === 21) assert.deepEqual(rooms, scheduled.slice(0, 21));
     if (rooms.length === 42) assert.deepEqual(rooms, scheduled.slice(21));
     if (panel.endsWith("-regression")) assert.deepEqual(rooms, previous);
     const journal = read(dir, "events.jsonl");
@@ -126,7 +114,7 @@ try {
     assert.equal(complete.rooms, rooms.length);
     assert.deepEqual(events.map((e) => e.room).sort(), rooms.slice().sort());
     assert.equal(new Set(rooms).size, rooms.length);
-    const data = (report[panel] = {
+    const data = {
       revision,
       arm,
       journal: sha(journal),
@@ -149,7 +137,8 @@ try {
       water: [0, 0, 0, 0],
       common: 0,
       altered: 0,
-    });
+    };
+    report[panel] = data;
     for (const event of events) {
       const { room } = event;
       const bytes = read(dir, room + ".json.gz");
@@ -170,21 +159,12 @@ try {
         assert.equal(r.maker, i);
         assert.equal(r.racers.length, 6);
         assert(r.hash.startsWith("#race=7."));
-        assert.deepEqual(JSON.parse(decodeURIComponent(r.hash.slice(8))), [
-          seed,
-          ...layouts[i],
-        ]);
+        assert.deepEqual(JSON.parse(decodeURIComponent(r.hash.slice(8))), [seed, ...layouts[i]]);
         assert.equal(r.shore.near, 340);
         assert.equal(r.shore.far, 660);
         if (r.shore.walkEnd)
-          assert.equal(
-            r.shore.walkEnd,
-            340 + match(arm, /^(?:cap|lip)(1|4|6|8|12)$/),
-          );
-        assert.deepEqual(
-          r.geometry,
-          expected(arm, generateTerrain(seed, 320, 320), seed),
-        );
+          assert.equal(r.shore.walkEnd, 340 + match(arm, /^(?:cap|lip)(1|4|6|8|12)$/));
+        assert.deepEqual(r.geometry, expected(arm, generateTerrain(seed, 320, 320), seed));
         if (arm === "freight") {
           const modified = [0, 4, 5].includes(i);
           data.altered += +modified;
@@ -197,8 +177,7 @@ try {
             if (modified) {
               if (previous.includes(room)) ref = "wide16-regression";
               else if (scheduled.slice(0, 21).includes(room)) ref = "wide16";
-              else if ([8801, 23342, 30974].includes(room))
-                ref = "wide16-pressure";
+              else if ([8801, 23342, 30974].includes(room)) ref = "wide16-pressure";
             } else
               ref = previous.includes(room)
                 ? "control-regression"
@@ -206,9 +185,7 @@ try {
                   ? "control"
                   : "control-extra";
             if (ref) {
-              const earlier = JSON.parse(
-                gunzipSync(read(root, ref, room + ".json.gz")),
-              ).rows[i];
+              const earlier = JSON.parse(gunzipSync(read(root, ref, room + ".json.gz"))).rows[i];
               if (earlier) {
                 assert.deepEqual(normalize(r), normalize(earlier));
                 data.common++;
@@ -217,7 +194,9 @@ try {
           }
         }
         assert.equal(r.wpm.length, 6);
-        r.wpm.forEach((v, j) => assert(Math.abs(v - speeds[j]) < 1e-10));
+        r.wpm.forEach((v, j) => {
+          assert(Math.abs(v - speeds[j]) < 1e-10);
+        });
         for (const d of r.draws) {
           const { seconds, corrections } = typingTime(
             d.phrase,
@@ -226,10 +205,7 @@ try {
           );
           assert.equal(d.tick % 6, 0);
           assert.equal(corrections, d.corrections);
-          assert.equal(
-            d.due,
-            d.tick + Math.ceil(seconds / Math.fround(1 / 120)),
-          );
+          assert.equal(d.due, d.tick + Math.ceil(seconds / Math.fround(1 / 120)));
           if (d.submitted !== undefined) {
             assert.equal(d.submitted, Math.ceil(d.due / 6) * 6);
             data.submitted++;
@@ -237,12 +213,7 @@ try {
           if (d.accepted) {
             const p = d.placed;
             assert(p);
-            assert(
-              Number.isFinite(p.x) &&
-                Number.isFinite(p.y) &&
-                p.w > 0 &&
-                p.h > 0,
-            );
+            assert(Number.isFinite(p.x) && Number.isFinite(p.y) && p.w > 0 && p.h > 0);
             if (p.fixed && p.x - p.w / 2 < 660) {
               assert.equal(d.pressure.length, 6);
               data.pressure++;
@@ -261,18 +232,14 @@ try {
             room,
             i + 1,
             ...r.racers.flatMap((p, j) =>
-              p.finish === null
-                ? [[j + 1, ...p.at.map(Math.round), p.assists]]
-                : [],
+              p.finish === null ? [[j + 1, ...p.at.map(Math.round), p.assists]] : [],
             ),
           ]);
         }
         for (const [seat, p] of r.racers.entries()) {
           assert.deepEqual(
             p.built,
-            r.draws
-              .filter((d) => d.seat === seat && d.accepted)
-              .map((d) => d.placed.name),
+            r.draws.filter((d) => d.seat === seat && d.accepted).map((d) => d.placed.name),
           );
           assert.equal(p.assists, p.credits.at(-1)[1].length);
           assert.equal(p.credits[0][4], r.geometry.start.x);
@@ -290,12 +257,9 @@ try {
             data.overhang++;
             if (g && ["surf", "ferry"].includes(tool)) data.graceToolSteps++;
           }
-          for (const [tick, x, y, g, role, oldCredit, newCredit] of p.bankUse ??
-            []) {
+          for (const [tick, x, y, g, role, oldCredit, newCredit] of p.bankUse ?? []) {
             assert(
-              x > 340 &&
-                x <= Math.max(340 + measureWindow, r.shore.walkEnd ?? 340) &&
-                y > 288,
+              x > 340 && x <= Math.max(340 + measureWindow, r.shore.walkEnd ?? 340) && y > 288,
             );
             assert(["surf", "ferry"].includes(role) && typeof g === "boolean");
             assert([0, 1].includes(newCredit - oldCredit));
@@ -304,11 +268,7 @@ try {
             data.water[2] += newCredit - oldCredit;
             data.water[3] += g ? newCredit - oldCredit : 0;
             if (newCredit > oldCredit)
-              assert(
-                p.credits.some(
-                  ([t, ids]) => tick === t && ids.length >= newCredit,
-                ),
-              );
+              assert(p.credits.some(([t, ids]) => tick === t && ids.length >= newCredit));
             const frame = p.inlet?.find((t) => t[0] === tick);
             if (frame) {
               assert.deepEqual(frame.slice(1, 3), [x, y]);
@@ -316,27 +276,15 @@ try {
             }
           }
           if (p.finish !== null) {
-            assert(
-              p.finish >= 1 &&
-                p.finish <= r.ticks &&
-                p.assists >= 3 &&
-                p.farTick,
-            );
+            assert(p.finish >= 1 && p.finish <= r.ticks && p.assists >= 3 && p.farTick);
             data.finishes++;
             data.after45 += Number(p.finish > 5400);
-            data.ties += r.racers
-              .slice(seat + 1)
-              .filter((v) => v.finish === p.finish).length;
+            data.ties += r.racers.slice(seat + 1).filter((v) => v.finish === p.finish).length;
           }
           if (r.censored) continue;
           assert.notEqual(p.finish, null);
-          totals[seat] +=
-            r.racers.filter((q) => q.finish > p.finish).length +
-            Number(i === seat);
-          assert.equal(
-            r.scores[seat],
-            totals[seat] - (m.rows[i - 1]?.totals[seat] ?? 0),
-          );
+          totals[seat] += r.racers.filter((q) => q.finish > p.finish).length + Number(i === seat);
+          assert.equal(r.scores[seat], totals[seat] - (m.rows[i - 1]?.totals[seat] ?? 0));
           assert.equal(r.totals[seat], totals[seat]);
         }
       }
@@ -357,9 +305,7 @@ try {
     out,
     "{\n" +
       Object.entries(report)
-        .map(
-          ([key, v]) => "  " + JSON.stringify(key) + ": " + JSON.stringify(v),
-        )
+        .map(([key, v]) => "  " + JSON.stringify(key) + ": " + JSON.stringify(v))
         .join(",\n") +
       "\n}\n",
   );

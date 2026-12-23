@@ -1,8 +1,18 @@
 import { createServer } from "vite";
+
+// Keep the original observer startup order.
+
 import assert from "node:assert/strict";
+
+// Initialize physics in its original position.
+
 import R from "@dimforge/rapier2d-deterministic-compat";
-import { writeFileSync, mkdirSync } from "node:fs";
+
+// Keep file access after the original engine imports.
+
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+
 const [out, startArg = "290"] = process.argv.slice(2);
 const left = Number(startArg);
 assert([280, 290, 340].includes(left));
@@ -29,10 +39,7 @@ const srv = await createServer({
           "return { sections, creek, solids };",
           "if(globalThis.offset.solid && (!globalThis.offset.freight || [0,4,5].includes(index)))solids.push({...globalThis.offset.solid}); return { sections, creek, solids };",
         );
-        patch(
-          "start: { x: near - 205,",
-          "start: { x: globalThis.offset.x??(near - 205),",
-        );
+        patch("start: { x: near - 205,", "start: { x: globalThis.offset.x??(near - 205),");
         return code;
       },
     },
@@ -41,17 +48,8 @@ const srv = await createServer({
 try {
   await R.init();
   const load = (n) => srv.ssrLoadModule("/src/games/edition/" + n + ".ts");
-  const {
-    river,
-    courseBounds,
-    jumpSpeed,
-    walkSpeed,
-    bank,
-    water,
-    riverbed,
-    gravity,
-    gap,
-  } = await load("river");
+  const { river, courseBounds, jumpSpeed, walkSpeed, bank, water, riverbed, gravity, gap } =
+    await load("river");
   const { openRace } = await load("raceLink");
   const { cpuCourse } = await load("cpuCourses");
   const { makerWords, coursePiece } = await load("words");
@@ -100,9 +98,7 @@ try {
     // Flat water, unboosted walking speed, full 10-tick grace and both capsule radii.
     const reach =
       walkSpeed *
-        ((jumpSpeed + Math.sqrt(jumpSpeed ** 2 + 2 * gravity * sill)) /
-          gravity +
-          10 / 120) +
+        ((jumpSpeed + Math.sqrt(jumpSpeed ** 2 + 2 * gravity * sill)) / gravity + 10 / 120) +
       28;
     assert(reach < gap - width);
     const rec = {
@@ -120,15 +116,7 @@ try {
     const shapes = new Set();
     for (let seed = 0; seed < 126; seed++) {
       const maker = seed % 6,
-        scene = river(
-          undefined,
-          undefined,
-          () => {},
-          courseBounds,
-          seed,
-          false,
-          7,
-        );
+        scene = river(undefined, undefined, () => {}, courseBounds, seed, false, 7);
       try {
         scene.lineUp();
         const hash = cpuCourse(maker, 0, seed).hash;
@@ -137,8 +125,7 @@ try {
           rec.refused.push([seed, hash]);
           continue;
         }
-        for (const item of makerWords(scene.props))
-          assert(scene.words.claim(maker, item));
+        for (const item of makerWords(scene.props)) assert(scene.words.claim(maker, item));
         const t = scene.terrain;
         assert.deepEqual(
           [t.near, t.far, t.start.x, t.start.y, water, riverbed],
@@ -151,10 +138,7 @@ try {
         if (hasCrate) {
           assert.equal(hasCrate[1], maker === 4 ? 250 : 242);
           const crate = coursePiece(hasCrate[0]);
-          assert.deepEqual(
-            [crate.w, crate.h, hasCrate[2] - crate.h / 2],
-            [38.5, 38.5, 281.5],
-          );
+          assert.deepEqual([crate.w, crate.h, hasCrate[2] - crate.h / 2], [38.5, 38.5, 281.5]);
           if (freight) assert(280 - hasCrate[1] - crate.w / 2 >= 10.75);
         }
         const added = !!solid && (!freight || !!hasCrate);
@@ -163,11 +147,7 @@ try {
           assert.deepEqual(t.path.solids.at(-1), solid);
           rec.crests++;
         }
-        shapes.add(
-          [maker, t.path.creek.right - t.path.creek.left, t.upperOffset].join(
-            ":",
-          ),
-        );
+        shapes.add([maker, t.path.creek.right - t.path.creek.left, t.upperOffset].join(":"));
         scene.startRace();
         rec.legal++;
         for (const r of scene.racers) {
@@ -180,22 +160,12 @@ try {
         scene.dispose();
       }
     }
-    console.log(
-      name,
-      rec.reach,
-      rec.legal,
-      rec.spawns,
-      rec.refused.length,
-      rec.crests,
-    );
+    console.log(name, rec.reach, rec.legal, rec.spawns, rec.refused.length, rec.crests);
     assert.equal(shapes.size, 126);
     assert.equal(rec.legal, 126);
     result.push(rec);
   }
-  writeFileSync(
-    join(out, "layout" + left + ".json"),
-    JSON.stringify(result, null, 2),
-  );
+  writeFileSync(join(out, "layout" + left + ".json"), JSON.stringify(result, null, 2));
 } finally {
   await srv.close();
 }

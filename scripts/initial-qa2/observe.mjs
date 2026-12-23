@@ -2,9 +2,13 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
+
+// Keep path resolution after the archive reader.
+
 import { join } from "node:path";
 import { chromium } from "playwright";
 import { build, preview } from "vite";
+
 const [out, roomArg = "48116", focusArg = "4"] = process.argv.slice(2);
 const room = +roomArg,
   focus = +focusArg;
@@ -18,8 +22,7 @@ const logs = {
   errors: [],
   completed: [],
 };
-const save = () =>
-  writeFileSync(join(out, room + ".json.gz"), gzipSync(JSON.stringify(logs)));
+const save = () => writeFileSync(join(out, room + ".json.gz"), gzipSync(JSON.stringify(logs)));
 function observe(source, id) {
   const after = (key, extra) => {
     assert.equal(source.split(key).length, 2, key);
@@ -116,8 +119,7 @@ try {
     else logs.observed = r;
     save();
     console.log(r.maker, r.ticks, r.finish);
-    if ((r.active && r.ticks >= 14400) || (r.maker === 5 && r.completed))
-      finish();
+    if ((r.active && r.ticks >= 14400) || (r.maker === 5 && r.completed)) finish();
   });
   await page.goto(srv.resolvedUrls.local[0]);
   await page.waitForSelector("#demo");
@@ -135,8 +137,7 @@ try {
   logs.lastClock = await page.innerText("time");
   logs.cards = await page.locator("section article").allInnerTexts();
   save();
-  if (logs.observed?.ticks === 14400)
-    await page.screenshot({ path: join(out, room + ".png") });
+  if (logs.observed?.ticks === 14400) await page.screenshot({ path: join(out, room + ".png") });
 } finally {
   await browser.close();
   await srv.close();

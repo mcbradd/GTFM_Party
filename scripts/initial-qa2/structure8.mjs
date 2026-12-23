@@ -1,9 +1,16 @@
 import assert from "node:assert/strict";
+
+// Initialize physics in its original position.
+
 import R from "@dimforge/rapier2d-deterministic-compat";
 import { createServer } from "vite";
+
+// Preserve the original subprocess initialization order.
+
 import { execFileSync } from "node:child_process";
-import { writeFileSync, mkdirSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+
 const out = process.argv[2];
 mkdirSync(out, { recursive: true });
 const git = (...a) => execFileSync("git", a, { encoding: "utf8" }).trim();
@@ -40,8 +47,7 @@ try {
   await R.init();
   const load = (n) => srv.ssrLoadModule("/src/games/edition/" + n + ".ts");
   const { generateTerrain } = await load("terrain");
-  const { river, courseBounds, bank, water, riverbed, gap } =
-    await load("river");
+  const { river, courseBounds, bank, water, riverbed, gap } = await load("river");
   const { cpuCourse } = await load("cpuCourses");
   const { openRace, parcelClear, courseHash, replayGeneration, replayProfile } =
     await load("raceLink");
@@ -72,11 +78,7 @@ try {
       if (d >= 0) distance = Math.min(d, distance);
     });
     if (top === undefined) assert(distance > 64);
-    else
-      assert(
-        Math.abs(distance + 260 - top) < 0.01,
-        JSON.stringify({ x, top, distance }),
-      );
+    else assert(Math.abs(distance + 260 - top) < 0.01, JSON.stringify({ x, top, distance }));
     summary.footRays++;
   }
   for (let seed = 0; seed < 126; seed++) {
@@ -91,42 +93,19 @@ try {
     assert.deepEqual(snap(live), expected);
     assert.deepEqual(archive.path, previous.path);
     assert.equal(archive.upperOffset, 0);
-    assert.equal(
-      live.upperOffset,
-      [0, 92, 116][(Math.floor(seed / 6) + seed) % 3],
-    );
+    assert.equal(live.upperOffset, [0, 92, 116][(Math.floor(seed / 6) + seed) % 3]);
     assert.equal(archive.shelves.find((s) => s.kind === "viaduct").width, 368);
     assert.equal(live.shelves.find((s) => s.kind === "viaduct").width, 608);
-    assert.deepEqual(
-      [live.near, live.far, live.start.x, live.start.y],
-      [340, 660, 135, 294],
-    );
+    assert.deepEqual([live.near, live.far, live.start.x, live.start.y], [340, 660, 135, 294]);
     assert.equal(live.jumpAhead(240, 320, 1), false);
-    const shape = [
-      index,
-      live.path.creek.right - live.path.creek.left,
-      live.upperOffset,
-    ].join("/");
+    const shape = [index, live.path.creek.right - live.path.creek.left, live.upperOffset].join("/");
     shapes.add(shape);
     const sky = airspace(live, courseBounds, 320, 376),
       oldSky = airspace(previous, courseBounds, 320, 376);
     for (const x of [276, 281, 288, 310, 339, 341]) {
-      const hit = sky.castLine(
-          { x, y: 300 },
-          { x, y: 330 },
-          [],
-          false,
-          1 / 120,
-        ),
-        oldHit = oldSky.castLine(
-          { x, y: 300 },
-          { x, y: 330 },
-          [],
-          false,
-          1 / 120,
-        );
-      if (x > 340 || !added || x <= 280 || oldHit?.point.y <= 304)
-        assert.deepEqual(hit, oldHit);
+      const hit = sky.castLine({ x, y: 300 }, { x, y: 330 }, [], false, 1 / 120),
+        oldHit = oldSky.castLine({ x, y: 300 }, { x, y: 330 }, [], false, 1 / 120);
+      if (x > 340 || !added || x <= 280 || oldHit?.point.y <= 304) assert.deepEqual(hit, oldHit);
       else
         assert(
           Math.abs(hit.point.y - (added && x > 280 ? 304 : 320)) < 0.005,
@@ -137,10 +116,7 @@ try {
         !(added && x + 14 > 280 && x - 14 < 340),
       );
     }
-    for (const y of [
-      320,
-      ...live.shelves.filter((p) => p.kind === "viaduct").map((p) => p.y),
-    ]) {
+    for (const y of [320, ...live.shelves.filter((p) => p.kind === "viaduct").map((p) => p.y)]) {
       assert.deepEqual(millGrips(live, y), millGrips(previous, y));
       summary.gripChecks++;
     }
@@ -192,14 +168,7 @@ try {
         const body = new R.Capsule(10, 14);
         const stoneShape = new R.Cuboid(30, 8);
         for (const x of [264, 281, 288, 310, 339]) {
-          const touch = body.contactShape(
-            { x, y: 279.5 },
-            0,
-            stoneShape,
-            { x: 310, y: 312 },
-            0,
-            0,
-          );
+          const touch = body.contactShape({ x, y: 279.5 }, 0, stoneShape, { x: 310, y: 312 }, 0, 0);
           assert(!touch || touch.distance >= 0);
         }
         summary.bare++;
@@ -237,10 +206,7 @@ try {
   for (const v of [0, 1, 2, 3, 9, 10, 18])
     assert.equal(replayGeneration("#race=" + v + ".%5B%5D"), undefined);
   console.log(summary);
-  writeFileSync(
-    join(out, "structure8.json"),
-    JSON.stringify(summary, null, 2) + "\n",
-  );
+  writeFileSync(join(out, "structure8.json"), JSON.stringify(summary, null, 2) + "\n");
 } finally {
   await srv.close();
 }
