@@ -246,3 +246,18 @@ test("G02a expired builds are refused privately once without stalling fresh inpu
   assert.equal(accept(delayed, encode(delayed, build), () => {})?.seq, 2);
   assert.equal(eventSender(binding, 0xffff_ffff)(frame, keys), undefined);
 });
+
+test("G02b Sandbox accepts the 128-character list editor but Race retains its shorter limit", () => {
+  const sandbox = { ...binding, mode: "Sandbox" as const, game: "0021" };
+  const encode = eventSender(sandbox);
+  const receive = eventReceiver(sandbox);
+  const phrase = "red tiny light crate, green tiny light crate, blue tiny light crate";
+  for (const word of [phrase, "a".repeat(128)]) {
+    const request = ["buildCrossing", frame.round, word];
+    const wire = encode(frame, request);
+    assert(wire);
+    assert(receive(frame, wire, (_seat, packet) => assert.deepEqual(packet, request)));
+    assert.equal(eventSender(binding)(frame, request), undefined);
+  }
+  assert.equal(encode(frame, ["buildCrossing", frame.round, "a".repeat(129)]), undefined);
+});
