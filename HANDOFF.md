@@ -4,7 +4,7 @@
 
 ## Issue 3 • J11–12 real wall
 
-Integration owns the J10 release paths and scripts/maker-online.mjs on the same branch. A recurring jump exploit needs a permanent check on live course geometry. Require the six-seat wall test before deployment. Use CHECK_WALL=1 in a separate unedited room after deployment. Compare ordinary walking, holding and repeated presses on the same wall without a spring. Preserve regular match and disputed-print checks.
+Integration owns the J10 release paths, scripts/studio/wallSample.ts, tests/unit/studio/wallSample.test.ts and scripts/maker-online.mjs on the same branch. A recurring jump exploit needs a permanent check on live course geometry. Require the six-seat wall test before deployment. Use CHECK_WALL=1 in a separate unedited room after deployment. Compare ordinary walking, holding and repeated presses on the same wall without a spring. Preserve regular match and disputed-print checks.
 
 ## Issue 3 • Pin Ferry shortcut and single-jump regression
 
