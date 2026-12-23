@@ -39,7 +39,10 @@ test("G17 no ghost copy or stale holder survives departure and seat reuse", () =
 test("H09 concurrent grabs keep one owner per crate in creation order", () => {
   const competing = holding.with(4, "P5 · 1 made\nF Drop 2");
   const both = { loose: [3, 4, 5, 6], holders: [2, 5] };
-  assert.deepEqual(sandboxWorld(both, competing, 6), [[2, 1], [5, 2]]);
+  assert.deepEqual(sandboxWorld(both, competing, 6), [
+    [2, 1],
+    [5, 2],
+  ]);
   assert.throws(() => sandboxWorld(both, competing.with(4, "P5 · 1 made\nF Drop 1"), 6));
   assert.throws(() => sandboxWorld({ ...both, loose: [4, 3, 5, 6] }, competing, 6));
 });
