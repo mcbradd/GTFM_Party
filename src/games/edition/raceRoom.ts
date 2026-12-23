@@ -75,13 +75,13 @@ export function raceRoom(
     <form>
       <div class="raceChoices">
         <h3>Play a race</h3>
-        <p>Type a different tool for the hill, lake and cliff.</p>
+        <p>Type a different tool for the hill, lake and cliff. Use your own gear to earn each crossing.</p>
         <div class="homeActions">
           <button type="button">Host a match</button>
           <button type="button" id="soloRace">Solo</button>
           <button type="button" id="demo">Demo</button>
         </div>
-        <p class="homeNote">1–6 players · 6 rounds. CPUs fill empty seats. First finish starts the countdown.</p>
+        <p class="homeNote">1–6 players · 6 rounds. CPUs fill empty seats. If the first racer finishes in 25 seconds, you get 25 more. Ties share places. No points.</p>
       </div>
       <div class="homeJoin">
         <h3>Join friends</h3>
@@ -89,7 +89,7 @@ export function raceRoom(
         <span class="joinRoom"><input aria-label="Room code" maxlength="6" placeholder="Code" required pattern="[A-Za-z]{6}|[0-9]{4}"
           title="4 digits for Sandbox or 6 letters for a match" autocapitalize="characters" spellcheck="false" autocomplete="off">
         <button>Join</button><button type="submit" id="watchRoom" formnovalidate>Watch</button></span>
-        <p class="homeNote">Watch friends here or choose Demo to watch six CPUs.</p>
+        <p class="homeNote">Watch a friend’s race or choose Demo to watch six CPUs. Camera icons mark the racers in view.</p>
       </div>
       <div class="homeExplore">
         <h3>Explore</h3>
@@ -282,7 +282,7 @@ export function raceRoom(
     return takeMapSeed({ replay, route: routeIndex >= 0 ? legacyRoomMap(seed) : undefined });
   }
   function local(humans: number[]) {
-    if (active || closed) return;
+    if (active || closed || peer) return;
     const settings = panel.read(replay === undefined);
     if (!settings) return;
     seed = Math.floor(Math.random() * 65536);
@@ -315,6 +315,7 @@ export function raceRoom(
     launch(humans, settings);
   };
   function connect(code: string, host: boolean, attempt = 0) {
+    if (closed || active || (peer && !attempt)) return;
     const sandbox = /^[0-9]{4}$/.test(code);
     sandboxCode = sandbox ? code : undefined;
     const key = !host && !sandbox && !watching ? matchingSeatKey(code) : undefined;
@@ -631,6 +632,7 @@ export function raceRoom(
   };
   form.onsubmit = (e) => {
     e.preventDefault();
+    if (active || closed || peer) return;
     const code = input.value.toUpperCase();
     watching = (e.submitter as HTMLButtonElement | null)?.id === "watchRoom";
     if (watching && !/^[A-Z]{6}$/.test(code)) {

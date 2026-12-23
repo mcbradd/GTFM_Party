@@ -85,11 +85,11 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
   function followDemo(scene: ReturnType<typeof river>, space: DOMRect, dt: number) {
     const flag = scene.flag;
     const distance = (p: Point) => Math.hypot(p.x - flag.x, p.y - flag.y);
-    const leaders = scene.racers
-      .filter((r) => !r.finished)
-      .map((r) => r.body.translation())
-      .sort((a, b) => distance(a) - distance(b))
+    const subjects = scene.racers.flatMap((r, seat) =>
+      r.finished ? [] : [{ seat, point: r.body.translation() }])
+      .sort((a, b) => distance(a.point) - distance(b.point))
       .slice(0, 3);
+    const leaders = subjects.map(({ point }) => point);
     if (!leaders.length || !space.width || !space.height) return;
 
     // Give the map a fixed strip on the right, independent of the pack's shape.
@@ -106,6 +106,7 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
     zoom = frame.scale / unit;
     x = frame.x + (box.left + box.width / 2 - space.left - width / 2) / frame.scale;
     y = frame.y + (box.top + box.height / 2 - centerY) / frame.scale;
+    return subjects.map(({ seat }) => seat);
   }
   function mapLeft(space: DOMRect) {
     return space.right - (strip.left + strip.width + strip.gutter) * overviewScale();

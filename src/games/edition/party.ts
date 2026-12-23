@@ -3826,7 +3826,16 @@ export async function play(options: PartyOptions = {}) {
     const density = frameWorld();
     const raceSpace = following && room && !sandbox ? hudSpace.getBoundingClientRect() : undefined;
     const demoSpace = demo ? raceSpace : undefined;
-    if (demoSpace) view.followDemo(scene, demoSpace, dt);
+    if (demo) {
+      const framed = demoSpace ? view.followDemo(scene, demoSpace, dt) : undefined;
+      for (const { card, i } of seats) {
+        const visible = framed?.includes(i) ?? false;
+        if (visible === card.hasAttribute("data-camera")) continue;
+        card.toggleAttribute("data-camera", visible);
+        if (visible) card.title = "Camera · P" + (i + 1) + " · " + names[i];
+        else card.removeAttribute("title");
+      }
+    }
     else if (following) view.follow(scene.racers[viewedSeat()].body.translation(), raceSpace);
     // In portrait the status message sits above the race. Keep badges and the map below it.
     const hudBottom = raceSpace?.top ?? hudEdge();

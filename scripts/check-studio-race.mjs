@@ -28,7 +28,7 @@ try {
   assert.ok(await room.isVisible(), "Solo replaced an opening room");
   assert.ok(await room.locator("form").isHidden());
   for (const action of ["host", "join", "watch"]) {
-    await page.goto(new URL("?online&action=" + action + "&code=abcdEF", site).href);
+    await page.goto(new URL(`?online&action=${action}&code=abcdEF`, site).href);
     await room.waitFor();
     assert.ok(await room.locator("form").isHidden(), action);
     assert.match(await room.innerText(), /Connecting/);
