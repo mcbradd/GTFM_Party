@@ -10,7 +10,7 @@ const server = await createServer({
   appType: "custom",
 });
 try {
-  const { river, courseBounds, bank } = await server.ssrLoadModule("/src/games/edition/river.ts");
+  const { river, courseBounds, bank, jumpSpeed } = await server.ssrLoadModule("/src/games/edition/river.ts");
   // This map has an open left margin, a quay grip and a midstream
   // trestle, the contacts used by the isolated aircraft and line tests.
   const start = (seed = 135, generation = 10) => {
@@ -146,7 +146,7 @@ try {
     assert.ok(s.racers.every(r => !r.mode));
     s.dispose();
   }
-  const { airspace, ascent, hasGrip } = await server.ssrLoadModule("/src/games/edition/airspace.ts");
+  const { airspace, ascent } = await server.ssrLoadModule("/src/games/edition/airspace.ts");
   const { galleryStep } = await server.ssrLoadModule("/src/games/edition/millRoute.ts");
   const { coursePiece } = await server.ssrLoadModule("/src/games/edition/words.ts");
   // On seed 113910 P4 landed with the capsule supported just past the
@@ -230,7 +230,7 @@ try {
     assert.ok(s.buildCrossing(0, "grappling gun"));
     const tick = (action = {}) => s.race(s.racers.map((_, i) => i ? idle : { ...idle, ...action }));
     for (let i = 0; i < 12; i++) tick();
-    tick({ jump: true });
+    tick({ fly: true });
     assert.ok(r.tether && !r.tether.hit, "Line must travel before attachment");
     for (let i = 0; i < 12 && !r.tether?.hit; i++) tick();
     assert.ok(r.tether?.hit?.item === nearest, "Line must attach to the first solid");
@@ -243,7 +243,7 @@ try {
     const s = start();
     const r = s.racers[0];
     r.body.setTranslation({ x: -425, y: bank - 24 }, true);
-    const tick = (jump = false) => s.race(s.racers.map((_, i) => ({ ...idle, jump: !i && jump })));
+    const tick = (fly = false) => s.race(s.racers.map((_, i) => ({ ...idle, fly: !i && fly })));
     assert.ok(s.buildCrossing(0, "rope gun"));
     for (let i = 0; i < 12; i++) tick();
     tick(true);
@@ -281,17 +281,17 @@ try {
     const s = start();
     const top = s.terrain.shelves.find(p=>p.kind==="viaduct").y;
     for (const r of s.racers) r.body.setTranslation({ x: s.terrain.mill + 298, y: bank - 24 }, true);
-    const tick = (jump = false) => s.race(s.racers.map(() => ({ ...idle, jump })));
+    const tick = (fly = false) => s.race(s.racers.map(() => ({ ...idle, fly })));
     assert.ok(s.buildCrossing(5, "grappling gun", true));
     for (let i = 0; i < 12; i++) tick();
     assert.deepEqual(s.racers.map(r => !!r.rig), [false,false,false,false,false,true]);
-    s.race(s.racers.map((_, i) => ({ ...idle, jump: i === 5 })));
+    s.race(s.racers.map((_, i) => ({ ...idle, fly: i === 5 })));
     for (let i = 0; i < 240; i++) tick();
     assert.equal(s.ropes.length, 1);
     assert.ok(!s.racers[5].rig && !s.racers[5].tether);
     for (const alias of ["grappling hook", "grapnel", "climbing rope", "rope gun", "harpoon gun", "speargun"])
       assert.equal(s.buildCrossing(0, alias, true), false, alias);
-    s.race(s.racers.map((_,i)=>({...idle,jump:i!==5})));
+    s.race(s.racers.map((_,i)=>({...idle,fly:i!==5})));
     assert.ok(s.racers.slice(0, 5).every(r => r.tether?.hit === s.ropes[0].hit));
     assert.ok(!s.racers[5].tether);
     for (let i = 0; i < 240; i++) tick();
@@ -351,7 +351,7 @@ try {
 
     const r = s.racers[0];
     r.body.setTranslation({ x: s.terrain.mill + 298, y: bank - 24 }, true);
-    const tick = (jump = false) => s.race(s.racers.map((_,i) => ({ ...idle, jump: !i && jump })));
+    const tick = (fly = false) => s.race(s.racers.map((_,i) => ({ ...idle, fly: !i && fly })));
     assert.ok(s.buildCrossing(0, "equip fan", true));
     for (let i=0;i<12;i++) tick();
     tick(true);
@@ -379,15 +379,23 @@ try {
       s.race(s.racers.map((_, seat) => ({ ...idle, vertical: -1, jump: i % 12 === seat })));
       assert.ok(s.racers.every(r => !r.rising && !r.tether && r.rested === bank));
     }
+    air.body.setTranslation({ x: s.terrain.mill + 350, y: bank - 24 }, true);
     assert.ok(s.buildCrossing(0, "equip gloves"));
+    assert.ok(s.buildCrossing(1, "equip steps"));
     for (let i = 0; i < 120; i++) s.race(s.racers.map(() => idle));
-    s.race(s.racers.map(() => ({ ...idle, jump: true })));
-    assert.equal(pier.rising?.item, s.buildsBySeat[0][0]);
-    const landing = pier.rising.hook.y + 24;
-    for (let i = 0; i < 480; i++) s.race(s.racers.map(() => ({ ...idle, vertical: -1 })));
-    assert.equal(pier.rested, landing, "Spent gloves cannot climb a second pier");
-    assert.ok(!pier.rising);
-    assert.equal(s.buildCrossing(4, "climbing chalk", true), false, "Grip claim survives consumption");
+    assert(pier.tools.has("climb") && air.tools.has("step"));
+    for (let mask = 0; mask < 8; mask++) {
+      for (let i = 0; i < 120; i++) {
+        s.race(s.racers.map(() => ({
+          ...idle, vertical: -1, jump: !!(mask & 1) && i % 12 === 0,
+          fly: !!(mask & 2), use: !!(mask & 4) && i % 12 === 0,
+        })));
+        for (const r of [pier, air])
+          assert(!r.rising && !r.tether && !r.assists.size && r.rested === bank,
+            "Gloves and steps cannot carry a racer up a wall");
+      }
+    }
+    assert.equal(s.buildCrossing(4, "climbing chalk", true), false, "Grip claim survives retirement");
     s.dispose();
   }
   // All six touch a maker's bag at once. Exact ties stay open. Move
@@ -407,20 +415,16 @@ try {
     const winner = s.racers[5];
     assert.ok(bag.spent && winner.chalk?.item === bag && winner.chalk.doses === 1);
     for (let i = 0; i < 5; i++) move(i, 0);
-    tick({ jump: true, vertical: -1 });
-    assert.ok(winner.rising?.item === bag && !winner.chalk);
-    assert.ok(hasGrip(s.terrain, winner.body.translation(), winner.rising.hook));
-    for (let i = 0; i < 360; i++) tick({ vertical: -1 });
-    const landing = s.terrain.shelves.find(p => p.kind === "viaduct").y;
-    assert.equal(winner.rested, landing);
-    tick();
-    tick({ jump: true, vertical: -1 });
-    assert.ok(!winner.rising && !winner.assists.size, "Maker gear cannot give personal credit or another launch");
+    for (let i = 0; i < 360; i++) {
+      tick({ jump: i % 24 === 0, vertical: -1, fly: i % 2 === 1, use: i % 12 === 1 });
+      assert(!winner.rising && !winner.assists.size && winner.rested === bank,
+        "Maker gear cannot give wall lift or personal credit");
+    }
+    assert(winner.chalk?.item === bag && bag.spent);
     assert.ok(s.racers.slice(0, 5).every(r => !r.chalk && !r.usedPickups.has(bag)));
     s.dispose();
   }
-  // Private chalk cannot climb through an opening. A real start spends
-  // the only use even if the same racer falls back onto the original bag.
+  // Carrying private chalk grants no new action on a pier or in free air.
   {
     const s = start();
     const r = s.racers[0];
@@ -438,13 +442,12 @@ try {
     assert.ok(!r.rising && r.chalk, "Open air gives no grip");
     for (let i = 0; i < 120; i++) tick();
     r.body.setTranslation({ x, y: bank - 24 }, true);
-    tick(jump);
-    assert.ok(r.rising?.item === bag && !r.chalk && r.assists.size === 1);
-    for (let i = 0; i < 20; i++) tick({ vertical: -1 });
-    for (let i = 0; i < 120; i++) tick();
-    assert.ok(!r.rising && !r.chalk && r.rested === bank && r.grace);
-    tick(jump);
-    assert.ok(!r.rising && !r.chalk, "Falling back onto spent chalk cannot restore it");
+    for (const action of [jump, { fly: true, vertical: -1 }, { use: true, vertical: -1 }]) {
+      tick(action);
+      assert(!r.rising && r.chalk?.item === bag && !r.assists.size);
+      for (let i = 0; i < 120; i++) tick({ vertical: -1 });
+      assert(!r.rising && r.rested === bank && s.launchReady(r, r.body.translation()));
+    }
     s.dispose();
   }
   // An owner within ordinary action reach does not outrank actual contact.
@@ -461,8 +464,7 @@ try {
     assert.ok(other.chalk?.item === bag && !owner.chalk && bag.spent);
     s.dispose();
   }
-  // Press during the landing grace window. Keep the one input buffered
-  // until the actual deck, then spend the bag on that supported pier.
+  // Neither early presses nor a real landing revive chalk after a fan ride.
   {
     const s = start(0);
     const r = s.racers[0];
@@ -473,15 +475,27 @@ try {
     const tick = (action = {}) => s.race(s.racers.map((_, i) => i ? idle : { ...idle, ...action }));
     for (let i = 0; i < 12; i++) tick();
     assert.ok(r.chalk && r.tools.has("fan"));
-    tick({ jump: true });
+    tick({ fly: true });
     assert.equal(r.rising?.tool, "fan");
-    for (let i = 0; i < 240 && (r.rising || !r.grace); i++) tick();
-    assert.ok(r.grace && !s.launchReady(r, r.body.translation()), "Expected a pre-landing grace tick");
+    const deck = s.terrain.shelves.find(p => p.kind === "viaduct").y;
+    const gap = () => deck - (r.body.translation().y + 24);
+    for (let i = 0; i < 240 && (r.rising || r.body.linvel().y <= 0 || gap() > 5); i++) tick();
+    assert(gap() > 2 && gap() <= 5 && !s.launchReady(r, r.body.translation()),
+      "The feet must still be above the next deck when the press arrives");
     tick({ jump: true, vertical: -1 });
     assert.ok(!r.rising && r.chalk, "An early press cannot spend chalk in midair");
-    for (let i = 0; i < 12 && !r.rising; i++) tick({ vertical: -1 });
-    assert.ok(r.rising?.item.climbingChalk && !r.chalk);
-    assert.equal(r.rested, s.terrain.shelves.find(p => p.kind === "viaduct").y);
+    let jumped = false;
+    for (let i = 0; i < 120; i++) {
+      const clearance = gap();
+      tick({ vertical: -1, fly: true });
+      assert(!r.rising && r.chalk && !r.tools.has("fan"));
+      if (!jumped && r.body.linvel().y < 0) {
+        assert(Math.abs(clearance) < 1, "The ordinary jump buffer fired above the deck");
+        assert(r.body.linvel().y >= -jumpSpeed);
+        jumped = true;
+      }
+    }
+    assert(jumped, "Expected a single ordinary jump on touchdown");
     s.dispose();
   }
   // Press at the first possible grace tick, including the few frames
@@ -499,7 +513,7 @@ try {
       s.race(s.racers.map(r => ({
         ...idle,
         vertical: tick >= 12 && r.rested > s.terrain.base ? -1 : 0,
-        jump: tick >= 12 && !!r.grace && !r.rising && r.body.translation().y > s.terrain.base,
+        fly: tick >= 12 && !!r.grace && !r.rising && r.body.translation().y > s.terrain.base,
       })));
       for (const [i, r] of s.racers.entries()) {
         if (r.rising?.tick !== 1) continue;
@@ -512,6 +526,28 @@ try {
     assert.deepEqual(launches, tools.map(() => 1), "Each kit gives exactly one launch");
     const landing = s.terrain.shelves.find(p => p.kind === "viaduct").y;
     assert.ok(s.racers.every(r => r.assists.size === 1 && r.rested <= landing));
+    s.dispose();
+  }
+  // The unprefixed pickup stores fuel. Neither jumping from the bank
+  // nor holding the device control in open air can spend it.
+  {
+    const s = start();
+    const [r] = s.racers;
+    const tick = (action = {}) => s.race(s.racers.map((_, i) => i ? idle : { ...idle, ...action }));
+    r.body.setTranslation({ x: -425, y: bank - 24 }, true);
+    assert(s.buildCrossing(0, "jetpack"));
+    for (let i = 0; i < 12; i++) tick();
+    assert.equal(r.fuel.length, 1);
+    tick({ jump: true });
+    assert(r.body.linvel().y < 0 && !r.exhaust);
+    for (let i = 0; i < 25; i++) {
+      tick({ fly: true, jump: i % 4 === 0 });
+      assert.equal(r.fuel.length, 1, "Airborne fuel launch");
+    }
+    for (let i = 0; i < 120; i++) tick();
+    assert(s.launchReady(r, r.body.translation()));
+    tick({ fly: true });
+    assert(r.exhaust && !r.fuel.length && r.body.linvel().y < -800);
     s.dispose();
   }
   // Isolate contact at the truss, then clear sky off the starting bank.
@@ -539,7 +575,7 @@ try {
             : {
                 ...idle,
                 use: k === 4,
-                jump: k === 4 || k === 21,
+                fly: k === 4 || k === 21,
                 vertical: -1,
                 direction: k > 4 && x === 317 ? 1 : 0,
               },
@@ -559,9 +595,12 @@ try {
   const spans = ["plank", "equip wheel", "equip bike", "equip shoe", "equip ski", "equip brake"];
   const gear = ["equip paddle", "equip swimsuit", "equip boat", "equip pump", "equip mask", "equip tube"];
   const craft = ["plane", "helicopter", "blimp", "drone", "magic carpet", "ufo"];
-  const kits = ["equip gloves", "equip ball", "equip steps", "equip wing", "equip pole", "equip balloon"];
+  // Helicopter and drone reserve the fan action. Use a launcher for
+  // P1 on every run so ground and pilot routes face the same claims.
+  const kits = ["grappling gun", "equip spring", "equip rocket", "equip wing", "equip pole", "equip balloon"];
 
   const average = [];
+  let finishes = 0;
   for (const fly of [false, true]) {
     const results = [];
     for (let seed = 0; seed < 6; seed++) {
@@ -597,7 +636,7 @@ try {
             return { ...idle, use: !!r.target?.flying };
           }
           if (pilot && log[i] && own.length === 3) s.buildCrossing(i, kits[i]);
-          if (r.tether || r.rising) return r.rising?.tool === "climb" ? { ...idle, vertical: -1 } : idle;
+          if (r.tether || r.rising) return idle;
           const step = galleryStep(s, i);
           if (step) return { ...idle, direction: step.direction, jump: step.jump };
           // Land on the mill before turning toward the shorter summit ledges.
@@ -606,18 +645,22 @@ try {
           const near = Math.abs(aim - x) < 10;
           const creek = s.terrain.path.creek;
           const direction = near ? 0 : Math.sign(aim - x);
-          const jump =
-            (!!r.grace || (y > 330 && v.y >= -1 && Math.abs(x - creek.right) < 120)) &&
+          // Do not hold Jump while the buoyant kit is still keeping
+          // the feet off the bed. A held button generates no new edge.
+          const jump = y > bank && Math.abs(x - creek.right) < 120
+            ? s.canRecover(r, { x, y })
+            : !!r.grace &&
             (near ||
-              (y > 320 && Math.abs(x - creek.right) < 120) ||
               s.terrain.jumpAhead(x, y + 24, direction) ||
               (x > 270 && Math.abs(v.x) < 10));
-          return { ...idle, direction, jump, vertical: jump ? -1 : 0 };
+          const operate = jump && near && r.rested > s.terrain.base + 5;
+          return { ...idle, direction, jump: jump && !operate, fly: operate, vertical: jump ? -1 : 0 };
         });
         s.race(commands);
         if (times.every(Boolean)) break;
       }
       assert.ok(times.every(Boolean), JSON.stringify([seed,fly,times,s.racers.map(r=>[r.body.translation(),[...r.assists]])]));
+      finishes += times.length;
       assert.ok(
         rests.every((landings) => landings.size >= 6),
         "A racer bypassed the terrain",
@@ -632,7 +675,7 @@ try {
     const seconds = results.reduce((a, b) => a + b, 0) / results.length / 120;
     average.push(seconds);
     console.log(
-      fly ? "Diagonal flight then recovery" : "Ground and climbing",
+      fly ? "Diagonal flight then recovery" : "Ground and equipment",
       results.length,
       "finishes, mean",
       seconds.toFixed(2),
@@ -640,6 +683,8 @@ try {
     );
   }
   assert.ok(average[1] >= average[0] * 0.95, "Direct flight gained more than five percent");
+  assert.equal(finishes, 252);
+  console.log(finishes, "six-seat legacy finishes");
 } finally {
   await server.close();
 }
