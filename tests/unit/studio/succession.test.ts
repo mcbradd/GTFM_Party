@@ -238,3 +238,13 @@ test("G06d3a wrong term and repeated peer votes never release or amplify a split
   box.tick(13000);
   assert.deepEqual(events, ["stop"]);
 });
+
+test("G06d3 reserve one second for scheduling, teardown and the visible 13-second recap", () => {
+  const { box, events, almost, ready } = follower();
+  almost();
+  box.tick(11999);
+  assert.deepEqual(events, []);
+  box.tick(12000);
+  box.receive(wires[4], ready[4], 12001);
+  assert.deepEqual(events, ["stop"]);
+});
