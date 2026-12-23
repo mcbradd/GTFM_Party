@@ -23,6 +23,7 @@ import { acceptsNext } from "./admission";
 import { staleTicks, validMask } from "./online/events";
 import { mapSeedControls, planNextMap, takeMapSeed } from "./mapSeed";
 import { gameProduct, type PartyOptions, productFeatureUrl, productRevision } from "./product";
+import { recap, recapPanel } from "../../ui/recap";
 import { checkpoint, type RoundRecord, readMatch } from "./raceHistory";
 import {
   boundaryHint,
@@ -1661,6 +1662,11 @@ export async function play(options: PartyOptions = {}) {
           return state + " · " + built.length + " made · " + gear + ". " + action;
         },
         onSettled: resultAgreement,
+        stoppedRace(): HTMLElement {
+          const settled = rounds.length - Number(phase === "result" && !room?.settled);
+          const layout = opening && replayProfile(new URL(opening).hash) !== undefined ? opening : "";
+          return recapPanel(recap(layout, rounds.map((round) => round.finishes), settled));
+        },
         releaseInputs,
       })
     : undefined;

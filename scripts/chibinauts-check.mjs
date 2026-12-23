@@ -213,13 +213,13 @@ async function watchMatch() {
   await checkWatch(late);
   const returning = peers[0];
   await returning.reload({ waitUntil: "domcontentloaded" });
+  const resume = returning.getByRole("button", { name: "Resume", exact: true });
+  await resume.waitFor({ timeout: 15000 });
+  assert.match(await returning.innerText("#raceRoom output"), /CPU cover/);
+  await resume.click();
   await racing(returning);
   assert.equal(await returning.innerText("h1"), labels[1], "Rejoin must keep the original seat");
-  const field = returning.getByLabel("Your crossing");
-  const resume = returning.getByRole("button", { name: "Resume", exact: true });
-  await field.filter({ visible: true }).or(resume).first().waitFor({ timeout: 15000 });
-  if (await resume.isVisible()) await resume.click();
-  await field.waitFor();
+  await returning.getByLabel("Your crossing").waitFor();
   await build(returning, "wings");
 
   const all = [...racers, watcher, late];
