@@ -224,6 +224,56 @@ export async function ferryTrial(orders: readonly Arm[], reverse = false) {
   }
 }
 type Trial = Awaited<ReturnType<typeof ferryTrial>>;
+function verifyRoutes(row: Trial["rounds"][number]) {
+  const { arm, maker } = row;
+  const accepted = row.events.filter((e) => e.phase === "run" && e.reason === "accepted");
+  assert.deepEqual(
+    row.spent,
+    seats.map((i) => accepted.filter((e) => e.seat === i).length),
+  );
+  if (arm === "direct") {
+    for (const [i, tick] of row.ticks.entries()) {
+      assert(tick !== null && row.middle[i] && !row.boosted[i]);
+      const offset = (i + 6 - maker) % 6;
+      if (offset >= 4) continue;
+      const stop = row.post[i];
+      const turn = row.controls[i].find((c) => c.axis < 0);
+      assert(stop !== null && turn && turn.tick > stop, "Turned before touching the post");
+      assert.equal(
+        row.controls[i].some((c) => c.jump),
+        offset >= 2,
+      );
+    }
+    return;
+  }
+  if (arm !== "retreat" && arm !== "copy" && arm !== "without") return;
+  const rival = (maker + 1) % 6;
+  const purchases = [{ seat: rival, action: counter }];
+  if (arm !== "without") purchases.push({ seat: maker, action: second });
+  assert.deepEqual(
+    accepted.map(({ seat, action }) => ({ seat, action })),
+    purchases,
+  );
+  const removed = arm === "without";
+  assert.deepEqual(
+    row.edits.map((e) => e.stamp),
+    [pad, ...purchases.map((p) => p.action)],
+  );
+  for (const seat of arm === "copy" ? seats : [maker]) {
+    assert(row.ticks[seat] !== null);
+    assert.equal(row.ticks[seat], row.ticks[maker]);
+    assert.deepEqual(row.controls[seat], row.controls[maker]);
+    assert.equal(row.middle[seat], removed);
+    assert.equal(row.boosted[seat], !removed);
+    // First the paid retreat pad, then the rival's overhead counter.
+    assert.deepEqual(
+      row.boosts[seat].map((b) => b.id),
+      removed ? [] : [row.edits[2].body.id, row.edits[1].body.id],
+    );
+    assert.deepEqual(row.boosts[seat], row.boosts[maker]);
+  }
+}
+
 export function verifyTrial(orders: readonly Arm[], trial: Trial, repeat: Trial) {
   assert.deepEqual(trial, repeat);
   assert.equal(trial.draw, draw);
@@ -237,6 +287,7 @@ export function verifyTrial(orders: readonly Arm[], trial: Trial, repeat: Trial)
   for (const [maker, row] of trial.rounds.entries()) {
     assert.equal(row.maker, maker);
     assert.equal(row.ticks.length, 6);
+    verifyRoutes(row);
     assert.deepEqual(row.before, totals);
     assert.deepEqual(row.ranksBefore, rank(totals));
     const points = row.ticks.map((t, i) => {
