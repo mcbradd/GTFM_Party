@@ -65,14 +65,15 @@ const server = await preview({
   ...config,
   preview: { host: "127.0.0.1", port: 4196, strictPort: true },
 });
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: "chromium" });
 try {
-  const page = await browser.newPage({
+  const context = await browser.newContext({
     isMobile: true,
     hasTouch: true,
     viewport: { width: 320, height: 568 },
   });
-  const c = await page.context().newCDPSession(page);
+  const page = await context.newPage();
+  const c = await context.newCDPSession(page);
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.setDefaultTimeout(3000);
@@ -119,6 +120,27 @@ try {
     const jump = await point(button("Jump"), 2);
     const print = await point(button("Print"), 3);
     const leave = await point(button("Leave"), 4);
+    const checkLayout = async () =>
+      assert.deepEqual(
+        await page.evaluate(() => {
+          const nodes = [...document.querySelectorAll("button, input,canvas")];
+          return nodes.flatMap((el) => {
+            const { width, height, x, y, right, bottom } = el.getBoundingClientRect();
+            if (!width && !height) return [];
+            return x < 0 ||
+              y < 0 ||
+              right > innerWidth ||
+              bottom > innerHeight ||
+              width < 44 ||
+              height < 44 ||
+              document.elementFromPoint(x + width / 2, y + height / 2) !== el
+              ? [el.outerHTML.slice(0, 70)]
+              : [];
+          });
+        }),
+        [],
+      );
+    await checkLayout();
     await down(origin);
     await down(jump);
     await page.evaluate(() => window.start());
@@ -139,9 +161,14 @@ try {
     await touch("Move", right);
     await check(1);
     const g = await point(letter("g"), 5);
+    // A print started on the old draft must not submit a different one.
+    await down(print);
     await down(g);
     await up(g);
+    await up(print);
+    assert.deepEqual(await page.evaluate(() => window.actions), []);
     await expect(word).toHaveValue("spring");
+    assert(await word.evaluate((el) => el.scrollWidth <= el.clientWidth), "Clipped spring");
     await down(print);
     await up(print);
     await check(1);
@@ -164,8 +191,10 @@ try {
     assert.equal((await play(2)).jumps[seat], 1);
     await up(right);
     await check(0, true);
+    assert.equal((await play(41)).jumps[seat], 0);
     await touch("Cancel");
     await check(0);
+    assert.equal((await play(40)).jumps[seat], 0);
     await down(jump);
     await touch("Move", { ...jump, x: jump.x + 3 });
     await page.evaluate(() => {
@@ -176,6 +205,26 @@ try {
     await check(0);
     await touch("End");
     await check(0);
+    await canvas.tap({ position: { x: 66, y: 92 } });
+    await expect(page.getByRole("status")).toContainText("Aim set");
+    await button("Follow your racer").tap();
+    await expect(page.getByRole("status")).toHaveText("Aim follows you");
+    await down(origin);
+    await touch("Move", right);
+    await down(print);
+    await page.bringToFront();
+    await c.send("Emulation.setFocusEmulationEnabled", { enabled: false });
+    const blank = await page.context().newPage();
+    await blank.bringToFront();
+    await page.waitForFunction(() => !document.hasFocus());
+    await check(0);
+    await blank.close();
+    await page.bringToFront();
+    await c.send("Emulation.setFocusEmulationEnabled", { enabled: true });
+    await touch("End");
+    await expect(stick).toBeHidden();
+    await expect(word).toHaveValue("spring");
+    assert.equal(await page.evaluate(() => window.actions.length), 1);
     await down(origin);
     await touch("Move", right);
     await page.keyboard.down("ArrowLeft");
@@ -194,6 +243,7 @@ try {
     await touch("End");
     await expect(keyboard).toBeVisible();
     await expect(word).toHaveValue("spring");
+    await checkLayout();
     await button("Leave").tap();
     assert.equal(await page.evaluate(() => window.actions.at(-1)), "leave");
   }
