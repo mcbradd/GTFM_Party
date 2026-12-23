@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+562.1** · [3d88f71](https://github.com/mcbradd/GTFM_Party/commit/3d88f715c109ccaaadbb44fbe0399f545a1af0b1) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51245485450) · Built 2026-12-23T04:17:57.352Z
+Verified **v0.1.2+563.1** · [a108b8a](https://github.com/mcbradd/GTFM_Party/commit/a108b8ad9a4cf71328c84d32d27fa55ec1020378) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51247370914) · Built 2026-12-23T04:29:54.695Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
-| 2026-12-23 | [3d88f71](https://github.com/mcbradd/GTFM_Party/commit/3d88f715c109ccaaadbb44fbe0399f545a1af0b1) | Explain sound controls, room exits, release checks and verified race milestones (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [3dc0e2a](https://github.com/mcbradd/GTFM_Party/commit/3dc0e2ac1cb02c0b16c658c983ad3f6e5aa4a1f2) | Disambiguate browser history from the replay buffer (&#35;3 H04b) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [81dd9e0](https://github.com/mcbradd/GTFM_Party/commit/81dd9e080d7ee99daa500483cda87101f4fb8bfc) | Claim library, Atlas and recovery review paths (&#35;3 H08 H22 R05) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [8079353](https://github.com/mcbradd/GTFM_Party/commit/807935335fbe200b7349ea101a35000ca73cbaa0) | Preserve inspector and fresh Demo URLs, release a departing guest seat immediately (&#35;3 H04b) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [e23473a](https://github.com/mcbradd/GTFM_Party/commit/e23473ad45403d61e0caac53a1514eaa9641a20a) | Exercise voluntary guest departure and discarded Demo links (&#35;3 H04b) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [a108b8a](https://github.com/mcbradd/GTFM_Party/commit/a108b8ad9a4cf71328c84d32d27fa55ec1020378) | Document verified worktree retirements, Atlas routes and guest recovery (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [4441223](https://github.com/mcbradd/GTFM_Party/commit/4441223e1cfdc9d7764e7a190d27768c00382227) | Separate legacy course compatibility from the library screen and assign admission checks (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [badd2bb](https://github.com/mcbradd/GTFM_Party/commit/badd2bb2c41c424cc81aca5fa94fc263cb01ad44) | Keep race captions beside the header and the map clear of touch controls (&#35;3 H13) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [219afc2](https://github.com/mcbradd/GTFM_Party/commit/219afc20b4322cc34e96f92dc614f9e9b63de646) | H22 carry Atlas votes into Studio links, size touch targets and verify preset precedence | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [2b45efa](https://github.com/mcbradd/GTFM_Party/commit/2b45efa90b2f32de55076eb9901a6da503b231d4) | Keep invitations editable and distinguish host closure from reconnects (&#35;3 H07) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
