@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+565.1** · [3f02d99](https://github.com/mcbradd/GTFM_Party/commit/3f02d990166f72bf36bcc75c0919a073f00c748d) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51251358383) · Built 2026-12-23T04:56:21.609Z
+Verified **v0.1.2+566.1** · [24645ed](https://github.com/mcbradd/GTFM_Party/commit/24645edb68417839b614025ed34f053f363e9389) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51254269442) · Built 2026-12-23T05:15:00.988Z
 
 Use `/join object` on [#5](https://github.com/mcbradd/GTFM_Party/issues/5). Assignments skip current reservations. This release snapshot includes reserved work.
 

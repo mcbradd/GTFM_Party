@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+565.1** · [3f02d99](https://github.com/mcbradd/GTFM_Party/commit/3f02d990166f72bf36bcc75c0919a073f00c748d) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51251358383) · Built 2026-12-23T04:56:21.609Z
+Verified **v0.1.2+566.1** · [24645ed](https://github.com/mcbradd/GTFM_Party/commit/24645edb68417839b614025ed34f053f363e9389) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51254269442) · Built 2026-12-23T05:15:00.988Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
-| 2026-12-23 | [6990e1b](https://github.com/mcbradd/GTFM_Party/commit/6990e1b45206b1fa33e8898b48d9985ea75fa51c) | G02b honor the longer Sandbox list limit independently of Race actions | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [9e7c112](https://github.com/mcbradd/GTFM_Party/commit/9e7c112aa4a3efe7d689223090f75aa1daa8f17c) | G02b reproduce the Sandbox replacement guest's rejected long item list | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [4264642](https://github.com/mcbradd/GTFM_Party/commit/4264642f0d594c60befc9205dae13330ae86f06e) | Record recovery provenance, published results and private transfer limits (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [23ee924](https://github.com/mcbradd/GTFM_Party/commit/23ee924284eba5ed45e51fdc915c9274aca5e7b2) | Return the Dev panel trigger to view after Back (&#35;3 H02) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [a432b3a](https://github.com/mcbradd/GTFM_Party/commit/a432b3abd2ba1c02ca988009e2d9a08c29ec7fdc) | Identify remaining recovered proposal and review topics for independent comparison (&#35;3 R05) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [24645ed](https://github.com/mcbradd/GTFM_Party/commit/24645edb68417839b614025ed34f053f363e9389) | Record verified recovery batches and explain reviewed progress transfers (&#35;3 H24 R06) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [aaa33af](https://github.com/mcbradd/GTFM_Party/commit/aaa33afe1348a2e6fecd78718478800144295db4) | Assign generated qualification and development check diagnosis (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [9e982bd](https://github.com/mcbradd/GTFM_Party/commit/9e982bd011a17a05f056b91518fde16a90b5306a) | Release the public typing indicator on blur while preserving each private draft | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [e09bc68](https://github.com/mcbradd/GTFM_Party/commit/e09bc68af3a207a3c06f3eeee04c4d97746c1712) | Keep play available with temporary progress when an interrupted import cannot be restored (&#35;3 H24c) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [3e7d1c2](https://github.com/mcbradd/GTFM_Party/commit/3e7d1c2910e7939e4a3add16d02a2c3f320555c9) | Bind bounded Race replays to the accepted roster and settle one shared finish (&#35;3 G04a) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
