@@ -58,7 +58,13 @@ try {
         await page.locator(name).evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
         `${name} overflow at ${width}`,
       );
-    await page.locator("#devPanel summary").click();
+    await page.goBack();
+    await page.locator("#devPanel:not([open]) summary:focus").waitFor();
+    await page.waitForFunction(() => {
+      const dialog = document.querySelector("#raceRoom").getBoundingClientRect();
+      const rect = document.querySelector("#devPanel summary").getBoundingClientRect();
+      return rect.top >= dialog.top && rect.bottom <= dialog.bottom;
+    }, undefined, { timeout: 1500 });
     assert.equal(await room.getByText("Make & Race", { exact: true }).count(), 0);
     {
       const start = Date.now();
