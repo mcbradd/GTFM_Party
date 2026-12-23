@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { terrainReceipt } from "../../../src/games/edition/courseInspector.ts";
+import { bank, gap, generateTerrain } from "../../../src/games/edition/terrain.ts";
 import { compareReplay, compareRooms } from "../../../scripts/check-studio-style-parity.mjs";
 
 const seats = [0, 1, 2, 3, 4, 5];
@@ -13,7 +15,8 @@ function room(reverse) {
     return {
       seat,
       style,
-      site: "https://example.com/" + style + "/",
+      site: `https://example.com/${style}/`,
+      terrain: terrainReceipt(generateTerrain(1008,bank,gap)).id,
       product: style,
       sha: extension ? "b".repeat(40) : build,
       upstream: extension ? build : undefined,
@@ -37,6 +40,7 @@ test("H26 reverse every seat and both Race hosts at one shared revision and seed
     (r) => (r.players[3].seat = 0),
     (r) => (r.players[4].upstream = "d".repeat(40)),
     (r) => (r.players[4].sha = "e".repeat(40)),
+    (r) => (r.players[5].terrain = "v11-1008-deadbeef"),
     (r) => r.seed++,
     (r) => (r.ticks[1] = null),
     (r) => r.players.pop(),
