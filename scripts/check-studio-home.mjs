@@ -29,6 +29,16 @@ try {
     assert.equal(await page.locator("#rotateDevice[open]").count(), 0, "Menu must work upright");
     const room = page.locator("#raceRoom");
     assert.match(await room.innerText(), /Explore/);
+    await page.evaluate(() => document.fonts.ready);
+    if (height > 500) {
+      for (const selector of ["#homeSettings", "#devPanel summary", "#soloRace"]) {
+        const box = await room.locator(selector).boundingBox();
+        assert(
+          box && box.y >= 0 && box.y + box.height <= height && box.height >= 44,
+          `${selector} must be available before scrolling at ${width}x${height}`,
+        );
+      }
+    }
     for (const name of ["Host a match", "Solo", "Demo", "Sandbox", "Join", "Watch", "Settings"]) {
       const control = room.getByRole("button", { name, exact: true });
       await control.click({ trial: true });
