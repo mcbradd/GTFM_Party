@@ -78,7 +78,9 @@ function payload(
     stamp >= 0
   )
     return [kind, round, value, sample, viewed, stamp];
-  if (typeof value !== "string" || !value.trim() || value.length > 64) return;
+  // startSandbox adopts the full Studio editor limit for multi-item lists.
+  const limit = mode === "Sandbox" ? 128 : 64;
+  if (typeof value !== "string" || value.length > limit || !value.trim()) return;
   if (mode === "quick")
     return kind === "claim" && packet.length === 3 && frame.phase === "race"
       ? [kind, round, value]
