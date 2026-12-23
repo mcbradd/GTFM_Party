@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { chromium, expect } from "@playwright/test";
+import { observeSandbox, sandboxWorld } from "./observe-sandbox.ts";
 
 const site = new URL(
   process.env.SITE || process.env.LIVE_URL || "https://mcbradd.github.io/GTFM_Party/",
@@ -29,6 +30,7 @@ async function client(hasTouch = false) {
   page.on("response", (res) => {
     if (res.request().resourceType() === "script") scripts.push(res);
   });
+  await page.addInitScript(observeSandbox);
   await page.goto(site.href);
   await page.locator("#sandbox").waitFor();
   const bodies = await Promise.all(scripts.map((script) => script.body()));
@@ -66,6 +68,35 @@ async function check(pages, builds) {
   assert.equal(new Set(seats).size, cards.length, "Missing or duplicate online seat");
 }
 
+// Each client reports its own camera and cards. The fixed bell cannot be
+// carried and does not receive a crate number.
+async function compareWorld(pages, crates, expected = []) {
+  await expect(async () => {
+    const screens = await Promise.all(
+      pages.map(async (page) => {
+        // Read rendered line breaks between seat, count and pickup in one snapshot.
+        const { markers, cards } = await page.evaluate(() => ({
+          markers: window.sandboxPaint,
+          cards: Array.from(
+            document.querySelectorAll("section article:not([hidden])"),
+            (card) => card.innerText,
+          ),
+        }));
+        return sandboxWorld(markers, cards, crates);
+      }),
+    );
+    for (const pickups of screens) assert.deepEqual(pickups, expected);
+  }).toPass({ timeout: 10000, intervals: [100, 250, 500] });
+  console.log(
+    "Sandbox",
+    pages.length,
+    "views agreed on crate count",
+    crates,
+    "and pickups",
+    expected,
+  );
+}
+
 async function build(page, phrase) {
   const input = page.locator("#crossing input");
   await input.fill(phrase);
@@ -77,6 +108,52 @@ async function exit(page) {
   await page.click("#exitSandbox");
   await page.locator("#roomExit button[value=leave]").click();
   await page.locator("#raceRoom #sandbox").waitFor();
+}
+
+async function contest() {
+  // Start with the same accessible crate and no held body between the
+  // newcomers and their target. Page order is independent of seat order.
+  const host = await client();
+  await host.click("#sandbox");
+  await host.locator("main.sandbox #crossing input").waitFor();
+  const code = await host.innerText("#sandboxCode");
+  await build(host, crate);
+  const guests = await Promise.all(Array.from({ length: 5 }, () => client()));
+  await Promise.all(guests.map((p) => join(p, code)));
+  const pages = [host, ...guests];
+  await check(pages, [1, 0, 0, 0, 0, 0]);
+  await Promise.all(
+    guests.map((p) => expect(p.locator("article.mine small")).toContainText("F Grab")),
+  );
+  await Promise.all(guests.map((p) => p.keyboard.press("f", { delay: 90 })));
+  const winner = host.locator("section article").filter({ hasText: "Holding item" });
+  // Equal reaches accepted on the same tick leave the crate loose.
+  // If packets straddle ticks the first successful pickup stays exclusive.
+  const tie = (p) => p.locator("p[role=status]").filter({ hasText: `Tied reach for ${crate}` });
+  await winner.or(tie(host)).first().waitFor({ timeout: 10000 });
+  if (!(await winner.count())) {
+    await Promise.all(pages.map((p) => expect(tie(p)).toBeVisible()));
+    await compareWorld(pages, 1);
+    console.log("All six saw the tied reach. One player retries.");
+    await guests[0].keyboard.press("f", { delay: 90 });
+  }
+  await expect(winner).toHaveCount(1);
+  const seat = Number((await winner.innerText())[1]);
+  assert.ok(seat >= 2 && seat <= 6);
+  await compareWorld(pages, 1, [[seat, 1]]);
+  await build(host, crate);
+  await compareWorld(pages, 2, [[seat, 1]]);
+  const winningPage = (
+    await Promise.all(guests.map((p) => p.locator("article.mine").innerText()))
+  ).findIndex((card) => card.startsWith(`P${seat}`));
+  assert.notEqual(winningPage, -1);
+  await guests[winningPage].keyboard.press("f", { delay: 90 });
+  await compareWorld(pages, 2);
+  await exit(host);
+  await Promise.all(
+    guests.map((p) => expect(p.locator("#raceRoom output")).toContainText("Sandbox closed")),
+  );
+  console.log("Five concurrent grabs, one shared winner and two released crate identities");
 }
 
 try {
@@ -105,11 +182,13 @@ try {
   await expect(guest.locator("article.mine small")).toContainText("F Grab");
   await guest.keyboard.press("f", { delay: 90 });
   await expect(host.locator("article").nth(1)).toContainText("Holding");
+  await compareWorld([host, guest], 1, [[2, 1]]);
   await build(host, crate);
   await host.locator("#crossing input").fill("fixed tiny triggered bell");
   await host.touchscreen.tap(750, 300);
   await expect(host.locator("#crossing input")).toHaveValue("");
   await check([host, guest], [3, 0]);
+  await compareWorld([host, guest], 2, [[2, 1]]);
   console.log(
     "P2 grabbed the pre-join crate. P1 repeated the phrase and created a maker instrument",
   );
@@ -121,26 +200,34 @@ try {
   await Promise.all(
     newcomers.map((p) => expect(p.locator("article").nth(1)).toContainText("Holding")),
   );
+  await compareWorld(pages, 2, [[2, 1]]);
   await Promise.all(pages.map((p) => build(p, crate)));
   await check(pages, [4, 1, 1, 1, 1, 1]);
   console.log("All six agreed on the held item and six simultaneous duplicate creations");
 
+  await compareWorld(pages, 8, [[2, 1]]);
   await exit(guest);
   await check([host, ...newcomers], [4, null, 1, 1, 1, 1]);
+  await compareWorld([host, ...newcomers], 8);
   await join(guest, code);
   await check(pages, [4, 0, 1, 1, 1, 1]);
+  await compareWorld(pages, 8);
   await build(guest, crate);
   await check(pages, [4, 1, 1, 1, 1, 1]);
+  await compareWorld(pages, 9);
   const list = "red tiny light crate, green tiny light crate, blue tiny light crate";
   for (let i = 0; i < 3; i++) await build(guest, list);
   await check(pages, [4, 10, 1, 1, 1, 1]);
   console.log("A replacement guest built three long lists, reusing nouns and adjectives");
+  await compareWorld(pages, 18);
   await guest.close();
   await expect(host.locator("#sandboxCount")).toHaveText("5/6", { timeout: 20000 });
+  await compareWorld([host, ...newcomers], 18);
   const replacement = await client();
   await join(replacement, code);
   pages[1] = replacement;
   await check(pages, [4, 0, 1, 1, 1, 1]);
+  await compareWorld(pages, 18);
   console.log("A closed tab freed its seat and another browser joined the running world");
   await exit(host);
   await Promise.all(
@@ -150,6 +237,8 @@ try {
   );
   await replacement.click("#retryRoom");
   await replacement.locator("#raceRoom #sandbox").waitFor();
+  await Promise.all(pages.map((p) => p.close()));
+  await contest();
   assert.deepEqual(errors, []);
   console.log("P2 exited and rejoined. Host exit closed the sandbox for all five guests");
 } finally {
