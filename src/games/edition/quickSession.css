@@ -1,0 +1,69 @@
+.quickSession {
+  position: fixed;
+  inset: 0;
+  isolation: isolate;
+  overflow: auto;
+  background: radial-gradient(ellipse at top left, #397887, #143744 60%, #0e2030);
+  color: #fff5d8;
+  display: flex;
+  padding: max(1em, env(safe-area-inset-top)) max(0.5em, env(safe-area-inset-right))
+    max(1.4em, env(safe-area-inset-bottom)) max(0.5em, env(safe-area-inset-left));
+  font:
+    700 1rem / 1.4 "Nunito Sans",
+    sans-serif;
+}
+.quickSession button {
+  cursor: pointer;
+}
+.quickSession :disabled {
+  cursor: default;
+}
+.quickSession :focus-visible {
+  outline: 3px solid #e06838;
+  outline-offset: 2px;
+}
+.quickStopped h2 {
+  margin: 0;
+}
+.quickSession .makerEntry h2 {
+  font-size: clamp(1.4em, 3vw, 2.2em);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+.quickSession .makerEntry h2:focus {
+  outline: none;
+}
+.quickStopped {
+  margin: auto;
+  width: min(40rem, 90vw);
+  padding: clamp(12px, 3vw, 28px);
+  background: #fff2d1;
+  color: #132e3e;
+  border: 3px solid #132e3e;
+  border-radius: 18px;
+  box-shadow: 0 6px #132e3e;
+}
+.quickStopped a {
+  display: inline-block;
+  padding: 12px;
+  border-radius: 10px;
+  background: #123947;
+  color: white;
+  margin: 0 8px 8px 0;
+}
+.quickStopped table {
+  width: 100%;
+  text-align: center;
+  border-spacing: 0.1em;
+  margin: 1em 0;
+}
+.quickStopped td {
+  background: #eee2c0;
+  padding: 0.2em 0;
+}
+.quickStopped tfoot {
+  font-weight: 900;
+}
+.quickStopped tfoot td {
+  background: #ffc652;
+}
