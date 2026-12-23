@@ -73,34 +73,38 @@ async function demoControls() {
   await lobby.click("#devPanel summary");
   url.searchParams.set("action", "demo");
   await phone.goto(url.href);
-  const field = phone.locator("#terrainSeedControls input[type=number]");
-  const lock = phone.locator("#terrainSeedControls input[type=checkbox]");
-  const restart = phone.getByRole("button", { name: "Restart demo" });
-  const inspect = async () => {
-    await phone.tap("#inspectTerrain");
-    const seed = Number(await phone.innerText("#terrainMapSeed"));
-    const field = generateTerrain(seed, bank, gap);
-    assert.equal(
-      await phone.innerText("#terrainId"),
-      terrainReceipt(field).id,
-      "Demo rebuilt the wrong field",
-    );
-    const land = field.landscape;
-    assert.ok(land, "A fresh Demo must use the current landscape");
-    const inspector = phone.locator("#terrainInspector");
-    assert.match(await inspector.innerText(), /Lake width/i);
-    assert.doesNotMatch(await inspector.innerText(), /upper pier|creek/i);
-    assert.equal(
-      await phone.innerText("#terrainRiver"),
-      `${land.lake.right - land.lake.left} units`,
-    );
-    assert.equal(await phone.innerText("#terrainCreek"), `${land.start.y - land.finish.y} units`);
-    assert.equal(
-      await phone.innerText("#terrainOffset"),
-      land.challenges.map((c) => c.kind).join(" → "),
-    );
-    return seed;
-  };
+  function controls(phone) {
+    const field = phone.locator("#terrainSeedControls input[type=number]");
+    const lock = phone.locator("#terrainSeedControls input[type=checkbox]");
+    const restart = phone.getByRole("button", { name: "Restart demo" });
+    const inspect = async () => {
+      await phone.tap("#inspectTerrain");
+      const seed = Number(await phone.innerText("#terrainMapSeed"));
+      const field = generateTerrain(seed, bank, gap);
+      assert.equal(
+        await phone.innerText("#terrainId"),
+        terrainReceipt(field).id,
+        "Demo rebuilt the wrong field",
+      );
+      const land = field.landscape;
+      assert.ok(land, "A fresh Demo must use the current landscape");
+      const inspector = phone.locator("#terrainInspector");
+      assert.match(await inspector.innerText(), /Lake width/i);
+      assert.doesNotMatch(await inspector.innerText(), /upper pier|creek/i);
+      assert.equal(
+        await phone.innerText("#terrainRiver"),
+        `${land.lake.right - land.lake.left} units`,
+      );
+      assert.equal(await phone.innerText("#terrainCreek"), `${land.start.y - land.finish.y} units`);
+      assert.equal(
+        await phone.innerText("#terrainOffset"),
+        land.challenges.map((c) => c.kind).join(" → "),
+      );
+      return seed;
+    };
+    return { field, lock, restart, inspect };
+  }
+  const { field, lock, restart, inspect } = controls(phone);
   await inspect();
   await field.fill("1000");
   await lock.check();
@@ -135,15 +139,20 @@ async function demoControls() {
   assert.notEqual(await inspect(), 0, "Blank unlocked restart must draw a fresh seed");
   // Photo 1. Repeat the actual landscape restart and verify geometry,
   // including the same seed after intervening maps.
-  await phone.setViewportSize({ width: 804, height: 368 });
+  // Chromium refuses to resize a fullscreen window. Keep the same profile
+  // and open the landscape viewport before the game requests fullscreen.
+  await phone.close();
+  const wide = await context.newPage();
+  await wide.setViewportSize({ width: 804, height: 368 });
   url.searchParams.delete("portrait");
-  await phone.goto(url.href);
-  await inspect();
+  await wide.goto(url.href);
+  const landscape = controls(wide);
+  await landscape.inspect();
   for (const seed of [1, 2, 8, 1]) {
-    await field.fill(String(seed));
-    await restart.tap();
-    assert.equal(await inspect(), seed);
-    assert.equal(await field.inputValue(), "");
+    await landscape.field.fill(String(seed));
+    await landscape.restart.tap();
+    assert.equal(await landscape.inspect(), seed);
+    assert.equal(await landscape.field.inputValue(), "");
   }
   await context.close();
 }

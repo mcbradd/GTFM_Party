@@ -18,6 +18,7 @@ Start with the advertised main revision and [public identity](https://mcbradd.gi
 | H17 | Integrator, 5181/4181 | Port terrain report from 861da3bf to current generation with manual fallback, stale-result tests and Sandbox privacy. Uses H16 at 6798ed36. |
 | C03 | Tools, feat/studio-receipts, 5188/4188 | At 0c20d0ce with C01. Own scripts/studio/receipt and unit tests. QA by integrator. No reuse of deployment or match checks. |
 | H05 | Integrator, 5181/4181 | From 0c20d0ce with H02. Preserve action links, explain Race rules, mark Demo cameras and guard repeated launches in raceRoom, courseView and party. QA by diagnostics. |
+| H17 hosted regression | Integrator, 4518 | Run 51236822616 failed at check-map-seed.mjs line 138. Exercise portrait and landscape in fresh windows with the same saved settings. Keep every geometry, replay and rematch assertion. QA via hosted photo job. |
 
 **Baseline and rollback** — C01 starts from a4e7183e, H01 and H12 from ea6943c2, C02 from a13cf6ba, H02 and H14 from a93967db. Use the story IDs in the commit history for receipts. Revert only the faulty change and its dependent integration, then release and verify again. Recovery starts from the audit manifest. Preserve every original in place on failure.
 
