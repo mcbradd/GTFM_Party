@@ -8,6 +8,7 @@ Start with the advertised main revision and [public identity](https://mcbradd.gi
 
 | Issue 3 ticket | Owner and checkout | State at the opening cut |
 | --- | --- | --- |
+| J02 landscape compatibility | Solver, feat/studio-sound 5192/4192 | At 3b3b6b5d update check-landscape-motion.mjs only, replace retired grip expectations with negative assertions plus equivalent powered routes and explicit control. Keep all six-seat physics checks on the release path. |
 | J01,J02 | Integrator, release/studio-unification 5181/4181 | User correction 23 Dec supersedes G13. From 62dbf63b own river, landscapeRoute, raceChoices, raceTools, party controls, motion, generated tests and release guard. |
 | J03 | Solver, feat/studio-sound 5192/4192 | From 62dbf63b own matter/travel and focused tests. No lip jump or wall grip even with forged inputs. |
 | J04 | QA, feat/studio-explore 5195/4195 | From 62dbf63b own online-match, continuity, result-loss and chibinauts-check scripts for separate powered flight inputs. Coordinate H26 before changing result-loss. |
