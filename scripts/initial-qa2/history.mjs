@@ -21,13 +21,14 @@ for (const folder of [
 ]) {
   const bytes = get(folder, "48116.json.gz");
   const { rows } = JSON.parse(gunzipSync(bytes));
-  const result = (compare[folder] = {
+  const result = {
     sha: sha(bytes),
     accepted: 0,
     placementChecks: 0,
     finishChecks: 0,
     scoredRounds: 0,
-  });
+  };
+  compare[folder] = result;
   assert.equal(rows.length, 5);
   for (const [index, live] of [...raw.completed, last].entries()) {
     const r = rows[index];

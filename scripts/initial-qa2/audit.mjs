@@ -126,7 +126,7 @@ try {
     assert.equal(complete.rooms, rooms.length);
     assert.deepEqual(events.map((e) => e.room).sort(), rooms.slice().sort());
     assert.equal(new Set(rooms).size, rooms.length);
-    const data = (report[panel] = {
+    const data = {
       revision,
       arm,
       journal: sha(journal),
@@ -149,7 +149,8 @@ try {
       water: [0, 0, 0, 0],
       common: 0,
       altered: 0,
-    });
+    };
+    report[panel] = data;
     for (const event of events) {
       const { room } = event;
       const bytes = read(dir, room + ".json.gz");
@@ -217,7 +218,9 @@ try {
           }
         }
         assert.equal(r.wpm.length, 6);
-        r.wpm.forEach((v, j) => assert(Math.abs(v - speeds[j]) < 1e-10));
+        r.wpm.forEach((v, j) => {
+          assert(Math.abs(v - speeds[j]) < 1e-10);
+        });
         for (const d of r.draws) {
           const { seconds, corrections } = typingTime(
             d.phrase,

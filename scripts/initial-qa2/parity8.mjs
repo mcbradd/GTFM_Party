@@ -18,7 +18,7 @@ const liveBytes = read(liveDir, "48116.json.gz"),
 assert.equal(native.src, src);
 assert.equal(native.completed.length, 6);
 assert.deepEqual(native.errors, []);
-const npc = (receipt.native = {
+const npc = {
   sha: sha(liveBytes),
   rooms: 1,
   rounds: 0,
@@ -26,7 +26,8 @@ const npc = (receipt.native = {
   uses: 0,
   finish: [],
   totals: [],
-});
+};
+receipt.native = npc;
 const stone = {
   kind: "rock",
   attachmentPoint: "Single",
@@ -274,14 +275,15 @@ for (const [part, prior] of [
     probe = panel(prior);
   assert.deepEqual(candidate.meta.rooms, probe.meta.rooms);
   assert.deepEqual(candidate.meta.rooms, before.meta.rooms);
-  const stats = (receipt.panels[part] = {
+  const stats = {
     rooms: candidate.meta.rooms.length,
     rounds: 0,
     scored: 0,
     finishes: 0,
     crests: 0,
     submitted: 0,
-  });
+  };
+  receipt.panels[part] = stats;
   for (const room of candidate.meta.rooms) {
     const rows = candidate.load(room),
       ref = probe.load(room),
