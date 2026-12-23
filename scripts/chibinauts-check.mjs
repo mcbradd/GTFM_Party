@@ -270,16 +270,16 @@ try {
   await first.click();
   await save.waitFor();
   await page.locator("#go").click();
-  await page
-    .locator("header strong")
-    .filter({ hasText: /Round 1\/6 .* finished/ })
-    .waitFor({ timeout: 12000 });
-  await scoreNow(page);
+  await page.locator("header strong").filter({ hasText: /^Round 1\/6$/ }).waitFor();
+  await page.getByLabel("Your crossing").waitFor();
+  assert.equal(await page.locator("time").innerText(), "Untimed");
   const rewind = page.getByRole("button", { name: "Rewind scene", exact: true });
-  await rewind.waitFor({ timeout: 70000 });
+  await rewind.waitFor();
+  assert.equal(await page.locator("#courseName").isVisible(), false);
   await rewind.click();
   await save.waitFor();
   assert.deepEqual(layout(new URL(page.url()).hash), starting);
+  assert.equal(await page.evaluate(() => Object.keys(localStorage).filter(k => k.includes(".proof")).length), 0);
 
   await page.goto(new URL("?library=studio", site).href);
   const downloadEvent = page.waitForEvent("download");
