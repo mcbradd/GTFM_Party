@@ -1567,7 +1567,7 @@ export async function play(options: PartyOptions = {}) {
   matchText.onblur = () => (matchText.hidden = true);
   copyMatch.after(matchText);
   copyMatch.onclick = async () => {
-    if (!room || phase !== "result" || rounds.length !== 6) return;
+    if (!room?.settled || phase !== "result" || rounds.length !== 6) return;
     const match = rematches;
     // Only include public finish times. A course may contain private choices.
     const lines = [
@@ -1640,7 +1640,7 @@ export async function play(options: PartyOptions = {}) {
           bounds: { ...courseBounds, ceiling, riverbed: scene.terrain.riverbed },
         }),
         onSeatLost: clearSeatInputs,
-        onSettled: () => { go.disabled = false; },
+        onSettled: resultAgreement,
         releaseInputs,
       })
     : undefined;
@@ -3358,6 +3358,19 @@ export async function play(options: PartyOptions = {}) {
       );
     resultsScreen();
   }
+  function resultAgreement() {
+    if (phase !== "result") return;
+    const pending = !!room && !room.settled;
+    go.disabled = pending;
+    copyMatch.hidden = !room || rounds.length !== 6 || pending;
+    if (pending) {
+      status.textContent = "Provisional · Waiting for players to confirm the result.";
+      return;
+    }
+    const label = room?.invitation ? "Settled · " : "";
+    const result = roundIndex === 5 ? "Six rounds complete" : "Finish times · Ties share a place";
+    status.textContent = label + result + (room?.seat ? ". P1 advances the match." : "");
+  }
   function resultsScreen() {
     phase = "result";
     if (room) raceHud(false);
@@ -3366,13 +3379,10 @@ export async function play(options: PartyOptions = {}) {
     touch.show(false);
     remaining = 0;
     title.textContent = "Round " + (roundIndex + 1) + " complete";
-    status.textContent = roundIndex === 5 ? "Six rounds complete" : "Finish times · Ties share a place";
+    resultAgreement();
     get("nav").hidden = false;
     go.hidden = !!room?.seat || studio;
-    go.disabled = !!room && !room.settled;
     saveSceneButton.hidden = rewindScene.hidden = !studio;
-    copyMatch.hidden = !room || rounds.length !== 6;
-    if (room?.seat) status.textContent += " P1 advances the match.";
     showCourse(roundIndex);
     if (room?.seat === 0 && !studio && !sandbox) {
       nextMap = planNextMap(room.invitation
