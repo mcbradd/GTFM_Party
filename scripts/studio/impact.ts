@@ -6,6 +6,21 @@ import { transform } from "lightningcss";
 import { type ESTree, parseSync, Visitor } from "vite";
 import { type ComponentPlan, receiptKey } from "./receipt.ts";
 
+// Treat even shadowed names conservatively. Opaque loaders may be captured
+// and called elsewhere without their original identifier at the call site.
+const opaque = new Set([
+  "fetch",
+  "eval",
+  "Function",
+  "getBuiltinModule",
+  "process",
+  "globalThis",
+  "global",
+  "window",
+  "self",
+  "module",
+]);
+
 const shared = [
   "package.json",
   "package-lock.json",
@@ -38,7 +53,7 @@ function dependencies(file: string) {
     if (path === "node:fs" || path === "fs") assert(directFs, "unknown filesystem access");
     if (isBuiltin(path)) {
       assert(
-        !/^(node:)?(module|child_process|worker_threads|vm|fs\/promises)$/.test(path),
+        !/^(node:)?(module|child_process|worker_threads|vm|process|fs\/promises)$/.test(path),
         "external loader",
       );
       return;
@@ -58,7 +73,15 @@ function dependencies(file: string) {
     const parsed = parseSync(file, readFileSync(file, "utf8"));
     assert(!parsed.errors.length, "syntax error");
     const knownMeta = new Set<number>();
+    // Only a validated import binding or a direct call may name a file
+    // reader. Match exact AST offsets, including both import identifiers.
+    const direct = new Set<number>();
     new Visitor({
+      Identifier({ name, start }) {
+        assert(!opaque.has(name), `unresolved runtime reference: ${name}`);
+        if (name === "require" || name === "readFileSync")
+          assert(direct.has(start), `indirect loader: ${name}`);
+      },
       ImportDeclaration({ source, specifiers }) {
         module(source.value, true);
         if (source.value === "node:fs" || source.value === "fs") {
@@ -70,6 +93,8 @@ function dependencies(file: string) {
                 spec.local.name === "readFileSync",
               "unknown filesystem access",
             );
+            direct.add(spec.imported.start);
+            direct.add(spec.local.start);
           }
         }
       },
@@ -90,7 +115,7 @@ function dependencies(file: string) {
       },
       CallExpression({ callee, arguments: args }) {
         if (callee.type === "Identifier") {
-          assert(callee.name !== "eval" && callee.name !== "Function", "runtime code");
+          if (callee.name === "require" || callee.name === "readFileSync") direct.add(callee.start);
           if (callee.name === "require") module(literal(args[0]));
           if (callee.name === "readFileSync") {
             if (args[0]?.type === "NewExpression") {

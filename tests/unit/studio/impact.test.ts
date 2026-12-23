@@ -162,3 +162,29 @@ test("C04 declared prerequisites propagate shared inputs and a refused producer"
   assert.deepEqual(impactGraph({ quick, sound }).affected([]), ["quick", "sound"]);
   assert.deepEqual(impactGraph({ sound }).affected([]), ["sound"]);
 });
+
+test("C04 refuses indirect file reads and runtime loaders without interpreting strings or comments", () => {
+  const { plan } = fixture();
+  const sources = {
+    alias:
+      'import { readFileSync } from "node:fs"; const read = readFileSync; read("secret.json");',
+    callback: 'import { readFileSync } from "node:fs"; ["hidden.json"].map(readFileSync);',
+    remote: 'fetch("remote.json");',
+    indirectFetch: 'const get = globalThis["fetch"]; get("remote.json");',
+    builtin: 'process.getBuiltinModule("fs").readFileSync("hidden.json");',
+    builtinAlias: 'import p from "node:process"; const get = p["getBuiltinModule"]; get("fs");',
+    runtime: 'new Function("return 1");',
+    indirectRequire: 'const load = require; load("./a.ts");',
+    indirectEval: 'const execute = eval; execute("42");',
+  };
+  const negative = Object.fromEntries(
+    Object.entries(sources).map(([id, source]) => [id, plan(id, source)]),
+  );
+  const harmless = plan(
+    "harmless",
+    '// const read = readFileSync;\n export const label = "new Function() and fetch() and require";',
+  );
+  const graph = impactGraph({ ...negative, harmless });
+  assert.deepEqual(graph.affected([]), Object.keys(sources).sort());
+  assert.deepEqual([...graph.plans.keys()], ["harmless"]);
+});
