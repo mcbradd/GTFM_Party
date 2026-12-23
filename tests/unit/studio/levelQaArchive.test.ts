@@ -23,8 +23,14 @@ export function archivedRunner(name: "launch" | "rising", source: string) {
   ).toString();
   const start = JSON.parse(journal.split("\n", 1)[0]);
   const original = source
-    .replace('instrument.mjs";\n\nimport', 'instrument.mjs";\nimport')
-    .replace('flight.mjs";\n\nimport', 'flight.mjs";\nimport')
+    .replace(
+      'instrument.mjs";\n\n// Initialize the study host before the observation hooks.\n\nimport',
+      'instrument.mjs";\nimport',
+    )
+    .replace(
+      'flight.mjs";\n\n// Load the contact check after the flight observer.\n\nimport',
+      'flight.mjs";\nimport',
+    )
     .replace(explicit, inherited);
   assert.equal(sha(original), start.runner);
   return original;
@@ -63,7 +69,10 @@ test("P05c replay reads and delays match on ready, missing and consecutive profi
     return trace;
   };
   assert.deepEqual(await run(original), [1, 1, 5000, 1, 5000, 2, 3]);
-  assert.deepEqual(await run(current), await run(original));
+  const expected = await run(original);
+  assert.deepEqual(await run(current), expected);
+  assert.notDeepEqual(await run(current.replace("await sleep(5000);", "")), expected);
+  await assert.rejects(run(current.replace("available()[j]", "available()[0]")));
   assert.ok(current.includes(explicit));
 });
 

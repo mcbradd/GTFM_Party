@@ -251,19 +251,19 @@ function checkResults(expected, hypothesis, verdict) {
 }
 
 export {
-  seats,
-  roles,
-  sum,
-  count,
-  combine,
   by,
-  summarize,
-  outcomes,
-  paired,
+  checkResults,
+  combine,
+  count,
+  dominates,
   firstLoop,
   margin,
-  dominates,
-  checkResults,
+  outcomes,
+  paired,
+  roles,
+  seats,
+  sum,
+  summarize,
 };
 
 export function auditRecords({

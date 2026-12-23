@@ -3,19 +3,19 @@
 import assert from "node:assert/strict";
 import {
   auditRecords,
-  seats,
-  roles,
-  count,
-  sum,
-  combine,
   by,
-  summarize,
-  outcomes,
-  paired,
+  checkResults,
+  combine,
+  count,
+  dominates,
   firstLoop,
   margin,
-  dominates,
-  checkResults,
+  outcomes,
+  paired,
+  roles,
+  seats,
+  sum,
+  summarize,
 } from "./level-analysis-assignments.mjs";
 
 // The live bag can miss even if a draft succeeds. Classify on the first actual

@@ -6,7 +6,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
-import { spacing, interval } from "./level-analysis-spacing.mjs";
+import { interval, spacing } from "./level-analysis-spacing.mjs";
 
 const read = (...path) => readFileSync(join(...path));
 const json = (...path) => JSON.parse(read(...path));

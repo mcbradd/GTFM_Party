@@ -8,7 +8,13 @@ import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { startBrowser } from "./level-study/instrument.mjs";
+
+// Initialize the study host before the observation hooks.
+
 import { observeFlight } from "./level-study/flight.mjs";
+
+// Load the contact check after the flight observer.
+
 import { verifyContact } from "./level-study/contact-metrics.mjs";
 
 const [dir, out, port = "4573"] = process.argv.slice(2);
