@@ -1,3 +1,4 @@
+import { phaseTicks } from "../online/admission.ts";
 import type { Stamp } from "./edit.ts";
 import type { FerryPrint } from "./opening.ts";
 
@@ -25,6 +26,9 @@ function ideaFor(maker: number, { body: { id }, stamp: { phrase, x, y, turn } }:
 }
 
 export function quickObserver(viewer: number | null, maker: number) {
+  const seat = (n: number) => Number.isInteger(n) && n >= 0 && n < 6;
+  if (!seat(maker) || (viewer !== null && !seat(viewer)))
+    throw new RangeError("Invalid observer seat");
   let active = false;
   let follow: number | null = null;
   let targets: number[] = [];
@@ -33,11 +37,15 @@ export function quickObserver(viewer: number | null, maker: number) {
   let pinned: Idea | null = null;
   return {
     update({ ticks, edits }: Frame) {
-      active = viewer === null || ticks[viewer] !== null;
-      if (!active) return;
-      targets = ticks.flatMap((tick, seat) => (tick === null ? [seat] : []));
+      active =
+        ticks.length === 6 &&
+        Array.from(ticks).every(
+          (t) => t === null || (Number.isInteger(t) && t >= 0 && t < phaseTicks.run),
+        ) &&
+        (viewer === null || ticks[viewer] !== null);
+      targets = active ? ticks.flatMap((tick, seat) => (tick === null ? [seat] : [])) : [];
       if (follow === null || !targets.includes(follow)) follow = targets[0] ?? null;
-      ideas = edits.map((edit) => ideaFor(maker, edit));
+      ideas = active ? edits.map((edit) => ideaFor(maker, edit)) : [];
       inspected = ideas.find((i) => i.id === inspected?.id) ?? null;
     },
     read: () => ({ active, follow, targets: [...targets], ideas: [...ideas], inspected, pinned }),
