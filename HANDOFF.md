@@ -10,6 +10,10 @@ The 23 December movement rule replaces the grip mechanic. Jump has one takeoff s
 * Exercise six seats through `node scripts/check-landscape-motion.mjs`, `node scripts/check-landscape-races.mjs`, `node scripts/check-attachments.mjs` and `node scripts/check-flight.mjs`. On 642a3bc1 the 32 delayed bank cases and 252 archived routes passed, averaging 31.78 s on foot and 31.68 s for the diagonal pilots. Recheck with the final integrated gate.
 * Verify the deployed revision using SITE and RELEASE_SHA with `node scripts/check-studio-demo-flight.mjs` and the online match. Require six visible devices, unpowered landings and each racer's independent credit. Keep the six-turn maker pilot separate from the generated Race match.
 
+## Preview correction • Issue 3, H03 after J01
+
+Integrator owns `src/ui/cover.ts` at bbca17e1. Live `check-studio-cover.mjs` timed out waiting for the shared raised bridge crossing after removal of the upward step warp. Require a real supported jump to board the bridge, actual contact through the midpoint and an unaided far landing. Keep the silent start, skip, motion suppression, narrow portrait and landscape checks. Never change the simulation or substitute a timer for measured crossing.
+
 ## Next controller checks • Issue 3
 
 On bbca17e1 the public maker proof completed six turns with 36 crossings, six scores of 16, recap and a fresh rematch. Keep the shared clock, per-seat physics and one-press Jump intact. See H29b–d in the [input backlog](docs/studio/stories/shell.md).
