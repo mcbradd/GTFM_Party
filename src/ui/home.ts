@@ -35,5 +35,12 @@ export function prepareHome(room: HTMLDialogElement) {
   showCover(room);
   dev.addEventListener("toggle", () => {
     if (dev.open) dev.scrollIntoView({ block: "nearest" });
+    else if (room.open && room.querySelector("form:not([hidden])")) {
+      // History may restore the scroll offset of the taller, expanded panel.
+      // Focusing its already-focused summary alone leaves the control clipped.
+      requestAnimationFrame(() => {
+        if (!dev.open && room.open && room.contains(document.activeElement)) room.scrollTop = 0;
+      });
+    }
   });
 }
