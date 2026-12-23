@@ -272,7 +272,7 @@ try {
   await page.locator("#go").click();
   await page.locator("header strong").filter({ hasText: /^Round 1\/6$/ }).waitFor();
   await page.getByLabel("Your crossing").waitFor();
-  assert.equal(await page.locator("time").innerText(), "Untimed");
+  await page.locator("time").filter({hasText: /^Untimed$/}).waitFor();
   const rewind = page.getByRole("button", { name: "Rewind scene", exact: true });
   await rewind.waitFor();
   assert.equal(await page.locator("#courseName").isVisible(), false);
