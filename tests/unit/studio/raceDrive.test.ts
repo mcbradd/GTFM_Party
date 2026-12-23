@@ -77,3 +77,14 @@ test("J04 the touch-capable host sees the Use label and holds its keyboard equiv
   assert.deepEqual(events, ["down d", "down e"]);
   await drive.release();
 });
+
+test("J04 a cliff beside the starting bell never suppresses the jump after credit", async () => {
+  const { events, drive } = pilot("drone");
+  await drive.steer("Use a switch · Activate bell");
+  const cliff = "Touch the parcel · → + E Fly with drone";
+  await drive.steer(cliff);
+  assert.deepEqual(events, ["press e 95", "down d", "down w"]);
+  assert(!drive.flew);
+  await drive.steer(cliff);
+  assert.deepEqual(events.slice(3), ["up w", "down e"]);
+});
