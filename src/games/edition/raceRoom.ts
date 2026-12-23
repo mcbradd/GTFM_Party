@@ -829,7 +829,7 @@ export function raceRoom(
     },
     replaceUrl(url: string) {
       if (exit) exit.rejoin(url);
-      else history.replaceState(history.state, "", url);
+      else window.history.replaceState(window.history.state, "", url);
     },
     leave() {
       if (exit && !closed) exit.ask();
