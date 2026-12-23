@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+572.1** · [6e56e56](https://github.com/mcbradd/GTFM_Party/commit/6e56e566cbb7ceb4500063442f57cd405d909d3e) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51267365008) · Built 2026-12-23T06:36:22.341Z
+Verified **v0.1.2+573.1** · [7389ecd](https://github.com/mcbradd/GTFM_Party/commit/7389ecd7c26fbb7358dc473e0c99b4ffc54824d3) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51269240986) · Built 2026-12-23T06:47:51.035Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
-| 2026-12-23 | [6e56e56](https://github.com/mcbradd/GTFM_Party/commit/6e56e566cbb7ceb4500063442f57cd405d909d3e) | Keep the six-seat inset clear above the expanded phone roster and keyboard (&#35;3 H28) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [665d48d](https://github.com/mcbradd/GTFM_Party/commit/665d48d2e947ea8ce29d830a336f25d4140ba32b) | Wait for Fieldbook and match all six commission links to Studio openings (&#35;3 H25) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [ac80f4b](https://github.com/mcbradd/GTFM_Party/commit/ac80f4b4a00736526f724e2932d3e1847d208407) | Reproduce the extension publisher's zero Fieldbook links on a slow module (&#35;3 H25) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [dd5989a](https://github.com/mcbradd/GTFM_Party/commit/dd5989a5683cb5d0fbeb17dd893b5255e55966de) | Record browser regressions and the next 38 recovered local retirements (&#35;3 R06) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [ee6bbf8](https://github.com/mcbradd/GTFM_Party/commit/ee6bbf896c39fb7c6faf40bc8d791318e25d42d0) | Settle Stay before the next keyboard event and preserve native focus (&#35;3 H27) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [7389ecd](https://github.com/mcbradd/GTFM_Party/commit/7389ecd7c26fbb7358dc473e0c99b4ffc54824d3) | test(G06d4)&#58; verify result loss, single advance and second-host recap across six browsers | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [48e8b54](https://github.com/mcbradd/GTFM_Party/commit/48e8b54eea1498a5d19582ec3df8795fa290b7b7) | Require live host and accepted next-round journal entry before advancing (&#35;3 G06d3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [c46d54f](https://github.com/mcbradd/GTFM_Party/commit/c46d54f270dc121d3a2bf5432a6235370f10e3df) | Refuse a stale authority action before spending a map or starting a rematch (&#35;3 G06d3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [c5e6930](https://github.com/mcbradd/GTFM_Party/commit/c5e693033dd53733c9221a77bc29ca953f269974) | Reserve time for teardown and display before the interruption deadline (&#35;3 G06d3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [6c307bc](https://github.com/mcbradd/GTFM_Party/commit/6c307bc71ee0ce8de15c1f0970e2138717ba3f05) | Expose a late visible recap after ballots go missing (&#35;3 G06d3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
