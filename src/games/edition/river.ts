@@ -2938,7 +2938,11 @@ export function river(
     if (!v.x) return;
     const shape = body.collider(0);
     const p = body.translation();
-    const reach = Math.abs(v.x) * physicsStep + 0.1;
+    const fall = Math.max(0, v.y + gravity * physicsStep);
+    // Keep steering outside the solver's speculative contact band even
+    // after a reversal. Otherwise each new impact can inject upward speed.
+    const margin = world.integrationParameters.normalizedPredictionDistance * world.lengthUnit + 0.1;
+    const reach = (Math.abs(v.x) + fall) * physicsStep + margin;
     let speed = Math.abs(v.x);
     world.collidersWithAabbIntersectingAabb(p, {x:14+reach, y:24+reach}, other => {
       if (other.handle === shape.handle || other.isSensor() || !other.isEnabled()) return true;
@@ -2949,13 +2953,20 @@ export function river(
       const contact = other.contactShape(innerRunner,p,0,reach+1);
       if (!contact) return true;
       const { x, y } = contact.normal2;
-      if (x*v.x <= 0 || y <= 0.00001 || y >= walkable) return true;
-      // Don't spend the same jump on horizontal steering twice. Let
-      // horizontal separation grow as the runner rises past the edge.
-      const allowed = Math.max(0, contact.distance - 1.02) / physicsStep;
+      if (x*v.x <= 0 || y <= 0.00001) return true;
+      // A rounded foot wrapping around a ledge can report a shallow
+      // normal while still below the lip. Require a face under the foot.
+      const edge = y >= walkable;
+      if (edge) {
+        if (p.y + 24 <= contact.point1.y + 0.1 || Math.abs(x) < 0.001) return true;
+        const floor = other.castRayAndGetNormal(new R.Ray(p, { x: 0, y: 1 }), 40, true);
+        if (floor && -floor.normal.y >= walkable) return true;
+      }
+      const allowed = Math.max(0, contact.distance - 1 - margin) / physicsStep;
       // When sliding down, keep the downhill velocity the solver already
       // earned. Discarding it each tick would leave a runner hanging.
-      speed = Math.min(speed, (allowed - Math.max(0, v.y) * y) / Math.abs(x));
+      const limit = (allowed - fall * y) / Math.abs(x);
+      speed = Math.min(speed, edge ? Math.max(0, limit) : limit);
       return true;
     });
     if (speed < Math.abs(v.x)) body.setLinvel({x:Math.sign(v.x)*speed, y:v.y},true);

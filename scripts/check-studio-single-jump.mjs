@@ -103,7 +103,11 @@ try {
             -dir * a,
           );
         } else {
-          s.drop({ ...wall, oneWay: false, w: 100, h: 83 }, { x: x + dir * 115, y: y + 24 - 41.5 }, 0);
+          s.drop(
+            { ...wall, oneWay: false, w: 100, h: 83 },
+            { x: x + dir * 115, y: y + 24 - 41.5 },
+            0,
+          );
         }
         const peaks = s.racers.map(() => 0);
         run(260, (i, t) => {
