@@ -2,6 +2,17 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • Pin Ferry shortcut and single-jump regression
+
+On 498854a8 straight Right ties the stock spring at tick 1027. A forced turn in the road policy hid this bypass. On the live approach racer labels also hide the opponent’s upper spring. The six riders must see the same physical choice, reach a nonexclusive exit and retain independent scores. No new words, movement privileges or changes to claim order.
+
+* Integration release/studio-unification owns opening.ts, ferryWall.test.ts and scripts/maker-online.mjs. Use existing deck boxes, a 1 × 5 m post centred at (56.5,18.5), id 7. G28d,f.
+* Strategy feat/studio-sound 5192/4192 owns scripts/studio/ferryTrial.ts and ferryTrial.test.ts. G28e.
+* Presentation feat/studio-atlas 5191/4191 owns maker/paint.ts, related focused render tests and check-studio-maker-paint.mjs. H31d,e.
+* Independent QA feat/studio-gates 5184/4184 owns diagnosis of impacted Quick checks. Read only.
+
+Pin separate failing checks first, revert the integrated changes together on regression. Validate both presentations at release.
+
 ## Issue 3 • J10 release coverage
 
 After J09 at 498898c5 the Race movement gate runs on every publish while Quick depends on the full suite. Integration on release/studio-unification owns .github/workflows/pages.yml, scripts/studio/checksManifest.ts, tests/unit/edition/A1/release.ts and verification notes. Require the exact additional test command before build and preserve every existing step and permission. Verify both live sites after acceptance.
