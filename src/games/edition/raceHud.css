@@ -148,6 +148,10 @@ main.race-active > p[role="status"] {
 .race-player .touch-act :disabled:not([data-key="KeyW"]) {
   visibility: hidden;
 }
+main.race-player.portrait-test :is(header, .touch-act, #crossing) :is(button, input) {
+  min-width: 44px;
+  min-height: 44px;
+}
 .race-player #crossing:not([hidden]) {
   order: 2;
   margin-bottom: 5px;
@@ -283,19 +287,24 @@ main.race-active > p[role="status"] {
   }
 }
 
-main.race-player.portrait-test .field.touching ~ #crossing :is(button, input),
-main.race-player.portrait-test .field.touching ~ #crossing #crossingWords,
-main.race-player.portrait-test .touch-act button,
-main.race-player.portrait-test header button {
-  min-width: 44px;
-  min-height: 44px;
-}
 main.race-player.portrait-test #crossingWords:not([hidden]) {
+  min-width: 44px;
   height: 44px;
   padding-block: 0;
+  container-type: inline-size;
 }
 main.race-player.portrait-test .field.touching ~ #crossing:has(#crossingWords:not([hidden])) {
-  grid-template-columns: 45% minmax(0, 1fr) auto;
+  grid-template-columns: max(115px, 45%) minmax(0, 1fr) auto;
+}
+@container (max-width: 100px) {
+  main.race-player.portrait-test #crossingWords [role="option"] {
+    max-width: 100%;
+    white-space: normal;
+    padding: 1px;
+  }
+  main.race-player.portrait-test #crossingWords canvas {
+    display: none;
+  }
 }
 @media (orientation: landscape) {
   /* The side keyboard leaves no header gutter for transient captions. */

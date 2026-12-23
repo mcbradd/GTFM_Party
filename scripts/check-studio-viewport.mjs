@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
+import { mkdir } from "node:fs/promises";
 import { chromium, expect } from "@playwright/test";
 import { preview } from "vite";
 
+const shots = process.env.VIEWPORT_SHOTS;
+if (shots) await mkdir(shots, { recursive: true });
 const server = process.env.SITE
   ? undefined
   : await preview({
@@ -136,6 +139,11 @@ async function mobile(sha) {
     );
     assert.equal(sizes.length, 30);
     assert(sizes.every(Boolean), "All keys must fit above the safe area at 44px");
+    if (shots) {
+      const width = p.viewportSize().width;
+      const state = (await field.inputValue()) ? "typing" : "start";
+      await p.screenshot({ path: `${shots}/${sha}-${width}-${state}.png` });
+    }
   }
   await p.getByLabel("Atlas route").selectOption({ label: "The Night Exchange" });
   await p.getByRole("button", { name: "Host a match" }).tap();
