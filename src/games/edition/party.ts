@@ -13,7 +13,7 @@ import { anchor, hasGrip, ascent, firesLine, millGrips, nearerPier, rigs } from 
 import { ceiling, pitch, required } from "./collapse";
 import { controller, gamepads } from "./controller";
 import { courseView } from "./courseView";
-import { terrainReceipt } from "./courseInspector";
+import { terrainReport } from "./courseInspector";
 import { courseWordMenu } from "./courseWordMenu";
 import { cpuCourse } from "./cpuCourses";
 import { buildingSeconds } from "./devPanel";
@@ -284,7 +284,12 @@ export async function play(options: PartyOptions = {}) {
      <small>Restart at round 1 with fresh results. Leave the seed blank for a random map.</small>
    </div>
    <input id="seedForCopying" aria-label="Map seed for manual copying" readonly hidden>
-   <form method="dialog"><button type="button" id="copyMapSeed">Copy map seed</button><button>Close</button></form>
+   <textarea id="terrainReport" aria-label="Terrain report for manual copying" rows="5" readonly hidden></textarea>
+   <form method="dialog">
+     <button type="button" id="copyMapSeed">Copy map seed</button>
+     <button type="button" id="copyTerrain">Copy terrain report</button>
+     <button>Close</button>
+   </form>
  </dialog>
  </main>`;
   document.body.hidden = false;
@@ -1260,43 +1265,52 @@ export async function play(options: PartyOptions = {}) {
   const seedEditor = mapSeedControls(get("#terrainSeedControls"), showNextSeed);
   const copyMapSeed = get<HTMLButtonElement>("#copyMapSeed");
   const seedForCopying = get<HTMLInputElement>("#seedForCopying");
+  const copyTerrain = get<HTMLButtonElement>("#copyTerrain");
+  const reportForCopying = get<HTMLTextAreaElement>("#terrainReport");
+  const fields = ["#terrainMapSeed", "#terrainId", "#terrainRiver", "#terrainCreek", "#terrainOffset"].map(id => get(id));
+  let inspectorRevision = 0;
   inspectTerrain.onclick = () => {
     const terrain = (display ?? scene).terrain;
-    const receipt = terrainReceipt(terrain);
+    const report = terrainReport(terrain);
+    inspectorRevision++;
     get("#demoSeedActions").hidden = !demo;
     get("#roundSeedRule").hidden = !room || !!room.seat || studio || sandbox;
     seedEditor.show(terrain.seed, !sandbox && (!room || room.seat === 0));
     copyMapSeed.textContent = "Copy map seed";
-    seedForCopying.hidden = true;
+    copyTerrain.textContent = "Copy terrain report";
+    copyMapSeed.hidden = copyTerrain.hidden = sandbox;
+    seedForCopying.hidden = reportForCopying.hidden = true;
     seedForCopying.value = String(terrain.seed);
-    get("#terrainMapSeed").textContent = seedForCopying.value;
-    get("#terrainId").textContent = receipt.id;
-    get("#terrainRiver").textContent = receipt.river + " units";
-    get("#terrainCreek").textContent = receipt.creek === undefined ? "None" : receipt.creek + " units";
-    get("#terrainOffset").textContent = receipt.offset + " units";
-    const land = terrain.landscape;
-    const rows = ["#terrainRiver", "#terrainCreek", "#terrainOffset"].map(id => get(id));
-    const labels = land ? ["Lake width", "Elevation change", "Obstacles"] :
-      ["First river", "Second creek", "Upper pier offset"];
-    rows.forEach((row, i) => row.previousElementSibling!.textContent = labels[i]);
-    if (land) {
-      rows[1].textContent = (land.start.y - land.finish.y) + " units";
-      rows[2].textContent = land.challenges.map(c => c.kind).join(" → ");
-    }
+    reportForCopying.value = sandbox ? "" : report.map(([label, value]) => `${label} · ${value}`).join("\n");
+    report.forEach(([label, value], index) => {
+      const field = fields[index];
+      const term = field.closest("dd")?.previousElementSibling;
+      if (term) term.textContent = label;
+      field.textContent = value;
+    });
     terrainInspector.showModal();
   };
-  copyMapSeed.onclick = async () => {
-    const seed = seedForCopying.value;
-    try {
-      await navigator.clipboard.writeText(seed);
-      if (terrainInspector.open && seedForCopying.value === seed) copyMapSeed.textContent = "Copied";
-    } catch {
-      if (!terrainInspector.open || seedForCopying.value !== seed) return;
-      seedForCopying.hidden = false;
-      seedForCopying.focus();
-      seedForCopying.select();
-    }
-  };
+  function bindCopy(button: HTMLButtonElement, field: HTMLInputElement | HTMLTextAreaElement) {
+    let attempt = 0;
+    button.onclick = async () => {
+      if (button.hidden || !field.value || !terrainInspector.open) return;
+      const view = inspectorRevision;
+      const request = ++attempt;
+      const current = () => terrainInspector.open && view === inspectorRevision && request === attempt;
+      field.hidden = true;
+      try {
+        await navigator.clipboard.writeText(field.value);
+        if (current()) button.textContent = "Copied";
+      } catch {
+        if (!current()) return;
+        field.hidden = false;
+        field.focus();
+        field.select();
+      }
+    };
+  }
+  bindCopy(copyMapSeed, seedForCopying);
+  bindCopy(copyTerrain, reportForCopying);
   let cpuBriefing = "";
 
   // Store each opening layout with the results awarded on that course.

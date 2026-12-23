@@ -14,7 +14,8 @@ Start with the advertised main revision and [public identity](https://mcbradd.gi
 | H12 | Preferences, feat/studio-preferences, 5184/4184 | Store and tests integrated at a93967db. Six focused checks passed. Used by the menu display controls. |
 | H14 | Display, feat/studio-display, 5185/4185 | Menu display settings at 98fa65f0. Preview, persist, defaults and cancel. Game audio and full in-game access work remain open. |
 | H02 | Integrator, after H01 | Play, Join, Explore, Settings and Dev panel integrated. Check scripts/check-studio-home.mjs against the published cut. The first public revision 4f32ef67 exposed an upright Solo startup error. The regression now types through the portrait keyboard after Go. H03 and H04 follow. |
-| H16 | Diagnostics, feat/studio-diagnostics, 5187/4187 | Starting at 4f32ef67. Own Dev panel and independent diagnostic module. Integrator wires live connection and terrain. |
+| H16 | Diagnostics, feat/studio-diagnostics, 5187/4187 | From 4f32ef67 through 6798ed36. Both in-game and lobby diagnostics integrated. Independent consumer checks remain required. |
+| H17 | Integrator, 5181/4181 | Port terrain report from 861da3bf to current generation with manual fallback, stale-result tests and Sandbox privacy. Uses H16 at 6798ed36. |
 
 **Baseline and rollback** — C01 starts from a4e7183e, H01 and H12 from ea6943c2, C02 from a13cf6ba, H02 and H14 from a93967db. Use the story IDs in the commit history for receipts. Revert only the faulty change and its dependent integration, then release and verify again. Recovery starts from the audit manifest. Preserve every original in place on failure.
 

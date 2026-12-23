@@ -22,3 +22,21 @@ export function terrainReceipt(terrain: Terrain) {
     offset: terrain.upperOffset,
   };
 }
+
+// Keep the display and clipboard on the same allowlist. No room, player or draft data.
+export function terrainReport(terrain: Terrain): [string, string][] {
+  const receipt = terrainReceipt(terrain);
+  const land = terrain.landscape;
+  const units = (n: number) => `${n} units`;
+  return [
+    ["Current map seed", String(terrain.seed)],
+    ["Terrain ID", receipt.id],
+    [land ? "Lake width" : "First river", units(receipt.river)],
+    land
+      ? ["Elevation change", units(land.start.y - land.finish.y)]
+      : ["Second creek", receipt.creek === undefined ? "None" : units(receipt.creek)],
+    land
+      ? ["Obstacles", land.challenges.map((challenge) => challenge.kind).join(" → ")]
+      : ["Upper pier offset", units(receipt.offset)],
+  ];
+}

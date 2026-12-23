@@ -27,6 +27,7 @@ try {
         value: {
           async writeText(value) {
             document.body.dataset.attempt = value;
+            if (window.allowCopy) return;
             if (!window.rejectPending) {
               return new Promise((_, reject) => {
                 window.rejectPending = reject;
@@ -79,7 +80,7 @@ try {
         .locator("dt")
         .evaluateAll((labels) =>
           labels
-            .map((label) => label.textContent + " · " + label.nextElementSibling.textContent)
+            .map((label) => `${label.textContent} · ${label.nextElementSibling.textContent}`)
             .join("\n"),
         );
       assert.equal(await fallback.inputValue(), expected);
@@ -89,8 +90,20 @@ try {
         expected.length,
       );
     }
+    if (action === "solo") {
+      await page.evaluate(() => {
+        window.allowCopy = true;
+      });
+      await page.locator("#inspectTerrain").tap();
+      await inspector.getByRole("button", { name: "Copy terrain report" }).tap();
+      await inspector.getByRole("button", { name: "Copied", exact: true }).waitFor();
+      const report = await page.evaluate(() => document.body.dataset.attempt);
+      assert.equal(report.split("\n").length, 5);
+      assert.ok(report.includes(await page.innerText("#terrainId")));
+      assert.match(report, /Lake width.*units\nElevation change.*units\nObstacles/);
+    }
     await page.close();
-    console.log("H16", sha, mode, "pass");
+    console.log("H16/H17", sha, mode, "pass");
   }
 } finally {
   await browser.close();

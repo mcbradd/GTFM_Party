@@ -9,8 +9,8 @@ test("H17 current report uses only the five displayed geometry fields", () => {
   assert.ok(land);
   const report = terrainReport({ ...terrain, ...{ draft: "secret", roomCode: "1234" } });
   assert.deepEqual(report.slice(2), [
-    ["Lake width", terrain.far - terrain.near + " units"],
-    ["Elevation change", land.start.y - land.finish.y + " units"],
+    ["Lake width", `${terrain.far - terrain.near} units`],
+    ["Elevation change", `${land.start.y - land.finish.y} units`],
     ["Obstacles", land.challenges.map((c) => c.kind).join(" → ")],
   ]);
   assert.deepEqual(report[0], ["Current map seed", "0"]);
@@ -25,9 +25,9 @@ test("H17 old links retain river labels and optional creek", () => {
     const { path } = terrain;
     assert.equal(Boolean(path), extended);
     assert.deepEqual(terrainReport(terrain).slice(2), [
-      ["First river", terrain.far - terrain.near + " units"],
-      ["Second creek", path ? path.creek.right - path.creek.left + " units" : "None"],
-      ["Upper pier offset", terrain.upperOffset + " units"],
+      ["First river", `${terrain.far - terrain.near} units`],
+      ["Second creek", path ? `${path.creek.right - path.creek.left} units` : "None"],
+      ["Upper pier offset", `${terrain.upperOffset} units`],
     ]);
   }
 });

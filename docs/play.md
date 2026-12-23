@@ -8,6 +8,8 @@ Start a race with **Host a match**, choose **Solo** against five CPUs, or watch 
 
 To compare versions, open **Dev panel** and choose **Copy diagnostics**. During a race you can open it from **Map seed**. With clipboard permission denied, select the prepared text. Frame timing measures browser callbacks while the panel is visible. The lobby has no active course. Sandbox omits profile and geometry because they depend on the room code.
 
+In **Map seed**, use **Copy map seed** for the number alone or **Copy terrain report** for the seed, terrain ID and three measurements shown on screen. Course links from earlier versions keep their original river, creek and pier measurements. Sandbox hides both copy actions to protect the room code.
+
 Open the main page with your phone upright for the on-screen keyboard. Start sideways for the landscape layout. If you rotate after opening the game, return to the original orientation when prompted. Refresh before joining to change layouts.
 
 ## Sandbox
