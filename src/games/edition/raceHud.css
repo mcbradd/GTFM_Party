@@ -314,3 +314,25 @@ main.race-player.portrait-test .field.touching ~ #crossing:has(#crossingWords:no
     margin: 2px auto 0;
   }
 }
+@media (orientation: portrait) and (max-height: 700px) {
+  /* Put status beside each seat so the six cards and the inset both fit
+     above the keyboard. Keep the objective on its own line. */
+  .race-player.portrait-test.scores-open #standings article {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: 4px;
+  }
+  .race-player.portrait-test.scores-open #standings span {
+    order: 1;
+    flex-basis: 100%;
+  }
+  .race-player.portrait-test.scores-open #personalBuilds {
+    font-size: 11px;
+    padding: 2px 4px;
+  }
+  /* With Jump docked, empty control rows must not intercept the map. */
+  .race-player.portrait-test.scores-open .touch-act button:disabled:not([data-key="KeyW"]) {
+    display: none;
+  }
+}
