@@ -20,17 +20,17 @@ function checkArc(s,run,dir,hold=false){
  const base=s.racers.map(r=>p(r).y);
  const peak=base.map(()=>0);
  const launches=base.map(()=>0);
- const airborne=base.map(()=>false);
+ const prior=base.map(()=>0);
  run(320,(i,t)=>{
  const r=s.racers[i];
  const y=base[i]-p(r).y;
  const vy=r.body.linvel().y;
  peak[i]=Math.max(peak[i],y);
- if(y<=0.5&&vy>=-1)airborne[i]=false;
- if(vy<-430&&!airborne[i]){
+ if(vy<prior[i]-300){
+  assert(y<4.5,`P${i+1} accelerated in air at height ${y}`);
   launches[i]++;
-  airborne[i]=true;
- }else if(vy<-430&&airborne[i])assert(vy>-440,"Repeated launch without landing");
+ }
+ prior[i]=vy;
  assert(!r.gripping&&!r.chalkGrip,"Wall grip via jump");
  assert(y<maximum+1,`P${i+1} gained ${y} beyond a single ${maximum} jump`);
  return {direction:dir,jump:hold||!t|| (i>0&&t%(i+1)===0),vertical:-1};
@@ -57,10 +57,9 @@ try{
   });
  }
  race((s,run)=>{
-  const r=s.racers[0];
-  r.fuel.push(100,200,300);
+  s.racers.forEach((runner)=>{runner.fuel.push(100,200,300)});
   checkArc(s,run,0);
-  assert.equal(r.fuel.length,3,"Jump spent stored fuel in the air");
+  assert.equal(s.racers[1].fuel.length,3,"Jump spent stored fuel in the air");
  });
  console.log("Single jump: held, pulsed, cliff, two equipment rosters and stored fuel passed");
 }finally{await g.server.close()}

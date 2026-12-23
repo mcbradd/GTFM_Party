@@ -1,6 +1,7 @@
 // Six real bodies start at the edge. All movement, placement and device use
 // goes through the race API except for the deliberate stale-ledger attack.
 import assert from "node:assert/strict";
+import "./check-single-jump.mjs";
 import { groundY } from "../src/games/edition/landform.ts";
 import { runtime } from "./item-qa/catalog.mjs";
 import { idle } from "./item-qa/simulation.mjs";
