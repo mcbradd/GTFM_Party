@@ -169,3 +169,111 @@ test("G27d4 reject invented humans and stale generation reuse without re-opening
   assert(h.tick(held, 1));
   assert(!h.tick(view(0), 2));
 });
+
+test("G27d4 one human, five CPUs and late Watch rejoin retain only locally verified scores across rematch", () => {
+  const sparse = [1, 0, 0, 0, 0, 0];
+  const host = quickResult({ ...view(0), members: sparse, controllers: sparse }, 0);
+  assert.equal(host.read().majority, 1);
+  const outcomes = seats.map(receipt);
+  for (const r of outcomes) {
+    assert(!host.rematch(2, 1));
+    assert(host.offer(1, r, 1));
+    assert(host.settled(1, r.maker));
+  }
+  const full = host.pulse(2);
+  assert(full && JSON.stringify(full).length < 12000);
+  const late = () => quickResult({ ...view(null), members: sparse, controllers: sparse }, 1);
+  const before = late(),
+    after = late();
+  assert.equal(before.receive(0, full, 2), undefined);
+  assert.equal(before.read().recap.receipts.length, 0);
+  for (const r of outcomes) {
+    assert(before.offer(1, r, 3));
+    assert(after.offer(1, r, 3));
+    assert(before.settled(1, r.maker));
+    assert(!after.settled(1, r.maker));
+  }
+  assert.equal(after.receive(0, full, 4), undefined);
+  for (const c of [host, before, after]) {
+    assert.deepEqual(c.read().recap.receipts, outcomes);
+    assert(!c.rematch(3, 5));
+    assert(c.rematch(2, 5));
+    assert(!c.settled(1, 5));
+    assert(!c.offer(1, outcomes[0], 6));
+    assert(c.offer(2, outcomes[0], 6));
+  }
+  after.receive(0, full, 6);
+  assert(!after.settled(2, 0));
+  const next = host.pulse(7);
+  after.receive(0, next, 7);
+  assert(after.settled(2, 0));
+  assert.equal(after.read().recap.receipts.length, 1);
+  const lateRematch = quickResult({ ...view(null), members: sparse, controllers: sparse }, 7, 2);
+  lateRematch.receive(0, next, 8);
+  assert(lateRematch.offer(2, outcomes[0], 8));
+  assert.deepEqual(lateRematch.read().recap, host.read().recap);
+});
+
+test("G27d4 host disappears on the second result, every peer retains the first and only the first", () => {
+  const { host, clients, pulse } = room();
+  for (const c of clients) assert(c.offer(1, receipt(), 0));
+  for (const t of [10, 20, 30]) {
+    const p = pulse(t);
+    for (const seat of [1, 2, 3, 4, 5]) p.deliver(seat);
+  }
+  for (const c of clients) assert(c.offer(1, receipt(1), 40));
+  const early = pulse(50);
+  for (const seat of [1, 2, 3, 4]) early.deliver(seat);
+  host.stop();
+  for (const i of [1, 2, 3, 4, 5]) {
+    const guest = clients[i];
+    assert(!guest.tick(view(i), 5050));
+    assert(!guest.settled(1, 1));
+    assert(guest.settled(1, 0));
+    assert.deepEqual(guest.read().recap, { match: 1, receipts: [receipt()] });
+  }
+});
+
+test("G27d4 stale sessions, forged paid totals, missing replay, and valid but divergent outcomes cannot confirm", () => {
+  const { host, clients, pulse } = room();
+  const agreed = receipt();
+  assert(!host.offer(1, { ...agreed, points: [99, 0, 0, 0, 0, 0] }, 0));
+  assert(host.offer(1, agreed, 0));
+  const other = quickFinish(0).capture(
+    0,
+    seats.map(() => true),
+  );
+  assert(other && clients[1].offer(1, other, 0));
+  const first = pulse(1);
+  assert(!clients[1].read().live);
+  assert(!first.replies[1]);
+  assert.equal(first.replies[2]?.receipt, null);
+  const peer = quickResult(view(1), 0);
+  assert(peer.offer(1, agreed, 0));
+  for (const bad of [
+    { epoch: 5 },
+    { match: 2 },
+    { seed: 1 },
+    { build: "x" },
+    { game: "old" },
+    { protocol: 0 },
+    { confirmed: 2 },
+    { extra: 1 },
+    { receipts: [{ ...agreed, points: [3] }] },
+  ]) {
+    assert.equal(peer.receive(0, { ...first.packet, ...bad }, 1), undefined);
+  }
+  const valid = peer.receive(0, first.packet, 2);
+  assert.deepEqual(valid?.receipt, agreed);
+  assert(!peer.receive(0, first.packet, 3));
+  for (const i of [2, 3, 4, 5]) assert(clients[i].offer(1, agreed, 3));
+  for (const t of [5, 6, 7]) {
+    const p = pulse(t);
+    for (const i of [2, 3, 4, 5]) p.deliver(i);
+    host.receive(1, valid, t);
+    host.receive(1, { ...valid, serial: p.packet.serial, receipt: other }, t);
+    host.receive(1, { ...valid, serial: p.packet.serial, match: 2 }, t);
+    host.receive(1, { ...valid, serial: p.packet.serial, seat: 2 }, t);
+    assert(!host.settled(1, 0));
+  }
+});
