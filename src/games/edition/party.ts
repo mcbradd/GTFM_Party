@@ -2287,6 +2287,7 @@ export async function play(options: PartyOptions = {}) {
     timer = roundClock();
     title.textContent = "Race!";
     scene.startRace();
+    if (room && !room.replaying && !catchingUp) sound.startRace();
     for (const prop of scene.props) playInstrument(prop);
   }
 
