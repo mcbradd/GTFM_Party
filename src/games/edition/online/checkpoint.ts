@@ -23,6 +23,7 @@ export type Cursor = Readonly<{
   sequence: number;
   digest: number;
 }>;
+type Transfer = Readonly<{ authority: number; epoch: number; seats: readonly number[] }>;
 type Diff = ["diff", Cursor, unknown[]];
 type Phase = "build" | "ready" | "race" | "provisional" | "settled";
 const uint = (n: unknown, max = 0xffff_ffff): n is number =>
@@ -193,7 +194,9 @@ export function raceCheckpoint(origin: RaceOrigin) {
   const active = [...members];
   const latest = [...members];
   const votes = new Set<number>();
-  const retained = retention();
+  let retained: ReturnType<typeof retention> | undefined = retention();
+  let authority = 0;
+  let term = epoch;
   let cursor: Cursor = Object.freeze({
     version: 1,
     round: 0,
@@ -215,7 +218,8 @@ export function raceCheckpoint(origin: RaceOrigin) {
     const changed = raw[0] === "controller";
     if (changed) {
       const [, , id, member] = raw;
-      if (!latest[id] || (active[id] ? member !== 0 : member <= latest[id])) return;
+      if (id === authority || !latest[id] || (active[id] ? member !== 0 : member <= latest[id]))
+        return;
     }
     const packet: unknown[] = raw.map((v) => (Array.isArray(v) ? Object.freeze([...v]) : v));
     Object.freeze(packet);
@@ -237,7 +241,7 @@ export function raceCheckpoint(origin: RaceOrigin) {
     if (!uint(after.sequence)) return;
     if (incoming && (!cursorMatches(after, incoming.cursor) || incoming.apply(packet) !== true))
       return;
-    retained.record(after, packet);
+    retained?.record(after, packet);
     if (changed) {
       const [, , id, member] = raw;
       active[id] = member;
@@ -251,6 +255,52 @@ export function raceCheckpoint(origin: RaceOrigin) {
   }
 
   return {
+    get members() {
+      return Object.freeze([...latest]);
+    },
+    get controllers() {
+      return Object.freeze([...active]);
+    },
+    get epoch() {
+      return term;
+    },
+    // Called locally with directBallot.install's result, never with a wire
+    // packet. The ballot authenticates votes. Recheck the local checkpoint
+    // and electorate here before changing any part of the running session.
+    transfer(decision: Transfer, restored: unknown) {
+      if (stalled || authority !== 0 || !decision || !cursorMatches(cursor, restored)) return false;
+      const { authority: successor, epoch: next, seats } = decision;
+      if (
+        !uint(next) ||
+        next !== term + 1 ||
+        !uint(cursor.sequence + 1) ||
+        !Array.isArray(seats) ||
+        seats.length > 5 ||
+        seats.length * 2 <= latest.filter(Boolean).length ||
+        !seats.includes(successor)
+      )
+        return false;
+      // The ballot returns the sorted, unique set of participating humans.
+      // A covered seat counts toward quorum but cannot vote or take command.
+      let previous = 0;
+      for (const id of seats) {
+        if (!uint(id, 5) || id <= previous || !active[id]) return false;
+        previous = id;
+      }
+      authority = successor;
+      term = next;
+      for (let id = 0; id < active.length; id++) if (!seats.includes(id)) active[id] = 0;
+      votes.clear();
+      // Bind subsequent commands and finish receipts to this exact cohort.
+      // The old replay header cannot reproduce a locally installed election.
+      retained = undefined;
+      cursor = Object.freeze({
+        ...cursor,
+        sequence: cursor.sequence + 1,
+        digest: checksum(cursor.digest, JSON.stringify(["transfer", term, authority, seats])),
+      });
+      return true;
+    },
     get cursor() {
       return cursor;
     },
@@ -261,10 +311,10 @@ export function raceCheckpoint(origin: RaceOrigin) {
       return phase === "provisional";
     },
     get available() {
-      return retained.available && !stalled;
+      return !!retained?.available && !stalled;
     },
     matches: (raw: unknown) => !stalled && cursorMatches(cursor, raw),
-    replay: () => (stalled ? undefined : retained.read()),
+    replay: () => (stalled ? undefined : retained?.read()),
     append(packet: unknown[]) {
       if (packet[0] !== "settled") return commit(packet);
     },
@@ -285,7 +335,7 @@ export function raceCheckpoint(origin: RaceOrigin) {
     rebind(seat: number, membership: number) {
       if (
         !uint(seat, 5) ||
-        !seat ||
+        seat === authority ||
         !active[seat] ||
         !uint(membership) ||
         membership <= active[seat]
