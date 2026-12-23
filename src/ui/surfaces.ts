@@ -2,6 +2,11 @@ import { openDisplaySettings } from "./settings/display";
 
 type Layer = "dev" | "settings" | "defaults" | "soundDefaults";
 
+const menuReturns = new WeakSet<PopStateEvent>();
+export function isMenuReturn(event: PopStateEvent) {
+  return menuReturns.has(event);
+}
+
 // This instance owns only user-opened menu layers, never entry URLs or sessions.
 // Keep the form and pending edits in place. History only needs the layer names.
 export function bindHomeNavigation(
@@ -56,6 +61,10 @@ export function bindHomeNavigation(
     // Consume its entry before recording another user action.
     if (layers.length < stack.length) {
       returning = true;
+      // Admission can replace this layer's history entry before the
+      // browser delivers popstate. Tag only the pending return, even
+      // if the navigation controller below has handed off to the room.
+      window.addEventListener("popstate", (event) => menuReturns.add(event), { once: true });
       history.go(layers.length - stack.length);
     }
     while (layers.length > stack.length) {

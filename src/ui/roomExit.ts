@@ -1,4 +1,5 @@
 import "./roomExit.css";
+import { isMenuReturn } from "./surfaces";
 
 // Preserve the existing document, seat, and input until a departure is confirmed.
 // Never push a second join URL when Back is canceled or a guest reconnects.
@@ -48,9 +49,10 @@ export function guardRoomExit(home: string, release: () => void, leave: () => vo
   }
   window.addEventListener(
     "popstate",
-    () => {
+    (event) => {
       // Stay on the current session URL even when the guest's seat link changed.
       history.pushState(marker, "", currentUrl);
+      if (isMenuReturn(event)) return;
       if (prompt) return prompt.close("stay");
       const layer =
         document.querySelector<HTMLDialogElement>(
