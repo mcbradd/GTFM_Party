@@ -1,7 +1,7 @@
 import { anchorPosition } from "./attachments";
 import { brace, rails, response } from "./placementArt";
 import type { ChalkPlacement } from "./chalkApproach";
-import { highTools, type Tool } from "./raceTools";
+import { flightTools, highTools, type Tool } from "./raceTools";
 import {
   cablePoint,
   faceOffset,
@@ -406,6 +406,30 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
         disk(0,0,6,ink);
         disk(0,0,4,gold);
         break;
+      case "rotor":
+      case "drone": {
+        const twin = role === "drone";
+        if (twin) rod(-17, 0, 17, 0, 4, cream);
+        else {
+          rod(-21, -3, 0, 2, 4, color);
+          rod(-22, -7, -22, 2, 3, gold);
+          rod(-5, 7, -5, 12, 2, cream);
+          rod(-10, 12, 15, 12, 2, cream);
+        }
+        for (const x of twin ? [-17, 17] : [0]) {
+          const span = (twin ? 11 : 24) * (.55 + .45 * Math.abs(Math.cos(time / 57)));
+          rod(x, 0, x, -10, 3, cream);
+          rod(x - span, -10, x + span, -10, 3, gold);
+          disk(x, -10, 3, ink);
+        }
+        box(-11, -6, 24, 16, ink, 8);
+        box(-9, -4, 20, 12, color, 6);
+        if (twin) {
+          disk(0, 5, 6, ink);
+          disk(0, 5, 3, water);
+        } else box(1, -4, 10, 8, water, 5);
+        break;
+      }
       case "vault":
         rod(-11,13+extension,10,-18,4);
         break;
@@ -456,6 +480,44 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
       case "brake": case "stride": case "swim": case "dive":
         for(const d of [-1,1]) rod(d*8,0,d*15,4+wave*3,6,water);
     }
+  }
+  // A powered rig belongs to the racer, even when the Demo camera
+  // follows another seat. Leave the number and the landing edge clear.
+  function flight(role: Tool, p: Point, facing: number, time: number, color: string, markers: RaceMarker[]) {
+    c.save();
+    c.translate(p.x, p.y);
+    c.scale(facing, 1);
+    if (role === "flap") {
+      markers.push({ ...p, left: 48, right: 48, height: 28 });
+      c.scale(1.9, 1.55);
+      equipment(c, "wings", time, color, true);
+    } else if (role === "thrust") {
+      c.translate(-24, 0);
+      box(-3, 3, 21, 6, ink, 3);
+      c.scale(1.2, 1.55);
+      toolArt(role, time, color);
+      disk(0, -1, 3, color);
+    } else if (role === "fan") {
+      c.translate(-23, 8);
+      box(-2, -3, 20, 6, ink, 3);
+      disk(0, 0, 20, ink);
+      disk(0, 0, 18, color);
+      toolArt(role, time, color);
+    } else {
+      const balloon = role === "lift";
+      const y = balloon ? -37 : -49;
+      markers.push({ x: p.x, y: p.y - 48, left: 39, right: 39, height: 20 });
+      for (const sign of [-1, 1]) {
+        path(ink, sign * 4, -47, sign * 15, -9, sign * 12, -9, sign, -47);
+      }
+      c.translate(0, y);
+      if (balloon) equipment(c, "balloon", time, color, true);
+      else {
+        c.scale(1.3, 1.15);
+        toolArt(role, time, color);
+      }
+    }
+    c.restore();
   }
   function chalkBag(x: number, y: number, unit: number) {
     c.save();
@@ -4932,7 +4994,10 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
         const p = r.body.translation();
         // A launch spends its inventory slot immediately. Only the motion
         // owns the source until landing, cancellation or loss of contact.
-        const rise = r.rising;
+        const powered = land && r.activeTool && flightTools.has(r.activeTool) && r.tools.has(r.activeTool)
+          ? r.activeTool : undefined;
+        if (powered && !r.mode) flight(powered, p, r.facing, time, seatColors[i], markers);
+        const rise = land ? undefined : r.rising;
         const role = rise?.tool ?? (r.activeTool && !highTools.has(r.activeTool) ? r.activeTool : undefined);
         if (role && role !== "step" && role !== "climb" && !r.mode) {
           const side = ["vault","paddle","thrust","waterjet"].includes(role);
@@ -5011,9 +5076,9 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
             expedition(c, i, { x: 0, y: -24 }, -1, 0, wet, true);
             c.restore();
           } else {
-            const motion = r.gripping ? "grip" : rise?.item.climbingChalk ? "chalk"
+            const motion = !land && r.gripping ? "grip" : rise?.item.climbingChalk ? "chalk"
               : role === "climb" ? "grip"
-              : role === "step" || r.tether?.hit ? "climb"
+              : role === "step" || (!land && r.tether?.hit) ? "climb"
               : !grounded && !r.mode && !scene.staging ? "jump" : undefined;
             expedition(c, i, p, r.facing, seconds, wet, !!r.cargo, moving || !!r.mode, motion);
             if (motion === "chalk") chalkBag(p.x - r.facing * 18, p.y + 13, 0.8);
