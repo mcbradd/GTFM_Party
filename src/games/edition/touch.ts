@@ -1,3 +1,5 @@
+import { preferences } from "../../ui/settings/store";
+
 // Each thumb owns its pointer until release, even outside the starting zone.
 export function touchControls(
   field: HTMLElement,
@@ -18,9 +20,22 @@ export function touchControls(
   zone.hidden = panel.hidden = true;
   field.append(zone, panel);
   const deadZone = 5;
-  let stick: { id: number; x: number; y: number; radius: number } | undefined;
+  let stick:
+    | { id: number; x: number; y: number; radius: number; left: number; top: number }
+    | undefined;
   let horizontal = 0,
     vertical = 0;
+  const surface = field.closest("main");
+  let layout = preferences.original.touchLayout;
+  function arrange() {
+    // Don't move a target or change stick leverage underneath a held thumb.
+    if (held.size) return;
+    layout = preferences.original.touchLayout;
+    surface?.classList.toggle("right-stick", layout.mirrored);
+    surface?.style.setProperty("--touch-scale", String(layout.scale));
+  }
+  arrange();
+  document.addEventListener("controlSettingsApplied", arrange);
 
   function down(code: string) {
     for (const keys of held.values()) if (keys.includes(code)) return true;
@@ -46,6 +61,7 @@ export function touchControls(
     if (held.delete(e.pointerId)) {
       changed(e);
       highlight();
+      if (layout !== preferences.original.touchLayout) arrange();
     }
   }
   function capture(el: HTMLElement) {
@@ -60,13 +76,18 @@ export function touchControls(
     if (stick || e.button !== 0) return;
     e.preventDefault();
     zone.setPointerCapture(e.pointerId);
+    // Keep drag physics in client coordinates. Only the ring is local to
+    // its half of the course, which can also start beside a keyboard.
+    const { left, top } = zone.getBoundingClientRect();
     stick = {
       id: e.pointerId,
       x: e.clientX,
       y: e.clientY,
+      left,
+      top,
       radius: ring.offsetWidth * 0.3,
     };
-    position(stick.x, stick.y);
+    position(stick.x - left, stick.y - top);
     zone.classList.add("active");
     held.set(e.pointerId, []);
   };
@@ -84,7 +105,7 @@ export function touchControls(
       dy *= radius / distance;
       stick.x = e.clientX - dx;
       stick.y = e.clientY - dy;
-      position(stick.x, stick.y);
+      position(stick.x - stick.left, stick.y - stick.top);
     }
     knob.style.transform = `translate(${dx}px, ${dy}px)`;
     // Both axes can reach full speed on a diagonal. Require a deliberate
@@ -144,6 +165,7 @@ export function touchControls(
     held.clear();
     center();
     highlight();
+    if (layout !== preferences.original.touchLayout) arrange();
   }
   function update(
     label: string,
@@ -163,10 +185,14 @@ export function touchControls(
   }
   window.addEventListener("blur", clear);
   document.addEventListener("visibilitychange", clear);
+  matchMedia("(orientation: portrait)").addEventListener("change", clear);
   return {
     clear,
     held: down,
     update,
+    get side() {
+      return layout.mirrored ? "right" : "left";
+    },
     get x() {
       return horizontal;
     },

@@ -176,6 +176,17 @@ async function trial(sha, pending) {
   const [successor, ...followers] = guests;
   const all = [host, ...guests];
   const phase = pending ? "Provisional" : "Settled";
+  await Promise.all(
+    guests.map(async (p) => {
+      await p.locator("time").filter({ hasText: /^↑/ }).waitFor();
+      assert.equal(
+        await p.evaluate(() =>
+          JSON.parse(sessionStorage.getItem("gtfm.recent-map-seeds") ?? "[]").at(-1),
+        ),
+        1008,
+      );
+    }),
+  );
   console.log("G06d4", sha, phase, "six seats in Race");
   if (pending)
     await guests.at(-1).evaluate(() => {
@@ -250,6 +261,7 @@ async function trial(sha, pending) {
   } else assert.deepEqual(elected.diffs, []);
   console.log("G06d4", sha, phase, "host loss, one agreed result", ticks);
   const announced = Number((await successor.innerText("#nextMapSeed")).split(" ").at(-1));
+  assert.notEqual(announced, 1008, "Successor must exclude the played opening");
   await successor.locator("#go").dblclick();
   await Promise.all(
     guests.map(async (p) => {
