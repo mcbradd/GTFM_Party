@@ -7,8 +7,13 @@ const server = process.env.SITE
   ? undefined
   : await preview({ preview: { host: "127.0.0.1", port: 4181, strictPort: true } });
 const site = new URL(process.env.SITE ?? server.resolvedUrls.local[0]);
-const { sha } = await (await fetch(new URL("build.json", site), { cache: "no-store" })).json();
+const { sha, product, upstream } = await (
+  await fetch(new URL("build.json", site), { cache: "no-store" })
+).json();
 if (process.env.RELEASE_SHA) assert.equal(sha, process.env.RELEASE_SHA);
+if (process.env.RELEASE_UPSTREAM) assert.equal(upstream, process.env.RELEASE_UPSTREAM);
+assert(["GTFM_Party", "Chibinauts"].includes(product));
+const alternate = product === "Chibinauts" ? "GTFM_Party" : "Chibinauts";
 const browser = await chromium.launch();
 try {
   const p = await browser.newPage({ viewport: { width: 360, height: 780 }, hasTouch: true });
@@ -80,6 +85,7 @@ try {
   const dst = await browser.newPage({ viewport: { width: 360, height: 780 }, hasTouch: true });
   dst.on("pageerror", (error) => errors.push(error.message));
   await dst.goto(new URL("?library=studio", site).href);
+  await expect(dst.locator("html")).toHaveAttribute("data-presentation", product);
   await dst.evaluate((key) => localStorage.setItem(key, JSON.stringify(["plank"])), pins);
   const selector = dst.getByLabel("Preview progress file");
   const choice = dst.locator("#transferPreview select");
@@ -114,18 +120,19 @@ try {
   await expect(review).toBeDisabled();
   await dst.getByRole("link", { name: "Main menu" }).click();
   await dst.locator("#homeSettings").click();
-  await dst.getByRole("combobox", { name: "Presentation", exact: true }).selectOption("Chibinauts");
+  await dst.getByRole("combobox", { name: "Presentation", exact: true }).selectOption(alternate);
   await dst.getByRole("button", { name: "Apply", exact: true }).click();
   await dst.getByRole("link", { name: "First crossing" }).click();
   await expect(dst.locator("p[role=status]")).toContainText("Shared course");
-  await expect(dst.locator("html")).toHaveAttribute("data-presentation", "Chibinauts");
+  await expect(dst.locator("html")).toHaveAttribute("data-presentation", alternate);
+  assert.notEqual(await dst.locator("html").getAttribute("data-presentation"), product);
   assert.equal(new URL(dst.url()).hash, course);
   // Interrupt a preferences transaction after its first write. The restored
   // device style must be the very first one read on the next page.
-  await dst.evaluate(async () => {
+  await dst.evaluate(async (presentation) => {
     const key = "gtfm.preferences.1";
     const before = localStorage.getItem(key);
-    const after = JSON.stringify({ ...JSON.parse(before), presentation: "GTFM_Party" });
+    const after = JSON.stringify({ ...JSON.parse(before), presentation });
     const changes = [{ key, before, after }];
     const digest = await crypto.subtle.digest(
       "SHA-256",
@@ -136,10 +143,10 @@ try {
       JSON.stringify({ version: 1, changes, digest: [...new Uint8Array(digest)] }),
     );
     localStorage.setItem(key, after);
-  });
+  }, product);
   await dst.goto(site.href);
   await dst.locator("#raceRoom").waitFor();
-  await expect(dst.locator("html")).toHaveAttribute("data-presentation", "Chibinauts");
+  await expect(dst.locator("html")).toHaveAttribute("data-presentation", alternate);
   assert.equal(await dst.evaluate(() => localStorage.getItem("gtfm.transfer.1.pending")), null);
   const archived = await dst.evaluate(() => {
     localStorage.setItem("gtfm.transfer.1.pending", "broken");

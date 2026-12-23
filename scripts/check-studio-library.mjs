@@ -6,8 +6,13 @@ const server = process.env.SITE
   ? undefined
   : await preview({ preview: { host: "127.0.0.1", port: 4181, strictPort: true } });
 const site = new URL(process.env.SITE ?? server.resolvedUrls.local[0]);
-const { sha } = await (await fetch(new URL("build.json", site), { cache: "no-store" })).json();
+const { sha, product, upstream } = await (
+  await fetch(new URL("build.json", site), { cache: "no-store" })
+).json();
 if (process.env.RELEASE_SHA) assert.equal(sha, process.env.RELEASE_SHA);
+if (process.env.RELEASE_UPSTREAM) assert.equal(upstream, process.env.RELEASE_UPSTREAM);
+assert(["GTFM_Party", "Chibinauts"].includes(product));
+const alternate = product === "Chibinauts" ? "GTFM_Party" : "Chibinauts";
 const browser = await chromium.launch();
 const errors = [];
 try {
@@ -25,7 +30,11 @@ try {
     await p.locator("#raceRoom").waitFor();
     await link(name === "Studio" ? "Studio library" : name).click();
     await heading(name).waitFor();
-    assert(await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+    assert(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+      ),
+    );
   }
   async function scene() {
     await p.waitForURL(/\?studio.*#race=/);
@@ -39,12 +48,12 @@ try {
     if (width === 320) {
       await p.goto(site.href);
       await p.click("#homeSettings");
-      await p
-        .getByRole("combobox", { name: "Presentation", exact: true })
-        .selectOption("Chibinauts");
+      await p.getByRole("combobox", { name: "Presentation", exact: true }).selectOption(alternate);
       await btn("Apply").click();
     }
+    const style = width === 320 ? alternate : product;
     await open("Fieldbook");
+    await expect(p.locator("html")).toHaveAttribute("data-presentation", style);
     const station = p.getByLabel("Settlement");
     const ids = new Set();
     for (let i = 0; i < 8; i++) {
@@ -93,10 +102,7 @@ try {
     await p.goBack();
     await p.reload();
     await expect(answer).toHaveValue("wooden ladder");
-    await expect(p.locator("html")).toHaveAttribute(
-      "data-presentation",
-      width === 320 ? "Chibinauts" : "GTFM_Party",
-    );
+    await expect(p.locator("html")).toHaveAttribute("data-presentation", style);
     console.log(
       "H21",
       sha,
