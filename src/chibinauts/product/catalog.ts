@@ -1,7 +1,7 @@
 import { courseHash, type RaceLayout } from "../../games/edition/raceLink";
 import { bank } from "../../games/edition/river";
 import { preservesCourse, validCourse } from "../../games/edition/savedCourse";
-import { coursePiece } from "../../games/edition/words";
+import { coursePiece, creationWords, levelWords } from "../../games/edition/words";
 
 export const settlements = [
   "Millwater",
@@ -107,15 +107,20 @@ export function importedCourse(value: unknown) {
   const originalSeed = Number(value.seed);
   const profile = (((originalSeed % 65536) + 65536) % 65536) * 6 + value.variant;
   const pieces: RaceLayout[2] = [];
+  const claims = levelWords();
   for (const [index, piece] of value.pieces.entries()) {
     if (typeof piece?.phrase !== "string" || piece.phrase.length > 128) continue;
     const idea = coursePiece(piece.phrase);
-    if (!idea) continue;
+    if (!idea || idea.placementGroup) continue;
     const x = 185 + 100 * (index % 2);
     const y = bank - idea.h / 2 - 8 - 104 * Math.floor(index / 2);
-    const candidate = [...pieces, [idea.name, x, y]] as RaceLayout[2];
-    if (validCourse(courseHash([profile, null, candidate], false, 0, 7)))
-      pieces.push(candidate[candidate.length - 1]);
+    const row: RaceLayout[2][number] = [idea.name, x, y];
+    // Studio reclaims all opening words for seat zero after validating geometry.
+    if (
+      validCourse(courseHash([profile, null, [...pieces, row]], false, 0, 7)) &&
+      claims.claim(0, creationWords(idea))
+    )
+      pieces.push(row);
   }
   if (value.pieces.length && !pieces.length) return;
   return {
@@ -127,7 +132,7 @@ export function importedCourse(value: unknown) {
 
 export function trialPhrase(phrase: string) {
   const idea = coursePiece(phrase);
-  if (!idea) return "";
+  if (!idea || idea.placementGroup || !levelWords().claim(0, creationWords(idea))) return "";
   // Preserve the original trial spot when it fits. A broad piece such as
   // the log needs more space to clear the shared spawn on the same bank.
   for (const x of [220, 265]) {
