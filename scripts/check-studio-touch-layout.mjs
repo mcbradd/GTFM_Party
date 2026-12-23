@@ -97,6 +97,20 @@ async function phone(mirrored, scale) {
     );
     assert.equal(map.dots.length, 6);
     assert(world.height >= 200 && world.width >= 200);
+    const terrain = p.locator("#inspectTerrain");
+    assert(await terrain.evaluate((el) => el.scrollWidth <= el.clientWidth), "Seed clipped");
+    await expect(terrain).toBeInViewport({ ratio: 1 });
+    for (const control of [jump, field, build]) {
+      assert(
+        await control.evaluate((el) => {
+          const box = el.getBoundingClientRect();
+          return el.contains(
+            document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2),
+          );
+        }),
+        `Obscured ${control}`,
+      );
+    }
     assert.equal(zone.x > width / 2 - 1, mirrored, "Movement belongs to the chosen thumb");
     assert.equal(pad.x + pad.width / 2 < width / 2, mirrored, "Jump belongs to the other thumb");
     assert(pad.width >= 54 * scale - 1, "Jump must grow with touch size");
@@ -132,7 +146,7 @@ async function phone(mirrored, scale) {
     );
     if (shots)
       await p.screenshot({
-        path: `${shots}/${sha}-${width}-${mirrored ? "right" : "left"}-${scale}.png`,
+        path: `${shots}/${sha}-${width}-${mirrored ? "right" : "left"}-${scale}-${(await field.inputValue()) ? "draft" : "run"}.png`,
       });
   }
   async function steer(distance = 48) {
@@ -163,13 +177,22 @@ async function phone(mirrored, scale) {
     await expect(field).toHaveValue("tiny ball");
     await expect(p.locator("#raceGoal")).toContainText("Made 0");
     await steer(-42);
-    await touch("Cancel");
-    await expect(stick).not.toHaveClass(/active|steering/);
+    // Rotation invalidates the old pointer even before it lifts.
     await orient(true);
+    await touch("Cancel");
     await expect(field).toHaveValue("tiny ball");
     await steer(-42);
     await touch("Cancel");
     await expect(stick).not.toHaveClass(/active|steering/);
+    const pad = await jump.boundingBox();
+    await touch("Start", { id: 4, x: pad.x + pad.width / 2, y: pad.y + pad.height / 2 });
+    await expect(jump).toHaveClass(/held/);
+    // Simulate blur before the captured touch ends. Its stale release must
+    // not matter when a fresh movement starts on the other side.
+    await p.evaluate(() => window.dispatchEvent(new Event("blur")));
+    await expect(jump).not.toHaveClass(/held/);
+    await touch("End");
+    await expect(field).toHaveValue("tiny ball");
     await field.fill("");
     await field.blur();
     await orient(false);

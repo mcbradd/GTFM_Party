@@ -310,11 +310,14 @@ main:has(.touching) > p {
   position: absolute;
   inset: 0 50% 0 0;
 }
+.right-stick .touch-move {
+  inset-inline: 50% 0;
+}
 .touch-move > div {
   visibility: hidden;
   position: absolute;
   inset: 0 auto auto 0;
-  width: clamp(90px, 26vmin, 112px);
+  width: calc(clamp(90px, 26vmin, 112px) * var(--touch-scale, 1));
   aspect-ratio: 1;
   border-radius: 50%;
   border: 2px solid #fff7dac9;
@@ -357,9 +360,13 @@ main:has(.touching) > p {
   gap: 8px;
   align-items: end;
 }
+.right-stick .touch-act:not([hidden]) {
+  right: auto;
+  left: calc(env(safe-area-inset-left) + 12px);
+}
 .touch-act button {
   padding: 2px;
-  min-height: clamp(44px, 13dvh, 70px);
+  min-height: min(calc(clamp(44px, 13dvh, 70px) * var(--touch-scale, 1)), max(44px, 18dvh));
   font-weight: 800;
   font-size: clamp(12px, 1.65vw, 18px);
   border-radius: 28px;
