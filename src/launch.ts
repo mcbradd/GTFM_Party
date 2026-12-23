@@ -13,6 +13,8 @@ if (entry === "classic") {
   });
   if (allowProduct && adapter.mountPage?.()) {
     document.body.hidden = false;
+    // The product mounts the library asynchronously after accepting the route.
+    void import("./ui/input/gamepad").then(({ bindGamepad }) => bindGamepad());
   } else {
     const start =
       entry === "crossing"
