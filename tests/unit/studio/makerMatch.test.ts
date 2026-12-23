@@ -7,12 +7,12 @@ const turn = {
   verdict: "Agreed",
   title: "Turn 6 · P6 made Pin Ferry",
   rows: [
-    { seat: "0", tick: "0", detail: "Beat 4", sum: "1 +4 = 5" },
-    { seat: "1", tick: "0", detail: "Beat 4", sum: "−1 +4 = 3" },
-    { seat: "2", tick: "1", detail: "Beat 3", sum: "0 +3 = 3" },
-    { seat: "3", tick: "2399", detail: "Beat 2", sum: "1 +2 = 3" },
-    { seat: "4", tick: "miss", detail: "Beat 0", sum: "−1 +0 = −1" },
-    { seat: "5", tick: "miss", detail: "Beat 0 · Maker −5", sum: "0 −5 = −5" },
+    { seat: "0", tick: "0", place: "0.02s", detail: "Beat 4", sum: "1 +4 = 5" },
+    { seat: "1", tick: "0", place: "0.02s", detail: "Beat 4", sum: "−1 +4 = 3" },
+    { seat: "2", tick: "1", place: "0.03s", detail: "Beat 3", sum: "0 +3 = 3" },
+    { seat: "3", tick: "2399", place: "40.00s", detail: "Beat 2", sum: "1 +2 = 3" },
+    { seat: "4", tick: "miss", place: "Missed", detail: "Beat 0", sum: "−1 +0 = −1" },
+    { seat: "5", tick: "miss", place: "Missed", detail: "Beat 0 · Maker −5", sum: "0 −5 = −5" },
   ],
 };
 const six = () => Array.from({ length: 6 }, () => structuredClone(turn));
@@ -28,6 +28,7 @@ test("G27f every screen must show all six signed results, with ties, misses and 
   for (const patch of [
     { seat: "0" },
     { tick: "2398" },
+    { place: "39.99s" },
     { tick: "2400" },
     { tick: "" },
     { sum: "1 +3 = 4" },
@@ -57,7 +58,7 @@ test("G27f tied first-place players retain every maker bonus and all six signed 
     rows: seats.map((i) => ({
       seat: String(i),
       place: "#1",
-      detail: rounds[i].map((n) => "+" + n).join(" "),
+      detail: rounds[i].map((n) => `+${n}`).join(" "),
       sum: "1 pts",
     })),
   }));
