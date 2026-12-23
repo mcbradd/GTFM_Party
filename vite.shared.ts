@@ -58,13 +58,18 @@ export function gameConfig({
         },
         load(id) {
           if (id !== adapterModule) return;
-          return adapter ? "export { default } from " + JSON.stringify(adapter) : "export default {}";
+          return adapter
+            ? "export { default } from " + JSON.stringify(adapter)
+            : "export default {}";
         },
         transformIndexHtml(html, { path }) {
           if (path.endsWith("/index.html")) {
             return html
               .replaceAll("%GAME_PRODUCT%", product)
-              .replace("%GAME_HEADING%", product === "GTFM_Party" ? "GTFM_<em>Party</em>" : product);
+              .replace(
+                "%GAME_HEADING%",
+                product === "GTFM_Party" ? "GTFM_<em>Party</em>" : product,
+              );
           }
         },
         generateBundle() {
