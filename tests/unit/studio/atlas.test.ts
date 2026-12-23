@@ -22,3 +22,13 @@ test("H22.87 The Hanging Line keeps its first profile and three supplies", () =>
   });
   assert.equal(legacyRoomMap(routes[1].seed), 522);
 });
+
+test("H22.168 The Night Exchange completes the original Atlas in vote order", () => {
+  assert.deepEqual(routes[2], {
+    name: "The Night Exchange",
+    seed: 168,
+    supplies: ["lamp", "spring", "iron ladder"],
+  });
+  assert.equal(legacyRoomMap(routes[2].seed), 1008);
+  assert.equal(routes.length, 3);
+});
