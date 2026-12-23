@@ -1,5 +1,5 @@
 import { painter } from "../edition/draw";
-import { describe } from "../edition/words";
+import { describe as parseNoun } from "../edition/words";
 import { drawSky, drawPlatform } from "../../chibinauts/art/world.ts";
 import { maps } from "./maps.ts";
 import type { Effect, State } from "./types.ts";
@@ -90,7 +90,7 @@ function stamp({ box, shape, c }: Paper, word: string, kind: Effect) {
     if (!icon) {
       icon = document.createElement("canvas");
       icon.width = icon.height = 96;
-      painter(icon.getContext("2d")!).icon(describe(noun));
+      painter(icon.getContext("2d")!).icon(parseNoun(noun));
       icons.set(noun, icon);
     }
     c.drawImage(icon, 16, 8, 48, 48);
