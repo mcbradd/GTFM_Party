@@ -67,6 +67,16 @@ test("C04 cyclic imports terminate and a shared score fault invalidates exactly 
   const refs = new Map(Array.from(graph.plans, ([id, plan]) => [id, runReceipt(plan)]));
   assert.equal(refs.size, 3);
   for (const ref of refs.values()) assert(ref.passed);
+  appendFileSync(components.sound.source[0], "\n// audio edit");
+  for (const [id, plan] of impactGraph(components).plans) {
+    const ref = refs.get(id);
+    assert(ref);
+    assert.equal(verifyReceipt(plan, ref), id !== "sound");
+  }
+  // Use the fresh audio receipt before injecting the independent rule fault.
+  const audio = graph.plans.get("sound");
+  assert(audio);
+  refs.set("sound", runReceipt(audio));
   appendFileSync(score, '\nthrow Error("shared scoring fault");');
   const after = impactGraph(components);
   assert.deepEqual(after.affected([score]), ["board", "quick"]);
@@ -119,9 +129,17 @@ test("C04 real C01 examples discover production rules, validators and URL fixtur
     components: { quick },
   } = fixture();
   const test = "tests/unit/studio/contracts.test.ts";
-  const graph = impactGraph({ C01: { ...quick, source: ["src/core/raceScores.ts"], test } });
+  const assertions = [
+    "C01 all shared examples give the declared independent decision",
+    "C01 replay and forged settings cannot become accepted edits",
+    "C01 maker and generated receipts agree with separate production rules",
+  ];
+  const graph = impactGraph({
+    C01: { ...quick, source: ["src/core/raceScores.ts"], test, assertions },
+  });
   const plan = graph.plans.get("C01");
   assert(plan);
+  assert(verifyReceipt(plan, runReceipt(plan)));
   for (const path of [
     "tests/unit/studio/validateExample.ts",
     "src/core/roundClock.ts",
@@ -129,4 +147,18 @@ test("C04 real C01 examples discover production rules, validators and URL fixtur
   ]) {
     assert(plan.imports.includes(path), path);
   }
+});
+
+test("C04 declared prerequisites propagate shared inputs and a refused producer", () => {
+  const {
+    components: { quick, sound },
+    score,
+  } = fixture();
+  sound.prerequisites = { quick: "b".repeat(64) };
+  const graph = impactGraph({ quick, sound });
+  assert.deepEqual(graph.affected([score]), ["quick", "sound"]);
+  assert(graph.plans.get("sound")?.imports.includes(score));
+  quick.author = quick.checker;
+  assert.deepEqual(impactGraph({ quick, sound }).affected([]), ["quick", "sound"]);
+  assert.deepEqual(impactGraph({ sound }).affected([]), ["sound"]);
 });
