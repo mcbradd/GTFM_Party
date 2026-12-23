@@ -24,32 +24,89 @@ test("renders the released scene and toggles audio", async ({ page, request }, i
   }).format(new Date(build.time));
   await expect(page.locator("time")).toHaveText(`BUILT ${local}`);
   await page.evaluate(() => document.fonts.ready.then(() => true));
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await expect(page.locator("canvas")).toBeVisible();
-  const rendered = () =>
-    page.locator("canvas").evaluate((canvas: HTMLCanvasElement) => {
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return false;
-      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-      return new Set(new Uint32Array(pixels.buffer)).size > 32;
+  async function checkTitle() {
+    const viewport = page.viewportSize();
+    if (!viewport) throw Error("A fixed viewport is required");
+    const { width, height } = viewport;
+    const canvas = page.locator("canvas");
+    await expect(canvas).toBeVisible();
+    await expect(canvas).toHaveAttribute("height", "720");
+    await expect(canvas).toHaveAttribute("width", String(Math.round((720 * width) / height)));
+    expect(await canvas.boundingBox()).toEqual({ x: 0, y: 0, width, height });
+    await expect
+      .poll(() =>
+        canvas.evaluate((el: HTMLCanvasElement) => {
+          const ctx = el.getContext("2d");
+          if (!ctx) return false;
+          const pixels = ctx.getImageData(0, 0, el.width, el.height).data;
+          return new Set(new Uint32Array(pixels.buffer)).size > 32;
+        }),
+      )
+      .toBe(true);
+    // The portrait rotation prompt covers the menu until the screen turns.
+    // Measure real letters and button edges so overflow clipping cannot pass.
+    if (width < height) await expect(page.locator("#rotate")).toBeInViewport({ ratio: 1 });
+    else await expect(page.locator("#rotate")).toBeHidden();
+    const clipped = await page.evaluate(() => {
+      const failures: string[] = [];
+      function check(name: string, box: DOMRect) {
+        if (
+          box.width <= 0 ||
+          box.height <= 0 ||
+          box.left < 0 ||
+          box.right > innerWidth ||
+          box.top < 0 ||
+          box.bottom > innerHeight
+        )
+          failures.push(name);
+      }
+      for (const name of ["h1", "h1 em"]) {
+        const range = document.createRange();
+        range.selectNodeContents(document.querySelector(name)!.firstChild!);
+        check(name, range.getBoundingClientRect());
+      }
+      for (const name of [
+        "#solo",
+        "#host",
+        "#join",
+        "#watch",
+        "#rules",
+        "#sound",
+        "#version",
+        "time",
+      ]) {
+        const el = document.querySelector(name)!;
+        const box = el.getBoundingClientRect();
+        check(name, box);
+        if (el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight)
+          failures.push(name + " text");
+        if (
+          innerWidth > innerHeight &&
+          !el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2))
+        )
+          failures.push(name + " covered");
+      }
+      return failures;
     });
-  await expect.poll(rendered).toBe(true);
+    expect(clipped).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+  }
+  await checkTitle();
   await page.screenshot({ path: info.outputPath("title.png") });
   const sound = page.locator("#sound");
   await expect(sound).toHaveAccessibleName("SOUND OFF");
-  await page.setViewportSize({ width: 844, height: 390 });
-  await sound.click();
-  await expect(sound).toHaveAttribute("aria-pressed", "true");
-  await page.setViewportSize({ width: 844, height: 390 });
-  await sound.click();
-  await expect(sound).toHaveAttribute("aria-pressed", "false");
-  await page.setViewportSize({ width: 844, height: 390 });
-  await expect(page.locator("canvas")).toHaveAttribute(
-    "width",
-    String(Math.round((320 * 844) / 390)),
-  );
-  await expect.poll(rendered).toBe(true);
-  await expect(page.locator("time")).toBeInViewport({ ratio: 1 });
+  for (const [width, height, pressed] of [
+    [844, 390, true],
+    [667, 375, false],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await checkTitle();
+    await sound.click();
+    await expect(sound).toHaveAttribute("aria-pressed", String(pressed));
+    await expect(page.locator("time")).toBeInViewport({ ratio: 1 });
+  }
   expect(errors).toEqual([]);
 });
 
