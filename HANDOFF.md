@@ -29,6 +29,7 @@ Start with the advertised main revision and [public identity](https://mcbradd.gi
 | H04a | Navigation, feat/studio-navigation, 5193/4193 | From 49b3a420. Own ui/surfaces, ui/home and check-studio-navigation. Bind to display through DOM. Leave room exits to integrator in H04b. |
 | H13 | Audio, feat/studio-sound, 5192/4192 | From 49b3a420. Own ui/settings/sound and display, audio/instruments and check-studio-sound. Integrator wires party if required. |
 | C05 | Build QA, feat/studio-gates, 5194/4194 | From 49b3a420, C04. Own scripts/studio/checks and tests. Capture gate commands, selection and fresh approval limits. Integrator verifies dependency graph behavior. |
+| H18 | Integrator, 5181/4181 | From 49b3a420 with H05, H16 and H06b. Own mapSeed, raceRoom, party and admission rules, diagnostics and check-studio-admission. Network rules remain fixed for six seats. Preserve local seed controls. Independent review by diagnostics. |
 
 **Baseline and rollback** — C01 starts from a4e7183e, H01 and H12 from ea6943c2, C02 from a13cf6ba, H02 and H14 from a93967db. Use the story IDs in the commit history for receipts. Revert only the faulty change and its dependent integration, then release and verify again. Recovery starts from the audit manifest. Preserve every original in place on failure.
 

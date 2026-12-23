@@ -79,6 +79,14 @@ try {
         assert.ok(offer.includes("Creator only · Locked 0"));
       }
       assert.match(await p.innerText("#inspectTerrain"), /Seed 0$/);
+      await p.click("#inspectTerrain");
+      assert.equal(
+        await p.innerText("#networkRules"),
+        "Creator only · Seed 0 locked for this match",
+      );
+      assert.equal(await p.locator("#terrainSeedControls input:visible").count(), 0);
+      assert.equal(await p.innerText("#terrainMapSeed"), "0");
+      await p.locator("#terrainInspector button:text-is('Close')").click();
       return (await p.textContent("h1")).split(" · ").at(-1);
     }),
   );
