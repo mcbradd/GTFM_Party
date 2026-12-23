@@ -38,6 +38,8 @@ Choose **Make & Race** to play the spring pilot on Pin Ferry. Open **Host** or *
 
 1. **Make.** Each player gets one turn as maker. Take up to 36 seconds to type `spring`, choose a spot and print. Try a shortcut, test it and undo if needed. You can make six edits. The other five can plan privately.
 2. **Race.** A 1.5-second countdown starts everyone together. Move right, jump from real footing and aim for the exit within 40 seconds. You have three stamps to add springs or remove your own. A rejected request costs nothing. Holding Jump never gives you another jump.
+   On touch, drag from the left half of the field to run and use **Jump** with the other thumb. Mirrored controls reverse the sides. Tap the field to aim. The letter keys stay open while you steer. On a standard controller during Run, use the left stick to move, A to jump and the right stick to aim. Y opens the letter wheel. Point at a group and press the matching face button. Click the left stick to finish typing, X to print, RB to lift or B to return to follow. Release the controls when connecting or resuming.
+
 3. **Score.** Each rival you beat or leave unfinished earns you one point if you finish. Ties earn no points against each other. A finishing maker adds one. A maker who misses gets −5, including when all six miss.
 4. **Rotate.** Play all six turns. The highest total wins. Open **Recap** to review any turn. The host can start a rematch.
 
