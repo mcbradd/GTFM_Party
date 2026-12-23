@@ -190,3 +190,23 @@ test("G26 CPU cover uses inherited allowance, recalculates launch from the actua
     run.dispose();
   }
 });
+
+test("G26 late maker cover fills an empty opening without restarting the clock or replacing human edits", () => {
+  const turn = makeTurn(4, 0, ferryPrint(stage), { proof: true });
+  const action = cpuMake(4, 480, turn.read(), undefined, 1);
+  assert.deepEqual(action, spring);
+  assert(action);
+  assert.equal(turn.request(4, 480, time(480), action), "pending");
+  assert.equal(cpuMake(4, 492, turn.read(), undefined, 1), undefined);
+  assert.equal(turn.advance(time(493)), "accepted");
+  assert.equal(cpuMake(4, 504, turn.read(), undefined, 1), undefined);
+  assert.equal(cpuMake(4, 2160, turn.read(), undefined, 1), undefined);
+  assert.equal(cpuMake(4, 2159, turn.read(), undefined, 1), "go");
+  assert.equal(turn.request(4, 2159, time(2159), "go"), "pending");
+  assert.equal(turn.advance(time(2172)), "go");
+  assert.deepEqual(
+    turn.read().edits.map((e) => e.stamp),
+    [spring],
+  );
+  assert.equal(cpuMake(4, 2159, turn.read(), undefined, 1), undefined);
+});
