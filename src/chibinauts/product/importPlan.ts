@@ -44,7 +44,7 @@ export function reviewedChanges(plan: ImportPlan, storage: Reader): Change[] {
   if (!proof || proof.reviewed !== JSON.stringify(plan) || plan.errors.length)
     throw Error("Resolve all conflicts and review the changes before importing.");
   unchanged(proof.file, proof.snapshot, storage);
-  return plan.changes.map((change) => ({ ...change }));
+  return JSON.parse(proof.reviewed).changes;
 }
 
 function canonical(raw: string) {

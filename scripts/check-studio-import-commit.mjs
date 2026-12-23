@@ -122,7 +122,26 @@ try {
   const partial = device(new Map(original), 3);
   await assert.rejects(commitImport(partial.review(), partial.storage));
   const pending = partial.data.get(recoveryKey);
-  for (const corrupt of ["{", pending.replace(prefs, secret), pending.replace("crate", "plank")]) {
+  // Even an internally consistent checksum cannot authorize a foreign key,
+  // a live completion, an unsupported schema or duplicate writes.
+  async function forged(changes) {
+    const bytes = new TextEncoder().encode(JSON.stringify(changes));
+    const hash = await crypto.subtle.digest("SHA-256", bytes);
+    return JSON.stringify({ version: 1, changes, digest: Array.from(new Uint8Array(hash)) });
+  }
+  const badKey = { key: secret, before: null, after: "private" };
+  const badProof = { key: "chibinauts.fieldbook.2.proof0.0", before: null, after: "[1]" };
+  const badSettings = { key: prefs, before: '{"version":2}', after: partial.data.get(prefs) };
+  const duplicate = { key: pins, before: null, after: partial.data.get(pins) };
+  for (const corrupt of [
+    "{",
+    pending.replace(prefs, secret),
+    pending.replace("crate", "plank"),
+    await forged([badKey]),
+    await forged([badProof]),
+    await forged([badSettings]),
+    await forged([duplicate, duplicate]),
+  ]) {
     const state = new Map(partial.data);
     state.set(recoveryKey, corrupt);
     const attempt = device(state);

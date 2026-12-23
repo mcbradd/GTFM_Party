@@ -1,6 +1,6 @@
 import { validCourse } from "../../games/edition/savedCourse";
 import { decode, sceneFrom } from "../../games/edition/studioStorage";
-import { isPreferences } from "../../ui/settings/store";
+import { isPreferences } from "../../ui/settings/schema";
 
 export const transferLimit = 2_000_000;
 export type TransferRecord = {
