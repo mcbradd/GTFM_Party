@@ -1,6 +1,6 @@
 # C01 • Shared examples v1
 
-[Examples](fixtures/v1.json) · [First contract tests](../../../tests/unit/studio/contracts.test.ts) · [Story dependencies](schedule.md)
+[Examples](fixtures/v1.json) · [First contract tests](../../tests/unit/studio/contracts.test.ts) · [Story dependencies](schedule.md)
 
 Use these as small, independent examples before integrating. The example oracle only checks the listed cases. It cannot authorize a remote player, prove an interaction or replace a producer's validator. Run `node --test tests/unit/studio/contracts.test.ts` from the repository root. Add a new version and migration tests for incompatible changes. A new producer must reject unknown versions, check exact shape, bounds and permission, and replay the examples against its real consumer.
 

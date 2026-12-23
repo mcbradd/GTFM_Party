@@ -34,7 +34,7 @@ test("H01 Classic wins conflicting flags, replay bypasses the product page", () 
 });
 
 test("H01 restore only an exact saved URL and reload a copied fragment once", () => {
-  const saved = base + "?online";
+  const saved = `${base}?online`;
   assert.equal(route("?online", saved).entry, "crossing");
   assert.equal(route("?online&action=join", saved).entry, "party");
   assert.equal(route("#challenge=old").entry, "crossing");
