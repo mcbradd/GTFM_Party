@@ -75,6 +75,7 @@ async function build(page, phrase) {
 
 async function exit(page) {
   await page.click("#exitSandbox");
+  await page.locator("#roomExit button[value=leave]").click();
   await page.locator("#raceRoom #sandbox").waitFor();
 }
 

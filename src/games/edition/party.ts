@@ -287,6 +287,7 @@ export async function play(options: PartyOptions = {}) {
    <input id="seedForCopying" aria-label="Map seed for manual copying" readonly hidden>
    <textarea id="terrainReport" aria-label="Terrain report for manual copying" rows="5" readonly hidden></textarea>
    <form method="dialog">
+     <button type="button" id="leaveRace" hidden>Leave race</button>
      <button type="button" id="copyMapSeed">Copy map seed</button>
      <button type="button" id="copyTerrain">Copy terrain report</button>
      <button>Close</button>
@@ -1270,7 +1271,10 @@ export async function play(options: PartyOptions = {}) {
   const reportForCopying = get<HTMLTextAreaElement>("#terrainReport");
   const fields = ["#terrainMapSeed", "#terrainId", "#terrainRiver", "#terrainCreek", "#terrainOffset"].map(id => get(id));
   let inspectorRevision = 0;
+  const leaveRace = get<HTMLButtonElement>("#leaveRace");
+  leaveRace.onclick = () => room?.leave();
   inspectTerrain.onclick = () => {
+    leaveRace.hidden = !room?.live || studio || sandbox;
     const terrain = (display ?? scene).terrain;
     const report = terrainReport(terrain);
     inspectorRevision++;
@@ -1631,6 +1635,7 @@ export async function play(options: PartyOptions = {}) {
         home: location.pathname,
         routes: options.routes,
         onSeatLost: clearSeatInputs,
+        releaseInputs,
       })
     : undefined;
   const viewedSeat = () => (room?.watching ? roundIndex : (room?.seat ?? 0));
@@ -3219,6 +3224,12 @@ export async function play(options: PartyOptions = {}) {
     }
   };
   window.onkeydown = (e) => {
+    if (e.key === "Escape" && !e.isComposing && !e.repeat && room?.live && !studio &&
+        personalBuilds.hidden && !document.querySelector("dialog[open]") && e.target !== crossingInput) {
+      e.preventDefault();
+      room.leave();
+      return;
+    }
     if (room?.watching || room?.replaying) return;
     if (!personalBuilds.hidden && e.key === "Escape") {
       showScores(false);

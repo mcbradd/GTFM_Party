@@ -1,3 +1,4 @@
+import { guardRoomExit } from "../../ui/roomExit";
 import { roomCode } from "../../ui/join";
 import { prepareHome } from "../../ui/home";
 import Peer, { type DataConnection } from "peerjs";
@@ -32,6 +33,7 @@ type Options = {
   home?: string;
   routes?: readonly PartyRoute[];
   onSeatLost?: (seat: number) => void;
+  releaseInputs: () => void;
 };
 const seatKeyPattern = /^[0-9a-f]{32}$/;
 function matchingSeatKey(code: string) {
@@ -60,7 +62,7 @@ export function raceRoom(
   receive: Receive,
   begin: (humans: number[], settings: MatchSettings & { mapSeed: number }) => void,
   changeSeat: (seat: number, active: boolean) => void,
-  options: Options = {},
+  options: Options,
 ) {
   const roster = options.crew?.names ?? names;
   const pass = options.crew?.portrait ?? portrait;
@@ -160,15 +162,32 @@ export function raceRoom(
   let sandboxCode: string | undefined;
   let deadline: ReturnType<typeof setTimeout>;
   let rejoinUrl = lobbyUrl;
+  let exit: ReturnType<typeof guardRoomExit> | undefined;
+  function leaveNow() {
+    close();
+    location.replace(options.home ?? lobbyUrl);
+  }
+  function protectRoom() {
+    exit ??= guardRoomExit(options.home ?? lobbyUrl, options.releaseInputs, leaveNow);
+  }
+  leave.onclick = event => {
+    if (!exit || closed) return;
+    event.preventDefault();
+    exit.ask();
+  };
+  dialog.addEventListener("cancel", () => {
+    if (form.hidden && !closed) exit?.ask();
+  });
   function close() {
     closed = true;
+    exit?.dispose();
     clearTimeout(deadline);
     for (const { timer } of reservations.values()) clearTimeout(timer);
     reservations.clear();
     peer?.destroy();
   }
   window.addEventListener("pagehide", () => {
-    if ((sandboxCode || watching || seat > 0) && !closed) close();
+    if (!closed && exit) close();
   });
   window.addEventListener("pageshow", (event) => {
     if (event.persisted && closed) location.replace(rejoinUrl);
@@ -266,6 +285,7 @@ export function raceRoom(
     // recovered seat or spectator, must receive P1's concrete selection.
     const mapSeed = sandboxCode ? legacyRoomMap(seed) : settings.mapSeed;
     if (!isCourseProfile(mapSeed)) return fail("Missing map seed. Refresh and rejoin.");
+    if (!query.has("studio")) protectRoom();
     active = true;
     dialog.close();
     begin(humans, { ...settings, mapSeed });
@@ -339,6 +359,7 @@ export function raceRoom(
     panel.lock(host && !sandbox);
     seed = parseInt(code, 36) % 65536;
     form.hidden = true;
+    protectRoom();
     atlas.hidden = sandbox || watching || routes.length === 0;
     leave.textContent = "Leave room";
     leave.href = lobbyUrl;
@@ -579,7 +600,7 @@ export function raceRoom(
           if (!sandbox) {
             clearTimeout(deadline);
             rejoinUrl = lobbyUrl + "&action=join&code=" + code;
-            window.history.replaceState(window.history.state, "", rejoinUrl);
+            exit?.rejoin(rejoinUrl);
           }
           routeChoice.dispatchEvent(new Event("change"));
         } else if (raw[0] === "seat" || raw[0] === "watch") {
@@ -763,8 +784,8 @@ export function raceRoom(
       if (!closed && wire?.open) wire.send(packet);
     },
     leave() {
-      close();
-      location.replace(lobbyUrl);
+      if (exit && !closed) exit.ask();
+      else leaveNow();
     },
     send,
     fail,
