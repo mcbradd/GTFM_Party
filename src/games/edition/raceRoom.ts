@@ -121,7 +121,13 @@ export function raceRoom(
   for (const [i, route] of routes.entries()) routeChoice.add(new Option(route.name, String(i)));
   routeChoice.value = String(preferred);
   atlas.hidden = routes.length === 0;
-  const panel = devPanel(dialog);
+  function connection() {
+    if (closed) return "Disconnected" as const;
+    if (!peer) return active ? "Local" as const : "Not connected" as const;
+    if (!peer.open) return peer.disconnected ? "Signaling offline" as const : "Connecting" as const;
+    return [...wires.values(), ...observers].filter((wire) => wire.open).length;
+  }
+  const panel = devPanel(dialog, connection);
   prepareHome(dialog);
   dialog.showModal();
   if (query.has("dev")) panel.show();
@@ -651,6 +657,7 @@ export function raceRoom(
               : "";
   if (selector) queueMicrotask(() => dialog.querySelector<HTMLButtonElement>(selector)?.click());
   return {
+    connection,
     startStudio() {
       local([0]);
     },

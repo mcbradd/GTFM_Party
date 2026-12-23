@@ -6,6 +6,8 @@
 
 Start a race with **Host a match**, choose **Solo** against five CPUs, or watch all six in **Demo**. Join friends with a room code. **Explore** opens Sandbox, Studio or Classic. **Settings** changes text size, contrast and motion for the menu on this device. **Dev panel** lets the host set a map seed or change item sharing before the race.
 
+To compare versions, open **Dev panel** and choose **Copy diagnostics**. During a race you can open it from **Map seed**. With clipboard permission denied, select the prepared text. Frame timing measures browser callbacks while the panel is visible. The lobby has no active course. Sandbox omits profile and geometry because they depend on the room code.
+
 Open the main page with your phone upright for the on-screen keyboard. Start sideways for the landscape layout. If you rotate after opening the game, return to the original orientation when prompted. Refresh before joining to change layouts.
 
 ## Sandbox

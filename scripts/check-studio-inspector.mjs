@@ -22,11 +22,12 @@ try {
       isMobile: true,
     });
     page.setDefaultTimeout(5000);
-    await page.goto(new URL("?online&action=" + action, root).href);
+    await page.goto(new URL(`?online&action=${action}`, root).href);
     await page.locator("#inspectTerrain").tap();
     const inspector = page.locator("#terrainInspector");
     await inspector.getByText("Dev panel", { exact: true }).tap();
     const details = inspector.getByRole("region", { name: "Diagnostics" });
+    await details.getByText(sha, { exact: true }).waitFor();
     const text = await details.innerText();
     for (const value of [
       sha,

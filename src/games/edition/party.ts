@@ -31,6 +31,7 @@ import {
   replayGeneration,
   replayProfile,
 } from "./raceLink";
+import { attachDiagnostics } from "./diagnostics";
 import { raceRoom } from "./raceRoom";
 import { sandboxCatchUp, sandboxHistory } from "./sandboxReplay";
 import { clearScene, pinnedWords, pinWord, saveScene, sceneSlots, unpinWord } from "./studioStorage";
@@ -1244,6 +1245,12 @@ export async function play(options: PartyOptions = {}) {
   const manual = get<HTMLInputElement>("#manualCourse");
   const inspectTerrain = get<HTMLButtonElement>("#inspectTerrain");
   const terrainInspector = get<HTMLDialogElement>("#terrainInspector");
+  attachDiagnostics(terrainInspector, () => {
+    const connection = room?.connection() ?? "Local";
+    const mode = sandbox ? "Sandbox" : studio ? "Studio" : demo ? "Demo"
+      : room?.watching ? "Watch" : connection === "Local" ? "Solo race" : "Race";
+    return { mode, connection, terrain: (display ?? scene).terrain };
+  });
   const nextMapSeed = get("#nextMapSeed");
   let nextMap: ReturnType<typeof planNextMap> | undefined;
   function showNextSeed() {

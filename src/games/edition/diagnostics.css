@@ -1,4 +1,5 @@
 #terrainInspector .terrainDiagnostics {
+  pointer-events: auto;
   border-top: 1px solid #fff8df77;
   margin-top: 1em;
 }
@@ -17,6 +18,10 @@
   font-size: 0.9em;
   line-height: 1.35;
   overflow-wrap: anywhere;
+}
+.buildDiagnostics {
+  display: block;
+  min-width: 0;
 }
 .buildDiagnostics dt {
   font-weight: 700;
