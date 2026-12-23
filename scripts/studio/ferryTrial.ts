@@ -66,7 +66,7 @@ function retreatRoute() {
     if (phase === "coast" && r.vy < 0 && r.y <= 29.05) phase = "exit";
     const input = ferryRoute(r, false);
     if (phase === "back") input.axis = -1;
-    if (phase === "return") input.jump = r.vx > 0 && r.x >= 42.8 && r.x < 44.45;
+    if (phase === "return") input.jump = r.y >= 24 && r.vx > 0 && r.x >= 42.8 && r.x < 44.45;
     if (phase === "coast") input.axis = 0;
     return { input, print };
   };
