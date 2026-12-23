@@ -1,6 +1,9 @@
 import { attachmentPoint } from "./attachmentRules.ts";
 import { traversalFamilies } from "./raceFamilies.ts";
-import { toolNames, type Tool } from "./raceTools.ts";
+import { type Tool, toolNames } from "./raceTools.ts";
+
+// Initialize traversal and equipment registries before word actions.
+
 import { isEscalator, transport } from "./actions.ts";
 import {
   addEnglish,
@@ -495,8 +498,20 @@ refine("shark", { art: "shark", color: "#728da2" });
 refine("whale", { art: "whale", color: "#43779e" });
 // Inherit concepts only where the parent represents a vehicle family.
 // Generic physics parents such as "crate" and "plank" cover unrelated nouns.
-for (const nounFamily of ["car", "truck", "train", "bus", "plane", "helicopter", "drone",
-  "speedboat", "skateboard", "raft", "airship", "ufo"]) {
+for (const nounFamily of [
+  "car",
+  "truck",
+  "train",
+  "bus",
+  "plane",
+  "helicopter",
+  "drone",
+  "speedboat",
+  "skateboard",
+  "raft",
+  "airship",
+  "ufo",
+]) {
   refine(nounFamily, { nounFamily });
 }
 extendLibrary(nouns);
@@ -688,7 +703,9 @@ addEnglish(nouns);
 for (const name of ["grappling hook", "grapnel", "grappling line", "tether", "harpoon"])
   nouns.set(name, nouns.get("rope")!);
 // Some dictionary entries inherit a mechanism or silhouette unrelated to their substance.
-refine("gas|air|steam|smoke|cloud|water|fire|mist|vapor|oxygen|hydrogen|nitrogen|wind", { rigidity: 0 });
+refine("gas|air|steam|smoke|cloud|water|fire|mist|vapor|oxygen|hydrogen|nitrogen|wind", {
+  rigidity: 0,
+});
 refine("rubber|rubber raft|rubber boat|foam pad|cushion|spring|spring washer", { rigidity: 5 });
 refine("steel|steel drum|steel pan|concrete|rock", { rigidity: 10 });
 const substanceAliases = [
@@ -1454,13 +1471,19 @@ export function creationWords(piece: CoursePiece, phrase?: string) {
   }
   const words = new CreationWords();
   const claim = (family: string) => words.set("noun:" + family, noun);
-  if (piece.thrust || piece.rocketMotor || piece.fieldTool === "thrust" || /(?:^| )(?:jet|rocket)s?(?: |$)|^jetliner$/.test(noun))
+  if (
+    piece.thrust ||
+    piece.rocketMotor ||
+    piece.fieldTool === "thrust" ||
+    /(?:^| )(?:jet|rocket)s?(?: |$)|^jetliner$/.test(noun)
+  )
     claim("rocket");
   const footwear = /(?:^| )(?:boot|shoe|sneaker|trainer|skate|slipper|sandal|footwear)s?$/;
   if (piece.art === "jetBoots" || (requested.noun !== "fish" && footwear.test(noun)))
     claim("footwear");
   const stock = lookup(requested.word);
-  const family = families.get(noun) ?? (noun === requested.useKey ? stock?.nounFamily : undefined) ?? noun;
+  const family =
+    families.get(noun) ?? (noun === requested.useKey ? stock?.nounFamily : undefined) ?? noun;
   const tool = piece.fieldTool ?? namedTools.get(noun) ?? namedTools.get(family);
   const reserveActions = (item: CoursePiece) => {
     for (const action of traversalFamilies(item, noun, tool)) claim("effect/" + action);
@@ -1477,7 +1500,9 @@ export function creationWords(piece: CoursePiece, phrase?: string) {
   if (stock?.canopy === "umbrella") claim("umbrella");
   if (stock?.canopy === "wing") claim("glider");
   if (stock?.winged && /(?:^| )wings?(?: pack| backpack)?$/.test(noun)) claim("wing");
-  const chassis = requested.useKey.match(/^(?:jet|rocket) (car|truck|bike|boat|train|skateboard|sled|wagon)$/);
+  const chassis = requested.useKey.match(
+    /^(?:jet|rocket) (car|truck|bike|boat|train|skateboard|sled|wagon)$/,
+  );
   if (chassis) claim(chassis[1]);
   claim(family);
   for (const word of modifiers) {
@@ -3610,7 +3635,10 @@ function resolvePiece(
       return { ...piece, fixed: true, handling: "anchored", pickupOnly: true, climbingChalk: true };
     }
     const fastener = attachmentPoint(piece.useKey, false, base.art) !== "Held";
-    if (modifiers.includes("collectible") || (!fastener && !raceNoun(base) && cardSubject(piece.word, base))) {
+    if (
+      modifiers.includes("collectible") ||
+      (!fastener && !raceNoun(base) && cardSubject(piece.word, base))
+    ) {
       if (
         personal ||
         piece.modifiers.some(
@@ -3977,9 +4005,18 @@ function resolvePiece(
       return;
     const flight = modifiers.includes("flying") || modifiers.includes("winged");
     if (flight && !piece.flying) return;
-    if (!piece.fixed && !piece.trigger && !piece.pickupOnly && !piece.mountAction &&
-        !piece.flying && !piece.launchSpeed && piece.attachmentPoint === "Single" &&
-        piece.w <= 100 && piece.h <= 96 && piece.w * piece.h <= 6500)
+    if (
+      !piece.fixed &&
+      !piece.trigger &&
+      !piece.pickupOnly &&
+      !piece.mountAction &&
+      !piece.flying &&
+      !piece.launchSpeed &&
+      piece.attachmentPoint === "Single" &&
+      piece.w <= 100 &&
+      piece.h <= 96 &&
+      piece.w * piece.h <= 6500
+    )
       return { ...piece, handling: "carry", climbPath: undefined, oneWay: false };
     // Cargo pins are deliberate and survive changes of material and weight.
     const normallyLoose = base.courseCargo;
@@ -4025,8 +4062,11 @@ function resolvePiece(
       !piece.fallSpeed;
     const portable =
       piece.handling === "carry" &&
-      (base.courseCargo || piece.noun === "ball" || buoyantLoad ||
-        modifiers.includes("light") || (movableLoad && piece.heavy));
+      (base.courseCargo ||
+        piece.noun === "ball" ||
+        buoyantLoad ||
+        modifiers.includes("light") ||
+        (movableLoad && piece.heavy));
     const watercraft =
       riverCraft(base) ||
       modifiers.includes("floating") ||
@@ -4194,7 +4234,8 @@ function resolvePiece(
       !mechanism &&
       piece.spray
     ) {
-      const nozzle = piece.fixed || modifiers.includes("light") ? piece : describe("fixed", piece, true);
+      const nozzle =
+        piece.fixed || modifiers.includes("light") ? piece : describe("fixed", piece, true);
       return { ...nozzle, trigger: undefined };
     }
     // Animals and balls can bounce without being switchable devices.
