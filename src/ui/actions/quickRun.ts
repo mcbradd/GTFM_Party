@@ -1,0 +1,360 @@
+import type { Stamp } from "../../games/edition/maker/edit.ts";
+import type { FerryPrint, pinFerry } from "../../games/edition/maker/opening.ts";
+import { type FerryView, paintFerry } from "../../games/edition/maker/paint.ts";
+import type { Point } from "../../games/edition/matter/solver.ts";
+import type { TravelInput } from "../../games/edition/matter/travel.ts";
+import { runKeyboard } from "../input/runKeyboard.ts";
+import { runAction, runPrompt } from "../settings/controls.ts";
+import { preferences } from "../settings/store.ts";
+import "./quickRun.css";
+
+type Lift = Point & { id: number; generation: number };
+export type QuickRunView = {
+  tick: number;
+  remaining: number;
+  riders: NonNullable<FerryView["riders"]>;
+  edits: readonly FerryPrint[];
+  finished: boolean;
+  spent: number;
+  pending: boolean;
+  cooldown: number;
+  refusal?: string;
+  lifts?: readonly Lift[];
+  follow?: number;
+};
+type Options = {
+  stage: Awaited<ReturnType<typeof pinFerry>>;
+  local: number | null;
+  style: FerryView["style"];
+  draft?: string;
+  submit: (action: Stamp | { lift: number; generation: number }) => void;
+};
+
+const reasons: Record<string, string> = {
+  claimed: "Taken · try another spot",
+  occupied: "Occupied · move your aim",
+  stale: "Spring moved · aim again",
+  owner: "Lift your own spring",
+  blocked: "Aim in clear sight",
+  range: "Aim within 4.5 m",
+  entrance: "Leave the start clear",
+  exit: "Leave the exit clear",
+  road: "Keep the marked path clear",
+  bounds: "Aim inside the course",
+  "short warning": "Leave rivals time to move",
+  "Try spring": "Try spring",
+  busy: "Wait for the last print",
+  cooldown: "Wait for the stamp to refill",
+  exhausted: "All three stamps spent",
+  closed: "Race closed",
+};
+const neutral = (): TravelInput => ({ axis: 0, jump: false });
+const aimKeys: Record<string, Point> = {
+  i: { x: 0, y: 1 },
+  j: { x: -1, y: 0 },
+  k: { x: 0, y: -1 },
+  l: { x: 1, y: 0 },
+};
+
+export function quickRun(root: HTMLElement, options: Options) {
+  const { local, stage, style } = options;
+  const screen = document.createElement("section");
+  screen.className = "quickRun";
+  screen.innerHTML = `<div class="quickField">
+    <canvas role="button" aria-label="Aim a spring" tabindex="0"
+      aria-description="Point or use I J K L to aim. Zero follows your racer. Enter to type."></canvas>
+    <strong class="quickCount" hidden></strong>
+  </div>
+  <div class="quickDock">
+    <header><b></b><time></time><span class="quickBank"></span><span role="status"></span></header>
+    <form>
+      <div class="quickMove">
+        <button type="button" aria-label="Move left">←</button>
+        <button type="button" aria-label="Move right">→</button>
+        <button type="button" aria-label="Jump">↑</button>
+      </div>
+      <input aria-label="Your word" placeholder="Type spring" maxlength="128" autocomplete="off" spellcheck="false"
+        aria-description="Use arrows to race. Shift and arrows select text. Escape returns to aim.">
+      <button type="submit">Print</button><button type="button" class="quickLift">Lift</button>
+      <small></small>
+    </form>
+  </div>`;
+  root.append(screen);
+  function find<T extends HTMLElement>(selector: string) {
+    const el = screen.querySelector<T>(selector);
+    if (!el) throw Error(selector);
+    return el;
+  }
+  const canvas = find<HTMLCanvasElement>("canvas");
+  const form = find<HTMLFormElement>("form");
+  const input = find<HTMLInputElement>("input");
+  const print = find<HTMLButtonElement>('[type="submit"]');
+  const lift = find<HTMLButtonElement>(".quickLift");
+  const count = find(".quickCount"),
+    status = find('[role="status"]'),
+    hints = find("small");
+  const timer = find("time"),
+    bank = find(".quickBank"),
+    player = find("b");
+  const moves = Array.from(screen.querySelectorAll<HTMLButtonElement>(".quickMove button"));
+  input.value = local === null ? "" : (options.draft ?? "");
+  if (local === null) {
+    form.remove();
+    bank.hidden = true;
+    canvas.setAttribute("role", "img");
+    canvas.setAttribute("aria-label", "Pin Ferry");
+    canvas.removeAttribute("aria-description");
+    canvas.tabIndex = -1;
+  }
+  const keys = runKeyboard();
+  const held = new Map<number, { bit: number; sampled: boolean }>();
+  let taps = 0;
+  let page: QuickRunView | undefined;
+  let camera: ReturnType<typeof paintFerry> | undefined;
+  let pinned: Point | undefined;
+  let composing = false;
+  let sent = false;
+  let disposed = false;
+  let notice = "";
+  const playable = () =>
+    !disposed && local !== null && !!page && !page.finished && !page.remaining && page.tick < 2400;
+  const busy = () => !playable() || !!page?.pending || sent || !!page?.cooldown;
+  function reset() {
+    keys.clear();
+    held.clear();
+    taps = 0;
+  }
+  function target(): Point {
+    if (pinned) return pinned;
+    const rider = page?.riders[local ?? 0] ?? stage.from;
+    const direction =
+      (rider.y > 11 && rider.y < 17 && rider.x < 57) || rider.x > stage.width - 4 ? -1 : 1;
+    return { x: rider.x + direction * 3.5, y: rider.y + 0.9 };
+  }
+  function selected() {
+    const aim = target();
+    return page?.lifts?.find((p) => Math.abs(p.x - aim.x) < 1 && Math.abs(p.y - aim.y) < 0.55);
+  }
+  function draw() {
+    if (disposed || !page || !canvas.clientWidth || !canvas.clientHeight) return;
+    camera = paintFerry(canvas, {
+      stage,
+      style,
+      local: local ?? page.follow ?? 0,
+      edits: page.edits,
+      run: true,
+      riders: page.riders,
+      seconds: page.tick / 60,
+      aim: playable() ? target() : undefined,
+    });
+  }
+  const size = new ResizeObserver(draw);
+  size.observe(canvas);
+  function refresh() {
+    if (!page || disposed) return;
+    const { remaining, tick, finished, spent, pending, cooldown } = page;
+    player.textContent = local === null ? "Watch" : `P${local + 1}`;
+    count.hidden = !remaining;
+    if (remaining) count.textContent = `Ready · ${(remaining / 60).toFixed(1)}`;
+    timer.textContent = `${Math.max(0, Math.ceil((2400 - tick) / 60))}s`;
+    bank.textContent = `${3 - spent}/3 stamps`;
+    input.disabled = finished || tick >= 2400;
+    print.disabled = busy() || spent >= 3;
+    lift.disabled = busy() || !selected();
+    for (const button of moves) button.disabled = !playable();
+    const msg = finished
+      ? "Finished"
+      : tick >= 2400
+        ? "Time up"
+        : remaining
+          ? "Start together"
+          : local === null
+            ? "Follow the flag"
+            : pending || sent
+              ? "Pending"
+              : cooldown
+                ? `Accepted · ${(cooldown / 60).toFixed(1)}s`
+                : notice || "Follow the arrows to the flag";
+    if (status.textContent !== msg) status.textContent = msg;
+    const settings = preferences.original;
+    const text =
+      document.activeElement === input
+        ? "Arrows to race · Shift + arrows select · Esc to aim"
+        : `${runPrompt("left", settings)}  ${runPrompt("right", settings)} move · ${runPrompt("jump", settings)} jump · IJKL aim · 0 follow · Enter type`;
+    if (hints.textContent !== text) hints.textContent = text;
+    draw();
+  }
+  function aim(point?: Point) {
+    if (!playable()) return;
+    pinned = point;
+    notice = point ? "Aim set · 0 to follow" : "Aim follows you";
+    refresh();
+  }
+  canvas.onclick = (e) => {
+    if (!camera || local === null) return;
+    if (!e.detail) {
+      input.focus();
+      return;
+    }
+    const rect = canvas.getBoundingClientRect();
+    aim(camera.unproject({ x: e.clientX - rect.left, y: e.clientY - rect.top }));
+  };
+  function submit(kind: "print" | "lift") {
+    if (busy() || composing || local === null || !page) return;
+    const rider = page.riders[local];
+    const selection = kind === "lift" ? selected() : undefined;
+    const point = kind === "lift" ? selection : target();
+    if (!point || Math.hypot(point.x - rider.x, point.y - rider.y) > 4.5) {
+      notice = point ? reasons.range : "Aim at your own spring";
+      refresh();
+      return;
+    }
+    const phrase = input.value.trim();
+    if (kind === "print" && (!phrase || page.spent >= 3)) {
+      notice = phrase ? reasons.exhausted : "Type spring to print";
+      input.focus({ preventScroll: true });
+      refresh();
+      return;
+    }
+    const action = selection
+      ? { lift: selection.id, generation: selection.generation }
+      : { phrase, x: Math.round(point.x * 1024), y: Math.round(point.y * 1024), turn: 0 };
+    // Block duplicate native submit and Enter before the next receipt arrives.
+    sent = true;
+    refresh();
+    options.submit(action);
+  }
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    submit("print");
+  };
+  lift.onclick = () => submit("lift");
+  input.addEventListener("compositionstart", () => {
+    composing = true;
+    reset();
+  });
+  input.addEventListener("compositionend", () => {
+    composing = false;
+  });
+  input.onfocus = refresh;
+  input.onblur = () => {
+    composing = false;
+    refresh();
+  };
+  function keydown(e: KeyboardEvent) {
+    if (
+      local === null ||
+      !page ||
+      disposed ||
+      composing ||
+      e.isComposing ||
+      e.defaultPrevented ||
+      e.ctrlKey ||
+      e.metaKey ||
+      e.altKey
+    )
+      return;
+    if (e.target instanceof Element && e.target !== document.body && !screen.contains(e.target))
+      return;
+    const typing = e.target === input;
+    if (typing && e.key === "Escape") {
+      e.preventDefault();
+      canvas.focus({ preventScroll: true });
+      return;
+    }
+    if (e.key === "Enter" || (e.key === " " && e.target instanceof HTMLButtonElement)) {
+      if (e.repeat) {
+        e.preventDefault();
+        return;
+      }
+      if (e.key === "Enter" && !(e.target instanceof HTMLButtonElement)) {
+        e.preventDefault();
+        if (typing) submit("print");
+        else input.focus({ preventScroll: true });
+      }
+      return;
+    }
+    if (!playable()) return;
+    if (typing && (e.shiftKey || !["ArrowLeft", "ArrowRight", "ArrowUp"].includes(e.key))) return;
+    const key = e.key.toLowerCase();
+    if (!typing && Object.hasOwn(aimKeys, key)) {
+      e.preventDefault();
+      const step = e.shiftKey ? 0.0625 : 0.25;
+      const p = target();
+      aim({ x: p.x + aimKeys[key].x * step, y: p.y + aimKeys[key].y * step });
+      return;
+    }
+    if (!typing && key === "0") {
+      e.preventDefault();
+      aim();
+      return;
+    }
+    const action = runAction(e.key, preferences.original);
+    if (action === "grab") {
+      e.preventDefault();
+      if (!e.repeat) submit("lift");
+      return;
+    }
+    if (action !== "left" && action !== "right" && action !== "jump") return;
+    e.preventDefault();
+    keys.down(e, preferences.original, true);
+  }
+  // Only move buttons use capture. Printing and lifting use one native click.
+  moves.forEach((button, index) => {
+    const bit = 1 << index;
+    button.onpointerdown = (e) => {
+      if (!playable() || e.button !== 0) return;
+      e.preventDefault();
+      button.setPointerCapture(e.pointerId);
+      held.set(e.pointerId, { bit, sampled: false });
+    };
+    button.onpointerup = (e) => {
+      const press = held.get(e.pointerId);
+      if (press && !press.sampled) taps |= bit;
+      held.delete(e.pointerId);
+    };
+    button.onlostpointercapture = button.onpointercancel = (e) => {
+      held.delete(e.pointerId);
+    };
+    button.onclick = (e) => {
+      if (!e.detail && playable()) taps |= bit;
+    };
+  });
+  const controller = new AbortController();
+  const { signal } = controller;
+  window.addEventListener("keydown", keydown, { signal });
+  window.addEventListener("keyup", (e) => keys.up(e.code), { signal });
+  window.addEventListener("blur", reset, { signal });
+  window.addEventListener("pagehide", reset, { signal });
+  document.addEventListener("visibilitychange", reset, { signal });
+  return {
+    draft: () => input.value,
+    update(next: QuickRunView) {
+      if (disposed) return;
+      const was = playable();
+      if (next.pending || next.spent !== page?.spent || next.refusal) sent = false;
+      if (next.refusal) notice = reasons[next.refusal] ?? "Refused · try another spot";
+      else if (next.spent !== page?.spent && page) notice = "Accepted";
+      page = { ...next };
+      if (was !== playable()) reset();
+      refresh();
+    },
+    sample(): TravelInput {
+      if (!playable()) return neutral();
+      let mask = keys.sample() | taps;
+      taps = 0;
+      for (const press of held.values()) {
+        mask |= press.bit;
+        press.sampled = true;
+      }
+      return { axis: Number(!!(mask & 2)) - Number(!!(mask & 1)), jump: !!(mask & 4) };
+    },
+    dispose() {
+      disposed = true;
+      reset();
+      controller.abort();
+      size.disconnect();
+      screen.remove();
+    },
+  };
+}
