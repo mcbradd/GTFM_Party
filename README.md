@@ -13,6 +13,8 @@
 
 Choose **Sandbox** to build freely without CPUs or timers. Reuse any word. Friends can drop in anytime by entering the four-digit code and choosing **Join**.
 
+Under **Explore**, open **Studio** to edit a course or resume a saved scene. Choose an **Atlas route** before opening Studio or vote on the first course with friends.
+
 Open **Settings** to preview the GTFM_Party or Chibinauts crew on this device. Friends can choose different looks in one room on this site. Adjust menu text, contrast and motion, try music and effects, or turn on captions. Choose **Apply** to keep your settings. Open **Dev panel** to choose a map seed, lock it or change item sharing before hosting. In play, open **Map seed** and expand **Dev panel** to copy the build, local build time, connection state, browser frame timing and current course details.
 
 **[Play Chibinauts](https://mcbradd.github.io/Chibinauts/)** — The visual extension shares the [six-player race and course tools](docs/level-design/shared-system.md) and adds Fieldbook and Studio. Until those libraries move into this project, everyone joining a race should use the same site.

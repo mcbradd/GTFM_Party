@@ -66,6 +66,8 @@ Start with the advertised main revision and [public identity](https://mcbradd.gi
 * [49b3a420](https://github.com/mcbradd/GTFM_Party/actions/runs/51242191992) passed six rounds and rematch with three clients per presentation. Independent public checks covered admission, Watch, reconnect and Sandbox replacement.
 * [ea2e062d](https://github.com/mcbradd/GTFM_Party/actions/runs/51243370790) passed both jobs. Public admission, read-only rules, terrain reports and diagnostics passed. The host's seed lock applies across rounds and reconnects.
 
+* [3d88f715](https://github.com/mcbradd/GTFM_Party/actions/runs/51245667207) passed the match, guest exit, user settings, history, mixed-style admission and six-client Sandbox. The photo job failed four HUD assertions on 568 and 804 wide screens and did not run its final group. The sound caption had added a row. The integrated fix passed the unchanged HUD suite locally. Verify both jobs again on Pages.
+
 These are generated Race results. Rotating Make & Race, the content catalogue and the ten release judgments are open.
 
 ## Next check
