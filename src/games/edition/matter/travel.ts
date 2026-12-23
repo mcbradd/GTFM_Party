@@ -83,24 +83,11 @@ function ground(p: Point, surfaces: readonly Surface[], reach: number, when: "be
     .filter((s) => !s.sensor)
     .map((s) => ({ ...s, before: s[when], after: s[when] }));
   const hit = sweep(p, { x: 0, y: -reach }, solids).hits[0];
-  if (!hit) return;
+  if (!hit || hit.ny < walkable) return;
   const body = solids.find((s) => s.id === hit.id);
   if (!body) return;
-  let y = p.y - hit.time * reach;
-  let normal = { x: hit.nx, y: hit.ny };
-  // Near zero separation a cast normal can be noisy, especially on very
-  // long thin decks. On the face interior use the exact contact plane.
-  const pose = body.after;
-  const up = rotate({ x: 0, y: 1 }, pose.angle);
-  if (up.y > 0.5) {
-    const plane = pose.y + halfSegment + (body.height / 2 + radius - (p.x - pose.x) * up.x) / up.y;
-    const face = (p.x - pose.x - up.x * (radius + body.height / 2)) / up.y;
-    if (Math.abs(face) <= body.width / 2 && plane <= p.y + skin && plane >= p.y - reach - 1e-7) {
-      normal = up;
-      y = plane;
-    }
-  }
-  if (normal.y < walkable) return;
+  const y = p.y - hit.time * reach;
+  const normal = { x: hit.nx, y: hit.ny };
   const point = { x: p.x - radius * normal.x, y: y - halfSegment - radius * normal.y };
   const local = rotate(difference(point, body.after), -body.after.angle);
   return { y, contact: { id: hit.id, local, normal } };
@@ -174,22 +161,13 @@ export function travel(prev: Rider, input: TravelInput, surfaces: readonly Surfa
   const scale = 24 / Math.max(24, Math.sqrt(vx * vx + vy * vy));
   vx *= scale;
   vy *= scale;
-  // A tangent path above a translating face cannot enter its supporting
-  // half-space. Avoid a near-zero-length cast there: float32 normal noise
-  // would otherwise turn level travel into a series of false impacts.
-  let obstacles = surfaces;
-  if (walking && support && body && body.before.angle === body.after.angle) {
-    const n = support.normal;
-    const inward = (vx * dt - carry.x) * n.x + (vy * dt - carry.y) * n.y;
-    if (inward >= -1e-8) obstacles = surfaces.filter((s) => s !== body);
-  }
-  let move = sweep(prev, { x: vx * dt, y: vy * dt }, obstacles);
+  let move = sweep(prev, { x: vx * dt, y: vy * dt }, surfaces);
   // A shape cast slides along a steep wall too. Stop the uphill component
   // at first contact instead of turning horizontal input into a wall climb.
   const steep = move.hits.find((h) => !h.sensor && h.ny < walkable && h.ny > 0 && h.nx * vx < 0);
   if (steep && vy <= 0 && move.y > prev.y + 0.00001) {
     vx *= steep.time;
-    move = sweep(prev, { x: vx * dt, y: vy * dt }, obstacles);
+    move = sweep(prev, { x: vx * dt, y: vy * dt }, surfaces);
   }
   const landing =
     jumped || (!walking && vy > 0)
