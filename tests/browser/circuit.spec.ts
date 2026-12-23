@@ -68,8 +68,11 @@ test("rules teach the maker risk and return to title", async ({ page }) => {
   await page.setViewportSize({ width: 640, height: 360 });
   await page.goto("./?classic");
   await page.getByRole("button", { name: "How to play" }).click();
-  await expect(page.locator("#lobby")).toContainText("+1");
-  await expect(page.locator("#lobby")).toContainText("−1");
+  const rules = page.locator("#lobby p").filter({ hasText: "Score" });
+  await expect(rules).toBeVisible();
+  await expect(rules).toContainText("+1 per player behind, including misses");
+  await expect(rules).toContainText("Ties give no extra points");
+  await expect(rules).toContainText("Maker gets +1 more for finishing or −5 for missing");
   await page.locator("#back").click();
   await expect(page.locator("#solo")).toBeVisible();
 });
