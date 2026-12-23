@@ -33,19 +33,28 @@ export function guardRoomExit(home: string, release: () => void, leave: () => vo
     <p id="roomExitNotice">Leaving discards unfinished text. If you host, leaving closes the room for everyone.</p>
     <form method="dialog"><button value="stay" autofocus>Stay</button><button value="leave">Leave room</button></form>`;
     dialog.onkeydown = (event) => event.stopPropagation();
-    dialog.onclose = () => {
+    // Modal focus restoration precedes the queued close event. Settle in
+    // the current microtask checkpoint before another Tab or Escape arrives.
+    const closed = new MutationObserver(() => {
+      if (dialog.open) return;
+      closed.disconnect();
       dialog.remove();
       prompt = undefined;
       if (signal.aborted) return;
       if (dialog.returnValue === "leave") {
         dispose();
         leave();
-      } else if (trigger instanceof HTMLElement && trigger.isConnected) {
+      } else if (
+        document.activeElement === document.body &&
+        trigger instanceof HTMLElement &&
+        trigger.isConnected
+      ) {
         trigger.focus({ preventScroll: true });
       }
-    };
+    });
     document.body.append(dialog);
     dialog.showModal();
+    closed.observe(dialog, { attributeFilter: ["open"] });
   }
   window.addEventListener(
     "popstate",

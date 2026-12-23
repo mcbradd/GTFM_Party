@@ -8,7 +8,7 @@ try {
   const { sha } = await (await fetch(new URL("build.json", site), { cache: "no-store" })).json();
   if (process.env.RELEASE_SHA) assert.equal(sha, process.env.RELEASE_SHA);
   const script = page.waitForResponse((r) => /\/assets\/party-[\w-]+\.js$/.test(r.url()));
-  await page.goto(new URL("?online&rev=" + sha, site).href);
+  await page.goto(new URL(`?online&rev=${sha}`, site).href);
   assert((await (await script).text()).includes(sha));
   await page.getByRole("button", { name: "Host a match" }).click();
   await page.locator("#raceRoom output").filter({ hasText: "Share code" }).waitFor();
