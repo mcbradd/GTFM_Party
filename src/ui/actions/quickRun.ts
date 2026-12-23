@@ -1,8 +1,10 @@
+import { gamepads, controller as letterWheel } from "../../games/edition/controller.ts";
 import type { Stamp } from "../../games/edition/maker/edit.ts";
 import type { FerryPrint, pinFerry } from "../../games/edition/maker/opening.ts";
 import { type FerryView, paintFerry } from "../../games/edition/maker/paint.ts";
 import type { Point } from "../../games/edition/matter/solver.ts";
 import type { TravelInput } from "../../games/edition/matter/travel.ts";
+import { quickPad } from "../input/quickPad.ts";
 import { runKeyboard } from "../input/runKeyboard.ts";
 import { runAction, runPrompt } from "../settings/controls.ts";
 import { preferences } from "../settings/store.ts";
@@ -108,6 +110,15 @@ export function quickRun(root: HTMLElement, options: Options) {
     canvas.tabIndex = -1;
   }
   const keys = runKeyboard();
+  const pad = quickPad();
+  const wheel = local === null ? undefined : letterWheel(find(".quickField"), input);
+  let writing = false;
+  let showPad = false;
+  function clearPad() {
+    pad.reset();
+    showPad = writing = false;
+    wheel?.close();
+  }
   const touch = local !== null && navigator.maxTouchPoints > 0;
   const { mirrored, scale } = preferences.original.touchLayout;
   const typingKeys = new Map<number, { button: HTMLButtonElement; draft: string }>();
@@ -131,6 +142,7 @@ export function quickRun(root: HTMLElement, options: Options) {
     !playable() || !!page?.pending || sent || !!page?.cooldown || (page?.spent ?? 0) >= 3;
   let press: Lift | undefined;
   function reset() {
+    clearPad();
     keys.clear();
     held.clear();
     typingKeys.clear();
@@ -197,10 +209,13 @@ export function quickRun(root: HTMLElement, options: Options) {
                     : "Follow the arrows to the flag");
     if (status.textContent !== msg) status.textContent = msg;
     const settings = preferences.original;
-    const text =
-      document.activeElement === input
-        ? "Arrows to race · Shift + arrows select · Esc to aim"
-        : `${runPrompt("left", settings)}  ${runPrompt("right", settings)} move · ${runPrompt("jump", settings)} jump · IJKL aim · 0 follow · Enter type`;
+    const text = writing
+      ? "Aim stick · Match face button · Click left stick to finish"
+      : showPad
+        ? "A jump · Y type · X print · RB lift · Right stick aim · B follow"
+        : document.activeElement === input
+          ? "Arrows to race · Shift + arrows select · Esc to aim"
+          : `${runPrompt("left", settings)}  ${runPrompt("right", settings)} move · ${runPrompt("jump", settings)} jump · IJKL aim · 0 follow · Enter type`;
     if (hints.textContent !== text) hints.textContent = text;
     draw();
   }
@@ -210,7 +225,9 @@ export function quickRun(root: HTMLElement, options: Options) {
     notice = point
       ? touch
         ? "Aim set · Tap ◎ to follow"
-        : "Aim set · 0 to follow"
+        : showPad
+          ? "Aim set · B to follow"
+          : "Aim set · 0 to follow"
       : "Aim follows you";
     refresh();
   }
@@ -457,8 +474,51 @@ export function quickRun(root: HTMLElement, options: Options) {
     }
     keyboard.append(follow);
   }
+  function padMask() {
+    if (
+      !wheel ||
+      composing ||
+      document.hidden ||
+      !document.hasFocus() ||
+      document.querySelector("dialog[open]")
+    ) {
+      clearPad();
+      return 0;
+    }
+    const state = wheel.poll();
+    if (!state || state.pressed[9]) {
+      clearPad();
+      return 0;
+    }
+    if (writing) {
+      if (state.pressed[10]) {
+        clearPad();
+        showPad = true;
+        canvas.focus({ preventScroll: true });
+      } else wheel.write(state);
+      return 0;
+    }
+    const intent = pad.sample(gamepads(), true);
+    if (intent.active) showPad = true;
+    if (intent.aim) {
+      const at = target();
+      aim({ x: at.x + intent.aim.x, y: at.y + intent.aim.y });
+    }
+    if (intent.action === "focus") {
+      writing = true;
+      pad.reset();
+      input.focus({ preventScroll: true });
+      wheel.write({ ...state, pressed: [] });
+      return 0;
+    }
+    if (intent.action === "follow") aim();
+    if (intent.action === "print" || intent.action === "lift") submit(intent.action);
+    return intent.mask;
+  }
   const controller = new AbortController();
   const { signal } = controller;
+  for (const event of ["gamepadconnected", "gamepaddisconnected", "keydown", "pointerdown"])
+    window.addEventListener(event, clearPad, { signal, capture: true });
   window.addEventListener("keydown", keydown, { signal });
   window.addEventListener("keyup", (e) => keys.up(e.code), { signal });
   window.addEventListener("blur", reset, { signal });
@@ -479,7 +539,7 @@ export function quickRun(root: HTMLElement, options: Options) {
     },
     sample(): TravelInput {
       if (!playable()) return neutral();
-      let mask = keys.sample() | taps | (stick?.sample() ?? 0);
+      let mask = keys.sample() | taps | (stick?.sample() ?? 0) | padMask();
       taps = 0;
       for (const press of held.values()) {
         mask |= press.bit;
