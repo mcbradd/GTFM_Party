@@ -106,6 +106,7 @@ test("G22 no skipped, replayed, sparse or malformed frame can grant or erase a c
     yes.slice(1),
     [...yes, true],
     Array(6),
+    Object.setPrototypeOf(Array(6), yes),
     [true, true, true, true, true, 1],
     null,
   ])
