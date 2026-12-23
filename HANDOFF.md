@@ -2,6 +2,10 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • J11–12 real wall
+
+Integration owns the J10 release paths and scripts/maker-online.mjs on the same branch. A recurring jump exploit needs a permanent check on live course geometry. Require the six-seat wall test before deployment. Use CHECK_WALL=1 in a separate unedited room after deployment. Compare ordinary walking, holding and repeated presses on the same wall without a spring. Preserve regular match and disputed-print checks.
+
 ## Issue 3 • Pin Ferry shortcut and single-jump regression
 
 On 498854a8 straight Right ties the stock spring at tick 1027. A forced turn in the road policy hid this bypass. On the live approach racer labels also hide the opponent’s upper spring. The six riders must see the same physical choice, reach a nonexclusive exit and retain independent scores. No new words, movement privileges or changes to claim order.
