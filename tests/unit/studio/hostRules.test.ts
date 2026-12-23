@@ -34,3 +34,15 @@ test("H18 an unlocked invitation admits only valid next maps from the current ho
   assert.equal(next.preview(), chosen);
   assert.equal(next.take(), chosen);
 });
+
+test("G06d2 only the current authority advances a locked or drawn round", () => {
+  const draw = { ...locked, policy: "Draw" as const, seed: null };
+  for (let authority = 0; authority < 6; authority++) {
+    for (let sender = 0; sender < 6; sender++) {
+      assert.equal(acceptsNext(locked, 0, 0, sender, authority), authority === sender);
+      assert.equal(acceptsNext(draw, 0, 15, sender, authority), authority === sender);
+      assert(!acceptsNext(locked, 0, 15, sender, authority));
+    }
+  }
+  for (const bad of [-1, 0.5, 6, Infinity]) assert(!acceptsNext(draw, 0, 0, bad, bad));
+});
