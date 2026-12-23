@@ -82,7 +82,7 @@ export function raceRoom(
           <button type="button" id="soloRace">Solo</button>
           <button type="button" id="demo">Demo</button>
         </div>
-        <p class="homeNote">1–6 players · 6 rounds. CPUs fill empty seats. If the first racer finishes in 25 seconds, you get 25 more. Ties share places. No points.</p>
+        <p class="homeNote">1–6 players · 6 rounds. CPUs fill empty seats. If the first racer finishes in 25 seconds, you get 25 more. Ranked by time alone. Ties share places.</p>
       </div>
       <div class="homeJoin">
         <h3>Join friends</h3>
