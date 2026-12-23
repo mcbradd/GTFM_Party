@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+575.1** · [64781a5](https://github.com/mcbradd/GTFM_Party/commit/64781a5cab209eb0b7b5d9ddcc66b14b298db900) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51274532008) · Built 2026-12-23T07:19:02.030Z
+Verified **v0.1.2+576.1** · [bbca17e](https://github.com/mcbradd/GTFM_Party/commit/bbca17e10cf258458b9e16f451fd9c3ea7a5ac8d) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51290816834) · Built 2026-12-23T08:51:19.921Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
-| 2026-12-23 | [64781a5](https://github.com/mcbradd/GTFM_Party/commit/64781a5cab209eb0b7b5d9ddcc66b14b298db900) | Confine Escape to the exit prompt and restore the six-map race sampler (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [5fddc0a](https://github.com/mcbradd/GTFM_Party/commit/5fddc0a2f45f7eb3f28698e9f12acc93bef598c3) | Catch drift in the authority draw and grouped Escape delivery (&#35;3 P05 H27) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [41cb21f](https://github.com/mcbradd/GTFM_Party/commit/41cb21f4fe9ac1a95aed986e6b50906bad00d1f0) | Separate timed maker commits, clearance, controller proof and visual feedback (&#35;3 G18) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [3c4d766](https://github.com/mcbradd/GTFM_Party/commit/3c4d766185039b3ccf71337089f5c1aa8449fd8c) | Coordinate real capsule travel on the six-seat field (&#35;3 K02) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [2e2bb80](https://github.com/mcbradd/GTFM_Party/commit/2e2bb804523962324316ee0187b65bf5147acc08) | Brief six Quick racers on the next maker, standings and tie credit before Ready (&#35;3 H10) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [bbca17e](https://github.com/mcbradd/GTFM_Party/commit/bbca17e10cf258458b9e16f451fd9c3ea7a5ac8d) | Document the movement contract and repeatable six-seat jump checks | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [7317c65](https://github.com/mcbradd/GTFM_Party/commit/7317c6589b75d18d46ff9f9d890efae5b27d5670) | Register the single-jump check in the studio inventory and keep its release import | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [642a3bc](https://github.com/mcbradd/GTFM_Party/commit/642a3bc1623b7d4c26fe984de2055436c86cbff3) | Hop onto raised spans with supported jumps across the archived starts (&#35;3 J06) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [3c1fcc3](https://github.com/mcbradd/GTFM_Party/commit/3c1fcc3e686fb197d2f6209c6a1f4e0aecf0b09c) | Require nearby treads to board a stairway | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [6ce7b72](https://github.com/mcbradd/GTFM_Party/commit/6ce7b72c78093a31ac7fb970dfe1569292adfa88) | Reproduce remote stair boarding at the foot of the first cliff | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
