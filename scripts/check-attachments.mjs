@@ -186,15 +186,15 @@ try {
       assert.ok(!r.rising && !r.tether, "A single knot cannot start an ascent");
       tick(up, 180);
       assert.ok(!r.rising && !r.tether && r.rested === bank, "A loose end is not climbing gear");
-      assert.ok(s.buildCrossing(0, "climbing chalk", shared));
+      assert.ok(s.buildCrossing(0, "equip fan", shared));
       tick({}, 18);
-      const bag = s.buildsBySeat[0][1];
-      assert.ok(bag.spent && r.chalk?.item === bag && r.chalk.doses === 1);
-      assert.ok(s.racers.slice(1).every(p => !p.chalk && !p.usedPickups.has(bag)),
-        "The builder wins simultaneous contact, even for a shared bag");
-      assert.equal(r.assists.size, 1, "Collecting chalk alone gives no climbing credit");
-      tick({ ...up, jump: true });
-      assert.ok(r.rising?.item === bag && !r.chalk);
+      const fan = s.buildsBySeat[0][1];
+      assert.ok(r.tools.get("fan") === fan);
+      assert.ok(s.racers.slice(1).every(p => !p.tools.has("fan") && !p.usedPickups.has(fan)),
+        "The builder wins simultaneous contact, even for a shared fan");
+      assert.equal(r.assists.size, 1, "Collecting a fan alone gives no ascent credit");
+      tick({ fly: true });
+      assert.ok(r.rising?.item === fan && !r.tools.has("fan"));
       for (let n = 0; n < 315 && r.rising; n++) tick(up);
       tick({}, 60);
       assert.ok(r.cargo?.item === coil && r.tieGround && r.body.translation().y < start.y - 300,
@@ -205,7 +205,7 @@ try {
       assert.ok(s.ropeAt(start, r));
       assert.equal(!!s.ropeAt(start, other), shared);
       if (shared) {
-        s.race(s.racers.map((_, i) => ({ direction: 0, jump: i !== 0 })));
+        s.race(s.racers.map((_, i) => ({ direction: 0, fly: i !== 0 })));
         assert.ok(s.racers.slice(1).every(p => p.tether?.tool === coil));
         tick({}, 220);
         assert.ok(s.racers.every(p => p.rested === r.rested));
