@@ -62,3 +62,62 @@ test("G28b Pin Ferry real starts and response, independent clock, denial and rep
   assert.throws(() => verifyTrial([...arms].reverse(), trial, trial));
   await assert.rejects(ferryTrial(arms.slice(1)));
 });
+
+test("G28e the post stops Right and the lip jump, and every seat can copy a two-spring retreat", async () => {
+  const orders: Arm[] = ["direct", "stock", "block", "retreat", "copy", "without"];
+  const trial = await ferryTrial(orders);
+  const [direct, stock, block, retreat, copy, without] = trial.rounds;
+  assert.deepEqual(direct.middle, Array(6).fill(true));
+  assert.deepEqual(direct.ticks.slice(4), [1532, 1532]);
+  for (const seat of [0, 1, 2, 3]) {
+    const wall = direct.post[seat];
+    assert(wall !== null);
+    const controls = direct.controls[seat];
+    assert.equal(controls[0].axis, 1);
+    const turn = controls.find((c) => c.axis === -1);
+    assert(turn && turn.tick > wall);
+    assert.equal(controls.find((c) => c.jump)?.tick, seat < 2 ? undefined : 538);
+  }
+
+  for (const row of [stock, block, retreat, copy, without]) {
+    assert.deepEqual(row.opening, stock.opening);
+    assert.equal(row.makeTicks, stock.makeTicks);
+  }
+  assert.equal(stock.points[stock.maker], 6);
+  assert.equal(block.points[block.maker], 1);
+  assert.equal(retreat.points[retreat.maker], 6);
+  assert.equal(retreat.middle[retreat.maker], false);
+  assert.equal(without.middle[without.maker], true);
+  assert.equal(without.boosted[without.maker], false);
+  const slow = without.ticks[without.maker],
+    fast = retreat.ticks[retreat.maker];
+  assert(slow !== null && fast !== null && slow > fast);
+  const approach = (row: typeof retreat) => row.controls[row.maker].filter((c) => c.tick <= 612);
+  assert.deepEqual(approach(without), approach(retreat));
+  assert.equal(approach(retreat).find((c) => c.jump)?.tick, 583);
+  for (const row of [retreat, copy, without]) {
+    const rival = (row.maker + 1) % 6;
+    const accepted = row.events.filter((e) => e.phase === "run" && e.reason === "accepted");
+    const payments = [[rival, 485]];
+    if (row !== without) payments.push([row.maker, 563]);
+    assert.deepEqual(
+      accepted.map((e) => [e.seat, e.tick]),
+      payments,
+    );
+    assert.deepEqual(
+      row.spent,
+      row.spent.map((_, i) => Number(payments.some(([seat]) => i === seat))),
+    );
+  }
+  for (const [seat, moves] of copy.controls.entries()) {
+    assert.deepEqual(moves, copy.controls[copy.maker]);
+    assert.equal(copy.ticks[seat], 1184);
+    assert.equal(copy.points[seat], Number(seat === copy.maker));
+    assert.equal(copy.middle[seat], false);
+    assert.deepEqual(copy.boosts[seat], [
+      { tick: 612, id: 16 + 3 * copy.maker },
+      { tick: 678, id: 16 + 3 * ((copy.maker + 1) % 6) },
+    ]);
+  }
+  verifyTrial(orders, trial, await ferryTrial(orders, true));
+});
