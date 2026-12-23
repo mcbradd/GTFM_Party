@@ -131,7 +131,7 @@ test("H29c quarantine menu selection, focus changes, source cancellation and hot
     () => sample([{ ...held, mapping: "" as const }], true),
     () => sample([pad([], undefined, 1)], true),
     () => sample([{ ...pad(), id: "replacement" }], true),
-  ];
+  ] as const;
   for (const cancel of blocked) {
     assert.deepEqual(sample([held], true), idle);
     assert.deepEqual(sample([pad([0])], true), idle);
