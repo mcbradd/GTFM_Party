@@ -68,6 +68,9 @@ Start with the advertised main revision and [public identity](https://mcbradd.gi
 | G04a–c | Recovery, feat/studio-explore 5195/4195 | After G02. Start with G04a in online/checkpoint. Coordinate G04b and G04c after G03 releases party and associated tests. |
 | H24c damaged recovery | Integrator | A damaged pending record must preserve original bytes and keep the six-player menu available in session-only mode. Own startup, local save adapters, preview, menu notice and transfer UI test. Require valid restart rollback and no writes to protected data under recovery failure. |
 
+| G12 | Race, feat/studio-atlas 5196/4196 | After G03 1f948815. Validate the four generated objectives, common start, personal credit and contested alternatives with pure runner tests using original CPU course definitions. Own focused tests, coordinate any runtime fixes first. |
+| Release/P05 development check | Build QA, feat/studio-sound 5192/4192 | At 1f948815 after C05. Reproduce reported Biome errors and identify the smallest independent repairs, affected gate consumers and test selection. Prove unchanged behavior and pass relevant checks before integration. No suppressed rules or assertion changes. |
+
 **Baseline and rollback** — C01 starts from a4e7183e, H01 and H12 from ea6943c2, C02 from a13cf6ba, H02 and H14 from a93967db. Use the story IDs in the commit history for receipts. Revert only the faulty change and its dependent integration, then release and verify again. Recovery starts from the audit manifest. Preserve every original in place on failure.
 
 **Fixed** — One project and entry, independent controls, separate generated Race and rotating Make & Race rules, original licensed presentation, unattended proof and ten fresh live votes. Plan approval is recorded at [hearing 2](docs/studio/reviews/round-2.md).
