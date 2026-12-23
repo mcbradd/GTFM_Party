@@ -181,7 +181,11 @@ try {
     await expect(page.locator(".quickBank")).toHaveText("3/3 stamps");
     await expect(word).toHaveValue("spring");
     await checkLayout();
-    assert(await status.evaluate((el)=>el.scrollWidth<=el.clientWidth && el.scrollHeight<=el.clientHeight));
+    assert(
+      await status.evaluate(
+        (el) => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight,
+      ),
+    );
     await check(1);
     await down(jump);
     await check(1, true);

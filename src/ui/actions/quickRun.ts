@@ -34,7 +34,7 @@ type Options = {
 };
 
 const reasons: Record<string, string> = {
-  claimed: "Taken · try another spot",
+  claimed: "Spot claimed · Stamp kept",
   occupied: "Occupied · move your aim",
   stale: "Spring moved · aim again",
   owner: "Lift your own spring",
@@ -51,6 +51,14 @@ const reasons: Record<string, string> = {
   exhausted: "All three stamps spent",
   closed: "Race closed",
 };
+function refusalNotice(reason: string, local: number | null) {
+  // Only a confirmed, distinct seat can be named. Old hosts may
+  // report the loss without the winning seat.
+  const winner = /^claimed:P([1-6])$/.exec(reason)?.[1];
+  if (winner && local !== null && Number(winner) !== local + 1)
+    return `P${winner} claimed it · Stamp kept`;
+  return Object.hasOwn(reasons, reason) ? reasons[reason] : "Refused · try another spot";
+}
 const neutral = (): TravelInput => ({ axis: 0, jump: false });
 const aimKeys: Record<string, Point> = {
   i: { x: 0, y: 1 },
@@ -531,7 +539,7 @@ export function quickRun(root: HTMLElement, options: Options) {
       if (disposed) return;
       const was = playable();
       if (next.pending || next.spent !== page?.spent || next.refusal) sent = false;
-      if (next.refusal) notice = reasons[next.refusal] ?? "Refused · try another spot";
+      if (next.refusal) notice = refusalNotice(next.refusal, local);
       else if (next.spent !== page?.spent && page) notice = "Accepted";
       page = { ...next };
       if (was !== playable()) reset();

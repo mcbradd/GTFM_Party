@@ -122,7 +122,13 @@ try {
   await expect(page.getByRole("status")).toContainText(/taken|claimed/i);
   const status = page.getByRole("status");
   await expect(status).toContainText("Stamp kept");
-  for (const refusal of ["claimed:P0", "claimed:P7", "claimed:P3", "claimed:P4:private", "constructor"]) {
+  for (const refusal of [
+    "claimed:P0",
+    "claimed:P7",
+    "claimed:P3",
+    "claimed:P4:private",
+    "constructor",
+  ]) {
     await update({ refusal });
     await expect(status).not.toContainText(/P\d|private|function|Accepted/);
   }
