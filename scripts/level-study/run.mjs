@@ -1,14 +1,14 @@
 // Study #3 through the production six-CPU host. See README.md for experiment limits.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { randomBytes, createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { gzipSync } from "node:zlib";
-import { startBrowser, openings } from "./instrument.mjs";
 import { arms, dominant, observe, predict, verdict, verify } from "./analysis.mjs";
-import { ascentArms, ascentStats, ascentLeader, ascentPlan, ascentVerdict } from "./ascent.mjs";
+import { ascentArms, ascentLeader, ascentPlan, ascentStats, ascentVerdict } from "./ascent.mjs";
+import { openings, startBrowser } from "./instrument.mjs";
 
 const string = { type: "string" },
   boolean = { type: "boolean" };

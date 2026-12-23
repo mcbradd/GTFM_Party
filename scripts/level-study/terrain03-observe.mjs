@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import z from "node:zlib";
 import { classify } from "./piers.mjs";
+
 const [root] = process.argv.slice(2);
 const read = (arm, room) =>
   JSON.parse(z.gunzipSync(fs.readFileSync(root + "/discovery-" + arm + "/" + room + ".json.gz")))

@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
+
 const [root, group, out] = process.argv.slice(2);
 assert(root && group && out);
 const dir = join(root, group),

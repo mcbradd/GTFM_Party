@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { createHash } from "node:crypto";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { verifyTerrain } from "./terrain-geometry.mjs";
+
 const [root, out, ...groups] = process.argv.slice(2);
 assert(root && out && groups.length);
 const sha = (b) => createHash("sha256").update(b).digest("hex");

@@ -10,6 +10,7 @@ import { gunzipSync, gzipSync } from "node:zlib";
 import { verify } from "./analysis.mjs";
 import { startBrowser } from "./instrument.mjs";
 import { observePiers } from "./piers.mjs";
+
 const [hour, out, port = "4532"] = process.argv.slice(2);
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
 const sourceTree = git("rev-parse", "HEAD:src");

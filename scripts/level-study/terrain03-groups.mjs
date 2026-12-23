@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
 import { classify } from "./piers.mjs";
+
 const [root, anchor, ...pairs] = process.argv.slice(2);
 assert(root && anchor && pairs.length);
 function load(group) {

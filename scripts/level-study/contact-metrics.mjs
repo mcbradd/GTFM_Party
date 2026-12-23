@@ -1,8 +1,8 @@
 // Six active seats compete in each race. Tactic comparisons always use the
 // pre-treatment assignments, including misses and unexecuted intentions.
 import assert from "node:assert/strict";
-import { schedule } from "./instrument.mjs";
 import { verify } from "./analysis.mjs";
+import { schedule } from "./instrument.mjs";
 export const names = ["stock", "seek", "fallback"];
 export const conditions = ["center", "clear", "rotate1", "rotate2", "remote"];
 

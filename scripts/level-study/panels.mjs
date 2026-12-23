@@ -1,16 +1,17 @@
 // Rerun exactly the published common and fresh panel schedule. No elapsed time here
 // counts towards the discovery hour. Report progress only until the candidate is frozen.
+
+import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, appendFileSync, writeFileSync, readFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
-import assert from "node:assert/strict";
-import { startBrowser, openings } from "./instrument.mjs";
-import { verify, observe, dominant } from "./analysis.mjs";
-import { ascentLeader, ascentStats } from "./ascent.mjs";
-import { observePiers } from "./piers.mjs";
+import { dominant, observe, verify } from "./analysis.mjs";
 import { observeSupply, scenario } from "./approach.mjs";
+import { ascentLeader, ascentStats } from "./ascent.mjs";
+import { openings, startBrowser } from "./instrument.mjs";
+import { observePiers } from "./piers.mjs";
 
 const [out, sha, port = "4527", fresh = "96", common = "0", panel = "both"] = process.argv.slice(2);
 const scope = process.argv[8];

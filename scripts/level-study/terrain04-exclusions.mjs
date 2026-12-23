@@ -1,6 +1,6 @@
-import { readFileSync, readdirSync } from "node:fs";
-import { gunzipSync } from "node:zlib";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { gunzipSync } from "node:zlib";
 
 // Run once before drawing, then retain the resulting exclusion snapshot.
 const root = process.argv[2];

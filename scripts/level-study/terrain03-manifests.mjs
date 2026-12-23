@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
+
 const [out, ...archives] = process.argv.slice(2);
 assert(out && archives.length);
 mkdirSync(out, { recursive: true });

@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
 import { closePiers } from "./piers.mjs";
+
 const [root, base, candidate, original] = process.argv.slice(2);
 assert(root && base && candidate);
 function load(group) {

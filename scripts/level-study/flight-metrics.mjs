@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
-import { contactStats, verifyContact, leaders } from "./contact-metrics.mjs";
+import { contactStats, leaders, verifyContact } from "./contact-metrics.mjs";
 import { allocation, gear } from "./flight.mjs";
+
 export { leaders };
 export const names = ["stock", "vertical", "intercept"];
 export const conditions = ["low", "mirror", "rotate1", "rotate2", "kit1", "kit2"];

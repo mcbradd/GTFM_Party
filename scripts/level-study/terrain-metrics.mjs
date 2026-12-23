@@ -1,8 +1,9 @@
-import { readFileSync, readdirSync } from "node:fs";
-import { gunzipSync } from "node:zlib";
-import { join } from "node:path";
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { gunzipSync } from "node:zlib";
 import { verifyTerrain } from "./terrain-geometry.mjs";
+
 const [root, base = "controlPath", candidate = "minus120Path"] = process.argv.slice(2);
 function load(group, arm) {
   const map = new Map();

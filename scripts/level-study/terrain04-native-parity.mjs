@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
+
 const [root, base, candidate] = process.argv.slice(2);
 assert(root && base && candidate);
 const manifest = (g) => JSON.parse(readFileSync(join(root, g, "manifest.json")));

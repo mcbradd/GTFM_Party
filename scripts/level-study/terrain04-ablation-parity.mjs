@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { gunzipSync } from "node:zlib";
 import { isDeepStrictEqual } from "node:util";
+import { gunzipSync } from "node:zlib";
 
 const root = process.argv[2];
 assert(root);
