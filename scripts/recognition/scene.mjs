@@ -81,9 +81,9 @@ async function fixture({ piece, inputs, role }) {
         png: sheet.toDataURL().split(",")[1],
       });
     }
-    s.racers.forEach((r, i) =>
-      r.body.setTranslation({ x: 260 + i * 96, y: 200 }, true),
-    );
+    s.racers.forEach((r, i) => {
+      r.body.setTranslation({ x: 260 + i * 96, y: 200 }, true);
+    });
     frame(0);
     if (pickup) {
       for (let wave = 0; wave < 2; wave++) {
@@ -96,12 +96,12 @@ async function fixture({ piece, inputs, role }) {
     } else if (role !== "Object") {
       // P1 approaches the left edge and uses the real action once. Other
       // racers remain nearby so occupied seats and device states are visible.
-      s.racers.forEach((r, i) =>
+      s.racers.forEach((r, i) => {
         r.body.setTranslation(
           { x: at.x - piece.w / 2 - 14 - i * 24, y: at.y },
           true,
-        ),
-      );
+        );
+      });
       for (let step = 0; step < 16; step++) {
         s.race(
           inputs.map((input, i) => ({
@@ -118,15 +118,15 @@ async function fixture({ piece, inputs, role }) {
       }
       frame(267);
     } else {
-      s.racers.forEach((r, i) =>
+      s.racers.forEach((r, i) => {
         r.body.setTranslation(
           {
             x: 500 + (i - 2.5) * Math.min(26, piece.w / 8),
             y: Math.max(30, top - 32),
           },
           true,
-        ),
-      );
+        );
+      });
       for (let i = 0; i < 30; i++) s.race(inputs);
       frame(500);
     }

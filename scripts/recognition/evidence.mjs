@@ -81,16 +81,16 @@ export function packet(dir, data, indices) {
     warnings: data.warnings,
     records,
   });
-  const escape = (s) =>
+  const escapeText = (s) =>
     String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;");
   const card = (title, r) =>
     r
-      ? `<section><b>${title} · ${escape(r.input)} · ${escape(r.role)}</b><div>${["idle", "later", "shown", "identity"].map((k) => '<img alt="' + k + '" src="' + r.views[k].key + '.png">').join("")}</div></section>`
+      ? `<section><b>${title} · ${escapeText(r.input)} · ${escapeText(r.role)}</b><div>${["idle", "later", "shown", "identity"].map((k) => '<img alt="' + k + '" src="' + r.views[k].key + '.png">').join("")}</div></section>`
       : "";
   writeFileSync(
     join(dir, "index.html"),
     `<!doctype html><meta charset=utf-8><title>GTFM_Party · Recognition</title>
- <style>body{font:16px system-ui;color:#162d3a;margin:4%;background:#fff7e3}article{margin:2em 0;padding:1em;background:white;border:2px solid;border-radius:12px}div{background:#a1d4e0;margin:6px 0 16px;display:flex;align-items:center;flex-wrap:wrap}img{max-width:100%}</style><h1>GTFM_Party · Recognition</h1><p>${data.warnings.length} raw alerts · ${records.length} cases shown · Idle, later, shown and focus label</p>${records.map(({ target: t, rival: r, otherAction: p, warning: w }) => "<article><h2>" + escape(t.input) + "</h2><p>" + escape(w?.review?.reason ?? (w ? "Open" : "Comparison")) + " · " + escape(t.source) + "</p>" + card("Selected", t) + card("Swap", r) + card("Different action", p) + "</article>").join("")}`,
+ <style>body{font:16px system-ui;color:#162d3a;margin:4%;background:#fff7e3}article{margin:2em 0;padding:1em;background:white;border:2px solid;border-radius:12px}div{background:#a1d4e0;margin:6px 0 16px;display:flex;align-items:center;flex-wrap:wrap}img{max-width:100%}</style><h1>GTFM_Party · Recognition</h1><p>${data.warnings.length} raw alerts · ${records.length} cases shown · Idle, later, shown and focus label</p>${records.map(({ target: t, rival: r, otherAction: p, warning: w }) => "<article><h2>" + escapeText(t.input) + "</h2><p>" + escapeText(w?.review?.reason ?? (w ? "Open" : "Comparison")) + " · " + escapeText(t.source) + "</p>" + card("Selected", t) + card("Swap", r) + card("Different action", p) + "</article>").join("")}`,
   );
   return file;
 }
