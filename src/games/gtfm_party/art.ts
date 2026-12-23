@@ -1,6 +1,9 @@
 import { painter } from "../edition/draw";
 import { describe as parseNoun } from "../edition/words";
-import { drawSky, drawPlatform } from "../../chibinauts/art/world.ts";
+
+// Keep the original painter and vocabulary ready before world artwork.
+
+import { drawPlatform, drawSky } from "../../chibinauts/art/world.ts";
 import { maps } from "./maps.ts";
 import type { Effect, State } from "./types.ts";
 import { effect } from "./words.ts";
