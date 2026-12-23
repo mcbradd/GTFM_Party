@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { chromium, expect } from "@playwright/test";
+import {emulatePad} from "./studio/emulatePad.mjs";
 import { build, preview } from "vite";
 
 // One browser and one real six-body opening. The clock and private receipts
@@ -213,6 +214,47 @@ try {
       );
     }
     await shot(`run-${width}${scale === 1 ? "" : "-large"}`);
+  }
+  await page.setViewportSize({width:1280,height:760});
+  await page.evaluate(emulatePad);
+  // Feed every local view the same standard pad edges. Other racers must
+  // keep moving while the local operator writes or loses the controller.
+  for(let seat=0;seat<6;seat++){
+    await page.evaluate(i=>window.mount(i,90),seat);
+    const press=(...buttons)=>page.evaluate(keys=>{
+      window.padState(keys);
+      return window.sample();
+    }, buttons);
+    await press(0,15);
+    await update({remaining:0});
+    await neutral();
+    await press();
+    assert.deepEqual(await press(0,15),{axis:1,jump:true});
+    const observed=await page.evaluate(i=>{
+      let launches=0;
+      for(let n=0;n<100;n++){
+        if(window.play()[i].jumped)launches++;
+      }
+      return launches;
+    },seat);
+    assert.equal(observed,1);
+    await press();
+    await press(3);
+    await expect(page.locator("#wheel")).toBeVisible();
+    await press();
+    await press(0);
+    await expect(field).toHaveValue(`private ${seat}c`);
+    await page.evaluate(()=>window.padState(null));
+    await neutral();
+    await expect(page.locator("#wheel")).toBeHidden();
+    assert.deepEqual(await press(0),{axis:0,jump:false});
+    await expect(field).toHaveValue(`private ${seat}c`);
+    await field.fill("spring");
+    await press();
+    await press(2);
+    await press(2);
+    assert.equal((await actions()).length,1);
+    await press();
   }
   await page.evaluate(() => window.mount(null));
   await expect(field).toHaveCount(0);
