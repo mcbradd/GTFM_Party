@@ -112,7 +112,7 @@ export function raceRoom(
       </div>
       <div class="homeQuick">
         <a href="?quick=1" aria-describedby="quickHelp">Make &amp; Race</a>
-        <p id="quickHelp">Spring pilot · Take turns placing springs, then race all six together for points. Host, join or watch here.</p>
+        <p id="quickHelp">Spring pilot · Take turns placing springs. All six race each course together. Host, join or watch here.</p>
       </div>
       <div class="homeExplore">
         <h3>Explore</h3>
