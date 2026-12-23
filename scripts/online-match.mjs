@@ -231,6 +231,11 @@ async function connectRoom(creatorOnly) {
   const seats = [];
   for (const p of pages) {
     await p.locator("#raceRoom").waitFor({ state: "hidden" });
+    const facts = await p.locator("#invitationRules").textContent();
+    assert.match(facts, /Race · [1-6]\/6/);
+    assert.ok(facts.includes(sha.slice(0, 8)), "Missing room build");
+    assert.ok(facts.includes(creatorOnly ? "Creator only" : "All players"), "Sharing differed");
+    assert.ok(facts.includes("Draw"), "Guest seed overrode P1");
     const id = Number((await p.innerText("h1")).match(/P([1-6])$/)?.[1]);
     assert.ok(id && !seats[id - 1], "Missing or duplicate online seat");
     seats[id - 1] = p;
