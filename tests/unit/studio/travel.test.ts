@@ -287,3 +287,16 @@ test("K02 straight 132 m reference trace leaves at least 0.1 m overhead clearanc
   near(rider.x, 132.038333);
   near(rider.vx, 5.4);
 });
+
+test("J03 steering into a rounded lip while falling cannot lift feet above the edge", () => {
+  for (const direction of [-1, 1]) {
+    const start = { x: direction * 8.21, y: 0.28 + Math.sqrt(0.335 ** 2 - 0.21 ** 2) };
+    let p = { ...startTravel(start), vx: -direction * 5.4, vy: -0.2 };
+    for (let tick = 0; tick < 30; tick++) {
+      const next = travel(p, { axis: -direction, jump: tick % 2 === 0, grip: true }, floor);
+      assert(!next.jumped && !next.grip && next.y <= p.y + 0.00001);
+      p = next;
+    }
+    assert(p.y < start.y - 1);
+  }
+});
