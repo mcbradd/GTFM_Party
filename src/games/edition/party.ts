@@ -24,7 +24,7 @@ import { painter, seatColors as defaultSeatColors } from "./draw";
 import { names as defaultNames, portrait as defaultPortrait } from "./millwater";
 import { acceptsNext, authorizeNext } from "./admission";
 import { staleTicks, validMask } from "./online/events";
-import { mapSeedControls, planNextMap, takeMapSeed } from "./mapSeed";
+import { mapSeedControls, planNextMap, rememberRaceMap, takeMapSeed } from "./mapSeed";
 import { gameProduct, type PartyOptions, productFeatureUrl, productRevision } from "./product";
 import { recap, recapPanel } from "../../ui/recap";
 import { checkpoint, type RoundRecord, readMatch } from "./raceHistory";
@@ -1626,6 +1626,7 @@ export async function play(options: PartyOptions = {}) {
         raceSeconds = Infinity;
         roomSeed = room!.seed;
         mapSeed = settings.mapSeed;
+        if (!room!.isAuthority && !sandbox && !room!.watching) rememberRaceMap(mapSeed);
         demo = humans.length === 0;
         if (demo) get(".modes").insertAdjacentHTML("beforeend", '<a href="?online">Exit demo</a>');
         get("h1").textContent = studio
@@ -2396,7 +2397,9 @@ export async function play(options: PartyOptions = {}) {
       if (!acceptsNext(room.invitation, mapSeed, value, from, room.authority))
         return room.fail("Invalid map seed. Refresh and rejoin.");
       advance(value);
-      return turn() === round + 1 && mapSeed === value;
+      if (turn() !== round + 1 || mapSeed !== value) return false;
+      if (!room.watching) rememberRaceMap(value);
+      return true;
     }
   }
   function timeLeft() {
