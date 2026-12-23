@@ -177,6 +177,10 @@ export function raceRoom(
     clearTimeout(timer);
   }
   let departing = false;
+  const closingPeers = new Set<DataConnection>();
+  function acknowledgeClosure(wire: DataConnection) {
+    if (closingPeers.delete(wire) && !closingPeers.size) finishDeparture();
+  }
   function finishDeparture() {
     if (closed) return;
     close();
@@ -186,6 +190,15 @@ export function raceRoom(
     if (departing) return;
     rejoinUrl = options.home ?? lobbyUrl;
     departing = true;
+    if (seat === 0 && !sandboxCode) {
+      for (const wire of [...wires.values(), ...observers]) {
+        if (wire.open) closingPeers.add(wire);
+      }
+      if (!closingPeers.size) return finishDeparture();
+      later(finishDeparture, 800);
+      for (const wire of closingPeers) wire.send(["roomClosed"]);
+      return;
+    }
     const authority = wires.get(0);
     if (!sandboxCode && seat > 0 && authority?.open) {
       // Wait for the host to release this seat. A dropped acknowledgement
@@ -227,7 +240,12 @@ export function raceRoom(
     help.hidden = true;
     retry.hidden = false;
     if (active && sandboxCode) retry.textContent = "Back to menu";
-    leave.hidden = true;
+    leave.hidden = !!(active && sandboxCode);
+    leave.href = options.home ?? lobbyUrl;
+    leave.textContent = "Home";
+    rules.hidden = atlas.hidden = true;
+    // Back or refresh after a failure must not repeat an obsolete auto-join.
+    exit?.rejoin(retry.href);
     if (!dialog.open) dialog.showModal();
   }
   function send(packet: unknown[]) {
@@ -369,6 +387,12 @@ export function raceRoom(
   };
   function connect(code: string, host: boolean, attempt = 0) {
     if (closed || active || (peer && !attempt)) return;
+    if (!navigator.onLine) {
+      output.textContent = "Offline. Reconnect and try again. Settings are available here.";
+      if (!host) input.focus();
+      return;
+    }
+    if (!host) retry.href = lobbyUrl + "&code=" + encodeURIComponent(code);
     const sandbox = /^[0-9]{4}$/.test(code);
     sandboxCode = sandbox ? code : undefined;
     const key = !host && !sandbox && !watching ? matchingSeatKey(code) : undefined;
@@ -428,6 +452,7 @@ export function raceRoom(
         offered = undefined;
         cancelTimer(disconnectTimer);
         if (closed) return;
+        if (host && departing) return acknowledgeClosure(wire);
         if (!host) {
           if (departing) return finishDeparture();
           if (sandbox && active) fail("Sandbox closed. P1 disconnected.");
@@ -503,7 +528,7 @@ export function raceRoom(
         later(() => wire.close(), 500);
       }
       function admit() {
-        if (!wire.open || closed || peer !== p) return;
+        if (!wire.open || closed || departing || peer !== p) return;
         if (wire.metadata?.watch === true) {
           const reason =
             wire.metadata.revision !== __BUILD__.sha
@@ -570,9 +595,17 @@ export function raceRoom(
       }
       wire.on("data", (raw) => {
         if (closed || !Array.isArray(raw) || raw.length > 10) return;
+        if (host && departing) {
+          if (raw.length === 1 && raw[0] === "closedAck") acknowledgeClosure(wire);
+          return;
+        }
         if (!host && departing) {
           if (raw[0] === "departed") finishDeparture();
           return;
+        }
+        if (!host && !sandbox && raw.length === 1 && raw[0] === "roomClosed") {
+          wire.send(["closedAck"]);
+          return fail("P1 closed the room. Ask for a new code.");
         }
         if (host) {
           if (offered) {
@@ -724,8 +757,9 @@ export function raceRoom(
       if (!active || p.destroyed || p.disconnected)
         fail(
           e.type === "peer-unavailable"
-            ? "Room not found."
-            : "Could not connect. Try hosting again.",
+            ? "Room not found. Check the code or request a new one."
+            : !navigator.onLine ? "Offline. Reconnect and try again."
+            : host ? "Could not connect. Try hosting again." : "Could not reach the room. Try again.",
         );
     });
     p.on("close", () => {
