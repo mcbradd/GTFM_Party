@@ -131,6 +131,14 @@ export function raceRoom(
   for (const [i, route] of routes.entries()) routeChoice.add(new Option(route.name, String(i)));
   routeChoice.value = String(preferred);
   atlas.hidden = routes.length === 0;
+  const studio = form.querySelector<HTMLAnchorElement>('a[href="?studio"]')!;
+  function linkStudio() {
+    const route = routes[Number(routeChoice.value)];
+    studio.href = route
+      ? `?${new URLSearchParams({ studio: "", route: route.name })}`
+      : "?studio";
+  }
+  linkStudio();
   function connection() {
     if (closed) return "Disconnected" as const;
     if (!peer) return active ? "Local" as const : "Not connected" as const;
@@ -371,6 +379,7 @@ export function raceRoom(
   dialog.querySelector<HTMLButtonElement>("#sandbox")!.onclick = () =>
     connect(newSandboxCode(), true);
   routeChoice.onchange = () => {
+    linkStudio();
     if (seat > 0 && !active && !sandboxCode) send(["route", Number(routeChoice.value)]);
   };
   start.onclick = () => {
