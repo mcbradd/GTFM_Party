@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { observeTyping } from "../../scripts/race-sample/typing.ts";
+import { controlMapDraw, observeTyping } from "../../scripts/race-sample/typing.ts";
 
 test("Photo 1 records one draft after setting the typing mask before and after formatting", () => {
   const file = "src/games/edition/party.ts";
@@ -27,5 +27,20 @@ test("Photo 1 refuses missing, altered or ambiguous typing masks", () => {
   const spaced = "          masks[s.i] = [typingBit, 0, 0];";
   for (const code of ["", compact.replace("0,0", "1,0"), `${compact}\n${spaced}`]) {
     assert.throws(() => observeTyping(code), /typing mask/);
+  }
+});
+
+test("Photo 1 controls only the authority draw and preserves its typed parameter", () => {
+  const source = readFileSync("src/games/edition/mapSeed.ts", "utf8");
+  const signature = "function drawMapSeed(current?: number) {";
+  const script = controlMapDraw(source);
+  assert.equal(script.replace(" return globalThis.sampleProfile++;", ""), source);
+  assert(script.includes(`${signature} return globalThis.sampleProfile++;`));
+  for (const invalid of [
+    "",
+    source + source,
+    source.replace(signature, "function drawMapSeed(stale) {"),
+  ]) {
+    assert.throws(() => controlMapDraw(invalid), /authority draw/);
   }
 });

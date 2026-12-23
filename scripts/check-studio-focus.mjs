@@ -18,6 +18,11 @@ try {
   // Tab navigation before delivering that previously queued notification.
   await page.evaluate(() => {
     const dialog = document.querySelector("#roomExit");
+    // Without a fresh activation the browser may put both modal dialogs
+    // in a single close-watcher group. Only this dialog owns Escape.
+    dialog.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") window.handledHere = event.defaultPrevented;
+    });
     window.lateClose = new Promise((resolve) =>
       dialog.addEventListener(
         "close",
@@ -30,6 +35,7 @@ try {
     );
   });
   await page.keyboard.press("Escape");
+  assert.equal(await page.evaluate(() => window.handledHere), true, "Escape escaped the prompt");
   const start = page.locator("#startRoom");
   for (let i = 0; i < 32 && !(await start.evaluate((e) => e === document.activeElement)); i++)
     await page.keyboard.press("Tab");
