@@ -16,6 +16,10 @@ The required jump tests and six orders passed in [Release 51290816834](https://g
 
 G27f and H26 passed on bbca17e1 and ee0ca4ad. Each publisher hosted the same rotating pilot with alternating styles. All 36 opportunities per room finished, all six scores agreed at 16 each and a fresh rematch opened in both rooms. In generated Race the two separate host-loss trials kept the same settled results within each room. The local identical-input replay matched physics and camera traces across styles for both modes. These are automated cases. They establish neither strategic depth nor release approval.
 
+## H29d • Issue 3, controller integration
+
+At aa075656 the integrator owns the Quick Run bindings, their local browser fixture and a pinned Solo controller proof. Keep individual commands private and all six active through Count. Reuse the existing letter wheel on Y and close with left stick click. Require neutral axes and buttons before returning to play. Verify all seats can move with a held jump, land exactly once without a repeat, cancel on disconnect, keep their private draft and submit once. Test both emulated touch layouts separately. Controller emulation cannot establish physical device compatibility.
+
 ## Preview correction • Issue 3, H03 after J01
 
 Integrator owns `src/ui/cover.ts` at bbca17e1. Live `check-studio-cover.mjs` timed out waiting for the shared raised bridge crossing after removal of the upward step warp. Require a real supported jump to board the bridge, actual contact through the midpoint and an unaided far landing. Keep the silent start, skip, motion suppression, narrow portrait and landscape checks. Never change the simulation or substitute a timer for measured crossing.
