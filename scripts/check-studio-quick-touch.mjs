@@ -55,7 +55,7 @@ window.play=(ticks)=>{
   ui.update(state);
   return {jumps,x:run.riders.map(r=>r.x),y:run.riders.map(r=>r.y)};
 };
-window.reply=()=>ui.update(state,"claimed");
+window.reply=()=>ui.update(state,"claimed:P4");
 document.addEventListener("gotpointercapture",e=>window.capture=e.pointerId);
 </script>`,
 );
@@ -176,6 +176,13 @@ try {
       { phrase: "spring", x: 5632, y: Math.round((24 + 630 / 1024 + 0.9) * 1024), turn: 0 },
     ]);
     await page.evaluate(() => window.reply());
+    const status = page.locator(".quickDock [role=status]");
+    await expect(status).toHaveText("P4 claimed it · Stamp kept");
+    await expect(page.locator(".quickBank")).toHaveText("3/3 stamps");
+    await expect(word).toHaveValue("spring");
+    await checkLayout();
+    assert(await status.evaluate((el)=>el.scrollWidth<=el.clientWidth && el.scrollHeight<=el.clientHeight));
+    await check(1);
     await down(jump);
     await check(1, true);
     const move = await play(80);

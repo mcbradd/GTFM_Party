@@ -120,6 +120,18 @@ try {
   await update({ pending: false, refusal: "claimed" });
   await expect(field).toHaveValue("spring");
   await expect(page.getByRole("status")).toContainText(/taken|claimed/i);
+  const status = page.getByRole("status");
+  await expect(status).toContainText("Stamp kept");
+  for (const refusal of ["claimed:P0", "claimed:P7", "claimed:P3", "claimed:P4:private", "constructor"]) {
+    await update({ refusal });
+    await expect(status).not.toContainText(/P\d|private|function|Accepted/);
+  }
+  for (const winner of [1, 2, 4, 5, 6]) {
+    await update({ refusal: `claimed:P${winner}` });
+    await expect(status).toHaveText(`P${winner} claimed it · Stamp kept`);
+    await expect(field).toHaveValue("spring");
+    await expect(page.locator(".quickBank")).toHaveText("3/3 stamps");
+  }
   await key.down("ArrowLeft");
   assert.equal((await sample()).axis, -1);
   await page.evaluate(() => window.dispatchEvent(new Event("blur")));
