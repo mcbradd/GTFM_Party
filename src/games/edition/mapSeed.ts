@@ -49,17 +49,17 @@ function recentSelections(): number[] {
 }
 const recent = recentSelections();
 
-function drawMapSeed() {
+function drawMapSeed(current?: number) {
   // Drop the incomplete final range before taking a remainder. Bound the
   // work even if a faulty entropy source returns identical words forever.
   const limit = 2 ** 32 - (2 ** 32 % mapSeedCount);
   const values = crypto.getRandomValues(new Uint32Array(8));
   for (const value of values) {
     const seed = value % mapSeedCount;
-    if (value < limit && !recent.includes(seed)) return seed;
+    if (value < limit && seed !== current && !recent.includes(seed)) return seed;
   }
   let seed = values[0] % mapSeedCount;
-  while (recent.includes(seed)) seed = (seed + 1) % mapSeedCount;
+  while (seed === current || recent.includes(seed)) seed = (seed + 1) % mapSeedCount;
   return seed;
 }
 
@@ -85,7 +85,8 @@ export function planNextMap(network?: SeedPreference) {
   let random: number | undefined;
   function select(preference: SeedPreference) {
     if (preference.locked && preference.seed !== undefined) return preference.seed;
-    return random ??= drawMapSeed();
+    random ??= drawMapSeed(network?.seed);
+    return random;
   }
   return {
     preview: () => select(network ?? read()),
@@ -101,6 +102,14 @@ function remember(seed: number, preference?: SeedPreference) {
     if (preference.locked && preference.seed === undefined) write({ seed, locked: true });
     else if (!preference.locked && preference.seed !== undefined) write({ locked: false });
   }
+  rememberRaceMap(seed);
+  return seed;
+}
+
+// Followers may inherit authority. Record only accepted openings and
+// advances, never another player's draft or an uncommitted preview.
+export function rememberRaceMap(seed: number) {
+  if (!isCourseProfile(seed)) return;
   recent.push(seed);
   if (recent.length > historyLength) recent.shift();
   try {
@@ -108,7 +117,6 @@ function remember(seed: number, preference?: SeedPreference) {
   } catch {
     // The in-memory window still spans all rounds and rematches on this page.
   }
-  return seed;
 }
 
 export function mapSeedControls(container: HTMLElement, onChange?: () => void) {
