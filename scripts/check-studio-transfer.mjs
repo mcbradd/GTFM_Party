@@ -116,6 +116,26 @@ try {
     const rows = [record(slot, "scene", { ...scene, course })];
     assert.deepEqual(previewTransfer(file(rows)).records, rows);
   }
+  const full = new Map();
+  for (let i = 0; i < 12; i++) {
+    full.set(`gtfm.course-studio.1.slot${i}`, JSON.stringify(scene));
+    full.set(`chibinauts.studio.2.slot${i}`, JSON.stringify(scene));
+    full.set(`${press}slot${i}`, JSON.stringify(composition));
+  }
+  for (let station = 0; station < 8; station++) {
+    for (let task = 0; task < 6; task++) {
+      const id = `${station}.${task}`;
+      full.set(`${press}book${id}`, data.get(`${press}book0.0`));
+      full.set(`chibinauts.fieldbook.2.proof${id}`, "[14,16]");
+    }
+  }
+  full.set(
+    "gtfm.course-studio.1.pinned",
+    JSON.stringify(Array.from({ length: 24 }, (_, i) => `pin ${i}`)),
+  );
+  const batch = previewTransfer(exportTransfer({ getItem: (key) => full.get(key) ?? null }));
+  assert.equal(batch.records.length, full.size);
+  assert.equal(batch.records.filter((r) => r.kind === "proof").length, 48);
   for (const invalid of [
     "{",
     "null",
