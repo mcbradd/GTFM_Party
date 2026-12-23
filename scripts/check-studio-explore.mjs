@@ -16,7 +16,7 @@ const { sha } = await (await fetch(new URL("build.json", site), { cache: "no-sto
 if (process.env.RELEASE_SHA) assert.equal(sha, process.env.RELEASE_SHA);
 const browser = await chromium.launch();
 try {
-  const page = await browser.newPage();
+  const page = await browser.newPage({ hasTouch: true });
   page.setDefaultTimeout(7000);
   const peers = [];
   const errors = [];
@@ -64,10 +64,14 @@ try {
     ["Studio slot 1", /\/assets\/party-[\w-]+\.js$/, saved],
     ["Classic", /\/assets\/classic-[\w-]+\.js$/, new URL("?classic", site)],
   ]) {
-    await page.route(chunk, (route) => route.abort(), { times: 1 });
+    // The module preload and import may each request this bundle.
+    await page.route(chunk, (route) => route.abort());
     await link(control).click();
     await expect(link("Home")).toBeVisible();
-    await page.getByRole("button", { name: "Retry" }).click();
+    const retry = page.getByRole("button", { name: "Retry" });
+    await expect(retry).toBeVisible();
+    await page.unroute(chunk);
+    await retry.click();
     await expect(page).toHaveURL(target.href);
     if (control === "Classic") await expect(page.locator("#menu")).toBeVisible();
     else await expect(page.locator("p[role=status]")).toContainText("Shared course");
@@ -75,11 +79,21 @@ try {
   }
 
   await page.setViewportSize({ width: 320, height: 568 });
+  await page.reload();
   await expect(menu).toBeVisible();
   assert.ok(await menu.evaluate((el) => el.scrollWidth <= el.clientWidth + 1));
   for (const a of await menu.getByRole("link").all()) {
     await a.click({ trial: true });
     assert.ok((await a.boundingBox()).height >= 44);
+  }
+  for (const [tool, selector] of [
+    ["Studio", ".item-keys"],
+    ["Shirt", "#rotateDevice"],
+    ["Classic", "#rotate"],
+  ]) {
+    await link(tool).tap();
+    await expect(page.locator(selector)).toBeVisible();
+    await home();
   }
   assert.deepEqual(peers, []);
   assert.deepEqual(errors, []);

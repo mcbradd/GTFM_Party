@@ -1,8 +1,9 @@
 import { drawSky } from "../chibinauts/art/world";
+import { sceneSlots } from "../games/edition/studioStorage";
 import { showCover } from "./cover";
+import { prepareExplore } from "./explore";
 import { applyDisplaySettings } from "./settings/display";
 import { bindHomeNavigation } from "./surfaces";
-import "./home.css";
 
 // Paint the same illustrated landscape as the course without running a second match.
 export function prepareHome(room: HTMLDialogElement) {
@@ -20,6 +21,7 @@ export function prepareHome(room: HTMLDialogElement) {
   const dev = room.querySelector<HTMLDetailsElement>("#devPanel");
   const tools = room.querySelector(".homeTools");
   if (!settings || !dev || !tools) throw new Error("Missing menu controls");
+  prepareExplore(room, sceneSlots());
   bindHomeNavigation(room, settings, dev);
   tools.append(dev);
   showCover(room);
