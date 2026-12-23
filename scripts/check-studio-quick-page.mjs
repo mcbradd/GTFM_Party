@@ -38,6 +38,7 @@ const browser = await chromium.launch();
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 760 } });
   const errors = [];
+  page.setDefaultTimeout(5000);
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(server.resolvedUrls.local[0]);
   const mount = (local) => page.evaluate((arg) => window.mount(arg), { stage, local });
@@ -120,8 +121,8 @@ try {
         observed = true;
         await send();
         await expect(word).toHaveCount(0);
-        await page.getByLabel("Follow", { exact: true }).selectOption("5");
-        await page.getByLabel("Inspect", { exact: true }).selectOption("19");
+        await page.getByRole("combobox", { name: "Follow", exact: true }).selectOption("5");
+        await page.getByRole("combobox", { name: "Inspect", exact: true }).selectOption("19");
         await button("Pin").click();
         await shot("observe");
         await page.keyboard.press("ArrowUp");
@@ -160,7 +161,7 @@ try {
   await expect(button("Rematch")).toBeEnabled();
   await shot("standings");
   await button("Recap").click();
-  await page.getByLabel("Turn", { exact: true }).selectOption("0");
+  await page.getByRole("combobox", { name: "Turn", exact: true }).selectOption("0");
   await expect(page.getByText(/Pinned.*spring/i).first()).toBeVisible();
   await page.setViewportSize({ width: 320, height: 568 });
   await shot("recap-phone");
