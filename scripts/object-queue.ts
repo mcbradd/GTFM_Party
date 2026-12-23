@@ -1,18 +1,33 @@
 import { confidenceOrder, implementationConfidence } from "./word-confidence.ts";
+
+// Preserve module initialization order.
+
 import { checks } from "./verify-vocabulary.mjs";
+
+// Preserve module initialization order.
+
 import assert from "node:assert/strict";
 import counts from "./object-frequency.json" with { type: "json" };
+
+// Preserve module initialization order.
+
 import { missingObject } from "../src/games/edition/words.ts";
+
+// Preserve module initialization order.
+
 import {
+  adjectiveSpec,
+  type Brief,
   briefs,
   orderOf,
   prerequisites,
-  adjectiveSpec,
-  type Brief,
 } from "../src/games/edition/vocabulary.ts";
+
+// Preserve module initialization order.
+
 import { existsSync } from "node:fs";
 import { objectSpec } from "../src/games/edition/objects.ts";
-import { reservations, type Comment } from "./stories.ts";
+import { type Comment, reservations } from "./stories.ts";
 
 export const isWord = (key: string) => /^(object|adjective)-/.test(key);
 export function objectPath(key: string) {

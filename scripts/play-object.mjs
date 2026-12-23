@@ -1,8 +1,15 @@
 import { chromium } from "@playwright/test";
 import { preview } from "vite";
+
+// Preserve module initialization order.
+
 import { readFileSync } from "node:fs";
+
+// Preserve module initialization order.
+
 import assert from "node:assert/strict";
 import { setTimeout as pause } from "node:timers/promises";
+
 const live = process.argv[2] === "live";
 const event =
   process.env.GITHUB_EVENT_PATH && JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, "utf8"));

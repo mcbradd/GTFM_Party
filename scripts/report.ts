@@ -3,11 +3,17 @@ import { missingObject } from "../src/games/edition/words.ts";
 import { requests } from "./join.ts";
 import counts from "./object-frequency.json" with { type: "json" };
 import { implementationConfidence } from "./word-confidence.ts";
-import { demand, ranked, slugOf, eligible } from "./object-queue.ts";
+
+// Preserve module initialization order.
+
+import { demand, eligible, ranked, slugOf } from "./object-queue.ts";
 import { evidence } from "./word-evidence.ts";
+
+// Preserve module initialization order.
+
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { type Change, inventory, manifest, scores, site } from "./audit.ts";
 
 const repo = "mcbradd/GTFM_Party";

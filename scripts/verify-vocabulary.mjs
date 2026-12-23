@@ -50,7 +50,13 @@ export async function verifyVocabulary(server) {
       scene.lineUp();
       const other = 5 - first;
       assert(scene.buildCrossing(first, "Blue Flying Car"));
-      for (const phrase of ["large cars", "sedan", "blue truck", "hovering truck", "blue flying truck"])
+      for (const phrase of [
+        "large cars",
+        "sedan",
+        "blue truck",
+        "hovering truck",
+        "blue flying truck",
+      ])
         assert(!scene.buildCrossing(other, phrase), phrase);
       assert(!scene.buildCrossing(first, "car"));
       assert.equal(scene.buildsBySeat[other].length, 0);
@@ -58,8 +64,18 @@ export async function verifyVocabulary(server) {
       assert(!scene.buildCrossing(2, "giant crate"));
       assert(scene.buildCrossing(2, "green crate"));
       assert(scene.buildCrossing(first, "rocket boots"));
-      for (const phrase of ["jet belt", "jump jets", "jet shoes", "rocket skates",
-        "shoes", "boots", "jet pack", "rocket", "jet", "yellow shoe"])
+      for (const phrase of [
+        "jet belt",
+        "jump jets",
+        "jet shoes",
+        "rocket skates",
+        "shoes",
+        "boots",
+        "jet pack",
+        "rocket",
+        "jet",
+        "yellow shoe",
+      ])
         assert(!scene.buildCrossing(other, phrase), phrase);
       assert(scene.buildCrossing(other, "yellow plank"));
       assert(scene.buildCrossing(first, "parachute"));
@@ -70,9 +86,30 @@ export async function verifyVocabulary(server) {
   }
   for (const [first, ...variants] of [
     ["shoe", "sneakers", "boot", "large boots", "jet boots", "equip sneakers"],
-    ["equip bike", "bike", "cargo bicycle", "motorcycle", "motorized scooter", "rocket bike", "quad bike", "unicycle", "equip cycle"],
+    [
+      "equip bike",
+      "bike",
+      "cargo bicycle",
+      "motorcycle",
+      "motorized scooter",
+      "rocket bike",
+      "quad bike",
+      "unicycle",
+      "equip cycle",
+    ],
     ["equip ball", "equip trampoline", "equip spring"],
-    ["grappling hook", "equip gloves", "equip claws", "tether", "pitons", "rope gun", "ascender", "ice axe", "climbing rope", "harpoon"],
+    [
+      "grappling hook",
+      "equip gloves",
+      "equip claws",
+      "tether",
+      "pitons",
+      "rope gun",
+      "ascender",
+      "ice axe",
+      "climbing rope",
+      "harpoon",
+    ],
     ["speedboat", "raft", "boat", "kayak", "canoe", "sailboat", "ship", "houseboat", "equip boat"],
     ["equip fan", "hand fan", "ceiling fan", "fan", "drone", "helicopter", "equip propeller"],
     ["plank", "bridge", "road", "platform"],
@@ -80,14 +117,19 @@ export async function verifyVocabulary(server) {
     ["parachute", "umbrella", "wings"],
   ]) {
     for (const other of variants) {
-      for (const pair of [[first, other], [other, first]]) {
+      for (const pair of [
+        [first, other],
+        [other, first],
+      ]) {
         const scene = river();
         try {
           scene.lineUp();
           assert(scene.buildCrossing(0, pair[0]), pair[0]);
           assert(!scene.buildCrossing(1, pair[1]), pair.join(" / "));
           assert.equal(scene.buildsBySeat[1].length, 0);
-        } finally { scene.dispose(); }
+        } finally {
+          scene.dispose();
+        }
       }
     }
   }
@@ -140,7 +182,14 @@ export async function verifyVocabulary(server) {
         phrase + " course round trip",
       );
       assert.equal(scene.props[0].name, piece.name);
-      const spans = ["plank", "equip wheel", "equip bike", "equip shoe", "equip ski", "equip brake"];
+      const spans = [
+        "plank",
+        "equip wheel",
+        "equip bike",
+        "equip shoe",
+        "equip ski",
+        "equip brake",
+      ];
       for (const [seat, span] of spans.entries()) assert(scene.buildCrossing(seat, span));
       scene.startRace();
       for (const runner of scene.racers)

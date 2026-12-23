@@ -4,9 +4,15 @@ import { randomInt } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { briefs } from "../src/games/edition/vocabulary.ts";
 import { confirmed } from "./word-evidence.ts";
-import { isWord, slugOf, objectDelivery, objectPath, ranked } from "./object-queue.ts";
+
+// Preserve module initialization order.
+
+import { isWord, objectDelivery, objectPath, ranked, slugOf } from "./object-queue.ts";
+
+// Preserve module initialization order.
+
 import { requests } from "./join.ts";
-import { reservations, layout, stories, strategy, tactics, target } from "./stories.ts";
+import { layout, reservations, stories, strategy, tactics, target } from "./stories.ts";
 
 const repo = "mcbradd/GTFM_Party";
 const { issue, comment } = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH ?? "", "utf8"));
