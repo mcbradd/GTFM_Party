@@ -17,6 +17,8 @@ export const ferry = {
     { id: 4, x: -0.5, y: 18, width: 1, height: 36 },
     { id: 5, x: 96.5, y: 18, width: 1, height: 36 },
     { id: 6, x: 48, y: 36.5, width: 96, height: 1 },
+    // The switchback ends at a fender. A real spring clears its top.
+    { id: 7, x: 56.5, y: 18.5, width: 1, height: 5 },
   ],
 };
 export type FerryPrint = Print<Box>;
