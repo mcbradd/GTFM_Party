@@ -64,6 +64,68 @@ try {
   console.log(
     "H21: 48 historical courses, current replay reader, objective and support checks passed",
   );
+  const { trialPhrase, importedCourse } = await load("chibinauts/product/catalog");
+  const { coursePiece } = await load("games/edition/words");
+  const trials = [
+    "cork",
+    "log",
+    "iron drum",
+    "floating drum",
+    "noisy drum",
+    "padded drum",
+    "iron ladder",
+    "wooden ladder",
+    "tiny crate",
+    "fixed tiny crate",
+  ];
+  for (const phrase of trials) {
+    const hash = trialPhrase(phrase);
+    assert.match(hash, /^#race=7\./, phrase);
+    const replay = normalizedCourse(hash);
+    assert.ok(replay, phrase);
+    const [, , pieces] = JSON.parse(decodeURIComponent(replay.slice(8)));
+    assert.deepEqual(
+      pieces.map(([name]) => name),
+      [coursePiece(phrase).name],
+      phrase,
+    );
+  }
+  for (const phrase of ["", "heavy drum", "no such course piece"]) {
+    assert.equal(
+      trialPhrase(phrase),
+      "",
+      "refuse an unsupported trial without opening an empty scene",
+    );
+  }
+
+  const archived = { seed: 1, variant: 0, pieces: [{ phrase: "tiny crate" }] };
+  const original = importedCourse(archived);
+  assert.deepEqual(original, {
+    hash: "#race=7.%5B6%2Cnull%2C%5B%5B%22tiny%20fixed%20crate%22%2C185%2C292.75%5D%5D%2Cfalse%2C0%5D",
+    migrated: 1,
+    original: 1,
+  });
+  assert.ok(validCourse(original.hash));
+  const partial = importedCourse({
+    ...archived,
+    seed: -1,
+    variant: 5,
+    pieces: [...archived.pieces, null],
+  });
+  assert.equal(partial.migrated, 1);
+  assert.equal(partial.original, 2);
+  assert.ok(validCourse(partial.hash));
+  assert.match(partial.hash, /^#race=7\.%5B393215%2C/);
+  for (const broken of [
+    null,
+    { seed: 0.5 },
+    { variant: 6 },
+    { pieces: Array(7).fill({}) },
+    { pieces: [{}] },
+  ]) {
+    assert.equal(importedCourse(broken && { ...archived, ...broken }), undefined);
+  }
+  console.log("H21: all 10 Index trials contain the requested piece. Archived imports validated.");
 } finally {
   await server.close();
 }
