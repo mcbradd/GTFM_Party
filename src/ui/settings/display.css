@@ -62,6 +62,21 @@
 #displaySettings select {
   width: 7em;
 }
+#displaySettings select[name="presentation"] {
+  width: 10em;
+}
+#displaySettings .crewPreview {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  background: #a0d6dc;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  padding: 0.25em;
+}
+#displaySettings .crewPreview img {
+  width: 100%;
+  height: auto;
+}
 #displaySettings button {
   flex: 1 0 auto;
   box-shadow: 0 2px var(--ink);
