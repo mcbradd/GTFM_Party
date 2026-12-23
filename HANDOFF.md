@@ -65,6 +65,9 @@ Start with the advertised main revision and [public identity](https://mcbradd.gi
 | G04 | Recovery, feat/studio-explore 5195/4195 | After G02b 3f02d990. Own online/checkpoint and consumer in raceRoom, bounded history, recovery and observation tests. Coordinate any party changes. |
 | R06 / R07 | Integrator and Ledger | At 3f02d990 verify the 36 unbound proposals/reviews, 23 initial-only and five superseded clean checkouts. R07 remains with Ledger. GitHub ruleset 29971893 prohibits every remote branch deletion. Preserve protections and continue local verification and consolidation. |
 
+| G04a–c | Recovery, feat/studio-explore 5195/4195 | After G02. Start with G04a in online/checkpoint. Coordinate G04b and G04c after G03 releases party and associated tests. |
+| H24c damaged recovery | Integrator | A damaged pending record must preserve original bytes and keep the six-player menu available in session-only mode. Own startup, local save adapters, preview, menu notice and transfer UI test. Require valid restart rollback and no writes to protected data under recovery failure. |
+
 **Baseline and rollback** — C01 starts from a4e7183e, H01 and H12 from ea6943c2, C02 from a13cf6ba, H02 and H14 from a93967db. Use the story IDs in the commit history for receipts. Revert only the faulty change and its dependent integration, then release and verify again. Recovery starts from the audit manifest. Preserve every original in place on failure.
 
 **Fixed** — One project and entry, independent controls, separate generated Race and rotating Make & Race rules, original licensed presentation, unattended proof and ten fresh live votes. Plan approval is recorded at [hearing 2](docs/studio/reviews/round-2.md).
