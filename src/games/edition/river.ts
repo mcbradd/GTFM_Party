@@ -4210,11 +4210,11 @@ export function river(
     const tool = worn && owns(worn, r) ? worn : undefined;
     const grip = r.rig && !firesLine(r.rig.name) && owns(r.rig, r) ? r.rig :
       high && gripTools.has(high) ? tool : undefined;
-    // Chalk lasts for one continuous hold on a real face. A released
-    // button, lost support or a burned tree ends the dose.
+    // Use the footing sampled before the jump for the start only. A
+    // continuous hold keeps the same dose after the feet leave the ground.
     const touching = up && !m.down && (wall || feature);
     if (!touching || grip) r.chalkGrip = undefined;
-    else if (!r.chalkGrip && r.chalk && owns(r.chalk.item, r)) {
+    else if (!r.chalkGrip && r.chalk && (grounded || sandbox) && owns(r.chalk.item, r)) {
       r.chalkGrip = r.chalk.item;
       r.chalk = undefined;
     }
