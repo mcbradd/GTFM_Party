@@ -14,7 +14,10 @@ import { isCourseProfile, legacyRoomMap } from "./terrain";
 import { names, portrait } from "./millwater";
 import type { PartyOptions, PartyRoute } from "./product";
 
-declare const __BUILD__: { sha: string };
+declare const __BUILD__: { sha: string; upstream?: string };
+// The compatibility publisher pins every game path to a verified upstream
+// commit. Its deployment ID remains separate for diagnostics and updates.
+const roomRevision = __BUILD__.upstream ?? __BUILD__.sha;
 const address = (code: string) => "gtfm-river-" + code;
 const mismatch = "Different game versions. Reload the game and ask P1 for a new code.";
 const sandboxSettings: MatchSettings = { shareItems: true };
@@ -87,7 +90,7 @@ export function raceRoom(
           <button type="button" id="soloRace">Solo</button>
           <button type="button" id="demo">Demo</button>
         </div>
-        <p class="homeNote">1–6 players · 6 rounds. CPUs fill empty seats. If the first racer finishes in 25 seconds, you get 25 more. Ranked by time alone. Ties share places.</p>
+        <p class="homeNote">1â€“6 players Â· 6 rounds. CPUs fill empty seats. If the first racer finishes in 25 seconds, you get 25 more. Ranked by time alone. Ties share places.</p>
       </div>
       <div class="homeJoin">
         <h3>Join friends</h3>
@@ -95,7 +98,7 @@ export function raceRoom(
         <span class="joinRoom"><input aria-label="Room code" aria-describedby="roomHelp" placeholder="Code" required pattern="[A-Za-z]{6}|[0-9]{4}"
           title="4 digits for Sandbox or 6 letters for a match" autocapitalize="characters" spellcheck="false" autocomplete="off">
         <button>Join</button><button type="submit" id="watchRoom" formnovalidate>Watch</button></span>
-        <p class="homeNote">Watch a friend’s race or choose Demo to watch six CPUs. Camera icons mark the racers Demo follows.</p>
+        <p class="homeNote">Watch a friendâ€™s race or choose Demo to watch six CPUs. Camera icons mark the racers Demo follows.</p>
       </div>
       <div class="homeExplore">
         <h3>Explore</h3>
@@ -318,7 +321,7 @@ export function raceRoom(
   // only see a closed connection when P1 reloads to update the room.
   async function versionHelp(reason: "host" | "rejected" | "lost", hostSha?: unknown) {
     const host = reason === "host";
-    if (host) help.textContent = "A player has a different game version. Checking for updates…";
+    if (host) help.textContent = "A player has a different game version. Checking for updatesâ€¦";
     else
       fail(
         reason === "lost"
@@ -330,7 +333,7 @@ export function raceRoom(
         cache: "no-store",
         signal: AbortSignal.timeout(5000),
       });
-      const { sha } = await response.json();
+      const { sha, upstream } = await response.json();
       if (!response.ok || typeof sha !== "string" || !/^[a-f0-9]{40}$/.test(sha)) throw new Error();
       if (host && (active || closed)) return;
       if (sha === __BUILD__.sha) {
@@ -350,7 +353,7 @@ export function raceRoom(
           "Your game needs an update. Loading it closes this room. Host again and share the new code with everyone.";
       else
         output.textContent =
-          sha === hostSha
+          (upstream ?? sha) === hostSha
             ? "Update your game, then join with the same code."
             : "Update your game and ask P1 for a new code.";
     } catch {
@@ -368,7 +371,7 @@ export function raceRoom(
     if (!query.has("studio")) protectRoom();
     active = true;
     if (replaying) {
-      output.textContent = "Catching up with the race…";
+      output.textContent = "Catching up with the raceâ€¦";
       help.hidden = rules.hidden = atlas.hidden = true;
     } else dialog.close();
     begin(humans, { ...settings, mapSeed });
@@ -448,7 +451,7 @@ export function raceRoom(
       if (!hostSettings) return;
       opening = sandbox ? undefined : openingPolicy(replay);
       invitation = {
-        mode: sandbox ? "Sandbox" : "Race", watching: false, seats: 1, build: __BUILD__.sha,
+        mode: sandbox ? "Sandbox" : "Race", watching: false, seats: 1, build: roomRevision,
         shareItems: hostSettings.shareItems,
         ...(opening ?? { policy: "Room" as const, seed: null }),
       };
@@ -468,7 +471,7 @@ export function raceRoom(
         : host
           ? "Share the code. Start anytime with CPU racers or wait for six."
           : "Keep this tab active. P1 starts the match.";
-    output.textContent = "Connecting…";
+    output.textContent = "Connectingâ€¦";
     if (!attempt)
       deadline = later(() => fail("Room unavailable. Check the code or network."), 20000);
     const p = host ? new Peer(address(code)) : new Peer();
@@ -490,13 +493,13 @@ export function raceRoom(
     function report() {
       const n = wires.size + 1;
       if (invitation) showRules({ ...invitation, seats: n });
-      const audience = observers.size ? " · " + observers.size + " watching" : "";
-      output.textContent = "Share code " + code + " · P1 · " + n + "/6" + audience;
+      const audience = observers.size ? " Â· " + observers.size + " watching" : "";
+      output.textContent = "Share code " + code + " Â· P1 Â· " + n + "/6" + audience;
       send(["count", n, observers.size]);
       for (const wire of observers) if (wire.open) wire.send(["count", n, observers.size]);
       start.hidden = false;
       start.disabled = reservations.size > 0;
-      start.textContent = start.disabled ? "Waiting for reconnect…" : n === 6 ? "Start match" : "Start with " + (6 - n) + " CPU";
+      start.textContent = start.disabled ? "Waiting for reconnectâ€¦" : n === 6 ? "Start match" : "Start with " + (6 - n) + " CPU";
       if (n === 6) start.click();
     }
     function attach(wire: DataConnection) {
@@ -578,7 +581,7 @@ export function raceRoom(
           return;
         }
         const revision = typeof wire.metadata === "string" ? wire.metadata : wire.metadata?.revision;
-        if (revision !== __BUILD__.sha || !invitation) {
+        if (revision !== roomRevision || !invitation) {
           reject(mismatch);
           if (!sandbox) void versionHelp("host");
           return;
@@ -592,14 +595,14 @@ export function raceRoom(
         }, 12000);
       });
       function reject(reason: string) {
-        wire.send(["reject", reason, __BUILD__.sha]);
+        wire.send(["reject", reason, roomRevision]);
         later(() => wire.close(), 500);
       }
       function admit() {
         if (!wire.open || closed || departing || peer !== p) return;
         if (wire.metadata?.watch === true) {
           const reason =
-            wire.metadata.revision !== __BUILD__.sha
+            wire.metadata.revision !== roomRevision
               ? mismatch
               : sandbox
                 ? "Use Join for a sandbox."
@@ -609,7 +612,7 @@ export function raceRoom(
                     ? "Watch is full for this match. Try again for the next match."
                     : "";
           if (reason) {
-            wire.send(["reject", reason, __BUILD__.sha]);
+            wire.send(["reject", reason, roomRevision]);
             later(() => wire.close(), 500);
             return;
           }
@@ -836,7 +839,7 @@ export function raceRoom(
           else fail(String(raw[1]).slice(0, 80));
         } else if (raw[0] === "rules") {
           if (raw.length !== 2 || invitation || !acceptsInvitation(raw[1], {
-            build: __BUILD__.sha, mode: sandbox ? "Sandbox" : "Race", watching,
+            build: roomRevision, mode: sandbox ? "Sandbox" : "Race", watching,
           })) return fail(changedRules);
           const facts = raw[1];
           invitation = facts;
@@ -857,7 +860,7 @@ export function raceRoom(
           if (role === undefined) return fail(changedRules);
           confirmedRole = role;
           if (role === "watch") {
-            output.textContent = "Watching " + code + " · Waiting for P1";
+            output.textContent = "Watching " + code + " Â· Waiting for P1";
             return;
           }
           seat = role;
@@ -880,14 +883,14 @@ export function raceRoom(
             deadline = later(() => fail("Room did not start. Reconnect and try again."), 20000);
           }
           count = next;
-          const audience = raw[2] ? " · " + raw[2] + " watching" : "";
+          const audience = raw[2] ? " Â· " + raw[2] + " watching" : "";
           showRules({ ...invitation, seats: count });
           output.textContent =
             "Room " +
             code +
-            " · " +
+            " Â· " +
             (watching ? "Watch" : "P" + (seat + 1)) +
-            " · " +
+            " Â· " +
             count +
             "/6" +
             audience;
@@ -925,10 +928,10 @@ export function raceRoom(
                 ? {
                     watch: watching,
                     route: Number(routeChoice.value),
-                    revision: __BUILD__.sha,
+                    revision: roomRevision,
                     token: key?.token,
                   }
-                : __BUILD__.sha,
+                : roomRevision,
           }),
         );
     });
