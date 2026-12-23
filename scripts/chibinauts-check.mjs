@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { chromium, expect } from "@playwright/test";
 import { preview } from "vite";
 import { currentCourseGeneration } from "../src/games/edition/terrain.ts";
+import { raceDrive } from "./studio/raceDrive.ts";
 
 const live = process.env.LIVE_URL;
 const server = live
@@ -88,34 +89,22 @@ async function build(page, word) {
 // On this voted course P1 must collect a parcel and use all three tools.
 async function finish(host) {
   const hud = host.locator("#raceGoal");
-  let up = false;
-  let held = "";
+  const drive = raceDrive(host.keyboard, "helicopter");
   const deadline = Date.now() + 95000;
   try {
     while (Date.now() < deadline) {
       const goal = await hud.innerText();
       if (goal.includes("You finished")) {
         assert.match(goal, /Used 3\/3/);
+        assert(drive.flew, "P1 missed powered flight");
         return;
       }
-      const direction = goal.includes("←") ? "a" : "d";
-      if (direction !== held) {
-        if (held) await host.keyboard.up(held);
-        await host.keyboard.down(direction);
-        held = direction;
-      }
-      const rise = /↑ (Swim|Climb|Jump|Push|Fly|Grip)/.test(goal);
-      if (rise !== up) {
-        if (rise) await host.keyboard.down("w");
-        else await host.keyboard.up("w");
-        up = rise;
-      }
+      await drive.steer(goal);
       await host.waitForTimeout(65);
     }
     assert.fail(`P1 could not finish: ${await hud.innerText()}`);
   } finally {
-    if (held) await host.keyboard.up(held);
-    if (up) await host.keyboard.up("w");
+    await drive.release();
   }
 }
 async function startWithHeldTouch(racer) {
@@ -205,7 +194,7 @@ async function watchMatch() {
   assert((await supplies.locator("option").allTextContents()).includes("lamp"));
   assert.match(await host.innerText("#raceGoal"), /Touch the parcel/);
   await checkWatch(watcher);
-  for (const item of ["equip wheel", "equip paddle", "equip gloves"]) await build(host, item);
+  for (const item of ["equip wheel", "equip paddle", "equip helicopter"]) await build(host, item);
 
   const late = await spectator();
   await late.goto(new URL(`?online&action=watch&code=${code}`, site).href);

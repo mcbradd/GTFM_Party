@@ -5,6 +5,7 @@ import { chromium, expect } from "@playwright/test";
 import { preview } from "vite";
 import { compareRooms } from "./check-studio-style-parity.mjs";
 import { buildPair } from "./studio/makerMatch.ts";
+import { raceDrive } from "./studio/raceDrive.ts";
 
 const server = process.env.SITE
   ? undefined
@@ -127,8 +128,8 @@ async function joinRoom(sha, products) {
 // P1 and P2 race for the flag. Keep other seats unfinished to test misses.
 async function race(p, index) {
   const words = [
-    ["wheel", "paddle", "gloves"],
-    ["sail", "swimsuit", "steps"],
+    ["wheel", "paddle", "helicopter"],
+    ["sail", "swimsuit", "drone"],
     ["bike"],
     ["skis"],
     ["shoe"],
@@ -141,37 +142,26 @@ async function race(p, index) {
     await expect(field).toHaveValue("");
   }
   if (index > 1) return;
-  let side = "",
-    rising = false;
   const hud = p.locator("#raceGoal");
-  let bell = (await hud.innerText()).includes("Use a switch");
+  const drive = raceDrive(
+    p.keyboard,
+    words[index][2],
+    (await hud.innerText()).includes("Use a switch"),
+  );
   const end = Date.now() + 95000;
   try {
     while (Date.now() < end) {
       const label = await hud.innerText();
-      if (label.includes("You finished") || !(await hud.isVisible())) return;
-      const ring = label.includes("Use a switch") && label.includes("Activate");
-      const next = ring ? "" : label.includes("←") ? "a" : "d";
-      if (next !== side) {
-        if (side) await p.keyboard.up(side);
-        if (next) await p.keyboard.down(next);
-        side = next;
+      if (label.includes("You finished") || !(await hud.isVisible())) {
+        assert(drive.flew, `P${index + 1} missed powered flight`);
+        return;
       }
-      const jump = bell && !label.includes("Use a switch");
-      if (jump) bell = false;
-      const rise = jump || /↑ (Swim|Climb|Jump|Push|Fly|Grip)/.test(label);
-      if (rise !== rising) {
-        if (rise) await p.keyboard.down("w");
-        else await p.keyboard.up("w");
-        rising = rise;
-      }
-      if (ring && !label.includes("Wait")) await p.keyboard.press("e", { delay: 95 });
+      await drive.steer(label);
       await p.waitForTimeout(65);
     }
     assert.fail(await hud.innerText());
   } finally {
-    if (side) await p.keyboard.up(side);
-    if (rising) await p.keyboard.up("w");
+    await drive.release();
   }
 }
 
