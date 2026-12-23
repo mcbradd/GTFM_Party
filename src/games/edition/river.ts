@@ -39,7 +39,7 @@ import {
   clearState,
   coursePiece,
   creationWords,
-  describe,
+  describe as describeWord,
   feedPhrase,
   levelWords,
   personalPiece,
@@ -50,7 +50,7 @@ import {
   scrub,
 } from "./words";
 
-export { describe };
+export { describeWord as describe };
 
 function lockColor(lock: Idea) {
   return lock.lockTint?.name ?? lock.sampleColor;
@@ -388,13 +388,13 @@ export function sandboxPiece(text: string): Idea | undefined {
   )
     return piece;
   try {
-    const free = piece?.miniature ?? describe(text, undefined, true);
+    const free = piece?.miniature ?? describeWord(text, undefined, true);
     // A long free-form name can fit the item but not a switch state.
     // Expose the device action only when both states can be resolved.
     if (free.trigger) {
       try {
-        describe("triggered", free);
-        describe("activated", free);
+        describeWord("triggered", free);
+        describeWord("activated", free);
       } catch {
         free.trigger = undefined;
       }
@@ -1627,7 +1627,7 @@ export function river(
       if (item.doorway) moveGate(item);
       return true;
     }
-    return edit(item, describe(item.switchedOff ? "activated" : "triggered", item));
+    return edit(item, describeWord(item.switchedOff ? "activated" : "triggered", item));
   }
   function activate(item: Prop) {
     if (!item.trigger || item.locked || !reachable(item)) return false;
@@ -1922,7 +1922,7 @@ export function river(
     // Changing a course noun keeps the same body and parcel reference, but a
     // trait unique to the previous noun (e.g. a ball's artwork) must not survive.
     if (racers.length && moveTo && prop.word !== idea.word) {
-      for (const key of Object.keys(prop.perRacer ?? describe(prop.name))) {
+      for (const key of Object.keys(prop.perRacer ?? describeWord(prop.name))) {
         if (!(key in idea)) Reflect.deleteProperty(prop, key);
       }
     }
@@ -2146,7 +2146,7 @@ export function river(
         if (!ground) continue;
       }
       const words = [...seed.modifiers, "rooted", seed.grows];
-      const plant = describe(words.join(" "));
+      const plant = describeWord(words.join(" "));
       const base = inWater ? water : bottom;
       if (edit(seed, plant, { x: here.x, y: base - plant.h / 2 - 0.5 }, 0, "Grow"))
         event = "sprouted";
@@ -2210,7 +2210,7 @@ export function river(
         const ready = prop.heat >= 0.75;
         prop.heat = Math.max(0, Math.min(0.75, prop.heat + world.timestep * (warm ? 1 : -2)));
         if (prop.heat < 0.75) continue;
-        const young = describe([...prop.modifiers, prop.hatchesTo].join(" "));
+        const young = describeWord([...prop.modifiers, prop.hatchesTo].join(" "));
         if (growInPlace(prop, young, "Hatch")) hatch = "hatched";
         else if (!ready && !hatch) hatch = "crowded";
         continue;
@@ -2235,7 +2235,7 @@ export function river(
           continue;
         }
         if (prop.heat >= 0.6 && prop.cooksTo) {
-          const meal = describe([...prop.modifiers, prop.cooksTo].join(" "));
+          const meal = describeWord([...prop.modifiers, prop.cooksTo].join(" "));
           const hadPower = prop.energized;
           if (edit(prop, meal, undefined, undefined, "Cook")) {
             if (meal.vessel) {
@@ -2313,7 +2313,7 @@ export function river(
       if (!drinking && eater.grownName) {
         // Reserve the meal only if the adult fits. Its own food can occupy
         // the new silhouette, but adjacent objects and the courier cannot.
-        const adult = describe(eater.grownName);
+        const adult = describeWord(eater.grownName);
         if (growInPlace(eater, adult, "Raise", food)) {
           awaitingRoom.delete(eater);
           spent.add(food);
@@ -2656,7 +2656,7 @@ export function river(
       const key = keys.find(
         (k) => keyFits(lock, k) && lock.body.collider(0).contactCollider(k.body.collider(0), 1),
       );
-      if (key && edit(lock, describe("open", lock), undefined, undefined, "Unlock", key.name))
+      if (key && edit(lock, describeWord("open", lock), undefined, undefined, "Unlock", key.name))
         opened = true;
     }
     return opened;
@@ -3021,7 +3021,7 @@ export function river(
           source.body.collider(0).contactCollider(sleeper.body.collider(0), 2);
         if (!sip && !audibleAt(source, p, at)) continue;
         // Reapply the race rules so a waking mount keeps its shared ride physics.
-        const awake = racers.length ? coursePiece("awake", sleeper) : describe("awake", sleeper);
+        const awake = racers.length ? coursePiece("awake", sleeper) : describeWord("awake", sleeper);
         if (awake && edit(sleeper, awake, undefined, undefined, "Wake")) {
           onWake?.(source, sleeper);
           notices?.push(source.word + " woke " + sleeper.word);

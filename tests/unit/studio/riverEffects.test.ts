@@ -24,23 +24,23 @@ test("P05e the parser stays public and repeated six-seat wind checks preserve on
   await R.init();
   const server = await createServer({
     configFile: false,
-    server: { middlewareMode: true, hmr: false, watch: null },
+    server: { host: "127.0.0.1", port: 0, hmr: false, watch: null },
     optimizeDeps: { noDiscovery: true },
     plugins: [
       {
         name: "river-wind-fixture",
         enforce: "pre",
         transform(source, id) {
-          if (!id.endsWith("/" + file)) return;
+          if (!id.endsWith(`/${file}`)) return;
           const marker = "    launchReady,";
           assert.equal(source.split(marker).length, 2);
-          return source.replace(marker, marker + "\n    traceWind,");
+          return source.replace(marker, `${marker}\n    traceWind,`);
         },
       },
     ],
   });
   try {
-    const sim = await server.ssrLoadModule("/" + file);
+    const sim = await server.ssrLoadModule(`/${file}`);
     const words = await server.ssrLoadModule("/src/games/edition/words.ts");
     assert.equal(sim.describe, words.describe);
     assert.equal(sim.describe("plank").word, "plank");
