@@ -218,6 +218,43 @@ async function readScores(page, seat) {
   trace("board", { seat, ...snapshot });
   return snapshot;
 }
+// A focused room, separate from the six-turn proof. Requests cross a
+// real network. A later tick can see occupancy without competing in the
+// winning batch. Only a same-tick loss proves that the winner was named.
+async function disputedPrint(players, code, build, seed) {
+  await opening(0);
+  await button(peers[0], "Go").click();
+  const phrases = ["spring", "springboard", "trampoline"];
+  await all(async (page, seat) => {
+    const count = page.locator(".quickCount");
+    await expect(count).toBeVisible({ timeout: 7000 });
+    await expect(count).toBeHidden();
+    await page.getByRole("textbox", { name: "Your word" }).fill(phrases[seat % 3]);
+  });
+  await all((page) => page.keyboard.press("Enter"));
+  const claims = await all(async (page, seat) => {
+    const status = page.locator(".quickDock [role=status]");
+    await expect(status).toHaveText(/^(Accepted|Occupied|Taken|P[1-6] claimed)/);
+    const text = await status.innerText();
+    const balance = await page.locator(".quickBank").innerText();
+    await expect(page.getByRole("textbox", { name: "Your word" })).toHaveValue(phrases[seat % 3]);
+    await shot(page, seat, "dispute");
+    return { seat, text, balance };
+  });
+  trace("claims", { claims });
+  console.log("H31c", claims);
+  const paid = claims.filter((c) => c.balance === "2/3 stamps");
+  assert.equal(paid.length, 1);
+  assert.match(paid[0].text, /^Accepted/);
+  const lost = claims.filter((c) => c.seat !== paid[0].seat);
+  assert(lost.every((c) => c.balance === "3/3 stamps"));
+  const tied = lost.filter((c) => !c.text.startsWith("Occupied"));
+  assert(tied.length > 0, "No same-tick loss observed");
+  for (const row of tied) assert.equal(row.text, `P${paid[0].seat + 1} claimed it · Stamp kept`);
+  assert.equal(await session(players, code, build, 1), seed);
+  assert.deepEqual(errors, []);
+  writeFileSync(report, JSON.stringify({ check: "H31c", build, players, seed, claims }, null, 2));
+}
 async function play(browser) {
   const primary = await release(
     env.SITE ?? server.resolvedUrls.local[0],
@@ -244,6 +281,7 @@ async function play(browser) {
   });
   await peers[0].locator(".quickStart").click();
   const seed = await session(players, code, build, 1);
+  if (env.CHECK_PRINT === "1") return disputedPrint(players, code, build, seed);
   let totals = seats.map(() => 0);
   const rounds = [];
   for (const maker of seats) {
