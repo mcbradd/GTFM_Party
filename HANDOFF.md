@@ -2,6 +2,10 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • J09 mounted steering
+
+Independent QA reproduced a 132 px board climb on a 43° plank with Right alone. Integration at fceec5e8 plus the two observer merges owns src/games/edition/river.ts and scripts/check-studio-single-jump.mjs on release/studio-unification, 5181/4181. Preserve ordinary slopes, explicit flight and separate water travel. Capture failure before changing code. Strategy QA on feat/studio-sound checks further contact patterns and any reduced reproduction. Revert this steering change independently if a route breaks.
+
 ## Issue 3 • J08 equipment regression
 
 At e60d51c5 two interaction tests still require Jump to climb. The integrator owns scripts/interactions/tools.mjs, scripts/interactions/test.mjs and the release entry for these probes in release/studio-unification, 5181/4181. Compare all six bodies on every tick, include a mutated impulse and keep separate explicit transport coverage. Verify with QA on a clean tree. Roll back the probes separately. No change to the live movement rules.
