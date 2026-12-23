@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+564.1** · [48eecc0](https://github.com/mcbradd/GTFM_Party/commit/48eecc0257fe5b7b10321bc923febb86aab51ea5) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51248901785) · Built 2026-12-23T04:39:59.623Z
+Verified **v0.1.2+565.1** · [3f02d99](https://github.com/mcbradd/GTFM_Party/commit/3f02d990166f72bf36bcc75c0919a073f00c748d) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51251358383) · Built 2026-12-23T04:56:21.609Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
-| 2026-12-23 | [48eecc0](https://github.com/mcbradd/GTFM_Party/commit/48eecc0257fe5b7b10321bc923febb86aab51ea5) | Bring the Fieldbook, Studio library, Index, Guide and Community under Explore (&#35;3 H21) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [07416f8](https://github.com/mcbradd/GTFM_Party/commit/07416f8ce80f755780e011bdc5b2928608f4f184) | H20 sound&#58; play one original Guide effect per action with device volume, mute and captions | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [5e0fdce](https://github.com/mcbradd/GTFM_Party/commit/5e0fdce3a62ac2b370f9dadaa66707afe9d8adea) | G01 bind the guest roster, Atlas profile and advertised rules before Ready and bound missing starts | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [6168f18](https://github.com/mcbradd/GTFM_Party/commit/6168f186156111ee462625380e28eb4055c714b0) | Apply Studio word claims before accepting archived pieces (&#35;3 H21) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [5aef5bb](https://github.com/mcbradd/GTFM_Party/commit/5aef5bb0240fdc34a18d20c4b2d1c0bb88377504) | H20 sound&#58; require the Guide's two original cues with H13 levels, silence and captions | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [6990e1b](https://github.com/mcbradd/GTFM_Party/commit/6990e1b45206b1fa33e8898b48d9985ea75fa51c) | G02b honor the longer Sandbox list limit independently of Race actions | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [9e7c112](https://github.com/mcbradd/GTFM_Party/commit/9e7c112aa4a3efe7d689223090f75aa1daa8f17c) | G02b reproduce the Sandbox replacement guest's rejected long item list | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [4264642](https://github.com/mcbradd/GTFM_Party/commit/4264642f0d594c60befc9205dae13330ae86f06e) | Record recovery provenance, published results and private transfer limits (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [23ee924](https://github.com/mcbradd/GTFM_Party/commit/23ee924284eba5ed45e51fdc915c9274aca5e7b2) | Return the Dev panel trigger to view after Back (&#35;3 H02) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [a432b3a](https://github.com/mcbradd/GTFM_Party/commit/a432b3abd2ba1c02ca988009e2d9a08c29ec7fdc) | Identify remaining recovered proposal and review topics for independent comparison (&#35;3 R05) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
