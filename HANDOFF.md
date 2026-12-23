@@ -2,6 +2,10 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • J08 equipment regression
+
+At e60d51c5 two interaction tests still require Jump to climb. The integrator owns scripts/interactions/tools.mjs, scripts/interactions/test.mjs and the release entry for these probes in release/studio-unification, 5181/4181. Compare all six bodies on every tick, include a mutated impulse and keep separate explicit transport coverage. Verify with QA on a clean tree. Roll back the probes separately. No change to the live movement rules.
+
 ## Issue 3 • Development gate P05c
 
 At e60d51c5 the all-project Biome check still prevents the normal test command from reaching the six-seat suites. Use the frozen P05c per-module story and the assignment-expression contract in the release backlog. First reproduce the error for each group. Verify the existing observer and archived evidence can be reproduced, preserve raw inputs when significant, verify module evaluation, short circuits, syntax and outputs. Keep effects separate from mechanical formatting and use a failing check before each behavior-bearing change. Use Node 24 and private fixtures. No exclusions, global reformat or content changes. Individual commits are the rollback units. Integrator verifies independent groups.
