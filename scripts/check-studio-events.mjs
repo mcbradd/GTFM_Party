@@ -32,7 +32,9 @@ function observe() {
   window.actionTrace = log;
   const send = RTCDataChannel.prototype.send;
   RTCDataChannel.prototype.send = function (bytes) {
-    const packet = JSON.parse(new TextDecoder().decode(bytes));
+    const message = JSON.parse(new TextDecoder().decode(bytes));
+    if (["step", "buildCrossing"].includes(message[0])) log.unwrapped++;
+    const packet = message[0] === "diff" ? message[2] : message;
     if (Array.isArray(packet)) {
       const [kind] = packet;
       if (kind === "event") {

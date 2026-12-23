@@ -5,6 +5,7 @@ import Peer, { type DataConnection } from "peerjs";
 import { devPanel, type MatchSettings } from "./devPanel";
 import { admitStart, lobbyCount, roomSeed, watchCountLimit } from "./online/admit";
 import { type EventBinding, type EventFrame, eventReceiver, eventSender } from "./online/events";
+import { type Cursor, cursorMatches, raceCheckpoint } from "./online/checkpoint";
 import { portraitTest } from "./landscape";
 import { openingPolicy, takeMapSeed } from "./mapSeed";
 import { acceptsInvitation, assignedRole, confirmsStart, type Invitation, invitationText } from "./admission";
@@ -18,8 +19,6 @@ const address = (code: string) => "gtfm-river-" + code;
 const mismatch = "Different game versions. Reload the game and ask P1 for a new code.";
 const sandboxSettings: MatchSettings = { shareItems: true };
 const seatHoldMs = 15000;
-const historyLimit = 16000;
-const historyByteLimit = 6 * 1024 * 1024;
 const historyPacketKinds = new Set([
   "buildCrossing",
   "finish",
@@ -36,6 +35,7 @@ type Options = {
   onSeatLost?: (seat: number) => void;
   eventFrame: () => EventFrame;
   releaseInputs: () => void;
+  onSettled: () => void;
 };
 const seatKeyPattern = /^[0-9a-f]{32}$/;
 function matchingSeatKey(code: string) {
@@ -158,9 +158,12 @@ export function raceRoom(
   const reservations = new Map<number, { timer: ReturnType<typeof setTimeout>; until: number }>();
   const observers = new Set<DataConnection>();
   const votes = new Map<number, number>();
-  const history: unknown[][] = [];
-  let historyBytes = 0;
-  let historyTruncated = false;
+  let journal: ReturnType<typeof raceCheckpoint>;
+  let hostEpoch = 0;
+  let hostCode = "";
+  let initial: Cursor;
+  const generations = [1, 0, 0, 0, 0, 0];
+  let replayFrame: (() => void) | undefined;
   let watching = false;
   let replaying = false;
   let beginPacket: unknown[] | undefined;
@@ -259,6 +262,18 @@ export function raceRoom(
     if (!dialog.open) dialog.showModal();
   }
   let encode: ReturnType<typeof eventSender> | undefined;
+  function broadcastRace(packet: unknown[]) {
+    for (const wire of wires.values()) if (wire.open) wire.send(packet);
+    for (const wire of observers) if (wire.open) wire.send(packet);
+  }
+
+  function acknowledge(seat: number, generation: number, cursor: unknown) {
+    const receipt = journal?.acknowledge(seat, generation, cursor);
+    if (!receipt) return;
+    broadcastRace(receipt);
+    options.onSettled();
+  }
+
   function send(packet: unknown[]) {
     if (closed || watching || replaying) return false;
     if (seat !== 0) {
@@ -266,7 +281,7 @@ export function raceRoom(
       if (!host?.open || departing) return false;
       // Only these non-game messages bypass the command stream. Never
       // echo a host simulation packet or resend an unwrapped user action.
-      if (active ? packet[0] === "echo" || packet[0] === "caught-up" : packet[0] === "route") {
+      if (active ? packet[0] === "echo" : packet[0] === "route") {
         host.send(packet);
         return true;
       }
@@ -275,34 +290,14 @@ export function raceRoom(
       host.send(event);
       return true;
     }
-    for (const wire of wires.values()) if (wire.open) wire.send(packet);
-    if (sandboxCode || !historyPacketKinds.has(String(packet[0]))) return;
-    if (!historyTruncated) {
-      const previous = history.at(-1);
-      // Identical consecutive masks advance the same fixed steps. Compact the
-      // replay without changing the observed network frames or a finish tick.
-      if (
-        previous?.[0] === "step" &&
-        packet[0] === "step" &&
-        previous[1] === packet[1] &&
-        typeof previous[2] === "number" &&
-        typeof packet[2] === "number" &&
-        previous[2] + packet[2] <= 16 &&
-        JSON.stringify(previous.slice(3)) === JSON.stringify(packet.slice(3))
-      ) {
-        previous[2] += packet[2];
-      } else {
-        // Bound replay retention as well as packet count on long untimed runs.
-        historyBytes += JSON.stringify(packet).length;
-        if (history.length < historyLimit && historyBytes < historyByteLimit)
-          history.push([...packet]);
-        else {
-          historyTruncated = true;
-          history.length = 0;
-        }
-      }
+    if (journal && historyPacketKinds.has(String(packet[0]))) {
+      const diff = journal.append(packet);
+      if (!diff) return fail("Race replay stopped. Start a new room.");
+      broadcastRace(diff);
+      if (journal.provisional) acknowledge(0, generations[0], journal.cursor);
+      return true;
     }
-    for (const wire of observers) if (wire.open) wire.send(packet);
+    for (const wire of wires.values()) if (wire.open) wire.send(packet);
   }
   // A deployment can land while five players are joining. Seated guests
   // only see a closed connection when P1 reloads to update the room.
@@ -357,7 +352,10 @@ export function raceRoom(
     if (!isCourseProfile(mapSeed)) return fail("Missing map seed. Refresh and rejoin.");
     if (!query.has("studio")) protectRoom();
     active = true;
-    dialog.close();
+    if (replaying) {
+      output.textContent = "Catching up with the race…";
+      help.hidden = rules.hidden = atlas.hidden = true;
+    } else dialog.close();
     begin(humans, { ...settings, mapSeed });
   }
   let seed = 0;
@@ -406,9 +404,17 @@ export function raceRoom(
     setRoute(selectedRoute());
     const settings = { ...hostSettings, mapSeed: firstMap() };
     if (!confirmsStart(invitation, settings)) return fail(changedRules);
+    if (invitation.policy === "Room") return fail(changedRules);
+    journal = raceCheckpoint({
+      game: hostCode, epoch: hostEpoch, build: invitation.build, policy: invitation.policy,
+      shareItems: settings.shareItems, roomSeed: seed, seed: settings.mapSeed, members: generations,
+    });
+    if (!journal) return fail(changedRules);
     beginPacket = ["begin", humans, settings, seed, routeIndex];
     send(beginPacket);
     for (const wire of observers) if (wire.open) wire.send(beginPacket);
+    initial = journal.cursor;
+    broadcastRace(["checkpoint", hostEpoch, generations, initial, null]);
     launch(humans, settings);
   };
   function connect(code: string, host: boolean, attempt = 0) {
@@ -455,6 +461,10 @@ export function raceRoom(
     // Scope membership to this host incarnation, separately from course
     // entropy. Reclaiming a reserved seat always creates a new stream.
     const epoch = host ? new DataView(crypto.getRandomValues(new Uint8Array(4)).buffer).getUint32(0) || 1 : 0;
+    if (host) {
+      hostEpoch = epoch;
+      hostCode = code;
+    }
     let membership = 0;
     function binding(seat: number, generation: number, member: number): EventBinding {
       return {
@@ -477,7 +487,10 @@ export function raceRoom(
     function attach(wire: DataConnection) {
       let id = -1;
       let observer = false;
-      let pendingReplay = false;
+      let pendingReplay: Cursor | undefined;
+      let refused = false;
+      let boundEpoch = 0;
+      let member = 0;
       let disconnectTimer: ReturnType<typeof setTimeout>;
       let offered: Invitation | undefined;
       let confirmation: ReturnType<typeof setTimeout> | undefined;
@@ -509,12 +522,13 @@ export function raceRoom(
         }
         if (wires.get(id) !== wire) return;
         wires.delete(id);
+        if (!active) generations[id] = 0;
         if (sandbox) {
           changeSeat(id, false);
           return;
         }
         if (active) options.onSeatLost?.(id);
-        if (seatKeys.has(id) && !historyTruncated) {
+        if (seatKeys.has(id) && (!journal || journal.available)) {
           const timer = later(() => {
             reservations.delete(id);
             seatKeys.delete(id);
@@ -575,7 +589,7 @@ export function raceRoom(
                 ? "Use Join for a sandbox."
                 : observers.size >= watchCountLimit
                   ? "The audience is full."
-                  : historyTruncated
+                  : journal && !journal.available
                     ? "Watch is full for this match. Try again for the next match."
                     : "";
           if (reason) {
@@ -587,8 +601,7 @@ export function raceRoom(
           observers.add(wire);
           wire.send(["watch"]);
           if (beginPacket) {
-            wire.send(beginPacket);
-            for (const packet of history) wire.send(packet);
+            recover(beginPacket);
           } else report();
           return;
         }
@@ -602,7 +615,7 @@ export function raceRoom(
           return reject("That seat still has a connection. Try again.");
         const reservation = prior !== undefined ? reservations.get(prior) : undefined;
         const reclaim = reservation && reservation.until > Date.now() ? reservation : undefined;
-        if (active && !sandbox && (!reclaim || historyTruncated))
+        if (active && !sandbox && (!reclaim || !journal?.available))
           return reject("Room already playing. Try Watch.");
         if (wires.size >= 5) return reject("Room full.");
         if (reclaim && prior !== undefined) {
@@ -618,7 +631,10 @@ export function raceRoom(
         if (supplied) seatKeys.set(id, supplied);
         const vote = wire.metadata?.route;
         if (!sandbox && !active && Number.isInteger(vote) && routes[vote]) votes.set(id, vote);
-        accept = eventReceiver<boolean | void>(binding(id, epoch, ++membership));
+        member = ++membership;
+        if (!active) generations[id] = member;
+        else if (!sandbox && !journal?.rebind(id, member)) return fail(changedRules);
+        accept = eventReceiver<boolean | void>(binding(id, epoch, member));
         wire.send(["seat", id, epoch, membership]);
         if (sandbox) {
           // Every guest starts from P1 alone. Its ordered replay follows
@@ -626,17 +642,98 @@ export function raceRoom(
           wire.send(["begin", [0], sandboxSettings]);
           changeSeat(id, true);
         } else if (active && beginPacket) {
-          pendingReplay = true;
-          wire.send([...beginPacket, "recover"]);
-          for (const packet of history) wire.send(packet);
-          wire.send(["caught-up"]);
+          recover([...beginPacket, "recover"]);
         } else report();
       }
+      function recover(begin: unknown[]) {
+        const replay = journal?.replay();
+        if (!journal || !replay) return reject("Replay unavailable. Try the next match.");
+        pendingReplay = journal.cursor;
+        wire.send(begin);
+        wire.send(["checkpoint", epoch, generations, initial, pendingReplay]);
+        for (const diff of replay) wire.send(diff);
+        wire.send(["caught-up", pendingReplay]);
+        confirmation = later(() => wire.close(), 30000);
+      }
+
+      let admission: ReturnType<typeof admitStart>;
+      let target: unknown;
+      let receipt: Cursor | undefined;
+      function replayFailed() {
+        if (closed) return;
+        if (seat > 0 && !watching) {
+          retry.href = rejoinUrl;
+          retry.textContent = "Rejoin this seat";
+        }
+        fail("Race replay interrupted. Reconnect to recover.");
+      }
+      function readHeader(raw: unknown[]) {
+        const [, generation, members, start, end] = raw;
+        if (!admission || !invitation || invitation.policy === "Room" ||
+            raw[0] !== "checkpoint" || raw.length !== 5 ||
+            typeof generation !== "number" || !Array.isArray(members) || members.length !== 6 ||
+            !members.every((value, i) => !!value === admission!.humans.includes(i)) ||
+            (!watching && (generation !== boundEpoch ||
+              (replaying ? members[seat] >= member : members[seat] !== member))) ||
+            (replaying ? !end : end !== null)) return replayFailed();
+        journal = raceCheckpoint({
+          game: code, epoch: generation, build: invitation.build, policy: invitation.policy,
+          shareItems: invitation.shareItems, seed: admission.settings.mapSeed!, roomSeed: seed,
+          members,
+        });
+        if (!journal || !journal.matches(start)) return replayFailed();
+        target = end;
+        if (!replaying) cancelTimer(confirmation);
+      }
+      function applyRace(raw: unknown[]) {
+        if (!journal) return replayFailed();
+        if (raw[0] === "caught-up" && raw.length === 2 && replaying && !receipt &&
+            journal.matches(target) && journal.matches(raw[1])) {
+          receipt = journal.cursor;
+          wire.send(["caught-up", receipt]);
+          return;
+        }
+        if (raw[0] === "resume" && raw.length === 2 && replaying && receipt &&
+            cursorMatches(receipt, raw[1])) {
+          cancelTimer(confirmation);
+          options.releaseInputs();
+          replaying = false;
+          dialog.close();
+        } else if (raw[0] === "sync" || raw[0] === "rejectCrossing") {
+          if (!replaying) receive(0, raw);
+          return;
+        } else if (!journal.apply(raw, packet => packet[0] === "settled" || receive(0, packet) === true))
+          return replayFailed();
+        if (journal.settled) options.onSettled();
+        if (!watching && !replaying && journal.provisional)
+          wire.send(["finishAck", journal.cursor]);
+      }
+      // Replay at most one frame budget at a time. Live diffs join the end
+      // of this same ordered stream until P1 confirms the applied cursor.
+      const backlog: unknown[][] = [];
+      let index = 0;
+      function incoming(raw: unknown[]) {
+        if (!journal) return readHeader(raw);
+        if (!replaying) return applyRace(raw);
+        if (backlog.length >= 20000) return replayFailed();
+        backlog.push(raw);
+        replayFrame ??= () => {
+          const until = performance.now() + 12;
+          while (!closed && index < backlog.length) {
+            applyRace(backlog[index++]);
+            if (replaying && performance.now() >= until) return;
+          }
+          index = backlog.length = 0;
+          replayFrame = undefined;
+        };
+      }
+
       wire.on("data", (raw) => {
         if (closed || peer !== p) return;
         if (!Array.isArray(raw) ||
           (raw.length > 10 && !(host && active && raw.length === 14 && raw[0] === "event"))) {
           if (!host && !active && !departing) fail(changedRules);
+          else if (!host && active && !sandbox && !departing) replayFailed();
           return;
         }
         if (host && departing) {
@@ -662,11 +759,26 @@ export function raceRoom(
               raw[1].policy !== offer.policy || raw[1].seed !== offer.seed) return reject(changedRules);
             return admit();
           }
-          if (observer || wires.get(id) !== wire) return;
+          if (observer ? !observers.has(wire) : wires.get(id) !== wire) return;
+          if (pendingReplay && !departing && raw[0] !== "depart") {
+            // Seat assignment can queue one pre-start route choice before
+            // the returning client learns the match is already underway.
+            if (refused || raw[0] === "route") return;
+            if (raw.length !== 2 || raw[0] !== "caught-up" || !cursorMatches(pendingReplay, raw[1])) {
+              refused = true;
+              return wire.send(["replayFailed"]);
+            }
+            cancelTimer(confirmation);
+            wire.send(["resume", pendingReplay]);
+            pendingReplay = undefined;
+            return;
+          }
+          if (observer) return;
           if (!sandbox && raw.length === 1 && raw[0] === "depart") {
             seatKeys.delete(id);
             votes.delete(id);
             wires.delete(id);
+            if (!active) generations[id] = 0;
             wire.send(["departed"]);
             if (active) fail("P" + (id + 1) + " left. Match stopped.");
             else {
@@ -675,8 +787,8 @@ export function raceRoom(
             }
             return;
           }
-          if (pendingReplay) {
-            if (raw.length === 1 && raw[0] === "caught-up") pendingReplay = false;
+          if (active && !sandbox && raw.length === 2 && raw[0] === "finishAck") {
+            acknowledge(id, member, raw[1]);
             return;
           }
           if (active) {
@@ -696,10 +808,8 @@ export function raceRoom(
             else if (Number.isInteger(raw[1]) && routes[raw[1]]) votes.set(id, raw[1]);
           }
         } else if (active) {
-          if (raw[0] === "caught-up" && replaying) {
-            replaying = false;
-            send(["caught-up"]);
-          } else receive(0, raw);
+          if (sandbox) receive(0, raw);
+          else incoming(raw);
         } else if (raw[0] === "reject") {
           if (raw[1] === mismatch || raw[1] === "Refresh to match the host version.")
             void versionHelp("rejected", raw[2]);
@@ -731,7 +841,9 @@ export function raceRoom(
             return;
           }
           seat = role;
-          encode = eventSender(binding(role, raw[2], raw[3]));
+          boundEpoch = raw[2];
+          member = raw[3];
+          encode = eventSender(binding(role, boundEpoch, member));
           if (!sandbox) {
             rejoinUrl = lobbyUrl + "&action=join&code=" + code;
             exit?.rejoin(rejoinUrl);
@@ -767,7 +879,11 @@ export function raceRoom(
           if (!opening) return fail(changedRules);
           cancelTimer(deadline);
           setRoute(opening.route);
-          replaying = opening.recovering;
+          replaying = opening.recovering || (watching && count === undefined);
+          if (!sandbox) {
+            admission = opening;
+            confirmation = later(replayFailed, 30000);
+          }
           launch(opening.humans, opening.settings);
         }
       });
@@ -897,6 +1013,13 @@ export function raceRoom(
     },
     get watching() {
       return watching;
+    },
+    get settled() {
+      return !journal || journal.settled;
+    },
+    catchUp() {
+      replayFrame?.();
+      return replaying;
     },
     get replaying() {
       return replaying;

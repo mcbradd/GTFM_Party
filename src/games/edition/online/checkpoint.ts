@@ -15,7 +15,7 @@ export type RaceOrigin = {
   members: readonly number[];
 };
 
-type Cursor = Readonly<{
+export type Cursor = Readonly<{
   version: 1;
   round: number;
   seed: number;
@@ -36,7 +36,7 @@ function checksum(previous: number, text: string) {
   return previous >>> 0;
 }
 
-function same(cursor: Cursor, raw: unknown) {
+export function cursorMatches(cursor: Cursor, raw: unknown) {
   return (
     !!raw &&
     typeof raw === "object" &&
@@ -225,7 +225,8 @@ export function raceCheckpoint(origin: RaceOrigin) {
       digest,
     });
     if (!uint(after.sequence)) return;
-    if (incoming && (!same(after, incoming.cursor) || incoming.apply(packet) !== true)) return;
+    if (incoming && (!cursorMatches(after, incoming.cursor) || incoming.apply(packet) !== true))
+      return;
     retained.record(after, packet);
     if (next !== phase) votes.clear();
     phase = next;
@@ -246,7 +247,7 @@ export function raceCheckpoint(origin: RaceOrigin) {
     get available() {
       return retained.available && !stalled;
     },
-    matches: (raw: unknown) => !stalled && same(cursor, raw),
+    matches: (raw: unknown) => !stalled && cursorMatches(cursor, raw),
     replay: () => (stalled ? undefined : retained.read()),
     append(packet: unknown[]) {
       if (packet[0] !== "settled") return commit(packet);
@@ -285,7 +286,7 @@ export function raceCheckpoint(origin: RaceOrigin) {
         !uint(seat, 5) ||
         !active[seat] ||
         active[seat] !== membership ||
-        !same(cursor, applied)
+        !cursorMatches(cursor, applied)
       )
         return;
       votes.add(seat);
