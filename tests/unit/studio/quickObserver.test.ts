@@ -79,3 +79,58 @@ test("G25 P5 learns from P6's launch pad after crossing. Watch recalls P2's open
     run.dispose();
   }
 });
+
+test("G25 every viewer needs their own valid crossing, including ticks 0 and 2399", () => {
+  const ticks = Array<number | null>(6).fill(null);
+  const frame = { ticks, edits: [opening] };
+  for (const bad of [-1, 6, 1.5, NaN]) {
+    assert.throws(() => quickObserver(bad, maker), RangeError);
+    assert.throws(() => quickObserver(null, bad), RangeError);
+  }
+  for (let seat = 0; seat < 6; seat++) {
+    const observer = quickObserver(seat, maker);
+    for (const bad of [-1, 2400, 0.5, NaN]) {
+      ticks[seat] = bad;
+      observer.update(frame);
+      assert(!observer.read().active);
+      assert(!observer.inspect(10));
+    }
+    observer.update({ ...frame, ticks: ticks.slice(0, 5) });
+    assert(!observer.read().active);
+    ticks[seat] = seat % 2 ? 2399 : 0;
+    observer.update(frame);
+    assert(observer.read().active);
+    assert(!observer.follow(seat));
+    assert(observer.inspect(10));
+    assert.equal(observer.pin(), seat !== maker);
+    ticks[seat] = null;
+    observer.update(frame);
+    assert(!observer.follow((seat + 1) % 6));
+    assert(!observer.inspect(10));
+    assert(!observer.pin());
+  }
+});
+
+test("G25 Lift stops inspection, preserves the original phrase and reaction, and cannot pin a different body", () => {
+  const observer = quickObserver(5, maker);
+  const stampA = { ...stamp, draft: "private" };
+  const ticks = [null, null, null, null, null, 0];
+  const frame = { ticks, edits: [opening, { body: { ...opening.body, id: 22 }, stamp: stampA }] };
+  observer.update(frame);
+  assert(observer.follow(2));
+  assert(observer.inspect(22));
+  assert(observer.pin());
+  const saved = observer.recap();
+  assert(saved && Object.isFrozen(saved) && Object.isFrozen(saved.stamp));
+  assert.deepEqual(saved.stamp, stamp);
+  stampA.phrase = "updated draft";
+  ticks[2] = 0;
+  observer.update({ ...frame, edits: [opening] });
+  assert.equal(observer.read().follow, 0);
+  assert(!observer.inspect(22));
+  assert(!observer.pin());
+  assert.equal(observer.recap(), saved);
+  assert.equal(saved.phrase, "springboard");
+  assert.equal(saved.owner, 2);
+  assert.equal(quickObserver(5, maker).recap(), null);
+});
