@@ -10,6 +10,14 @@ The 23 December movement rule replaces the grip mechanic. Jump has one takeoff s
 * Exercise six seats through `node scripts/check-landscape-motion.mjs`, `node scripts/check-landscape-races.mjs`, `node scripts/check-attachments.mjs` and `node scripts/check-flight.mjs`. On 642a3bc1 the 32 delayed bank cases and 252 archived routes passed, averaging 31.78 s on foot and 31.68 s for the diagonal pilots. Recheck with the final integrated gate.
 * Verify the deployed revision using SITE and RELEASE_SHA with `node scripts/check-studio-demo-flight.mjs` and the online match. Require six visible devices, unpowered landings and each racer's independent credit. Keep the six-turn maker pilot separate from the generated Race match.
 
+## Next controller checks • Issue 3
+
+On bbca17e1 the public maker proof completed six turns with 36 crossings, six scores of 16, recap and a fresh rematch. Keep the shared clock, per-seat physics and one-press Jump intact. See H29b–d in the [input backlog](docs/studio/stories/shell.md).
+
+* H29b, Controls, feat/studio-atlas 5196/4196 owns actions/quickRun.ts and CSS, an isolated floating stick module and a touch test. No change to the input protocol.
+* H29c, Solver, feat/studio-sound 5192/4192 owns input/quickPad.ts and its unit tests only. Integrator coordinates the boundary for H29d after H29b.
+* H10, J01, Integrator 5181/4181 owns the pinned live wall probe and menu promotion after both G27f and H26. Preserve old Race host and Solo actions.
+
 ## Wave 1 • Integration
 
 Start with the advertised main revision and [public identity](https://mcbradd.github.io/GTFM_Party/build.json). Check for later commits, worktree changes and active assignments before using these notes. Reject a claim if main moved beyond its declared base without reconciliation, its owner has exited, or a second writer owns a listed path. Check the worktree status, current thread handle and remote tip before reassignment. Never infer inactivity from timestamps. Preserve pending changes and record a fresh owner before resuming. Keep one writer per path and serialize on the integrated revision. Use a separate checkout and checkout-local outputs. Handoff by ticket, owned paths, predecessor, command, observed result, unresolved risk and next test.
