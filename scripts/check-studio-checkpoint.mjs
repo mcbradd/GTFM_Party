@@ -34,6 +34,7 @@ function observe() {
   };
   window.recovery = log;
   const targets = new WeakMap();
+  const p2Builds = new Set();
   const send = RTCDataChannel.prototype.send;
   RTCDataChannel.prototype.send = function (bytes) {
     const packet = JSON.parse(new TextDecoder().decode(bytes));
@@ -58,6 +59,11 @@ function observe() {
         bytes = new TextEncoder().encode(JSON.stringify(packet));
       }
     }
+    if (kind === "diff" && packet[2][0] === "buildCrossing" && packet[2][3] === 1) {
+      p2Builds.add(packet[1].sequence);
+      log.builds = p2Builds.size;
+      if (packet[2][2] === "equip wheel" && targets.has(this)) log.restored = true;
+    }
     if (kind === "resume") log.resumes++;
     if (kind === "caught-up" && packet[1]?.version === 1) {
       log.completed++;
@@ -69,10 +75,7 @@ function observe() {
     if (kind === "event") {
       if (log.returning && !log.events) {
         // A recovered seat still cannot submit an unbound action.
-        send.call(
-          this,
-          new TextEncoder().encode(JSON.stringify(["buildCrossing", 0, "equip sail"])),
-        );
+        send.call(this, new TextEncoder().encode(JSON.stringify(["buildCrossing", 0, "trophy"])));
       }
       log.events++;
       if (log.returning && !log.completed) log.premature++;
@@ -131,11 +134,14 @@ try {
   await guest.waitForFunction(() => window.recovery.completed === 1, null, { timeout: 15000 });
   await race(guest);
   await expect(guest.locator("h1")).toContainText("P2");
-  await expect(guest.locator("#raceGoal")).toContainText("Made 1");
-  await field.fill("equip sail");
+  // Include any legal builds submitted by the CPU during the reconnect.
+  const builds = await host.evaluate(() => window.recovery.builds);
+  assert(builds >= 1 && (await host.evaluate(() => window.recovery.restored)));
+  await expect(guest.locator("#raceGoal")).toContainText(`Made ${builds} ·`);
+  await field.fill("trophy");
   await field.press("Enter");
   await expect(field).toHaveValue("");
-  await expect(guest.locator("#raceGoal")).toContainText("Made 2");
+  await expect(guest.locator("#raceGoal")).toContainText(`Made ${builds + 1} ·`);
   assert.equal(await guest.evaluate(() => window.recovery.premature), 0);
   const watcher = await open();
   await join(watcher, "Watch");

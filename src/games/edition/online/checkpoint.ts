@@ -108,6 +108,10 @@ function transition(
       )
         return "ready";
       break;
+    case "controller":
+      if (phase !== "build" && packet.length === 4 && uint(value, 5) && value > 0 && uint(seat))
+        return phase;
+      break;
     case "buildCrossing":
       if (
         (phase === "ready" || phase === "race") &&
@@ -187,6 +191,7 @@ export function raceCheckpoint(origin: RaceOrigin) {
 
   const header = [1, "Race", game, epoch, build, shareItems, policy, seed, roomSeed, members];
   const active = [...members];
+  const latest = [...members];
   const votes = new Set<number>();
   const retained = retention();
   let cursor: Cursor = Object.freeze({
@@ -207,6 +212,11 @@ export function raceCheckpoint(origin: RaceOrigin) {
     if (stalled || !Array.isArray(raw) || raw.length > 9) return;
     const next = transition(phase, cursor, raw, policy === "Locked");
     if (!next) return;
+    const changed = raw[0] === "controller";
+    if (changed) {
+      const [, , id, member] = raw;
+      if (!latest[id] || (active[id] ? member !== 0 : member <= latest[id])) return;
+    }
     const packet: unknown[] = raw.map((v) => (Array.isArray(v) ? Object.freeze([...v]) : v));
     Object.freeze(packet);
     const step = packet[0] === "step";
@@ -228,7 +238,13 @@ export function raceCheckpoint(origin: RaceOrigin) {
     if (incoming && (!cursorMatches(after, incoming.cursor) || incoming.apply(packet) !== true))
       return;
     retained.record(after, packet);
-    if (next !== phase) votes.clear();
+    if (changed) {
+      const [, , id, member] = raw;
+      active[id] = member;
+      if (member) latest[id] = member;
+    }
+    // A new provisional cursor requires fresh votes from its remaining humans.
+    if (changed || next !== phase) votes.clear();
     phase = next;
     cursor = after;
     return ["diff", cursor, packet];
@@ -276,7 +292,7 @@ export function raceCheckpoint(origin: RaceOrigin) {
       )
         return false;
       votes.delete(seat);
-      active[seat] = membership;
+      latest[seat] = active[seat] = membership;
       return true;
     },
     acknowledge(seat: number, membership: number, applied: unknown) {

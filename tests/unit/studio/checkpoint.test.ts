@@ -238,3 +238,31 @@ test("G04a a replacement invalidates its predecessor's provisional vote", () => 
   const host = run([]);
   assert(!host.append(["start", 0, "#race=11.%5B37%2Cnull%2C%5B%5D%2Cfalse%2C0%5D"]));
 });
+
+test("G05b replicated controller changes keep the clock and let remaining human seats settle the same finish", () => {
+  const host = run([...opening, step(3)]);
+  assert(!host.append(["controller", 0, 0, 0]));
+  assert(!host.append(["controller", 0, 6, 0]));
+  assert(!host.append(["controller", 0, 1, 2]));
+  assert(host.append(["controller", 0, 1, 0]));
+  assert(!host.append(["controller", 0, 1, 0]));
+  assert(!host.append(["controller", 0, 1, 1]));
+  assert.equal(host.cursor.tick, 3);
+  assert(host.append(step(3)));
+  assert(host.append(finish));
+  assert(!host.acknowledge(0, 1, host.cursor));
+  const old = host.cursor;
+  assert(host.append(["controller", 0, 4, 0]));
+  assert(!host.acknowledge(4, 4, old));
+  for (const seat of [2, 3, 5]) assert(!host.acknowledge(seat, seat, host.cursor));
+  assert(!host.settled);
+  assert(host.acknowledge(0, 1, host.cursor));
+  assert(host.append(["controller", 0, 1, 6]));
+  assert(host.settled);
+  const spectator = run([]);
+  const history = host.replay();
+  assert(history);
+  for (const diff of history) assert(spectator.apply(diff, () => true));
+  assert(spectator.settled);
+  assert(spectator.matches(host.cursor));
+});
