@@ -1,5 +1,7 @@
 # GTFM_Party developer guide
 
+Start with [current work](HANDOFF.md), the [US$30 Double-A target](docs/studio/spec.md), [story tests](docs/studio/schedule.md) and [shared examples](docs/studio/contracts.md). The community catalogs below support the active stories. Check the current release scope before choosing one.
+
 [Open issues](https://github.com/mcbradd/GTFM_Party/issues) · [Toolchain](docs/toolkit.md) · [Course files](boards) · [CPU tactics](tactics) · [Story catalog](scripts/stories.ts) · [Studio runs](https://github.com/mcbradd/GTFM_Party/actions/workflows/studio.yml)
 
 [Current game spec](docs/production2/product.md) · [Track development](https://github.com/mcbradd/GTFM_Party/issues/3) · [Interface contract](docs/contract.md) · [Review decisions](docs/moderation.md) · [All review records](docs/reviews) · [Entity research](docs/words.md) · [Party design research](docs/feel.md)

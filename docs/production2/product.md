@@ -1,4 +1,6 @@
-# GTFM_Party • Proof of concept game spec
+# GTFM_Party • Generated Race
+
+These rules describe the current generated Race prototype. The [release design](../studio/spec.md) defines the separate Make & Race rules, single entry and US$30 Double-A acceptance targets.
 
 [Issue #3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Build order](production.md)
 

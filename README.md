@@ -9,6 +9,8 @@
 
 ## Live versions
 
+We’re building toward a **US$30 Double-A quality target**. Play the free browser prototype below. The [release plan](docs/studio/spec.md) and [development schedule](docs/studio/schedule.md) track what remains, including the rotating maker challenge and the independent live review.
+
 **[Play GTFM_Party online](https://mcbradd.github.io/GTFM_Party/)** — Start here for the current six-player proof of concept. Race across a changing landscape with five rivals. Type what you need to get over the hill, across the lake and up the cliff. Choose **Demo** to watch or **Solo** to race five CPU players.
 
 Choose **Sandbox** to build freely without CPUs or timers. Reuse any word. Friends can drop in anytime by entering the four-digit code and choosing **Join**.

@@ -1,5 +1,5 @@
-# Pre-Alpha takes priority
+# GTFM_Party • Plan approval
 
-The [current game spec](product.md), [production plan](production.md) and [debugging policy](verification.md) replace the previous instructions through Alpha. Start with the playable crossing. All previous review, staffing and qualification requirements are suspended.
+[Release design 1.1](../studio/spec.md) earned unanimous [second-round plan approval](../studio/reviews/round-2.md). The [schedule](../studio/schedule.md) defines story acceptance and milestone checks. The playable release must independently earn ten Double-A and ten US$30 votes on the same public build.
 
-[Pre-pivot archive](https://github.com/mcbradd/GTFM_Party/blob/8cb846300122133b1f04493228a928b7b6470d6a/docs/production2/APPROVED.md) · Historical reference only.
+[Historic approval](https://github.com/mcbradd/GTFM_Party/blob/8cb846300122133b1f04493228a928b7b6470d6a/docs/production2/APPROVED.md) remains a record of an earlier design.

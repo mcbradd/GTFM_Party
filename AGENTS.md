@@ -12,7 +12,7 @@ For the six-player proof, run the [automated online match](docs/production2/veri
 
 **Work outside the critical path is forbidden.** This applies to every contributor, agent, worktree and automation. It takes precedence over older plans, issue assignments, contribution prompts and backlog items.
 
-The current milestone is proving the [six-player race](docs/production2/production.md#critical-path). Six independent players compete at once on a shared generated landscape over six rounds. Each invents a route with words and movement. The [permanent race rules](docs/production2/scoring.md) supersede earlier maker, scoring, timer and traversal instructions, including archived examples.
+Read [HANDOFF.md](HANDOFF.md) and the [approved release spec](docs/studio/spec.md) first. The milestone is one six-player project with a single entry and unanimous live Double-A and US$30 judgments. Follow the [current wave](docs/studio/schedule.md) and its prerequisites. Preserve the [generated Race](docs/production2/scoring.md) as its own mode.
 
 **Two-player mode and local multiplayer are extras and are off the critical path.** This includes handoff, couch play, shared-keyboard layouts and local controller or seat setup. Each device follows its own racer. Rivals may move off screen. Leave existing extras in place. Do not develop, maintain, test, polish or remove them as separate tasks.
 
@@ -34,7 +34,9 @@ Continue without waiting for a reply. If no independent task is known, investiga
 
 Before proposing or implementing any feature, explain how it works with six active players. Keep each player's camera, typing and controls independent. Check what each sees, who owns a contested object, who gets credit and what happens when actions coincide.
 
-For new online, Solo and Demo races, use the same generated bell or parcel objectives and two-second Ready. No host or CPU obstacle editor, rotating maker, points, timer settings or manual race end. Start all six together. Count up without a limit until the first valid finish at tick T, then count down from that elapsed time. Process every seat through tick 2T inclusive or end earlier if all six finish. Record first valid ticks, tied places and misses. Preserve a nonexclusive finish and at least one possible finisher on every course. Other racers may be unable to finish. Check for seat, device and update-order advantages.
+For generated Race, Solo and Demo use the same generated bell or parcel objectives and two-second Ready. No maker, points, preset clock or manual race end in Race. Start all six together. Count up without a limit until first valid tick T. Admit all seats through 2T inclusive or end earlier when all finish. Record ties and misses. Preserve a nonexclusive exit, at least one possible finisher and independent personal solutions. Check seat, device and update order.
+
+For Make & Race and boards follow [the six-player contract](docs/studio/spec.md#what-six-people-do). Use src/core/raceScores.ts with first valid ticks or null, including the last legal tick. Each finisher earns one per later or missing rival. The maker also gets one on success or −5 total on a miss, even if all miss. Rotate once per seat per cycle. Keep clocks, placements and accounting separate between modes.
 
 Climbing requires a suitable item the racer created. Walls, trees, buildings and other scenery give no free grip or jump reset. Test held and repeated jumps, contact at corners, airborne launches and use of rival gear. Preserve multiple legal solutions and reject one-item shortcuts.
 
@@ -48,7 +50,7 @@ Reuse existing systems only where they directly resolve a critical-path blocker.
 
 For terrain, movement, word effects or course links, follow the [landscape contract](docs/production2/landscape.md). Fresh and restarted rounds use the current generator. Keep old geometry behind explicit versioned links. Use the real slope and local water bounds for drawing, contacts, placement, navigation and recovery. Never assume a bank height or a tower. Compare normalized silhouettes across the seed range. Changing a hash, palette or position alone proves no variety. Keep actual movement tests for multiple solutions, denied one-item shortcuts, shared chains and independent finishes or misses across all six seats. A new effect needs a relevant environmental response and a check for unintended credit. Confirm the release with the [online proof](docs/production2/verification.md).
 
-Follow the [proof of concept plan](docs/production2/production.md) and [game spec](docs/production2/product.md) on #3. They supersede the old assignment lock, work queues and qualification gates. Build one playable interaction at a time. Until Alpha, keep verification to the unattended online match, required release checks and focused diagnostics for observed errors.
+Follow [issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) and the [test-first schedule](docs/studio/schedule.md). Claim a bounded story in its own checkout, prove the expected failure, implement, verify independently and publish. Reuse valid isolated evidence only within its declared boundary. Keep rapid prototypes on focused tests, required workflows and public online proof. Run the full sweeps at the integrated slice, content freeze and release candidate. Historical staffing locks and paper votes do not gate this work.
 
 Claim one issue per prototype. Record the intended behavior, paths you own and shared interfaces. Give each developer or agent a separate checkout. For example, in PowerShell from the main checkout
 
