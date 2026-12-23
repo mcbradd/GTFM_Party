@@ -51,9 +51,26 @@ try {
   await p.goBack();
   await stay.click();
   assert.equal(await status.innerText(), room);
+  const guest = await browser.newPage();
+  guest.on("pageerror", (e) => errors.push(e.message));
+  await guest.goto(new URL(`?online&action=join&code=${room.split(" ")[2]}`, site).href);
+  await status.filter({ hasText: "2/6" }).waitFor();
+  await guest.locator("#leaveRoom").click();
+  await guest.locator("#roomExit button[value=leave]").click();
+  await expect(guest.getByLabel("Room code")).toBeVisible();
+  await expect(status).toHaveText(room);
+  await expect(p.locator("#startRoom")).toBeEnabled({ timeout: 2000 });
+  await guest.close();
   await p.locator("#leaveRoom").click();
   await leave.click();
   await expect(code).toBeVisible();
+  await p.goto(new URL("?online&action=demo#race=broken%", site).href);
+  await p.locator("#inspectTerrain").click();
+  await p.locator("#restartDemo").click();
+  await expect(p).toHaveURL(/action=demo$/);
+  await p.goBack();
+  await stay.click();
+  await expect(p).toHaveURL(/action=demo$/);
   assert.deepEqual(errors, []);
   console.log(
     "H04b",
