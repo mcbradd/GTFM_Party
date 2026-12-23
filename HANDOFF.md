@@ -61,6 +61,10 @@ Start with the advertised main revision and [public identity](https://mcbradd.gi
 
 | R05 / R06 follow-up | Ledger, detached studio-contract-qa | From 48eecc02 with the 36-tree receipts. Review the now-unbound 36 local branches and the next original batches where each proposal, review or fix was merged but has since changed. Identify future replacement and refusal proofs. No destructive actions. |
 
+| G03 | Controls, feat/studio-atlas 5196/4196 | After G02b 3f02d990. Own focused six-client private draft, neutral release and camera checks. Fix only reproduced G03 blockers in party or input. |
+| G04 | Recovery, feat/studio-explore 5195/4195 | After G02b 3f02d990. Own online/checkpoint and consumer in raceRoom, bounded history, recovery and observation tests. Coordinate any party changes. |
+| R06 / R07 | Integrator and Ledger | At 3f02d990 verify the 36 unbound proposals/reviews, 23 initial-only and five superseded clean checkouts. R07 remains with Ledger. GitHub ruleset 29971893 prohibits every remote branch deletion. Preserve protections and continue local verification and consolidation. |
+
 **Baseline and rollback** — C01 starts from a4e7183e, H01 and H12 from ea6943c2, C02 from a13cf6ba, H02 and H14 from a93967db. Use the story IDs in the commit history for receipts. Revert only the faulty change and its dependent integration, then release and verify again. Recovery starts from the audit manifest. Preserve every original in place on failure.
 
 **Fixed** — One project and entry, independent controls, separate generated Race and rotating Make & Race rules, original licensed presentation, unattended proof and ten fresh live votes. Plan approval is recorded at [hearing 2](docs/studio/reviews/round-2.md).
