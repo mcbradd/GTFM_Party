@@ -1,3 +1,4 @@
+import { roomCode } from "../../ui/join";
 import { prepareHome } from "../../ui/home";
 import Peer, { type DataConnection } from "peerjs";
 import { devPanel, type MatchSettings, validSettings } from "./devPanel";
@@ -72,7 +73,7 @@ export function raceRoom(
   dialog.className = "home";
   dialog.innerHTML = `<h2 id="roomTitle">GTFM_Party</h2>
     <div class="passes">${roster.map((name, i) => `<div><img alt="" src="${pass(i)}"><b>P${i + 1}</b> ${name}</div>`).join("")}</div>
-    <form>
+    <form novalidate>
       <div class="raceChoices">
         <h3>Play a race</h3>
         <p>Type a different tool for the hill, lake and cliff. Use your own gear to earn each crossing.</p>
@@ -86,7 +87,7 @@ export function raceRoom(
       <div class="homeJoin">
         <h3>Join friends</h3>
         <p>Six letters for a race or four digits for Sandbox.</p>
-        <span class="joinRoom"><input aria-label="Room code" maxlength="6" placeholder="Code" required pattern="[A-Za-z]{6}|[0-9]{4}"
+        <span class="joinRoom"><input aria-label="Room code" aria-describedby="roomHelp" placeholder="Code" required pattern="[A-Za-z]{6}|[0-9]{4}"
           title="4 digits for Sandbox or 6 letters for a match" autocapitalize="characters" spellcheck="false" autocomplete="off">
         <button>Join</button><button type="submit" id="watchRoom" formnovalidate>Watch</button></span>
         <p class="homeNote">Watch a friend’s race or choose Demo to watch six CPUs. Camera icons mark the racers Demo follows.</p>
@@ -624,22 +625,26 @@ export function raceRoom(
     ).join("");
     connect(code, true);
   };
-  form.querySelector<HTMLButtonElement>(".joinRoom button")!.onclick = (event) => {
-    if (input.value) return;
-    event.preventDefault();
-    input.focus();
-    help.textContent = "Enter 4 digits for Sandbox or 6 letters for a match, then choose Join.";
+  input.oninput = () => {
+    if (!input.hasAttribute("aria-invalid")) return;
+    input.removeAttribute("aria-invalid");
+    help.textContent = "";
   };
   form.onsubmit = (e) => {
     e.preventDefault();
     if (active || closed || peer) return;
-    const code = input.value.toUpperCase();
     const wantsWatch = (e.submitter as HTMLButtonElement | null)?.id === "watchRoom";
-    if (wantsWatch && !/^[A-Z]{6}$/.test(code)) {
+    const code = roomCode(input.value, wantsWatch);
+    if (!code) {
+      input.setAttribute("aria-invalid", "true");
+      help.textContent = wantsWatch
+        ? "Enter the six letters from P1 to watch a match."
+        : "Enter exactly six letters for a race or four digits for Sandbox.";
       input.focus();
-      help.textContent = "Enter the six letters from P1 to watch a match.";
       return;
     }
+    input.removeAttribute("aria-invalid");
+    input.value = code;
     watching = wantsWatch;
     connect(code, false);
   };
