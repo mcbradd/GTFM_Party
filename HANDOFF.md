@@ -6,6 +6,8 @@
 
 On 6323885a the six-seat physics probe found a second source of lift. Alternating directions every fourth tick on a 65° fixed plank gained 170 px without a jump. One jump on a 55° plank with reversals every seventh tick reached 157 px. Steady steering passed. The integrator owns river.ts and check-studio-single-jump.mjs on release/studio-unification, Node 24, 5181/4181. Independent slope QA uses 5198/4198. Preserve contacts, jump speed and the common clock. Revert this slice if bank, ramp, rig or Demo controls regress. Recheck on both public sites.
 
+The test at 44dcb214 caught unwanted lift by tick 36. On b0130352 all six racers stayed within 0.08 px of the floor without jumping and reached 79.23 px with one jump in both directions on the original cases. Independent QA tested 70 six-seat scenes of 720 ticks with steering changes, taps, holds and a refreshed sprint timer. The 13 elevated launches came from reachable deck tops. The maximum rise against steep planks or lips at least 80 px high was 79.81 px. The release test also checks 36 attempts to jump after walking off a deck. All 36 generated finishes and 252 legacy finishes passed locally.
+
 ## Single jump • Issue 3, J01–06
 
 The 23 December movement rule replaces the grip mechanic. Jump has one takeoff speed of 455 on dry ground and needs walkable support at the capsule’s feet. A fresh press shortly before landing may queue, but it cannot fire without support. Use operates equipped flight independently. Archived underwater exits keep their bed push-off, with the same landing test.

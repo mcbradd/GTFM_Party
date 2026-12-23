@@ -89,6 +89,29 @@ try {
     checkArc(scene, run, 1);
   });
   for (const dir of [-1, 1]) {
+    // A low deck is reachable with one jump. Try another on the first
+    // six ticks after the feet leave its far edge, one offset per seat.
+    for (const h of [48, 64, 76]) {
+      race((s, run) => {
+        const { x, y } = p(s.racers[0]);
+        s.drop(
+          { ...g.coursePiece("plank"), oneWay: false, fixed: true, w: 150, h },
+          { x: x + dir * 140, y: y + 24 - h / 2 },
+          0,
+        );
+        const left = s.racers.map(() => -1);
+        run(205, (i, t) => {
+          const at = p(s.racers[i]);
+          if ((at.x - x) * dir > 215 && left[i] < 0) {
+            assert(Math.abs(y - at.y - h) < 1, "must walk off the deck");
+            left[i] = t;
+          }
+          if (left[i] >= 0) assert(y - at.y < h + 1, "jump after leaving deck");
+          return { direction: dir, jump: t === 10 || (left[i] >= 0 && t === left[i] + i) };
+        });
+        assert(left.every((tick) => tick > 10 && tick < 150));
+      });
+    }
     // Re-entering contact at speed used to project horizontal input into
     // another ascent. Test one turn away every 3–8 ticks across the room.
     for (const degrees of [65, 55, 42.0001, 43, 45, 48, 60, 80, 89, 90, 0]) {
@@ -113,16 +136,16 @@ try {
         run(260, (i, t) => {
           const r = s.racers[i];
           const rise = y - p(r).y;
-          const tag = (degrees ? degrees + "°" : "83px lip") + " P" + (i + 1) + " tick " + t;
-          assert(rise < (t <= 70 ? 1 : maximum + 1), tag + " rose " + rise);
-          if (t === 200) assert(rise < 1, tag + " clung to wall " + rise);
+          const tag = `${degrees ? `${degrees}°` : "83px lip"} P${i + 1} tick ${t}`;
+          assert(rise < (t <= 70 ? 1 : maximum + 1), `${tag} rose ${rise}`);
+          if (t === 200) assert(rise < 1, `${tag} clung to wall ${rise}`);
           peaks[i] = Math.max(peaks[i], rise);
           return {
             direction: t % (i + 3) === 0 && (degrees || i) ? -dir : dir,
             jump: t === 70 || (t > 200 && t % 3 === 0),
           };
         });
-        for (const peak of peaks) assert(peak > maximum - 3, "missed normal jump at " + degrees);
+        for (const peak of peaks) assert(peak > maximum - 3, `missed normal jump at ${degrees}`);
       });
     }
     for (const degrees of [90, 89, 80, 65, 48]) {
@@ -168,7 +191,7 @@ try {
     assert.equal(s.racers[1].fuel.length, 3, "Jump spent stored fuel in the air");
   });
   console.log(
-    "J01 held, pulsed, ten wall approaches at 48–90°, explicit gear and stored fuel passed",
+    "J01/J07 single jump, gear, fuel, 36 edge departures and mirrored steering above 42° passed",
   );
 } finally {
   await g.server.close();
