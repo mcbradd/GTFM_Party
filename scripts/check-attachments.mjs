@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import { createServer } from "vite";
+
+// Preserve module initialization order.
+
 import R from "@dimforge/rapier2d-deterministic-compat";
 
 await R.init();
@@ -8,21 +11,49 @@ const server = await createServer({
   appType: "custom",
 });
 try {
-  const load = name => server.ssrLoadModule("/src/games/edition/" + name + ".ts");
+  const load = (name) => server.ssrLoadModule("/src/games/edition/" + name + ".ts");
   const { coursePiece, creationWords } = await load("words");
   const { river, courseBounds, crossingPiece, bank } = await load("river");
   const { firesLine, hooks } = await load("raceTools");
   for (const name of [
-    "rope", "ropes", "climbing rope", "fixed climbing ropes", "giant tall long climbing rope",
-    "rope with knots", "rope ladder", "chain ladder", "rope net", "climbing cord", "hemp rope",
-    "grappling hook", "tether", "grappling line", "grapnel", "harpoon", "string", "wire",
-    "rigid rope", "flying rope", "rope with wings", "rope with a ladder", "triggered climbing line",
+    "rope",
+    "ropes",
+    "climbing rope",
+    "fixed climbing ropes",
+    "giant tall long climbing rope",
+    "rope with knots",
+    "rope ladder",
+    "chain ladder",
+    "rope net",
+    "climbing cord",
+    "hemp rope",
+    "grappling hook",
+    "tether",
+    "grappling line",
+    "grapnel",
+    "harpoon",
+    "string",
+    "wire",
+    "rigid rope",
+    "flying rope",
+    "rope with wings",
+    "rope with a ladder",
+    "triggered climbing line",
   ]) {
     for (const piece of [crossingPiece(name), coursePiece(name)]) {
       assert.equal(piece?.attachmentPoint, "Multiple", name);
       assert.equal(piece.handling, "carry", name);
-      assert.ok(!piece.fixed && !piece.pickupOnly && !piece.climbPath && !piece.thrust &&
-        !piece.flying && !piece.launchSpeed && !piece.bouncy && piece.h <= 24, name);
+      assert.ok(
+        !piece.fixed &&
+          !piece.pickupOnly &&
+          !piece.climbPath &&
+          !piece.thrust &&
+          !piece.flying &&
+          !piece.launchSpeed &&
+          !piece.bouncy &&
+          piece.h <= 24,
+        name,
+      );
       assert.ok(piece.rigidity <= 3 && creationWords(piece, name).has("noun:effect/tether"), name);
     }
     assert.ok(!firesLine(name), name);
@@ -102,7 +133,10 @@ try {
       const activate = { use: true, requestedDevice: a };
       if (mode === "reach") {
         tick(activate);
-        assert.ok(!tool.binding && !r.tether, "A loose line cannot be cast to an overhead platform");
+        assert.ok(
+          !tool.binding && !r.tether,
+          "A loose line cannot be cast to an overhead platform",
+        );
         tick({ jump: true });
         tick({}, 20);
         assert.ok(r.deviceOptions.includes(a), "Jump within reach before tying");
@@ -190,15 +224,19 @@ try {
       tick({}, 18);
       const fan = s.buildsBySeat[0][1];
       assert.ok(r.tools.get("fan") === fan);
-      assert.ok(s.racers.slice(1).every(p => !p.tools.has("fan") && !p.usedPickups.has(fan)),
-        "The builder wins simultaneous contact, even for a shared fan");
+      assert.ok(
+        s.racers.slice(1).every((p) => !p.tools.has("fan") && !p.usedPickups.has(fan)),
+        "The builder wins simultaneous contact, even for a shared fan",
+      );
       assert.equal(r.assists.size, 1, "Collecting a fan alone gives no ascent credit");
       tick({ fly: true });
       assert.ok(r.rising?.item === fan && !r.tools.has("fan"));
       for (let n = 0; n < 315 && r.rising; n++) tick(up);
       tick({}, 60);
-      assert.ok(r.cargo?.item === coil && r.tieGround && r.body.translation().y < start.y - 300,
-        "Carry the free end up a real pier");
+      assert.ok(
+        r.cargo?.item === coil && r.tieGround && r.body.translation().y < start.y - 300,
+        "Carry the free end up a real pier",
+      );
       tick({ use: true });
       assert.ok(!r.cargo && coil.binding?.complete);
       assert.equal(s.buildCrossing(1, "grappling hook", shared), false);
@@ -206,10 +244,10 @@ try {
       assert.equal(!!s.ropeAt(start, other), shared);
       if (shared) {
         s.race(s.racers.map((_, i) => ({ direction: 0, fly: i !== 0 })));
-        assert.ok(s.racers.slice(1).every(p => p.tether?.tool === coil));
+        assert.ok(s.racers.slice(1).every((p) => p.tether?.tool === coil));
         tick({}, 220);
-        assert.ok(s.racers.every(p => p.rested === r.rested));
-        assert.ok(s.racers.slice(1).every(p => !s.ropeAt(start, p) && !p.assists.size));
+        assert.ok(s.racers.every((p) => p.rested === r.rested));
+        assert.ok(s.racers.slice(1).every((p) => !s.ropeAt(start, p) && !p.assists.size));
       }
       assert.equal(r.assists.size, 2);
     } finally {
@@ -225,17 +263,16 @@ try {
     s.startRace();
     const [r, rival] = s.racers;
     function step(input = {}, count = 1, other = {}) {
-      while (count--)
-        s.race(s.racers.map((_, i) => ({ direction: 0, ...(i ? other : input) })));
+      while (count--) s.race(s.racers.map((_, i) => ({ direction: 0, ...(i ? other : input) })));
     }
     const right = { direction: 1 };
     for (let n = 0; n < 300 && r.body.translation().x < x; n++) step(right, 1, right);
     step({}, 160);
-    assert.ok(s.racers.every(p => p.grace && Math.abs(p.body.translation().x - x) < 5));
+    assert.ok(s.racers.every((p) => p.grace && Math.abs(p.body.translation().x - x) < 5));
     return { s, r, rival, step };
   }
   const jump = { vertical: -1, jump: true };
-  const operate = { use:true };
+  const operate = { use: true };
   for (const shared of [true, false]) {
     const { s, r, step } = approach(32, 140);
     try {
@@ -258,14 +295,15 @@ try {
       for (const knot of [first.local, second.local])
         assert.equal(knot.y, groundY(s.terrain.landscape, knot.x));
       assert.ok(first.local.y - second.local.y > 80);
-      for (let n = 0; n < 200 && r.body.translation().x > first.local.x + 6; n++) step({ direction: -1 });
+      for (let n = 0; n < 200 && r.body.translation().x > first.local.x + 6; n++)
+        step({ direction: -1 });
       step({}, 40);
       step(operate, 1, operate);
       assert.equal(r.tether?.tool, coil);
-      assert.ok(s.racers.slice(1).every(p => !p.tether));
+      assert.ok(s.racers.slice(1).every((p) => !p.tether));
       step({}, 220);
       assert.ok(r.solved.has("hill"));
-      assert.ok(s.racers.slice(1).every(p => !p.solved.size && !p.assists.size));
+      assert.ok(s.racers.slice(1).every((p) => !p.solved.size && !p.assists.size));
       for (const p of [r]) {
         assert.ok(p.ridden.has(coil) && !p.tether);
         assert.ok(Math.abs(p.body.translation().x - second.local.x) < 10);
@@ -296,7 +334,7 @@ try {
       step({}, 28);
       assert.ok(!r.assists.size && !r.solved.size);
       const item = s.buildsBySeat[0][0];
-      assert.ok(item.spent && s.racers.slice(1).every(p => !p.usedPickups.has(item)));
+      assert.ok(item.spent && s.racers.slice(1).every((p) => !p.usedPickups.has(item)));
       const start = r.body.translation();
       step(gun ? operate : jump, 1, gun ? {} : jump);
       if (gun) {
@@ -307,19 +345,22 @@ try {
         step({}, 100);
         assert.ok(r.body.translation().y < start.y - 250);
         step({}, 1, operate);
-        assert.ok(s.racers.slice(1).every(p => !p.tether));
+        assert.ok(s.racers.slice(1).every((p) => !p.tether));
         step({}, 150);
         assert.ok(rival.body.translation().y > start.y - 90);
       } else {
         const hold = { vertical: -1 };
         step(hold, 60, hold);
-        assert.ok(Math.abs(r.body.translation().y-rival.body.translation().y)<1, "No grip advantage");
+        assert.ok(
+          Math.abs(r.body.translation().y - rival.body.translation().y) < 1,
+          "No grip advantage",
+        );
         assert.ok(start.y - r.body.translation().y < 81 && !r.gripping);
         if (tool === "climbing chalk") assert.ok(r.chalk);
       }
-      assert.equal(r.solved.has("cliff"),gun);
-      assert.equal(r.assists.has(item.useKey),gun);
-      assert.ok(s.racers.slice(1).every(p => !p.solved.size && !p.assists.size));
+      assert.equal(r.solved.has("cliff"), gun);
+      assert.equal(r.assists.has(item.useKey), gun);
+      assert.ok(s.racers.slice(1).every((p) => !p.solved.size && !p.assists.size));
     } finally {
       s.dispose();
     }

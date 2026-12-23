@@ -31,25 +31,45 @@ try {
       for (const word of courseNames) {
         if (!/^[a-z]{3,10}$/.test(word)) continue;
         const piece = crossingPiece(word);
-        if (!piece || piece.fixed || piece.pickupOnly || piece.w > 88 || piece.h > 80 ||
-            !["crate", "ball", "rock"].includes(piece.noun) || !available(word)) continue;
+        if (
+          !piece ||
+          piece.fixed ||
+          piece.pickupOnly ||
+          piece.w > 88 ||
+          piece.h > 80 ||
+          !["crate", "ball", "rock"].includes(piece.noun) ||
+          !available(word)
+        )
+          continue;
         const seat = count % 6;
         const own = race.buildsBySeat[seat];
-        assert.ok(race.buildCrossing(seat, word, shared), `P${seat + 1} build ${own.length + 1}: ${word}`);
+        assert.ok(
+          race.buildCrossing(seat, word, shared),
+          `P${seat + 1} build ${own.length + 1}: ${word}`,
+        );
         assert.equal(own.at(-1).creator, seat);
         if (shared) assert.equal(race.sharedBuilds[count], own.at(-1));
         if (own.length >= 7) {
           assert.equal(race.buildCrossing((seat + 1) % 6, word, shared), false);
           assert.equal(race.words.conflicts(request(word))[0].seat, seat);
-          assert.ok(recoveryChoices(race, seat).some(available), "Ground advice stopped at " + own.length);
-          assert.ok(jumpChoices(race, seat).some(available), "Jump advice stopped at " + own.length);
+          assert.ok(
+            recoveryChoices(race, seat).some(available),
+            "Ground advice stopped at " + own.length,
+          );
+          assert.ok(
+            jumpChoices(race, seat).some(available),
+            "Jump advice stopped at " + own.length,
+          );
         }
         count++;
         if (count === 6) race.startRace();
         if (count % 6 === 0) race.race(idle);
         if (count === 66) break;
       }
-      assert.deepEqual(race.buildsBySeat.map(items => items.length), [11, 11, 11, 11, 11, 11]);
+      assert.deepEqual(
+        race.buildsBySeat.map((items) => items.length),
+        [11, 11, 11, 11, 11, 11],
+      );
       assert.equal(race.sharedBuilds.length, shared ? 66 : 0);
     } finally {
       race.dispose();
@@ -63,7 +83,7 @@ try {
       assert.ok(build(0, "equip fan"));
       assert.ok(build(0, "equip pump"));
       s.race(s.racers.map(() => ({ direction: 0, jump: false, use: false, take: false })));
-      assert.ok(s.buildsBySeat[0].every(item => item.spent));
+      assert.ok(s.buildsBySeat[0].every((item) => item.spent));
       for (let seat = 0; seat < 6; seat++) {
         for (const phrase of ["equip fan", "equip pump", "air vent", "water pump", "fire hose"])
           assert.equal(build(seat, phrase), false, phrase);
@@ -82,7 +102,7 @@ try {
   }
 
   const groups = [
-    ...Object.values(tools).map(names => names.map(name => "equip " + name)),
+    ...Object.values(tools).map((names) => names.map((name) => "equip " + name)),
     ["plane", "flying bus", "winged wagon", "wheeled winged crate"],
     ["amphibious crate", "kayak"],
     ["amphibious crate", "truck"],
@@ -93,8 +113,12 @@ try {
     ["equip wheel", "spare tire"],
     ["equip swimsuit", "fins"],
     ["equip gloves", "claws", "string", "rope gun"],
-    ["climbing chalk", "blue gloves", ...tools.climb.map(name => "equip " + name),
-      ...hooks.filter(name => !firesLine(name))],
+    [
+      "climbing chalk",
+      "blue gloves",
+      ...tools.climb.map((name) => "equip " + name),
+      ...hooks.filter((name) => !firesLine(name)),
+    ],
     ["rock", "boulder", "climbable crate"],
     ["horse", "stallion"],
     ["magnet", "electromagnet"],
@@ -105,7 +129,10 @@ try {
       assert.ok(level.claim(4, request(first)), first);
       for (const next of group) {
         const words = request(next);
-        assert.ok(level.conflicts(words).some(c => c.seat === 4), first + " then " + next);
+        assert.ok(
+          level.conflicts(words).some((c) => c.seat === 4),
+          first + " then " + next,
+        );
         assert.equal(level.claim(0, words), false);
       }
     }
@@ -133,7 +160,11 @@ try {
   assert.ok(level.claim(5, request("jetpack")), "A plane does not inherit a jet's second action");
   assert.ok(level.claim(3, request("climbing chalk")));
   assert.ok(level.claim(4, request("climbing rope")), "A loose coil does not supply grip");
-  console.log("Six seats, 11 builds each, late claims and hints, both visibility settings and", groups.length, "build groups passed");
+  console.log(
+    "Six seats, 11 builds each, late claims and hints, both visibility settings and",
+    groups.length,
+    "build groups passed",
+  );
 } finally {
   await server.close();
 }

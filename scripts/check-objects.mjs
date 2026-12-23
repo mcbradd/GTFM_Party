@@ -1,11 +1,18 @@
 import { createServer } from "vite";
+
+// Preserve module initialization order.
+
 import assert from "node:assert/strict";
 import R from "@dimforge/rapier2d-deterministic-compat";
-import { objectDelivery, priority, demand } from "./object-queue.ts";
+import { demand, objectDelivery, priority } from "./object-queue.ts";
 import { reservations } from "./stories.ts";
+
+// Preserve module initialization order.
+
 import { objectSpec, react, stimuli } from "../src/games/edition/objects.ts";
-import { briefs, orderOf, definition } from "../src/games/edition/vocabulary.ts";
+import { briefs, definition, orderOf } from "../src/games/edition/vocabulary.ts";
 import { confirmed, evidence } from "./word-evidence.ts";
+
 await R.init();
 const now = new Date().toISOString();
 const comment = (login, body, id = 1) => ({
