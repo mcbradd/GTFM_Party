@@ -4,18 +4,38 @@ import assert from "node:assert/strict";
 import { build, preview } from "vite";
 import { chromium } from "playwright";
 
-export const openings = ["equip fins", "equip boat", "equip car", "coffee", "equip wheel", "equip board"];
+export const openings = [
+  "equip fins",
+  "equip boat",
+  "equip car",
+  "coffee",
+  "equip wheel",
+  "equip board",
+];
 // Every kit appears once per round, twice per seat, twice as maker and twice per opening.
-export const schedule=[
-  [0,1,2,3,4,5],[2,0,1,5,3,4],[3,5,4,0,1,2],[4,3,0,2,5,1],[5,4,3,1,2,0],[1,2,5,4,0,3],
-  [3,0,4,1,2,5],[1,5,2,3,4,0],[2,1,5,0,3,4],[0,2,1,4,5,3],[4,3,0,5,1,2],[5,4,3,2,0,1]];
+export const schedule = [
+  [0, 1, 2, 3, 4, 5],
+  [2, 0, 1, 5, 3, 4],
+  [3, 5, 4, 0, 1, 2],
+  [4, 3, 0, 2, 5, 1],
+  [5, 4, 3, 1, 2, 0],
+  [1, 2, 5, 4, 0, 3],
+  [3, 0, 4, 1, 2, 5],
+  [1, 5, 2, 3, 4, 0],
+  [2, 1, 5, 0, 3, 4],
+  [0, 2, 1, 4, 5, 3],
+  [4, 3, 0, 5, 1, 2],
+  [5, 4, 3, 2, 0, 1],
+];
 export function transform(source, id) {
   function patch(needle, replacement) {
     const parts = source.split(needle);
     assert.equal(parts.length, 2, "Expected a single " + needle + " in " + id);
     source = parts[0] + replacement + parts[1];
   }
-  function after(needle, code) { patch(needle, needle + "\n" + code); }
+  function after(needle, code) {
+    patch(needle, needle + "\n" + code);
+  }
   if (id.endsWith("/edition/terrain.ts")) {
     // Rebuild *all* dependent geometry from this width, including piers and the log.
     patch("const width = 610 +", "const width = globalThis.study?.width ?? 610 +");
@@ -27,21 +47,27 @@ export function transform(source, id) {
       patch("setRoute(routeChoice.selectedIndex);", "setRoute(-1);");
     return source;
   }
-  if(id.endsWith("/edition/cpuCourses.ts")) {
-    patch("hash: courseHash([seed, ...course.layout], course.switches),",
+  if (id.endsWith("/edition/cpuCourses.ts")) {
+    patch(
+      "hash: courseHash([seed, ...course.layout], course.switches),",
       `hash: courseHash([seed,course.layout[0],globalThis.study?.bag
         ? [...course.layout[1],onBank("climbing chalk",globalThis.study.bag)]
-        : course.layout[1]], course.switches),`);
+        : course.layout[1]], course.switches),`,
+    );
     return source;
   }
   if (!id.endsWith("/edition/party.ts")) return;
   const profile = source.includes("profile = courseProfile(") ? "courseProfile(" : "((roomSeed";
   patch("profile = " + profile, "profile = globalThis.study?.profile ?? " + profile);
-  patch("startSharedCourse(cpuCourse(maker, rematches, scene.terrain.seed).hash);",
-    "startSharedCourse(cpuCourse(globalThis.study.layout ?? maker, rematches, scene.terrain.seed).hash);");
+  patch(
+    "startSharedCourse(cpuCourse(maker, rematches, scene.terrain.seed).hash);",
+    "startSharedCourse(cpuCourse(globalThis.study.layout ?? maker, rematches, scene.terrain.seed).hash);",
+  );
   // Rematch into an independent block on the same page. Reinitialize speed RNG and maker layout.
   after("rematches++;", "roomSeed = globalThis.study.room; rematches = 0;");
-  after("const chalkClaim = creationWords(crossingPiece(\"climbing chalk\")!);", `
+  after(
+    'const chalkClaim = creationWords(crossingPiece("climbing chalk")!);',
+    `
     const openings = ${JSON.stringify(openings)};
     const kitSchedule = ${JSON.stringify(schedule)};
     function kit(i) {
@@ -105,35 +131,57 @@ export function transform(source, id) {
         }
       });
     }
-  `);
-  after("scene.startRace();\n    for (const prop of scene.props) playInstrument(prop);",
-    "scene.draws=[]; intervals=[]; startedMs=segmentMs=wallMs();");
-  after("receive(s.i, [\"buildCrossing\", turn(), draft.phrase]);",
-    "Object.assign(draft.observation,{submitted:ticks,accepted:own.length>count});");
+  `,
+  );
+  after(
+    "scene.startRace();\n    for (const prop of scene.props) playInstrument(prop);",
+    "scene.draws=[]; intervals=[]; startedMs=segmentMs=wallMs();",
+  );
+  after(
+    'receive(s.i, ["buildCrossing", turn(), draft.phrase]);',
+    "Object.assign(draft.observation,{submitted:ticks,accepted:own.length>count});",
+  );
   // Preserve independent CPU timing, host submission, word conflicts and fallback decisions.
-  patch("const timing = typingTime(phrase, speeds[s.i], randomRoll(seed*97 + ticks*13 + s.i));", `
+  patch(
+    "const timing = typingTime(phrase, speeds[s.i], randomRoll(seed*97 + ticks*13 + s.i));",
+    `
     const study = globalThis.study;
     const durationPhrase = !own.length && study.keys ? "x".repeat(study.keys)
       : phrase==="climbing chalk" && study.chalkKeys ? "x".repeat(study.chalkKeys) : phrase;
     const timing = typingTime(durationPhrase, speeds[s.i], randomRoll(seed*97 + ticks*13 + s.i));
-  `);
-  after("drafts[s.i] = { phrase, words, due: ticks + Math.ceil(timing.seconds / scene.dt) };", `
+  `,
+  );
+  after(
+    "drafts[s.i] = { phrase, words, due: ticks + Math.ceil(timing.seconds / scene.dt) };",
+    `
     const observation = {seat:s.i, phrase, tick:ticks, due:drafts[s.i].due, corrections:timing.corrections};
     drafts[s.i].observation=observation;
     scene.draws.push(observation);
-  `);
-  patch("for (const options of buildPriorities(scene, s.i, route, offset === 0))", `
+  `,
+  );
+  patch(
+    "for (const options of buildPriorities(scene, s.i, route, offset === 0))",
+    `
     if (!own.length && !globalThis.study.stock && choose([openings[policy(s.i)]])) continue;
-    for (const options of buildPriorities(scene, s.i, route, offset === 0))`);
-  patch("if (choose(options)) break;",`
+    for (const options of buildPriorities(scene, s.i, route, offset === 0))`,
+  );
+  patch(
+    "if (choose(options)) break;",
+    `
     {
       const preferred=kit(s.i);
       if (preferred && options.includes(preferred.word) && choose([preferred.word])) break;
       if (choose(options)) break;
-    }`);
-  patch("\n    ticks++;\n    scene.racers.forEach", "\n    ticks++;\n    recordTick();\n    scene.racers.forEach");
+    }`,
+  );
+  patch(
+    "\n    ticks++;\n    scene.racers.forEach",
+    "\n    ticks++;\n    recordTick();\n    scene.racers.forEach",
+  );
   after("function endRound() {", "sampleInterval();");
-  after("showCourse(maker);", `
+  after(
+    "showCourse(maker);",
+    `
     const {terrain} = scene;
     const {left, right} = terrain.path.creek;
     const scores = raceScores(maker, seats.map(s=>s.finish));
@@ -149,11 +197,16 @@ export function transform(source, id) {
         assists:r.assists.size, at:r.finished?null:[Math.round(r.body.translation().x),Math.round(r.body.translation().y)]
       }))
     });
-  `);
-  patch("const dt = Math.max(0, Math.min(0.1, (now - last) / 1000));",
-    "const dt = globalThis.study?.realtime ? Math.max(0, Math.min(0.1, (now-last)/1000)) : 1/60;");
+  `,
+  );
+  patch(
+    "const dt = Math.max(0, Math.min(0.1, (now - last) / 1000));",
+    "const dt = globalThis.study?.realtime ? Math.max(0, Math.min(0.1, (now-last)/1000)) : 1/60;",
+  );
   patch("}, 4000);", "}, globalThis.study?.realtime ? 4000 : 1);");
-  patch("const density = frameWorld();", `
+  patch(
+    "const density = frameWorld();",
+    `
     if (demo && !globalThis.study.realtime) {
       if (phase === "race" || phase === "ready") queueMicrotask(()=>frame(performance.now()));
       else if (maker === 5 && phase === "result") {
@@ -161,22 +214,36 @@ export function transform(source, id) {
       } else setTimeout(()=>frame(performance.now()),1);
       return;
     }
-    const density = frameWorld();`);
+    const density = frameWorld();`,
+  );
   return source;
 }
 
 export async function startBrowser(port, observer) {
-  const config = { build: { outDir: "test-results/level-study/"+port, emptyOutDir: true }, logLevel:"error" };
-  await build({...config, plugins:[{ name:"level-study", enforce:"pre", transform },
-    ...(observer ? [{name:"level-observer",enforce:"pre",transform:observer}] : [])]});
-  const server = await preview({...config, preview:{port, strictPort:true, host:"127.0.0.1"}});
+  const config = {
+    build: { outDir: "test-results/level-study/" + port, emptyOutDir: true },
+    logLevel: "error",
+  };
+  await build({
+    ...config,
+    plugins: [
+      { name: "level-study", enforce: "pre", transform },
+      ...(observer ? [{ name: "level-observer", enforce: "pre", transform: observer }] : []),
+    ],
+  });
+  const server = await preview({
+    ...config,
+    preview: { port, strictPort: true, host: "127.0.0.1" },
+  });
   const browser = await chromium.launch();
   async function worker(seconds = 45) {
     const page = await browser.newPage();
-    let receive, reject, first = true;
-    page.on("pageerror", err=>reject?.(err));
-    page.on("crash", ()=>reject?.(Error("Renderer crashed")));
-    await page.exposeFunction("emitRace", r=>receive(r));
+    let receive,
+      reject,
+      first = true;
+    page.on("pageerror", (err) => reject?.(err));
+    page.on("crash", () => reject?.(Error("Renderer crashed")));
+    await page.exposeFunction("emitRace", (r) => receive(r));
     await page.goto(new URL("?online", server.resolvedUrls.local[0]).href);
     await page.waitForSelector("#demo");
     if (seconds) {
@@ -187,23 +254,42 @@ export async function startBrowser(port, observer) {
     async function match(task) {
       const rows = [];
       let timer;
-      const result = new Promise((resolve,fail)=>{
-        reject=fail;
-        timer = setTimeout(()=>fail(Error("Timed out "+JSON.stringify(task))), task.realtime?600000:90000);
-        receive = row => { rows.push(row); if (rows.length===6) resolve(rows); };
+      const result = new Promise((resolve, fail) => {
+        reject = fail;
+        timer = setTimeout(
+          () => fail(Error("Timed out " + JSON.stringify(task))),
+          task.realtime ? 600000 : 90000,
+        );
+        receive = (row) => {
+          rows.push(row);
+          if (rows.length === 6) resolve(rows);
+        };
       });
       try {
-        await Promise.all([result,page.evaluate(([task,first])=>{
-          globalThis.study=task;
-          if (first) document.querySelector("#demo").click();
-          else globalThis.rematch();
-        },[task,first])]);
-        first=false;
+        await Promise.all([
+          result,
+          page.evaluate(
+            ([task, first]) => {
+              globalThis.study = task;
+              if (first) document.querySelector("#demo").click();
+              else globalThis.rematch();
+            },
+            [task, first],
+          ),
+        ]);
+        first = false;
         return rows;
-      } finally { clearTimeout(timer); }
+      } finally {
+        clearTimeout(timer);
+      }
     }
-    return {match, close:()=>page.close()};
+    return { match, close: () => page.close() };
   }
-  return {worker, close:async()=>{await browser.close();await server.close();}};
+  return {
+    worker,
+    close: async () => {
+      await browser.close();
+      await server.close();
+    },
+  };
 }
-

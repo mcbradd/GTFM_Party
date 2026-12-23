@@ -53,7 +53,7 @@ const manifest = {
   src: git("rev-parse", "HEAD:src"),
   observer: sha(readFileSync(new URL(import.meta.url))),
   piers: sha(readFileSync(new URL("./piers.mjs", import.meta.url))),
-  geometryCheck:sha(readFileSync(new URL("./terrain02-geometry.mjs", import.meta.url))),
+  geometryCheck: sha(readFileSync(new URL("./terrain02-geometry.mjs", import.meta.url))),
   rooms,
   arm,
   censor,
@@ -75,9 +75,13 @@ function transform(source, id) {
   };
   const after = (needle, value) => patch(needle, `${needle}\n${value}`);
   if (id.endsWith("/edition/cpuCourses.ts")) {
-    patch('hash: courseHash([seed, ...course.layout], course.switches)',
-      arm === "v6" ? 'hash: courseHash([seed, null, []], false, 0, 6)' : 'hash: courseHash([seed, null, []])');
-    patch('briefing: course.briefing', 'briefing: ""');
+    patch(
+      "hash: courseHash([seed, ...course.layout], course.switches)",
+      arm === "v6"
+        ? "hash: courseHash([seed, null, []], false, 0, 6)"
+        : "hash: courseHash([seed, null, []])",
+    );
+    patch("briefing: course.briefing", 'briefing: ""');
     return source;
   }
   if (arm === "v6" && id.endsWith("/edition/party.ts"))
@@ -101,12 +105,17 @@ function transform(source, id) {
     return source;
   }
   if (arm === "landing48" && id.endsWith("/edition/collapse.ts")) {
-    patch("(first ? 0 : tower.upperOffset)", "(first ? (tower.upperOffset ? 48 : 0) : tower.upperOffset)");
+    patch(
+      "(first ? 0 : tower.upperOffset)",
+      "(first ? (tower.upperOffset ? 48 : 0) : tower.upperOffset)",
+    );
     return source;
   }
   if (arm === "lower24" && id.endsWith("/edition/collapse.ts")) {
-    patch("add(kind, x, y + 54, first ? tower.landingWidth : 368, [base]);",
-      "add(kind, x, y + 54 + (first ? 24 : 0), first ? tower.landingWidth : 368, [base]);");
+    patch(
+      "add(kind, x, y + 54, first ? tower.landingWidth : 368, [base]);",
+      "add(kind, x, y + 54 + (first ? 24 : 0), first ? tower.landingWidth : 368, [base]);",
+    );
     return source;
   }
   if (arm === "wideUpper" && id.endsWith("/edition/collapse.ts")) {
@@ -119,14 +128,20 @@ function transform(source, id) {
     if (arm === "compactUpper") patch("[0, 92, 116]", "[0, 68, 92]");
     if (startX) patch("x: near - 205,", `x: extended ? ${startX} : near - 205,`);
     if (arm === "minus120" || arm === "minus60")
-      patch("610 + ((seed * 137 + Math.floor(seed / 6)) % 7) * 30",
-        `(610 + ((seed * 137 + Math.floor(seed / 6)) % 7) * 30 - ${arm === "minus120" ? 120 : 60})`);
+      patch(
+        "610 + ((seed * 137 + Math.floor(seed / 6)) % 7) * 30",
+        `(610 + ((seed * 137 + Math.floor(seed / 6)) % 7) * 30 - ${arm === "minus120" ? 120 : 60})`,
+      );
     if (arm === "bedlog")
-      patch('x: log - 66, width: 132, y: bank - 46, bottom: bank',
-        'x: left + width / 2 - 66, width: 132, y: bank + 50, bottom: bank + 96');
+      patch(
+        "x: log - 66, width: 132, y: bank - 46, bottom: bank",
+        "x: left + width / 2 - 66, width: 132, y: bank + 50, bottom: bank + 96",
+      );
     if (arm === "log96" || arm === "log192" || arm === "log96away" || arm === "log72")
-      patch("const log = upstream ? left - 144 : creek.right + 176;",
-        `const log = upstream ? left - 144 + ${arm === "log96away" ? -96 : arm === "log72" ? 72 : arm === "log96" ? 96 : 192} : creek.right + 176 - ${arm === "log96away" ? -96 : arm === "log72" ? 72 : arm === "log96" ? 96 : 192};`);
+      patch(
+        "const log = upstream ? left - 144 : creek.right + 176;",
+        `const log = upstream ? left - 144 + ${arm === "log96away" ? -96 : arm === "log72" ? 72 : arm === "log96" ? 96 : 192} : creek.right + 176 - ${arm === "log96away" ? -96 : arm === "log72" ? 72 : arm === "log96" ? 96 : 192};`,
+      );
 
     // Append a rock to the shared physical terrain list. It participates in
     // placement, contacts, drawing, line casts and the usual obstacle check.
@@ -205,7 +220,9 @@ function transform(source, id) {
       );
   }
   if (id.endsWith("/edition/river.ts")) {
-    after("const underfoot = hit?.collider.parent()?.handle;", `
+    after(
+      "const underfoot = hit?.collider.parent()?.handle;",
+      `
       const log=terrain.path?.solids.find(s=>s.kind==="log");
       const hitPos=hit?.collider.translation();
       if(log && hitPos && Math.abs(hitPos.x-(log.x+log.width/2))<0.1 &&
@@ -216,7 +233,8 @@ function transform(source, id) {
           record.last=raceTick;record.ticks++;record.endX=p.x;
         }
       }
-    `);
+    `,
+    );
   }
   if (shore && id.endsWith("/edition/river.ts")) {
     // travel() sees real grounding and the pre-integration body center. A
@@ -382,9 +400,10 @@ function transform(source, id) {
     if(scene.openingState.props || scene.openingState.parcel || scene.openingState.switch ||
       scene.openingState.snacks || scene.openingState.builds.some(Boolean))throw Error("nonempty opening");`,
   );
-  if(targetTrace) after(
-    "s.direction = direction;",
-    `const observed=scene.racers[s.i].trace;
+  if (targetTrace)
+    after(
+      "s.direction = direction;",
+      `const observed=scene.racers[s.i].trace;
     if(observed){
       const state=[direction,move.jump,down,move.use,move.take,cpuTyping];
       const key=JSON.stringify(state);
@@ -393,11 +412,12 @@ function transform(source, id) {
         scene.racers[s.i].observedControlKey=key;
       }
     }`,
-  );
-  if(targetTrace) after(
-    "const { target, device, goal, aim, route } = cpuTarget(s.i);",
-    "r.cpuObservedTarget=[goal.x,goal.y,aim,route];",
-  );
+    );
+  if (targetTrace)
+    after(
+      "const { target, device, goal, aim, route } = cpuTarget(s.i);",
+      "r.cpuObservedTarget=[goal.x,goal.y,aim,route];",
+    );
   after(
     'receive(s.i, ["buildCrossing", turn(), draft.phrase]);',
     `Object.assign(draft.observation,{submitted:ticks,accepted:own.length>count});
@@ -445,19 +465,28 @@ function transform(source, id) {
 }
 function verify(rows, room) {
   assert(rows.length && rows.length <= 6);
-  for (const [i,r] of rows.entries()) {
-    assert.equal(r.room,room);
-    assert.equal(r.turn,i+1);
-    assert.equal(r.profile,room*6+i);
-    assert.deepEqual(r.openingState,{props:0,parcel:false,switch:false,snacks:0,builds:[0,0,0,0,0,0]});
-    assert.equal(r.racers.length,6);
-    if(r.censored) {assert.equal(r.ticks,censor);assert.equal(i+1,rows.length);}
-    for(const p of r.racers) {
-      if(p.finish===null) assert(r.censored);
-      else assert(p.finish<=r.ticks && p.assists>=3);
+  for (const [i, r] of rows.entries()) {
+    assert.equal(r.room, room);
+    assert.equal(r.turn, i + 1);
+    assert.equal(r.profile, room * 6 + i);
+    assert.deepEqual(r.openingState, {
+      props: 0,
+      parcel: false,
+      switch: false,
+      snacks: 0,
+      builds: [0, 0, 0, 0, 0, 0],
+    });
+    assert.equal(r.racers.length, 6);
+    if (r.censored) {
+      assert.equal(r.ticks, censor);
+      assert.equal(i + 1, rows.length);
+    }
+    for (const p of r.racers) {
+      if (p.finish === null) assert(r.censored);
+      else assert(p.finish <= r.ticks && p.assists >= 3);
     }
   }
-  assert(rows.length===6 || rows.at(-1).censored);
+  assert(rows.length === 6 || rows.at(-1).censored);
 }
 const config = {
   build: { outDir: `test-results/initial/${port}`, emptyOutDir: true },
@@ -494,7 +523,10 @@ async function run(room) {
     await page.addInitScript((seed) => (globalThis.demoRoom = seed), room);
     await page.goto(server.resolvedUrls.local[0]);
     await page.click("#demo");
-    timer = setTimeout(() => fail(Error(`observer timeout ${room}`)), Number(process.env.DEMO_TIMEOUT ?? 120000));
+    timer = setTimeout(
+      () => fail(Error(`observer timeout ${room}`)),
+      Number(process.env.DEMO_TIMEOUT ?? 120000),
+    );
     await done;
     verify(rows, room);
     const bytes = gzipSync(JSON.stringify({ room, arm, rows }));

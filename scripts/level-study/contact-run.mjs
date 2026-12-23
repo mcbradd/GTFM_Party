@@ -55,8 +55,8 @@ assert.equal(old.at(-1).type, "complete");
 // First-loop pilot-01/02 and pilot-03 room IDs, plus the preflight QA
 // fixtures. Do not require the local pilot archives to replay this draw.
 const pilots = [
-  0, 16374, 17195, 31003, 7840, 15136, 37852, 11562, 41800, 28998, 17237, 13260, 3,
-  7568, 32204, 39729, 39375, 22895, 40815, 33019, 19622, 48438, 25492, 44399, 48437, 33956, 18857,
+  0, 16374, 17195, 31003, 7840, 15136, 37852, 11562, 41800, 28998, 17237, 13260, 3, 7568, 32204,
+  39729, 39375, 22895, 40815, 33019, 19622, 48438, 25492, 44399, 48437, 33956, 18857,
 ];
 const exclude = [
   ...new Set([...pilots, ...old.filter((e) => e.type === "level").map((e) => e.room)]),
