@@ -12,6 +12,8 @@ Before hosting, **Dev panel** lets the host set a map seed or change item sharin
 
 In **Explore**, open **Fieldbook** to pick a challenge from eight settlements. **Attempt challenge** opens the original course. **Studio library** offers templates, saved scenes and JSON files. **Index** compares two phrases and lets you pin words. Try the cork and log in **Guide** or take a **Community** answer into Studio. Answers stay on this device. No message is posted.
 
+In **Studio library**, choose **Export progress** for a private JSON file. **Preview progress file** checks a transfer without changing your saves. This is separate from importing one Studio scene. Export includes saved scenes, pinned words, settings, answers and archived times. A transfer cannot award a win or rejoin a room.
+
 **Atlas route** offers The Long Estuary, The Hanging Line and The Night Exchange. Choose before opening Studio for a practice course and its supplies. Race guests may vote while waiting for P1. Automatic casts no vote. The highest count wins, with P1 breaking a tie when their choice is among the leaders. A replay or an explicit map seed takes priority.
 
 Choose **Home** to leave an unavailable room or **Try again** to edit its code. Use **Rejoin this seat** after a dropped connection. If P1 closes the room, ask for a fresh code.

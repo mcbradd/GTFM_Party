@@ -15,7 +15,7 @@ function description({ kind, key, raw }: TransferRecord) {
   const value = JSON.parse(raw);
   switch (kind) {
     case "proof":
-      return `${key.slice(-3)} · ${value.length} saved · Best ${(Math.min(...value) / 120).toFixed(3)}s`;
+      return `${key.slice(-3)} · ${value.length} saved · Best ${(value[0] / 120).toFixed(3)}s`;
     case "reply":
       return `${key.split("reply").at(-1)} · ${value}`;
     case "scene":
