@@ -170,3 +170,29 @@ test("K01 a 24 m/s mobile prop cannot pass through a 2 mm solid between two 60 H
     field.dispose();
   }
 });
+
+test("K01 wide solids give vertical support without drift and a 42° tangent remains clear", async () => {
+  await initMatter();
+  const before = { x: 66, y: -0.1, angle: 0, vx: 0, vy: 0, spin: 0 };
+  const deck = { id: 1, width: 140, height: 0.2, sensor: false, before, after: before };
+  const start = { x: 1 / 120, y: 0.615 };
+  const probe = sweep(start, { x: 0, y: -0.1 }, [deck]);
+  assert(
+    Math.abs(probe.x - start.x) < 1e-8 && Math.abs(probe.y - start.y) < 1e-8,
+    "deck probe drifted",
+  );
+  assert.equal(probe.hits[0].ny, 1);
+  const angle = (42 * Math.PI) / 180;
+  const pose = { ...before, x: 0, angle };
+  const slope = { ...deck, width: 16, before: pose, after: pose };
+  const c = Math.cos(angle),
+    s = Math.sin(angle);
+  const tangent = { x: (5 * c) / 60, y: (5 * s) / 60 };
+  for (let i = -120; i <= 120; i++) {
+    const x = i / 30;
+    const position = { x, y: 0.18 + (0.435 + x * s) / c };
+    assert.deepEqual(sweep(position, tangent, [slope]).hits, []);
+    const hit = sweep(position, { x: 0, y: -0.02 }, [slope]).hits[0];
+    assert(hit && Math.abs(hit.ny - c) < 1e-6 && Math.abs(hit.nx + s) < 1e-6);
+  }
+});

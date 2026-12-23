@@ -8,3 +8,9 @@ export function observeTyping(source: string) {
     "$&\n$1(scene.draws ??= []).push({seat:s.i,phrase,eligible,x:Math.round(p.x),y:Math.round(p.y),tick:ticks,wpm:speeds[s.i],due:drafts[s.i].due,corrections:timing.corrections});",
   );
 }
+
+export function controlMapDraw(source: string) {
+  const signature = /^function drawMapSeed\(current\?: number\) \{$/gm;
+  assert.equal(source.match(signature)?.length ?? 0, 1, "Expected exactly one authority draw");
+  return source.replace(signature, "$& return globalThis.sampleProfile++;");
+}
