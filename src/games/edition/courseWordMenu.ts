@@ -53,7 +53,9 @@ export function courseWordMenu(
   function highlight(index: number) {
     if (!options.length) return;
     active = (index + options.length) % options.length;
-    options.forEach((button, i) => button.setAttribute("aria-selected", String(i === active)));
+    options.forEach((button, i) => {
+      button.setAttribute("aria-selected", String(i === active));
+    });
     input.setAttribute("aria-activedescendant", options[active].id);
     options[active].scrollIntoView({ block: "nearest", inline: "nearest" });
   }
