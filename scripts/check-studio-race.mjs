@@ -33,6 +33,17 @@ try {
     assert.ok(await room.locator("form").isHidden(), action);
     assert.match(await room.innerText(), /Connecting/);
   }
+  for (const code of ["", "0012"]) {
+    await page.goto(new URL(`?online&action=watch&code=${code}`, site).href);
+    await room.getByText(/Enter the six letters/).waitFor();
+    await page.locator("#soloRace").click();
+    assert.match(
+      await page.locator("h1").textContent(),
+      /P1$/,
+      "Invalid Watch left Solo spectating",
+    );
+    await page.locator("#raceScores").waitFor();
+  }
   for (const direct of [false, true]) {
     await page.goto(direct ? new URL("?online&action=demo", site).href : site.href);
     if (!direct) {
