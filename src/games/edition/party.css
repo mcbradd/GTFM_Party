@@ -5,7 +5,9 @@ body {
   margin: 0;
   background: #102636;
   color: #fff8df;
-  font: 600 clamp(12px, 1.6vw, 17px) "Nunito Sans", sans-serif;
+  font:
+    600 clamp(12px, 1.6vw, 17px) "Nunito Sans",
+    sans-serif;
 }
 main {
   isolation: isolate;
@@ -40,7 +42,8 @@ time,
 strong {
   font:
     400 clamp(18px, 3vw, 34px) "Lilita One",
-    "Nunito Sans", sans-serif;
+    "Nunito Sans",
+    sans-serif;
   letter-spacing: 1px;
   margin: 4px 0;
 }
@@ -205,7 +208,9 @@ p {
   display: none;
 }
 #wheel strong {
-  font: 600 0.8em "Nunito Sans", sans-serif;
+  font:
+    600 0.8em "Nunito Sans",
+    sans-serif;
   letter-spacing: normal;
 }
 nav {
@@ -501,7 +506,8 @@ main:has(.touching) > p {
   margin: 0;
   font:
     2em "Lilita One",
-    "Nunito Sans", sans-serif;
+    "Nunito Sans",
+    sans-serif;
   letter-spacing: 1px;
 }
 #raceRoom input {
@@ -609,7 +615,9 @@ nav[hidden] {
   font-weight: 900;
 }
 .play-surface time {
-  font: 800 clamp(15px, 2.2vw, 25px) "Nunito Sans", sans-serif;
+  font:
+    800 clamp(15px, 2.2vw, 25px) "Nunito Sans",
+    sans-serif;
   font-variant-numeric: tabular-nums;
 }
 .play-surface input[aria-invalid="true"] {
@@ -698,14 +706,18 @@ nav[hidden] {
   white-space: nowrap;
 }
 .sandbox header strong span {
-  font: 700 0.58em "Nunito Sans", sans-serif;
+  font:
+    700 0.58em "Nunito Sans",
+    sans-serif;
   letter-spacing: normal;
   text-transform: uppercase;
   vertical-align: 0.15em;
 }
 #sandboxCode {
   color: #ffd66a;
-  font: 900 0.94em "Nunito Sans", sans-serif;
+  font:
+    900 0.94em "Nunito Sans",
+    sans-serif;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.08em;
 }
