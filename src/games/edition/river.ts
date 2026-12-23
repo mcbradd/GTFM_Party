@@ -4184,7 +4184,13 @@ export function river(
     const use = (role: Tool) => applyTool(r, seat, role);
     const inChannel = (x > terrain.near && x < terrain.far) ||
       (creek && x > creek.left && x < creek.right);
-    if (direction && inChannel && y > lip - 32) {
+    // Stow buoyant gear at the downstream bank. Otherwise it suspends
+    // racers above the riverbed where a normal push-off is impossible.
+    const shore = creek && x > creek.left && x < creek.right
+      ? (direction > 0 ? creek.right - x : x - creek.left)
+      : (direction > 0 ? terrain.far - x : x - terrain.near);
+    const landing = !land && shore < 70;
+    if (direction && inChannel && y > lip - 32 && !landing) {
       const t = ++r.strokes;
       if (use("surf")) {
         vy = Math.min(vy, (water - 34 - y) * 8);
@@ -4205,7 +4211,7 @@ export function river(
           if (grounded && vy > -20) vy = -262;
         }
       }
-    } else if (grounded && direction && !r.layer) {
+    } else if (grounded && direction && !r.layer && !inChannel) {
       r.momentum = Math.min(120, r.momentum + 1);
       if (use("roll")) vx += direction * r.momentum * 0.65;
       if (r.momentum % 30 < 12 && use("stride")) vx += direction * 108;
