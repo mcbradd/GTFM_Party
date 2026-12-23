@@ -9,6 +9,7 @@ import {
   generateTerrain,
   isCourseProfile,
 } from "../src/games/edition/terrain.ts";
+import { flightKits, raceDrive } from "./studio/raceDrive.ts";
 
 const site = new URL(process.env.LIVE_URL || "https://mcbradd.github.io/GTFM_Party/");
 async function releaseAt(site) {
@@ -92,7 +93,7 @@ async function buildCrossing(p, phrase, selection) {
 
 const starts = ["equip wheel", "equip sail", "equip bike", "equip skis", "equip shoe", "equip car"];
 const gear = ["equip paddle", "equip swimsuit", "equip boat", "equip board", "equip mask", "equip tube"];
-const kits = ["equip gloves", "equip steps", "equip jetpack", "equip fan", "equip wing", "equip balloon"];
+const kits = flightKits.map((word) => `equip ${word}`);
 
 async function blocked(p, phrase, messages) {
   const input = p.getByLabel("Your crossing");
@@ -327,6 +328,7 @@ try {
   const draws = [];
   const records = [];
 
+  const powered = new Set();
   let firstCourse;
   let firstTerrain;
   let announced;
@@ -361,10 +363,8 @@ try {
     // credit, then follow its own directions for the parcel and the flag.
     const progress = await all(async (p, j) => {
       if (j === sitOut) return 0;
-      let up = false;
-      let sideways = "";
+      const drive = raceDrive(p.keyboard, flightKits[j], layout[3]);
       let solved = 0;
-      let needsBell = layout[3];
       let goal = "";
       const deadline = Date.now() + 95000;
       try {
@@ -381,35 +381,18 @@ try {
             if (solved < 3) assert.ok(goal.includes("Next " + land.challenges[solved].kind), goal);
           }
           if (goal.includes("You finished")) break;
-          const ring = goal.includes("Use a switch") && goal.includes("Activate");
-          const side = ring ? "" : goal.includes("←") ? "a" : "d";
-          if (side !== sideways) {
-            if (sideways) await p.keyboard.up(sideways);
-            if (side) await p.keyboard.down(side);
-            sideways = side;
-          }
-          // The bell stays solid after activation. Jump over it when
-          // this racer receives credit, even if a rival rings it again.
-          const clearBell = needsBell && !goal.includes("Use a switch");
-          if (clearBell) needsBell = false;
-          const rise = clearBell || /↑ (Swim|Climb|Jump|Push|Fly|Grip)/.test(goal);
-          if (rise !== up) {
-            if (rise) await p.keyboard.down("w");
-            else await p.keyboard.up("w");
-            up = rise;
-          }
-          if (ring && !goal.includes("Wait")) await p.keyboard.press("e", { delay: 95 });
+          await drive.steer(goal);
           await p.waitForTimeout(65);
         }
         assert.ok(Date.now() < deadline, "Round did not end");
         console.log("P" + (j + 1), goal);
-        return solved;
+        if (drive.flew) powered.add(j);
+        return { solved, flew: drive.flew };
       } catch (e) {
         console.error("seed", field.seed, "P" + (j+1), goal, await p.innerText("section"));
         throw e;
       } finally {
-        if (sideways) await p.keyboard.up(sideways);
-        if (up) await p.keyboard.up("w");
+        await drive.release();
       }
     });
     await all(async (p) => {
@@ -471,7 +454,8 @@ try {
     times.forEach((t, j) => {
       if (!Number.isFinite(t)) return;
       assert.ok(t <= 2 * first + 0.001, "Outside the first finisher's window");
-      assert.equal(progress[j], 3, "Missing personal uses for P" + (j + 1));
+      assert.ok(progress[j].flew, `P${j + 1} finished without personal flight`);
+      assert.equal(progress[j].solved, 3, "Missing personal uses for P" + (j + 1));
       const rank = 1 + times.filter(other => other < t).length;
       assert.ok(cards[j].includes("#" + rank + " "), cards[j]);
     });
@@ -487,6 +471,7 @@ try {
     console.log(records.at(-1));
     if (round < 6) await host.click("#go");
   }
+  assert.equal(powered.size, 6, "Every seat must operate its own powered flight kit");
   assert.ok(draws.some((seed, i) => seed !== draws[0] + i), "Sequential seeds: " + draws);
   const report = agree(await all((p) => copy(p, "Copy match")), "Export disagreement");
   assert.ok(report.startsWith(product + " " + sha.slice(0, 7) + " · Online · Finish times"));

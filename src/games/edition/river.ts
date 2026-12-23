@@ -4,7 +4,7 @@ import { createEcology } from "./ecology";
 import { groundY } from "./landform";
 import { discharge, thermalStep } from "./placement";
 import { impacts } from "./impacts";
-import { toolNames, highTools, gripTools, flightTools, slot, type Tool } from "./raceTools";
+import { toolNames, highTools, flightTools, slot, type Tool } from "./raceTools";
 import R from "@dimforge/rapier2d-deterministic-compat";
 import {
   cablePoint,
@@ -26,7 +26,7 @@ import { distributePower } from "./power";
 import { glowReaches, plateHeight } from "./sensors";
 import {
   bank, bedDepth, type CourseGeneration, currentCourseGeneration, gap, generateTerrain,
-  gravity, jumpSpeed, recoverySpeed, stepHeight, trailLength, water,
+  gravity, jumpSpeed, recoverySpeed, trailLength, water,
 } from "./terrain";
 
 export { bank, gap, gravity, jumpSpeed, water };
@@ -564,6 +564,7 @@ export function river(
       groups,
       layer: 0,
       jumpBuffer: 0,
+      jumpHeld: false,
       bankFooting: false,
       ascending: false,
       descending: false,
@@ -1368,6 +1369,7 @@ export function river(
       }
     }
   }
+  let jumpHeld = false;
   let grace = 0,
     launchCooldown = 0,
     launchDrift = 0,
@@ -1632,6 +1634,7 @@ export function river(
     hero.setTranslation(start, true);
     world.propagateModifiedBodyPositionsToColliders();
     hero.setLinvel({ x: 0, y: 0 }, true);
+    jumpHeld = false;
     grace = launchCooldown = launchDrift = 0;
     won = false;
   }
@@ -2985,9 +2988,13 @@ export function river(
     const queryGroups = racers.length ? playerGroups : undefined;
     const p = hero.translation(),
       v = hero.linvel();
-    const hit = world.castRay(
+    // A capsule has a 10 px half-segment and a 14 px lower cap.
+    // A ray through its centre can hit a side or a buried obstacle too.
+    // Test the normal and signed separation at the feet before collecting
+    // any step, pad, coyote-time or jump credit from this collider.
+    const floorHit = world.castRayAndGetNormal(
       new R.Ray(p, { x: 0, y: 1 }),
-      27,
+      30,
       true,
       undefined,
       playerGroups,
@@ -2995,6 +3002,10 @@ export function river(
       hero,
       dropping === undefined ? undefined : (shape) => shape.parent()?.handle !== dropping,
     );
+    const hit = floorHit && !floorHit.collider.isSensor() &&
+      -floorHit.normal.y >= Math.cos(42 * Math.PI / 180) &&
+      Math.abs((floorHit.timeOfImpact - 10) * -floorHit.normal.y - 14) <= 0.6
+      ? floorHit : undefined;
     const underfoot = hit?.collider.parent()?.handle;
     const support =
       hit &&
@@ -3012,9 +3023,8 @@ export function river(
       p.x > s.x && p.x < s.x + s.width &&
       Math.abs(p.y + hit.timeOfImpact - groundY(land, p.x)) < 1);
     const grade = incline ? (incline.endY - incline.y) / incline.width : 0;
-    const landing = support?.waterRide
-      ? (v.y - support.body.linvel().y) * world.timestep >= -1
-      : v.y - grade * v.x >= -10;
+    const platform = support?.body.velocityAtPoint({x:p.x,y:p.y+24});
+    const landing = !!hit && (v.y - (platform?.y ?? 0)) - grade * v.x >= -10;
     standing = support && landing ? support : undefined;
     if (direction) facing = Math.sign(direction);
     const carryScale = cargo && pickupWeight(cargo) === "hard" ? hardCarrySpeed : 1;
@@ -3069,12 +3079,13 @@ export function river(
       discharge(support);
       launchCooldown = 30;
       grace = 0;
-    } else if (jump && grace && !hit && !stride) {
+    } else if (jump && landing && !stride) {
+      // One absolute launch speed. Never stack a jump on the step solver.
       vy = -jumpSpeed;
       grace = 0;
-    } else if (hit && (direction || jump || down) && landing && !stride) {
+    } else if (hit && (direction || down) && landing && !stride) {
       // Sample the next tread and keep the capsule clear above and below it.
-      const ahead = { x: p.x + facing * (jump || down ? 26 : 17), y: p.y - 24 };
+      const ahead = { x: p.x + facing * (down ? 26 : 17), y: p.y - 24 };
       const ledge = world.castRay(
         new R.Ray(ahead, { x: 0, y: 1 }),
         99,
@@ -3092,8 +3103,7 @@ export function river(
       if (
         !down &&
         !(incline && ahead.x >= incline.x && ahead.x <= incline.x + incline.width) &&
-        rise > (racers.length && jump ? 17.1 : 0.8) &&
-        rise <= (jump ? stepHeight : 17) + 0.1 &&
+        !jump && rise > 0.8 && rise <= 17.1 &&
         !(
           cargo &&
           liftedCargo &&
@@ -3128,15 +3138,7 @@ export function river(
       ) {
         if (cargo && liftedCargo) cargo.body.setTranslation(liftedCargo, true);
         hero.setTranslation(lifted, true);
-        if (jump) {
-          direction = facing;
-          stride = 10;
-          grace = 0;
-        }
         vy = 0;
-      } else if (jump && grace) {
-        vy = -jumpSpeed;
-        grace = 0;
       } else if (down && rise < -1) {
         direction = facing;
         stride = 8;
@@ -4188,62 +4190,31 @@ export function river(
     r.body.setLinvel({ x: vx, y: vy }, true);
   }
 
-  // Resolve manual controls against the same faces used by Rapier.
-  // A destroyed tree stops providing a grip on the very next step.
-  function traverse(r: Racer, seat: number, m: { direction: number; vertical?: number; jump: boolean; down: boolean },
+  // Flight is an explicit device control, never an effect of jumping or
+  // touching a wall. Every pilot gets the same thrust over empty space.
+  function traverse(r: Racer, seat: number, m: { fly?: boolean; vertical?: number; jump: boolean; down: boolean },
                     grounded: boolean) {
     if (!land) return;
     const at = r.body.translation(), v = r.body.linvel();
-    const up = (m.vertical ?? 0) < 0 || m.jump;
-    const wall = land.ground.find((p, i, g) => {
-      if (!i || p.x !== g[i-1].x) return false;
-      const sign = Math.sign(g[i-1].y - p.y);
-      const dx = (p.x - at.x) * sign;
-      return dx >= 0 && dx < 26 && (!m.direction || Math.sign(m.direction) === sign) &&
-        at.y + 24 > Math.min(p.y, g[i-1].y) && at.y < Math.max(p.y, g[i-1].y);
-    });
-    const feature = ecology.nodes.find(n => !n.ruined && Math.abs(n.x - at.x) < n.width / 2 + 12 &&
-      at.y + 24 > n.y - n.height + 2 && at.y <= n.y);
     r.swimming = at.x > near && at.x < far && at.y + 24 > water;
     const high = [...r.tools.keys()].find(t => highTools.has(t));
     const worn = high && r.tools.get(high);
     const tool = worn && owns(worn, r) ? worn : undefined;
-    const grip = r.rig && !firesLine(r.rig.name) && owns(r.rig, r) ? r.rig :
-      high && gripTools.has(high) ? tool : undefined;
-    // Use the footing sampled before the jump for the start only. A
-    // continuous hold keeps the same dose after the feet leave the ground.
-    const touching = up && !m.down && (wall || feature);
-    if (!touching || grip) r.chalkGrip = undefined;
-    else if (!r.chalkGrip && r.chalk && (grounded || sandbox) && owns(r.chalk.item, r)) {
-      r.chalkGrip = r.chalk.item;
-      r.chalk = undefined;
-    }
-    const climber = touching && (grip ?? r.chalkGrip);
-    r.gripping = !!climber;
-    function power(item: Prop) {
-      if (launches.get(r)?.item !== item) launches.set(r, { item, at });
-      creditUse(seat, item);
-      r.grace = r.jumpBuffer = 0;
-    }
-    if (climber) {
-      const traction = feature?.coating === "gluey" ? 0.6 : feature?.frost || feature?.coating === "oily" ? 0.76 : 1;
-      const rate = climber === r.rig ? 1.5 : high === "step" ? 1.15 : 1;
-      v.y = -(wall ? 335 : 240) * traction * rate;
-      if (!wall) v.x *= 0.18;
-      power(climber);
-    } else if (r.swimming) {
+    if (r.swimming) {
       const bank = Math.min(at.x - near, far - at.x) < 65;
-      v.y = up ? Math.min(bank ? -345 : -245, v.y) : m.down ? 265 : Math.min(115, v.y);
+      v.y = (m.vertical ?? 0) < 0 ? Math.min(bank ? -345 : -245, v.y) : m.down ? 265 : Math.min(115, v.y);
       if (Math.abs(v.x) <= walkSpeed) v.x *= 0.68;
-    } else if (tool && high && flightTools.has(high) && up && !m.down) {
-      // Lift is controlled in open air too. A nearby wall never resets it.
-      v.y = high === "lift" ? -356 : high === "fan" ? -450 :
-        high === "flap" ? -400 - 170 * Math.cos(raceTick / 5) : -800;
-      power(tool);
-    } else if (m.jump && grounded && tool &&
-        (high === "spring" || high === "vault" || high === "bounce")) {
-      v.y = high === "spring" ? -995 : high === "vault" ? -925 : -840;
-      power(tool);
+    } else if (tool && high && m.fly && !m.down && !m.jump && !r.mode) {
+      if (flightTools.has(high)) {
+        v.y = high === "lift" ? -356 : high === "fan" ? -450 :
+          high === "flap" ? -400 - 170 * Math.cos(raceTick / 5) :
+          high === "rotor" ? -485 : high === "drone" ? -405 : -800;
+      } else if (grounded && (high === "spring" || high === "vault" || high === "bounce")) {
+        v.y = high === "spring" ? -995 : high === "vault" ? -925 : -840;
+      } else return;
+      if (launches.get(r)?.item !== tool) launches.set(r, { item: tool, at });
+      applyTool(r, seat, high);
+      r.grace = r.jumpBuffer = 0;
     }
     r.body.setLinvel(v, true);
   }
@@ -4366,7 +4337,8 @@ export function river(
     return true;
   }
   function race(
-    inputs: readonly {
+    commands: readonly {
+      fly?: boolean;
       cpuTyping?: boolean;
       direction: number;
       vertical?: number;
@@ -4382,6 +4354,14 @@ export function river(
       requestedItem?: Prop;
     }[],
   ) {
+    // The simulation is also fed by replays and bots. A held command
+    // cannot replenish a jump buffer on every tick, even on landing.
+    const inputs = commands.map((command, i) => {
+      const r = racers[i];
+      const jump = command.jump && !r.jumpHeld;
+      r.jumpHeld = command.jump;
+      return jump === command.jump ? command : {...command, jump};
+    });
     // A deliberate cycle takes priority. Otherwise keep the displayed
     // target if still reachable, never substitute its nearest neighbour.
     const missed: string[] = [];
@@ -4558,7 +4538,8 @@ export function river(
         return;
       }
       const jump = m.jump || r.jumpBuffer > 0;
-      const rope = jump && !m.direction && !r.cargo && !r.tether ? ropeAt(at, r) : undefined;
+      const operate = land ? m.use : jump;
+      const rope = operate && !m.direction && !r.cargo && !r.tether ? ropeAt(at, r) : undefined;
       const launch = ascend(r, i, m.direction, jump && (at.y < bank - 140 || !rope),
         m.down || m.dropPressed, (m.vertical ?? 0) < 0 && !rope);
       if (launch === true) return;
@@ -4569,7 +4550,7 @@ export function river(
       }
       const pos = r.body.translation();
       if ((sky || land) && !waitForLanding && !r.tether && !r.mode && !r.cargo && !r.layer &&
-          !m.down && !m.dropPressed && jump && r.grace && (land || pos.y + 24 > terrain.base + 5)) {
+          !m.down && !m.dropPressed && operate && r.grace && (land || pos.y + 24 > terrain.base + 5)) {
         const tool = r.rig;
         if (rope && !m.direction) {
           if (launchReady(r, pos)) r.tether = { ...rope, ticks: 0 };
@@ -4763,7 +4744,7 @@ export function river(
       }
       // A ground or late ledge jump always gets priority over stored fuel.
       if (r.exhaust) r.exhaust--;
-      if (m.jump && !grounded && !r.grace && !r.stride && r.fuel.length) {
+      if (m.use && !m.jump && grounded && !r.stride && !r.target && r.fuel.length) {
         const thrust = r.fuel.pop()!;
         r.powered = true;
         const v = r.body.linvel();
@@ -5472,6 +5453,8 @@ export function river(
       }
       if (inWater) floatBody(prop, y);
     }
+    const pressed = jump && !jumpHeld;
+    jumpHeld = jump;
     if (hero.isFixed()) return advance();
     ({ grace, launchCooldown, launchDrift, standing, dropping, facing, stride } = drive(
       hero,
@@ -5479,7 +5462,7 @@ export function river(
       playerGroups,
       { grace, launchCooldown, launchDrift, standing, dropping, facing, stride },
       direction,
-      jump,
+      pressed,
       down,
       dropPressed,
     ));

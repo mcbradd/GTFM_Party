@@ -1,0 +1,50 @@
+import assert from "node:assert/strict";
+import type { Keyboard } from "playwright";
+
+export const flightKits = ["helicopter", "drone", "jetpack", "fan", "wing", "balloon"];
+
+// Each client reads its own HUD. A held Use powers flight, while ringing
+// the bell requires an actual press after releasing any powered gear.
+export function raceDrive(
+  keys: Pick<Keyboard, "up" | "down" | "press">,
+  kit: string,
+  needsBell = false,
+) {
+  assert(flightKits.includes(kit), kit);
+  let flew = false;
+  const held = new Set<string>();
+  async function hold(...wanted: string[]) {
+    for (const key of held)
+      if (!wanted.includes(key)) {
+        await keys.up(key);
+        held.delete(key);
+      }
+    for (const key of wanted)
+      if (key && !held.has(key)) {
+        await keys.down(key);
+        held.add(key);
+      }
+  }
+  return {
+    get flew() {
+      return flew;
+    },
+    release: () => hold(),
+    async steer(goal: string) {
+      assert.doesNotMatch(goal, /↑ (?:Climb|Grip|Fly)|Hold ↑ to climb/i);
+      const fly = goal.match(/[←→] \+ E Fly with (\w+)/i);
+      if (fly) assert.equal(fly[1].toLowerCase(), kit, goal);
+      const bell = goal.includes("Use a switch");
+      const ring = bell && goal.includes("Activate");
+      // A solid bell can still block us after another racer activates it.
+      const clearBell = needsBell && !bell;
+      needsBell = bell;
+      const side = ring ? "" : goal.includes("←") ? "a" : "d";
+      const up = clearBell || /↑ (Swim|Jump|Push)/.test(goal);
+      const power = !!fly && !ring;
+      await hold(side, power ? "e" : up ? "w" : "");
+      if (power) flew = true;
+      if (ring && !goal.includes("Wait")) await keys.press("e", { delay: 95 });
+    },
+  };
+}

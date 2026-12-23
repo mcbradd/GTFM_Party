@@ -26,7 +26,7 @@ function checkArc(s,run,dir,hold=false){
  const y=base[i]-p(r).y;
  const vy=r.body.linvel().y;
  peak[i]=Math.max(peak[i],y);
- if(vy<prior[i]-300){
+ if(vy<-300&&vy<prior[i]-300){
   assert(y<4.5,`P${i+1} accelerated in air at height ${y}`);
   launches[i]++;
  }
@@ -48,7 +48,7 @@ try{
   run(170,()=>({direction:1}));
   checkArc(scene,run,1);
  });
- for(const kit of [["equip gloves","equip steps","climbing chalk","equip jetpack","equip fan","equip wing"],["equip helicopter","equip drone","equip balloon","equip pole","equip ball","equip spring"]]){
+ for(const kit of [["climbing chalk"],["equip gloves","equip steps","equip wheel","equip jetpack","equip fan","equip wing"],["equip helicopter","equip drone","equip balloon","equip pole","equip ball"],["equip spring"]]){
   race((s,run)=>{
    kit.forEach((word,i)=>assert(s.buildCrossing(i,word,false),word));
    run(170,()=>({direction:1}));

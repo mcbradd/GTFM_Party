@@ -1,5 +1,5 @@
 import { preference } from "./raceChoices";
-import { firesLine, highTools, flightTools, gripTools, slot, type Tool } from "./raceTools";
+import { firesLine, highTools, flightTools, slot, type Tool } from "./raceTools";
 import { crossingPiece, type river } from "./river";
 import { creationWords } from "./words";
 
@@ -63,7 +63,7 @@ function objective(scene: Race, seat: number) {
 
 export function landscapeMove(scene: Race, seat: number, prior: Buttons, ticks: number) {
   const r = scene.racers[seat];
-  const move = { direction: 0, up: false, down: false, use: false, take: false, nextDevice: false };
+  const move = { direction: 0, fly: false, up: false, down: false, use: false, take: false, nextDevice: false };
   const own = scene.buildsBySeat[seat];
   if (r.finished || !own.length) return move;
   // A bell, a cliff or a long drop can follow the grid. Reserve enough
@@ -87,7 +87,8 @@ export function landscapeMove(scene: Race, seat: number, prior: Buttons, ticks: 
   const grounded = r.grace && Math.abs(velocity.y) < 16;
   const reach = target && distance < 44 && height > 35;
   const stuck = move.direction && prior.direction === move.direction && Math.abs(velocity.x) < 10;
-  if (wall || swimming) move.up = true;
+  if (swimming) move.up = true;
+  else if (wall) move.fly = true;
   else if (grounded && !prior.up && (reach || (stuck && !inside))) move.up = true;
   return move;
 }
@@ -102,19 +103,18 @@ function suggestion(scene: Race, seat: number) {
   }
 }
 
-export function landscapeHint(scene: Race, seat: number, controls: Pick<Buttons, "up">) {
+export function landscapeHint(scene: Race, seat: number, controls: Pick<Buttons, "up">, action = "E") {
   const r = scene.racers[seat];
   const { device, direction, dx, height, swimming, wall, target, inside, pending } = objective(scene, seat);
   const arrow = direction < 0 ? "←" : "→";
   if (r.tether) return r.tether.hit ? "Climbing rope" : "Firing " + r.tether.tool.word;
   if (r.tieGround) return r.cargo?.item.binding ? "Tie the free end" : "Tie here";
-  if (!r.cargo && scene.ropeAt(r.body.translation(), r)) return "Stop + ↑ Climb rope";
-  if (r.rig && firesLine(r.rig.name) && (inside === "cliff" || wall)) return "Face wall · Stop + ↑ Fire";
+  if (!r.cargo && scene.ropeAt(r.body.translation(), r)) return "Stop + " + action + " Ride rope";
+  if (r.rig && firesLine(r.rig.name) && (inside === "cliff" || wall)) return "Face wall · Stop + " + action + " Fire";
   const high = [...r.tools.keys()].find(t => highTools.has(t));
-  const canGrip = (r.rig && !firesLine(r.rig.name)) || (high && gripTools.has(high)) || r.chalk || r.chalkGrip;
+  const pilot = high && flightTools.has(high);
   if (wall && !swimming) {
-    if (canGrip) return arrow + " + ↑ Climb with " + (r.rig ?? r.chalk?.item ?? r.chalkGrip ?? r.tools.get(high!))!.word;
-    if (high && flightTools.has(high)) return arrow + " + ↑ Fly with " + r.tools.get(high)!.word;
+    if (pilot) return arrow + " + " + action + " Fly with " + r.tools.get(high)!.word;
     const kit = preference(scene.terrain.seed, "face").find(word =>
       !scene.words.conflicts(creationWords(crossingPiece(word)!, word)).length);
     return kit ? "Wall · Try " + kit : "Wall · Build a way up";
@@ -143,8 +143,8 @@ export function landscapeHint(scene: Race, seat: number, controls: Pick<Buttons,
     at.y > n.y - n.height && at.y < n.y);
   if (near) {
     if (near.burn) return arrow + " Fire spreads · Try water";
-    if (!canGrip) return arrow + (near.kind === "tree" ? " Tree · Needs climbing gear" : " Walk through · Gear for roof");
-    return arrow + (near.kind === "tree" ? " Hold ↑ to climb tree" : " Walk through · Hold ↑ for roof");
+    if (pilot) return arrow + " Pass below · " + action + " for roof";
+    return arrow + (near.kind === "tree" ? " Pass tree" : " Walk through");
   }
   return arrow + " " + Math.round(Math.abs(dx));
 }

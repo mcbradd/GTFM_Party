@@ -53,12 +53,12 @@ try {
         assert.ok(race.buildCrossing(seat, "equip " + word, shared), word);
         race.race(race.racers.map(() => idle));
       };
-      for (const word of ["balloon", "steps", "gloves", "jetpack", "wing", "fan"]) equip(0, word);
+      for (const word of ["balloon", "drone", "helicopter", "jetpack", "wing", "fan"]) equip(0, word);
       for (const word of ["boat", "paddle", "mask", "tube", "board"]) equip(1, word);
       assert.equal(race.buildCrossing(1, "equip fins", shared), false, "Split every viable route");
       equip(0, "fins");
       equip(0, "wheel");
-      assert.equal(race.buildCrossing(0, "equip spring", shared), false, "Removed the last climbing route");
+      assert.equal(race.buildCrossing(0, "equip spring", shared), false, "Removed the last flight route");
       const prior = race.racers.map(() => ({ ...idle, up: false }));
       for (let t = 0; t < 60 / race.dt && !race.racers[0].finished; t++) {
         const last = prior[0];
