@@ -46,20 +46,21 @@ Type an item in **Your crossing** and press Enter or **Build**. Create as often 
 
 * **Hill** — Build momentum with `equip wheel` or `equip bike`. Loose balls roll downhill.
 * **Lake** — Hold Up to swim and Down to dive. Try `equip swimsuit`, a bridge, a boat or a launch from the shore.
-* **Cliff** — Create your own climbing aid such as `equip gloves`, `equip steps` or an `ice axe`. Try `climbing chalk` for a single push from the ground or set up your own rope. You can also fly with `equip fan`. Springs and pole vaults need solid footing. Jumping against a wall gives no extra lift.
+* **Cliff** — Type `equip jetpack` or `equip fan`. Release Jump and Down, then hold **Use** (E by default) to fly. Steer over the edge and release **Use** to coast toward the landing. If the button names a nearby device, move clear of it first. For a launch from solid ground, try `equip spring` or `equip pole` and press **Use**.
 
-Walk through houses or land on a roof from above. Trees and buildings give no free grip. Fire can spread from a tree to a house and bring a roof down. Try water before it spreads or glue to repair the damage. A change in the scenery can affect everyone.
+Walk through houses or land on a roof from above. You cannot climb walls, trees, buildings or ladders. Gloves, chalk and wearable steps give no grip. Fire can spread from a tree to a house and bring a roof down. Try water before it spreads or glue to repair the damage. A change in the scenery can affect everyone.
 
 An accepted build reserves its words and movement families for the round. A different color or plural won’t free a claimed word. If a rival has a bike, try a wheel. Rejected builds cost nothing. The next round starts fresh.
 
 Open **Map seed** during a network race to see the shared item policy and whether the host locked the map for the match. Changing a saved preference in another tab only affects a later room.
 
-In **Dev panel**, P1 can set **Items built by racers** before hosting. With **All players**, a bridge can carry others. **Creator only** keeps personal builds private. In both cases, build your own climbing equipment. Another racer’s route never earns you a solution.
+In **Dev panel**, P1 can set **Items built by racers** before hosting. With **All players**, a bridge can carry others. **Creator only** keeps personal builds private. Another racer’s route never earns you a solution.
 
 ### Controls and camera
 
-* Move with WASD, the arrow keys or a thumbstick that appears where you touch on the left. Drag farther to run. Tap **Jump** on the right or press Up, W or Space to jump. Down or S drops through a platform.
-* Use E to activate, F to grab or drop and Q to cycle cargo. Click a nearby switch name or press R to cycle targets. Shift+R goes back.
+* Steer with A/D, Left/Right or the thumbstick that appears where you touch on the left. Drag farther to run. Down or S drops through a platform.
+* Tap **Jump** on the right or press W, Up or Space for one jump. Release and press again after landing on a floor or walkable slope. Holding or tapping Jump in the air adds no height. Vertical and near-vertical surfaces cannot start or reset a jump.
+* Press E for **Use**, F to grab or drop and Q to cycle cargo. Click a nearby switch name or press R to cycle targets. Shift+R goes back.
 * Your camera follows your racer. Pinch or scroll to zoom. Drag empty space on the right to pan. Outside the word box, I/J/K/L pan, + and - zoom and 0 resets. On a controller use the right stick to pan and Y/B to zoom.
 
 In Demo, three dots mean a CPU racer is typing. Its controls are idle while it types, but gravity and moving platforms still affect it. **Built** marks a new creation. **Using** means the racer is operating an existing tool.
@@ -98,17 +99,17 @@ Place a `red lever` near the start and a `red linked moving walkway` across the 
 
 Build `a red castle with a blue gate and a yellow lock`. The yellow lock accepts a yellow key or master key. A yellow lever can control it remotely. Without a separate lock color, `a red castle with a locked blue gate` takes a blue key. Try `a green treasure chest with a blue padlock` for an individual reward.
 
-Put a route behind an entrance. Try `a hotel with an elevator behind a locked red door`, `a castle with a gate guarding the stairs` or `a tower with handholds behind a locked front door`. Attach a parcel to the roof. Open the entrance to reveal **Climb** or **Ride lift**. Everyone can use the open route.
+Put a route behind an entrance. Try `a hotel with an elevator behind a locked red door`. Attach a parcel to the roof and open the entrance to reveal **Ride lift**.
 
 Try `a hotel with a door that needs a red key and an elevator`. Attach a parcel to the roof and choose **Require switch**. Build `a key for the hotel's red door`. If another racer unlocks it first, tap **Ride lift** and then **Lock** beside **Exit** to earn your own gate credit. On a keyboard, use **E** to board and **F** to operate the lock.
 
-Try `a blue castle with a locked gate and spiral stairs` with a `blue key card` nearby, or `a hotel with a door and an express elevator`. Attach a parcel to the roof. Open the entrance, then tap **Climb** or **Ride lift**. Everyone can use the open route. With **Require switch**, each racer must operate the gate. While inside, use the button beside **Exit** or press F. A locked gate still needs a matching key.
+Try `a hotel with a door and an express elevator`. Attach a parcel to the roof. Open the entrance, then tap **Ride lift**. Everyone can use the open route. With **Require switch**, each racer must operate the gate. While inside, use the button beside **Exit** or press F. A locked gate still needs a matching key.
 
 Build `a blue castle with a locked gate`, `a locked hotel` or `a house with a door I can open`. The ground floor opens for everyone and the roof stays solid. Place a matching key nearby and choose **Require switch** to make each racer operate the lock. A `gatehouse` comes with a gate. It waits to close until everyone clears the opening.
 
 Place a `gate`, `sliding door` or `portcullis` across a route. Tap **Open** or **Close** nearby (E on foot, F while driving). Choose **Require switch** to count operating a gate. A gate marked **WAIT** closes once the opening is clear. For a remote entrance, place a `blue locked gate` with a `blue lever` or `blue pressure plate`. A matching control takes priority over keys. A `linked gate` also accepts manual operation when it has no matching control.
 
-Try `time` for a conveyor, `idea` for a spring, `problem` for a slippery obstacle or `price` for a coin that each racer can collect. Words for concepts show a sign on their course piece. Descriptive words like `excellent` print a raised label for more grip. Combine categories with `excellent old bridge`. A physical adjective changes its matching trait, as in `quick car` or `strong crate`.
+Try `time` for a conveyor, `idea` for a spring, `problem` for a slippery obstacle or `price` for a coin that each racer can collect. Words for concepts show a sign on their course piece. Descriptive words like `excellent` print a raised label. Combine categories with `excellent old bridge`. A physical adjective changes its matching trait, as in `quick car` or `strong crate`.
 
 Make a scavenger hunt with `a soccer ball I can collect`, `collectible sunflower` and `collectable toy car`. Choose **Require cards** and tap again to increase the number needed. Each racer can run through a card or tap **Collect** in reach. Only the maker places cards. The card you get from `collectible key` shows a picture of a key. Use `key` or `keycard` for a working key.
 
@@ -122,9 +123,9 @@ Place a `gold coin` and a `ruby` and choose **Require treasures** twice to requi
 
 Open `a lunchbox with a sandwich and coffee`, `a picnic basket with an apple and a soda` or `a crate of energy drinks` for a speed boost. Each racer can open the container once. It counts as one treasure. Caffeinated drinks give a longer boost. A lunchbox or picnic basket comes with a sandwich unless you specify its contents.
 
-Try `a chest with a fast jetpack and a light parachute`. Each opener gets a stronger boost and a slower descent. For a shorter hop and a quicker landing, use `a chest with a slow jetpack and a heavy parachute`. A `box of caffeinated apples` gives a longer sprint than a `box of apples`.
+A `box of caffeinated apples` gives a longer sprint than a `box of apples`.
 
-Place `a chest containing a jetpack and wings`. Tap **Open**, jump, then jump again in midair for a boost. The wings open as you descend. The chest contains one set of equipment. Try `rocket boots in a box`, `a safe with a red lock and a jetpack and a blue key` or `a crate containing a parachute`. With `a crate with a parachute`, the crate itself floats down.
+Try `a crate containing a parachute`. Tap **Open** to take the gear. With `a crate with a parachute`, the crate itself floats down.
 
 Name the lock when building a key. Try `a key for the red safe`, `a keycard that opens the blue door` or `keys for red and blue gates`. The lock’s color takes priority over the object's color. A `key that opens any safe` gives you a master key.
 
@@ -174,25 +175,17 @@ Try `a horse and a pony with saddles and wings each` or `a box and a chair with 
 
 For an airborne route, try `a rug I can fly for each player` or `a bike and a flying blanket for each racer`. Tap **Drive** to board the flying fabric. Drag diagonally to gain height while moving forward. Tap **Exit** to drop from it.
 
-Try `a tiny car and a ramp for each racer`. Place the car just left of the start and the ramp on the quay to the right, with its low end at ground level. Tap **Drive** and steer right up the slope. On foot, tap **Climb** beside the ramp. If both actions are in reach, use **Next action** to choose.
+Try `a tiny car and a ramp for each racer`. Place the car just left of the start and the ramp on the quay to the right, with its low end at ground level. Tap **Drive** and steer right up the slope. On foot, use E beside a shallow ramp and walk right. If both actions are in reach, use **Next action** to choose.
 
 Try `a zip line across the river` or `a long zip wire for each racer`. Place the left end just above the start. Both posts need solid ground and riders need room to hang underneath. Choose **Add parcel** and tap the wire to put the checkpoint at the right end. Tap **Zip** to travel right. Hold Right to speed up, Down to brake or Left to return. Tap **Exit** to drop, even over water. Each racer has a separate handle. Try `fast zipline` or `slow aerial runway` in **Your crossing**.
 
-For a downhill challenge, place a `playground slide`, `water slide` or `ice slide` and tap **Add parcel**, then tap the slide. Tap **Slide**, hold Up to climb to the parcel and release to slide back down. Hold Down to accelerate or tap **Exit** to step off. Try `a slow slide for each racer` or build a `fast slide` in **Your crossing**. Each racer controls their own descent.
+For a downhill challenge, place a `playground slide`, `water slide` or `ice slide` and tap **Add parcel**, then tap the slide. Start at the high end and tap **Slide** to descend. Hold Down to accelerate or tap **Exit** to step off. Try `a slow slide for each racer` or build a `fast slide` in **Your crossing**. Each racer controls their own descent.
 
-For a climbing challenge, try `stairs for each racer`, `a tree for each player` or `a boulder for everyone`. Each racer can climb, pause and step off independently. These routes stay fixed. Choose **Add parcel** and tap the route to put one checkpoint at the top. Each racer must reach it. Try `stone stairs for each racer` or `a fixed ladder each`. For separate portable ladders, place the parcel on a shared ledge instead. Tap **Exit** partway up to let go.
-
-Try `a short floating plank for each racer`. Place it above the middle of the channel. Run and jump onto it, then jump again to reach the far bank. Each copy drifts under its own load. Try `a log for each racer` for a shorter landing or `a bridge for each racer` for a fixed crossing. Maker placements don’t count toward the three different items each racer must build and use.
-
-Try `a metal ladder` on the bank. Racers can push it along the ground and climb it together. It stays upright and sinks in water. For separate fixed routes, try `stone stairs for each racer` or `a metal climbing wall for everyone`.
+Try `a short floating plank for each racer`. Place it above the middle of the channel. Run and jump onto it, land and jump from the plank to reach the far bank. Each copy drifts under its own load. Try `a log for each racer` for a shorter landing or `a bridge for each racer` for a fixed crossing. Maker placements don’t count toward the three different items each racer must build and use.
 
 Type `a crate for each racer` to give everyone a separate crate to carry at its normal weight. Small solid objects such as boxes, barrels and chairs work too. A plain `crate` placed without that request stays fixed on the shared course.
 
-Try `a ladder and a light crate for each racer`. Place the ladder to the left of the start and the crate to the right. Everyone can carry either object. The ladder is portable by default, so the word `light` is still available for the crate.
-
-Type `a ladder for each racer` to give everyone a separate portable ladder. **Grab** it, walk to a ledge, stop and **Drop** it. Tap **Climb** and drag up. **Exit** halfway up lets you fall. Leave enough headroom to lift it. Try `a rescue ladder for each racer` for extra reach. A plain `ladder` stays fixed. Use `a ladder I can carry` for one shared ladder or type `portable ladder` during the race for your own.
-
-Move close to an object to light up its action on the lower right. Tap **Drive** beside a car and steer left or right. Cars, buses, trucks and bikes wait for a driver. For moving traffic, place a `driverless car`, `self-driving truck` or `moving bus`. Speed and direction words such as `fast` or `left` also start the vehicle. Tap **Climb** beside a ladder, tree, boulder or stairs and drag up or down. Release the stick to hold your place. Tap **Exit** to let go, even halfway up a ladder. On a keyboard, E enters and exits. Several players can climb together. A vehicle has one driver. If several players activate it on the same tick, the closest gets the seat. An equal closest tie leaves it open.
+Move close to an object to light up its action on the lower right. Tap **Drive** beside a car and steer left or right. Cars, buses, trucks and bikes wait for a driver. For moving traffic, place a `driverless car`, `self-driving truck` or `moving bus`. Speed and direction words such as `fast` or `left` also start the vehicle. On a keyboard, E enters and exits. A vehicle has one driver. If several players activate it on the same tick, the closest gets the seat. An equal closest tie leaves it open.
 
 Try `a delivery truck and a package for each racer`. Place the truck near the start and the box within reach. **Grab** the box, tap **Drive** to load it and steer. **Exit** puts the box back in your hands. Tap **Drop** to deliver it. If the load is too large, it stays in your hands. If there’s no room to unload, drive to a clear spot and try again.
 
@@ -202,39 +195,27 @@ During a race, build a `tiny light crate` beside you and tap **Grab**. Build a `
 
 Try `a tiny crate and a triggered freight elevator for each racer`. Place the crate just left of the start and the lift on the right. Choose **Require switch**. Tap **Grab**, **Ride lift**, then **Start**. Tap **Exit** to step off with the crate. Each racer earns switch credit by operating the shared motor. A lift you build during the race still counts only toward your personal builds.
 
-Try `give everyone a triggered lift`, `a triggered escalator for each racer` or `a hotel with a triggered elevator for each racer`. For the escalator, tap **Climb**, then **Start**. The motor is shared. A lift wired to a lever always shares that circuit.
+Try `give everyone a triggered lift`, `a triggered escalator for each racer` or `a hotel with a triggered elevator for each racer`. For the escalator, board with E, then tap **Start**. The motor is shared. A lift wired to a lever always shares that circuit.
 
 Place an `elevator` and attach a parcel to it. Tap **Ride lift** near the bottom to go up automatically or near the top to go down. Push Up or Down at a landing to change direction. Tap **Exit** at a landing to step off, or midair to fall. Everyone rides one platform. Call it with **Ride lift** if it is at the other end. Try a slower, wider `freight lift` or a taller, faster `express elevator`. On a freight or cargo lift, **Grab** a light crate before boarding. Keep the side carrying the load clear. At the roof, tap **Exit**, then **Drop** to set the crate on a pressure plate beside the shaft. The crate holds the plate down, but each racer must still land on it to earn checkpoint credit. Passenger and express lifts release cargo on boarding.
 
 Try `a hotel with a gate and a fast elevator`. Tap **Open**, then **Ride lift**. Push Down at the roof to return to the lobby. For a slower trip with cargo, try `a tower with a slow freight lift`.
 
-Name the destination in your build. Try `a ladder to the roof of a building`, `a tower with stairs to the top` or `an elevator to the roof of a hotel`. Each route and its support use one build. Choose **Add parcel** and tap the building to put a checkpoint at the landing.
+Name the destination in your build. Try `an elevator to the roof of a hotel`. Each route and its support use one build. Choose **Add parcel** and tap the building to put a checkpoint at the landing.
 
 Type `a hotel with an elevator`, `a skyscraper with an express lift` or `an office building with a freight lift`. The lift runs from the ground to the roof and counts as part of the same build. Attach a parcel to the building and tap **Ride lift**. The platform must reach a landing before reversing.
 
 Try `a police station with a jail door`, `a hospital with an express elevator` or `a bank with a locked blue vault door`. Use a `blue key` to open the vault door. Turn on **Require switch** if every racer must operate it. A `train station` comes with stairs. Using a `railway station` afterward counts as the same item.
 
-Type `school`, `hospital` or `bank` to build a staircase to the roof. Tap **Climb** and move up, then tap **Exit** at the top. Try `a school with a ramp` to change the route. For a short platform, type `school sign`. Older shared courses keep the original signs. A `school` and a `school building` count as the same item.
+For a short platform, type `school sign`. Older shared courses keep the original signs. A `school` and a `school building` count as the same item.
 
-A `fire station` has a pole to the roof. A `fire tower` has a ladder. Try `a fire station with a locked blue fire exit` and a `blue key`. Unlock the entrance, tap **Climb** and move up or down. To change the route, try `a firehouse with spiral stairs` or `a fire station with an express elevator`. Use `a fire station on fire` if you want flames.
+Try `a fire station with an express elevator` to reach the roof. Use `a fire station on fire` if you want flames.
 
-Climb a `glacier`, `sand dune` or `mountain with a rope`. A `snowy mountain` has a slippery summit. Try `an active volcano`. Climb to the rim and tap **Exit** to launch. A `dormant volcano` stays cool. Place a `fire hose` nearby. Tap **Next action** if needed, then **Spray** to cool a shared volcano for everyone.
+A `snowy mountain` has a slippery summit. Try `an active volcano`. A `dormant volcano` stays cool. Place a `fire hose` nearby. Tap **Next action** if needed, then **Spray** to cool a shared volcano for everyone.
 
-Try `a castle with a spiral staircase`. Climb around the central post to the parcel on the roof. A `tower with a fire escape` gives everyone a straight climb. A `hotel with a service elevator` lets each player call a lift.
+One racer can build `a castle with stairs` while another builds `a hotel with an escalator`. These attachments count separately. Asking for `moving stairs` after someone used an escalator still counts as a repeat.
 
-One racer can build `a castle with stairs` while another builds `a hotel with an escalator`. These attachments count separately. Asking for `moving stairs` after someone used an escalator still counts as a repeat. The same rule lets a ladder, a climbing rope and a cargo net coexist on different buildings.
-
-Build `a castle with stairs`, `a house with steps` or `a building with a ramp`. The route and its support count as one build. Tap **Climb** and move right or up to ascend, left or down to return. Attach a parcel to put it at the upper landing. Each racer can reach it independently.
-
-Build a `bouncy ladder` or `a glowing wall with a ladder`. Tap **Climb** or press E to board. Use **Stop** or **Start** beside **Exit** (F on a keyboard) to switch the effect for everyone. With **Require switch**, each racer needs their own switch press. Tap **Exit** halfway up to fall. Landing on top of a powered bouncy ladder still launches you.
-
-Try `a castle with a climbing rope`, `a wall with a cargo net`, `a cliff with vines`, `a tower with scaffolding` or `a building with a fire pole`. Everyone can climb at once. Attach a parcel and each racer must reach the top to collect it.
-
-Type `a wall with a ladder`, `a building with a rope ladder` or `a tall crate with a ladder I can climb`. The ladder runs straight up the middle. The support and ladder count as one build. Attach a parcel to the top for a shared climb.
-
-Attach a parcel to a `treehouse` or a `chain-link fence`. Tap **Climb** and push up, then tap **Exit** at the top. Everyone can climb at once, and each racer must reach the parcel. Try `a tree fort I can climb up and down`, `a fence I can climb over` or `a rock I can scale`. An `unclimbable fence` blocks climbing. A gate opens instead.
-
-Build a rooftop route with a `brick wall`, `castle`, `clock tower` or `skyscraper`. Approach either side, tap **Climb** and follow the gold handholds upward. Tap **Exit** at the top to stand on the roof. Let go halfway to fall. All six racers can climb together. An `unclimbable castle` keeps its roof but loses the handholds.
+On shallow `stairs` or a `ramp`, press E to board. Walk right to go up or left to go down. Press **Exit** at the landing. Up and Jump do not move you along the steps. For a steep rise, try an `elevator`.
 
 Try a `campfire`, `unlit torch` or `blue fire pit` within reach of the start. Turn on **Require switch**. Each racer can tap **Light** or **Put out** for credit. Simultaneous taps change the fire once and count for everyone who tapped. Spraying a lit campfire by hand also counts. Keep the fire itself within reach so the next racer can relight it. Automatic vehicle spray earns no switch credit. Use `collectible fire` for a card.
 
@@ -242,7 +223,7 @@ Place a `fire extinguisher` below a `burning crate`. Stand near the extinguisher
 
 Place a `fire truck` near a `burning crate`. Tap **Drive** and steer within range. The hose sprays automatically when the path is clear. A `rescue boat` or `fire helicopter` works on water or in the air. A shared vehicle puts out fires on the course. In **Creator only**, a personal vehicle only puts out fires on your own builds. Tap **Exit** to stop driving.
 
-Facing a wall? Build `stairs`, a `ramp` or an `escalator` in **Your crossing**. If the wall blocks access, the game tries the other side of your racer. Tap **Climb**, move up, then tap **Exit** at the landing and drag diagonally up and forward to jump onto the wall. During **Ready**, placement uses the common starting point.
+Facing a wall? Build an `escalator` in **Your crossing**. If the wall blocks access, the game tries the other side of your racer. Press E to board, let the motor carry you, then tap **Exit** at the landing. During **Ready**, placement uses the common starting point.
 
 At the fallen log, try building `a couch with a steering wheel` or `a tiger with a saddle`. If the log blocks boarding, look behind you. The game tries the other side when you can reach it. Tap **Drive** or **Ride** to take control. Watercraft without wheels still launch at the shore.
 
@@ -252,15 +233,15 @@ Give a `couch` a steering wheel by typing `a couch with a steering wheel`. Tap *
 
 Try `a couch I can drive`, `a floating log I can steer` or `a bed I can fly`. A drivable land object gets wheels. These creations wait for a driver unless you add a speed or direction. A plain `hot air balloon` gives a short lift. With `a hot air balloon I can pilot`, tap **Drive** and steer the basket in both directions. Tap **Exit** to drop from it. A `bed that flies` moves on its own.
 
-Build a `spaceship`, `space shuttle`, `lunar lander` or `a rocket I can fly`. Tap **Drive** near the cockpit and drag diagonally to take off. Release the stick to hover. Tap **Exit** to drop onto a platform. A plain `rocket` or `model rocket` gives you one midair boost.
+Build a `spaceship`, `space shuttle`, `lunar lander` or `a rocket I can fly`. Tap **Drive** near the cockpit and drag diagonally to take off. Release the stick to hover. Tap **Exit** to drop onto a platform.
 
-Try a `slow car`, `car` and `fast car` on the same straightaway. The speed word still applies when you take the wheel. A `slow helicopter` makes fine adjustments easier, while a `fast helicopter` climbs and flies forward faster.
+Try a `slow car`, `car` and `fast car` on the same straightaway. The speed word still applies when you take the wheel. A `slow helicopter` makes fine adjustments easier, while a `fast helicopter` gains altitude and moves forward faster.
 
-Place a `helicopter` beside the start. Tap **Drive**, drag diagonally to climb and fly forward, then tap **Exit** to drop. Planes and helicopters hover until boarded. A `speedboat` waits with its motor off but still drifts with the current. For moving obstacles try a `moving plane` or `self-propelled speedboat`.
+Place a `helicopter` beside the start. Tap **Drive**, drag diagonally to fly up and forward, then tap **Exit** to drop. Planes and helicopters hover until boarded. A `speedboat` waits with its motor off but still drifts with the current. For moving obstacles try a `moving plane` or `self-propelled speedboat`.
 
 Describe the route in **Course piece** or **Your crossing**. Try `a car that drives on water`, `a boat I can drive on land` or `a truck that can dive`. Combine actions with `a red crate that can drive on land and water and jump`.
 
-Build an `amphibious car`, a `duck boat` or a `boat with wheels` beside you. Tap **Drive** and keep steering across the river to climb the opposite bank. Try `amphibious crate` to give an ordinary crate wheels and buoyancy. An `underwater car` can also dive. Surface before driving ashore.
+Build an `amphibious car`, a `duck boat` or a `boat with wheels` beside you. Tap **Drive** and keep steering across the river to drive onto the opposite bank. Try `amphibious crate` to give an ordinary crate wheels and buoyancy. An `underwater car` can also dive. Surface before driving ashore.
 
 Build a `submarine`, `submersible` or `diving speedboat` over the water beyond the quay step. Tap **Drive**. Push down to dive, release to hold depth and push up to surface. Tap **Exit** at the bank. Try a `tiny submarine` to slip beneath a `tiny floating crate`. A full-size hull needs more clearance. Each racer can build and pilot a separate sub. A shared sub has one seat.
 
@@ -278,9 +259,7 @@ Try a `race horse` for speed, a `show jumper` for higher fences or a heavy `draf
 
 Place a **parked horse** before a low obstacle. Tap **Ride**, then drag up and forward in one motion to jump. Return the stick to horizontal before the next jump. You can also tap **Jump** or press Up. A **parked pogo stick** or **parked jumping car** works too. A **hopping crate** jumps on its own. Add **rideable** to take control of its jumps.
 
-While climbing, riding or driving, **Exit** stays available. The **Grab** button changes to the nearby action, such as **Play** beside a bell or **Eat** beside an apple. Press **F** on a keyboard. Use **Next action** or **R** to choose between targets. Only players who use a switch get credit, even when everyone can hear it.
-
-Try a **magic beanstalk**, **scaffolding** or **climbing wall** for a vertical route. As maker, place a fixed ladder through a one-way ledge. Everyone can climb it and step off at different heights. Shared climbs leave each racer’s three personal item credits unchanged. A **scaffold plank** is a horizontal deck. Add **climbable** to a wall or crate to make a way up, or **unclimbable** to a ladder to block that route.
+While riding or driving, **Exit** stays available. The **Grab** button changes to the nearby action, such as **Play** beside a bell or **Eat** beside an apple. Press **F** on a keyboard. Use **Next action** or **R** to choose between targets. Only players who use a switch get credit, even when everyone can hear it.
 
 On touchscreens, hold on the course to magnify your aim. A check means the placement fits. Slide outside the course and release to cancel.
 
@@ -304,7 +283,7 @@ If the game doesn’t recognize a word, choose a suggestion or edit the highligh
 
 Build a `plank`, then build a `soccer ball`. Use **Grab** to carry it over the bridge and **Drop** to let it roll. With **All players**, anyone can grab the ball. One player holds it at a time. Heavy items such as a `bowling ball` need a push.
 
-Build a `plank` and a `hamster ball`. Tap **Ride** to climb inside, roll with the stick and drag diagonally up to jump. Tap **Exit** to step out. Try a `giant zorb` or a `rideable tire`. Loose balls also work with other builds. Drop a `basketball` onto a `moving walkway` or hang a `steel ball` under a magnet.
+Build a `plank` and a `hamster ball`. Tap **Ride** to get inside, roll with the stick and drag diagonally up to jump. Tap **Exit** to step out. Try a `giant zorb` or a `rideable tire`. Loose balls also work with other builds. Drop a `basketball` onto a `moving walkway` or hang a `steel ball` under a magnet.
 
 Place a `lifting magnet` high over the middle of the river. Build a `metal crate` below it, then a `plank`. The magnet lifts the crate clear of the bridge. Jump beside the magnet and tap **Stop** to drop the crate or **Start** to lift it again. A `loose wooden crate` falls through the same field. Your magnet pulls loose metal on the same layer. In **Creator only** it pulls only your own builds.
 
@@ -312,21 +291,21 @@ Build an `updraft` or `vertical wind tunnel`. Run to the river, then jump forwar
 
 Build `a red hotel with a blue linked elevator` and add a `blue lever`. The lever starts or pauses all six platforms. Each rider can choose Up or Down independently, even while paused. With no matching switch, riders can use Start or Stop beside Exit. Try `a hotel with a triggered slow freight elevator` for a cargo challenge. With Require switch, boarding alone gives no switch credit.
 
-Try `a red hotel with a blue linked escalator` and a `blue lever`. Flip the lever to start the stairs for everyone. A red lever matches the building paint but cannot start the blue stairs. Each racer can choose Climb or Exit independently. On a gated building the switch controls the entrance, so match the gate or lock color instead.
+Try `a red hotel with a blue linked escalator` and a `blue lever`. Flip the lever to start the stairs for everyone. A red lever matches the building paint but cannot start the blue stairs. Each racer can board or exit independently. On a gated building the switch controls the entrance, so match the gate or lock color instead.
 
-Build `a hotel with a slow escalator`. Tap **Climb** and release the stick to ride. **Stop** pauses the steps for everyone. **Start** restarts them. Try `a tower with a down escalator` and walk up against the steps. In `a hotel with a gate and an escalator`, tap **Open** before **Climb**. The second button controls the gate while you ride.
+Build `a hotel with a slow escalator`. Press E and release the stick to ride. **Stop** pauses the steps for everyone. **Start** restarts them. In `a hotel with a gate and an escalator`, tap **Open** before boarding. The second button controls the gate while you ride.
 
-For a checkpoint at the upper landing, place `wide stairs`, a `ramp` or an `escalator`. Choose **Add parcel** and tap the slope. Each racer can collect the parcel by climbing to the top. Tap **Exit** there to stand on the landing.
+For a checkpoint at the upper landing, place an `escalator`. Choose **Add parcel** and tap the slope. Each racer can collect the parcel by riding to the top. Tap **Exit** there to stand on the landing.
 
-Tap **Climb** (E) to board an `escalator`. Release the stick to ride, walk against the steps to reverse direction or tap **Exit** (E) to step off. Use **Start** or **Stop** (F) while aboard. Try a `down escalator` or `fast moving stairs`. For a switch challenge, place a `triggered escalator` and select **Require switch**. One press moves everyone aboard, but each racer must operate the motor for their own credit.
+Press E to board an `escalator`. Release the stick to ride or tap **Exit** (E) to step off. Use **Start** or **Stop** (F) while aboard. Try a `down escalator` or `fast moving stairs`. For a switch challenge, place a `triggered escalator` and select **Require switch**. One press moves everyone aboard, but each racer must operate the motor for their own credit.
 
 Build a `moving walkway` and walk onto it. Lift your thumb to let the belt carry you. Tap **Stop** or **Start** nearby, or press **E**. A `triggered moving walkway` waits for you to start it. Try a `fast moving sidewalk` or a `left conveying plank` with a `loose crate`. Your belt moves shared objects by default and never counts toward the maker’s switch objective.
 
-Build a `short floating plank` and then a `floating crate` during the countdown. Jump diagonally from the bank onto the crate, lift your thumb, then jump again toward the far side. Your pieces support each other. On its own, a `drifting crate` follows the current and a `swimming crate` turns back at the banks.
+Build a `short floating plank` and then a `floating crate` during the countdown. Jump diagonally from the bank onto the crate, land on it, then jump toward the far side. Your pieces support each other. On its own, a `drifting crate` follows the current and a `swimming crate` turns back at the banks.
 
 Try a `trampoline` in the middle of the river. Run to the edge and jump onto it. Keep moving forward as it launches you to the far bank. Build a `loose crate` above it to launch the crate instead. For a platform that jumps on its own, try a `short hopping floating plank`. Jump onto it, then push diagonally up toward the far bank as it rises. Your own spring surfaces cannot satisfy the maker’s switch objective.
 
-Build a `jetpack` or `rocket boots` and tap **Equip**. Run toward the edge, jump and tap **Jump** again in midair for one boost. With `wings`, a `parachute` or even a `parachuting crate`, tap **Pack** and jump from the edge to glide until landing. Hold Down to dive. A `balloon` lifts you briefly. Steer toward the far bank as you tap **Lift**. Run into your own gear to equip it. Use the action button to take another player’s shared gear. Each personal pickup is single-use and takes one build. Your own food gives you speed. Only the maker’s snacks count toward a collection goal.
+With `wings`, a `parachute` or even a `parachuting crate`, tap **Pack** and jump from the edge to glide until landing. Hold Down to dive. A `balloon` lifts you briefly. Steer toward the far bank as you tap **Lift**. Run into your own gear to equip it. Use the action button to take another player’s shared gear. Each personal pickup is single-use and takes one build. Your own food gives you speed. Only the maker’s snacks count toward a collection goal.
 
 Try an `eagle`, `pterodactyl`, `giant owl` or `a pig with wings`. Tap **Ride**, fly over the flag and steer down until your mount lands on the top deck. A flyover alone earns no credit.
 
@@ -334,15 +313,7 @@ Build a `helicopter`, `flying car`, `magic carpet`, `dragon` or `rideable flying
 
 Build a `kayak`, `raft` or `jet ski`, run to the edge of the quay and tap **Drive**. Steer across the water. Tap **Exit** against the far bank to step ashore. To cross by road, build a `plank` and a `car`, `bicycle` or `horse`. Tap **Drive** or **Ride** beside it. Shared bridges support every racer’s vehicle.
 
-Try a `rocket car`, `rocket bike`, `rocket boat` or `rocket-powered truck`. Tap **Drive** and steer to accelerate. A `rocket skateboard` keeps its **Ride** action and jump. Tap **Exit** to step off. A `jetpack` or a `rocket` gives you a midair jump.
-
-Build a `ramp` or `spiral staircase` and tap **Climb**. Drag up or right to climb and down or left to descend. Let go of the stick to pause. Tap **Exit** to step off. Try a `tall ladder` or `tall beanstalk`. To rig a rope at the starting quay, tie one end at your feet and carry the other up the rock behind you.
-
-Try a `tall cedar tree` beside the starting bank. Climb to the top, tap **Exit**, then jump diagonally toward the nearest ledge. For personal builds, `cedar` and `cedar tree` count once together. A `spruce tree` earns a separate credit when you use it.
-
-Build `a wall with handholds` or `a rock with handholds and footholds`. Tap **Climb** and drag up to follow the grips. For a straight climb try `a tower with rungs` or `a rope ladder attached to a building`. Tap **Exit** halfway up to let go and fall.
-
-Try a `ladder`, `stairs`, `tree`, `boulder` or `climbable crate` on the far bank. Shared climbs can carry all six racers at once. Tap **Climb** or press E, move up until your feet clear the next ledge, then tap **Exit** or press E again to land. During countdown, your climb starts beside the common starting point. Personal climbs need a fixed support.
+Try a `rocket car`, `rocket bike`, `rocket boat` or `rocket-powered truck`. Tap **Drive** and steer to accelerate. A `rocket skateboard` keeps its **Ride** action and jump. Tap **Exit** to step off.
 
 Run across, then jump through the **Sluice**, **Wheel deck** and **Flume** in order. Landing moves you one layer back. Down drops you toward the layer in front. Objects on other layers appear faded. If you miss the crossing, wade left and jump from the marked step to the quay. The clock keeps running and you keep your pickups.
 
@@ -371,8 +342,6 @@ Place food such as an apple, pizza and a carrot. Choose **Require snacks** or cl
 Choose **Require switch** (maker gamepad RT) with a switchable device on the course. Each runner must start or stop any device before reaching the flag. Simultaneous presses count for everyone who pressed. A splash keeps credit. If there is a parcel, collect it in either order with the switch. Each seat shows its next goal.
 
 Try a shared switch. Type `triggered conveying plank` and place it across the water level with the banks. Start the race and use **E**, **Enter** or **gamepad X** when your seat shows **Start A**. Every runner on the belt gets the boost. Switch it off before a rival catches up. Simultaneous presses change the device once.
-
-Place a `tiny light ladder` to let racers carry it to a new spot. **Drop** it before anyone can climb. **Grab** becomes available again when the last climber steps off. If someone tries to grab it on the same tick another player starts climbing, the climber gets to use it.
 
 For a portable switch, place a `light triggered bell` on the bridge. **Grab** (F) carries or drops the bell. **Switch** (E) rings or silences it. Other players within reach can switch it even while you carry it. If the maker requires a switch, each player must press it themselves. A sunken required switch returns to an open spot on the starting bank.
 
