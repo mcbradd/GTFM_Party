@@ -1,5 +1,7 @@
 import { courseHash, type RaceLayout } from "../../games/edition/raceLink";
-import { preservesCourse } from "../../games/edition/savedCourse";
+import { bank } from "../../games/edition/river";
+import { preservesCourse, validCourse } from "../../games/edition/savedCourse";
+import { coursePiece } from "../../games/edition/words";
 
 export const settlements = [
   "Millwater",
@@ -84,4 +86,53 @@ export function verifiesCommission(actual: string, station: number, variant: num
     actual.startsWith("#race=7.") &&
     preservesCourse(actual, task.hash)
   );
+}
+
+export function importedCourse(value: unknown) {
+  if (
+    !value ||
+    typeof value !== "object" ||
+    !("seed" in value) ||
+    !Number.isSafeInteger(value.seed) ||
+    !("variant" in value) ||
+    typeof value.variant !== "number" ||
+    !Number.isInteger(value.variant) ||
+    value.variant < 0 ||
+    value.variant > 5 ||
+    !("pieces" in value) ||
+    !Array.isArray(value.pieces) ||
+    value.pieces.length > 6
+  )
+    return;
+  const originalSeed = Number(value.seed);
+  const profile = (((originalSeed % 65536) + 65536) % 65536) * 6 + value.variant;
+  const pieces: RaceLayout[2] = [];
+  for (const [index, piece] of value.pieces.entries()) {
+    if (typeof piece?.phrase !== "string" || piece.phrase.length > 128) continue;
+    const idea = coursePiece(piece.phrase);
+    if (!idea) continue;
+    const x = 185 + 100 * (index % 2);
+    const y = bank - idea.h / 2 - 8 - 104 * Math.floor(index / 2);
+    const candidate = [...pieces, [idea.name, x, y]] as RaceLayout[2];
+    if (validCourse(courseHash([profile, null, candidate], false, 0, 7)))
+      pieces.push(candidate[candidate.length - 1]);
+  }
+  if (value.pieces.length && !pieces.length) return;
+  return {
+    hash: courseHash([profile, null, pieces], false, 0, 7),
+    migrated: pieces.length,
+    original: value.pieces.length,
+  };
+}
+
+export function trialPhrase(phrase: string) {
+  const idea = coursePiece(phrase);
+  if (!idea) return "";
+  // Preserve the original trial spot when it fits. A broad piece such as
+  // the log needs more space to clear the shared spawn on the same bank.
+  for (const x of [220, 265]) {
+    const trial = courseHash([6, null, [[idea.name, x, bank - idea.h / 2 - 6]]], false, 0, 7);
+    if (validCourse(trial)) return trial;
+  }
+  return "";
 }
