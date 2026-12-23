@@ -135,7 +135,7 @@ test("G06a the same match, next epoch, committed cursor and entire agreed roster
     {},
     [...vote, "token"],
     vote.slice(1),
-    [...vote].fill(null),
+    Array(vote.length).fill(null),
     ballot(1, 1, { ...confirmed, members: [1, 1, 2, 3, 4, 0] }),
     ballot(1, 1, { ...confirmed, epoch: 40 }),
     ballot(1, 1, { ...confirmed, epoch: 42 }),
@@ -229,4 +229,66 @@ test("G06a malformed membership, checkpoints, clocks and overflowing epochs cann
   ])
     assert(!raceElection(state, wire(1, state), lost));
   for (const now of [-1, Infinity, NaN]) assert(!raceElection(confirmed, wire(1), now));
+});
+
+test("G06a all 64 agreed human masks count covered seats and exclude original CPUs", () => {
+  for (let mask = 0; mask < 64; mask++) {
+    const members = seats.map((seat) => (mask & (1 << seat) ? seat + 1 : 0));
+    const humans = seats.filter((seat) => members[seat]);
+    const [authority = 0, ...survivors] = humans;
+    const state = { ...confirmed, authority, members };
+    const majority = Math.floor(humans.length / 2) + 1;
+    for (const seat of seats) {
+      const voter = wire(seat, state);
+      if (!members[seat] || seat === authority) {
+        assert(!raceElection(state, voter, lost));
+        continue;
+      }
+      const candidate = survivors[0];
+      for (const order of [survivors, survivors.toReversed()]) {
+        const box = open(seat, state);
+        let count = 0;
+        let selfVote = false;
+        for (const other of order) {
+          if (other === seat) assert(box.cast(candidate, lost + 2000));
+          else
+            assert(box.receive(wire(other, state), ballot(other, candidate, state), lost + 2000));
+          count++;
+          if (other === candidate) selfVote = true;
+          assert.equal(
+            box.status(lost + 2000).kind,
+            count >= majority && selfVote ? "quorum" : "pending",
+          );
+        }
+        assert.equal(
+          box.install(wire(candidate, state), state.checkpoint, end - 1),
+          survivors.length >= majority,
+        );
+      }
+    }
+  }
+});
+
+test("G06a a three-three partition cannot authorize either side, even with an inactive seat's ballot", () => {
+  const bindings = seats.map((s) => wire(s));
+  for (const group of [
+    [0, 1, 2],
+    [3, 4, 5],
+  ]) {
+    const candidate = group[1];
+    const live = group.filter((s) => s !== confirmed.authority);
+    const ballots = live.map((s) => ballot(s, candidate));
+    for (const seat of live) {
+      const box = open(seat);
+      assert(box.cast(candidate, lost + 2000));
+      for (const [i, peer] of live.entries()) {
+        if (peer !== seat) assert(box.receive(bindings[peer], ballots[i], lost + 2000));
+      }
+      const missing = group.includes(1) ? 5 : 1;
+      const inactive = { ...bindings[missing], controller: 0 };
+      assert(!box.receive(inactive, ballot(missing, candidate), lost + 2000));
+      assert(!box.install(bindings[candidate], confirmed.checkpoint, end - 1));
+      assert.equal(box.status(end).kind, "stopped");
+    }
+  }
 });
