@@ -27,7 +27,7 @@ export function quickFinish(maker: number) {
     capture(tick: number, exits: readonly boolean[]) {
       if (receipt || tick !== next || !Array.isArray(exits) || exits.length !== 6) return false;
       for (let i = 0; i < 6; i++) {
-        if (typeof exits[i] !== "boolean") return false;
+        if (!Object.hasOwn(exits, i) || typeof exits[i] !== "boolean") return false;
       }
       for (let i = 0; i < 6; i++) {
         if (exits[i] && ticks[i] === null) ticks[i] = tick;
