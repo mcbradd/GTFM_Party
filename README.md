@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+581.1** · [498898c](https://github.com/mcbradd/GTFM_Party/commit/498898c54f1cda1c8d4550c6b03a3012ea2b3a84) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51305626677) · Built 2026-12-23T10:08:44.792Z
+Verified **v0.1.2+582.1** · [498854a](https://github.com/mcbradd/GTFM_Party/commit/498854a84ffdb0163f48d1c507f066a9cc9f0dd4) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51309350647) · Built 2026-12-23T10:28:20.163Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
-| 2026-12-23 | [498898c](https://github.com/mcbradd/GTFM_Party/commit/498898c54f1cda1c8d4550c6b03a3012ea2b3a84) | Stop mounted steering from lifting drivers up steep faces and preserve the 42 degree boundary | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [328ae9b](https://github.com/mcbradd/GTFM_Party/commit/328ae9b9c100a4a0c5b29803c465c5ef3b89125e) | Reproduce mounted ascents with a legal 43 degree ramp, a bike and flat controls | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [2dcc0ac](https://github.com/mcbradd/GTFM_Party/commit/2dcc0acb5df758b626a8877b5eabf50a5a0425ff) | Define mounted slope controls and adversarial checks before changing traction | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [fceec5e](https://github.com/mcbradd/GTFM_Party/commit/fceec5e85c56ba35845711e54977f69b47cd2f17) | Catch Jump gear activation, repeated impulses and false climb credit before release | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [1e76d01](https://github.com/mcbradd/GTFM_Party/commit/1e76d011f874be2b11299a761f052b2276b7bde4) | Format initial QA2 tools without changing archive or capture initialization | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [1593485](https://github.com/mcbradd/GTFM_Party/commit/1593485da41182088d39ed1e66fb92596b08abeb) | Run Quick movement and six-rider support regressions before Pages publication | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [ba6a805](https://github.com/mcbradd/GTFM_Party/commit/ba6a80541eaf38999b8fe8e7c4a3b144e9693cc0) | Reject a release missing Quick wall and landing tests | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [b7f1050](https://github.com/mcbradd/GTFM_Party/commit/b7f10508eec44f9b548fc94e45f4cc7bc5634faa) | Require Quick movement regression coverage on every release | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [70f4cb6](https://github.com/mcbradd/GTFM_Party/commit/70f4cb63c5543e5c4f8493c7881d04efb7267262) | Exercise Solo bridge edits, grounded launch and reset through the visible controls | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [f2ac6a0](https://github.com/mcbradd/GTFM_Party/commit/f2ac6a0430ef705ef2a363c9de853d3a9e111ac5) | Fit Classic action row to portrait width without clipping controls (&#35;3 P05g) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
