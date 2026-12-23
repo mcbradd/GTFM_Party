@@ -4,8 +4,8 @@ const groups = {
   land: "roll stride pedal race skate",
   water: "paddle float swim surf dive waterjet ferry",
   fall: "sail glide brake",
-  launch: "bounce spring fan vault lift thrust flap step",
-  grip: "climb",
+  launch: "bounce spring fan vault lift thrust flap rotor drone",
+  grip: "climb step",
   line: "line",
 };
 export function family(role) {
@@ -27,8 +27,19 @@ const projectiles = new Set([
 export const rigRole = (word) => (projectiles.has(word) ? "line" : "climb");
 
 export function toolTrial(g, word, role, seat, shared, scenario) {
-  const s = g.river(undefined, undefined, undefined, g.courseBounds, 0);
   const kind = family(role);
+  // The original cliff, bank, hook and cap are generation 8 geometry.
+  // The current Demo course has open water here. Its walls are exercised by J07.
+  const cliff = ["grip", "line", "launch"].includes(kind);
+  const s = g.river(
+    undefined,
+    undefined,
+    undefined,
+    g.courseBounds,
+    0,
+    false,
+    cliff ? 8 : undefined,
+  );
   const observations = { seat, shared, scenario };
   const checks = [];
   function check(name, expected, actual) {
@@ -99,20 +110,70 @@ export function toolTrial(g, word, role, seat, shared, scenario) {
         check("spent", false, racer.tools.has(role));
       }
     } else {
-      tick(1, { jump: true });
-      observations.first = [sample(racer.body), racer.rising?.tool, credit()];
-      if (scenario === "gap" || scenario === "grace") {
-        check("no air climb", false, !!racer.rising);
-        tick(75);
-        check("ordinary jump", sample(rival.body), sample(racer.body));
-      } else if (scenario === "drop" || scenario === "drift") {
-        check("engage", role, racer.rising?.tool);
-        if (scenario === "drift") {
-          tick(35);
-          for (let i = 0; i < 45 && racer.rising; i++) tick(1, { direction: -1 });
-          check("steer clear", true, racer.body.translation().x < 125);
-        } else tick(1, { down: true });
-        check("stop", true, !racer.rising && racer.body.linvel().y >= 0);
+      let differentAt = null;
+      let activation = false;
+      let apex = 0;
+      let launches = 0;
+      let lastSpeed = observations.start[3];
+      observations.jumpFrames = 0;
+      for (let frame = 1; frame <= 160; frame++) {
+        const jump =
+          frame === 1 ||
+          scenario === "drop" ||
+          (scenario === "drift" && frame <= 60 && frame % 2 === 1);
+        tick(1, {
+          jump,
+          direction: scenario === "drift" && frame > 20 && frame < 60 ? -1 : 0,
+          down: scenario === "drop" && frame === 2,
+        });
+        const body = sample(racer.body);
+        if (body[3] < -g.jumpSpeed * 0.6 && lastSpeed - body[3] > g.jumpSpeed * 0.75) launches++;
+        lastSpeed = body[3];
+        observations.jumpFrames++;
+        if (frame === 1) observations.first = [body, racer.rising?.tool, credit()];
+        if (s.racers.some((r) => r.rising || r.tether || r.gripping || r.chalkGrip) || credit())
+          activation = true;
+        if (
+          differentAt === null &&
+          s.racers.some((r) => sample(r.body).some((v, i) => Math.abs(v - body[i]) > 0.01))
+        )
+          differentAt = frame;
+        apex = Math.max(apex, observations.start[1] - body[1]);
+      }
+      check("no air climb", false, activation);
+      check("ordinary jump", null, differentAt);
+      check("impulses", scenario === "grace" ? 0 : 1, launches);
+      const height = g.jumpSpeed ** 2 / (2 * g.gravity);
+      check(
+        "single jump height",
+        true,
+        scenario === "grace"
+          ? apex < 1
+          : scenario === "drop"
+            ? apex > 3 && apex < 5
+            : Math.abs(apex - height) < 2,
+      );
+      check(
+        "returned to bank",
+        true,
+        s.racers.every((r) => r.grace && Math.abs(r.body.translation().y - g.bank + 24) < 1),
+      );
+      check("jump keeps equipment", true, held(racer));
+      check("jump earns no credit", false, credit());
+      // Re-centre all six after drift. Only the explicit transport input
+      // may operate a shot or powered crossing. Grip tools remain inert.
+      place(188, g.bank - 24);
+      tick(10);
+      tick(1, { fly: true });
+      if (kind === "grip") {
+        tick(120, { fly: true });
+        check(
+          "no grip ascent",
+          true,
+          s.racers.every(
+            (r) => !r.rising && !r.tether && Math.abs(r.body.translation().y - g.bank + 24) < 1,
+          ),
+        );
       } else {
         if (kind === "line") check("shot", true, !!racer.tether);
         else check("engage", role, racer.rising?.tool);
@@ -128,7 +189,7 @@ export function toolTrial(g, word, role, seat, shared, scenario) {
           s.racers.every((r) => r === racer || r.body.translation().y > 200),
         );
         if (kind === "line") {
-          tick(1, { jump: true });
+          tick(1, { fly: true });
           tick(260);
           check(
             "existing rope shared",
@@ -138,12 +199,7 @@ export function toolTrial(g, word, role, seat, shared, scenario) {
         }
       }
     }
-    const delay = /^(piton|ice )/.test(word);
-    check(
-      "creator credit",
-      !["gap", "grace"].includes(scenario) && !(delay && scenario === "drop"),
-      credit(),
-    );
+    check("creator credit", kind !== "grip", credit());
     check(
       "rival credit",
       false,

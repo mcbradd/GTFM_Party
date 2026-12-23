@@ -106,7 +106,11 @@ test("only explicit transport can lift the owner, with no credit for wall gear",
     ]) {
       const trial = toolTrial(g, word, role, seat, true, scenario);
       assert.equal(trial.observations.jumpFrames, 160, word);
-      assert.deepEqual(trial.checks.filter((c) => !c.ok), [], word);
+      assert.deepEqual(
+        trial.checks.filter((c) => !c.ok),
+        [],
+        word,
+      );
     }
   }
 });

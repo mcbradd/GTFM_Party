@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { toolTrial } from "./interactions/tools.mjs";
 import { runtime } from "./item-qa/catalog.mjs";
 import { idle } from "./item-qa/simulation.mjs";
 
@@ -47,6 +48,21 @@ function checkArc(s, run, dir, hold = false) {
   return peak;
 }
 try {
+  for (const [seat, [word, role, action]] of [
+    ["equip gloves", "climb", "drift"],
+    ["rope gun", "line", "normal"],
+    ["ice axe", "climb", "drop"],
+    ["equip steps", "step", "gap"],
+    ["equip drone", "drone", "normal"],
+    ["pitons", "climb", "grace"],
+  ].entries()) {
+    const { checks } = toolTrial(g, word, role, seat, seat % 2 === 1, action);
+    assert.deepEqual(
+      checks.filter((check) => !check.ok),
+      [],
+      word,
+    );
+  }
   const { cpuCourse } = await g.server.ssrLoadModule("/src/games/edition/cpuCourses.ts");
   for (const seed of [242, 243, 244, 146]) {
     const scene = g.river(undefined, undefined, undefined, g.courseBounds, seed);
