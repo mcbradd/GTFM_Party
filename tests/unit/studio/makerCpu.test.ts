@@ -60,7 +60,7 @@ async function make(maker: number, seed: number) {
       }
       if (command) assert.equal(turn.request(maker, tick, time(tick), command), "pending");
     }
-    assert.fail("Maker never committed after " + lastChange);
+    assert.fail(`Maker never committed after ${lastChange}`);
   } finally {
     proof?.dispose();
   }
@@ -176,7 +176,7 @@ test("G26 CPU cover uses inherited allowance, recalculates launch from the actua
         if (withSpring.input.jump) {
           jumpers++;
           assert.equal(normal.input.jump, false);
-          const moved = { ...body, x: body.x - 1.5 };
+          const moved: typeof body = { ...body, x: body.x - 1.5 };
           assert.equal(
             cpuRun(seat, { ...state, edits: [{ stamp: spring, body: moved }] }).input.jump,
             false,
