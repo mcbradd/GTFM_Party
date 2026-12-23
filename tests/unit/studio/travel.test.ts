@@ -43,11 +43,12 @@ test("K02 one press jumps once, releasing cuts upward speed and the air turn is 
   assert.throws(() => travel(held, { ...run, axis: NaN }, floor));
 });
 
-test("K02 six ticks of edge grace and eight of pre-landing input", () => {
+test("J03 no grace after support loss, eight ticks of input can wait for a real landing", () => {
   let off = stand();
   for (let i = 1; i <= 6; i++) {
-    assert.ok(travel(off, leap, []).jumped);
+    assert.equal(travel(off, leap, []).jumped, false);
     off = travel(off, idle, []);
+    assert.equal(off.grace, 0);
   }
   assert.equal(travel(off, leap, []).jumped, false);
   for (const ticks of [7, 8]) {
@@ -80,17 +81,94 @@ test("K02 walk up 42 degrees, refuse steeper inclines and snap only short descen
   assert.ok(!travel(previous, leap, down).support);
 });
 
-test("K02 a reachable lip supports an intentional grip, release or jump, never a sensor or tall wall", () => {
+test("J03 even a reachable lip cannot grant a grip, arrest a fall or rearm Jump", () => {
   const wall = { ...deck(1, -0.9, 2), height: 2 };
   const grab = { ...run, grip: true };
   const rider = { ...startTravel({ x: -0.36, y: -0.25 }), vx: 5, vy: -1 };
   const held = travel(rider, grab, [wall]);
-  assert.equal(held.grip?.id, 1);
-  near(travel(held, { ...idle, grip: true }, [wall]).y, held.y);
-  assert.ok(travel(held, leap, [wall]).jumped);
+  assert.deepEqual(held, travel(rider, run, [wall]));
+  assert.equal(held.grip, undefined);
+  assert.ok(travel(held, { ...idle, grip: true }, [wall]).y < held.y);
+  assert.equal(travel(held, leap, [wall]).jumped, false);
   assert.ok(travel(held, idle, [wall]).y < held.y);
   assert.ok(!travel(rider, grab, [{ ...wall, sensor: true }]).grip);
   assert.ok(!travel({ ...rider, y: -1 }, grab, [wall]).grip);
+});
+
+test("J03 stale supports and forged grip, grace and landing records never supply a jump", () => {
+  const planted = stand();
+  const fake = { id: 1, local: { x: 1, y: 0.1 }, normal: { x: 0, y: 1 } };
+  for (const prev of [
+    { ...planted, y: 2 },
+    { ...planted, support: undefined, grip: fake, y: 2 },
+    { ...planted, support: undefined, grace: 6, y: 2 },
+    { ...planted, support: fake, buffer: 1, held: true, y: 2 },
+  ]) {
+    const next = travel(prev, { ...leap, grip: true }, floor);
+    assert(!next.jumped && !next.grip && !next.support && next.y < prev.y);
+  }
+  assert(!travel(planted, leap, [{ ...deck(), sensor: true }]).jumped);
+  const tilting = deck();
+  tilting.after = { ...tilting.before, angle: Math.PI / 4 };
+  assert(!travel(planted, leap, [tilting]).jumped);
+  for (const direction of [-1, 1]) {
+    const slope = (degrees: number) => (direction * degrees * Math.PI) / 180;
+    for (const degrees of [42, 43, 75, 88]) {
+      const angle = slope(degrees);
+      const start = { x: 0, y: 0.18 + 0.435 / Math.cos(angle) };
+      const next = travel({ ...planted, ...start }, leap, [deck(0, 0, 64, 1, angle)]);
+      assert.equal(next.jumped, degrees === 42);
+    }
+  }
+});
+
+test("J03 rolling off either edge never creates a second launch from the capsule corner", () => {
+  for (const direction of [-1, 1]) {
+    let rider = stand(direction * 7.93);
+    rider = { ...rider, pace: 5.4 * direction, vx: 5.4 * direction };
+    rider = travel(rider, { axis: direction, jump: false }, floor);
+    assert(Math.abs(rider.x) > 8);
+    for (let i = 0; i < 36; i++) {
+      const next = travel(rider, { axis: direction, jump: i % 2 === 0, grip: true }, floor);
+      assert(!next.jumped && !next.grip && next.y <= rider.y + 0.00001);
+      rider = next;
+    }
+  }
+});
+
+test("J03 pushing into either steep wall cannot convert horizontal speed into extra height", () => {
+  for (const direction of [-1, 1]) {
+    for (const degrees of [55, 78, 89, 90]) {
+      const angle = (direction * degrees * Math.PI) / 180;
+      const wall = deck(0, 0, 18, 1, angle);
+      const rider = {
+        ...startTravel({ x: -0.435 / Math.sin(angle), y: 0.18 }),
+        vx: 5.4 * direction,
+        vy: 7,
+      };
+      const press = { axis: direction, jump: true, grip: true };
+      const nearWall = travel(rider, press, [wall]);
+      const free = travel(rider, press, []);
+      assert(nearWall.y <= free.y + 0.00001, `wall at ${degrees} added ${nearWall.y - free.y} m`);
+      assert(!nearWall.jumped && !nearWall.support);
+    }
+  }
+});
+
+test("J03 tapping Jump throughout a leap grants one impulse until the feet genuinely land", () => {
+  let p = stand();
+  let launches = 0;
+  for (let i = 0; i < 90; i++) {
+    const before = p;
+    p = travel(p, { axis: 0, jump: i % 2 === 0, grip: true }, floor);
+    if (p.jumped) {
+      assert.equal(before.support?.id, 1);
+      near(before.y, 0.615);
+      near(p.vy, 9);
+      launches++;
+    }
+  }
+  assert(launches >= 2);
 });
 
 test("K02 six riders land on a turning deck, share its motion, then dismount independently", () => {
