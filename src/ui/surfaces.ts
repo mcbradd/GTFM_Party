@@ -40,6 +40,9 @@ export function bindHomeNavigation(
       controller.abort();
       // Admission takes over history. Keep Settings usable in the waiting room.
       settings.onclick = () => openDisplaySettings(settings);
+      // The focused Host or Join control just disappeared. Land on a
+      // non-destructive action, never Start or Leave.
+      if (room.open && form?.hidden) settings.focus();
       return;
     }
     if (returning) return;

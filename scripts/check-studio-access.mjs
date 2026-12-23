@@ -60,9 +60,9 @@ async function keyboard(page) {
   await reach(page, page.getByLabel("Items built by racers"));
   await k.press("ArrowDown");
   await expect(page.locator("#itemSharing")).toHaveValue("creator");
-  await reach(page, page.getByLabel("Map seed", { exact: true }));
+  await reach(page, page.getByRole("spinbutton", { name: "Map seed" }));
   await k.type("0");
-  const lock = page.getByLabel("Lock seed", { exact: true });
+  const lock = page.getByRole("checkbox", { name: "Lock seed" });
   await reach(page, lock);
   await k.press("Space");
   await expect(lock).toBeChecked();
@@ -108,12 +108,10 @@ async function explore(page) {
   await expect(hostButton(page)).toBeFocused();
 }
 
-async function leave(page) {
+async function confirmExit(page) {
   await page.keyboard.press("Escape");
   await expect(button(page, "Stay")).toBeFocused();
   await reach(page, button(page, "Leave room"));
-  await page.keyboard.press("Enter");
-  await expect(hostButton(page)).toBeFocused({ timeout: 15000 });
 }
 
 try {
@@ -162,8 +160,19 @@ try {
     }),
   );
   await Promise.all(pages.map((page) => page.locator("time").filter({ hasText: /^↑/ }).waitFor()));
-  await Promise.all(guests.map(leave));
-  await leave(host);
+  // One confirmed departure ends this session. Everyone must be able
+  // to reach both choices first, then return via the normal closed-room link.
+  await Promise.all(pages.map(confirmExit));
+  await Promise.all(guests.map((guest) => guest.keyboard.press("Escape")));
+  await host.keyboard.press("Enter");
+  await expect(hostButton(host)).toBeFocused({ timeout: 15000 });
+  await Promise.all(
+    guests.map(async (guest) => {
+      await reach(guest, guest.getByRole("link", { name: "Home", exact: true }));
+      await guest.keyboard.press("Enter");
+      await expect(hostButton(guest)).toBeFocused({ timeout: 15000 });
+    }),
+  );
   assert.deepEqual(errors, []);
   console.log("H27", sha, "six keyboard users entered, edited, joined and left");
 } finally {
