@@ -97,3 +97,36 @@ test("G21c all six pursue the same airborne print, jump and land without gaining
   };
   assert.deepEqual(await simulate(true, true), await simulate(false, false));
 });
+
+test("G21c build collisions only from accepted stamps. Lift removes the exact spring", async () => {
+  const stage = await pinFerry();
+  // The adapter must rederive the real collider, even if a saved display
+  // supplied an unrelated centre under an otherwise valid identity.
+  const body = { id: 10, x: 4, y: 24.6, width: 4, height: 1 };
+  const run = await ferryRun(stage, { ...start, edits: [{ stamp: spring, body }] }, 0);
+  try {
+    for (let i = 0; i < countTicks; i++) await run.step(neutral);
+    let peak = 0,
+      removed = false;
+    for (let tick = 0; tick < 750; tick++) {
+      const { riders } = run.read();
+      if (!removed && riders[0].x >= 45.1) {
+        assert.equal(run.request(0, 1, { lift: 10, generation: 1 }), "pending");
+        removed = true;
+      }
+      await run.step(riders.map((r) => ferryRoute(r, true)));
+      peak = Math.max(peak, riders[0].y);
+      if (tick === 240)
+        assert(
+          riders.every((r) => r.x > 20),
+          "Untrusted opening collider blocked the run",
+        );
+    }
+    assert(removed);
+    assert.equal(run.read().edits.length, 0);
+    assert.equal(run.read().seats[0].spent, 1);
+    assert(peak < 28);
+  } finally {
+    run.dispose();
+  }
+});
