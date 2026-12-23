@@ -42,7 +42,8 @@ export const choices = {
       "lift",
       "thrust",
       "flap",
-      "step",
+      "rotor",
+      "drone",
     ),
     "grappling gun",
   ],
@@ -116,7 +117,8 @@ export function preference(seed: number, phase: Phase) {
 type Race = ReturnType<typeof river>;
 
 export function hasAscentKit(r: Race["racers"][number]) {
-  return !!(r.rig || r.chalk) || [...r.tools.keys()].some(role => highTools.has(role));
+  return !!(r.rig && firesLine(r.rig.name)) ||
+    [...r.tools.keys()].some(role => highTools.has(role) && role !== "step" && role !== "climb");
 }
 
 // Bound CPU planning only. Human requests and recovery advice remain
