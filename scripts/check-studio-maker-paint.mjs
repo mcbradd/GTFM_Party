@@ -74,6 +74,9 @@ const errors = [];
 try {
   for (const [width, height, dpr] of [
     [1280, 480, 1],
+    [1024, 384, 1],
+    [780, 234, 2],
+    [568, 180, 2],
     [390, 300, 2],
     [320, 224, 2],
   ]) {
@@ -95,6 +98,13 @@ try {
       const base = { stage, style, local: 2, edits: [] };
       const start = await render({ ...base, aim: { x: 49, y: 25.5 } });
       assert.ok(start.points.every(inside));
+      for (const text of ["START", "EXIT"]) {
+        const [, x, y] = start.positions.find(([value]) => value === text);
+        assert.ok(
+          x > 26 && width - x > 26 && y > 10 && height - y > 10,
+          `${width}x${height} cropped ${text} at ${x},${y}`,
+        );
+      }
       const numbers = start.positions.filter(([n]) => /^[1-6]$/.test(n));
       assert.equal(new Set(numbers.map(([n]) => n)).size, 6);
       for (const [i, [, x, y]] of numbers.entries()) {
@@ -104,7 +114,9 @@ try {
       const opening = await shot("start");
       if (other) assert.ok(!opening.equals(other));
       other = opening;
-      let previous = opening;
+      await render(base);
+      let previous = await page.screenshot({ scale: "css" });
+      assert.ok(!previous.equals(opening), "Print target missing");
       for (let count = 1; count <= 6; count++) {
         const view = { ...base, edits: edits.slice(0, count) };
         const card = await render(view);
@@ -114,7 +126,7 @@ try {
         previous = current;
       }
       await shot("accepted");
-      for (const tick of [0, 566, 830, 1400]) {
+      for (const tick of [0, 566, 830, 1400, 1800]) {
         const riders = traces.map((trace) => {
           const point = trace[tick] ?? trace.at(-1);
           const prior = trace[tick - 1] ?? point;
@@ -137,7 +149,7 @@ try {
     await page.close();
   }
   assert.deepEqual(errors, []);
-  console.log("G18d two styles, three sizes, six real prints and six follow views", root);
+  console.log("G18d two styles, six sizes, six real prints and six follow views", root);
 } finally {
   await browser.close();
   await server.close();
