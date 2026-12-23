@@ -48,7 +48,7 @@ try {
     await page.goto(direct ? new URL("?online&action=demo", site).href : site.href);
     if (!direct) {
       const intro = await room.locator(".raceChoices").innerText();
-      for (const word of ["different", "own", "25", "places", "points"])
+      for (const word of ["different", "own", "25", "places", "time alone"])
         assert.ok(intro.includes(word), word);
       await page.locator("#demo").click();
     }
