@@ -1,0 +1,348 @@
+import assert from "node:assert/strict";
+import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
+import { setTimeout as wait } from "node:timers/promises";
+import { chromium, expect } from "@playwright/test";
+import { preview } from "vite";
+import { buildPair, scoreTurn, standings } from "./studio/makerMatch.ts";
+
+// Public proof: SITE + RELEASE_SHA, optionally ALT_SITE + ALT_RELEASE_SHA
+// for the other product. Without SITE use this checkout's production preview.
+// Six isolated browser contexts. No injected clocks, game hooks or test routes.
+const env = process.env;
+const artifacts = `test-results/maker-online/${Date.now()}`;
+mkdirSync(artifacts, { recursive: true });
+const report = env.MAKER_REPORT || `${artifacts}/report.json`;
+const seats = [0, 1, 2, 3, 4, 5];
+const peers = [];
+const errors = [];
+function trace(event, data) {
+  appendFileSync(
+    `${artifacts}/events.jsonl`,
+    `${JSON.stringify({ time: Date.now(), event, ...data })}\n`,
+  );
+}
+async function release(site, expected, upstream) {
+  const url = new URL(site);
+  const response = await fetch(new URL(`build.json?run=${Date.now()}`, url), {
+    cache: "no-store",
+    signal: AbortSignal.timeout(15000),
+  });
+  assert.equal(response.status, 200);
+  const { sha, product, upstream: parent, version, time } = await response.json();
+  if (expected || !["localhost", "127.0.0.1"].includes(url.hostname))
+    assert.equal(sha, expected, `Pin RELEASE_SHA for ${site}`);
+  if (upstream) assert.equal(parent, upstream);
+  return { site: url.href, sha, product, upstream: parent, version, time };
+}
+function button(page, name) {
+  return page.getByRole("button", { name, exact: true });
+}
+async function client(browser, player, code) {
+  const { seat, style, product, site, sha } = player;
+  const page = await browser.newPage({ viewport: { width: 980, height: 640 } });
+  peers.push(page);
+  page.setDefaultTimeout(16000);
+  page.on("pageerror", (e) => {
+    errors.push([seat, e.message]);
+    trace("exception", { seat, error: e.message });
+  });
+  const target = new URL(site);
+  target.searchParams.set("rev", sha);
+  if (style !== product) {
+    await page.goto(target.href);
+    await page.click("#homeSettings");
+    await page.getByRole("combobox", { name: "Presentation", exact: true }).selectOption(style);
+    await button(page, "Apply").click();
+  }
+  target.searchParams.set("quick", code ?? "1");
+  const [bundle] = await Promise.all([
+    page.waitForResponse((r) => /\/assets\/quickSession-[\w-]+\.js$/.test(r.url())),
+    page.goto(target.href),
+  ]);
+  assert((await bundle.text()).includes(sha), `P${seat + 1} loaded stale code`);
+  if (!seat) await button(page, "Host").click();
+  await page.locator(".quickWaiting").waitFor();
+  const own = page.locator('.quickSeats li[data-local="true"]');
+  await expect(own).toHaveAttribute("data-seat", String(seat));
+  const room = (await page.locator(".quickCode").innerText()).trim();
+  assert.match(room, /^[A-Z]{6}$/);
+  if (code) assert.equal(room, code);
+  await page.locator(".quickReady").click();
+  await expect(own).toHaveAttribute("data-state", "ready");
+  trace("ready", { ...player, code: room, bundle: bundle.url() });
+  return room;
+}
+function all(fn) {
+  assert.equal(peers.length, 6);
+  assert.deepEqual(errors, []);
+  return Promise.all(peers.map(fn));
+}
+function shot(page, seat, name) {
+  return page.screenshot({ path: `${artifacts}/P${seat + 1}-${name}.png` });
+}
+async function session(players, code, build, match) {
+  const seeds = await all(async (page, seat) => {
+    const root = page.locator(".quickSession");
+    await expect(root).toHaveAttribute("data-match", String(match), { timeout: 18000 });
+    const data = await root.evaluate((el) => ({ ...el.dataset }));
+    assert.equal(data.code, code);
+    assert.equal(data.revision, players[seat].sha);
+    assert.equal(data.cover, "");
+    assert.equal(data.build, build);
+    assert.equal(data.style, players[seat].style);
+    assert.equal(data.local, String(seat));
+    assert.match(data.seed, /^(0|[1-9]\d*)$/);
+    assert(Number.isSafeInteger(Number(data.seed)));
+    return Number(data.seed);
+  });
+  assert.equal(new Set(seeds).size, 1, "Seeds disagree");
+  trace("session", { match, code, build, seeds });
+  return seeds[0];
+}
+async function opening(maker) {
+  await all(async (page, seat) => {
+    await page.locator(".ferryMake").waitFor();
+    await expect(page.locator(".quickTop span")).toHaveText(
+      `You · P${seat + 1} · Turn ${maker + 1}/6`,
+    );
+    await expect(page.locator(".ferryMake h2")).toHaveText(
+      seat === maker ? "Your turn to make" : `P${maker + 1} is making`,
+    );
+    await expect(page.locator(".ferryBank")).toHaveText("6 / 6 stamps");
+    await expect(button(page, "Go")).toHaveCount(seat === maker ? 1 : 0);
+  });
+}
+async function make(maker) {
+  await opening(maker);
+  const page = peers[maker];
+  const phrase = ["spring", "trampoline", "springboard"][maker % 3];
+  const word = page.getByRole("textbox", { name: "Your word" });
+  await word.fill(phrase);
+  await word.press("Enter");
+  trace("print", { maker, phrase });
+  await all(async (p) => {
+    await expect(p.locator(".ferryPhase")).toHaveText("Proof");
+    await expect(p.locator(".ferryBank")).toHaveText("5 / 6 stamps");
+    await expect(p.locator(".ferryLog")).toHaveText(`P${maker + 1} · ${phrase} · 1 placed`);
+  });
+  await shot(page, maker, "proof");
+  await button(page, "Go").click();
+  trace("go", { maker });
+  return phrase;
+}
+
+// Read only positions of the current on-screen racer. Once another racer
+// takes the camera, that view can no longer prove a crossing or a bounce.
+async function pose(page, minX = 0, minY = 0) {
+  const sample = await page.waitForFunction(
+    ({ minX, minY }) => {
+      const canvas = document.querySelector(".quickRun canvas");
+      if (!canvas || document.querySelector(".ferryObserver")) throw Error("Lost local racer");
+      const x = Number(canvas.dataset.x),
+        y = Number(canvas.dataset.y);
+      if (x >= minX && y >= minY) return { x, y };
+      if (minY && x > 58) throw Error("Missed spring");
+    },
+    { minX, minY },
+    { timeout: 30000 },
+  );
+  const point = await sample.jsonValue();
+  await sample.dispose();
+  return point;
+}
+async function run(page, seat, maker) {
+  const count = page.locator(".quickCount");
+  await expect(count).toBeVisible({ timeout: 7000 });
+  const start = await pose(page);
+  assert.equal(start.x, 2);
+  assert(Math.abs(start.y - 24.615) < 0.001);
+  await expect(count).toBeHidden();
+  const delayMs = ((seat - maker + 6) % 6) * 350;
+  await wait(delayMs);
+  const key = async (action, key) => {
+    trace(action, { maker, seat, key });
+    await page.keyboard[action](key);
+  };
+  const press = await pose(page);
+  assert(press.x === start.x && Math.abs(press.y - start.y) < 0.01);
+  await key("down", "ArrowRight");
+  let jump = null,
+    peak = null;
+  if (maker === seat) {
+    // The view trails live input by the 12 tick admission window.
+    jump = await pose(page, 44.75);
+    await key("down", "ArrowUp");
+    peak = await pose(page, 47, 28);
+    await key("up", "ArrowUp");
+  }
+  const finish = await pose(page, 90);
+  assert(finish.y < 5);
+  const record = { seat, start, press, jump, peak, finish, delayMs };
+  trace("nearFlag", { maker, ...record });
+  return record;
+}
+async function readScores(page, seat) {
+  const board = page.locator(".quickScores");
+  await expect(board.locator(".quickVerdict [role=status]")).toHaveText("Agreed", {
+    timeout: 15000,
+  });
+  const snapshot = await board.evaluate((el, local) => {
+    const text = (root, selector) => {
+      const n = root.querySelector(selector);
+      if (!n.checkVisibility()) throw Error("Hidden score field");
+      return n.textContent.trim().replace(/\s+/g, " ");
+    };
+    return {
+      title: text(el, "h2"),
+      verdict: text(el, ".quickVerdict [role=status]"),
+      leaders: text(el, ".quickLeaders"),
+      rows: Array.from(el.querySelectorAll("li"), (row) => {
+        const seat = row.dataset.seat;
+        const name = text(row, "strong");
+        if (
+          !name.startsWith(`P${Number(seat) + 1} · `) ||
+          name.endsWith(" · You") !== (Number(seat) === local)
+        )
+          throw Error("Score belongs to a different player");
+        return {
+          seat,
+          tick: row.dataset.finishTick,
+          place: text(row, "span"),
+          detail: text(row, "small"),
+          sum: text(row, "b"),
+        };
+      }),
+    };
+  }, seat);
+  trace("board", { seat, ...snapshot });
+  return snapshot;
+}
+async function play(browser) {
+  const primary = await release(
+    env.SITE ?? server.resolvedUrls.local[0],
+    env.RELEASE_SHA,
+    env.RELEASE_UPSTREAM,
+  );
+  const alternate = env.ALT_SITE
+    ? await release(env.ALT_SITE, env.ALT_RELEASE_SHA, env.ALT_RELEASE_UPSTREAM)
+    : undefined;
+  const build = buildPair(primary, alternate);
+  const other = primary.product === "Chibinauts" ? "GTFM_Party" : "Chibinauts";
+  const players = seats.map((seat) => ({
+    seat,
+    ...(seat % 2 && alternate ? alternate : primary),
+    style: seat % 2 ? other : primary.product,
+  }));
+  trace("start", { players, build });
+  console.log("Quick six-seat proof", build, artifacts);
+  let code;
+  for (const player of players) code = await client(browser, player, code);
+  await all(async (page, seat) => {
+    await expect(page.locator('.quickSeats li[data-state="ready"]')).toHaveCount(6);
+    if (seat !== 0) await expect(page.locator(".quickStart")).not.toBeVisible();
+  });
+  await peers[0].locator(".quickStart").click();
+  const seed = await session(players, code, build, 1);
+  let totals = seats.map(() => 0);
+  const rounds = [];
+  for (const maker of seats) {
+    console.log(`Turn ${maker + 1}/6 · P${maker + 1} makes`);
+    const phrase = await make(maker);
+    const controls = await all((page, seat) => run(page, seat, maker));
+    const scores = await all(readScores);
+    await all(async (page, seat) => {
+      trace("up", { maker, seat, key: "ArrowRight" });
+      await page.keyboard.up("ArrowRight");
+      await shot(page, seat, `agreed-${maker + 1}`);
+    });
+    const result = scoreTurn(maker, totals, scores);
+    assert(!result.ticks.includes(null), "All six humans must finish");
+    assert(
+      result.ticks[(maker + 5) % 6] - result.ticks[maker] > 45,
+      "The independent delayed start must change the finish",
+    );
+    assert.equal(await session(players, code, build, 1), seed);
+    const record = { maker, phrase, controls, scores, ...result };
+    trace("turn", record);
+    console.log("Crossings", result.ticks, "points", result.points);
+    rounds.push(record);
+    totals = result.totals;
+  }
+  await all((page) =>
+    expect(page.locator(".quickScores h2")).toHaveText("Final standings", { timeout: 12000 }),
+  );
+  const final = await all(readScores);
+  assert.deepEqual(
+    standings(
+      rounds.map((r) => r.points),
+      final,
+    ),
+    totals,
+  );
+  await all(async (page, seat) => {
+    await shot(page, seat, "final");
+    await expect(button(page, "Rematch")).toHaveCount(seat ? 0 : 1);
+    await button(page, "Recap").click();
+    const select = page.getByRole("combobox", { name: "Turn", exact: true });
+    await expect(select.locator("option")).toHaveCount(6);
+  });
+  for (const { maker, scores } of rounds) {
+    await all((page) =>
+      page.getByRole("combobox", { name: "Turn", exact: true }).selectOption(String(maker)),
+    );
+    assert.deepEqual(await all(readScores), scores, `Turn ${maker + 1} changed on recall`);
+  }
+  await button(peers[0], "Rematch").click();
+  const rematch = { match: 2, seed: await session(players, code, build, 2) };
+  await opening(0);
+  await all(async (page, seat) => {
+    await expect(page.getByRole("textbox", { name: "Your word" })).toHaveValue("");
+    await shot(page, seat, "rematch");
+  });
+  for (const site of [primary, alternate].filter(Boolean))
+    assert.deepEqual(
+      await release(site.site, site.sha, site.upstream),
+      site,
+      "Build changed during proof",
+    );
+  assert.deepEqual(errors, []);
+  mkdirSync(dirname(report), { recursive: true });
+  writeFileSync(
+    report,
+    `${JSON.stringify({ code, build, seed, players, rounds, final, totals, rematch }, null, 2)}\n`,
+    { flag: "wx" },
+  );
+  console.log("Quick six makers, 36 crossings, recap, totals and rematch", totals, report);
+}
+
+const server = env.SITE
+  ? undefined
+  : await preview({
+      preview: { host: "127.0.0.1", port: Number(env.PREVIEW_PORT ?? 4195), strictPort: true },
+    });
+let browser;
+try {
+  browser = await chromium.launch({
+    args: [
+      "--disable-background-timer-throttling",
+      "--disable-backgrounding-occluded-windows",
+      "--disable-renderer-backgrounding",
+    ],
+  });
+  await play(browser);
+} catch (error) {
+  trace("failed", { error: String(error) });
+  await Promise.allSettled(
+    peers.map(async (p, seat) => {
+      const text = await p.locator("body").innerText({ timeout: 3000 });
+      trace("last", { seat, text });
+      console.error(`P${seat + 1}`, text.slice(0, 360));
+      await shot(p, seat, "failure");
+    }),
+  );
+  throw error;
+} finally {
+  await browser?.close();
+  await server?.close();
+}

@@ -253,7 +253,7 @@ export function quickPage(root: HTMLElement, options: Options) {
     };
   }
   return {
-    update(state: QuickView, reply?: string, settled = false) {
+    update(state: QuickView, reply?: string, settled = false, cover = "") {
       if (disposed || (view && earlier(state, view))) return;
       const fresh = state.match !== view?.match;
       const next = fresh || state.contest !== view?.contest;
@@ -275,7 +275,7 @@ export function quickPage(root: HTMLElement, options: Options) {
       if (own) pending = false;
       view = state;
       const role = local === null ? "Watch" : `You · ${label(local)}`;
-      const title = `${role} · Turn ${state.contest + 1}/6`;
+      const title = `${role} · Turn ${state.contest + 1}/6${cover ? ` · CPU P${cover.split(",").join(", P")}` : ""}`;
       if (who.textContent !== title) who.textContent = title;
       if (state.phase === "make") {
         editor ??= ferryEditor(body, { local, stage, style, submit: submit(generation), draft });

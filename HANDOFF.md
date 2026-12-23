@@ -8,6 +8,11 @@ Start with the advertised main revision and [public identity](https://mcbradd.gi
 
 | Issue 3 ticket | Owner and checkout | State at the opening cut |
 | --- | --- | --- |
+| J01,J02 | Integrator, release/studio-unification 5181/4181 | User correction 23 Dec supersedes G13. From 62dbf63b own river, landscapeRoute, raceChoices, raceTools, party controls, motion, generated tests and release guard. |
+| J03 | Solver, feat/studio-sound 5192/4192 | From 62dbf63b own matter/travel and focused tests. No lip jump or wall grip even with forged inputs. |
+| J04 | QA, feat/studio-explore 5195/4195 | From 62dbf63b own online-match, continuity, result-loss and chibinauts-check scripts for separate powered flight inputs. Coordinate H26 before changing result-loss. |
+| J05 | Controls, feat/studio-atlas 5196/4196 | From 62dbf63b own draw.ts and a Demo flight probe. H26 profile work stays on hold for retest. |
+| G27d room verification | Solver, feat/studio-sound 5192/4192 | After 344296f4. Own scripts/check-studio-quick-rejoin.mjs only. Authenticated seats, disconnection, recovery, private input, Watch, failure recap. Run after G27e2 and slot allocation. |
 | H26 | Controls, feat/studio-atlas 5196/4196 | After H25 H10 and 3c6b5468 own scripts/check-studio-style-parity.mjs and style parity tests. Compare mixed play shape and outcomes independently of tally proof. |
 | G27d3a,b,c G27e2 | Integrator, release/studio-unification 5181/4181 | After 9ae69453 and 002ae051. Own Quick host, guest, sample, orders timing and session bindings plus focused tests. |
 | G27e1 | Solver, feat/studio-sound 5192/4192 | After G27d1 and H10. Own src/ui/quickWaiting.ts, CSS and stand-alone lobby test. |
