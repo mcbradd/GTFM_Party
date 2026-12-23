@@ -23,6 +23,7 @@ Start with the advertised main revision and [public identity](https://mcbradd.gi
 | C04 | Tools, feat/studio-receipts, 5188/4188 | Follow C03 fbd44f4a in the same checkout. Own scripts/studio/impact and tests. Integrator verifies invalidation before reuse. |
 | R06 | Integrator, local Git | Retire only six named detached survey and story checkouts after archived manifests, R04 independent verification, R05 ancestry or exact deliverable, owner release and live replacement. Repair orphan tracking alias with exact target guard. Restore from private R02 and R03 on any mismatch. |
 | C06 | Tooling QA, detached studio-tooling, 5190/4190 | From 4ab205eb. Compare GTFM_Party PR 39 to Chibinauts PR 1, pinned install and scan before and after, mismatch control. Integrator owns final dependency edits. |
+| H06a–b | Integrator, 5181/4181 | From 2571fd1a with H05. Editor, room code and admission protocol in ui/join and raceRoom. Own check-studio-join script. Independent review by diagnostics. H06 remains open through both child stories. |
 
 **Baseline and rollback** — C01 starts from a4e7183e, H01 and H12 from ea6943c2, C02 from a13cf6ba, H02 and H14 from a93967db. Use the story IDs in the commit history for receipts. Revert only the faulty change and its dependent integration, then release and verify again. Recovery starts from the audit manifest. Preserve every original in place on failure.
 
