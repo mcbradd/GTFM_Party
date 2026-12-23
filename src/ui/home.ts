@@ -1,4 +1,5 @@
 import { drawSky } from "../chibinauts/art/world";
+import { showCover } from "./cover";
 import { applyDisplaySettings, openDisplaySettings } from "./settings/display";
 import "./home.css";
 
@@ -20,6 +21,7 @@ export function prepareHome(room: HTMLDialogElement) {
   if (!settings || !dev || !tools) throw new Error("Missing menu controls");
   settings.onclick = () => openDisplaySettings(settings);
   tools.append(dev);
+  showCover(room);
   dev.addEventListener("toggle", () => {
     if (dev.open) dev.scrollIntoView({ block: "nearest" });
   });
