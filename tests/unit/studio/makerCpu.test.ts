@@ -5,6 +5,7 @@ import { makeTurn } from "../../../src/games/edition/maker/edit.ts";
 import { ferry, ferryPrint, pinFerry } from "../../../src/games/edition/maker/opening.ts";
 import { ferryProof } from "../../../src/games/edition/maker/proof.ts";
 import { ferryRun } from "../../../src/games/edition/maker/run.ts";
+import type { Box } from "../../../src/games/edition/matter/solver.ts";
 import { startTravel } from "../../../src/games/edition/matter/travel.ts";
 
 const stage = await pinFerry();
@@ -176,7 +177,7 @@ test("G26 CPU cover uses inherited allowance, recalculates launch from the actua
         if (withSpring.input.jump) {
           jumpers++;
           assert.equal(normal.input.jump, false);
-          const moved: typeof body = { ...body, x: body.x - 1.5 };
+          const moved: Box = { ...body, x: body.x - 1.5 };
           assert.equal(
             cpuRun(seat, { ...state, edits: [{ stamp: spring, body: moved }] }).input.jump,
             false,
