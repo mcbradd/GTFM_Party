@@ -7,6 +7,7 @@ import { admitStart, lobbyCount, roomSeed, watchCountLimit } from "./online/admi
 import { type EventBinding, type EventFrame, eventReceiver, eventSender } from "./online/events";
 import { type Cursor, cursorMatches, raceCheckpoint } from "./online/checkpoint";
 import { guestSeat, seatToken, seatHoldMs } from "./online/guest";
+import { standbyLinks, standbyRoster } from "./online/standby";
 import { portraitTest } from "./landscape";
 import { openingPolicy, takeMapSeed } from "./mapSeed";
 import { acceptsInvitation, assignedRole, confirmsStart, type Invitation, invitationText } from "./admission";
@@ -173,6 +174,8 @@ export function raceRoom(
   const observers = new Set<DataConnection>();
   const votes = new Map<number, number>();
   let journal: ReturnType<typeof raceCheckpoint>;
+  let standby: ReturnType<typeof standbyLinks<DataConnection>>;
+  let rosterRevision = 0;
   let hostEpoch = 0;
   let hostCode = "";
   let initial: Cursor;
@@ -252,6 +255,7 @@ export function raceRoom(
     for (const timer of timers) clearTimeout(timer);
     timers.clear();
     reservations.clear();
+    standby?.close();
     peer?.destroy();
   }
   window.addEventListener("pagehide", () => {
@@ -454,6 +458,7 @@ export function raceRoom(
     for (const wire of observers) if (wire.open) wire.send(beginPacket);
     initial = journal.cursor;
     broadcastRace(["checkpoint", hostEpoch, generations, initial, null]);
+    shareStandby();
     // A silent peer connection may remain open well beyond the recovery budget.
     // Include results, where the simulation sends no further ticks.
     let pulse = 0;
@@ -465,9 +470,22 @@ export function raceRoom(
     later(markPresence, 500);
     launch(humans, settings);
   };
+  // Peer IDs go only to currently controlling guests. Keep the roster out
+  // of both the public replay and the Watch broadcast.
+  function shareStandby() {
+    if (closed || departing || !journal) return;
+    const current = [];
+    for (const [seat, wire] of wires) {
+      const membership = guests.get(seat)?.controller;
+      if (membership && wire.open) current.push({ seat, membership, peer: wire.peer });
+    }
+    const roster = standbyRoster(hostEpoch, ++rosterRevision, current);
+    if (roster) for (const { seat } of current) wires.get(seat)?.send(roster);
+  }
   function controller(id: number, member: number) {
     options.onController(id, !member);
     send(["controller", options.eventFrame().round, id, member]);
+    if (!member) shareStandby();
   }
   function checkGuests() {
     if (!guests.size) return;
@@ -764,6 +782,15 @@ export function raceRoom(
         if (!replaying) cancelTimer(confirmation);
       }
       function applyRace(raw: unknown[]) {
+        if (raw[0] === "standby" && journal && !watching && !replaying) {
+          standby ??= standbyLinks(binding(seat, boundEpoch, member), p.id, (target, metadata) => {
+            if (closed || departing || peer !== p || !p.open || p.disconnected || p.destroyed) return;
+            return p.connect(target, { label: "race-standby-v1", reliable: true, serialization: "json", metadata });
+          });
+          // Standby traffic grants no command authority or host liveness.
+          if (!standby?.approve(raw)) return replayFailed();
+          return;
+        }
         if (!journal) return replayFailed();
         if (raw[0] === "caught-up" && raw.length === 2 && replaying && !receipt &&
             journal.matches(target) && journal.matches(raw[1])) {
@@ -921,6 +948,7 @@ export function raceRoom(
             seatKeys.set(id, fresh);
             controller(id, member);
             wire.send(["resume", reviewing, fresh]);
+            shareStandby();
             reviewing = undefined;
             return;
           }
@@ -1067,7 +1095,12 @@ export function raceRoom(
           }),
         );
     });
-    p.on("connection", (wire) => (host ? attach(wire) : wire.close()));
+    p.on("connection", (wire) => {
+      if (closed || departing || peer !== p) wire.close();
+      else if (host) attach(wire);
+      else if (standby && wire.label === "race-standby-v1") standby.accept(wire);
+      else wire.close();
+    });
     p.on("error", (e) => {
       if (closed || peer !== p) return;
       // The signalling server reserves the code. A colliding host must
