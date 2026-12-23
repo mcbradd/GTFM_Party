@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+563.1** · [a108b8a](https://github.com/mcbradd/GTFM_Party/commit/a108b8ad9a4cf71328c84d32d27fa55ec1020378) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51247370914) · Built 2026-12-23T04:29:54.695Z
+Verified **v0.1.2+564.1** · [48eecc0](https://github.com/mcbradd/GTFM_Party/commit/48eecc0257fe5b7b10321bc923febb86aab51ea5) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51248901785) · Built 2026-12-23T04:39:59.623Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
-| 2026-12-23 | [a108b8a](https://github.com/mcbradd/GTFM_Party/commit/a108b8ad9a4cf71328c84d32d27fa55ec1020378) | Document verified worktree retirements, Atlas routes and guest recovery (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [4441223](https://github.com/mcbradd/GTFM_Party/commit/4441223e1cfdc9d7764e7a190d27768c00382227) | Separate legacy course compatibility from the library screen and assign admission checks (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [badd2bb](https://github.com/mcbradd/GTFM_Party/commit/badd2bb2c41c424cc81aca5fa94fc263cb01ad44) | Keep race captions beside the header and the map clear of touch controls (&#35;3 H13) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [219afc2](https://github.com/mcbradd/GTFM_Party/commit/219afc20b4322cc34e96f92dc614f9e9b63de646) | H22 carry Atlas votes into Studio links, size touch targets and verify preset precedence | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [2b45efa](https://github.com/mcbradd/GTFM_Party/commit/2b45efa90b2f32de55076eb9901a6da503b231d4) | Keep invitations editable and distinguish host closure from reconnects (&#35;3 H07) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [48eecc0](https://github.com/mcbradd/GTFM_Party/commit/48eecc0257fe5b7b10321bc923febb86aab51ea5) | Bring the Fieldbook, Studio library, Index, Guide and Community under Explore (&#35;3 H21) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [07416f8](https://github.com/mcbradd/GTFM_Party/commit/07416f8ce80f755780e011bdc5b2928608f4f184) | H20 sound&#58; play one original Guide effect per action with device volume, mute and captions | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [5e0fdce](https://github.com/mcbradd/GTFM_Party/commit/5e0fdce3a62ac2b370f9dadaa66707afe9d8adea) | G01 bind the guest roster, Atlas profile and advertised rules before Ready and bound missing starts | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [6168f18](https://github.com/mcbradd/GTFM_Party/commit/6168f186156111ee462625380e28eb4055c714b0) | Apply Studio word claims before accepting archived pieces (&#35;3 H21) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [5aef5bb](https://github.com/mcbradd/GTFM_Party/commit/5aef5bb0240fdc34a18d20c4b2d1c0bb88377504) | H20 sound&#58; require the Guide's two original cues with H13 levels, silence and captions | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
