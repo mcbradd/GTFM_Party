@@ -141,6 +141,19 @@ try {
   await dst.locator("#raceRoom").waitFor();
   await expect(dst.locator("html")).toHaveAttribute("data-presentation", "Chibinauts");
   assert.equal(await dst.evaluate(() => localStorage.getItem("gtfm.transfer.1.pending")), null);
+  const archived = await dst.evaluate(() => {
+    localStorage.setItem("gtfm.transfer.1.pending","broken");
+    return {...localStorage};
+  });
+  await dst.reload();
+  await expect(dst.locator("#raceRoom")).toBeVisible();
+  await expect(dst.locator("#raceRoom")).toContainText("temporary");
+  await dst.click("#homeSettings");
+  await dst.getByRole("button",{name:"Apply",exact:true}).click();
+  await dst.getByRole("link",{name:"Studio library"}).click();
+  await expect(dst.locator("main")).toContainText("temporary");
+  await expect(dst.getByRole("link",{name:"Reopen scene"})).toHaveCount(0);
+  assert.deepEqual(await dst.evaluate(()=>({...localStorage})),archived);
   assert.deepEqual(errors, []);
   console.log(
     "H24",
