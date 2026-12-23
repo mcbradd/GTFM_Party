@@ -7,7 +7,7 @@ const server = process.env.SITE
   ? undefined
   : await preview({ preview: { host: "127.0.0.1", port: 4181, strictPort: true } });
 const site = new URL(process.env.SITE ?? server.resolvedUrls.local[0]);
-const { sha } = await (await fetch(new URL("build.json", site), { cache: "no-store" })).json();
+const { sha, product } = await (await fetch(new URL("build.json", site), { cache: "no-store" })).json();
 if (process.env.RELEASE_SHA) assert.equal(sha, process.env.RELEASE_SHA);
 const browser = await chromium.launch();
 try {
@@ -80,6 +80,7 @@ try {
   const dst = await browser.newPage({ viewport: { width: 360, height: 780 }, hasTouch: true });
   dst.on("pageerror", (error) => errors.push(error.message));
   await dst.goto(new URL("?library=studio", site).href);
+  await expect(dst.locator("html")).toHaveAttribute("data-presentation", product);
   await dst.evaluate((key) => localStorage.setItem(key, JSON.stringify(["plank"])), pins);
   const selector = dst.getByLabel("Preview progress file");
   const choice = dst.locator("#transferPreview select");
@@ -119,6 +120,7 @@ try {
   await dst.getByRole("link", { name: "First crossing" }).click();
   await expect(dst.locator("p[role=status]")).toContainText("Shared course");
   await expect(dst.locator("html")).toHaveAttribute("data-presentation", "Chibinauts");
+  assert.notEqual(await dst.locator("html").getAttribute("data-presentation"), product);
   assert.equal(new URL(dst.url()).hash, course);
   // Interrupt a preferences transaction after its first write. The restored
   // device style must be the very first one read on the next page.
