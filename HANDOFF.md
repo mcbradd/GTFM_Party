@@ -17,6 +17,13 @@ The next decisions belong to six simultaneous players. One makes a shared shortc
 
 Use Node 24, separate checkouts from c7abecd6 and the schedule's story checks. Revert a failing module and its tests together. No player-facing changes or new challenge material in this measurement batch.
 
+## Issue 3 • H31 pilot after G28b
+
+The six equal prints at Run tick 485 in 3c25ffbd spend one stamp. The other five can still ride that spring, changing their crossing from tick 1685 to 1027. The old reply only says “Taken · try another spot”. Preserve the winner already chosen by G09. Show the denied player who claimed the spot and that they kept their stamp. Teach everyone that a rival's spring works for them. Do not reveal anyone else's rejected request or prevent movement.
+
+* H31a, authority, feat/studio-gates, Node 24, 5184/4184. Own src/games/edition/online/quickHost.ts, the PersonalReply type in maker/rotation.ts and tests/unit/studio/quickClaimReply.test.ts. The private reply string is `claimed:P1` through `claimed:P6` when G09 names a winner. Keep the existing fallback reason, wire shape and public replay. Integrator checks against the UI and a six-player room.
+* H31b, integrator on release/studio-unification, Node 24, 5181/4181 and the existing isolated control test on 4196. Own ui/actions/quickRun.ts, its control and touch checks and ui/quickWaiting.ts. Verify denial, simultaneous movement, draft, balance, both styles and notice size. Source QA checks the integrated result. Roll back the message change independently of physics and replay.
+
 ## Steering on steep slopes • Issue 3, J07
 
 On 6323885a the six-seat physics probe found a second source of lift. Alternating directions every fourth tick on a 65° fixed plank gained 170 px without a jump. One jump on a 55° plank with reversals every seventh tick reached 157 px. Steady steering passed. The integrator owns river.ts and check-studio-single-jump.mjs on release/studio-unification, Node 24, 5181/4181. Independent slope QA uses 5198/4198. Preserve contacts, jump speed and the common clock. Revert this slice if bank, ramp, rig or Demo controls regress. Recheck on both public sites.
