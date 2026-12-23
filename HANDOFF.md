@@ -2,6 +2,15 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • Development gate P05c
+
+At e60d51c5 the all-project Biome check still prevents the normal test command from reaching the six-seat suites. Use the frozen P05c per-module story and the assignment-expression contract in the release backlog. First reproduce the error for each group. Verify the existing observer and archived evidence can be reproduced, preserve raw inputs when significant, verify module evaluation, short circuits, syntax and outputs. Keep effects separate from mechanical formatting and use a failing check before each behavior-bearing change. Use Node 24 and private fixtures. No exclusions, global reformat or content changes. Individual commits are the rollback units. Integrator verifies independent groups.
+
+* QA1, feat/studio-gates, 5184/4184. Own scripts/initial-qa, then scripts/initial-qa2. Each group has an independent comparison with its historical observer.
+* QA2, feat/studio-atlas, 5191/4191. Own scripts/level-qa, level-qa2, level-qa3 and scripts/level-analysis-*.mjs as separate batches. Keep the exports used by initial-qa2 unchanged. Coordinate validation of the import boundary with QA1.
+* Recognition, feat/studio-sound, 5192/4192. Own scripts/recognition, scripts/interactions/weight.mjs and scripts/item-qa/race-art.mjs separately. Use the existing recognition and interaction tests and compare snapshots.
+* Integration, release/studio-unification, 5181/4181. Own scripts/check-*.mjs and Race probes, web checks and remaining independent tools. Guard existing signals and signatures. Full release checks at integration. Independent QA confirms downstream equivalence.
+
 ## Issue 3 • Pilot findings and next decisions
 
 At e04c4da8 the six-browser preview charged only P2 and all five denied racers kept their words and stamps. Use `CHECK_PRINT=1` with the published SITE and RELEASE_SHA when running `node scripts/maker-online.mjs` for the dispute alone. Unset CHECK_PRINT for full rotations. Same-tick losses name a seat. A later print against an existing spring can only establish occupancy.
