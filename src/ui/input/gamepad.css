@@ -1,0 +1,76 @@
+.padPrompt {
+  background: #132e3e;
+  color: #fff2d1;
+  border-radius: 7px;
+  padding: 0.45rem 0.7rem;
+  margin-bottom: 0.55rem;
+  font:
+    800 0.95rem / 1.25 "Nunito Sans",
+    sans-serif;
+}
+.padPrompt[aria-hidden] {
+  visibility: hidden;
+}
+:is(#raceRoom, #roomExit, #displaySettings, #libraryApp):has(> .padPrompt:not([aria-hidden]))
+  :focus,
+#padKeys :focus {
+  outline: 3px solid #9e3c19;
+  outline-offset: 2px;
+}
+#raceRoom:has(> .padPrompt:not([aria-hidden])) .joinHint {
+  visibility: hidden;
+}
+#padKeys {
+  color: #132e3e;
+  background: #fff2d1;
+  border: 3px solid #132e3e;
+  border-radius: 16px;
+  width: min(96vw, 25rem);
+  max-width: 96vw;
+  max-height: 94dvh;
+  overflow: auto;
+  padding: clamp(7px, 2vw, 18px);
+  font:
+    800 1rem / 1.25 "Nunito Sans",
+    sans-serif;
+}
+#padKeys::backdrop {
+  background: #132e3eba;
+}
+#padKeys h2 {
+  margin: 0;
+  font:
+    400 1.7rem / 1.2 "Lilita One",
+    sans-serif;
+}
+#padKeys output {
+  display: block;
+  min-height: 2em;
+  text-align: center;
+  background: white;
+  border-radius: 6px;
+  font: bold 1.3rem / 2 monospace;
+  letter-spacing: 0.3em;
+  margin: 0.5rem 0 0.75rem;
+}
+#padKeys .letters,
+#padKeys footer {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 3), minmax(44px, 1fr));
+  gap: clamp(3px, 1vw, 7px);
+}
+#padKeys footer {
+  margin-top: 0.75rem;
+}
+#padKeys button {
+  min-height: 44px;
+  color: white;
+  background: #19576a;
+  border-radius: 7px;
+  font: inherit;
+}
+#padKeys button:focus,
+#padKeys footer button:last-child {
+  background: #ffc652;
+  color: #132e3e;
+}

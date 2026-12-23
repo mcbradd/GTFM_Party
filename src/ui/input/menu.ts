@@ -1,6 +1,7 @@
 import "./menu.css";
+import { bindGamepad } from "./gamepad";
 
-const menu = "#raceRoom[open], #displaySettings[open], #roomExit[open]";
+const menu = "#raceRoom[open], #displaySettings[open], #roomExit[open], #padKeys[open]";
 
 export function bindMenuInput(room: HTMLDialogElement) {
   const hint = document.createElement("span");
@@ -19,6 +20,7 @@ export function bindMenuInput(room: HTMLDialogElement) {
     if (pressed) interrupted = true;
     pressed = false;
   }
+  bindGamepad(room, interrupt);
   window.addEventListener("blur", interrupt);
   document.addEventListener("pointercancel", interrupt, true);
   document.addEventListener(

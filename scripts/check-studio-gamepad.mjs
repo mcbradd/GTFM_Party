@@ -134,6 +134,16 @@ async function testMenus(p) {
 async function join(page, invite) {
   await reach(page, code(page));
   await press(page, "a");
+  const keys = page.locator("#padKeys button");
+  assert.equal(await keys.count(), 39);
+  assert(
+    await keys.evaluateAll((items) =>
+      items.every((item) => {
+        const box = item.getBoundingClientRect();
+        return box.width >= 44 && box.height >= 44;
+      }),
+    ),
+  );
   await enter(page, "X");
   await press(page, "b");
   await expect(code(page)).toHaveValue("");
@@ -218,6 +228,7 @@ try {
     }),
   );
   await press(host, "menu");
+  await expect(button(host, "Stay")).toBeFocused();
   await press(host, "down");
   await navigate(host, hostButton(host));
   await Promise.all(
@@ -226,6 +237,17 @@ try {
       await navigate(p, hostButton(p));
     }),
   );
+  // Changing the prompt on pointerdown must not move the click target
+  // out from under a player switching back to mouse and keyboard.
+  await expect(prompt(host)).toBeVisible();
+  await host.locator("#devPanel summary").click();
+  await expect(host.locator("#devPanel[open]")).toBeVisible();
+  await host.keyboard.press("Escape");
+  await expect(prompt(host)).toHaveCount(0);
+  await sample(host);
+  await press(host, "up");
+  await expect(button(host, "Settings")).toBeFocused();
+  await expect(prompt(host)).toBeVisible();
   assert.deepEqual(errors, []);
   console.log(
     "H27",
