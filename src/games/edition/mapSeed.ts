@@ -1,4 +1,4 @@
-import { isCourseProfile, mapSeedCount } from "./terrain";
+import { isCourseProfile, mapSeedCount } from "./terrain.ts";
 
 type SeedPreference = { seed?: number; locked: boolean };
 const key = "gtfm.map-seed";
@@ -78,20 +78,20 @@ export function takeMapSeed({ replay, route, opening }: {
   return remember(seed, replay === undefined && !changed ? preference : undefined);
 }
 
-// Reserve a random draw at round end. A host can still lock or unlock
+// Network rooms keep the advertised policy. Solo and Demo allow changes
 // during review. Reading the preview must never consume a second draw,
 // overwrite a Demo restart draft or change the course being inspected.
-export function planNextMap() {
+export function planNextMap(network?: SeedPreference) {
   let random: number | undefined;
   function select(preference: SeedPreference) {
     if (preference.locked && preference.seed !== undefined) return preference.seed;
     return random ??= drawMapSeed();
   }
   return {
-    preview: () => select(read()),
+    preview: () => select(network ?? read()),
     take() {
-      const preference = read();
-      return remember(select(preference), preference);
+      const preference = network ?? read();
+      return remember(select(preference), network ? undefined : preference);
     },
   };
 }

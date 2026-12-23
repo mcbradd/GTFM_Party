@@ -38,6 +38,8 @@ Walk through houses or land on a roof from above. Trees and buildings give no fr
 
 An accepted build reserves its words and movement families for the round. A different color or plural won’t free a claimed word. If a rival has a bike, try a wheel. Rejected builds cost nothing. The next round starts fresh.
 
+Open **Map seed** during a network race to see the shared item policy and whether the host locked the map for the match. Changing a saved preference in another tab only affects a later room.
+
 In **Dev panel**, P1 can set **Items built by racers** before hosting. With **All players**, a bridge can carry others. **Creator only** keeps personal builds private. In both cases, build your own climbing equipment. Another racer’s route never earns you a solution.
 
 ### Controls and camera

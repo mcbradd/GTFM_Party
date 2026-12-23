@@ -734,6 +734,9 @@ export function raceRoom(
     startStudio() {
       local([0]);
     },
+    get invitation() {
+      return invitation;
+    },
     get route() {
       return routes[routeIndex];
     },

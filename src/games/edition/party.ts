@@ -19,6 +19,7 @@ import { cpuCourse } from "./cpuCourses";
 import { buildingSeconds } from "./devPanel";
 import { painter, seatColors as defaultSeatColors } from "./draw";
 import { names as defaultNames, portrait as defaultPortrait } from "./millwater";
+import { acceptsNext } from "./admission";
 import { mapSeedControls, planNextMap, takeMapSeed } from "./mapSeed";
 import { gameProduct, type PartyOptions, productFeatureUrl, productRevision } from "./product";
 import { checkpoint, type RoundRecord, readMatch } from "./raceHistory";
@@ -51,7 +52,6 @@ import {
 import {
   type CourseGeneration,
   currentCourseGeneration,
-  isCourseProfile,
   raceSeconds as defaultRaceSeconds,
   roomSeedCount,
 } from "./terrain";
@@ -277,6 +277,7 @@ export async function play(options: PartyOptions = {}) {
      <dt>Second creek</dt><dd id="terrainCreek"></dd>
      <dt>Upper pier offset</dt><dd id="terrainOffset"></dd>
    </dl>
+   <small id="networkRules" hidden></small>
    <div id="terrainSeedControls"></div>
    <small id="roundSeedRule" hidden>Each round gets a random seed unless Lock seed is checked.</small>
    <div id="demoSeedActions" hidden>
@@ -1274,8 +1275,17 @@ export async function play(options: PartyOptions = {}) {
     const report = terrainReport(terrain);
     inspectorRevision++;
     get("#demoSeedActions").hidden = !demo;
-    get("#roundSeedRule").hidden = !room || !!room.seat || studio || sandbox;
-    seedEditor.show(terrain.seed, !sandbox && (!room || room.seat === 0));
+    const agreement = room?.invitation;
+    const summary = get("#networkRules");
+    summary.hidden = !agreement;
+    if (agreement) {
+      const policy = sandbox ? "Untimed Sandbox"
+        : agreement.policy === "Locked" ? "Seed " + mapSeed + " locked for this match"
+        : "New seed each round";
+      summary.textContent = (shareItems ? "All players" : "Creator only") + " · " + policy;
+    }
+    get("#roundSeedRule").hidden = !!agreement || !room || !!room.seat || studio || sandbox;
+    seedEditor.show(terrain.seed, !agreement && !sandbox && (!room || room.seat === 0));
     copyMapSeed.textContent = "Copy map seed";
     copyTerrain.textContent = "Copy terrain report";
     copyMapSeed.hidden = copyTerrain.hidden = sandbox;
@@ -2254,7 +2264,8 @@ export async function play(options: PartyOptions = {}) {
       }
       finish();
     } else if (!host && kind === "next" && phase === "result") {
-      if (!isCourseProfile(value)) return room.fail("Invalid map seed. Refresh and rejoin.");
+      if (!acceptsNext(room.invitation, mapSeed, value, from))
+        return room.fail("Invalid map seed. Refresh and rejoin.");
       advance(value);
     }
   }
@@ -3324,7 +3335,9 @@ export async function play(options: PartyOptions = {}) {
     if (room?.seat) status.textContent += " P1 advances the match.";
     showCourse(roundIndex);
     if (room?.seat === 0 && !studio && !sandbox) {
-      nextMap = planNextMap();
+      nextMap = planNextMap(room.invitation
+        ? { locked: room.invitation.policy === "Locked", seed: mapSeed }
+        : undefined);
       showNextSeed();
     }
     go.textContent = roundIndex === 5 ? "Rematch" : "Next round";

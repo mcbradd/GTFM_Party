@@ -52,6 +52,22 @@ export function confirmsStart(
   );
 }
 
+// The caller first checks the current turn and results phase. A replay uses
+// the same host source as live packets. Never accept a guest's "next".
+export function acceptsNext(
+  facts: Invitation | undefined,
+  current: number,
+  seed: unknown,
+  sender: number,
+): seed is number {
+  return (
+    sender === 0 &&
+    facts?.mode === "Race" &&
+    isCourseProfile(seed) &&
+    (facts.policy !== "Locked" || seed === current)
+  );
+}
+
 export function invitationText(facts: Invitation) {
   const seed = facts.seed === null ? "" : ` ${facts.seed}`;
   return `${facts.mode} · ${facts.seats}/6 seats · Build ${facts.build.slice(0, 8)} · ${facts.shareItems ? "All players" : "Creator only"} · ${facts.policy}${seed}`;
