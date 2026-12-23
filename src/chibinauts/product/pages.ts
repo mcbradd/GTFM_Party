@@ -15,6 +15,7 @@ import { cue } from "../art/sound";
 import { drawGoal, drawSky, drawStation } from "../art/world";
 import { opening } from "../paint";
 import { challenge, commissions, importedCourse, settlements, trialPhrase } from "./catalog";
+import { progressPreview } from "./preview";
 import { getNotes, oldNote, oldSlots, proofs, saveNotes } from "./storage";
 import "./library.css";
 
@@ -229,6 +230,7 @@ function studio(app: HTMLElement) {
   };
   drawSlots();
   main.append(node("h2", "Local scenes"), upload, status, grid);
+  main.append(progressPreview(init, download));
   const old = container("grid slots");
   for (const [i, text] of oldSlots().entries()) {
     if (!text || text === "null") continue;

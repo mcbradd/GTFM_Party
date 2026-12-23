@@ -25,7 +25,7 @@ try {
     await p.locator("#raceRoom").waitFor();
     await link(name === "Studio" ? "Studio library" : name).click();
     await heading(name).waitFor();
-    assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    assert(await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
   }
   async function scene() {
     await p.waitForURL(/\?studio.*#race=/);
@@ -63,7 +63,7 @@ try {
     await scene();
     await open("Studio");
     await p
-      .locator("input[type=file]")
+      .getByLabel("Import scene JSON")
       .setInputFiles({ name: "bad.json", mimeType: "application/json", buffer: Buffer.from("{}") });
     await expect(p.getByRole("status")).toContainText("recognized");
     await btn("Open template").click();
