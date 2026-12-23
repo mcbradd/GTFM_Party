@@ -138,3 +138,12 @@ test("K03 a source may fund one live child and a chain may reach depth three", (
   const released = release(state, "reaction", 1, 2);
   assert(reserve(released, child(3, 2)).ok);
 });
+
+test("K03 moving geometry cannot bypass body quotas by using the fixed or sensor pools", () => {
+  const moving = { ...box(1), dynamic: true };
+  assert.throws(() => createBudget({ fixed: [moving] }));
+  assert.throws(() => createBudget({ sensors: [moving] }));
+  const filled = createBudget({ ambient });
+  const disguised = { ...allocation(0, 0, 41), boxes: [{ ...box(41), sensor: true }] };
+  assert(!reserve(filled, disguised).ok);
+});
