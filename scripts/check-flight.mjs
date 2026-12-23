@@ -35,14 +35,14 @@ try {
   // Compare each device with the same supported takeoff without equipment.
   {
     const s = start();
-    const tools = ["equip fan", "equip gloves", "equip steps", "grappling gun", "climbing chalk"];
+    const tools = ["equip fan", "grappling gun", "equip ball", "equip wing", "equip pole"];
     const tick = (action = {}) => s.race(s.racers.map(() => ({ ...idle, ...action })));
     for (const [i, r] of s.racers.entries()) {
       r.body.setTranslation({ x: s.terrain.mill + 350, y: bank - 24 }, true);
-      if (tools[i]) s.buildCrossing(i, tools[i]);
+      if (tools[i]) assert(s.buildCrossing(i, tools[i]), tools[i]);
     }
     for (let i = 0; i < 12; i++) tick();
-    assert(s.racers[0].tools.has("fan") && s.racers[3].rig);
+    assert(s.racers[0].tools.has("fan") && s.racers[1].rig);
     tick({ jump: true, vertical: -1 });
     assert(s.racers.every(r => !r.rising && !r.tether), "Jump activated a device");
     const control = s.racers[5];
