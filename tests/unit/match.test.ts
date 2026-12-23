@@ -5,6 +5,8 @@ import { act, advance, create } from "../../src/games/gtfm_party/match.ts";
 import { path } from "../../src/games/gtfm_party/physics.ts";
 import type { State } from "../../src/games/gtfm_party/types.ts";
 
+const seats = [0, 1, 2, 3, 4, 5];
+
 function tick(s: State, n: number) {
   for (let i = 0; i < n; i++) advance(s);
 }
@@ -29,7 +31,11 @@ test("six timed turns supply legal gates and finish once", () => {
     tick(s, 20);
     assert.deepEqual([s.phase, s.left], ["race", 200]);
     tick(s, 200);
-    assert.deepEqual([s.phase, s.left, s.delta], ["score", 40, 0]);
+    assert.deepEqual([s.phase, s.left, s.delta], ["score", 40, -5]);
+    assert.deepEqual(
+      s.scores,
+      seats.map((i) => (i <= turn ? -5 : 0)),
+    );
     tick(s, 40);
   }
   assert.equal(s.phase, "final");
@@ -80,7 +86,7 @@ test("last tick accepts a move, cooldown and finished runners reject input", () 
   const route = path(s, s.start);
   assert.ok(route);
   for (const [i, dir] of route.entries()) {
-    if (i === route.length - 1) s.left = 1;
+    if (i === route.length - 1) tick(s, s.left - 1);
     const move = { kind: "move" as const, dir };
     assert.ok(act(s, -1, move));
     assert.equal(act(s, 0, move), "");
@@ -93,21 +99,80 @@ test("last tick accepts a move, cooldown and finished runners reject input", () 
   }
   assert.ok(s.runners[0].done);
   advance(s);
-  assert.equal(s.delta, 5);
+  assert.equal(s.runners[0].finishTick, 200);
+  assert.equal(s.delta, 6);
+  assert.deepEqual(s.scores, [6, 0, 0, 0, 0, 0]);
 });
 
-test("all twelve outcomes award only the maker", () => {
-  for (const done of [false, true])
-    for (let others = 0; others <= 5; others++) {
-      const s = build();
-      tick(s, 370);
-      s.runners.forEach((r, i) => {
-        r.done = i === 0 ? done : i <= others;
-      });
-      s.left = 1;
-      advance(s);
-      const expected = done ? 5 - others : 0 - others;
-      assert.deepEqual([s.phase, s.delta], ["score", expected]);
-      assert.deepEqual(s.scores, [expected, 0, 0, 0, 0, 0]);
+// All selected racers walk the legal path in lockstep, then wait one cell
+// from the exit. Classic counts moves from tick 1 through 200 inclusive.
+function finish(s: State, order: number[], ticks: (number | null)[]) {
+  tick(s, 30 + 350 + 20);
+  assert.deepEqual([s.phase, s.left], ["race", 200]);
+  const route = path(s, s.start);
+  assert.ok(route?.length);
+  for (const dir of route.slice(0, -1)) {
+    for (const seat of order) {
+      if (ticks[seat] !== null) assert.equal(act(s, seat, { kind: "move", dir }), "");
     }
+    tick(s, 2);
+  }
+  const dir = route.at(-1);
+  assert.ok(dir);
+  const move = { kind: "move" as const, dir };
+  for (let time = 201 - s.left; time <= 200; time++) {
+    for (const seat of order) {
+      if (ticks[seat] !== time) continue;
+      assert.equal(act(s, seat, move), "");
+      assert.ok(act(s, seat, move));
+    }
+    advance(s);
+  }
+  assert.equal(s.phase, "score");
+  assert.deepEqual(
+    s.runners.map((r) => r.done),
+    ticks.map((t) => t !== null),
+  );
+  assert.deepEqual(
+    s.runners.map((r) => r.finishTick ?? null),
+    ticks,
+  );
+}
+
+test("all 64 finish masks score each of six turns in either input order", () => {
+  for (const order of [seats, seats.toReversed()]) {
+    for (let mask = 0; mask < 64; mask++) {
+      const s = create(Array(6).fill(true));
+      const arrivals = seats.map((i) => (mask & (1 << i) ? 200 : null));
+      const misses = arrivals.filter((t) => t === null).length;
+      const totals = seats.map(() => 0);
+      for (const maker of seats) {
+        assert.equal(s.turn, maker);
+        finish(s, order, arrivals);
+        // With every finisher tied, only missed exits and the maker bonus pay.
+        const earned = arrivals.map((at, i) => {
+          if (at === null) return i === maker ? -5 : 0;
+          return misses + Number(i === maker);
+        });
+        const label = `mask ${mask} maker ${maker} first input ${order[0]}`;
+        assert.equal(s.delta, earned[maker], label);
+        for (const i of seats) totals[i] += earned[i];
+        assert.deepEqual(s.scores, totals, label);
+        tick(s, 40);
+        assert.deepEqual(s.scores, totals, label);
+      }
+      assert.equal(s.phase, "final");
+      advance(s);
+      assert.deepEqual(s.scores, totals);
+    }
+  }
+});
+
+test("earlier finishers beat later racers and misses, never a tied rival", () => {
+  for (const order of [seats, seats.toReversed()]) {
+    const s = create(Array(6).fill(true));
+    finish(s, order, [196, 196, 198, 200, null, null]);
+    assert.equal(s.delta, 5);
+    assert.deepEqual(s.scores, [5, 4, 3, 2, 0, 0]);
+  }
 });
