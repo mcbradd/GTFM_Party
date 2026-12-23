@@ -37,10 +37,10 @@ const rules: ComponentPlan = {
 function fixture(body = 'test("rule", () => {});') {
   mkdirSync("test-results", { recursive: true });
   const dir = mkdtempSync("test-results/c03-");
-  const input = dir + "/case.json";
-  const file = dir + "/rule.test.mjs";
+  const input = `${dir}/case.json`;
+  const file = `${dir}/rule.test.mjs`;
   writeFileSync(input, "{}");
-  writeFileSync(file, 'import { test } from "node:test";\n' + body);
+  writeFileSync(file, `import { test } from "node:test";\n${body}`);
   return { ...rules, test: file, fixtures: [input], assertions: ["rule"] };
 }
 
@@ -67,21 +67,21 @@ test("C03 fixture, test, output and missing evidence invalidate independently", 
   const plan = fixture();
   const ref = runReceipt(plan);
   assert(verifyReceipt(plan, ref));
-  for (const path of [plan.fixtures[0], plan.test, ref.directory + "/stdout.json"]) {
+  for (const path of [plan.fixtures[0], plan.test, `${ref.directory}/stdout.json`]) {
     const original = readFileSync(path);
     writeFileSync(path, "changed");
     assert(!verifyReceipt(plan, ref), path);
     writeFileSync(path, original);
     assert(verifyReceipt(plan, ref));
   }
-  renameSync(ref.directory + "/stdout.json", ref.directory + "/saved");
+  renameSync(`${ref.directory}/stdout.json`, `${ref.directory}/saved`);
   assert(!verifyReceipt(plan, ref));
 });
 
 test("C03 a different platform cannot attest the current inputs even with a matching file hash", () => {
   const plan = fixture();
   const ref = runReceipt(plan);
-  const path = ref.directory + "/receipt.json";
+  const path = `${ref.directory}/receipt.json`;
   const receipt = JSON.parse(readFileSync(path, "utf8"));
   receipt.inputs.platform.os = "other-os";
   const bytes = JSON.stringify(receipt);
@@ -121,4 +121,17 @@ test("C03 rejects incompatible plans, path escapes and self review", () => {
   ]) {
     assert.throws(() => receiptKey({ ...rules, ...change } as ComponentPlan));
   }
+});
+
+test("C03 hashes additional test artifacts and rejects undeclared files", () => {
+  const plan = fixture(`
+    import { writeFileSync } from "node:fs";
+    test("rule", () => writeFileSync(process.env.RECEIPT_DIR + "/score.json", "[5,4,3,2,0,0]"));
+  `);
+  assert.equal(runReceipt(plan).passed, false);
+  const declared = { ...plan, outputs: ["score.json"] };
+  const ref = runReceipt(declared);
+  assert(verifyReceipt(declared, ref));
+  writeFileSync(`${ref.directory}/score.json`, "[0,0,0,0,0,0]");
+  assert(!verifyReceipt(declared, ref));
 });
