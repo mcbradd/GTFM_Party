@@ -1,6 +1,6 @@
 import { validCourse } from "../../games/edition/savedCourse";
 import { decode, sceneFrom } from "../../games/edition/studioStorage";
-import { isPreferences } from "../../ui/settings/store";
+import { isPreferences } from "../../ui/settings/schema";
 
 export const transferLimit = 2_000_000;
 export type TransferRecord = {
@@ -197,6 +197,17 @@ function checkRecord(row: unknown): asserts row is TransferRecord {
     }
   }
   throw Error("Unsupported save record. No changes made.");
+}
+
+/** Validate a local destination, including the explicit empty Press slot sentinel.
+ * Older shared links and press-pins are read-only sources, never destinations. */
+export function checkDestination(key: string, raw: string | null) {
+  const kind = keys.get(key);
+  if (!kind || kind === "legacyPins" || key.startsWith("chibinauts.studio.2."))
+    throw Error("Unsupported import destination.");
+  if (raw === null || (kind === "legacyScene" && typeof raw === "string" && raw.trim() === "null"))
+    return;
+  checkRecord({ kind, key, raw });
 }
 
 function size(text: string) {
