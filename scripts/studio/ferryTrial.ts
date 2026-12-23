@@ -8,17 +8,69 @@ import {
   quickRotation,
   type Rotation,
 } from "../../src/games/edition/maker/rotation.ts";
+import type { Rider } from "../../src/games/edition/matter/travel.ts";
 
 // One public, deterministic stage. No seed is consumed by this pilot.
 // Stock and follow change who uses the maker's pad. Deny and recover
 // differ only in whether runners take the surviving shared print.
-const arms = ["go", "wait", "stock", "follow", "deny", "recover", "remove", "block"] as const;
+const arms = [
+  "go",
+  "wait",
+  "stock",
+  "follow",
+  "deny",
+  "recover",
+  "remove",
+  "block",
+  "direct",
+  "retreat",
+  "copy",
+  "without",
+] as const;
 export type Arm = (typeof arms)[number];
 const draw = createHash("sha256").update(JSON.stringify(ferry)).digest("hex");
 const pad = { phrase: "spring", x: 49 * 1024, y: 25.5 * 1024, turn: 0 };
+const counter = { ...pad, x: 48 * 1024, y: 26.5 * 1024 };
+const second = { ...pad, x: 45.5 * 1024 };
 const idle = { axis: 0, jump: false };
 const seats = [0, 1, 2, 3, 4, 5];
 const rank = (points: number[]) => points.map((p) => 1 + points.filter((q) => q > p).length);
+
+// Pairs relative to the maker. Two hold Right, two jump at the lip,
+// two reverse as soon as they pass each edge. Before the post existed
+// the first four could run straight through to the exit.
+function directRoute(offset: number) {
+  let turning = false;
+  return (r: Rider, stopped: boolean) => {
+    if (offset < 4) {
+      if (stopped && r.support?.id === 2) turning = true;
+      if (turning) return ferryRoute(r, false);
+      return { axis: 1, jump: offset >= 2 && r.x >= 49.95 && r.y >= 24 };
+    }
+    if (r.x >= 50.1 && r.y > 23) turning = true;
+    if (r.x <= 29.9) turning = false;
+    return { axis: turning ? -1 : 1, jump: false };
+  };
+}
+
+// The upper spring first becomes visible after the counter resolves.
+// Reverse, print a takeoff to its left, then coast down onto the counter.
+// All six run the same feedback rule in copy. Only the maker buys the pad.
+function retreatRoute() {
+  let phase: "approach" | "back" | "return" | "coast" | "exit" = "approach";
+  return (r: Rider, blocked: boolean) => {
+    if (phase === "approach" && blocked && r.x >= 46.6) phase = "back";
+    const print = phase === "back" && r.x <= 43;
+    if (print) phase = "return";
+    if (phase === "return" && r.x >= 47.5 && r.y > 27) phase = "coast";
+    if (phase === "coast" && r.vy < 0 && r.y <= 29.05) phase = "exit";
+    const input = ferryRoute(r, false);
+    if (phase === "back") input.axis = -1;
+    if (phase === "return") input.jump = r.vx > 0 && r.x >= 42.8 && r.x < 44.45;
+    if (phase === "coast") input.axis = 0;
+    return { input, print };
+  };
+}
 
 async function contest(game: Rotation, arm: Arm, reverse: boolean) {
   const maker = game.cursor().contest;
@@ -33,6 +85,10 @@ async function contest(game: Rotation, arm: Arm, reverse: boolean) {
   const crossings: (number | null)[] = seats.map(() => null);
   const middle = seats.map(() => false);
   const boosted = seats.map(() => false);
+  const post = seats.map<number | null>(() => null);
+  const boosts = seats.map(() => [] as { tick: number; id: number }[]);
+  const direct = seats.map((i) => directRoute((i + 6 - maker) % 6));
+  const retreat = seats.map(retreatRoute);
   const before = game.read().ledger;
   let seq = 0;
   async function step(commands: FrameCommand[] = []) {
@@ -44,7 +100,9 @@ async function contest(game: Rotation, arm: Arm, reverse: boolean) {
       events.push({ phase: at.phase, tick: at.tick, seat, action, reason });
     }
   }
-  const shared = ["stock", "follow", "remove", "block"].includes(arm);
+  const respond = arm === "retreat" || arm === "copy" || arm === "without";
+  const contested = arm === "block" || respond;
+  const shared = contested || ["stock", "follow", "remove"].includes(arm);
   const makeTicks = arm === "go" ? 1 : 121;
   for (let tick = 0; tick < makeTicks; tick++) {
     const action =
@@ -67,6 +125,8 @@ async function contest(game: Rotation, arm: Arm, reverse: boolean) {
   const claims = arm === "deny" || arm === "recover";
   while (game.cursor().phase === "run") {
     const { tick, riders, edits } = state;
+    const blocked =
+      contested && edits.some((e) => e.stamp.x === counter.x && e.stamp.y === counter.y);
     seq++;
     const commands: FrameCommand[] = riders.map((r, seat) => {
       const aim =
@@ -76,7 +136,14 @@ async function contest(game: Rotation, arm: Arm, reverse: boolean) {
       // Delete the spring, not the maker’s takeoff. Use the same feedback
       // rule thereafter so a real landing on the middle deck can reroute.
       const springAttempt = (aim && edits.length > 0) || (arm === "remove" && seat === maker);
-      const input = crossings[seat] === null ? ferryRoute(r, springAttempt) : idle;
+      const response =
+        respond && (arm === "copy" || seat === maker) ? retreat[seat](r, blocked) : undefined;
+      const input =
+        crossings[seat] !== null
+          ? idle
+          : arm === "direct"
+            ? direct[seat](r, post[seat] !== null)
+            : (response?.input ?? ferryRoute(r, springAttempt));
       const last = controls[seat].at(-1);
       if (last?.axis !== input.axis || last.jump !== input.jump)
         controls[seat].push({ tick, axis: input.axis, jump: input.jump });
@@ -84,9 +151,11 @@ async function contest(game: Rotation, arm: Arm, reverse: boolean) {
       const action =
         claims && tick === 485
           ? pad
-          : arm === "block" && seat === (maker + 1) % 6 && tick === 485
-            ? { ...pad, x: 48 * 1024, y: 26.5 * 1024 }
-            : undefined;
+          : contested && seat === (maker + 1) % 6 && tick === 485
+            ? counter
+            : response?.print && arm !== "without" && seat === maker
+              ? second
+              : undefined;
       return { seat, seq, input, action };
     });
     await step(commands);
@@ -94,7 +163,13 @@ async function contest(game: Rotation, arm: Arm, reverse: boolean) {
     assert(state);
     for (const [seat, rider] of state.riders.entries()) {
       middle[seat] ||= rider.support?.id === 2;
-      boosted[seat] ||= rider.vy > 14;
+      if (rider.hits.some((h) => h.id === 7)) post[seat] ??= tick;
+      if (rider.vy > 14) {
+        const spring = rider.hits.find((h) => h.id >= 10);
+        assert(spring, "Missing spring contact");
+        boosts[seat].push({ tick, id: spring.id });
+        boosted[seat] = true;
+      }
       // Independent first crossing read from physical position after the step.
       if (rider.x >= ferry.to.x && Math.abs(rider.y - ferry.to.y) < 0.05) crossings[seat] ??= tick;
     }
@@ -125,6 +200,8 @@ async function contest(game: Rotation, arm: Arm, reverse: boolean) {
     spent,
     middle,
     boosted,
+    boosts,
+    post,
     ticks: crossings,
     points: [...receipt.points],
     before: before.totals,
