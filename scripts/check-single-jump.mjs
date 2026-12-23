@@ -68,6 +68,17 @@ try {
       scene.dispose();
     }
   }
+  race((scene, run) => {
+    run(170, () => ({ direction: 1 }));
+    assert(scene.buildCrossing(0, "stairs", false));
+    run(4);
+    const r = scene.racers[0];
+    const before = p(r);
+    run(1, () => ({ direction: 1, use: true }));
+    assert(Math.abs(p(r).x - before.x) <= g.walkSpeed / 120 + 0.1,
+      "Wall contact snapped player onto a distant stair");
+    assert(!r.mode);
+  });
   race((scene, run) => checkArc(scene, run, 0, true));
   race((scene, run) => {
     run(170, () => ({ direction: 1 }));
