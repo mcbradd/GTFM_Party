@@ -90,7 +90,7 @@ export function raceRoom(
           <button type="button" id="soloRace">Solo</button>
           <button type="button" id="demo">Demo</button>
         </div>
-        <p class="homeNote">1â€“6 players Â· 6 rounds. CPUs fill empty seats. If the first racer finishes in 25 seconds, you get 25 more. Ranked by time alone. Ties share places.</p>
+        <p class="homeNote">1–6 players · 6 rounds. CPUs fill empty seats. If the first racer finishes in 25 seconds, you get 25 more. Ranked by time alone. Ties share places.</p>
       </div>
       <div class="homeJoin">
         <h3>Join friends</h3>
@@ -98,7 +98,7 @@ export function raceRoom(
         <span class="joinRoom"><input aria-label="Room code" aria-describedby="roomHelp" placeholder="Code" required pattern="[A-Za-z]{6}|[0-9]{4}"
           title="4 digits for Sandbox or 6 letters for a match" autocapitalize="characters" spellcheck="false" autocomplete="off">
         <button>Join</button><button type="submit" id="watchRoom" formnovalidate>Watch</button></span>
-        <p class="homeNote">Watch a friendâ€™s race or choose Demo to watch six CPUs. Camera icons mark the racers Demo follows.</p>
+        <p class="homeNote">Watch a friend’s race or choose Demo to watch six CPUs. Camera icons mark the racers Demo follows.</p>
       </div>
       <div class="homeExplore">
         <h3>Explore</h3>
@@ -321,7 +321,7 @@ export function raceRoom(
   // only see a closed connection when P1 reloads to update the room.
   async function versionHelp(reason: "host" | "rejected" | "lost", hostSha?: unknown) {
     const host = reason === "host";
-    if (host) help.textContent = "A player has a different game version. Checking for updatesâ€¦";
+    if (host) help.textContent = "A player has a different game version. Checking for updates…";
     else
       fail(
         reason === "lost"
@@ -371,7 +371,7 @@ export function raceRoom(
     if (!query.has("studio")) protectRoom();
     active = true;
     if (replaying) {
-      output.textContent = "Catching up with the raceâ€¦";
+      output.textContent = "Catching up with the race…";
       help.hidden = rules.hidden = atlas.hidden = true;
     } else dialog.close();
     begin(humans, { ...settings, mapSeed });
@@ -471,7 +471,7 @@ export function raceRoom(
         : host
           ? "Share the code. Start anytime with CPU racers or wait for six."
           : "Keep this tab active. P1 starts the match.";
-    output.textContent = "Connectingâ€¦";
+    output.textContent = "Connecting…";
     if (!attempt)
       deadline = later(() => fail("Room unavailable. Check the code or network."), 20000);
     const p = host ? new Peer(address(code)) : new Peer();
@@ -493,13 +493,13 @@ export function raceRoom(
     function report() {
       const n = wires.size + 1;
       if (invitation) showRules({ ...invitation, seats: n });
-      const audience = observers.size ? " Â· " + observers.size + " watching" : "";
-      output.textContent = "Share code " + code + " Â· P1 Â· " + n + "/6" + audience;
+      const audience = observers.size ? " · " + observers.size + " watching" : "";
+      output.textContent = "Share code " + code + " · P1 · " + n + "/6" + audience;
       send(["count", n, observers.size]);
       for (const wire of observers) if (wire.open) wire.send(["count", n, observers.size]);
       start.hidden = false;
       start.disabled = reservations.size > 0;
-      start.textContent = start.disabled ? "Waiting for reconnectâ€¦" : n === 6 ? "Start match" : "Start with " + (6 - n) + " CPU";
+      start.textContent = start.disabled ? "Waiting for reconnect…" : n === 6 ? "Start match" : "Start with " + (6 - n) + " CPU";
       if (n === 6) start.click();
     }
     function attach(wire: DataConnection) {
@@ -860,7 +860,7 @@ export function raceRoom(
           if (role === undefined) return fail(changedRules);
           confirmedRole = role;
           if (role === "watch") {
-            output.textContent = "Watching " + code + " Â· Waiting for P1";
+            output.textContent = "Watching " + code + " · Waiting for P1";
             return;
           }
           seat = role;
@@ -883,14 +883,14 @@ export function raceRoom(
             deadline = later(() => fail("Room did not start. Reconnect and try again."), 20000);
           }
           count = next;
-          const audience = raw[2] ? " Â· " + raw[2] + " watching" : "";
+          const audience = raw[2] ? " · " + raw[2] + " watching" : "";
           showRules({ ...invitation, seats: count });
           output.textContent =
             "Room " +
             code +
-            " Â· " +
+            " · " +
             (watching ? "Watch" : "P" + (seat + 1)) +
-            " Â· " +
+            " · " +
             count +
             "/6" +
             audience;
