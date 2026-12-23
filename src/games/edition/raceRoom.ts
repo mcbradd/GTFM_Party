@@ -2,7 +2,8 @@ import { guardRoomExit } from "../../ui/roomExit";
 import { roomCode } from "../../ui/join";
 import { prepareHome } from "../../ui/home";
 import Peer, { type DataConnection } from "peerjs";
-import { devPanel, type MatchSettings, validSettings } from "./devPanel";
+import { devPanel, type MatchSettings } from "./devPanel";
+import { admitStart, lobbyCount, roomSeed, watchCountLimit } from "./online/admit";
 import { portraitTest } from "./landscape";
 import { openingPolicy, takeMapSeed } from "./mapSeed";
 import { acceptsInvitation, assignedRole, confirmsStart, type Invitation, invitationText } from "./admission";
@@ -15,7 +16,6 @@ declare const __BUILD__: { sha: string };
 const address = (code: string) => "gtfm-river-" + code;
 const mismatch = "Different game versions. Reload the game and ask P1 for a new code.";
 const sandboxSettings: MatchSettings = { shareItems: true };
-const watchCountLimit = 6;
 const seatHoldMs = 15000;
 const historyLimit = 16000;
 const historyByteLimit = 6 * 1024 * 1024;
@@ -43,12 +43,12 @@ function matchingSeatKey(code: string) {
   ).join("");
   try {
     const existing = sessionStorage.getItem(key);
-    if (existing && seatKeyPattern.test(existing)) return existing;
+    if (existing && seatKeyPattern.test(existing)) return { token: existing, returning: true };
     sessionStorage.setItem(key, created);
   } catch {
     // Private sessions can join, but a reload may discard the reservation key.
   }
-  return created;
+  return { token: created, returning: false };
 }
 function newSandboxCode() {
   return String(crypto.getRandomValues(new Uint32Array(1))[0] % 10000).padStart(4, "0");
@@ -417,7 +417,7 @@ export function raceRoom(
       showRules(invitation);
     }
     panel.lock(host && !sandbox);
-    seed = parseInt(code, 36) % 65536;
+    seed = roomSeed(code);
     form.hidden = true;
     protectRoom();
     atlas.hidden = sandbox || watching || routes.length === 0;
@@ -455,7 +455,8 @@ export function raceRoom(
       let offered: Invitation | undefined;
       let confirmation: ReturnType<typeof setTimeout> | undefined;
       let acceptedRules = false;
-      let confirmedRole = false;
+      let confirmedRole: ReturnType<typeof assignedRole>;
+      let count: number | undefined;
       const lost = () => {
         cancelTimer(confirmation);
         offered = undefined;
@@ -603,7 +604,11 @@ export function raceRoom(
         } else report();
       }
       wire.on("data", (raw) => {
-        if (closed || !Array.isArray(raw) || raw.length > 10) return;
+        if (closed || peer !== p) return;
+        if (!Array.isArray(raw) || raw.length > 10) {
+          if (!host && !active && !departing) fail(changedRules);
+          return;
+        }
         if (host && departing) {
           if (raw.length === 1 && raw[0] === "closedAck") acknowledgeClosure(wire);
           return;
@@ -659,7 +664,7 @@ export function raceRoom(
             void versionHelp("rejected", raw[2]);
           else fail(String(raw[1]).slice(0, 80));
         } else if (raw[0] === "rules") {
-          if (invitation || !acceptsInvitation(raw[1], {
+          if (raw.length !== 2 || invitation || !acceptsInvitation(raw[1], {
             build: __BUILD__.sha, mode: sandbox ? "Sandbox" : "Race", watching,
           })) return fail(changedRules);
           const facts = raw[1];
@@ -673,55 +678,52 @@ export function raceRoom(
           }, 1000);
         } else if (!acceptedRules || !invitation) {
           fail(changedRules);
-        } else if (!confirmedRole) {
+        } else if (confirmedRole === undefined) {
           const role = assignedRole(raw, watching);
           if (role === undefined) return fail(changedRules);
-          confirmedRole = true;
+          confirmedRole = role;
           if (role === "watch") {
-            cancelTimer(deadline);
             output.textContent = "Watching " + code + " · Waiting for P1";
             return;
           }
           seat = role;
           if (!sandbox) {
-            cancelTimer(deadline);
             rejoinUrl = lobbyUrl + "&action=join&code=" + code;
             exit?.rejoin(rejoinUrl);
           }
           routeChoice.dispatchEvent(new Event("change"));
-        } else if (raw[0] === "seat" || raw[0] === "watch") {
-          fail(changedRules);
-        } else if ((seat > 0 || watching) && raw[0] === "count" && Number.isInteger(raw[1])) {
-          const audience =
-            Number.isInteger(raw[2]) && raw[2] > 0 ? " · " + raw[2] + " watching" : "";
-          if (raw[1] < 1 || raw[1] > 6) return fail(changedRules);
-          showRules({ ...invitation, seats: raw[1] });
+        } else if (raw[0] === "count") {
+          const next = lobbyCount(raw, invitation);
+          if (next === undefined) return fail(changedRules);
+          // P1 can wait indefinitely in a partial lobby. At six seats
+          // Ready is automatic, so a missing start is a connection failure.
+          if (next < 6) cancelTimer(deadline);
+          else if (count !== 6) {
+            cancelTimer(deadline);
+            deadline = later(() => fail("Room did not start. Reconnect and try again."), 20000);
+          }
+          count = next;
+          const audience = raw[2] ? " · " + raw[2] + " watching" : "";
+          showRules({ ...invitation, seats: count });
           output.textContent =
             "Room " +
             code +
             " · " +
             (watching ? "Watch" : "P" + (seat + 1)) +
             " · " +
-            raw[1] +
+            count +
             "/6" +
             audience;
-        } else if (
-          (seat > 0 || watching) &&
-          raw[0] === "begin" &&
-          Array.isArray(raw[1]) &&
-          raw[1].includes(0) &&
-          (sandbox || watching || raw[1].includes(seat)) &&
-          validSettings(raw[2])
-        ) {
-          if (!confirmsStart(invitation, raw[2])) return fail(changedRules);
+        } else {
+          const opening = admitStart(raw, {
+            facts: invitation, role: confirmedRole, code, routes, count,
+            returning: key?.returning === true,
+          });
+          if (!opening) return fail(changedRules);
           cancelTimer(deadline);
-          if (sandbox) launch([0], sandboxSettings);
-          else {
-            if (Number.isInteger(raw[3]) && raw[3] >= 0 && raw[3] < 65536) seed = raw[3];
-            if (Number.isInteger(raw[4])) setRoute(raw[4]);
-            replaying = raw[5] === "recover" && !watching;
-            launch(raw[1], raw[2]);
-          }
+          setRoute(opening.route);
+          replaying = opening.recovering;
+          launch(opening.humans, opening.settings);
         }
       });
     }
@@ -743,7 +745,7 @@ export function raceRoom(
                     watch: watching,
                     route: Number(routeChoice.value),
                     revision: __BUILD__.sha,
-                    token: key,
+                    token: key?.token,
                   }
                 : __BUILD__.sha,
           }),
