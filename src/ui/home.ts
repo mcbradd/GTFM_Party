@@ -1,0 +1,26 @@
+import { drawSky } from "../chibinauts/art/world";
+import { applyDisplaySettings, openDisplaySettings } from "./settings/display";
+import "./home.css";
+
+// Paint the same illustrated landscape as the course without running a second match.
+export function prepareHome(room: HTMLDialogElement) {
+  applyDisplaySettings();
+  const canvas = document.createElement("canvas");
+  canvas.width = 1440;
+  canvas.height = 810;
+  const context = canvas.getContext("2d");
+  if (context) {
+    drawSky(context, canvas.width, canvas.height, 0, 0);
+    room.style.setProperty("--menu-world", `url(${canvas.toDataURL("image/webp")})`);
+  }
+  const settings = room.querySelector<HTMLButtonElement>("#homeSettings");
+
+  const dev = room.querySelector<HTMLDetailsElement>("#devPanel");
+  const tools = room.querySelector(".homeTools");
+  if (!settings || !dev || !tools) throw new Error("Missing menu controls");
+  settings.onclick = () => openDisplaySettings(settings);
+  tools.append(dev);
+  dev.addEventListener("toggle", () => {
+    if (dev.open) dev.scrollIntoView({ block: "nearest" });
+  });
+}

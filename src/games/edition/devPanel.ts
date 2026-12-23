@@ -16,7 +16,7 @@ export function validSettings(value: unknown): value is MatchSettings {
 export function devPanel(dialog: HTMLDialogElement) {
   const panel = document.createElement("details");
   panel.id = "devPanel";
-  panel.innerHTML = `<summary>Race settings</summary>
+  panel.innerHTML = `<summary>Dev panel</summary>
     <small>P1 sets these rules for all six players before hosting.</small>
     <div><label for="itemSharing">Items built by racers</label>
     <select id="itemSharing" autocomplete="off">

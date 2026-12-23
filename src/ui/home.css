@@ -1,0 +1,265 @@
+#raceRoom.home {
+  --ink: #132e3e;
+  --sea: #19576a;
+  --paper: #fff2d1;
+  --rule: #ae9560;
+  --sun: #ffc652;
+  font-size: calc(16px * var(--menu-scale, 1));
+  color: var(--ink);
+  background: var(--paper);
+  padding: clamp(18px, 3.4vh, 34px) clamp(18px, 4vw, 42px) 16px;
+  width: min(96vw, 54em);
+  max-width: 96vw;
+  max-height: 96dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--sea) var(--paper);
+  border-radius: 14px;
+  outline: 2px solid var(--ink);
+  outline-offset: -7px;
+  box-shadow: 0 12px 30px #09263755;
+}
+#raceRoom.home::backdrop {
+  background: #82c2ca var(--menu-world, none) center / cover no-repeat;
+}
+#raceRoom.home h2 {
+  font-size: clamp(36px, min(10vw, 10vh), 80px);
+  letter-spacing: -0.02em;
+  text-shadow: 0 0.055em 0 var(--sun);
+}
+#raceRoom.home .passes {
+  margin: 0.8em auto 1em;
+  font-weight: 800;
+  font-size: 0.9em;
+}
+#raceRoom.home .passes img {
+  width: min(12vw, 14vh, 102px);
+}
+#raceRoom.home .passes b {
+  color: var(--sea);
+}
+#raceRoom.home form:not([hidden]) {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  align-items: stretch;
+  justify-content: stretch;
+  gap: 0;
+  border-block: 4px double var(--ink);
+  padding: 0;
+  text-align: left;
+}
+#raceRoom.home h3 {
+  font:
+    400 1.75em / 1.1 "Lilita One",
+    sans-serif;
+  margin: 0;
+  color: var(--ink);
+}
+#raceRoom.home p {
+  font-weight: 650;
+  line-height: 1.35;
+  margin: 0.4em 0;
+  text-wrap: pretty;
+}
+#raceRoom.home .homeNote {
+  font-size: 0.91em;
+  color: var(--sea);
+  margin: 0;
+}
+#raceRoom.home .raceChoices,
+#raceRoom.home .homeJoin {
+  padding: 1.15em 1.2em 1.15em 0;
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  min-width: 0;
+}
+#raceRoom.home .homeJoin {
+  padding: 1.15em 0 1.15em 1.4em;
+  border-left: 1px dashed var(--rule);
+}
+#raceRoom.home .homeActions,
+#raceRoom.home .joinRoom,
+#raceRoom.home .homeExplore,
+#raceRoom.home .homeTools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65em;
+}
+#raceRoom.home .homeActions,
+#raceRoom.home .joinRoom {
+  margin: 0.45em 0 1em;
+}
+#raceRoom.home .joinRoom input {
+  width: 6.5em;
+  max-width: 100%;
+  min-height: 44px;
+  font-size: 1em;
+  color: var(--ink);
+  border-color: var(--sea);
+  caret-color: var(--sea);
+}
+#raceRoom.home input::placeholder {
+  color: var(--sea);
+}
+#raceRoom.home :is(button, a, summary) {
+  min-height: 44px;
+  font-size: 1em;
+  font-weight: 850;
+  line-height: 1.15;
+  border-radius: 7px;
+  text-underline-offset: 0.22em;
+}
+#raceRoom.home button {
+  padding: 0.55em 0.9em;
+  background: var(--sea);
+  color: white;
+  box-shadow: 0 3px var(--ink);
+}
+#raceRoom.home .homeActions button:first-child,
+#raceRoom.home #startRoom {
+  color: var(--ink);
+  background: var(--sun);
+}
+#raceRoom.home :is(button, a, summary, input, select):focus-visible {
+  outline: 3px solid #9e3c19;
+  outline-offset: 3px;
+}
+#raceRoom.home form :is(button, #sandbox):hover {
+  background: var(--ink);
+  color: white;
+}
+#raceRoom.home .homeExplore {
+  border-top: 1px dashed var(--rule);
+  grid-column: 1 / -1;
+  padding: 1em 0;
+}
+#raceRoom.home .homeExplore h3 {
+  margin-right: 0.25em;
+}
+#raceRoom.home .homeExplore p {
+  flex: 1 1 14em;
+}
+#raceRoom.home a:not([hidden]),
+#raceRoom.home #homeSettings {
+  display: inline-flex;
+  align-items: center;
+  color: var(--sea);
+  background: transparent;
+  margin: 0;
+  padding: 0.4em;
+  text-decoration: underline;
+  box-shadow: none;
+}
+#raceRoom.home #roomHelp:empty,
+#raceRoom.home:has(form:not([hidden])) #leaveRoom {
+  display: none;
+}
+#raceRoom.home .homeTools {
+  justify-content: center;
+  margin-top: 0.45em;
+}
+#raceRoom.home #devPanel {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  max-width: 100%;
+}
+#raceRoom.home #devPanel summary {
+  padding: 0.75em 0.5em;
+  color: var(--sea);
+}
+#raceRoom.home #devPanel[open] {
+  flex: 1 0 100%;
+}
+#raceRoom.home #devPanel :is(div, label) {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+#raceRoom.home #devPanel :is(select, input[type="number"]) {
+  min-height: 44px;
+  max-width: 100%;
+}
+#raceRoom.home #devPanel label:first-child {
+  flex: auto;
+}
+#raceRoom.home :is(summary, a, #homeSettings):hover {
+  color: var(--ink);
+  background: #f9dc95;
+}
+html[data-high-contrast] #raceRoom.home {
+  --paper: white;
+  --ink: #05121a;
+  --sea: #003c4b;
+  --rule: #132e3e;
+}
+@media (max-width: 780px) {
+  #raceRoom.home form:not([hidden]) {
+    grid-template-columns: 1fr;
+  }
+  #raceRoom.home .homeJoin {
+    border-left: 0;
+    border-top: 1px dashed var(--rule);
+  }
+  #raceRoom.home .raceChoices,
+  #raceRoom.home .homeJoin {
+    display: block;
+    padding: 0.6em 0;
+  }
+  #raceRoom.home .passes b {
+    display: none;
+  }
+  #raceRoom.home .passes {
+    font-size: 0.78em;
+  }
+  #raceRoom.home .homeExplore h3 {
+    width: 100%;
+  }
+  #raceRoom.home .homeExplore {
+    padding: 0.6em 0;
+    gap: 0.35em;
+  }
+  #raceRoom.home .homeActions,
+  #raceRoom.home .joinRoom {
+    margin: 0.5em 0 0.7em;
+  }
+  #raceRoom.home form button {
+    padding-inline: 0.6em;
+  }
+  #raceRoom.home .joinRoom input {
+    width: 5.7em;
+  }
+  #raceRoom.home .homeActions,
+  #raceRoom.home .joinRoom {
+    gap: 0.5em;
+  }
+}
+@media (max-height: 500px) {
+  #raceRoom.home {
+    padding-block: 14px;
+  }
+  #raceRoom.home .passes {
+    display: none;
+  }
+  #raceRoom.home h2 {
+    font-size: 30px;
+    margin-bottom: 0.3em;
+  }
+}
+
+@media (max-width: 480px) {
+  #raceRoom.home .passes {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    row-gap: 0.5em;
+  }
+  #raceRoom.home .passes div {
+    font-size: min(1em, 3.7vw);
+  }
+  #raceRoom.home .homeExplore p {
+    flex-basis: 100%;
+  }
+  #raceRoom.home .homeTools {
+    margin-top: 0;
+  }
+}

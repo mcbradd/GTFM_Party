@@ -1,3 +1,4 @@
+import { prepareHome } from "../../ui/home";
 import Peer, { type DataConnection } from "peerjs";
 import { devPanel, type MatchSettings, validSettings } from "./devPanel";
 import { portraitTest } from "./landscape";
@@ -68,21 +69,41 @@ export function raceRoom(
   const dialog = document.createElement("dialog");
   dialog.id = "raceRoom";
   dialog.setAttribute("aria-labelledby", "roomTitle");
+  dialog.className = "home";
   dialog.innerHTML = `<h2 id="roomTitle">GTFM_Party</h2>
-    <div class="edition-line">Six racers &nbsp; / &nbsp; Six rounds</div>
     <div class="passes">${roster.map((name, i) => `<div><img alt="" src="${pass(i)}"><b>P${i + 1}</b> ${name}</div>`).join("")}</div>
-    <p>Solve three obstacles with three different creations. Make your own gear to climb.<br>
-    The clock counts up until the first finish, then counts back down to zero.</p>
-    <form><button type="button">Host a match</button><button type="button" id="soloRace">Solo</button><button type="button" id="demo">Demo</button>
-    <button type="button" id="sandbox">Sandbox</button>
-    <span class="joinRoom"><input aria-label="Room code" maxlength="6" placeholder="CODE" required pattern="[A-Za-z]{6}|[0-9]{4}"
-      title="4 digits for Sandbox or 6 letters for a match" autocapitalize="characters" spellcheck="false" autocomplete="off">
-    <button>Join</button><button type="submit" id="watchRoom" formnovalidate>Watch</button></span></form>
+    <form>
+      <div class="raceChoices">
+        <h3>Play a race</h3>
+        <p>Type a different tool for the hill, lake and cliff.</p>
+        <div class="homeActions">
+          <button type="button">Host a match</button>
+          <button type="button" id="soloRace">Solo</button>
+          <button type="button" id="demo">Demo</button>
+        </div>
+        <p class="homeNote">1–6 players · 6 rounds. CPUs fill empty seats. First finish starts the countdown.</p>
+      </div>
+      <div class="homeJoin">
+        <h3>Join friends</h3>
+        <p>Six letters for a race or four digits for Sandbox.</p>
+        <span class="joinRoom"><input aria-label="Room code" maxlength="6" placeholder="Code" required pattern="[A-Za-z]{6}|[0-9]{4}"
+          title="4 digits for Sandbox or 6 letters for a match" autocapitalize="characters" spellcheck="false" autocomplete="off">
+        <button>Join</button><button type="submit" id="watchRoom" formnovalidate>Watch</button></span>
+        <p class="homeNote">Watch friends here or choose Demo to watch six CPUs.</p>
+      </div>
+      <div class="homeExplore">
+        <h3>Explore</h3>
+        <button type="button" id="sandbox">Sandbox</button>
+        <a href="?studio">Studio</a>
+        <a href="?classic">Classic</a>
+        <p class="homeNote">Build freely, edit a course or race the grid.</p>
+      </div>
+    </form>
     <label id="roomAtlas" hidden>Atlas route <select aria-label="Atlas route"></select></label>
     <output aria-live="polite"></output><button id="startRoom" hidden>Start match</button>
-    <p id="roomHelp">CPUs fill matches. Demo plays all six. Sandbox is free play without CPUs.<br>
-    Join with 4 digits for Sandbox or 6 letters for a match.</p>
-    <a href="?studio">Studio</a> <a id="retryRoom" href="?online" hidden>Try again</a> <a id="leaveRoom" href="?party">Other modes</a>`;
+    <p id="roomHelp" aria-live="polite"></p>
+    <a id="retryRoom" href="?online" hidden>Try again</a> <a id="leaveRoom" href="?party">Other modes</a>
+    <div class="homeTools"><button id="homeSettings" type="button">Settings</button></div>`;
   document.body.append(dialog);
   dialog.oncancel = (e) => e.preventDefault();
   const form = dialog.querySelector("form")!;
@@ -101,6 +122,7 @@ export function raceRoom(
   routeChoice.value = String(preferred);
   atlas.hidden = routes.length === 0;
   const panel = devPanel(dialog);
+  prepareHome(dialog);
   dialog.showModal();
   if (query.has("dev")) panel.show();
   const lobbyUrl = portraitTest ? "?portrait&online" : "?online";

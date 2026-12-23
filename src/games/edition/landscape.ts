@@ -89,7 +89,9 @@ export function landscapePrompt(
   document.body.append(prompt);
   prompt.oncancel = (e) => e.preventDefault();
   // A native room-code keyboard may shorten the viewport without rotating the phone.
+  const lobby = document.querySelector<HTMLDialogElement>("#raceRoom");
   const blocked = () => {
+    if (lobby?.open) return false;
     if (
       upright &&
       document.activeElement?.matches("#raceRoom input") &&
@@ -105,6 +107,7 @@ export function landscapePrompt(
       if (!prompt.open) prompt.showModal();
     } else prompt.close();
   };
+  lobby?.addEventListener("close", sync);
   portrait.addEventListener("change", sync);
   sync();
   if (upright) {

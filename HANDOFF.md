@@ -4,15 +4,18 @@
 
 ## Wave 1 • Integration
 
-Start with the advertised main revision and [public identity](https://mcbradd.github.io/GTFM_Party/build.json). Check for later commits, worktree changes and active assignments before using these notes. A recorded claim alone cannot establish liveness. Keep one writer per path and serialize on the integrated revision. Use a separate checkout and checkout-local outputs. Handoff by ticket, owned paths, predecessor, command, observed result, unresolved risk and next test.
+Start with the advertised main revision and [public identity](https://mcbradd.github.io/GTFM_Party/build.json). Check for later commits, worktree changes and active assignments before using these notes. Reject a claim if main moved beyond its declared base without reconciliation, its owner has exited, or a second writer owns a listed path. Check the worktree status, current thread handle and remote tip before reassignment. Never infer inactivity from timestamps. Preserve pending changes and record a fresh owner before resuming. Keep one writer per path and serialize on the integrated revision. Use a separate checkout and checkout-local outputs. Handoff by ticket, owned paths, predecessor, command, observed result, unresolved risk and next test.
 
 | Issue 3 ticket | Owner and checkout | State at the opening cut |
 | --- | --- | --- |
-| C01, H01 | Integrator, release/studio-unification, 5181/4181 | Fixtures, entry resolver and six focused tests. Observed locally. QA compared 24,576 score inputs with raceScores. Independent browser and live release proof required. |
+| C01, H01 | Integrator, release/studio-unification, 5181/4181 | Fixtures, entry resolver and six focused tests. Observed locally. QA compared 24,576 score inputs with raceScores. Independent browser QA on a93967db loaded seven routes and checked six lobby actions. Live proof required. |
 | C02, Release/P01–02 | Integrator, same checkout | Maintain this file, AGENTS, release index and landing copy. Recheck links and public claims at every cut. |
 | R01–02 | Archivist, studio-archivist | Inventory and private Git preservation. Recovery QA must prove an independent restoration before retirement. |
-| H12 | Preferences, feat/studio-preferences, 5184/4184 | Private store and tests only. Integrator connects settings after isolation check. |
-| H02 | Integrator, after H01 | Expose current choices on the root. Preserve familiar Host, Join, Demo, Solo, Sandbox and Studio actions and all working links. Add only functioning destinations. |
+| H12 | Preferences, feat/studio-preferences, 5184/4184 | Store and tests integrated at a93967db. Six focused checks passed. Used by the menu display controls. |
+| H14 | Display, feat/studio-display, 5185/4185 | Menu display settings at 98fa65f0. Preview, persist, defaults and cancel. Game audio and full in-game access work remain open. |
+| H02 | Integrator, after H01 | Play, Join, Explore, Settings and Dev panel integrated. Check scripts/check-studio-home.mjs against the published cut. H03 and H04 follow. |
+
+**Baseline and rollback** — C01 starts from a4e7183e, H01 and H12 from ea6943c2, C02 from a13cf6ba, H02 and H14 from a93967db. Use the story IDs in the commit history for receipts. Revert only the faulty change and its dependent integration, then release and verify again. Recovery starts from the audit manifest. Preserve every original in place on failure.
 
 **Fixed** — One project and entry, independent controls, separate generated Race and rotating Make & Race rules, original licensed presentation, unattended proof and ten fresh live votes. Plan approval is recorded at [hearing 2](docs/studio/reviews/round-2.md).
 

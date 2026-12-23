@@ -9,13 +9,15 @@
 
 ## Live versions
 
-We’re building toward a **US$30 Double-A quality target**. Play the free browser prototype below. The [release plan](docs/studio/spec.md) and [development schedule](docs/studio/schedule.md) track what remains, including the rotating maker challenge and the independent live review.
-
 **[Play GTFM_Party online](https://mcbradd.github.io/GTFM_Party/)** — Start here for the current six-player proof of concept. Race across a changing landscape with five rivals. Type what you need to get over the hill, across the lake and up the cliff. Choose **Demo** to watch or **Solo** to race five CPU players.
 
 Choose **Sandbox** to build freely without CPUs or timers. Reuse any word. Friends can drop in anytime by entering the four-digit code and choosing **Join**.
 
+Open **Settings** to adjust menu text, contrast and motion on this device. Open **Dev panel** to choose a map seed, lock it or change item sharing before hosting.
+
 **[Play Chibinauts](https://mcbradd.github.io/Chibinauts/)** — The visual extension shares the [six-player race and course tools](docs/level-design/shared-system.md) and adds Fieldbook and Studio. Everyone in a room should open the same product.
+
+We’re building toward a **US$30 Double-A quality target**. The browser prototype is free. The [release plan](docs/studio/spec.md) and [development schedule](docs/studio/schedule.md) track the rotating maker challenge and independent live review.
 
 ### Other ways to play
 

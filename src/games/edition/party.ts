@@ -1609,7 +1609,7 @@ export async function play(options: PartyOptions = {}) {
       taps.clear();
     },
     ".play-surface, #raceRoom",
-    "#raceRoom button, #go, canvas",
+    "#raceRoom button:not(#homeSettings), #go, canvas",
     portraitTest || !room || touchScreen,
     portraitTest,
   );
