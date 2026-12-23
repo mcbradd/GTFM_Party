@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { runHold, type Intent, type Prefix } from "../../../src/games/edition/online/hold.ts";
 import { resolveClaims } from "../../../src/games/edition/online/claims.ts";
+import { type Intent, type Prefix, runHold } from "../../../src/games/edition/online/hold.ts";
 
 const seats = [0, 1, 2, 3, 4, 5];
 const generation = (seat: number) => seat + 1;
@@ -20,7 +20,7 @@ function stamp(seat: number, tick = J + 14): Intent {
     tick,
     seq: 1,
     kind: "stamp",
-    digest: "private-" + seat,
+    digest: `private-${seat}`,
   };
 }
 function stop() {
@@ -38,7 +38,7 @@ function prefix(commands: Intent[] = []): Prefix[] {
     leaseMs: H + 180,
     through: K,
     complete: true,
-    salted: "sealed-" + seat,
+    salted: `sealed-${seat}`,
     entries: commands.filter((c) => c.seat === seat),
   }));
 }
@@ -166,4 +166,28 @@ test("G11 phase cap keeps the final tick closed and requires its original visibl
   );
   assert.equal(state.take(h + 2000)?.tick, 2399);
   assert.equal(state.take(h + 2017), undefined);
+});
+
+test("G11 delayed stop cannot restart before the actual two seconds, repeated charge or restore a disputed seat", () => {
+  const state = run();
+  for (let t = 0; t < J; t++) state.take(at(t + 13));
+  const late = H + 1;
+  assert.equal(state.begin(gate, 1, "late", late)?.through, K + 1);
+  const first = stamp(0);
+  assert.equal(state.capture(first, late + 20), "custody");
+  assert.equal(state.capture({ ...first, seq: 2 }, late + 21), "pending");
+  const seal = state.seal(
+    prefix([first]).map((r) => ({ ...r, through: K + 1 })),
+    late + 480,
+  );
+  assert(seal);
+  assert(state.release(release(seal)));
+  assert(!state.take(R));
+  assert.equal(state.take(late + 2000)?.tick, J);
+
+  const failed = stop();
+  const agreed = failed.seal(prefix(), H + 450);
+  assert(agreed);
+  assert(failed.interrupted(R));
+  assert(!failed.release(release(agreed)));
 });
