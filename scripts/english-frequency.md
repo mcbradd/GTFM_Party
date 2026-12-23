@@ -15,9 +15,9 @@ Proper names tagged PROPN, numeric forms, file paths and punctuation are
 outside this definition.
 
 | Part of speech | Lemmas | Selected tokens | Eligible tokens | Cutoff |
-| --- | ---: | ---: | ---: | ---: |
-| NOUN | 5,925 | 42,248 | 42,248 | 1 |
-| ADJ | 2,240 | 16,743 | 16,743 | 1 |
+| -------------- | -----: | --------------: | --------------: | -----: |
+| NOUN           |  5,925 |          42,248 |          42,248 |      1 |
+| ADJ            |  2,240 |          16,743 |          16,743 |      1 |
 
 The 99% cutoff includes singletons in both lists. This covers all eligible tokens in this particular corpus, including unusual names tagged as common nouns, abbreviations and spelling variants.
 
