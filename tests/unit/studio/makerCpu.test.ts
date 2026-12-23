@@ -1,0 +1,191 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { cpuMake, cpuRun } from "../../../src/games/edition/maker/cpu.ts";
+import { makeTurn } from "../../../src/games/edition/maker/edit.ts";
+import { ferry, ferryPrint, pinFerry } from "../../../src/games/edition/maker/opening.ts";
+import { ferryProof } from "../../../src/games/edition/maker/proof.ts";
+import { ferryRun } from "../../../src/games/edition/maker/run.ts";
+import { startTravel } from "../../../src/games/edition/matter/travel.ts";
+
+const stage = await pinFerry();
+const seats = [0, 1, 2, 3, 4, 5];
+const time = (tick: number) => (tick * 1000) / 60;
+const neutral = { axis: 0, jump: false };
+const spring = { phrase: "spring", x: 49 * 1024, y: 25.5 * 1024, turn: 0 };
+const draft = (secret: string) => ({
+  draft: secret,
+  privateAim: { x: 99 },
+  lockedOrders: [secret],
+});
+
+async function make(maker: number, seed: number) {
+  const turn = makeTurn(maker, 0, ferryPrint(stage), { proof: true });
+  let proof: Awaited<ReturnType<typeof ferryProof>> | undefined;
+  const events: string[] = [];
+  let lastChange = 0;
+  try {
+    for (let tick = 0; tick < 1081; tick++) {
+      const event = turn.advance(time(tick));
+      const sheet = turn.read();
+      if (event) {
+        events.push(event);
+        if (event === "go") {
+          assert(tick >= 720 && tick <= 1080);
+          return { sheet, events };
+        }
+        assert(["accepted", "aim", "undone", "proof"].includes(event), event);
+        lastChange = tick;
+        proof?.dispose();
+        proof = sheet.proof ? await ferryProof(sheet) : undefined;
+      }
+      const shown = proof?.step();
+      const style = (maker + seed) % 6;
+      const command = cpuMake(maker, tick, sheet, shown, style);
+      if (tick % 12 === 0 || command) {
+        const secret = { ...sheet, ...draft("unsubmitted") };
+        assert.deepEqual(cpuMake(maker, tick, secret, shown, style), command);
+        assert.equal(cpuMake((maker + 1) % 6, tick, sheet, shown, style), undefined);
+      }
+      if (command === "undo") {
+        assert(shown && shown.tick > 500 && shown.riders[maker].x < 57);
+        assert.equal(
+          cpuMake(maker, tick, sheet, { ...shown, revision: shown.revision - 1 }, style),
+          undefined,
+        );
+        const successful = {
+          ...shown,
+          riders: shown.riders.with(maker, { ...shown.riders[maker], x: 60 }),
+        };
+        assert.notEqual(cpuMake(maker, tick, sheet, successful, style), "undo");
+      }
+      if (command) assert.equal(turn.request(maker, tick, time(tick), command), "pending");
+    }
+    assert.fail("Maker never committed after " + lastChange);
+  } finally {
+    proof?.dispose();
+  }
+}
+
+test("G26 maker reads current public Proof, undoes a failed line, keeps a working second pad and honors the original clock", async () => {
+  const first = await make(0, 0);
+  const second = await make(0, 1);
+  assert.deepEqual(first.events, ["accepted", "aim", "accepted", "undone", "go"]);
+  assert.deepEqual(second.events, ["accepted", "aim", "accepted", "go"]);
+  assert.deepEqual(
+    first.sheet.edits.map((e) => e.stamp),
+    [spring],
+  );
+  assert.equal(second.sheet.edits.length, 2);
+  const reassigned = await make(5, 1);
+  assert.deepEqual(reassigned.events, first.events);
+  assert.deepEqual(reassigned.sheet.edits, first.sheet.edits);
+});
+
+test("G26 six racers choose ordinary travel and opportunistic stamps with rotating styles and no hidden draft", async () => {
+  const results = [];
+  for (const seed of [0, 1]) {
+    const run = await ferryRun(
+      stage,
+      { maker: 4, edits: [], revision: 0, closed: true, pending: false },
+      0,
+    );
+    try {
+      let paid = 0;
+      const peak = seats.map(() => 0);
+      for (let tick = -90; tick < 2400; tick++) {
+        const state = run.read();
+        if (state.closed) {
+          assert.equal(paid, 1);
+          assert(state.finished.every(Boolean));
+          assert(peak.some((y) => y > 28) && peak.some((y) => y < 26));
+          assert.equal(
+            state.seats.reduce((a, s) => a + s.spent, 0),
+            1,
+          );
+          results.push(peak);
+          break;
+        }
+        const commands = seats.map((seat) => cpuRun(seat, state, (seat + seed) % 6));
+        for (const seat of seats.toReversed()) {
+          const { action, input } = commands[seat];
+          if (tick < 0 || state.finished[seat]) assert.deepEqual(input, neutral);
+          if (tick % 60 === 0 || action) {
+            const privateState = {
+              ...state,
+              ...draft("alternate"),
+              seats: state.seats.map((s, i) => (i === seat ? s : { ...s, pending: !s.pending })),
+            };
+            assert.deepEqual(cpuRun(seat, privateState, (seat + seed) % 6), commands[seat]);
+          }
+          if (action) {
+            assert.equal(action && "phrase" in action && action.phrase, "spring");
+            assert.equal(run.request(seat, tick + 1, action), "pending");
+          }
+          peak[seat] = Math.max(peak[seat], state.riders[seat].y);
+        }
+        paid += (await run.step(commands.map((c) => c.input))).accepted.length;
+      }
+    } finally {
+      run.dispose();
+    }
+  }
+  assert.equal(results.length, 2);
+  assert.deepEqual(results[1], [...results[0].slice(1), results[0][0]]);
+});
+
+test("G26 CPU cover uses inherited allowance, recalculates launch from the actual pad and reroutes on loss", async () => {
+  const run = await ferryRun(
+    stage,
+    { maker: 4, edits: [], revision: 0, closed: true, pending: false },
+    0,
+  );
+  try {
+    const state = { ...run.read(), remaining: 0 };
+    const body = ferryPrint(stage)(spring, []);
+    if (typeof body === "string") throw Error(body);
+    let jumpers = 0,
+      printers = 0;
+    for (const seat of seats) {
+      for (let i = 0; i < 65; i++) {
+        state.tick = 480 + i;
+        const rider = {
+          ...startTravel({ ...ferry.from, x: 44 + i * 0.09 }),
+          vx: 5.4,
+          pace: 5.4,
+          displacement: { x: 0.09, y: 0 },
+          support: { id: 1, local: { x: 0, y: 0 }, normal: { x: 0, y: 1 } },
+        };
+        state.riders[seat] = rider;
+        const normal = cpuRun(seat, state);
+        if (normal.action) {
+          printers++;
+          for (const change of [
+            { spent: 3, remaining: 0 },
+            { pending: true },
+            { ready: state.tick + 1 },
+          ]) {
+            const covered = {
+              ...state,
+              seats: state.seats.with(seat, { ...state.seats[seat], ...change }),
+            };
+            assert.equal(cpuRun(seat, covered).action, undefined);
+          }
+        }
+        const withSpring = cpuRun(seat, { ...state, edits: [{ stamp: spring, body }] });
+        assert.equal(withSpring.action, undefined);
+        if (withSpring.input.jump) {
+          jumpers++;
+          assert.equal(normal.input.jump, false);
+          const moved = { ...body, x: body.x - 1.5 };
+          assert.equal(
+            cpuRun(seat, { ...state, edits: [{ stamp: spring, body: moved }] }).input.jump,
+            false,
+          );
+        }
+      }
+    }
+    assert(printers > 0 && jumpers > 0);
+  } finally {
+    run.dispose();
+  }
+});
