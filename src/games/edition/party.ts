@@ -685,6 +685,14 @@ export async function play(options: PartyOptions = {}) {
     main.classList.toggle("race-active", active);
     main.classList.toggle("race-player", playing);
     scores.hidden = !playing;
+    if (studio) {
+      // A test run has no expiry. The opening already contains every editor change.
+      if (active) clock.after(rewindScene);
+      else openStudio.before(rewindScene);
+      rewindScene.hidden = false;
+      rewindScene.setAttribute("aria-label", "Rewind scene");
+      rewindScene.textContent = active ? "Rewind" : "Rewind scene";
+    }
     progress.hidden = actionPrompt.hidden = true;
     showScores(false);
   }

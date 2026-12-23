@@ -319,6 +319,12 @@ try {
     .getByRole("combobox", { name: "Atlas route" })
     .selectOption({ label: "The Night Exchange" });
   await page.getByRole("button", { name: "Solo", exact: true }).click();
+  await page.locator("time").filter({hasText: /^↑/}).waitFor();
+  assert.equal(await page.innerText("#inspectTerrain"), "Seed 1008");
+  assert.equal(await page.getByRole("button", { name: "Rewind scene" }).count(), 0);
+  await page.goto(site.href);
+  await page.getByLabel("Atlas route").selectOption({ label: "The Night Exchange" });
+  await page.getByRole("link", {name:"Studio", exact:true}).click();
   const supplies = page.getByRole("combobox", { name: "Atlas supplies" });
   await supplies.waitFor();
   await supplies.selectOption({ label: "lamp" });
