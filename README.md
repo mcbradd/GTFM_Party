@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+570.1** · [f06096a](https://github.com/mcbradd/GTFM_Party/commit/f06096ad2191ccc14351820a96874899ef98d2f6) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51262885997) · Built 2026-12-23T06:09:39.245Z
+Verified **v0.1.2+571.1** · [dd5989a](https://github.com/mcbradd/GTFM_Party/commit/dd5989a5683cb5d0fbeb17dd893b5255e55966de) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51265112652) · Built 2026-12-23T06:23:10.961Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
-| 2026-12-23 | [f06096a](https://github.com/mcbradd/GTFM_Party/commit/f06096ad2191ccc14351820a96874899ef98d2f6) | Record two published matches and reproducible six-player interruption checks (&#35;3 H25 G05 G06) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [3241c2d](https://github.com/mcbradd/GTFM_Party/commit/3241c2dea91e491280e77f1e6ee35314d557e138) | Assign partition safety and another recovery comparison (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [dad6264](https://github.com/mcbradd/GTFM_Party/commit/dad6264f20dbc87cd846b1a82cad8128af7384cc) | Preserve assignments and callback effects in six-seat study reports (&#35;3 P05c) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [e94b4d7](https://github.com/mcbradd/GTFM_Party/commit/e94b4d74834e02ecd862db2bfb4d6ed0bdc89b9c) | Connect only current Race guests on isolated standby channels and retire links on cover (&#35;3 G06c1) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [b64f364](https://github.com/mcbradd/GTFM_Party/commit/b64f3644e1b1a641c116a5f3f05b20cdf96414c3) | Cancel stale touch confirmation and keep Join reachable inside the scrolling menu | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [dd5989a](https://github.com/mcbradd/GTFM_Party/commit/dd5989a5683cb5d0fbeb17dd893b5255e55966de) | Record browser regressions and the next 38 recovered local retirements (&#35;3 R06) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [ee6bbf8](https://github.com/mcbradd/GTFM_Party/commit/ee6bbf896c39fb7c6faf40bc8d791318e25d42d0) | Settle Stay before the next keyboard event and preserve native focus (&#35;3 H27) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [32aa745](https://github.com/mcbradd/GTFM_Party/commit/32aa7452a05aeb1e5e152226d15258b71eb25393) | Reproduce queued Stay stealing the next tab stop (&#35;3 H27) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [6db8f30](https://github.com/mcbradd/GTFM_Party/commit/6db8f309416f9487217ec4cf2952c73faed830d3) | Reopen rapid room return after public lost-focus failure (&#35;3 H27) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [dcbcedd](https://github.com/mcbradd/GTFM_Party/commit/dcbcedd1b5bb8651106b77b7d699e85ebe0c65a5) | Dock Jump beside Build to keep the start and the next landing clear | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
