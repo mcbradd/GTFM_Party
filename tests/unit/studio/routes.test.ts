@@ -43,3 +43,17 @@ test("H01 restore only an exact saved URL and reload a copied fragment once", ()
   assert.equal(reloadForFragment("crossing", "#challenge=new"), false);
   assert.equal(reloadForFragment("party", "#unrelated"), false);
 });
+
+test("G27e2 Quick is isolated from legacy replays, library and Classic", () => {
+  for (const query of [
+    "?quick=1",
+    "?quick=ABCDEF&watch=1",
+    "?quick=123",
+    "?quick=ABCDEF&quick=UVWXYZ",
+  ]) {
+    assert.deepEqual(route(query), { entry: "quick", allowProduct: false });
+  }
+  assert.equal(route("?quick=1&classic").entry, "classic");
+  assert.equal(route("?quick=1#race=test").entry, "party");
+  assert.equal(route("?quick=1#challenge=test").entry, "crossing");
+});

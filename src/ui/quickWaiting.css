@@ -1,0 +1,345 @@
+.quickWaiting {
+  --ink: #132e3e;
+  --teal: #19576a;
+  --sun: #ffc652;
+  --paper: #fff2d1;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  padding: clamp(8px, 3vw, 36px);
+  padding-bottom: max(14px, env(safe-area-inset-bottom));
+  color: var(--ink);
+  background: #19576a;
+  font:
+    730 calc(1rem * var(--menu-scale, 1)) / 1.28 "Nunito Sans",
+    sans-serif;
+  text-align: left;
+  overflow: auto;
+  overscroll-behavior: contain;
+  pointer-events: auto;
+  isolation: isolate;
+}
+.quickWaiting,
+.quickWaiting * {
+  box-sizing: border-box;
+}
+.quickWaiting :is(p, ol, h2) {
+  margin: 0;
+  padding: 0;
+}
+.quickWaiting [hidden],
+.quickWaiting .quickNotice:empty {
+  display: none;
+}
+.quickWaiting canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -1;
+  pointer-events: none;
+}
+.quickWaiting .quickPaper {
+  background: var(--paper);
+  margin: auto;
+  width: min(100%, 54rem);
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  border: 3px solid var(--ink);
+  border-radius: 1.1em;
+  box-shadow:
+    0 6px var(--ink),
+    0 16px 34px #09263755;
+  padding: clamp(12px, 2.4vw, 28px);
+  gap: 0.9em;
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+}
+.quickWaiting :is(button, input) {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0.5em 1em;
+  font: inherit;
+  font-weight: 950;
+  color: var(--ink);
+  background: #fffdf5;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 0 3px var(--ink);
+  touch-action: manipulation;
+}
+.quickWaiting button:focus-visible,
+.quickWaiting input:focus-visible {
+  outline: 3px solid #ab3816;
+  outline-offset: 4px;
+}
+.quickWaiting button:disabled {
+  color: #5c655f;
+  cursor: default;
+  background: #eddfc0;
+  border-color: #9e9377;
+  box-shadow: none;
+}
+.quickWaiting :is(.quickTop, .quickSummary, .quickActions, .quickInvite) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45em;
+  flex-wrap: wrap;
+}
+.quickWaiting .quickTop {
+  color: var(--teal);
+}
+.quickWaiting .quickTop span {
+  font:
+    400 1.65em / 1 "Lilita One",
+    sans-serif;
+}
+.quickWaiting .quickTop strong {
+  color: var(--paper);
+  background: var(--teal);
+  border-radius: 4px;
+  font-weight: 950;
+  letter-spacing: 0.035em;
+  padding: 0.28em 0.85em;
+  transform: rotate(3deg);
+}
+.quickWaiting .quickLeave {
+  color: var(--teal);
+  background: transparent;
+  box-shadow: none;
+  border-color: var(--teal);
+}
+.quickWaiting .quickInvite {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0.7em 1.25em;
+  border-radius: 12px;
+  justify-content: center;
+  gap: 0.5em 1.65em;
+}
+.quickWaiting .quickInvite div {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.quickWaiting .quickInvite span {
+  text-transform: uppercase;
+  font-size: 0.86em;
+  letter-spacing: 0.09em;
+  font-weight: 950;
+}
+.quickWaiting .quickCode {
+  font:
+    900 2.7em / 1.2 "Nunito Sans",
+    sans-serif;
+  letter-spacing: 0.13em;
+  text-align: center;
+  user-select: all;
+  color: var(--sun);
+}
+.quickWaiting .quickCopy {
+  box-shadow: 0 3px #a5a397;
+}
+.quickWaiting .quickCopy:focus-visible {
+  outline-color: var(--sun);
+}
+.quickWaiting :is(.quickNotice, .quickSummary) {
+  color: var(--teal);
+  font-weight: 850;
+}
+.quickWaiting .quickSummary strong {
+  font-weight: 950;
+}
+.quickWaiting .quickSeats {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.55em;
+}
+.quickWaiting li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0.2em 0.1em 0.5em;
+  min-width: 0;
+  border-radius: 12px;
+  background: #efdfb9;
+}
+.quickWaiting li[data-state="ready"] {
+  background: #c7eadc;
+}
+.quickWaiting li[data-local="true"] {
+  background: #ffdc89;
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+.quickWaiting img {
+  display: block;
+  width: min(88%, 6.15em);
+  aspect-ratio: 1;
+}
+.quickWaiting .quickSeats li strong {
+  font-weight: 950;
+}
+.quickWaiting .quickSeats li span {
+  color: var(--teal);
+  font-size: 0.89em;
+  font-weight: 850;
+}
+.quickWaiting li[data-state="ready"] span {
+  color: #115035;
+}
+.quickWaiting .quickGuide {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 0.4em 1.4em;
+  border-block: 2px dashed #c3a776;
+  padding: 0.8em 0;
+}
+.quickWaiting h2 {
+  font:
+    400 1.65em / 1 "Lilita One",
+    sans-serif;
+  grid-column: 1 / -1;
+  color: var(--teal);
+}
+.quickWaiting .quickGuide p {
+  font-size: 0.94em;
+}
+.quickWaiting .quickGuide p strong {
+  font-weight: 1000;
+}
+.quickWaiting .quickActions {
+  gap: 0.65em;
+}
+.quickWaiting .quickActions p {
+  flex: 1 1 12em;
+  color: var(--teal);
+  font-weight: 850;
+}
+.quickWaiting .quickActions button {
+  flex: 1 0 7em;
+  max-width: 12em;
+}
+.quickWaiting .quickActions button:enabled {
+  background: var(--sun);
+}
+.quickWaiting button:hover:enabled {
+  background: #ffe6a1;
+}
+.quickWaiting button:active:enabled {
+  box-shadow: none;
+  transform: translateY(2px);
+}
+.quickWaiting .quickActions button:hover:enabled {
+  background: #ffdc80;
+}
+@container (width < 39rem) {
+  .quickWaiting .quickSeats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.4em;
+  }
+  .quickWaiting .quickGuide {
+    grid-template-columns: 1fr;
+    gap: 0.3em;
+  }
+  .quickWaiting .quickActions p {
+    flex-basis: 100%;
+    text-align: center;
+  }
+  .quickWaiting .quickActions {
+    justify-content: center;
+  }
+  .quickWaiting .quickInvite div {
+    gap: 0.2em;
+    flex-direction: column;
+  }
+  .quickWaiting .quickTop span {
+    font-size: 1.3em;
+  }
+  .quickWaiting .quickInvite {
+    gap: 0.5em;
+    padding: 0.7em 0.3em;
+  }
+  .quickWaiting .quickCode {
+    font-size: 2.15em;
+  }
+  .quickWaiting img {
+    width: min(80%, 3.9em);
+  }
+  .quickWaiting :is(button, input) {
+    padding: 0.38em 0.65em;
+  }
+}
+@media (max-width: 450px), (max-height: 500px) {
+  .quickWaiting .quickPaper {
+    gap: 0.55em;
+  }
+  .quickWaiting .quickTop strong {
+    padding: 0.25em 0.5em;
+  }
+  .quickWaiting .quickTop span {
+    font-size: 1.15em;
+  }
+  .quickWaiting .quickInvite div {
+    gap: 0.05em;
+    flex-direction: column;
+  }
+  .quickWaiting .quickCode {
+    font-size: clamp(1.45em, 6.4vw, 2em);
+  }
+  .quickWaiting .quickInvite {
+    gap: 0.46em;
+    padding: 0.5em 0.2em;
+  }
+  .quickWaiting .quickCopy {
+    font-size: 0.87em;
+  }
+  .quickWaiting .quickGuide {
+    padding: 0.5em 0;
+  }
+  .quickWaiting li {
+    font-size: 0.93em;
+  }
+}
+@media (max-height: 760px) {
+  .quickWaiting .quickGuide {
+    order: 1;
+  }
+}
+@media (max-height: 500px) and (min-width: 500px) {
+  .quickWaiting .quickPaper {
+    gap: 0.32em;
+    padding: 8px 12px;
+  }
+  .quickWaiting .quickInvite div {
+    flex-direction: row;
+    gap: 0.6em;
+  }
+  .quickWaiting .quickInvite {
+    padding-block: 0.35em;
+  }
+  .quickWaiting .quickSeats {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .quickWaiting img {
+    width: 3em;
+  }
+  .quickWaiting .quickActions p {
+    flex: 1 1 9em;
+    text-align: left;
+  }
+}

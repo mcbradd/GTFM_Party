@@ -8,6 +8,7 @@ Start with the advertised main revision and [public identity](https://mcbradd.gi
 
 | Issue 3 ticket | Owner and checkout | State at the opening cut |
 | --- | --- | --- |
+| G27d room verification | Solver, feat/studio-sound 5192/4192 | After 344296f4. Own scripts/check-studio-quick-rejoin.mjs only. Authenticated seats, disconnection, recovery, private input, Watch, failure recap. Run after G27e2 and slot allocation. |
 | H26 | Controls, feat/studio-atlas 5196/4196 | After H25 H10 and 3c6b5468 own scripts/check-studio-style-parity.mjs and style parity tests. Compare mixed play shape and outcomes independently of tally proof. |
 | G27d3a,b,c G27e2 | Integrator, release/studio-unification 5181/4181 | After 9ae69453 and 002ae051. Own Quick host, guest, sample, orders timing and session bindings plus focused tests. |
 | G27e1 | Solver, feat/studio-sound 5192/4192 | After G27d1 and H10. Own src/ui/quickWaiting.ts, CSS and stand-alone lobby test. |
