@@ -1,16 +1,35 @@
 import "./display.css";
+import adapter from "virtual:game-product";
+import { gameProduct } from "../../games/edition/product";
 import { defaultPreferences, type Preferences, preferences } from "./store";
 
-function displayFields({ textSize, contrast, reducedMotion }: Preferences) {
-  return { textSize, contrast, reducedMotion };
+function paintPasses() {
+  const crew = adapter.crew;
+  const preview = document.querySelector(".crewPreview");
+  if (!crew || !preview) return;
+  const images = document.querySelectorAll<HTMLImageElement>("#raceRoom .passes img");
+  const cards = document.querySelectorAll<HTMLElement>("#standings article");
+  const passes = crew.names.map((_, seat) => {
+    const image = new Image();
+    image.alt = "";
+    image.src = crew.portrait(seat);
+    if (images[seat]) images[seat].src = image.src;
+    cards[seat]?.style.setProperty("--pass", `url(${image.src})`);
+    return image;
+  });
+  preview.replaceChildren(...passes);
 }
 
 export function applyDisplaySettings() {
   const root = document.documentElement;
-  const { textSize, contrast, reducedMotion } = preferences.effective;
+  const { textSize, contrast, reducedMotion, presentation } = preferences.effective;
   root.style.setProperty("--menu-scale", String(textSize / 100));
   root.toggleAttribute("data-high-contrast", contrast);
   root.toggleAttribute("data-reduced-motion", reducedMotion);
+  if (root.dataset.presentation !== presentation || document.querySelector(".crewPreview:empty")) {
+    root.dataset.presentation = presentation;
+    paintPasses();
+  }
 }
 
 // One pair per page, independent of how many times Settings opens.
@@ -24,6 +43,15 @@ function choice(select: HTMLSelectElement) {
 
 export function openDisplaySettings(trigger: HTMLElement) {
   if (document.getElementById("displaySettings")) return;
+  // The parallel publisher still owns its own adapter. Lock the choice
+  // when the lobby form gives way to an active connection or race.
+  const canChoose =
+    gameProduct === "GTFM_Party" &&
+    !!adapter.crew &&
+    !document.querySelector("#raceRoom form[hidden], main.race-active");
+  function displayFields({ textSize, contrast, reducedMotion, presentation }: Preferences) {
+    return { textSize, contrast, reducedMotion, ...(canChoose && { presentation }) };
+  }
   const initial = displayFields(preferences.draft);
   const dialog = document.createElement("dialog");
   dialog.id = "displaySettings";
@@ -33,10 +61,18 @@ export function openDisplaySettings(trigger: HTMLElement) {
   const options = `<option value="system">System</option><option value="true">On</option><option value="false">Off</option>`;
   dialog.innerHTML = `
     <h2 id="displayTitle">Settings <span aria-hidden="true"></span></h2>
-    <p id="displayNote">Menu display on this device</p>
+    <p id="displayNote">Display on this device</p>
     <p id="displayStatus" role="status"></p>
     <div class="displayEditor">
       <label>Menu text size<select name="size" autofocus></select></label>
+      ${
+        canChoose
+          ? `<label>Presentation<select name="presentation">
+        <option>GTFM_Party</option><option>Chibinauts</option>
+      </select></label>
+      <div class="crewPreview" aria-hidden="true"></div>`
+          : ""
+      }
       <label>High contrast<select name="contrast">${options}</select></label>
       <label>Reduced motion<select name="motion">${options}</select></label>
       <button type="button" class="defaults">Restore defaults</button>
@@ -49,7 +85,7 @@ export function openDisplaySettings(trigger: HTMLElement) {
     <button type="button" class="close" hidden>Close</button>
     <dialog aria-labelledby="resetTitle" aria-describedby="resetNote">
       <h2 id="resetTitle">Restore defaults?</h2>
-      <p id="resetNote">Preview 100% menu text and follow your system for contrast and motion. Choose Apply to keep these changes.</p>
+      <p id="resetNote">Preview ${canChoose ? "GTFM_Party with " : ""}100% menu text and follow your system for contrast and motion. Choose Apply to keep these changes.</p>
       <div class="displayActions">
         <button type="button" class="back" autofocus>Back</button>
         <button type="button" class="primary restore">Restore</button>
@@ -61,6 +97,7 @@ export function openDisplaySettings(trigger: HTMLElement) {
     return element;
   }
   const size = field<HTMLSelectElement>("[name=size]");
+  const presentation = dialog.querySelector<HTMLSelectElement>("[name=presentation]");
   const contrast = field<HTMLSelectElement>("[name=contrast]");
   const motion = field<HTMLSelectElement>("[name=motion]");
   const reset = field<HTMLDialogElement>("dialog");
@@ -74,6 +111,7 @@ export function openDisplaySettings(trigger: HTMLElement) {
   let applied = false;
   function refresh() {
     size.value = String(preferences.draft.textSize);
+    if (presentation) presentation.value = preferences.draft.presentation;
     contrast.value = String(preferences.draft.contrast);
     motion.value = String(preferences.draft.reducedMotion);
     // Display reset never grants permission to replace an incompatible save.
@@ -86,6 +124,9 @@ export function openDisplaySettings(trigger: HTMLElement) {
   }
   editor.onchange = () => {
     preferences.preview({
+      ...(presentation && {
+        presentation: presentation.value === "Chibinauts" ? "Chibinauts" : "GTFM_Party",
+      }),
       textSize: Number(size.value),
       contrast: choice(contrast),
       reducedMotion: choice(motion),
@@ -102,7 +143,7 @@ export function openDisplaySettings(trigger: HTMLElement) {
   };
 
   field(".displayEditor .primary").onclick = () => {
-    // Persist only these three changes, retaining any other pending edits.
+    // Persist only the visible fields, retaining any other pending edits.
     const pending = preferences.draft;
     preferences.preview({ ...preferences.original, ...displayFields(pending) });
     const saved = preferences.apply();
@@ -123,7 +164,7 @@ export function openDisplaySettings(trigger: HTMLElement) {
     dialog.remove();
     trigger.focus();
   };
-  refresh();
   document.body.append(dialog);
+  refresh();
   dialog.showModal();
 }

@@ -37,7 +37,7 @@ try {
   await page.goto(site.href);
   const root = page.locator("html");
   const settings = page.locator("#homeSettings");
-  const field = page.getByLabel("Presentation", { exact: true });
+  const field = page.getByRole("combobox", { name: "Presentation", exact: true });
   const button = (name) => page.getByRole("button", { name, exact: true });
   const saved = () => page.evaluate(() => localStorage.getItem("gtfm.preferences.1"));
   const preview = async () => {
@@ -112,6 +112,9 @@ try {
 
   const code = page.getByLabel("Room code");
   await code.fill("ABCDEF");
+  await page.locator("#devPanel summary").click();
+  await page.locator("#devPanel input[type=number]").fill("26");
+  await page.locator("#devPanel .map-seed-settings input[type=checkbox]").check();
   await settings.click();
   await field.selectOption("Chibinauts");
   await button("Apply").click();
@@ -128,10 +131,28 @@ try {
   await button("Cancel").click();
   await expect(settings).toBeFocused();
   await expect(root).toHaveAttribute("data-presentation", "Chibinauts");
+  const openSeed = async (passes) => {
+    await page.locator("#soloRace").click();
+    await expect(page.locator("#inspectTerrain")).toHaveText("Seed 26");
+    const cards = await page
+      .locator("#standings article")
+      .evaluateAll((nodes) => nodes.map((node) => node.style.getPropertyValue("--pass")));
+    assert.equal(cards.length, 6);
+    assert.ok(cards.every((value, seat) => value.includes(passes[seat])));
+    await page.locator("#inspectTerrain").click();
+    await expect(page.locator("#terrainMapSeed")).toHaveText("26");
+    const id = await page.locator("#terrainId").innerText();
+    assert.ok(id);
+    return id;
+  };
+  const terrain = await openSeed(suits);
+  await page.goto(site.href);
   await settings.click();
   await field.selectOption("GTFM_Party");
   await button("Apply").click();
   await expect(settings).toBeFocused();
+  assert.equal(await openSeed(base), terrain);
+  await page.goto(site.href);
   await page.reload();
   await expect(root).toHaveAttribute("data-presentation", "GTFM_Party");
   assert.deepEqual(errors, []);
