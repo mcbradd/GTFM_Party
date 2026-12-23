@@ -1,14 +1,13 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync, copyFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { read, save, key } from "../item-resolution/tasks.mjs";
+import { key, read, save } from "../item-resolution/tasks.mjs";
 import { snapshot } from "./check.mjs";
 import { scene } from "./scene.mjs";
 
 const root = "report/item-qa";
-export const hash = (file) =>
-  createHash("sha256").update(readFileSync(file)).digest("hex");
+export const hash = (file) => createHash("sha256").update(readFileSync(file)).digest("hex");
 export const folder = (path) => {
   mkdirSync(path, { recursive: true });
   return path;
@@ -48,9 +47,7 @@ export function packet(dir, data, indices) {
     const r = data.rows[i],
       swap = r.recognition.idle.swap;
     const rivals = swap
-      ? byInput[swap.label]?.filter(
-          (x) => x.kind === "noun" && x.family === r.family,
-        )
+      ? byInput[swap.label]?.filter((x) => x.kind === "noun" && x.family === r.family)
       : [];
     if (swap) assert(rivals?.length === 1, "Ambiguous rival for " + r.input);
     const peer = data.rows.find(
@@ -81,8 +78,7 @@ export function packet(dir, data, indices) {
     warnings: data.warnings,
     records,
   });
-  const escapeText = (s) =>
-    String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;");
+  const escapeText = (s) => String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;");
   const card = (title, r) =>
     r
       ? `<section><b>${title} · ${escapeText(r.input)} · ${escapeText(r.role)}</b><div>${["idle", "later", "shown", "identity"].map((k) => '<img alt="' + k + '" src="' + r.views[k].key + '.png">').join("")}</div></section>`
@@ -104,11 +100,7 @@ export async function captureScene(dir, row) {
 export function contacts(before, after, row) {
   const facts = (s) => s.frames.map(({ hash, ...frame }) => frame);
   assert.deepEqual(facts(before), facts(after), "Changed contact");
-  assert.notEqual(
-    before.frames[0].hash,
-    after.frames[0].hash,
-    "No visible race change",
-  );
+  assert.notEqual(before.frames[0].hash, after.frames[0].hash, "No visible race change");
   const frames = after.frames,
     last = frames.at(-1);
   if (after.pickup) {
@@ -130,26 +122,15 @@ export function contacts(before, after, row) {
   const first = frames[0];
   if (last.mode?.[0] && ["Climb", "Drive", "Ride"].includes(last.mode[0])) {
     assert(last.present && last.mode.slice(1).every((x) => x === null));
-    return (
-      "P1 entered " + last.mode[0] + " mode. No other racer attempted to board."
-    );
+    return "P1 entered " + last.mode[0] + " mode. No other racer attempted to board.";
   }
   if (last.contact) {
-    if (
-      (row.role === "Device" || row.role === "Wind") &&
-      first.off !== last.off
-    )
+    if ((row.role === "Device" || row.role === "Wind") && first.off !== last.off)
       return "P1 toggled the shared device " + (last.off ? "off." : "on.");
     if (row.role === "Pickup" && last.used[0] && last.spent && !first.spent)
       return "P1 used the pickup. The item is spent.";
-    if (
-      row.role === "Push" &&
-      last.location &&
-      last.location[0] - first.location[0] > 1
-    )
+    if (row.role === "Push" && last.location && last.location[0] - first.location[0] > 1)
       return "P1 made physical contact and the object moved right. Self-propulsion may contribute.";
   }
-  throw Error(
-    "Unproven interaction for " + row.input + " — keep open and add a fixture",
-  );
+  throw Error("Unproven interaction for " + row.input + " — keep open and add a fixture");
 }

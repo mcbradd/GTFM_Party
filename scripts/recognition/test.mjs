@@ -1,18 +1,19 @@
 import { test } from "node:test";
+
+// Start the test harness before loading the fixtures.
+
 import assert from "node:assert/strict";
-import { readFileSync, mkdtempSync, writeFileSync, mkdirSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+
+// Preserve the original order of path and temporary-directory helpers.
+
 import { tmpdir } from "node:os";
 import { edit, evaluate } from "./judge.mjs";
 
-import {
-  group,
-  designTable,
-  scope,
-  compare,
-  decision,
-  snapshot,
-} from "./check.mjs";
+// Load the judge before the direct evidence checks.
+
+import { compare, decision, designTable, group, scope, snapshot } from "./check.mjs";
 import { contacts } from "./evidence.mjs";
 
 const path = "src/games/edition/recognitionArt.ts";
@@ -60,12 +61,7 @@ test("Explicit design aliases stay together and identical outsiders are excluded
 test("Only existing art sources with preserved lookup are allowed", () => {
   scope([path], design, design);
   assert.throws(
-    () =>
-      scope(
-        [path],
-        design,
-        designTable(source.replace("dill pickle", "carrot")),
-      ),
+    () => scope([path], design, designTable(source.replace("dill pickle", "carrot"))),
     /Alias/,
   );
   for (const f of [
@@ -123,9 +119,7 @@ test("Reject missing evidence and uncertain, contradictory or stale reviews", ()
   };
   decision("blind", answer, "valid");
   assert.throws(() => decision("blind", answer, "stale"));
-  assert.throws(() =>
-    decision("blind", { ...answer, certain: false }, "valid"),
-  );
+  assert.throws(() => decision("blind", { ...answer, certain: false }, "valid"));
   assert.throws(() =>
     decision(
       "compare",
@@ -193,10 +187,7 @@ test("An independent reviewer sees neutral files before disclosure and must acce
     views: { idle: frame("label"), later: frame("label") },
   };
   const s = { frames: [{ file: "contact.png" }] };
-  assert.equal(
-    evaluate(dir, worker, row, row, s, s, "shared", []).predictionCorrect,
-    true,
-  );
+  assert.equal(evaluate(dir, worker, row, row, s, s, "shared", []).predictionCorrect, true);
   writeFileSync(worker, "process.exit(3)");
   assert.throws(() => edit(worker, "unneeded"));
   assert.throws(() => evaluate(dir, worker, row, row, s, s, "shared", []));

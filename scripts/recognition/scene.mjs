@@ -1,6 +1,9 @@
 import { chromium } from "playwright";
+
+// Keep Playwright first when initializing the scene observer.
+
 import { writeFileSync } from "node:fs";
-import { runtime, resolve } from "../item-qa/catalog.mjs";
+import { resolve, runtime } from "../item-qa/catalog.mjs";
 import { idle } from "../item-qa/simulation.mjs";
 
 // World units map to canvas pixels. Contact poses use the production physics
@@ -38,10 +41,7 @@ async function fixture({ piece, inputs, role }) {
     if (!item || item.word !== piece.word || s.racers.length !== 6)
       throw Error("Missing shared fixture");
     const top = at.y - piece.h / 2;
-    const pickup = !!(
-      piece.lootKind ||
-      (piece.pickupOnly && (piece.edible || piece.drinkable))
-    );
+    const pickup = !!(piece.lootKind || (piece.pickupOnly && (piece.edible || piece.drinkable)));
     const frames = [];
     let contact = false;
     function frame(time) {
@@ -51,17 +51,11 @@ async function fixture({ piece, inputs, role }) {
         positions.push([x, y]);
         ctx.reset();
         ctx.translate(400 - x, 0);
-        draw(
-          s,
-          0,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          time,
-          { seat, maker: 0, reduced: false },
-        );
+        draw(s, 0, undefined, undefined, undefined, undefined, undefined, time, {
+          seat,
+          maker: 0,
+          reduced: false,
+        });
         out.drawImage(canvas, (seat % 2) * 800, Math.floor(seat / 2) * 420);
       }
       frames.push({
@@ -97,10 +91,7 @@ async function fixture({ piece, inputs, role }) {
       // P1 approaches the left edge and uses the real action once. Other
       // racers remain nearby so occupied seats and device states are visible.
       s.racers.forEach((r, i) => {
-        r.body.setTranslation(
-          { x: at.x - piece.w / 2 - 14 - i * 24, y: at.y },
-          true,
-        );
+        r.body.setTranslation({ x: at.x - piece.w / 2 - 14 - i * 24, y: at.y }, true);
       });
       for (let step = 0; step < 16; step++) {
         s.race(
@@ -110,10 +101,7 @@ async function fixture({ piece, inputs, role }) {
             direction: role === "Push" ? 1 : 0,
           })),
         );
-        if (
-          s.props.includes(item) &&
-          s.racers[0].shape.contactCollider(item.body.collider(0), 1)
-        )
+        if (s.props.includes(item) && s.racers[0].shape.contactCollider(item.body.collider(0), 1))
           contact = true;
       }
       frame(267);

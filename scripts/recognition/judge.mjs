@@ -1,11 +1,20 @@
 import { execFileSync } from "node:child_process";
 import { join, resolve } from "node:path";
+
+// Resolve job paths before loading scratch-file helpers.
+
 import { tmpdir } from "node:os";
-import { mkdtempSync, copyFileSync } from "node:fs";
+
+// Keep file operations after the temporary-directory helper.
+
+import { copyFileSync, mkdtempSync } from "node:fs";
+
+// Load the judgment checks after their file dependencies.
+
 import assert from "node:assert/strict";
-import { save, read, key } from "../item-resolution/tasks.mjs";
+import { key, read, save } from "../item-resolution/tasks.mjs";
 import { decision } from "./check.mjs";
-import { hash, folder } from "./evidence.mjs";
+import { folder, hash } from "./evidence.mjs";
 
 const options = {
   stdio: ["ignore", "inherit", "inherit"],
@@ -20,29 +29,15 @@ export function codex(prompt, images = [], cwd = process.cwd(), output) {
     "--sandbox",
     output ? "read-only" : "workspace-write",
   ];
-  if (output)
-    args.push(
-      "--skip-git-repo-check",
-      "-o",
-      output,
-      ...images.flatMap((i) => ["-i", i]),
-    );
+  if (output) args.push("--skip-git-repo-check", "-o", output, ...images.flatMap((i) => ["-i", i]));
   args.push("--", prompt);
   if (process.platform === "win32") {
-    const cli = join(
-      process.env.APPDATA,
-      "npm/node_modules/@openai/codex/bin/codex.js",
-    );
+    const cli = join(process.env.APPDATA, "npm/node_modules/@openai/codex/bin/codex.js");
     execFileSync(process.execPath, [cli, ...args], { ...options, cwd });
   } else execFileSync("codex", args, { ...options, cwd });
 }
 export function edit(worker, path) {
-  if (worker)
-    return execFileSync(
-      process.execPath,
-      [resolve(worker), resolve(path)],
-      options,
-    );
+  if (worker) return execFileSync(process.execPath, [resolve(worker), resolve(path)], options);
   codex(
     "As a local game artist improve the selected object's semantic silhouette at actual race scale. Read " +
       resolve(path) +
@@ -90,18 +85,14 @@ function ask(phase, dir, judge, details, files) {
   save(join(dir, phase + "-response.json"), answer);
   decision(phase, answer, binding);
   for (const [i, f] of images.entries())
-    assert(
-      hash(f.file) === f.sha256 && hash(files[i]) === f.sha256,
-      "Altered judgment evidence",
-    );
+    assert(hash(f.file) === f.sha256 && hash(files[i]) === f.sha256, "Altered judgment evidence");
   return answer;
 }
 export function evaluate(root, judge, a, b, baseline, current, intent, peers) {
   const dir = folder(join(root, "judge-" + a.id));
   const frames = (label, row) =>
     ["idle", "later"].map((k) => join(root, label, row.views[k].key + ".png"));
-  const scenes = (label, s) =>
-    s.frames.map((f) => join(root, label, String(a.id), f.file));
+  const scenes = (label, s) => s.frames.map((f) => join(root, label, String(a.id), f.file));
   const revised = frames("after", b),
     race = scenes("after", current);
   const prediction = ask("blind", dir, judge, {}, [...revised, ...race]);

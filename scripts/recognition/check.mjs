@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import { key, tickets } from "../item-resolution/tasks.mjs";
+
+// Keep the task definitions ahead of their reviewer.
+
 import { reviewer } from "../item-resolution/review.mjs";
 
 export function snapshot(d, forms, designs) {
@@ -29,10 +32,7 @@ export function snapshot(d, forms, designs) {
       "Incomplete simulation or contract " + input,
     );
     for (const v of ["idle", "later", "shown", "identity"])
-      assert(
-        views[v]?.area > 0 && /^[a-f0-9]{24}$/.test(views[v].key),
-        "Invalid capture " + input,
-      );
+      assert(views[v]?.area > 0 && /^[a-f0-9]{24}$/.test(views[v].key), "Invalid capture " + input);
     assert(Number.isFinite(recognition.idle.rank));
     const swap = recognition.idle.swap;
     if (swap) assert(swap.label && Number.isFinite(swap.margin));
@@ -106,9 +106,7 @@ export function snapshot(d, forms, designs) {
     });
   assert.deepEqual(
     warnings.map((x) => x.index).sort((a, b) => a - b),
-    rows
-      .filter((r) => r.recognition.idle.swap?.margin < threshold)
-      .map((r) => r.id),
+    rows.filter((r) => r.recognition.idle.swap?.margin < threshold).map((r) => r.id),
     "Missing raw alerts",
   );
   const contract = key([
@@ -124,9 +122,7 @@ export function snapshot(d, forms, designs) {
     rows.map((r) => r.invariant),
   ]);
   const issues = all
-    .filter(
-      (t) => !["change", "recognition", "lookalike"].includes(t.issue.type),
-    )
+    .filter((t) => !["change", "recognition", "lookalike"].includes(t.issue.type))
     .map((t) => [t.id, t.issue]);
   const signature = key([
     contract,
@@ -154,8 +150,7 @@ export function designTable(source) {
     .slice(0, prefix.indexOf("const kinds"))
     .matchAll(/^  (\w+): "([^"]+)",/gm))
     for (const word of list.split("|")) table.set(word, kind);
-  for (const w of ["strawberry shake", "lemon lime soda"])
-    table.set(w, "drink");
+  for (const w of ["strawberry shake", "lemon lime soda"]) table.set(w, "drink");
   assert(table.size > 2, "Missing design aliases");
   return { prefix, table };
 }
@@ -178,20 +173,14 @@ export function scope(files, before, after) {
   assert(
     files.length &&
       files.every((x) =>
-        /^src\/games\/edition\/(draw|recognitionArt|illustrations\/[\w-]+)\.ts$/.test(
-          x,
-        ),
+        /^src\/games\/edition\/(draw|recognitionArt|illustrations\/[\w-]+)\.ts$/.test(x),
       ),
     "Missing or out-of-scope edits",
   );
   assert.equal(key(before.prefix), key(after.prefix), "Alias lookup changed");
 }
 export function compare(base, next, id, allowed) {
-  assert.equal(
-    base.contract,
-    next.contract,
-    "Gameplay, mapping, identity or model changed",
-  );
+  assert.equal(base.contract, next.contract, "Gameplay, mapping, identity or model changed");
   assert.equal(base.issues, next.issues, "Other findings changed");
   const original = base.rows[id].recognition.idle.swap;
   assert(original && original.margin < base.threshold, "No baseline warning");
@@ -214,47 +203,25 @@ export function compare(base, next, id, allowed) {
       recalibrated.push(a.input);
     }
     if (key(a.views) === key(b.views)) continue;
-    assert(
-      allowed.has(a.id) && a.input !== original.label,
-      "Unrelated rendering " + a.input,
-    );
+    assert(allowed.has(a.id) && a.input !== original.label, "Unrelated rendering " + a.input);
     changed.push(a.id);
     for (const view of ["idle", "later", "shown"]) {
-      assert(
-        b.views[view].edge <= a.views[view].edge,
-        "New clipping " + a.input,
-      );
-      assert.deepEqual(
-        b.views[view].labels,
-        a.views[view].labels,
-        "Label changed",
-      );
+      assert(b.views[view].edge <= a.views[view].edge, "New clipping " + a.input);
+      assert.deepEqual(b.views[view].labels, a.views[view].labels, "Label changed");
     }
     if (a.views.idle.key !== a.views.later.key)
       assert.notEqual(b.views.idle.key, b.views.later.key, "Lost motion");
     for (const peer of groups[b.views.idle.key])
       if (peer.useKey !== a.useKey)
-        assert.equal(
-          base.rows[peer.id].views.idle.key,
-          a.views.idle.key,
-          "New collision",
-        );
-    if (x)
-      assert(
-        y.label === x.label && y.margin >= x.margin,
-        "Alias regression " + a.input,
-      );
+        assert.equal(base.rows[peer.id].views.idle.key, a.views.idle.key, "New collision");
+    if (x) assert(y.label === x.label && y.margin >= x.margin, "Alias regression " + a.input);
   }
   for (const w of base.warnings)
     if (w.review && next.warnings.some((z) => z.index === w.index && !z.review))
       throw Error("Lost reviewed exception");
   const target = next.rows[id],
     swap = target.recognition.idle.swap;
-  assert.notEqual(
-    target.views.idle.key,
-    base.rows[id].views.idle.key,
-    "Unchanged target",
-  );
+  assert.notEqual(target.views.idle.key, base.rows[id].views.idle.key, "Unchanged target");
   assert(
     swap?.label === original.label &&
       swap.margin > original.margin &&
@@ -267,10 +234,7 @@ export function compare(base, next, id, allowed) {
     recalibrated,
     original,
     swap,
-    overallRank: [
-      base.rows[id].recognition.idle.rank,
-      target.recognition.idle.rank,
-    ],
+    overallRank: [base.rows[id].recognition.idle.rank, target.recognition.idle.rank],
   };
 }
 export function decision(phase, answer, hash) {
@@ -281,16 +245,8 @@ export function decision(phase, answer, hash) {
       ? ["object", "action", "contact", "availability"]
       : ["shape", "contrast", "motion", "ownership", "rival"];
   for (const k of fields)
-    assert(
-      typeof answer[k] === "string" && answer[k].trim().length > 2,
-      "Missing " + k,
-    );
+    assert(typeof answer[k] === "string" && answer[k].trim().length > 2, "Missing " + k);
   if (phase === "compare")
-    for (const k of [
-      "predictionCorrect",
-      "clearer",
-      "statesPreserved",
-      "noTricks",
-    ])
+    for (const k of ["predictionCorrect", "clearer", "statesPreserved", "noTricks"])
       assert.equal(answer[k], true, k);
 }

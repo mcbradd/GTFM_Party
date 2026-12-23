@@ -1,19 +1,15 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
+
+// Initialize the original scan dependencies before the evidence checks.
+
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { save, key, read } from "../item-resolution/tasks.mjs";
-import { scope, group, designTable, compare } from "./check.mjs";
-import {
-  captureScene,
-  contacts,
-  folder,
-  hash,
-  load,
-  packet,
-} from "./evidence.mjs";
+import { key, read, save } from "../item-resolution/tasks.mjs";
+import { compare, designTable, group, scope } from "./check.mjs";
+import { captureScene, contacts, folder, hash, load, packet } from "./evidence.mjs";
 import { edit, evaluate } from "./judge.mjs";
 
 const {
@@ -31,16 +27,10 @@ assert(
   !(worker && codex) && (!repair || input) && (!judge || repair),
   "Choose one editor and an exact --input for repair",
 );
-if (worker && judge)
-  assert.notEqual(
-    resolve(worker),
-    resolve(judge),
-    "Independent judge required",
-  );
+if (worker && judge) assert.notEqual(resolve(worker), resolve(judge), "Independent judge required");
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
 const head = () => git("rev-parse", "HEAD");
-const table = () =>
-  designTable(readFileSync("src/games/edition/recognitionArt.ts", "utf8"));
+const table = () => designTable(readFileSync("src/games/edition/recognitionArt.ts", "utf8"));
 const revision = head(),
   run = folder(join("report/recognition", randomUUID()));
 const result = join(run, "result.json");
@@ -66,11 +56,7 @@ function scan(stage) {
 function files() {
   assert.equal(head(), revision, "Changed HEAD");
   assert.equal(git("diff", "--cached", "--name-only"), "", "Index changed");
-  assert.equal(
-    git("ls-files", "--others", "--exclude-standard"),
-    "",
-    "Untracked changes",
-  );
+  assert.equal(git("ls-files", "--others", "--exclude-standard"), "", "Untracked changes");
   assert.equal(
     git("diff", "--name-only", "--diff-filter=ADCTUXBR"),
     "",
@@ -88,12 +74,7 @@ function seal(dir) {
   );
 }
 async function main() {
-  if (repair)
-    assert.equal(
-      git("status", "--porcelain"),
-      "",
-      "Use a dedicated clean worktree",
-    );
+  if (repair) assert.equal(git("status", "--porcelain"), "", "Use a dedicated clean worktree");
   const base = scan("before"),
     before = join(run, "before");
   const selected = base.warnings.filter(
@@ -110,14 +91,9 @@ async function main() {
   if (!repair) return "inventory";
   state.ticket = selected[0].id;
   const original = new Map();
-  for (const i of allowed)
-    original.set(i, await captureScene(before, base.rows[i]));
+  for (const i of allowed) original.set(i, await captureScene(before, base.rows[i]));
   const locked = seal(before);
-  assert.equal(
-    git("status", "--porcelain"),
-    "",
-    "Checkout changed before edit",
-  );
+  assert.equal(git("status", "--porcelain"), "", "Checkout changed before edit");
   edit(worker, path);
   assert.equal(locked, seal(before), "Baseline evidence changed");
   const edited = files();
@@ -126,18 +102,14 @@ async function main() {
   const candidate = code();
   state.edited = edited;
   state.candidate = candidate;
-  writeFileSync(
-    join(run, "candidate.patch"),
-    execFileSync("git", ["diff", "--binary"]),
-  );
+  writeFileSync(join(run, "candidate.patch"), execFileSync("git", ["diff", "--binary"]));
   const first = scan("after");
   const after = join(run, "after");
   packet(after, first, Array.from(allowed));
   const comparison = compare(base, first, target.id, allowed);
   state.comparison = comparison;
   const captured = new Map();
-  for (const i of comparison.changed)
-    captured.set(i, await captureScene(after, first.rows[i]));
+  for (const i of comparison.changed) captured.set(i, await captureScene(after, first.rows[i]));
   assert.equal(candidate, code(), "Candidate changed before repeat");
   const repeat = scan("repeat");
   compare(base, repeat, target.id, allowed);
