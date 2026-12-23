@@ -24,6 +24,15 @@ type Pins = Map<number, NonNullable<ReturnType<Observer["recap"]>>>;
 const label = (seat: number) => `P${seat + 1}`;
 const signed = (n: number) => (n < 0 ? `−${-n}` : `+${n}`);
 const score = (n: number) => (n < 0 ? signed(n) : String(n));
+const phaseOrder = { make: 0, count: 1, run: 2, result: 3, complete: 4 };
+function earlier(next: QuickView, prev: QuickView) {
+  return (
+    (next.match - prev.match ||
+      next.contest - prev.contest ||
+      phaseOrder[next.phase] - phaseOrder[prev.phase] ||
+      next.tick - prev.tick) < 0
+  );
+}
 
 // Rows and winners are read from the same ledger the authority validated.
 // Keep the selected turn stable during the five-second result countdown.
@@ -141,6 +150,15 @@ export function quickPage(root: HTMLElement, options: Options) {
   const [who] = page.querySelectorAll("span");
   const [leave] = page.querySelectorAll("button");
   leave.onclick = options.leave;
+  page.addEventListener("keydown", (e) => {
+    if (
+      e.key === "Enter" &&
+      e.repeat &&
+      !e.isComposing &&
+      (e.target instanceof HTMLButtonElement || e.target instanceof HTMLInputElement)
+    )
+      e.preventDefault();
+  });
   const pins: Pins = new Map();
   let view: QuickView | undefined;
   let editor: ReturnType<typeof ferryEditor> | undefined;
@@ -151,8 +169,10 @@ export function quickPage(root: HTMLElement, options: Options) {
   let draft = "";
   let pending = false;
   let disposed = false;
+  let generation = 0;
 
   function release() {
+    generation++;
     if (editor) draft = editor.draft();
     if (controls && !observer) draft = controls.draft();
     const pin = observer?.recap();
@@ -162,6 +182,7 @@ export function quickPage(root: HTMLElement, options: Options) {
     editor?.dispose();
     panel = observer = controls = editor = scores = undefined;
     body.replaceChildren();
+    body.scrollTop = 0;
     pending = false;
   }
 
@@ -195,20 +216,32 @@ export function quickPage(root: HTMLElement, options: Options) {
         view.proof?.riders,
       );
   }
-  function submit(action: MakeAction | RunAction) {
-    if (disposed || !view || pending || local === null || observer) return;
-    if (view.phase === "make" && local === view.contest) {
-      pending = true;
-      showMake();
-    } else if (view.phase === "run" && !view.run?.finished[local]) {
-      pending = true;
-      showRun();
-    } else return;
-    options.submit(action);
+  // Detached controls can still dispatch a delayed click. Never let the
+  // prior page's callback submit against a new phase or contest.
+  function submit(generationAtMount: number) {
+    return (action: MakeAction | RunAction) => {
+      if (
+        generationAtMount !== generation ||
+        disposed ||
+        !view ||
+        pending ||
+        local === null ||
+        observer
+      )
+        return;
+      if (view.phase === "make" && local === view.contest) {
+        pending = true;
+        showMake();
+      } else if (view.phase === "run" && !view.run?.finished[local]) {
+        pending = true;
+        showRun();
+      } else return;
+      options.submit(action);
+    };
   }
   return {
     update(state: QuickView, reply?: string, settled = false) {
-      if (disposed) return;
+      if (disposed || (view && earlier(state, view))) return;
       const fresh = state.match !== view?.match;
       const next = fresh || state.contest !== view?.contest;
       const watching = state.phase === "run" && (local === null || !!state.run?.finished[local]);
@@ -232,14 +265,14 @@ export function quickPage(root: HTMLElement, options: Options) {
       const title = `${role} · Turn ${state.contest + 1}/6`;
       if (who.textContent !== title) who.textContent = title;
       if (state.phase === "make") {
-        editor ??= ferryEditor(body, { local, stage, style, submit, draft });
+        editor ??= ferryEditor(body, { local, stage, style, submit: submit(generation), draft });
         showMake(own);
       } else if (state.phase === "run" || state.phase === "count") {
         controls ??= quickRun(body, {
           local: watching ? null : local,
           stage,
           style,
-          submit,
+          submit: submit(generation),
           draft,
         });
         if (watching && state.run) {
