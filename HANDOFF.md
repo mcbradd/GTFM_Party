@@ -53,6 +53,9 @@ Start with the advertised main revision and [public identity](https://mcbradd.gi
 | H23 preview UI | Integrator, 5181/4181 | From be166e2f and H23 read-only transfer types. Own src/chibinauts/product/pages, preview UI, scripts/check-studio-transfer. Download and preview by deliberate selection. Invalid or cancelled transfer leaves all keys unchanged. Verify on main Pages and retain the original site. |
 | G02b | Net, feat/studio-atlas 5196/4196 | After G02a, own raceRoom, party and guest integration proof. Bind the verified envelope to real inputs and a per-wire membership, keep host checks, observations, rejoin, clock and CPU controls. Preserve existing public checks. Independent integrator and live QA before approval. |
 
+| H24a, H24b | Saves, feat/studio-sound 5192/4192 | After H23 2dea35de. Own product/importPlan, importCommit and checks. Separate red commits. Integrator owns startup order, consumer and H24c. |
+| H21 proof | Navigation, feat/studio-explore 5195/4195 | Preserve focused real first commission gameplay proof with public identity, controls and reload checks. Own scripts/check-studio-finish, use H21 at 48eecc02, no changes to mechanics. |
+
 **Baseline and rollback** — C01 starts from a4e7183e, H01 and H12 from ea6943c2, C02 from a13cf6ba, H02 and H14 from a93967db. Use the story IDs in the commit history for receipts. Revert only the faulty change and its dependent integration, then release and verify again. Recovery starts from the audit manifest. Preserve every original in place on failure.
 
 **Fixed** — One project and entry, independent controls, separate generated Race and rotating Make & Race rules, original licensed presentation, unattended proof and ten fresh live votes. Plan approval is recorded at [hearing 2](docs/studio/reviews/round-2.md).
