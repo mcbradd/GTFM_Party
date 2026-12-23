@@ -8,12 +8,13 @@ import { build, preview } from "vite";
 const root = "test-results/ferry-editor";
 await mkdir(root, { recursive: true });
 await writeFile(
-  root + "/index.html",
+  `${root}/index.html`,
   `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;background:#132e3e}</style><main></main>
 <script type="module">
 import "../../src/chibinauts/art/fonts.css";
 import {ferryEditor} from "../../src/games/edition/maker/editor.ts";
 import {makeTurn} from "../../src/games/edition/maker/edit.ts";
+import {ferryProof} from "../../src/games/edition/maker/proof.ts";
 import {ferryPrint,pinFerry} from "../../src/games/edition/maker/opening.ts";
 const local=Number(location.search.slice(1));
 const channel=new BroadcastChannel("editor-fixture");
@@ -26,15 +27,23 @@ const editor=ferryEditor(document.querySelector("main"),{local,stage,style:local
   const result=turn.request(local,tick,1000*tick/60,action);
   if(result!=="pending")throw Error(result);
   editor.update(sheet());
-  setTimeout(()=>{
+  setTimeout(async()=>{
    tick+=15;
    const decision=turn.advance(1000*tick/60);
-   editor.update(sheet(),decision);
-   channel.postMessage(sheet());
+   let riders;
+   if(sheet().proof){
+     const proof=await ferryProof(sheet());
+     for(let i=0;i<30;i++) proof.step();
+     riders=proof.read().riders;
+     proof.dispose();
+     if(riders.some(r=>r.x<=stage.from.x))throw Error("Proof did not move");
+   }
+   editor.update(sheet(),decision,riders);
+   channel.postMessage({sheet:sheet(),riders});
   },75);
 }});
 editor.update(sheet());
-channel.onmessage=e=>{if(local)editor.update(e.data)};
+channel.onmessage=e=>{if(local)editor.update(e.data.sheet,undefined,e.data.riders)};
 </script>`,
 );
 const config = { root, configFile: false, logLevel: "error" };
@@ -59,16 +68,16 @@ try {
         { width: 780, height: 390 },
       ][i % 3],
     );
-    await p.goto(server.resolvedUrls.local[0] + "?" + i);
+    await p.goto(`${server.resolvedUrls.local[0]}?${i}`);
   }
   const [host, ...others] = pages;
   const action = (p, name) => p.getByRole("button", { name, exact: true });
   const word = (p) => p.getByRole("textbox");
   const count = async (n) =>
-    Promise.all(pages.map((p) => expect(p.locator(".ferryBank")).toHaveText(n + " / 6 stamps")));
+    Promise.all(pages.map((p) => expect(p.locator(".ferryBank")).toHaveText(`${n} / 6 stamps`)));
   await count(6);
   for (const [index, p] of others.entries()) {
-    await word(p).fill("private " + index);
+    await word(p).fill(`private ${index}`);
     await word(p).press("Enter");
     await expect(action(p, "Print")).toHaveCount(0);
     await expect(action(p, "Go")).toHaveCount(0);
@@ -91,7 +100,24 @@ try {
     assert(!(await p.locator("body").innerText()).includes("private "));
   }
   for (const [i, p] of pages.slice(0, 3).entries())
-    await p.screenshot({ path: root + "/proof-" + i + ".png", fullPage: true });
+    await p.screenshot({ path: `${root}/proof-${i}.png`, fullPage: true });
+  for (const p of others) {
+    const field = p.getByRole("button", { name: "Aim on course" });
+    await field.focus();
+    await p.keyboard.press("ArrowRight");
+    await expect(p.getByRole("status")).toContainText("high bounce");
+  }
+  for (const [width, height] of [
+    [320, 568],
+    [780, 390],
+    [1280, 760],
+  ]) {
+    await host.setViewportSize({ width, height });
+    assert(await host.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert(await word(host).evaluate(e=>e.scrollWidth<=e.clientWidth),"Spring must fit the word field");
+    assert(await action(host,"Go").evaluate(e=>e.getBoundingClientRect().bottom <= innerHeight),"Go must fit");
+    await host.screenshot({ path: `${root}/maker-${width}.png`, fullPage: true });
+  }
   await action(host, "Undo").click();
   await count(6);
   for (let i = 0; i < 6; i++) {
@@ -101,7 +127,7 @@ try {
     await count(5 - i);
   }
   await expect(action(host, "Print")).toBeDisabled();
-  for (const [i, p] of others.entries()) await expect(word(p)).toHaveValue("private " + i);
+  for (const [i, p] of others.entries()) await expect(word(p)).toHaveValue(`private ${i}`);
   await action(host, "Go").click();
   for (const p of pages) await expect(p.getByRole("status")).toContainText("Ready");
   assert.deepEqual(errors, []);
