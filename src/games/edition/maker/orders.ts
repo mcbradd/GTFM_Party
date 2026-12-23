@@ -87,6 +87,7 @@ export function quickOrders(
     if (!earlier && batch.size >= 32) return "busy";
     if (action !== undefined) pending.add(seat);
     // A newer directional sample in the same tick cannot erase a press.
+    if (earlier?.input.jump) command = { ...command, input: { ...command.input, jump: true } };
     if (earlier?.action !== undefined) earlier.input = { ...command.input };
     else batch.set(tick, structuredClone(command));
     return "pending";
@@ -133,6 +134,12 @@ export function quickOrders(
   }
   return {
     read: rotation.read,
+    cursor: rotation.cursor,
+    reveal(ms: number) {
+      if (busy || at.phase !== "result" || at.tick || !Number.isFinite(ms)) return false;
+      origin = Math.max(origin, ms);
+      return true;
+    },
     frame,
     due,
     submit,
