@@ -19,7 +19,7 @@ import { cpuCourse } from "./cpuCourses";
 import { buildingSeconds } from "./devPanel";
 import { painter, seatColors as defaultSeatColors } from "./draw";
 import { names as defaultNames, portrait as defaultPortrait } from "./millwater";
-import { acceptsNext } from "./admission";
+import { acceptsNext, authorizeNext } from "./admission";
 import { staleTicks, validMask } from "./online/events";
 import { mapSeedControls, planNextMap, takeMapSeed } from "./mapSeed";
 import { gameProduct, type PartyOptions, productFeatureUrl, productRevision } from "./product";
@@ -3324,10 +3324,9 @@ export async function play(options: PartyOptions = {}) {
   };
   go.onclick = () => {
     if (phase === "build") submitCourse();
-    else if (phase === "result" && (!room || room.isAuthority) && (!room || room.settled)) {
-      const seed = nextMap ? nextMap.take() : takeMapSeed();
-      room?.send(["next", turn(), seed]);
-      advance(seed);
+    else if (phase === "result") {
+      const seed = authorizeNext(room, turn(), () => nextMap ? nextMap.take() : takeMapSeed());
+      if (seed !== undefined) advance(seed);
     }
   };
   window.onkeydown = (e) => {

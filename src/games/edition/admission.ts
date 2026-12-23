@@ -62,7 +62,9 @@ export function acceptsNext(
   authority = 0,
 ): seed is number {
   return (
-    Number.isInteger(authority) && authority >= 0 && authority < 6 &&
+    Number.isInteger(authority) &&
+    authority >= 0 &&
+    authority < 6 &&
     sender === authority &&
     facts?.mode === "Race" &&
     isCourseProfile(seed) &&
@@ -73,4 +75,26 @@ export function acceptsNext(
 export function invitationText(facts: Invitation) {
   const seed = facts.seed === null ? "" : ` ${facts.seed}`;
   return `${facts.mode} · ${facts.seats}/6 seats · Build ${facts.build.slice(0, 8)} · ${facts.shareItems ? "All players" : "Creator only"} · ${facts.policy}${seed}`;
+}
+
+// A suspended host may wake with a queued click before its first timer.
+// Revalidate the term before taking the next draw and require the accepted
+// journal write before advancing the local scene.
+export function authorizeNext(
+  room:
+    | {
+        readonly isAuthority: boolean;
+        readonly live: boolean;
+        readonly settled: boolean;
+        readonly invitation?: Invitation;
+        send(packet: unknown[]): unknown;
+      }
+    | undefined,
+  round: number,
+  take: () => number,
+) {
+  if (room && (!room.isAuthority || !room.live || !room.settled)) return;
+  const seed = take();
+  if (room?.invitation && room.send(["next", round, seed]) !== true) return;
+  return seed;
 }
