@@ -40,6 +40,11 @@ function observe() {
     const kind = packet[0];
     if (kind === "checkpoint" && packet[4]) {
       targets.set(this, log.fault);
+      if (log.fault === "header") {
+        packet[3].version++;
+        bytes = new TextEncoder().encode(JSON.stringify(packet));
+        log.damaged = true;
+      }
       log.fault = "";
     }
     const fault = targets.get(this);
@@ -62,6 +67,13 @@ function observe() {
       }
     }
     if (kind === "event") {
+      if (log.returning && !log.events) {
+        // A recovered seat still cannot submit an unbound action.
+        send.call(
+          this,
+          new TextEncoder().encode(JSON.stringify(["buildCrossing", 0, "equip sail"])),
+        );
+      }
       log.events++;
       if (log.returning && !log.completed) log.premature++;
     }
@@ -122,6 +134,7 @@ try {
   await expect(guest.locator("#raceGoal")).toContainText("Made 1");
   await field.fill("equip sail");
   await field.press("Enter");
+  await expect(field).toHaveValue("");
   await expect(guest.locator("#raceGoal")).toContainText("Made 2");
   assert.equal(await guest.evaluate(() => window.recovery.premature), 0);
   const watcher = await open();
@@ -131,7 +144,7 @@ try {
   await expect(watcher.locator("h1")).toContainText("Watch");
   assert.equal(await watcher.evaluate(() => window.recovery.events), 0);
   assert.equal(await host.evaluate(() => window.recovery.resumes), 2);
-  for (const fault of ["gap", "digest", "bare", "receipt"]) {
+  for (const fault of ["header", "gap", "digest", "bare", "receipt"]) {
     const broken = await open(fault === "digest" || fault === "receipt");
     if (fault === "receipt")
       await broken.evaluate(() => {
@@ -159,7 +172,7 @@ try {
   console.log(
     "G04b",
     sha,
-    "P2 reclaimed, Watch caught up, refused gap, digest, bare frame and invalid receipt",
+    "P2 reclaimed, Watch caught up, refused bad header, gap, digest, bare commands and invalid receipt",
   );
 } finally {
   await browser.close();

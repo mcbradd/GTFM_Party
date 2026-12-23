@@ -301,7 +301,7 @@ export async function play(options: PartyOptions = {}) {
   if (portraitTest) main.classList.add("portrait-test");
   const sound = instruments(get<HTMLButtonElement>("#sound"));
   function playInstrument(item: Idea) {
-    if (item.noise) sound(item.instrument ?? "speaker", item.material);
+    if (item.noise && !room?.replaying) sound(item.instrument ?? "speaker", item.material);
   }
   const canvas = get<HTMLCanvasElement>("canvas"),
     context = canvas.getContext("2d")!,
@@ -1640,6 +1640,7 @@ export async function play(options: PartyOptions = {}) {
           bounds: { ...courseBounds, ceiling, riverbed: scene.terrain.riverbed },
         }),
         onSeatLost: clearSeatInputs,
+        onSettled: () => { go.disabled = false; },
         releaseInputs,
       })
     : undefined;
@@ -2209,7 +2210,7 @@ export async function play(options: PartyOptions = {}) {
       if (seat === room.seat && !demo && !catchingUp) {
         const pieces = scene.buildsBySeat[seat];
 
-        if (!buildReply(true)) return;
+        if (!buildReply(true)) return true;
         const built = pieces[pieces.length - 1];
         const layer = scene.objectLayer(built);
         const receipt = sandbox ? pieces.length + " created · All players" : shareItems ? "Shared" : "Yours only";
@@ -2254,8 +2255,10 @@ export async function play(options: PartyOptions = {}) {
       const generated = cpuCourse(scene.terrain).hash;
       if (value !== generated) return room.fail("Course does not match the shared seed.");
       startSharedCourse(generated);
+      return room.live;
     } else if (!host && kind === "go" && phase === "ready") {
       launchRace();
+      return true;
     } else if (
       !host &&
       kind === "step" &&
@@ -2274,8 +2277,10 @@ export async function play(options: PartyOptions = {}) {
     ) {
       lastHostStep = performance.now();
       waitingForHost = false;
+      const through = ticks + value;
       for (let i = 0; i < value && timeLeft() > 0; i++) tick(values);
       remaining = timeLeft();
+      return ticks === through;
     } else if (!host && !sandbox && kind === "finish" && phase === "race") {
       // Ordered steps already captured each first valid finish. A result
       // packet cannot grant a finish that the creations and contacts did not.
@@ -2286,10 +2291,12 @@ export async function play(options: PartyOptions = {}) {
         return;
       }
       finish();
+      return true;
     } else if (!host && kind === "next" && phase === "result") {
       if (!acceptsNext(room.invitation, mapSeed, value, from))
         return room.fail("Invalid map seed. Refresh and rejoin.");
       advance(value);
+      return turn() === round + 1 && mapSeed === value;
     }
   }
   function timeLeft() {
@@ -3238,7 +3245,7 @@ export async function play(options: PartyOptions = {}) {
   };
   go.onclick = () => {
     if (phase === "build") submitCourse();
-    else if (phase === "result" && !room?.seat) {
+    else if (phase === "result" && !room?.seat && (!room || room.settled)) {
       const seed = nextMap ? nextMap.take() : takeMapSeed();
       room?.send(["next", turn(), seed]);
       advance(seed);
@@ -3362,6 +3369,7 @@ export async function play(options: PartyOptions = {}) {
     status.textContent = roundIndex === 5 ? "Six rounds complete" : "Finish times · Ties share a place";
     get("nav").hidden = false;
     go.hidden = !!room?.seat || studio;
+    go.disabled = !!room && !room.settled;
     saveSceneButton.hidden = rewindScene.hidden = !studio;
     copyMatch.hidden = !room || rounds.length !== 6;
     if (room?.seat) status.textContent += " P1 advances the match.";
@@ -3734,7 +3742,7 @@ export async function play(options: PartyOptions = {}) {
       ticks++;
       return;
     }
-    if (scene.racers.some((r, i) => r.cargo && !priorCargo[i]) && remaining > 3)
+    if (!room?.replaying && scene.racers.some((r, i) => r.cargo && !priorCargo[i]) && remaining > 3)
       sound("drum", "fabric");
     for (const { device } of events) playInstrument(device);
     if (noticeUntil && ticks >= noticeUntil) {
@@ -3784,6 +3792,14 @@ export async function play(options: PartyOptions = {}) {
     if (phase === "race" && now - last > 100) raceStart += now - last - 100;
     last = now;
     if (room && !room.live) return;
+    if (room?.replaying) {
+      if (room.catchUp()) {
+        requestAnimationFrame(frame);
+        return;
+      }
+      displayedTick = ticks;
+      if (!room.live) return;
+    }
     if (catchingUp) {
       if (!catchingUp.advance((packet) => applyPacket(0, packet))) {
         requestAnimationFrame(frame);

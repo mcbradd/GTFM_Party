@@ -56,9 +56,10 @@ function observe() {
   RTCDataChannel.prototype.send = function (bytes) {
     const data = new TextDecoder().decode(bytes);
     if (data.includes("draftcanary")) view.leaked = true;
-    const packet = JSON.parse(data);
+    const message = JSON.parse(data);
+    const packet = message[0] === "diff" ? message[2] : message;
     if (packet[0] === "event" && packet[13][0] === "keys") view.sent = packet[13][2];
-    if (packet[0] === "step") {
+    if (message[0] === "diff" && packet[0] === "step") {
       clock ??= this;
       view.masks = packet.slice(3).map(([mask]) => mask);
       if (this === clock) view.tick += packet[2];
