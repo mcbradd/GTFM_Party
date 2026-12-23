@@ -47,6 +47,27 @@ function checkArc(s, run, dir, hold = false) {
   return peak;
 }
 try {
+  const { cpuCourse } = await g.server.ssrLoadModule("/src/games/edition/cpuCourses.ts");
+  for (const seed of [242, 243, 244, 146]) {
+    const scene = g.river(undefined, undefined, undefined, g.courseBounds, seed);
+    try {
+      assert(g.openRace(scene, cpuCourse(scene.terrain).hash));
+      scene.startRace();
+      for (let t = 0; t < 16; t++) scene.race(idle);
+      const right = idle.map(input => ({ ...input, direction: 1 }));
+      for (let tick = 0; tick < 140; tick++) {
+        const before = scene.racers.map(r => p(r).y);
+        scene.race(right);
+        for (const [i, r] of scene.racers.entries()) {
+          const delta = before[i] - p(r).y;
+          assert(delta <= g.jumpSpeed / 120 + 0.1,
+            `Demo ${seed} P${i+1} walked up ${delta} px in tick ${tick}`);
+        }
+      }
+    } finally {
+      scene.dispose();
+    }
+  }
   race((scene, run) => checkArc(scene, run, 0, true));
   race((scene, run) => {
     run(170, () => ({ direction: 1 }));
