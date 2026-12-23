@@ -34,7 +34,8 @@ export function ascentStats(rows) {
     const winners = new Set();
     for (const [i, p] of row.racers.entries()) {
       const name = first(p) ?? "none";
-      const record = (counts[name] ??= { uses: 0, beats: 0, wins: 0, winningSeats: [] });
+      counts[name] ??= { uses: 0, beats: 0, wins: 0, winningSeats: [] };
+      const record = counts[name];
       record.uses++;
       record.beats += beats(row, p);
       if (p.finish === best) {

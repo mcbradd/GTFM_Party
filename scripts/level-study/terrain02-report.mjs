@@ -134,7 +134,8 @@ function compare(a, b) {
         "width" + width,
         width < 760 ? "policyBelow760" : "policyAtLeast760",
       ]) {
-        const g = (groups[key] ??= { rounds: 0, base: 0, candidate: 0 });
+        groups[key] ??= { rounds: 0, base: 0, candidate: 0 };
+        const g = groups[key];
         g.rounds++;
         g.base += Number(u.close);
         g.candidate += Number(v.close);
@@ -157,7 +158,9 @@ function compare(a, b) {
         firstSecond[idx].push(times[1] - times[0]);
         spread[idx].push(times[5] - times[0]);
         pierClose[idx] += closePiers(row);
-        row.racers.forEach((p, i) => seatTimes[i][idx].push(p.finish));
+        row.racers.forEach((p, i) => {
+          seatTimes[i][idx].push(p.finish);
+        });
       }
       joint++;
       cut += Number(assess(y, u.first + 120).observed);

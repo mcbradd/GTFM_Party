@@ -199,7 +199,8 @@ for (const panel of ["common", "fresh"]) {
         assert(p, "Extend " + key);
         assert.equal(s.b.finish, (p.finish ?? Infinity) > 5400 ? null : p.finish);
         assert.equal(s.b.touch, (p.touch?.[0] ?? Infinity) > 5400 ? undefined : p.touch[0]);
-        const detail = (affected[key] ??= { p, earlier: {} });
+        affected[key] ??= { p, earlier: {} };
+        const detail = affected[key];
         detail.earlier[a] = s;
       }
     }

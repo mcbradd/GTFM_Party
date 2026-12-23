@@ -184,7 +184,8 @@ try {
         const stats = observe(rows, seconds * 120);
         results[arm] = stats;
         byArm[arm] = rows;
-        const ascent = (ascents[arm] = ascentStats(rows));
+        const ascent = ascentStats(rows);
+        ascents[arm] = ascent;
         const top = stats.reduce((best, s) => (best.beats >= s.beats ? best : s));
         const finishers = stats.reduce((total, s) => total + s.finishes, 0);
         const width = rows[0].right - rows[0].left;

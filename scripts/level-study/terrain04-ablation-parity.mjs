@@ -28,7 +28,8 @@ for (const name of ["discovery-zero24", "discovery-other104"]) {
       const offset = a.geometry.upperOffset;
       const changed = name === "discovery-zero24" ? offset === 0 : offset !== 0;
       const target = changed ? b : a;
-      const g = (groups[offset] ??= { turns: 0, matching: 0, fields: {} });
+      groups[offset] ??= { turns: 0, matching: 0, fields: {} };
+      const g = groups[offset];
       g.turns++;
       let matches = true;
       for (const key of [

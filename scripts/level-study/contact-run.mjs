@@ -180,7 +180,8 @@ try {
       for (const [j, task] of tasks.entries()) verifyContact(results[j], task, base, deadline);
       for (const [j, arm] of list.entries()) {
         const rows = results.slice(2 * j, 2 * j + 2).flat();
-        const summary = (stats[arm] = contactStats(rows, deadline, openings));
+        const summary = contactStats(rows, deadline, openings);
+        stats[arm] = summary;
         const course = rows[0].hash;
         const sameLayout = Object.keys(hashes).filter((key) => hashes[key] === course);
         hashes[arm] = course;
