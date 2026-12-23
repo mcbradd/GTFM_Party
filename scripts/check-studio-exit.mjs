@@ -33,7 +33,9 @@ try {
   assert.equal(await p.innerText("#inspectTerrain"), seed);
   await p.locator("#inspectTerrain").click();
   await p.getByRole("button", { name: "Leave race", exact: true }).click();
-  await stay.click();
+  await p.goBack();
+  await expect(confirm).toHaveCount(0);
+  await expect(p.getByRole("button", { name: "Leave race", exact: true })).toBeFocused();
   await expect(p.locator("#terrainInspector")).toBeVisible();
   await p.keyboard.press("Escape");
   await p.goBack();
