@@ -61,9 +61,19 @@ function same(a: QuickReceipt, b: QuickReceipt) {
 export function quickResult(view: Room, start: number, match = 1) {
   const { host, game, build, epoch, seat, membership, seed } = view;
   const members = [...view.members];
-  const active = [...view.controllers];
-  const lease = authorityLease(epoch, members, start);
-  if (!lease || !positive(match)) throw RangeError("Invalid Quick electorate");
+  const active = [...members];
+  const initial = authorityLease(epoch, members, start);
+  if (
+    !initial ||
+    !positive(match) ||
+    members[0] !== 1 ||
+    !positive(membership) ||
+    host !== (seat === 0) ||
+    (seat !== null && (!seats.includes(seat) || !members[seat])) ||
+    new Set(members.filter(Boolean)).size !== members.filter(Boolean).length
+  )
+    throw RangeError("Invalid Quick electorate");
+  const lease = initial;
   const { majority } = lease;
   let live = true,
     clock = start,
@@ -74,6 +84,7 @@ export function quickResult(view: Room, start: number, match = 1) {
   const local: QuickReceipt[] = [];
   let remote: QuickReceipt[] = [];
   let final = 0;
+  let deadline = Infinity;
   const rounds = new Map<number, { sent: number; votes: Set<number> }>();
   function stop() {
     live = false;
@@ -83,10 +94,45 @@ export function quickResult(view: Room, start: number, match = 1) {
   function valid(now: number): boolean {
     if (!live || !Number.isFinite(now) || now < clock) return stop();
     clock = now;
-    if (host ? !lease?.live(now) : now - heard >= 5000) return stop();
+    if ((host ? !lease.live(now) : now - heard >= 5000) || now >= deadline) return stop();
     return true;
   }
+  function tick(room: Room, now: number) {
+    const next = room.controllers;
+    if (
+      !valid(now) ||
+      !room.started ||
+      !room.connected ||
+      room.game !== game ||
+      room.build !== build ||
+      room.epoch !== epoch ||
+      room.seed !== seed ||
+      room.host !== host ||
+      room.seat !== seat ||
+      room.membership !== membership ||
+      room.members.length !== 6 ||
+      !members.every((m, i) => m === room.members[i]) ||
+      next.length !== 6 ||
+      next[0] !== members[0] ||
+      new Set(next.filter(Boolean)).size !== next.filter(Boolean).length ||
+      next.filter(Boolean).length < majority ||
+      (seat !== null && (room.review ? host || next[seat] !== 0 : next[seat] !== membership))
+    )
+      return stop();
+    for (const i of seats) {
+      const m = next[i];
+      if (active[i] === m) continue;
+      if (active[i] && !lease.retire(i, active[i])) return stop();
+      if (m !== 0 && (m <= Math.max(...members) || !lease.review(i, m))) return stop();
+      active[i] = m;
+      rounds.clear();
+      after = 0;
+    }
+    return true;
+  }
+  tick(view, start);
   function commit() {
+    deadline = Infinity;
     confirmed++;
     after = 0;
     rounds.clear();
@@ -101,7 +147,7 @@ export function quickResult(view: Room, start: number, match = 1) {
   }
   function pulse(now: number) {
     if (!host || !valid(now)) return;
-    const probe = lease?.pulse(now);
+    const probe = lease.pulse(now);
     if (!probe) return;
     serial = Number(probe[2]);
     for (const [id, r] of rounds) if (now - r.sent >= 2000 || serial - id >= 16) rounds.delete(id);
@@ -141,7 +187,7 @@ export function quickResult(view: Room, start: number, match = 1) {
         if (!ack || !same(ack, pending)) return;
       } else if (raw.receipt !== null) return;
       round.votes.add(from);
-      lease?.confirm(from, active[from], ["present", epoch, id, active[from]], now);
+      lease.confirm(from, active[from], ["present", epoch, id, active[from]], now);
       if (!pending) return;
       if (after && id > after && round.votes.size >= majority) commit();
       else if (!after && active.every((m, i) => !m || round.votes.has(i))) after = serial;
@@ -184,6 +230,7 @@ export function quickResult(view: Room, start: number, match = 1) {
     };
   }
   return {
+    tick,
     pulse,
     receive,
     stop,
@@ -200,6 +247,7 @@ export function quickResult(view: Room, start: number, match = 1) {
       local.push(row);
       if (!host) return align();
       rounds.clear();
+      deadline = now + leaseMs;
       if (majority === 1) commit();
       return true;
     },
