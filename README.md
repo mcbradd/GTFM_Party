@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+574.1** · [8392d2d](https://github.com/mcbradd/GTFM_Party/commit/8392d2da00451a91cf8a30ce9b830346bba2067f) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51272855222) · Built 2026-12-23T07:09:19.898Z
+Verified **v0.1.2+575.1** · [64781a5](https://github.com/mcbradd/GTFM_Party/commit/64781a5cab209eb0b7b5d9ddcc66b14b298db900) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51274532008) · Built 2026-12-23T07:19:02.030Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
-| 2026-12-23 | [8392d2d](https://github.com/mcbradd/GTFM_Party/commit/8392d2da00451a91cf8a30ce9b830346bba2067f) | Honor confirmed room closure and give every keyboard a working reverse shortcut (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [2abcfe6](https://github.com/mcbradd/GTFM_Party/commit/2abcfe627062fd74d6100ce403ec31ea01f746d6) | Distinguish deliberate race closure and verify reverse device hint on all six screens (&#35;3 H04 H15) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [2bee885](https://github.com/mcbradd/GTFM_Party/commit/2bee885eec9a595742ab97ba6abf053d566ec9fc) | Format archived six-seat report checks in their original module order (&#35;3 P05c) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [74ffe21](https://github.com/mcbradd/GTFM_Party/commit/74ffe2168912247949caa7536d0487edf40ec264) | Preserve terrain module startup in formatted generation checks (&#35;3 P05c) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [1199762](https://github.com/mcbradd/GTFM_Party/commit/119976215bd4928b62415f3b324ba71b26d37361) | Reserve Quick windows, maker edit and six-seat preview under &#35;3 | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [64781a5](https://github.com/mcbradd/GTFM_Party/commit/64781a5cab209eb0b7b5d9ddcc66b14b298db900) | Confine Escape to the exit prompt and restore the six-map race sampler (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [5fddc0a](https://github.com/mcbradd/GTFM_Party/commit/5fddc0a2f45f7eb3f28698e9f12acc93bef598c3) | Catch drift in the authority draw and grouped Escape delivery (&#35;3 P05 H27) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [41cb21f](https://github.com/mcbradd/GTFM_Party/commit/41cb21f4fe9ac1a95aed986e6b50906bad00d1f0) | Separate timed maker commits, clearance, controller proof and visual feedback (&#35;3 G18) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [3c4d766](https://github.com/mcbradd/GTFM_Party/commit/3c4d766185039b3ccf71337089f5c1aa8449fd8c) | Coordinate real capsule travel on the six-seat field (&#35;3 K02) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [2e2bb80](https://github.com/mcbradd/GTFM_Party/commit/2e2bb804523962324316ee0187b65bf5147acc08) | Brief six Quick racers on the next maker, standings and tie credit before Ready (&#35;3 H10) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
