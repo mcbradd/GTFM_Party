@@ -152,7 +152,13 @@ export function quickHost(stage: Awaited<ReturnType<typeof pinFerry>>, io: Host)
       const current = check();
       for (const receipt of step.replies) {
         const m = controllers[receipt.seat];
-        if (m && current.controllers[receipt.seat] === m) reply(m, receipt.reason);
+        if (!m || current.controllers[receipt.seat] !== m) continue;
+        // Only the public seat crosses the private channel, never the winner's sequence.
+        const reason =
+          receipt.reason === "claimed" && receipt.winner
+            ? `claimed:P${receipt.winner.seat + 1}`
+            : receipt.reason;
+        reply(m, reason);
       }
       if (next.phase !== at.phase) {
         force = true;
