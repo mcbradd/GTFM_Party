@@ -265,3 +265,20 @@ main.race-active > p[role="status"] {
     font-size: 12px;
   }
 }
+
+/* Keep transient captions in the header gutter on short landscape screens.
+   A separate row moves the camera and the six-racer map into the Jump pad. */
+@media (orientation: landscape) and (min-width: 500px) and (max-height: 440px) {
+  main.race-active > header {
+    margin-inline-start: clamp(0px, 640px - 100%, 92px);
+  }
+  main.race-active > #soundCaption:not(:empty) {
+    position: absolute;
+    inset-inline-start: calc(env(safe-area-inset-left) + 3px);
+    top: calc(env(safe-area-inset-top) + 6px);
+    max-width: 86px;
+    margin: 0;
+    line-height: 1.15;
+    padding: 2px 5px;
+  }
+}
