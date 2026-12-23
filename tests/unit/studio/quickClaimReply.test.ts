@@ -79,13 +79,13 @@ for (const tick of [485, 486]) {
         for (const peer of remote) await peer.pump();
         if (!now) assert(host.input(input, "go"));
         if (frame?.phase !== "run") continue;
-        const claim = !submitted && quickSample(frame, now) === tick;
+        const claim: boolean = !submitted && quickSample(frame, now) === tick;
         if (claim) {
           submitted = true;
           for (const row of replies) row.length = 0;
         }
         for (const racer of racers) {
-          const sent = racer.input(
+          const sent: boolean = racer.input(
             input,
             claim ? { phrase: "spring", x: 50176, y: 26112, turn: 0 } : undefined,
           );

@@ -15,7 +15,12 @@ export type FrameCommand = {
 };
 export type Phase = "make" | "count" | "run" | "result" | "complete";
 export type Boundary = { match: number; contest: number; phase: Phase; tick: number };
-export type PersonalReply = { seat: number; seq: number; reason: string };
+export type PersonalReply = {
+  seat: number;
+  seq: number;
+  reason: string;
+  winner?: { seat: number; seq: number };
+};
 export function sameBoundary(a: Boundary, b: Boundary) {
   return a.match === b.match && a.contest === b.contest && a.phase === b.phase && a.tick === b.tick;
 }
