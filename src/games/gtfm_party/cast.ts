@@ -1,7 +1,12 @@
 import type { State } from "./types.ts";
 
-import { drawCourier, colors } from "../../chibinauts/art/crew.ts";
-import { ink, ivory as mint, brush } from "../../chibinauts/art/brush.ts";
+// Preserve module initialization order.
+
+import { colors, drawCourier } from "../../chibinauts/art/crew.ts";
+
+// Preserve module initialization order.
+
+import { brush, ink, ivory as mint } from "../../chibinauts/art/brush.ts";
 
 function label(
   ctx: CanvasRenderingContext2D,

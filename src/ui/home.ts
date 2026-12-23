@@ -1,6 +1,9 @@
 import { drawSky } from "../chibinauts/art/world";
 import { sceneSlots } from "../games/edition/studioStorage";
 import { temporary, temporaryNotice } from "./settings/saveAccess";
+
+// Preserve module initialization order.
+
 import { showCover } from "./cover";
 import { prepareExplore } from "./explore";
 import { bindMenuInput } from "./input/menu";

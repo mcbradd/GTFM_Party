@@ -1,4 +1,7 @@
 import "./display.css";
+
+// Preserve module initialization order.
+
 import adapter from "virtual:game-product";
 import { controlEditor } from "./controlEditor";
 import { soundSettings } from "./sound";
@@ -46,8 +49,7 @@ export function openDisplaySettings(trigger: HTMLElement) {
   if (document.getElementById("displaySettings")) return;
   // Both sites use the shared crew. Lock the choice once admission starts.
   const canChoose =
-    !!adapter.crew &&
-    !document.querySelector("#raceRoom form[hidden], main.race-active");
+    !!adapter.crew && !document.querySelector("#raceRoom form[hidden], main.race-active");
   function displayFields({ textSize, contrast, reducedMotion, presentation }: Preferences) {
     return { textSize, contrast, reducedMotion, ...(canChoose && { presentation }) };
   }

@@ -1,4 +1,7 @@
 import { temporary, temporaryNotice } from "../../ui/settings/saveAccess";
+
+// Preserve module initialization order.
+
 import R from "@dimforge/rapier2d-deterministic-compat";
 import { validCourse } from "../../games/edition/savedCourse";
 import {
@@ -18,6 +21,9 @@ import { opening } from "../paint";
 import { challenge, commissions, importedCourse, settlements, trialPhrase } from "./catalog";
 import { progressPreview } from "./preview";
 import { getNotes, oldNote, oldSlots, proofs, saveNotes } from "./storage";
+
+// Preserve module initialization order.
+
 import "./library.css";
 
 function node<K extends keyof HTMLElementTagNameMap>(tag: K, text = "", css = "") {

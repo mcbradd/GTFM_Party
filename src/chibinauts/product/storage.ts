@@ -1,4 +1,7 @@
 import { savedProgress } from "../../ui/settings/saveAccess.ts";
+
+// Preserve module initialization order.
+
 import { decode } from "../../games/edition/studioStorage";
 
 const scenes = "chibinauts.fieldbook.2.";
