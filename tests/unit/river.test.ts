@@ -1,7 +1,21 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import R from "@dimforge/rapier2d-deterministic-compat";
-import { bank, describe as parse, river } from "../../src/games/edition/river.ts";
+import { createServer } from "vite";
+import type * as River from "../../src/games/edition/river.ts";
+
+// Resolve the same extensionless module graph as the browser build.
+const server = await createServer({
+  configFile: false,
+  server: { middlewareMode: true, hmr: false, ws: false, watch: null },
+  optimizeDeps: { noDiscovery: true },
+});
+test.after(() => server.close());
+const {
+  bank,
+  describe: parse,
+  river,
+} = (await server.ssrLoadModule("/src/games/edition/river.ts")) as typeof River;
 
 test("a supported plank is a step but walking into a crate pushes it", async () => {
   await R.init();
