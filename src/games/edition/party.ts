@@ -3666,7 +3666,8 @@ export async function play(options: PartyOptions = {}) {
           up = !!(mask & 4);
           down = !!(mask & 8) && !(mask & jumpButton);
           use = !!(mask & 16);
-          fly = use && !!scene.terrain.landscape && !racer.mode && !racer.target;
+          fly = use && !!scene.terrain.landscape && !racer.mode &&
+            (!racer.target || (!!racer.switched && !!racer.target.instrument));
           take = !!(mask & 32);
           nextCargo = !!(mask & 64);
           nextDevice = !!(mask & (128 | previousDevice));

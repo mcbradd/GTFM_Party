@@ -40,7 +40,7 @@ function course(shared: boolean) {
   assert(log);
   let held = false;
   // All six approach the same wall with identical inputs. Only the
-  // builder should be able to exchange a fresh dose for one climb.
+  // builder receives chalk. No seat can exchange it for wall movement.
   function apply(packet: unknown[]) {
     const [kind, , value, seat] = packet;
     if (kind === "start" && value === hash) {
@@ -97,7 +97,7 @@ function course(shared: boolean) {
   return { scene, log, run, apply, approach };
 }
 
-test("G13 arriving at a cliff mid-jump cannot start chalk, spend it or earn credit", () => {
+test("J02 both airborne and grounded jump cannot scale a cliff with chalk", () => {
   for (const shared of [false, true]) {
     const { scene, run, approach } = course(shared);
     try {
@@ -114,14 +114,15 @@ test("G13 arriving at a cliff mid-jump cannot start chalk, spend it or earn cred
       run(160);
       assert(r.grace && r.chalk);
       run(65, up);
-      assert(r.gripping && !r.chalk && r.solved.has("cliff"));
+      assert(!r.gripping && r.chalk && !r.solved.has("cliff"));
+      assert(floor - r.body.translation().y < 81);
     } finally {
       scene.dispose();
     }
   }
 });
 
-test("G13 one grounded charge survives continuous grip and replay, never release and retry", () => {
+test("J02 release, retry and replay never convert a chalk pickup into a climb", () => {
   for (const shared of [false, true]) {
     const original = course(shared);
     const replay = course(shared);
@@ -129,7 +130,7 @@ test("G13 one grounded charge survives continuous grip and replay, never release
       const r = original.approach(5);
       original.run(40, right);
       original.run(70, up);
-      assert(r.gripping && !r.chalk && r.solved.has("cliff"));
+      assert(!r.gripping && r.chalk && !r.solved.has("cliff"));
       original.run(200);
       assert(r.grace);
       original.run(70, up);
@@ -141,10 +142,11 @@ test("G13 one grounded charge survives continuous grip and replay, never release
         const item = scene.buildsBySeat[5][0];
         assert(item.spent);
         for (const [i, runner] of scene.racers.entries()) {
-          assert(!runner.chalk && !runner.chalkGrip && !runner.gripping);
+          assert.equal(!!runner.chalk, i === 5);
+          assert(!runner.chalkGrip && !runner.gripping);
           assert.equal(runner.usedPickups.has(item), i === 5);
-          assert.deepEqual([...runner.assists], i === 5 ? [item.useKey] : []);
-          assert.deepEqual([...runner.solved], i === 5 ? ["cliff"] : []);
+          assert.deepEqual([...runner.assists], []);
+          assert.deepEqual([...runner.solved], []);
           assert.deepEqual(runner.body.translation(), original.scene.racers[i].body.translation());
         }
       }
