@@ -251,6 +251,14 @@ export function quickResult(view: Room, start: number, match = 1) {
       if (majority === 1) commit();
       return true;
     },
+    rematch(next: number, now: number) {
+      if (!valid(now) || confirmed !== 6 || !positive(next) || next !== match + 1) return false;
+      match = next;
+      rounds.clear();
+      local.length = remote.length = 0;
+      final = confirmed = 0;
+      return true;
+    },
     settled: (current: number, contest: number) =>
       current === match && seats.includes(contest) && contest < confirmed,
     read: () => ({
