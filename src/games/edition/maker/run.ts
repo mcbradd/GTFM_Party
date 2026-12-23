@@ -15,7 +15,7 @@ export async function ferryRun(
 ) {
   const start = ferryStart(sheet);
   const bank = ferryPlacement(stage, sheet, contest);
-  let field = await ferryWorld(sheet.edits);
+  let field = await ferryWorld(bank.read().edits);
   let remaining = countTicks;
   let tick = 0;
   let busy = false,
