@@ -1,6 +1,7 @@
 import "./display.css";
 import adapter from "virtual:game-product";
 import { gameProduct } from "../../games/edition/product";
+import { soundSettings } from "./sound";
 import { defaultPreferences, type Preferences, preferences } from "./store";
 
 function paintPasses() {
@@ -76,6 +77,7 @@ export function openDisplaySettings(trigger: HTMLElement) {
       <label>High contrast<select name="contrast">${options}</select></label>
       <label>Reduced motion<select name="motion">${options}</select></label>
       <button type="button" class="defaults">Restore defaults</button>
+      <fieldset class="soundSettings"></fieldset>
       <div class="displayActions">
         <button type="button" class="cancel">Cancel</button>
         <button type="button" class="primary">Apply</button>
@@ -104,6 +106,7 @@ export function openDisplaySettings(trigger: HTMLElement) {
   const status = field("#displayStatus");
   const close = field(".close");
   const editor = field(".displayEditor");
+  const sound = soundSettings(field(".soundSettings"));
   // Preserve any valid intermediate size saved by another settings surface.
   for (const value of [...new Set([100, 125, 150, initial.textSize])].sort((a, b) => a - b)) {
     size.add(new Option(`${value}%`, String(value)));
@@ -118,7 +121,7 @@ export function openDisplaySettings(trigger: HTMLElement) {
     status.textContent = preferences.notice
       ? applied
         ? "Settings could not be saved. Changes apply only for this session."
-        : "Saved settings are unavailable. Display changes apply only for this session."
+        : "Saved settings are unavailable. Changes apply only for this session."
       : "";
     applyDisplaySettings();
   }
@@ -133,9 +136,28 @@ export function openDisplaySettings(trigger: HTMLElement) {
     });
     applyDisplaySettings();
   };
-  field(".defaults").onclick = () => reset.showModal();
+  const note = field("#resetNote");
+  const displayNote = note.textContent;
+  let resetAudio = false;
+  field(".defaults").onclick = () => {
+    resetAudio = false;
+    note.textContent = displayNote;
+    reset.showModal();
+  };
+  field(".soundReset").onclick = () => {
+    resetAudio = true;
+    note.textContent =
+      "Preview full volume with captions on and mute off. Choose Apply to keep these changes.";
+    reset.showModal();
+  };
   field(".back").onclick = () => reset.close();
   field(".restore").onclick = () => {
+    if (resetAudio) {
+      sound.restore();
+      reset.close();
+      field("[name=master]").focus();
+      return;
+    }
     preferences.preview(displayFields(defaultPreferences));
     refresh();
     reset.close();
@@ -143,10 +165,12 @@ export function openDisplaySettings(trigger: HTMLElement) {
   };
 
   field(".displayEditor .primary").onclick = () => {
-    // Persist only the visible fields, retaining any other pending edits.
+    sound.dispose();
+    // Retain unrelated pending edits, including audio fields the player left untouched.
     const pending = preferences.draft;
-    preferences.preview({ ...preferences.original, ...displayFields(pending) });
+    preferences.preview({ ...preferences.original, ...displayFields(pending), ...sound.changes });
     const saved = preferences.apply();
+    document.dispatchEvent(new Event("soundSettingsApplied"));
     preferences.preview(pending);
     applied = true;
     if (saved) return dialog.close();
@@ -157,8 +181,9 @@ export function openDisplaySettings(trigger: HTMLElement) {
   };
   close.onclick = field(".cancel").onclick = () => dialog.close();
   dialog.onclose = () => {
+    sound.dispose();
     if (!applied) {
-      preferences.preview(initial);
+      preferences.preview({ ...initial, ...sound.initial });
       applyDisplaySettings();
     }
     dialog.remove();

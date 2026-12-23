@@ -130,3 +130,49 @@ html:not([data-reduced-motion]) #displayTitle span {
     transform: rotate(-6deg);
   }
 }
+
+#displaySettings .soundSettings {
+  min-inline-size: 0;
+  margin: 1em 0;
+  padding: 0.4em 0.65em;
+  border: 2px solid var(--teal);
+  border-radius: 12px;
+}
+#displaySettings .soundSettings legend {
+  color: var(--teal);
+  padding: 0 0.3em;
+}
+#displaySettings .soundSettings label {
+  gap: 0;
+  min-height: 44px;
+  margin: 0.25em 0;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+#displaySettings .soundSettings input {
+  cursor: pointer;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  height: 44px;
+  accent-color: var(--teal);
+}
+#displaySettings input[type="range"] {
+  width: 100%;
+  flex: 0 0 100%;
+  background: transparent;
+}
+#displaySettings input[type="checkbox"] {
+  width: 44px;
+}
+#soundCaption:not(:empty) {
+  align-self: center;
+  pointer-events: none;
+  flex: none;
+  margin: 2px auto;
+  padding: 0.1em 0.6em;
+  color: #fff8df;
+  background: #102636f2;
+  border-radius: 6px;
+  font-size: var(--hud-text, 1rem);
+}
