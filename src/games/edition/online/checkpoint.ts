@@ -31,7 +31,7 @@ const uint = (n: unknown, max = 0xffff_ffff): n is number =>
 
 // Same corruption check as courseInspector. Authority always comes from the
 // bound host wire, never from matching checksums alone.
-function checksum(previous: number, text: string) {
+export function checksum(previous: number, text: string) {
   for (let i = 0; i < text.length; i++)
     previous = Math.imul(previous ^ text.charCodeAt(i), 0x01000193);
   return previous >>> 0;

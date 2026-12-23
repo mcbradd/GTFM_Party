@@ -55,9 +55,9 @@ function ordered(commands: readonly FrameCommand[], at: Boundary) {
 
 // One ordered, sealed boundary. Network custody, arrival time and replay
 // checks precede this reducer. No browser wall clock drives the simulation.
-export function quickRotation(stage: Awaited<ReturnType<typeof pinFerry>>) {
-  const ledger = quickLedger();
-  let match = 1,
+export function quickRotation(stage: Awaited<ReturnType<typeof pinFerry>>, firstMatch = 1) {
+  const ledger = quickLedger(firstMatch);
+  let match = firstMatch,
     contest = 0,
     tick = 0;
   let phase: Phase = "make";

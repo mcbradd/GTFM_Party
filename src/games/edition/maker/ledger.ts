@@ -52,8 +52,10 @@ function arithmetic({ maker, ticks, points }: QuickReceipt, prior: readonly numb
   );
 }
 
-export function quickLedger() {
-  let match = 1;
+export function quickLedger(firstMatch = 1) {
+  if (!Number.isSafeInteger(firstMatch) || firstMatch < 1 || firstMatch > 0xffffffff)
+    throw Error("Invalid match");
+  let match = firstMatch;
   let remaining = 0;
   const receipts: QuickReceipt[] = [];
   const rows: ReturnType<typeof arithmetic>[] = [];

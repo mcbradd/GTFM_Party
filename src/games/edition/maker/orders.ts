@@ -171,7 +171,17 @@ export function quickOrders(
             if (before.phase === "count" && at.phase === "run") held[seat] = carry;
           }
         }
-        return { at: before, commands: samples, replies };
+        // Only accepted public actions may reach another browser.
+        // A private refusal does not change movement or spend a stamp.
+        const applied = samples.map(({ seat, seq, input, action }) => {
+          const reason = decisions.find((r) => r.seat === seat)?.reason;
+          const expected =
+            typeof action === "string" ? (action === "undo" ? "undone" : action) : "accepted";
+          return action !== undefined && reason === expected
+            ? { seat, seq, input, action }
+            : { seat, seq, input };
+        });
+        return { at: before, commands: applied, replies };
       } finally {
         sealing = -1;
         busy = false;
