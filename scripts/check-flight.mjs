@@ -71,7 +71,10 @@ try {
         if (pos.x > far + 80) across[i] = true;
         if (jumps[i] === Infinity && far - pos.x < 110 && s.canRecover(r, pos))
           jumps[i] = tick + delay;
-        return { ...idle, direction: tick > 10 && !across[i] ? 1 : 0, jump: tick === jumps[i] };
+        // P1 must jump onto the raised plank before the delayed bank
+        // check. Running into its vertical face no longer supplies lift.
+        const approach = i === 0 && tick === 18;
+        return { ...idle, direction: tick > 10 && !across[i] ? 1 : 0, jump: approach || tick === jumps[i] };
       }));
     }
     assert.ok(across.every(Boolean), "Lost a bank jump on " + seed + " after " + delay + " ticks");
@@ -652,7 +655,9 @@ try {
             : !!r.grace &&
             (near ||
               s.terrain.jumpAhead(x, y + 24, direction) ||
-              (x > 270 && Math.abs(v.x) < 10));
+              // The shared plank can start before x=270. A blocked
+              // grounded runner must hop onto it on every course.
+              (x > s.startPoint.x + 14 && Math.abs(v.x) < 10));
           const operate = jump && near && r.rested > s.terrain.base + 5;
           return { ...idle, direction, jump: jump && !operate, fly: operate, vertical: jump ? -1 : 0 };
         });
