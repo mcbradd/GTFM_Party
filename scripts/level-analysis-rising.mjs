@@ -236,8 +236,11 @@ const results = [];
 try {
   const workers = await Promise.all([browser.worker(45), browser.worker(45)]);
   for (let j = 0; j < 24; j++) {
-    let level;
-    while (!(level = available()[j])) await sleep(5000);
+    let level = available()[j];
+    while (!level) {
+      await sleep(5000);
+      level = available()[j];
+    }
     const { profile, recipe, priorRecipe } = level;
     const raw = readFileSync(join(dir, "levels", profile + ".jsonl.gz"));
     assert.equal(sha(raw), level.sha256);

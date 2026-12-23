@@ -34,7 +34,7 @@ test("P05c archived runner bytes match the launch and rising journals", () => {
   for (const name of ["launch", "rising"] as const) {
     const source = readFileSync(`scripts/level-analysis-${name}.mjs`, "utf8");
     archivedRunner(name, source);
-    assert.throws(() => archivedRunner(name, source + " "));
+    assert.throws(() => archivedRunner(name, `${source} `));
   }
 });
 
