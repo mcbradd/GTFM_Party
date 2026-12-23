@@ -1,0 +1,172 @@
+.ferryMake {
+  --ink: #132e3e;
+  --gold: #ffc652;
+  --paper: #fff2d1;
+  container-type: inline-size;
+  width: min(100%, 90rem);
+  margin: auto;
+  font:
+    750 calc(1rem * var(--menu-scale, 1)) / 1.28 "Nunito Sans",
+    sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  border-radius: 16px;
+  overflow: hidden;
+  pointer-events: auto;
+}
+.ferryMake * {
+  box-sizing: border-box;
+}
+.ferryMake [hidden] {
+  display: none;
+}
+.ferryMake header,
+.ferryStrip,
+.ferryMake form,
+.ferryTools {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  flex-wrap: wrap;
+}
+.ferryMake header {
+  padding: 0.55em 1em;
+  background: var(--ink);
+  color: var(--paper);
+}
+.ferryMake h2 {
+  font-size: 1.18em;
+  margin: 0 auto 0 0;
+}
+.ferryMake time {
+  background: var(--gold);
+  color: var(--ink);
+  min-width: 3em;
+  text-align: center;
+  border-radius: 2em;
+  padding: 0.28em;
+  font-variant-numeric: tabular-nums;
+}
+.ferryMake canvas {
+  display: block;
+  width: 100%;
+  height: clamp(184px, 37.5cqw, 60dvh);
+  touch-action: manipulation;
+  cursor: crosshair;
+}
+.ferryMake :focus-visible {
+  outline: 3px solid #166fa5;
+  outline-offset: 2px;
+}
+.ferryMake canvas:focus-visible {
+  outline-offset: -4px;
+}
+.ferryTray {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5em 1em;
+  padding: 0.75em 1em;
+  align-items: center;
+}
+.ferryMake p {
+  grid-column: 1 / -1;
+  margin: 0;
+  min-height: 1.28em;
+}
+.ferryStrip {
+  grid-column: 1 / -1;
+}
+.ferryPhase {
+  color: #19576a;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+.ferryLog {
+  overflow-wrap: anywhere;
+}
+.ferryMake form {
+  grid-column: 1;
+}
+.ferryMake :is(button, input) {
+  font: inherit;
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: #fffdf5;
+  min-height: 44px;
+  min-width: 44px;
+  max-width: 100%;
+  padding: 0.45em 0.85em;
+}
+.ferryMake button {
+  font-weight: 900;
+  cursor: pointer;
+}
+.ferryMake button:disabled {
+  cursor: default;
+  opacity: 0.62;
+}
+.ferryMake :is([type="submit"], [data-op="go"]) {
+  background: var(--gold);
+}
+.ferryMake button:enabled:hover {
+  background: #ffe2a0;
+}
+.ferryMake input {
+  width: 8em;
+  flex: 1;
+}
+.ferryTools {
+  grid-column: 2;
+  grid-row: 2;
+}
+@container (max-width: 52rem) {
+  .ferryTray {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0.55em;
+  }
+  .ferryMake header {
+    padding: 0.48em 0.6em;
+  }
+  .ferryMake h2 {
+    font-size: 1em;
+  }
+  .ferryMake button {
+    padding: 0.35em 0.55em;
+  }
+  .ferryMake .ferryTools button {
+    flex: 1 0 auto;
+  }
+  .ferryMake .ferrySpot {
+    flex: 1 0 auto;
+  }
+  .ferryMake form:has(input[hidden]) {
+    display: none;
+  }
+}
+
+@container (max-width: 26rem) {
+  .ferryMake input {
+    min-width: min(8.5em, 100%);
+  }
+}
+@media (max-height: 460px) {
+  @container (min-width: 44rem) {
+    .ferryTray {
+      display: grid;
+      gap: 0.25em 0.5em;
+      padding: 0.4em 0.6em;
+    }
+    .ferryMake canvas {
+      height: clamp(180px, calc(100dvh - 10rem), 37.5cqw);
+    }
+    .ferryMake input {
+      min-width: 7em;
+    }
+    .ferryMake header {
+      padding: 0.24em 0.6em;
+    }
+  }
+}
