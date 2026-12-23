@@ -71,6 +71,7 @@ try {
       const notice = p.locator("#authorityNotice");
       await expect(notice).toContainText("P2", { timeout: 12900 });
       await expect(notice).toContainText("P1", { timeout: 300 });
+      await expect(notice).toBeInViewport();
       assert(performance.now() - stamp <= 13000);
       await expect(p.locator("h1")).toContainText(ids[i]);
       await expect(p.locator("#inspectTerrain")).toContainText("Seed 1008");

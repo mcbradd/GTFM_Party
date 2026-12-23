@@ -1662,6 +1662,32 @@ export async function play(options: PartyOptions = {}) {
           return state + " · " + built.length + " made · " + gear + ". " + action;
         },
         onSettled: resultAgreement,
+        onTransfer() {
+          // Preserve the simulation and accepted words. No old key sample,
+          // tap or unsent build gets replayed against the new authority.
+          if (!room) return;
+          pressed.clear();
+          taps.clear();
+          touch.clear();
+          queued.clear();
+          for (let i = 0; i < seats.length; i++) clearSeatInputs(i);
+          offsets[room.authority] = 0;
+          sent = -1;
+          probe = lag = 0;
+          waitingForHost = false;
+          last = lastHostStep = performance.now();
+          displayedTick = ticks;
+          raceStart = last - ticks * scene.dt * 1000;
+          for (let left = pendingBuilds.length; left > 0; left--) buildReply(false, "unsent");
+          if (phase === "result") resultsScreen();
+          else {
+            const notice = document.createElement("span");
+            notice.id = "authorityNotice";
+            notice.textContent = "P" + (room.authority + 1) + " now hosts · CPU controls P1";
+            status.replaceChildren(notice);
+            expireNotice(5);
+          }
+        },
         stoppedRace(): HTMLElement {
           const settled = rounds.length - Number(phase === "result" && !room?.settled);
           const layout = opening && replayProfile(new URL(opening).hash) !== undefined ? opening : "";
@@ -3423,6 +3449,12 @@ export async function play(options: PartyOptions = {}) {
     const label = room?.invitation ? "Settled · " : "";
     const result = roundIndex === 5 ? "Six rounds complete" : "Finish times · Ties share a place";
     status.textContent = label + result + (room && !room.isAuthority ? ". P" + (room.authority + 1) + " advances the match." : "");
+    if (room?.authority) {
+      const notice = document.createElement("span");
+      notice.id = "authorityNotice";
+      notice.textContent = " · P" + (room.authority + 1) + " hosts · CPU controls P1";
+      status.append(notice);
+    }
   }
   function resultsScreen() {
     phase = "result";
@@ -3854,7 +3886,10 @@ export async function play(options: PartyOptions = {}) {
     // Match the simulation's 100 ms cap after a suspended frame.
     if (phase === "race" && now - last > 100) raceStart += now - last - 100;
     last = now;
-    if (room && !room.live) return;
+    if (room && !room.live) {
+      if (room.recovering) requestAnimationFrame(frame);
+      return;
+    }
     if (room?.replaying) {
       if (room.catchUp()) {
         requestAnimationFrame(frame);

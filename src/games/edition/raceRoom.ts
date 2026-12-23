@@ -9,6 +9,8 @@ import { type Cursor, cursorMatches, raceCheckpoint } from "./online/checkpoint"
 import { guestSeat, seatToken, seatHoldMs } from "./online/guest";
 import { authorityLease, presenceReply } from "./online/lease";
 import { standbyLinks, standbyRoster } from "./online/standby";
+import { succession } from "./online/succession";
+import { raceContinuation } from "./online/continuation";
 import { portraitTest } from "./landscape";
 import { openingPolicy, takeMapSeed } from "./mapSeed";
 import { acceptsInvitation, assignedRole, confirmsStart, type Invitation, invitationText } from "./admission";
@@ -43,6 +45,7 @@ type Options = {
   eventFrame: () => EventFrame;
   releaseInputs: () => void;
   onSettled: () => void;
+  onTransfer: () => void;
   stoppedRace: () => HTMLElement;
 };
 function newSeatKey() {
@@ -179,6 +182,9 @@ export function raceRoom(
   let rosterRevision = 0;
   let lease: ReturnType<typeof authorityLease>;
   let fenced = false;
+  let recovery: ReturnType<typeof succession> | undefined;
+  let continuation: ReturnType<typeof raceContinuation>;
+  let recovering = false;
   let hostEpoch = 0;
   let hostCode = "";
   let initial: Cursor;
@@ -259,6 +265,8 @@ export function raceRoom(
     for (const timer of timers) clearTimeout(timer);
     timers.clear();
     reservations.clear();
+    continuation?.stop();
+    recovery?.close();
     standby?.close();
     peer?.destroy();
   }
@@ -306,8 +314,8 @@ export function raceRoom(
     clearResultTimer(wire);
     resultTimers.set(wire, later(() => wire.close(), seatHoldMs));
   }
-  // One terminal handoff point for G06d. Until an agreed successor can
-  // restore this checkpoint, use the existing interruption and recap.
+  // Fencing applies to every message on the original routes, including
+  // messages queued before a suspension. The elected term owns new routes.
   function authorityLost(reason: string) {
     if (closed || fenced) return;
     if (!active || !journal || watching || sandboxCode) return fail(reason);
@@ -340,6 +348,7 @@ export function raceRoom(
   }
 
   function send(packet: unknown[]) {
+    if (continuation && !closed && !departing) return continuation.send(packet);
     if (closed || watching || replaying || !authorized()) return false;
     if (seat !== 0) {
       const host = wires.get(0);
@@ -627,7 +636,7 @@ export function raceRoom(
           else if (!watching && seat > 0 && !sandbox) {
             retry.href = rejoinUrl;
             retry.textContent = "Rejoin this seat";
-            authorityLost("Connection lost. Rejoin from this tab within 15 seconds.");
+            if (!electSuccessor()) authorityLost("Connection lost. Rejoin from this tab within 15 seconds.");
           } else if (!active && seat > 0) void versionHelp("lost");
           else fail("Host disconnected or room full.");
           return;
@@ -791,8 +800,67 @@ export function raceRoom(
       let observedEpoch = 0;
       let lastPulse = 0;
       let lastContact = 0;
+      function electSuccessor() {
+        if (closed || fenced || departing || !active || host || sandbox || watching || replaying ||
+            !standby || !journal || !invitation || seat <= 0 || journal.controllers[seat] !== member)
+          return false;
+        const peers = standby.peers();
+        const members = journal.members;
+        if ((peers.length + 1) * 2 <= members.filter(Boolean).length) return false;
+        const checkpoint = journal.cursor;
+        const shareItems = invitation.shareItems;
+        const mesh = standby;
+        const current = journal;
+        const local = { ...binding(seat, boundEpoch, member), controller: member };
+        const ballot = succession({
+          send: (id, raw) => mesh.send(id, raw),
+          stop: () => fail("Players could not agree on a new host. The race stopped."),
+          data: (from, raw) => continuation?.receive(from, raw),
+          install(decision) {
+            if (closed || departing || !recovering || !current.transfer(decision, checkpoint)) return false;
+            authority = decision.authority;
+            continuation = raceContinuation({
+              journal: current, seat, authority, game: code, shareItems, now: () => performance.now(),
+              eventFrame: options.eventFrame, receive, onSettled: options.onSettled,
+              onController: options.onController, fail,
+              sendTo: (id, packet) => { ballot.send(id, packet); },
+            });
+            if (!continuation) return false;
+            recovering = false;
+            dialog.close();
+            for (const [i, generation] of before.entries())
+              if (generation && !current.controllers[i]) options.onController(i, true);
+            options.onTransfer();
+            return continuation.tick(performance.now());
+          },
+        });
+        const before = current.controllers;
+        if (!ballot.begin({game: code, epoch: boundEpoch, shareItems, members, authority, checkpoint},
+          local, peers, lastContact)) return false;
+        recovery = ballot;
+        fenced = recovering = true;
+        options.releaseInputs();
+        wires.delete(0);
+        wire.close();
+        output.textContent = "Host disconnected. Checking the last shared race time…";
+        help.hidden = false;
+        help.textContent = "Your controls are frozen. The players have up to 13 seconds to agree on a new host.";
+        leave.hidden = false;
+        leave.textContent = "Leave room";
+        leave.href = options.home ?? lobbyUrl;
+        if (!dialog.open) dialog.showModal();
+        function poll() {
+          if (closed || departing) return;
+          const now = performance.now();
+          if (continuation) continuation.tick(now);
+          else ballot.tick(now);
+          if (!closed) later(poll, recovering ? 75 : 250);
+        }
+        poll();
+        return true;
+      }
       function checkPresence() {
-        if (closed || departing) return;
+        if (closed || departing || fenced) return;
         if (performance.now() - lastContact >= 5000) return lost();
         later(checkPresence, 500);
       }
@@ -822,6 +890,12 @@ export function raceRoom(
           standby ??= standbyLinks(binding(seat, boundEpoch, member), p.id, (target, metadata) => {
             if (closed || departing || peer !== p || !p.open || p.disconnected || p.destroyed) return;
             return p.connect(target, { label: "race-standby-v1", reliable: true, serialization: "json", metadata });
+          }, {
+            data: (peer, raw) => recovery?.receive(peer, raw, performance.now()),
+            lost: peer => {
+              recovery?.lost(peer);
+              continuation?.lost(peer.seat);
+            },
           });
           // Standby traffic grants no command authority or host liveness.
           if (!standby?.approve(raw)) return replayFailed();
@@ -923,7 +997,8 @@ export function raceRoom(
         }
         if (!host && !sandbox && raw.length === 1 && raw[0] === "roomClosed") {
           wire.send(["closedAck"]);
-          return fail("P1 closed the room. Ask for a new code.");
+          if (!electSuccessor()) fail("P1 closed the room. Ask for a new code.");
+          return;
         }
         if (host) {
           if (offered) {
@@ -1277,7 +1352,11 @@ export function raceRoom(
     get seat() {
       return seat;
     },
+    get recovering() {
+      return recovering && !closed;
+    },
     get live() {
+      if (continuation) return !closed && continuation.tick(performance.now());
       // Check before the first animation frame after a suspended tab.
       return active && authorized();
     },
@@ -1285,6 +1364,7 @@ export function raceRoom(
       return sandboxCode;
     },
     sendTo(id: number, packet: unknown[]) {
+      if (continuation) return continuation.sendTo(id, packet);
       const wire = wires.get(id);
       if (wire?.open && authorized()) wire.send(packet);
     },
