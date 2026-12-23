@@ -94,7 +94,13 @@ function scoreboard(root: HTMLElement, state: QuickView, options: Options, pins:
       card.dataset.seat = String(seat);
       if (seat === local) card.className = "quickMine";
       const tick = receipt.ticks[seat];
-      const place = ranking ? `#${ledger.ranks[seat]}` : tick === null ? "Missed" : `Tick ${tick}`;
+      // A crossing is captured after the named zero-based physical step.
+      if (!ranking) card.dataset.finishTick = String(tick ?? "miss");
+      const place = ranking
+        ? `#${ledger.ranks[seat]}`
+        : tick === null
+          ? "Missed"
+          : `${((tick + 1) / 60).toFixed(2)}s`;
       const detail = ranking
         ? ledger.receipts.map((r) => signed(r.points[seat])).join("  ")
         : `Beat ${beat}${seat === turn ? ` · Maker ${signed(makerDelta)}` : ""}`;
@@ -190,6 +196,7 @@ export function quickPage(root: HTMLElement, options: Options) {
     if (!view?.run || !controls) return;
     const run = view.run;
     const seat = local === null ? undefined : run.seats[local];
+    const follow = observer ? (observer.read().follow ?? 0) : (local ?? 0);
     const lifts = run.edits.flatMap(({ body: { id, x, y } }) => {
       const owner = id < 16 ? view?.contest : Math.floor((id - 16) / 3);
       return owner === local ? [{ id, x, y, generation: 1 }] : [];
@@ -205,8 +212,14 @@ export function quickPage(root: HTMLElement, options: Options) {
       pending: pending || !!seat?.pending,
       refusal: reply === "accepted" ? undefined : reply,
       lifts,
-      follow: observer?.read().follow ?? undefined,
+      follow,
     });
+    // Mirror only the subject already shown by this camera, in world metres.
+    const canvas = body.querySelector("canvas");
+    if (canvas) {
+      canvas.dataset.x = String(run.riders[follow].x);
+      canvas.dataset.y = String(run.riders[follow].y);
+    }
   }
   function showMake(reply?: string) {
     if (view)

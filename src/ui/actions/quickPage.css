@@ -209,6 +209,16 @@
   }
 }
 @media (max-height: 420px) {
+  .quickBody:has(.ferryObserver) .quickRun {
+    flex-basis: 145px;
+  }
+  .quickBody:has(.ferryObserver) .quickDock {
+    padding-block: 0.1em;
+    font-size: 0.8em;
+  }
+  .quickBody:has(.ferryObserver) .quickDock header {
+    margin-bottom: 0;
+  }
   .quickBody .ferryObserver {
     padding: 0.28em;
     gap: 0.24em;
