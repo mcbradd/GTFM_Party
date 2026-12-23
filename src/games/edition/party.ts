@@ -46,7 +46,7 @@ import {
   bank,
   courseBounds,
   crossingPiece,
-  describe,
+  describe as describeWord,
   type Idea,
   keyFits,
   lockHint,
@@ -208,7 +208,7 @@ const strength = (magnitude: number) => (magnitude || 15) / 15;
 const pads = () =>
   Array.from(gamepads()).filter((p): p is Gamepad => !!p && p.mapping === "standard");
 
-function animalHint(idea: ReturnType<typeof describe>) {
+function animalHint(idea: ReturnType<typeof describeWord>) {
   if (idea.sleeping) return "Sleeping. Place a bell within earshot or add awake.";
   if (!idea.speed) return "Stopped. Select the animal and type fast to get it moving.";
   if (idea.thirsty) return "Follows the nearest drink. Try water or a light juice box.";
@@ -2131,7 +2131,7 @@ export async function play(options: PartyOptions = {}) {
     // racing. Report its owner before the general placement error.
     let blocked = "";
     try {
-      blocked = conflictMessage(idea ?? describe(phrase, undefined, true), phrase);
+      blocked = conflictMessage(idea ?? describeWord(phrase, undefined, true), phrase);
     } catch {
       // The word menu explains unknown words and offers corrections.
     }
@@ -2818,7 +2818,7 @@ export async function play(options: PartyOptions = {}) {
         status.textContent = "Remove the shared parcel before giving racers separate moving objects.";
         return;
       }
-      const original = { ...(coursePiece(item.name) ?? describe(item.name)), placementGroup: item.placementGroup };
+      const original = { ...(coursePiece(item.name) ?? describeWord(item.name)), placementGroup: item.placementGroup };
       const from = item.body.translation();
       if (!scene.edit(item, idea, pos)) {
         status.textContent = "Leave room for the whole piece or cancel to keep the original.";
