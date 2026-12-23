@@ -5,13 +5,15 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
 import { preview } from "vite";
+
+// Start Vite before Playwright as in the original capture.
+
 import { chromium } from "playwright";
+
 // Only the room selection is pinned. Native browser frames and UI stay live throughout.
 const [out, study, roomArg = "8942", urlArg] = process.argv.slice(2);
 const room = Number(roomArg);
-const expected = JSON.parse(
-  gunzipSync(readFileSync(join(study, room + ".json.gz"))),
-);
+const expected = JSON.parse(gunzipSync(readFileSync(join(study, room + ".json.gz"))));
 assert.equal(expected.room, room);
 assert.equal(expected.rows.length, 6);
 const srv = urlArg
@@ -22,10 +24,7 @@ const srv = urlArg
     });
 const url = urlArg ?? srv.resolvedUrls.local[0];
 const build = await (await fetch(new URL("build.json", url))).json();
-assert.equal(
-  build.sha,
-  execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
-);
+assert.equal(build.sha, execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim());
 const browser = await chromium.launch({
   args: [
     "--disable-background-timer-throttling",
@@ -57,8 +56,7 @@ async function take([device, width, height]) {
     errors: [],
     shots: [],
   };
-  const save = () =>
-    writeFileSync(join(dir, "frames.json"), JSON.stringify(rec, null, 2));
+  const save = () => writeFileSync(join(dir, "frames.json"), JSON.stringify(rec, null, 2));
   page.on("pageerror", (e) => {
     rec.errors.push(e.message);
     save();
@@ -137,8 +135,7 @@ async function take([device, width, height]) {
       }));
       assert.equal(a.round, i);
       assert.equal(a.clock, "Untimed");
-      const file =
-        "r" + (i + 1) + "-d" + alignment + "-" + target + "-" + stage + ".png";
+      const file = "r" + (i + 1) + "-d" + alignment + "-" + target + "-" + stage + ".png";
       const bytes = await page.screenshot({
         path: join(dir, file),
         type: "png",
@@ -158,9 +155,7 @@ async function take([device, width, height]) {
       .filter({ hasText: "Course " + (i + 1) + " of " + (i + 1) })
       .waitFor({ timeout: 160000 });
     const cards = await page.locator("section article").allInnerTexts();
-    const finishes = cards.map((c) =>
-      Math.round(120 * Number(c.match(/#\d+ ([\d.]+)s/)?.[1])),
-    );
+    const finishes = cards.map((c) => Math.round(120 * Number(c.match(/#\d+ ([\d.]+)s/)?.[1])));
     const points = cards.map((c) => Number(c.match(/\/ ([+-]?\d+)$/)?.[1]));
     const totals = cards.map((c) => Number(c.match(/(-?\d+) total/)?.[1]));
     rec.rounds.push({ i, alignment, finishes, points, totals });

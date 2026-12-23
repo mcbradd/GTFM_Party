@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
 import { createServer } from "vite";
+
 // Invoke from the b2eb26d checkout to audit stored discovery rows against production geometry.
 const [out, root, ...panels] = process.argv.slice(2);
 const srv = await createServer({
@@ -100,18 +101,13 @@ try {
         assert.equal(r.room, room);
         assert.equal(r.maker, i);
         assert.equal(r.racers.length, 6);
-        assert.deepEqual(JSON.parse(decodeURIComponent(r.hash.slice(8))), [
-          seed,
-          ...layouts[i],
-        ]);
+        assert.deepEqual(JSON.parse(decodeURIComponent(r.hash.slice(8))), [seed, ...layouts[i]]);
         r.wpm.forEach((v, j) => {
           assert(Math.abs(v - speeds[j]) < 1e-8);
         });
         const t = r.geometry,
           control = generateTerrain(seed, 320, 320);
-        const caps = t.shelves.filter(
-          (s) => s.kind === "mill" || s.kind === "viaduct",
-        );
+        const caps = t.shelves.filter((s) => s.kind === "mill" || s.kind === "viaduct");
         const first = caps[0],
           top = caps.at(-1);
         assert.equal(caps.length, 7);
@@ -121,9 +117,7 @@ try {
           /^(terrace|offset)/.test(arm)
         ) {
           // Independently derive the entire expected structure by translating the finished generator result.
-          const change = Number(
-            arm.match(/^(?:offset|terrace)([0-9]+)$/)?.[1] ?? 0,
-          );
+          const change = Number(arm.match(/^(?:offset|terrace)([0-9]+)$/)?.[1] ?? 0);
           const footing = arm === "landing" || arm.startsWith("terrace");
           for (const s of control.shelves.filter(
             (s) => s.kind === "mill" || s.kind === "viaduct",
@@ -138,8 +132,7 @@ try {
               b.x += change;
               if (s.y === -1) {
                 const old = b.foot;
-                b.foot =
-                  b.x - b.half < control.path.creek.right ? "bed" : "bank";
+                b.foot = b.x - b.half < control.path.creek.right ? "bed" : "bank";
                 b.floor = b.foot === "bed" ? 416 : 320;
                 if (b.foot !== old) data.changedFoot++;
               }
@@ -152,15 +145,12 @@ try {
           }
           const summit = control.ledges.at(-1);
           control.flag.x = summit.x + summit.width / 2;
-          for (const field of Object.keys(t))
-            assert.deepEqual(t[field], control[field]);
+          for (const field of Object.keys(t)) assert.deepEqual(t[field], control[field]);
         } else {
           const path = control.path,
             { creek, sections, solids } = path;
           const early = i % 2 === 0;
-          const width = { narrow: 610, wide: 790, span730: 730, span760: 760 }[
-            arm
-          ];
+          const width = { narrow: 610, wide: 790, span730: 730, span760: 760 }[arm];
           if (width) {
             const adjustment = creek.left + width - creek.right;
             creek.right += adjustment;
@@ -177,8 +167,7 @@ try {
               for (const b of cap.bearings) {
                 if (b.foot !== "bank" && b.foot !== "bed") continue;
                 const under = (l, r) => b.x + b.half > l && b.x - b.half < r;
-                const submerged =
-                  under(340, 660) || under(creek.left, creek.right);
+                const submerged = under(340, 660) || under(creek.left, creek.right);
                 b.foot = submerged ? "bed" : "bank";
                 b.floor = submerged ? 416 : 320;
               }
@@ -188,8 +177,7 @@ try {
             sections[1].x += move;
             solids[0].x += move;
           }
-          for (const field of Object.keys(t))
-            assert.deepEqual(t[field], control[field]);
+          for (const field of Object.keys(t)) assert.deepEqual(t[field], control[field]);
         }
         const bounds = (s, lo, hi) => s.x >= lo && s.x + s.width <= hi;
         for (const [n, cap] of caps.entries()) {
@@ -200,10 +188,7 @@ try {
           if (n) {
             const prior = caps[n - 1];
             assert.equal(b.floor, prior.y);
-            const slack = Math.min(
-              b.x - b.half - prior.x,
-              prior.x + prior.width - b.x - b.half,
-            );
+            const slack = Math.min(b.x - b.half - prior.x, prior.x + prior.width - b.x - b.half);
             if (n === 1) data.secondMargin = Math.min(data.secondMargin, slack);
             assert(slack >= 0);
             data.foundations = Math.min(data.foundations, slack);
@@ -220,8 +205,7 @@ try {
         const base = millGrips(t, 320);
         data.bankRight += +!!base.right;
         data.bankLeft += +!!base.left;
-        data.stockAim += +!!Object.keys(millGrips(t, 320, { x: 3110, y: 296 }))
-          .length;
+        data.stockAim += +!!Object.keys(millGrips(t, 320, { x: 3110, y: 296 })).length;
         for (const cap of caps.slice(0, -1)) {
           const grips = millGrips(t, cap.y);
           assert(grips.right && grips.left);
@@ -235,10 +219,7 @@ try {
           );
           assert.equal(d.tick % 6, 0);
           assert.equal(corrections, d.corrections);
-          assert.equal(
-            d.due,
-            d.tick + Math.ceil(seconds / Math.fround(1 / 120)),
-          );
+          assert.equal(d.due, d.tick + Math.ceil(seconds / Math.fround(1 / 120)));
           if (d.submitted !== undefined) {
             assert.equal(d.submitted, Math.ceil(d.due / 6) * 6);
             data.submitted++;
@@ -263,10 +244,7 @@ try {
         const quickest = Math.min(...r.racers.map((v) => v.finish ?? Infinity));
         const close = new Set();
         for (const [seat, p] of r.racers.entries()) {
-          assert.equal(
-            p.built.length,
-            r.draws.filter((d) => d.seat === seat && d.accepted).length,
-          );
+          assert.equal(p.built.length, r.draws.filter((d) => d.seat === seat && d.accepted).length);
           assert.equal(p.assists, p.credits.at(-1)[1].length);
           data.credit += p.assists;
           if (p.touch) data.touches++;
@@ -304,22 +282,17 @@ try {
           }
           if (chosen) {
             data[chosen]++;
-            if (p.finish !== null && p.finish <= quickest + 120)
-              close.add(chosen);
+            if (p.finish !== null && p.finish <= quickest + 120) close.add(chosen);
           } else data.unclassified++;
           if (p.finish !== null) {
             assert(p.finish >= 1 && p.finish <= r.ticks && p.assists >= 3);
             data.finishes++;
             data.after45 += Number(p.finish > 5400);
-            data.ties += r.racers
-              .slice(seat + 1)
-              .filter((v) => v.finish === p.finish).length;
+            data.ties += r.racers.slice(seat + 1).filter((v) => v.finish === p.finish).length;
           }
           if (r.censored) continue;
           assert.notEqual(p.finish, null);
-          const points =
-            r.racers.filter((q) => q.finish > p.finish).length +
-            Number(i === seat);
+          const points = r.racers.filter((q) => q.finish > p.finish).length + Number(i === seat);
           totals[seat] += points;
           assert.equal(r.scores[seat], points);
           assert.equal(r.totals[seat], totals[seat]);
