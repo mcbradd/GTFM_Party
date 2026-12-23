@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+566.1** · [24645ed](https://github.com/mcbradd/GTFM_Party/commit/24645edb68417839b614025ed34f053f363e9389) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51254269442) · Built 2026-12-23T05:15:00.988Z
+Verified **v0.1.2+567.1** · [3942eed](https://github.com/mcbradd/GTFM_Party/commit/3942eed123325bf40d44fd4647ac5007204c3164) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51257243314) · Built 2026-12-23T05:33:48.411Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
-| 2026-12-23 | [24645ed](https://github.com/mcbradd/GTFM_Party/commit/24645edb68417839b614025ed34f053f363e9389) | Record verified recovery batches and explain reviewed progress transfers (&#35;3 H24 R06) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [aaa33af](https://github.com/mcbradd/GTFM_Party/commit/aaa33afe1348a2e6fecd78718478800144295db4) | Assign generated qualification and development check diagnosis (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [9e982bd](https://github.com/mcbradd/GTFM_Party/commit/9e982bd011a17a05f056b91518fde16a90b5306a) | Release the public typing indicator on blur while preserving each private draft | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [e09bc68](https://github.com/mcbradd/GTFM_Party/commit/e09bc68af3a207a3c06f3eeee04c4d97746c1712) | Keep play available with temporary progress when an interrupted import cannot be restored (&#35;3 H24c) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [3e7d1c2](https://github.com/mcbradd/GTFM_Party/commit/3e7d1c2910e7939e4a3add16d02a2c3f320555c9) | Bind bounded Race replays to the accepted roster and settle one shared finish (&#35;3 G04a) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [3942eed](https://github.com/mcbradd/GTFM_Party/commit/3942eed123325bf40d44fd4647ac5007204c3164) | Assign extension Watch and historical replay verification (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [6cd8556](https://github.com/mcbradd/GTFM_Party/commit/6cd8556e14760e8e934e851b5edab21a536f98c8) | Preserve original UTF-8 room labels throughout admission (&#35;3 H25b) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [776a7c9](https://github.com/mcbradd/GTFM_Party/commit/776a7c9fe3e984c7f850067791fab0d9d2d6695c) | Distinguish delayed menu returns from an explicit room Back action | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [77f424d](https://github.com/mcbradd/GTFM_Party/commit/77f424d9b4f6a6bb4190bff1cf24d1d977f98123) | Format level-study scripts without changing imports or the original observer archive (&#35;3 P05c) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [20a4551](https://github.com/mcbradd/GTFM_Party/commit/20a45512ede238bcd27e4bf233d4a188927c1840) | Apply timed guest coverage and rotate credentials only at explicit Resume (&#35;3 G05a) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
