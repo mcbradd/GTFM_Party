@@ -44,12 +44,11 @@ async function scoreNow(page) {
   await page.getByRole("button", { name: "Score now" }).click();
 }
 
-async function startWithHeldTouch(host, racer) {
+async function startWithHeldTouch(racer) {
   const stick = racer.getByLabel("Movement stick");
-  const status = racer.locator("header strong");
+  const clock = racer.locator("time");
   const session = await racer.context().newCDPSession(racer);
-  await host.locator("#go").click();
-  await status.filter({ hasText: "Start right!" }).waitFor({ timeout: 5000 });
+  await clock.filter({ hasText: /^Ready / }).waitFor({ timeout: 25000 });
   const box = await stick.boundingBox();
   assert.ok(box, "Movement stick must be available during Ready");
   const point = {
@@ -64,18 +63,20 @@ async function startWithHeldTouch(host, racer) {
       touchPoints: [{ ...point, x: point.x + 42 }],
     });
     assert.ok(await stick.evaluate((element) => element.classList.contains("steering")));
-    assert.match(await status.innerText(), /Start right!/);
-    await status.filter({ hasText: /Round 1\/6 .* finished/ }).waitFor({ timeout: 5000 });
-    const start = Number((await racer.locator("#raceGoal").innerText()).match(/→ (\d+)/)?.[1]);
-    assert.ok(Number.isFinite(start), "The race HUD must show the distance to the flag");
+    assert.match(await clock.innerText(), /^Ready /);
+    await clock.filter({ hasText: /^↑/ }).waitFor({ timeout: 5000 });
+    // Seed 1008 has a personal parcel on the far edge of the starting
+    // platform. Only physical contact by this racer removes that task.
+    assert.match(await racer.innerText("#raceGoal"), /Touch the parcel/);
     await racer.waitForFunction(
-      (distance) => {
-        const current = document.querySelector("#raceGoal")?.textContent?.match(/→ (\d+)/);
-        return current && Number(current[1]) < distance - 36;
+      () => {
+        const goal = document.querySelector("#raceGoal")?.textContent;
+        return goal?.includes("Used 0/3") && !goal.includes("Touch the parcel");
       },
-      start,
-      { timeout: 4000 },
+      undefined,
+      { timeout: 6000 },
     );
+    assert.ok(await stick.evaluate(element => element.classList.contains("steering")));
   } finally {
     await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
     await session.detach();
@@ -115,26 +116,18 @@ async function watchMatch() {
       await page.getByRole("button", { name: "Join", exact: true }).click();
     }),
   );
-  await Promise.all(
-    [host, ...peers, watcher].map((page) =>
-      page
-        .locator("header strong")
-        .filter({ hasText: /Round 1\/6/ })
-        .waitFor({ timeout: 25000 }),
-    ),
-  );
+  await startWithHeldTouch(peers[4]);
   assert.match(await watcher.locator("h1").innerText(), /Chibinauts · Watch/);
   assert.equal(await watcher.getByLabel("Course piece").isVisible(), false);
   assert.equal(await watcher.locator("#go").isVisible(), false);
-  // Three player votes plus P1 break the tie for the Night Exchange.
-  const supplies = host.getByRole("combobox", { name: "Atlas supplies" });
-  assert.ok((await supplies.locator("option").allTextContents()).includes("lamp"));
-  await startWithHeldTouch(host, peers[4]);
+  // Each side got three votes. P1 breaks the tie for The Night Exchange.
+  assert.equal(await host.innerText("#inspectTerrain"), "Seed 1008");
+  assert.match(await host.innerText("#raceGoal"), /Touch the parcel/);
   await Promise.all(
     [host, ...peers, watcher].map((page) =>
       page
-        .locator("header strong")
-        .filter({ hasText: /Round 1\/6 .* finished/ })
+        .locator("time")
+        .filter({ hasText: /^↑/ })
         .waitFor({ timeout: 12000 }),
     ),
   );
