@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   acceptsInvitation,
+  assignedRole,
   confirmsStart,
   type Invitation,
   invitationText,
@@ -52,6 +53,15 @@ test("H06b stale build, changed role, malformed seats and policy cannot claim a 
     assert.equal(acceptsInvitation({ ...facts, ...patch }, guest), false, JSON.stringify(patch));
   }
   assert.equal(acceptsInvitation(null, guest), false);
+});
+test("H06b host must acknowledge exactly the requested role before begin", () => {
+  assert.equal(assignedRole(["begin"], true), undefined);
+  assert.equal(assignedRole(["watch"], false), undefined);
+  assert.equal(assignedRole(["seat", 1], true), undefined);
+  assert.equal(assignedRole(["seat", 6], false), undefined);
+  assert.equal(assignedRole(["seat", 0], false), undefined);
+  assert.equal(assignedRole(["seat", 2], false), 2);
+  assert.equal(assignedRole(["watch"], true), "watch");
 });
 test("H06b no early launch or change in advertised gear or opening map", () => {
   const settings = { shareItems: false, mapSeed: 0 };

@@ -48,9 +48,20 @@ try {
   const code = (await status.innerText()).split(" ")[2];
   const audience = await open(`?online&action=watch&code=${code}`);
   await status.filter({ hasText: "1 watching" }).waitFor();
+  const returning = await open(`?online&action=join&code=${code.toLowerCase()}`);
+  await status.filter({ hasText: "2/6" }).waitFor();
+  await returning.reload();
+  await returning.locator("#invitationRules").waitFor();
+  assert.ok(await host.locator("#startRoom").isDisabled(), "Start could discard a returning seat");
+  await status.filter({ hasText: "2/6" }).waitFor();
+  // Simulate an unrelated same-origin editor. Its next seed must survive
+  // this match and must not replace the existing invitation.
+  await host.evaluate(() =>
+    localStorage.setItem("gtfm.map-seed", JSON.stringify({ seed: 49, locked: true })),
+  );
   const guests = await Promise.all(
     Array.from({ length: 5 }, async (_, index) => {
-      if (!index) return open(`?online&action=join&code=${code.toLowerCase()}`);
+      if (!index) return returning;
       const page = await open();
       await page.getByLabel("Room code").fill(code);
       await page.getByRole("button", { name: "Join", exact: true }).click();
@@ -72,6 +83,10 @@ try {
     }),
   );
   assert.deepEqual(seats.sort(), ["P1", "P2", "P3", "P4", "P5", "P6", "Watch"]);
+  assert.equal(
+    await host.evaluate(() => JSON.parse(localStorage.getItem("gtfm.map-seed")).seed),
+    49,
+  );
   assert.deepEqual(errors, []);
   console.log("H06b", sha, "six seats plus Watch saw room rules, matched P1 seed and entered Race");
 } catch (error) {
