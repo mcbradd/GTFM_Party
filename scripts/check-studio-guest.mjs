@@ -56,11 +56,21 @@ try {
       `${ids[i]} · CPU`,
     );
   };
+  // Reload while all five rivals remain active. The host must still
+  // show this seat in CPU control until its owner explicitly takes over.
+  await lost.reload();
+  const reclaim = lost.getByRole("button", { name: "Resume", exact: true });
+  await reclaim.waitFor();
+  await Promise.all([host, leaving, silent, ...rest].map((page) => covered(page, 1)));
+  await expect(lost.getByLabel("Your crossing")).toBeHidden();
+  await reclaim.click();
+  await expect(lost.getByLabel("Your crossing")).toBeVisible();
+  await expect(host.locator("header strong")).not.toContainText(/CPU/);
   await leaving.keyboard.press("Escape");
   await leaving.locator("#roomExit button[value=leave]").click();
   await expect(leaving.getByRole("button", { name: "Host a match" })).toBeVisible();
   await Promise.all(active.map((page) => covered(page, 0)));
-  await lost.close();
+  await lost.goto("about:blank");
   await Promise.all(active.map((page) => covered(page, 1)));
   // This client keeps its transport open but sends no further messages.
   await silent.evaluate(() => {
@@ -68,6 +78,11 @@ try {
   });
   await Promise.all(active.map((page) => covered(page, 2)));
   await expect(silent.locator("#retryRoom")).toBeVisible();
+  await silent.locator("#retryRoom").click();
+  const resume = silent.getByRole("button", { name: "Resume", exact: true });
+  await resume.waitFor();
+  await expect(silent.locator("#raceRoom output")).toContainText(ids[2]);
+  await expect(silent.getByLabel("Your crossing")).toBeHidden();
   const watcher = await player();
   await join(watcher, "Watch");
   await watcher.locator("#raceRoom").waitFor({ state: "hidden" });
@@ -86,11 +101,29 @@ try {
   for (const table of tables) assert.deepEqual(table, tables[0]);
   assert(tables[0].length === 6 && tables[0].some((v) => v.includes("#1 ")));
   await expect(host.locator("#go")).toBeEnabled();
+  // Retain the seat in review through the phase change. Acknowledgement
+  // belongs to the current players, never a returning or expired wire.
+  await expect(silent.locator("#raceRoom output")).toContainText("Result");
+  await resume.click();
+  await expect(silent.locator("#raceRoom")).toBeHidden();
+  assert.deepEqual(await silent.locator("section article").allInnerTexts(), tables[0]);
+  await silent.reload();
+  await resume.waitFor();
+  await resume.click();
+  await expect(silent.locator("#raceRoom")).toBeHidden();
+  assert.deepEqual(await silent.locator("section article").allInnerTexts(), tables[0]);
+  await lost.goto(new URL(`?online&action=join&code=${code}`, site).href);
+  await expect(lost.locator("#raceRoom output")).toContainText("Room already playing", {
+    timeout: 15000,
+  });
+  await host.click("#go");
+  await silent.locator("time").filter({ hasText: /^↑/ }).waitFor();
+  await expect(silent.getByLabel("Your crossing")).toBeVisible();
   assert.deepEqual(errors, []);
   console.log(
-    "G05b",
+    "G05b/c",
     sha,
-    "active leave, close, silent wire, three CPU substitutes, late Watch and one settled result",
+    "six-seat Resume, leave, close, silence, three substitutes, Watch, settled result, repeated and expired claims",
   );
 } finally {
   await browser.close();

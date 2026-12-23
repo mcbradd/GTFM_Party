@@ -132,6 +132,21 @@ try {
   });
   await guest.reload();
   await guest.waitForFunction(() => window.recovery.completed === 1, null, { timeout: 15000 });
+  const resume = guest.getByRole("button", { name: "Resume", exact: true });
+  await expect(resume).toBeVisible();
+  await expect(guest.locator("#raceRoom output")).toContainText(/P2.*CPU/);
+  await expect(guest.locator("#roomHelp")).toContainText("wheel");
+  await expect(field).toBeHidden();
+  await guest.keyboard.press("ArrowLeft");
+  assert.equal(await guest.evaluate(() => window.recovery.events), 0);
+  await guest.evaluate((code) => {
+    const k = `gtfm.match-seat.${code}`;
+    const original = sessionStorage.getItem(k);
+    window.rotated = () =>
+      !!original && !!sessionStorage.getItem(k) && original !== sessionStorage.getItem(k);
+  }, code);
+  await resume.press("Enter");
+  await guest.waitForFunction(() => window.rotated());
   await race(guest);
   await expect(guest.locator("h1")).toContainText("P2");
   // Include any legal builds submitted by the CPU during the reconnect.

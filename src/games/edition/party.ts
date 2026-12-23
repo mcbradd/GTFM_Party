@@ -1650,6 +1650,16 @@ export async function play(options: PartyOptions = {}) {
           bounds: { ...courseBounds, ceiling, riverbed: scene.terrain.riverbed },
         }),
         onController: changeController,
+        seatSummary: (id) => {
+          const built = scene.buildsBySeat[id];
+          const labels = built.slice(-5).map((piece) => piece.word);
+          const gear = labels.length ? labels.join(", ") : "No builds yet";
+          const state = phase === "result" ? (placing(id) || "Missed the flag")
+            : scene.racers[id].finished ? "Finished" : cpuStatus(id);
+          const action = phase === "result" ? "Resume to play the next race."
+            : "Resume to take control. The race continues while you decide.";
+          return state + " · " + built.length + " made · " + gear + ". " + action;
+        },
         onSettled: resultAgreement,
         releaseInputs,
       })
@@ -3177,14 +3187,14 @@ export async function play(options: PartyOptions = {}) {
       const roll = randomRoll((roomSeed + rematches) ^ 0x5495ab);
       speeds = seats.map(() => typingSpeed(roll));
     }
-    crossingForm.hidden = !room || demo || room.watching;
+    crossingForm.hidden = !room || demo || room.watching || room.replaying;
     if (!room) for (const seat of seats) scene.buildCrossing(seat.i, spans[seat.i]);
     input.blur();
     const onScreen = (portraitTest || touchScreen) && !room?.watching && seats[viewedSeat()].control === "WASD";
     const cargoCount = scene.props.filter((p) => p.handling === "carry").length;
     const controls = scene.raceDevices();
     const deviceCount = controls.filter((item) => item.courseControl !== "plate").length;
-    touch.show(onScreen);
+    touch.show(onScreen && !room?.replaying);
     pressed.clear();
     taps.clear();
     remaining = 2;
@@ -3839,6 +3849,11 @@ export async function play(options: PartyOptions = {}) {
       }
       displayedTick = ticks;
       if (!room.live) return;
+      if (!room.watching && (phase === "race" || phase === "ready")) {
+        crossingForm.hidden = scene.racers[room.seat].finished;
+        touch.show(portraitTest || touchScreen);
+        sent = -1;
+      }
     }
     if (catchingUp) {
       if (!catchingUp.advance((packet) => applyPacket(0, packet))) {
