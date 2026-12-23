@@ -58,6 +58,9 @@
   background: #ffd66a;
   box-shadow: none;
 }
+main.race-player.portrait-test .item-keys button {
+  min-height: 44px;
+}
 .portrait-test header {
   margin: 2px auto;
 }
@@ -118,6 +121,10 @@
 .portrait-test .field.touching ~ #crossing:not([hidden]) {
   grid-template-columns: minmax(0, 1fr) auto;
 }
+main.race-player.portrait-test .field.touching ~ #crossing:not([hidden]) {
+  align-self: flex-start;
+  width: calc(100% - var(--jump-slot));
+}
 .portrait-test #crossing [data-piece] {
   display: none;
 }
@@ -163,4 +170,71 @@
 
 .portrait-test .touch-act [data-key="KeyW"] {
   max-width: none;
+}
+
+/* Preserve a full touch target on every race key. Below ten key widths
+   use the same key order in five rows, without hiding the playfield. */
+main.race-player.portrait-test:has(#crossing:not([hidden])) {
+  --keys: max(208px, 23dvh);
+  --jump-slot: 58px;
+}
+/* Keep Jump beside Build so the shared start and the next landing stay
+   visible even when the keyboard leaves only a short slice of the course. */
+main.race-player.portrait-test:has(#crossing:not([hidden])) .touch-act [data-key="KeyW"] {
+  position: fixed;
+  right: calc(env(safe-area-inset-right) + 4px);
+  bottom: calc(var(--dock) + 3px);
+  width: calc(var(--jump-slot) - 4px);
+  font-size: 14px;
+}
+@media (max-width: 500px), (orientation: landscape) {
+  main.race-player.portrait-test:has(#crossing:not([hidden])) {
+    --keys: 248px;
+  }
+  main.race-player.portrait-test .item-keys {
+    grid-template-columns: repeat(6, minmax(44px, 1fr));
+    grid-template-rows: repeat(5, minmax(44px, 1fr));
+    gap: 4px;
+  }
+  main.race-player.portrait-test .item-keys div {
+    display: contents;
+  }
+  main.race-player.portrait-test .item-keys [data-letter="Space"],
+  main.race-player.portrait-test .item-keys [data-letter="Enter"] {
+    font-size: 11px;
+  }
+}
+@media (orientation: landscape) {
+  main.race-player.portrait-test:has(#crossing:not([hidden])) {
+    --key-width: clamp(286px, 46vw, 420px);
+    padding-right: calc(var(--key-width) + env(safe-area-inset-right));
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  main.race-player.portrait-test:has(#crossing:not([hidden])) .field {
+    right: calc(var(--key-width) + env(safe-area-inset-right));
+    bottom: 0;
+  }
+  main.race-player.portrait-test .field.touching ~ #crossing:not([hidden]),
+  main.race-player.portrait-test .item-keys {
+    position: absolute;
+    left: auto;
+    right: env(safe-area-inset-right);
+    width: var(--key-width);
+  }
+  main.race-player.portrait-test:has(#crossing:not([hidden])) .touch-act [data-key="KeyW"] {
+    bottom: auto;
+    top: calc(env(safe-area-inset-top) + 3px);
+  }
+  main.race-player.portrait-test .field.touching ~ #crossing:not([hidden]) {
+    right: calc(env(safe-area-inset-right) + var(--jump-slot));
+    width: calc(var(--key-width) - var(--jump-slot));
+    top: env(safe-area-inset-top);
+  }
+  main.race-player.portrait-test .item-keys {
+    height: calc(100dvh - var(--bar) - env(safe-area-inset-top));
+    column-gap: 2px;
+  }
+  main.race-player.portrait-test > header {
+    margin-inline-start: 0;
+  }
 }

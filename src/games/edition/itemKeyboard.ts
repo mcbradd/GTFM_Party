@@ -15,6 +15,16 @@ export function itemKeyboard(
   board.onpointerdown = (event) => event.preventDefault();
   main.append(board);
 
+  // Only release over the original key commits a touch. An old Enter
+  // cannot authorize the next draft or a different editor after blur.
+  const pending = new Map<number, { field: HTMLInputElement; draft: string }>();
+  const clear = () => pending.clear();
+  for (const field of [maker, racer]) field.addEventListener("blur", clear);
+  window.addEventListener("blur", clear);
+  document.addEventListener("visibilitychange", clear);
+  matchMedia("(orientation: portrait)").addEventListener("change", clear);
+  board.onpointercancel = board.onlostpointercapture = (event) => pending.delete(event.pointerId);
+
   // Keep the canvas flush with the selection bar even when maker actions wrap.
   const nav = main.querySelector("nav")!;
   const fit = new ResizeObserver(() => {
@@ -59,7 +69,19 @@ export function itemKeyboard(
       button.dataset.letter = key;
       button.textContent = key === "Backspace" ? "\u232b" : key;
       button.setAttribute("aria-label", key);
-      button.onpointerdown = () => type(key);
+      button.onpointerdown = (event) => {
+        if (event.button !== 0) return;
+        const field = form.hidden ? maker : racer;
+        button.setPointerCapture(event.pointerId);
+        pending.set(event.pointerId, { field, draft: field.value });
+      };
+      button.onpointerup = (event) => {
+        const press = pending.get(event.pointerId);
+        pending.delete(event.pointerId);
+        if (!press || press.field !== (form.hidden ? maker : racer)) return;
+        if (key === "Enter" && press.draft !== press.field.value) return;
+        if (document.elementFromPoint(event.clientX, event.clientY) === button) type(key);
+      };
       button.onclick = (e) => {
         if (!e.detail) type(key);
       };

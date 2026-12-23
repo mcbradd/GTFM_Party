@@ -1680,7 +1680,8 @@ export async function play(options: PartyOptions = {}) {
     },
     ".play-surface, #raceRoom",
     "#raceRoom button:not(#homeSettings), #go, canvas",
-    portraitTest || !room || touchScreen,
+    // The upright race keyboard can dock beside the course on rotation.
+    portraitTest ? !room || studio : !room || touchScreen,
     portraitTest,
   );
   // Each online player uses their own keyboard or touch controls.
@@ -1953,7 +1954,11 @@ export async function play(options: PartyOptions = {}) {
     resolveItem,
     conflictMessage,
   );
+  let composingCrossing = false;
+  crossingInput.addEventListener("compositionstart", () => { composingCrossing = true; });
+  crossingInput.addEventListener("compositionend", () => { composingCrossing = false; });
   crossingInput.onkeydown = (event) => {
+    if (event.key === "Enter" && event.repeat) event.preventDefault();
     if (event.isComposing) return;
     if (event.key === "ArrowUp" || event.key === "ArrowDown") {
       if (!crossingWords.open) crossingWords.show();
@@ -1966,6 +1971,8 @@ export async function play(options: PartyOptions = {}) {
   buildButton.onpointerdown = (event) => event.preventDefault();
   crossingForm.onsubmit = (event) => {
     event.preventDefault();
+    // Some IMEs submit the form just before delivering compositionend.
+    if (composingCrossing) return;
     crossingWords.choose();
     requestCrossing(crossingInput.value.trim());
   };
