@@ -13,9 +13,9 @@
 
 Choose **Sandbox** to build freely without CPUs or timers. Reuse any word. Friends can drop in anytime by entering the four-digit code and choosing **Join**.
 
-Open **Settings** to adjust menu text, contrast and motion on this device. Open **Dev panel** to choose a map seed, lock it or change item sharing before hosting. In play, open **Map seed** and expand **Dev panel** to copy the build, local build time, connection state, browser frame timing and current course details.
+Open **Settings** to preview the GTFM_Party or Chibinauts crew on this device. Friends can choose different looks in one room on this site. You can also adjust menu text, contrast and motion. Open **Dev panel** to choose a map seed, lock it or change item sharing before hosting. In play, open **Map seed** and expand **Dev panel** to copy the build, local build time, connection state, browser frame timing and current course details.
 
-**[Play Chibinauts](https://mcbradd.github.io/Chibinauts/)** — The visual extension shares the [six-player race and course tools](docs/level-design/shared-system.md) and adds Fieldbook and Studio. Everyone in a room should open the same product.
+**[Play Chibinauts](https://mcbradd.github.io/Chibinauts/)** — The visual extension shares the [six-player race and course tools](docs/level-design/shared-system.md) and adds Fieldbook and Studio. Until those libraries move into this project, everyone joining a race should use the same site.
 
 We’re building toward a **US$30 Double-A quality target**. The browser prototype is free. The [release plan](docs/studio/spec.md) and [development schedule](docs/studio/schedule.md) track the rotating maker challenge and independent live review.
 

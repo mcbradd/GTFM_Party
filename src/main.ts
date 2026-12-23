@@ -1,7 +1,9 @@
 import "./chibinauts/art/fonts.css";
 import adapter from "virtual:game-product";
 import { gameRoute, reloadForFragment } from "./games/edition/routes";
+import { applyDisplaySettings } from "./ui/settings/display";
 
+applyDisplaySettings();
 const { entry, allowProduct } = gameRoute(new URL(location.href), history.state?.partyMatch?.url);
 if (entry === "classic") {
   import("./classic.ts");

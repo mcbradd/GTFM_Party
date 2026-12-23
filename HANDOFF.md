@@ -42,6 +42,8 @@ Start with the advertised main revision and [public identity](https://mcbradd.gi
 * [0c20d0ce](https://github.com/mcbradd/GTFM_Party/actions/runs/51236822616) passed the six-client race. Photo verification hit a fullscreen resize error. Independent review reproduced a stale success message on clipboard refusal.
 * [4ab205eb](https://github.com/mcbradd/GTFM_Party/actions/runs/51237746993) passed both hosted jobs including six rounds, rematch and landscape. Four public viewport checks and successful then denied clipboard retries passed. Keep the separate portrait and retry cases in the fast path. The [recovery log](docs/studio/audit.md#recovery-and-retirement-log) records the first six temporary checkouts retired.
 
+* [3a229588](https://github.com/mcbradd/GTFM_Party/actions/runs/51240349784) passed both jobs. The live opening demonstrates bridge creation in the real physics system. Guests can correct a room code without truncation. [PR 39](https://github.com/mcbradd/GTFM_Party/pull/39) is integrated. Chibinauts still needs the generation 7 commission contract for historical links.
+
 These are generated Race results. Rotating Make & Race, the content catalogue and the ten release judgments are open.
 
 ## Next check

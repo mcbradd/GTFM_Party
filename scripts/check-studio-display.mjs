@@ -168,7 +168,11 @@ try {
   await button("Restore").click();
   await button("Apply").click();
   await closed();
-  assert.deepEqual(JSON.parse(await raw()), { ...JSON.parse(initial), textSize: 100, presentation: "GTFM_Party" });
+  assert.deepEqual(JSON.parse(await raw()), {
+    ...JSON.parse(initial),
+    textSize: 100,
+    presentation: "GTFM_Party",
+  });
   for (const mode of ["full", "denied", "corrupt"]) {
     await load(mode);
     await open.click();

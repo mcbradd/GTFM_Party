@@ -4,7 +4,7 @@
 
 ## Main menu
 
-Start a race with **Host a match**, choose **Solo** against five CPUs, or watch all six in **Demo**. Join friends with a room code. **Explore** opens Sandbox, Studio or Classic. **Settings** changes text size, contrast and motion for the menu on this device. **Dev panel** lets the host set a map seed or change item sharing before the race.
+Start a race with **Host a match**, choose **Solo** against five CPUs, or watch all six in **Demo**. Join friends with a room code. **Explore** opens Sandbox, Studio or Classic. In **Settings**, preview the GTFM_Party or Chibinauts presentation before joining. Choose **Apply** to keep it, or **Cancel** to go back. The choice changes the crew and menu on this device. Friends on the same site can use either look in one race. Settings also controls menu text size, contrast and motion. **Dev panel** lets the host set a map seed or change item sharing before the race.
 
 To compare versions, open **Dev panel** and choose **Copy diagnostics**. During a race you can open it from **Map seed**. With clipboard permission denied, select the prepared text. Frame timing measures browser callbacks while the panel is visible. The lobby has no active course. Sandbox omits profile and geometry because they depend on the room code.
 
@@ -20,7 +20,7 @@ Share the four-digit code at the top of the screen. Up to five friends can enter
 
 ## Six-player race
 
-[Play six online](https://mcbradd.github.io/GTFM_Party/?online). One player chooses **Host a match**. The other five open the same page, enter the six-letter code and choose **Join**. Use the same game version and keep all six tabs open. Connections are peer-to-peer. A disconnect ends the match. P1 runs the race clock, so keep the host tab in the foreground. If the race stops receiving controls from a player for half a second, it releases their inputs. Press again after returning.
+[Play six online](https://mcbradd.github.io/GTFM_Party/?online). One player chooses **Host a match**. The other five open the same page, enter the six-letter code and choose **Join**. Use the same game version and keep all six tabs open. Connections are peer-to-peer. Before Ready, the room shows its build, occupancy, gear sharing and opening map policy. A guest who disconnects can rejoin from the same tab within 15 seconds while P1 remains connected and the replay is available. The lobby holds that seat. During a race, the clock keeps running and a missed recovery can end the match. P1 runs the race clock, so keep the host tab in the foreground. If the race stops receiving controls from a player for half a second, it releases their inputs. Press again after returning.
 
 Choose **Solo** to race five CPU players or **Demo** to watch six. A camera icon on a racer’s card means the Demo camera is following them. It tracks the three unfinished racers closest to the flag, or everyone still racing if fewer remain. A host can also start early and fill open seats with CPU racers. When the room fills or the host starts, everyone gets two seconds of **Ready**. All six start together on the left. The course is already built.
 
