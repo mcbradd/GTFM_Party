@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 import { chromium, expect } from "@playwright/test";
 import { preview } from "vite";
+import { compareRooms } from "./check-studio-style-parity.mjs";
+import { buildPair } from "./studio/makerMatch.ts";
 
 const server = process.env.SITE
   ? undefined
@@ -58,16 +62,19 @@ function observe() {
   };
 }
 
-async function joinRoom(sha) {
+async function joinRoom(sha, products) {
+  const roster =
+    products && Array.from({ length: 6 }, (_, seat) => ({ seat, ...products[seat % 2] }));
   const players = await Promise.all(
-    Array.from({ length: 6 }, async () => {
+    Array.from({ length: 6 }, async (_, seat) => {
       const page = await browser.newPage();
       page.on("pageerror", (e) => errors.push(e.message));
       page.setDefaultTimeout(20000);
       await page.addInitScript(observe);
       const bundle = page.waitForResponse((r) => /\/assets\/party-[\w-]+\.js$/.test(r.url()));
-      await page.goto(new URL(`?online&rev=${sha}`, site).href);
-      assert((await (await bundle).text()).includes(sha));
+      const release = roster?.[seat] ?? { site, sha };
+      await page.goto(new URL(`?online&rev=${release.sha}`, release.site).href);
+      assert((await (await bundle).text()).includes(release.sha));
       return page;
     }),
   );
@@ -77,12 +84,17 @@ async function joinRoom(sha) {
   const output = host.locator("#raceRoom output");
   await output.filter({ hasText: "Share code" }).waitFor();
   const code = (await output.innerText()).split(" ")[2];
-  await Promise.all(
-    guests.map(async (p) => {
-      await p.getByLabel("Room code").fill(code);
-      await p.getByRole("button", { name: "Join", exact: true }).click();
-    }),
-  );
+  async function join(p) {
+    await p.getByLabel("Room code").fill(code);
+    await p.getByRole("button", { name: "Join", exact: true }).click();
+  }
+  // H26 must reverse every actual seat, independent of PeerJS arrival order.
+  if (roster) {
+    for (const [index, p] of guests.entries()) {
+      await join(p);
+      if (index < 4) await expect(output).toContainText(`${index + 2}/6`, { timeout: 20000 });
+    }
+  } else await Promise.all(guests.map(join));
   const ids = await Promise.all(
     players.map(async (p) => {
       await p.locator("time").filter({ hasText: /^↑/ }).waitFor();
@@ -92,7 +104,23 @@ async function joinRoom(sha) {
   );
   const seats = ["P1", "P2", "P3", "P4", "P5", "P6"];
   assert.deepEqual([...ids].sort(), seats);
-  return seats.map((id) => players[ids.indexOf(id)]);
+  if (roster) {
+    assert.deepEqual(ids, seats);
+    await Promise.all(
+      players.map(async (p, i) => {
+        roster[i].style = await p.locator("html").getAttribute("data-presentation");
+        assert.equal(roster[i].style, roster[i].product);
+        await p.click("#inspectTerrain");
+        assert.equal(await p.innerText("#terrainMapSeed"), "1008");
+        roster[i].terrain = await p.innerText("#terrainId");
+        await p
+          .locator("#terrainInspector")
+          .getByRole("button", { name: "Close", exact: true })
+          .click();
+      }),
+    );
+  }
+  return { pages: seats.map((id) => players[ids.indexOf(id)]), code, roster };
 }
 
 // Use the same accepted equipment and public directions as online-match.
@@ -171,8 +199,12 @@ function validate(cards, ticks) {
     }
   });
 }
-async function trial(sha, pending) {
-  const [host, ...guests] = await joinRoom(sha);
+async function trial(sha, pending, products) {
+  const {
+    pages: [host, ...guests],
+    code,
+    roster,
+  } = await joinRoom(sha, products);
   const [successor, ...followers] = guests;
   const all = [host, ...guests];
   const phase = pending ? "Provisional" : "Settled";
@@ -301,13 +333,45 @@ async function trial(sha, pending) {
     phase,
     "one advance, second loss stopped four clients with the same settled round",
   );
+  if (roster) return { code, build: buildPair(...products), seed: 1008, players: roster, ticks };
+}
+
+async function release(url, expected, parent) {
+  const response = await fetch(new URL(`build.json?run=${Date.now()}`, url), {
+    cache: "no-store",
+    signal: AbortSignal.timeout(15000),
+  });
+  assert.equal(response.status, 200);
+  const { product, sha, upstream } = await response.json();
+  if (expected || !["127.0.0.1", "localhost"].includes(url.hostname))
+    assert.equal(sha, expected, `Pin revision for ${url}`);
+  if (parent) assert.equal(upstream, parent);
+  return { site: url.href, product, sha, upstream };
 }
 
 try {
-  const { sha } = await (await fetch(new URL("build.json", site), { cache: "no-store" })).json();
-  if (process.env.RELEASE_SHA) assert.equal(sha, process.env.RELEASE_SHA);
-  await trial(sha, true);
-  await trial(sha, false);
+  if (process.env.ALT_SITE) {
+    const alt = new URL(process.env.ALT_SITE);
+    const a = await release(site, process.env.RELEASE_SHA, process.env.RELEASE_UPSTREAM);
+    const b = await release(alt, process.env.ALT_RELEASE_SHA, process.env.ALT_RELEASE_UPSTREAM);
+    const source = buildPair(a, b);
+    const pair = [await trial(a.sha, true, [a, b]), await trial(b.sha, false, [b, a])];
+    compareRooms(...pair);
+    for (const product of [a, b])
+      assert.deepEqual(
+        await release(new URL(product.site), product.sha, product.upstream),
+        product,
+      );
+    const file = process.env.RACE_REPORT ?? "test-results/style-parity/race.json";
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, JSON.stringify(pair, null, 2));
+    console.log("H26 Race reverse hosts", source, file);
+  } else {
+    const { sha } = await (await fetch(new URL("build.json", site), { cache: "no-store" })).json();
+    if (process.env.RELEASE_SHA) assert.equal(sha, process.env.RELEASE_SHA);
+    await trial(sha, true);
+    await trial(sha, false);
+  }
 } finally {
   await browser.close();
   await server?.close();
