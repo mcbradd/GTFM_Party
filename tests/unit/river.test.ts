@@ -17,33 +17,60 @@ const {
   river,
 } = (await server.ssrLoadModule("/src/games/edition/river.ts")) as typeof River;
 
-test("a supported plank is a step but walking into a crate pushes it", async () => {
+test("a supported jump crosses the plank but walking cannot climb its lip", async (t) => {
   await R.init();
-  const game = river();
-  for (const noun of ["plank", "crate"]) {
+  for (const route of ["walk", "late", "jump"] as const) {
+    const game = river();
+    t.after(() => game.dispose());
     game.reset();
-    game.drop(parse(noun), { x: noun === "plank" ? 500 : 245, y: 240 });
+    game.drop(parse("plank"), { x: 500, y: 240 });
     for (let i = 0; i < 120; i++) game.step(0, false);
-    const heights = [];
-    for (let i = 0; i < 65; i++) {
-      game.step(1, false);
-      heights.push(game.hero.translation().y);
+    const plank = game.props[0];
+    const start = game.hero.translation();
+    assert(Math.abs(start.y + 24 - bank) < 1);
+    assert(Math.abs(plank.body.translation().y + plank.h / 2 - bank) < 1);
+    let result: ReturnType<typeof game.step>;
+    let supported = 0;
+    for (let i = 0; i < 385 && !result; i++) {
+      // Jump from the bank and tap Down in the air to land on the near end.
+      // The late press instead arrives after the runner is already falling.
+      const jump = (route === "jump" && i === 65) || (route === "late" && i === 100);
+      const down = route === "jump" && i === 75;
+      const before = game.hero.translation();
+      if (jump && route === "jump") assert(Math.abs(before.y + 24 - bank) < 1);
+      if (jump && route === "late") assert(before.y + 24 > bank + 1);
+      if (down) assert(game.hero.linvel().y < 0);
+      result = game.step(1, jump, down);
+      const { x, y } = game.hero.translation();
+      if (jump) assert.equal(game.hero.linvel().y < 0, route === "jump");
+      if (route !== "jump" && !result) assert(y >= start.y - 1);
+      if (game.standing === plank && Math.abs(x - 500) < 50) supported++;
     }
-    if (noun === "crate") {
-      assert.ok(game.props[0].body.translation().x > 245);
-      assert.ok(Math.min(...heights) > bank - 28);
-    } else {
-      let result: ReturnType<typeof game.step>;
-      for (let i = 0; i < 320 && !result; i++) result = game.step(1, false);
-      assert.equal(result, "won");
-      assert.ok(Math.abs(game.props[0].body.translation().x - 500) < 2);
-    }
+    assert.equal(result, route === "jump" ? "won" : "splash");
+    if (route === "jump") assert(supported >= 30);
+    else assert.equal(supported, 0);
+    assert(Math.abs(plank.body.translation().x - 500) < 2);
   }
 });
 
-test("changing words keeps the same moving body and rejects overlap", async () => {
+test("walking into a crate pushes it without climbing it", async (t) => {
   await R.init();
   const game = river();
+  t.after(() => game.dispose());
+  game.reset();
+  game.drop(parse("crate"), { x: 245, y: 240 });
+  for (let i = 0; i < 120; i++) game.step(0, false);
+  for (let i = 0; i < 65; i++) {
+    game.step(1, false);
+    assert(game.hero.translation().y > bank - 28);
+  }
+  assert(game.props[0].body.translation().x > 245);
+});
+
+test("changing words keeps the same moving body and rejects overlap", async (t) => {
+  await R.init();
+  const game = river();
+  t.after(() => game.dispose());
   game.drop(parse("crate"), { x: 255, y: 175 });
   game.drop(parse("crate"), { x: 330, y: 175 });
   game.step(0, false);
