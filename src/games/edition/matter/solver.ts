@@ -110,15 +110,43 @@ export function sweep(start: Point, delta: Point, surfaces: readonly Surface[]):
           1,
           false,
         );
-        if (!cast) continue;
-        // normal1 is the capsule's local outward normal. Its orientation
-        // is always zero, so reversing it gives the world support normal.
-        const nx = -cast.normal1.x,
-          ny = -cast.normal1.y;
-        const fraction = cast.time_of_impact;
+        const initial =
+          cast ?? (!sensor && runner.contactShape(pos, 0, shape, center, angle, skin + 0.0001));
+        if (!initial) continue;
+        // Wide, nearly touching faces can give noisy iterative cast normals.
+        // Project the capsule's supporting segment onto the face at impact.
+        // Keep Rapier's normal at a corner where that projection misses.
+        let nx = -initial.normal1.x,
+          ny = -initial.normal1.y;
+        let fraction = cast?.time_of_impact ?? 0;
+        const vx = motion.x - travel.x,
+          vy = motion.y - travel.y;
+        const rx = pos.x - center.x + fraction * vx,
+          ry = pos.y - center.y + fraction * vy;
+        const c = Math.fround(Math.cos(angle)),
+          s = Math.fround(Math.sin(angle));
+        let plane: number | undefined;
+        for (const [x, y, length, width] of [
+          [c, s, surface.width, surface.height],
+          [-s, c, surface.height, surface.width],
+        ]) {
+          const axis = rx * x + ry * y;
+          const offset = length / 2 + 0.28 * Math.abs(y) + 0.32 + (sensor ? 0 : skin);
+          if (Math.abs(Math.abs(axis) - offset) > 0.005) continue;
+          const along = (ry - 0.28 * Math.sign(y * axis)) * x - rx * y;
+          if (Math.abs(along) > width / 2 + (y === 0 ? 0.28 : 0)) continue;
+          nx = Math.sign(axis) * x;
+          ny = Math.sign(axis) * y;
+          plane = offset;
+          break;
+        }
         check([nx, ny, fraction].every(Number.isFinite) && fraction >= 0 && fraction <= 1);
-        const approach = (motion.x - travel.x) * nx + (motion.y - travel.y) * ny;
+        const approach = vx * nx + vy * ny;
         if (approach >= -1e-7) continue;
+        if (plane !== undefined) {
+          const gap = (pos.x - center.x) * nx + (pos.y - center.y) * ny - plane;
+          fraction = Math.min(1, Math.max(0, -gap / approach));
+        }
         const hit = { id, time: time + span * fraction, nx, ny, sensor };
         contacts.push({ hit, fraction, approach });
       }
