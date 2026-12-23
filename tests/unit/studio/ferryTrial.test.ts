@@ -3,6 +3,25 @@ import test from "node:test";
 import { type Arm, ferryTrial, verifyTrial } from "../../../scripts/studio/ferryTrial.ts";
 
 const arms: Arm[] = ["go", "wait", "stock", "follow", "deny", "recover"];
+test("G28c Undo preserves the jump attempt, and a lower ceiling changes the winner", async () => {
+  const orders:Arm[]=["stock","remove","block","stock","remove","block"];
+  const trial=await ferryTrial(orders);
+  for (const offset of [0,3]){
+    const [stock,remove,block]=trial.rounds.slice(offset);
+    const press=(r:typeof stock)=>r.controls[r.maker].find(m=>m.jump);
+    assert(press(stock));
+    assert.deepEqual(press(remove),press(stock));
+    assert.deepEqual(press(block),press(stock));
+    assert.deepEqual(remove.opening,[]);
+    assert.equal(remove.boosted[remove.maker],false);
+    assert.equal(remove.middle[remove.maker],true);
+    assert.equal(stock.middle[stock.maker],false);
+    assert.equal(stock.boosted[stock.maker],true);
+    assert.equal(block.boosted[block.maker],false);
+    assert.deepEqual(block.points,[1,1,1,1,1,1]);
+    assert.equal(block.spent[(block.maker+1)%6],1);
+  }
+});
 test("G28b Pin Ferry real starts and response, independent clock, denial and replay", async () => {
   const trial = await ferryTrial(arms);
   const { rounds } = trial;
