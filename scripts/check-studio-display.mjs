@@ -79,6 +79,7 @@ try {
             textSize: 115,
           });
           preferences.apply();
+          preferences.preview({ captions: false });
         }
         const { applyDisplaySettings, openDisplaySettings } = await import(
           "./src/ui/settings/display.ts"
@@ -101,10 +102,16 @@ try {
   await open.tap();
   await expect(dialog).toBeVisible();
   await expect(size).toBeFocused();
+  const flag = dialog.locator("#displayTitle span");
+  await expect(flag).toHaveCSS("animation-name", "displayFlag");
   await size.selectOption({ label: "150%" });
   await contrast.selectOption({ label: "On" });
   await motion.selectOption({ label: "On" });
   await styles("1.5", true, true);
+  await expect(flag).toBeVisible();
+  await expect(flag).toHaveCSS("animation-name", "none");
+  await expect(dialog).toHaveCSS("font-size", "24px");
+  await expect(dialog).toHaveCSS("color", "rgb(0, 0, 0)");
   for (const viewport of [
     { width: 320, height: 568 },
     { width: 568, height: 320 },
@@ -129,6 +136,13 @@ try {
   await contrast.selectOption({ label: "Off" });
   await button("Apply").click();
   await closed();
+  assert.equal(
+    await page.evaluate(async () => {
+      const { preferences } = await import("./src/ui/settings/store.ts");
+      return preferences.draft.captions;
+    }),
+    false,
+  );
   await load();
   await styles("1.25", false, false);
   assert.deepEqual(JSON.parse(await raw()), {
@@ -167,9 +181,13 @@ try {
     await closed();
     await open.click();
     await expect(size.locator("option:checked")).toHaveText("150%");
+    await styles("1.5", true, true);
+    await expect(flag).toBeVisible();
+    await expect(flag).toHaveCSS("animation-name", "none");
+    await expect(dialog).toHaveCSS("font-size", "24px");
+    await expect(dialog).toHaveCSS("color", "rgb(0, 0, 0)");
     await button("Cancel").click();
     await closed();
-    await styles("1.5", true, true);
     if (mode === "corrupt") assert.equal(await raw(), "{");
   }
   assert.deepEqual(errors, []);
