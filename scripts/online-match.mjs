@@ -193,6 +193,28 @@ function verifyClock(labels, first, expired) {
   if (expired) assert.ok(falling.at(-1) <= 1, trace);
 }
 
+// Optional fault scenario on a test-owned guest. Hold the real receipt until
+// every seat can see the provisional table. Send a mismatched checksum and
+// the prior round's receipt first, neither of which may advance the host.
+const checkSettlement = process.env.CHECK_SETTLEMENT === "1";
+function holdResults() {
+  const send = RTCDataChannel.prototype.send;
+  let prior;
+  RTCDataChannel.prototype.send = function (bytes) {
+    const packet = JSON.parse(new TextDecoder().decode(bytes));
+    if (packet[0] !== "finishAck") return send.call(this, bytes);
+    if (prior) send.call(this, prior);
+    packet[1].digest ^= 1;
+    send.call(this, new TextEncoder().encode(JSON.stringify(packet)));
+    window.releaseResult = () => {
+      send.call(this, bytes);
+      send.call(this, bytes);
+      prior = bytes;
+      delete window.releaseResult;
+    };
+  };
+}
+
 async function connectRoom(creatorOnly) {
   const pages = await Promise.all(kits.map(client));
   await Promise.all(pages.map(p => p.evaluate(() => {
@@ -250,7 +272,7 @@ async function connectRoom(creatorOnly) {
     seats[id - 1] = p;
   }
   const all = (fn) => Promise.all(seats.map(fn));
-  return { host, seats, all };
+  return { host, seats, all, code };
 }
 
 try {
@@ -299,7 +321,8 @@ try {
   await shared.all((p) => p.close());
   // Exercise creator-only equipment after shared builds. The landscape,
   // goals, claim ledger and clock remain shared by all six clients.
-  const { host, seats, all } = await connectRoom(true);
+  const { host, seats, all, code } = await connectRoom(true);
+  if (checkSettlement) await seats[5].evaluate(holdResults);
   const draws = [];
   const records = [];
 
@@ -392,6 +415,20 @@ try {
       await p.locator("#courseName").waitFor({ state: "visible", timeout: 65000 });
       assert.equal(await p.innerText("header strong"), "Round " + round + " complete");
     });
+    if (checkSettlement) {
+      await seats[5].waitForFunction(() => typeof window.releaseResult === "function");
+      await all(async (p) => {
+        const status = p.locator("p[role=status]");
+        assert(await status.isVisible());
+        assert.match(await status.innerText(), /Provisional/);
+        assert(!(await p.getByRole("button", { name: "Copy match" }).isVisible()));
+      });
+      assert(await host.locator("#go").isDisabled());
+      await seats[5].evaluate(() => window.releaseResult());
+      await all(p => p.locator("p[role=status]").filter({ hasText: "Settled" }).waitFor());
+      assert(await host.locator("#go").isEnabled());
+      console.log("G04c", round, "six clients settled after P6 confirmed");
+    }
     const link = agree(await all((p) => copy(p, "Copy course")), "Course disagreement");
     const hash = new URL(link).hash;
     assert.ok(hash.startsWith(prefix), "All six clients must export the live terrain");
@@ -411,6 +448,16 @@ try {
       "Results disagreement",
     );
     assert.equal(cards.length, 6);
+    if (checkSettlement && round === 1) {
+      const watcher = await client(undefined, 1);
+      await watcher.getByLabel("Room code").fill(code);
+      await watcher.getByRole("button", { name: "Watch", exact: true }).click();
+      await watcher.locator("p[role=status]").filter({ hasText: "Settled" }).waitFor();
+      await watcher.locator("#raceRoom").waitFor({ state: "hidden" });
+      assert.deepEqual(await watcher.locator("section article").allInnerTexts(), cards);
+      assert.equal(await watcher.locator("#go").isVisible(), false);
+      await watcher.close();
+    }
     const outcomes = cards.map((card, j) => {
       assert.match(card, new RegExp("^P" + (j + 1) + "\\s*(?:#\\d \\d+\\.\\d{3}s|Missed .+)$"));
       assert.doesNotMatch(card, /★|total|points/i);
