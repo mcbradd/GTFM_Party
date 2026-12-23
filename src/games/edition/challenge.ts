@@ -1,4 +1,4 @@
-import { canTurn, describe as parseNoun, flagTask, type river } from "./river";
+import { canTurn, flagTask, describe as parseNoun, type river } from "./river";
 
 type Scene = ReturnType<typeof river>;
 const single = ".one";
