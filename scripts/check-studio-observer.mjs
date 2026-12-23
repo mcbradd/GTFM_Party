@@ -18,6 +18,7 @@ await writeFile(
 <button id="remove">Dispose</button>
 <script type="module">
 import "../../src/chibinauts/art/fonts.css";
+import "../../src/games/edition/maker/observer.css";
 import {quickObserver,mountObserver} from "../../src/games/edition/maker/observer.ts";
 const ticks=Array(6).fill(null);
 const print=(id,phrase,x)=>({body:{id},stamp:{x:x*1024,y:25.5*1024,turn:0,phrase}});
@@ -72,7 +73,7 @@ try {
   await expect(page.locator("#camera")).toHaveText("P1 P6 P1");
   await expect(inspect.locator("option[value='31']")).toHaveCount(0);
   await button("Recall").click();
-  await expect(status).toHaveText(detail);
+  await expect(status).toHaveText(`Pinned · ${detail}`);
   await expect(button("Pin")).toBeDisabled();
   for (const [width, height, scale] of [
     [320, 568, 1],
@@ -86,7 +87,12 @@ try {
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     for (const el of [follow, inspect, button("Pin"), button("Recall"), status]) {
       assert(await el.evaluate((e) => e.getBoundingClientRect().bottom <= innerHeight));
-      if (el !== status) assert(await el.evaluate((e) => e.getBoundingClientRect().height >= 44));
+      if (el !== status)
+        assert(
+          await el.evaluate(
+            (e) => e.getBoundingClientRect().height >= 44 && e.getBoundingClientRect().width >= 44,
+          ),
+        );
     }
     await page.screenshot({ path: `${root}/observer-${width}-${scale}.png` });
   }

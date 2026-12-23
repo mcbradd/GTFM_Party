@@ -1,0 +1,59 @@
+.ferryObserver {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.4em;
+  font:
+    750 calc(1rem * var(--menu-scale, 1)) / 1.25 "Nunito Sans",
+    sans-serif;
+  background: #fff2d1;
+  color: #132e3e;
+  padding: 0.5em;
+  border-radius: 12px;
+  pointer-events: auto;
+}
+.ferryObserver[hidden] {
+  display: none;
+}
+.ferryObserver label {
+  min-width: 0;
+  display: grid;
+  gap: 0.15em;
+}
+.ferryObserver label:nth-child(2) {
+  flex: 1 1 7em;
+}
+.ferryObserver div {
+  display: flex;
+  gap: 0.4em;
+  flex: 1 0 auto;
+  max-width: 20em;
+}
+.ferryObserver :is(select, button) {
+  min-width: 44px;
+  min-height: 44px;
+  font: inherit;
+  color: inherit;
+  background: white;
+  border: 2px solid #19576a;
+  border-radius: 8px;
+  padding: 0.25em;
+}
+.ferryObserver button {
+  flex: 1 0 auto;
+  background: #ffc652;
+}
+.ferryObserver :disabled {
+  background: #e8decb;
+  color: #556675;
+  border-color: #7a898e;
+}
+.ferryObserver :focus-visible {
+  outline: 3px solid #166fa5;
+  outline-offset: 1px;
+}
+.ferryObserver p {
+  flex-basis: 100%;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
