@@ -2,6 +2,10 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • J10 release coverage
+
+After J09 at 498898c5 the Race movement gate runs on every publish while Quick depends on the full suite. Integration on release/studio-unification owns .github/workflows/pages.yml, scripts/studio/checksManifest.ts, tests/unit/edition/A1/release.ts and verification notes. Require the exact additional test command before build and preserve every existing step and permission. Verify both live sites after acceptance.
+
 ## Issue 3 • P05g browser coverage
 
 At a2561cfc the desktop and phone suite has six failures out of 32. P05f adds test coverage without changing production. Use the P05e checkout ports and the new P05g stories. Each owner keeps separate output under test-results, tests on both layouts and commits locally for integration verification.
