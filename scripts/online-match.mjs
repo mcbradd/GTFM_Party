@@ -202,6 +202,15 @@ async function connectRoom(creatorOnly) {
       if (label && window.clockLabels.at(-1) !== label) window.clockLabels.push(label);
     }).observe(document.body, { childList: true, characterData: true, subtree: true });
   })));
+  // Alternate guest presentation without changing the room protocol or clock.
+  if (product === "GTFM_Party") {
+    await Promise.all(pages.filter((_, i) => i % 2).map(async (p) => {
+      await p.click("#homeSettings");
+      await p.locator("#displaySettings [name=presentation]").selectOption("Chibinauts");
+      await p.getByRole("button", { name: "Apply", exact: true }).click();
+      assert.equal(await p.locator("html").getAttribute("data-presentation"), "Chibinauts");
+    }));
+  }
   const host = pages[0];
   const sharing = host.getByLabel("Items built by racers");
   assert.equal(await sharing.inputValue(), "all");
