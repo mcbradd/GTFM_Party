@@ -323,3 +323,65 @@ html[data-high-contrast] #raceRoom.home {
     font-size: 14px;
   }
 }
+
+#raceRoom.home .exploreGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.4em;
+  min-width: 0;
+}
+#raceRoom.home .exploreGroup:last-child {
+  margin-left: auto;
+}
+#raceRoom.home .exploreGroup a {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.exploreHome {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5em;
+  color: inherit;
+  font:
+    850 16px "Nunito Sans",
+    sans-serif;
+  min-height: 44px;
+  text-underline-offset: 0.2em;
+}
+body:has(#menu[hidden]) .exploreHome,
+body:has(#rotateDevice[open]) header .exploreHome {
+  display: none;
+}
+.exploreFailure {
+  max-width: 24em;
+  margin: 15vh auto;
+  padding: 1.25em;
+  background: #fff2d1;
+  color: #132e3e;
+  font:
+    700 18px / 1.4 "Nunito Sans",
+    sans-serif;
+  border-radius: 12px;
+}
+.exploreRetry {
+  display: inline-block;
+  margin-right: 1em;
+  min-height: 44px;
+  padding-inline: 1em;
+  background: #19576a;
+  color: white;
+  font: inherit;
+  border-radius: 7px;
+  cursor: pointer;
+}
+@media (orientation: portrait) and (pointer: coarse), (orientation: portrait) and (max-width: 600px) {
+  body:has(#rotate) > header .exploreHome {
+    display: none;
+  }
+}
+@media (max-width: 780px) {
+  #raceRoom.home .exploreGroup:last-child {
+    margin-left: 0;
+  }
+}
