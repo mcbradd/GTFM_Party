@@ -1,6 +1,7 @@
 import gzip
 import sys
 import unittest
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -29,8 +30,15 @@ class SourceTests(unittest.TestCase):
 
     def test_normalization_and_counts(self):
         self.assertEqual(source.normalize("Ｓtraße"), "strasse")
-        with self.assertRaisesRegex(ValueError, "nouns"):
-            source.compare("nouns", [98220, 97619], [98220, 97618])
+        lexicon = ET.Element("Lexicon", HEADER)
+        for name, key in [("Cat", "a"), ("cat", "b"), ("Ｃat", "b"), ("sea-lion", "c")]:
+            entry = ET.SubElement(lexicon, "LexicalEntry")
+            ET.SubElement(entry, "Lemma", writtenForm=name, partOfSpeech="n")
+            ET.SubElement(entry, "Sense", synset=key)
+            ET.SubElement(entry, "Form", writtenForm="cats")
+        # Four entries, two normalized labels, three senses, one ambiguous probe hit.
+        with self.assertRaisesRegex(ValueError, r"nouns: .*got \[4, 2, 3, 0, 1, 1, 144, 1, 1\]"):
+            source.inventory(gzip.compress(ET.tostring(lexicon)))
 
     def test_distribution(self):
         with TemporaryDirectory() as folder:

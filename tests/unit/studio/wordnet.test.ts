@@ -9,4 +9,5 @@ test("K10a verifies source identity, rights, counts and asset exclusions", () =>
     { encoding: "utf8" },
   );
   assert.equal(run.status, 0, run.error?.message ?? run.stderr);
+  assert.match(run.stderr, /Ran 4 tests/);
 });
