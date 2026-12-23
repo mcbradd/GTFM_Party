@@ -83,9 +83,9 @@ test("G21c all six pursue the same airborne print, jump and land without gaining
             after.seats.reduce((n, s) => n + s.spent, 0),
             1,
           );
-          assert.deepEqual(after.receipt?.ticks,crossings);
-        assert.deepEqual(after.receipt?.points,[4,0,3,0,3,0]);
-        assert.equal(run.request(4, 3, spring), "closed");
+          assert.deepEqual(after.receipt?.ticks, crossings);
+          assert.deepEqual(after.receipt?.points, [4, 0, 3, 0, 3, 0]);
+          assert.equal(run.request(4, 3, spring), "closed");
           await assert.rejects(run.step(right));
           return crossings;
         }
