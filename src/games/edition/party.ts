@@ -260,7 +260,7 @@ export async function play(options: PartyOptions = {}) {
  <form id="crossing" hidden>
    <label><span>Your crossing</span> <input aria-label="Your crossing" role="combobox" aria-autocomplete="list" aria-controls="crossingWords" aria-expanded="false" maxlength="64" autocomplete="off" placeholder="plank, equip ball…"></label>
    <div id="crossingWords" role="listbox" tabindex="-1" aria-label="Crossing words" hidden></div>
-   <button type="submit">Build</button><button type="button" data-piece="plank">Plank</button><button type="button" id="rig">Climb kit</button>
+   <button type="submit">Build</button><button type="button" data-piece="plank">Plank</button><button type="button" id="rig">Flight kit</button>
  </form>
  <p role="status"></p>
  <dialog id="studioLibrary" aria-labelledby="studioTitle">
@@ -911,7 +911,7 @@ export async function play(options: PartyOptions = {}) {
     if (typing) {
       hint = "Finish typing";
     } else if (land) {
-      hint = landscapeHint(scene, seat, controls);
+      hint = landscapeHint(scene, seat, controls, touchScreen ? "Use" : keyHint("action"));
     } else if (runner.tether || runner.rising) {
       const line = runner.tether;
       const source = line ? (line.tool.creator === seat ? line.tool.word : "Shared rope")
@@ -1132,7 +1132,7 @@ export async function play(options: PartyOptions = {}) {
       const action = active ? raceAction(r.target, !!r.mode, room?.seat ?? 0) : "";
       const cargo = r.cargo ? "Drop" : r.nearby ? "Grab" : "";
       touch.update(
-        active && r.mode ? "Exit" : action,
+        active && r.mode ? "Exit" : action || (active && scene.terrain.landscape && (r.rig || [...r.tools.keys()].some(t => highTools.has(t))) ? "Use" : ""),
         r.mode ? action : active ? cargo : "",
         r.cargoOptions.length,
         r.deviceOptions.length,
@@ -2031,12 +2031,12 @@ export async function play(options: PartyOptions = {}) {
     if (!room) return;
     if (sandbox) return requestCrossing("grappling gun");
     const options = scene.terrain.landscape ?
-      [...preference(scene.terrain.seed, "face"), "grappling gun", "climbing chalk"] :
+      [...preference(scene.terrain.seed, "face"), "grappling gun"] :
       ["grappling gun", "climbing chalk", ...preference(scene.terrain.seed, "height")];
     const available = options
       .find((name) => !scene.words.conflicts(creationWords(crossingPiece(name)!, name)).length);
     if (available) requestCrossing(available);
-    else showConflict("All climbing kits have been claimed");
+    else showConflict("All flight kits have been claimed");
   };
   const tieHint = "Grab and tie here. Grab the free end from the pile, carry it up and tie again.";
   function buildHint(built: Idea) {
@@ -2046,15 +2046,16 @@ export async function play(options: PartyOptions = {}) {
       return "Grab, then Activate near a solid object to attach.";
     if (scene.terrain.landscape && built.flame) return "Fire spreads between trees and buildings · Spray to put it out";
     if (scene.terrain.landscape && built.spray) return "Spray burning trees or buildings to save them";
-    if (scene.terrain.landscape && built.climbingChalk) return "Hold Up at a cliff to use chalk";
-    if (scene.terrain.landscape && built.fieldTool) {
-      if (gripTools.has(built.fieldTool)) return "Hold Up against a cliff, tree or building to climb";
-      if (flightTools.has(built.fieldTool)) return "Hold Up to fly · Release to coast";
-      if (highTools.has(built.fieldTool)) return hints[built.fieldTool] + " · Launch from solid ground";
+    if (scene.terrain.landscape) {
+      const control = touchScreen ? "Use" : keyHint("action");
+      if (built.climbingChalk || (built.fieldTool && gripTools.has(built.fieldTool)) ||
+          (rigs.includes(built.name) && !firesLine(built.name)))
+        return "No wall climbing · Choose a flight kit";
+      if (built.fieldTool && highTools.has(built.fieldTool))
+        return flightTools.has(built.fieldTool) ? "Hold " + control + " to fly · Release to coast" :
+          "Press " + control + " on the ground to launch";
+      if (firesLine(built.name)) return "Face a cliff · Stop and press " + control + " to fire";
     }
-    if (scene.terrain.landscape && rigs.includes(built.name) && !firesLine(built.name))
-      return "Hold Up against a cliff, tree or building to climb";
-    if (scene.terrain.landscape && firesLine(built.name)) return "Face a cliff · Stop and press Up to fire";
     if (built.climbingChalk) return "One pickup, one climb · Hold Up against a wall or pier";
     if (built.fieldTool) {
       const usage = highTools.has(built.fieldTool)
@@ -3651,6 +3652,7 @@ export async function play(options: PartyOptions = {}) {
           nextCargo = false,
           nextDevice = false,
           use = false,
+          fly = false,
           up = false,
           down = false;
         const racer = scene.racers[s.i];
@@ -3664,13 +3666,14 @@ export async function play(options: PartyOptions = {}) {
           up = !!(mask & 4);
           down = !!(mask & 8) && !(mask & jumpButton);
           use = !!(mask & 16);
+          fly = use && !!scene.terrain.landscape && !racer.mode && !racer.target;
           take = !!(mask & 32);
           nextCargo = !!(mask & 64);
           nextDevice = !!(mask & (128 | previousDevice));
         } else if (cpuTyping) {
           // Keep controls neutral until the draft is submitted.
         } else if (s.control === "CPU" && scene.terrain.landscape) {
-          ({ direction, up, down, use, take, nextDevice } = landscapeMove(scene, s.i, s, ticks));
+          ({ direction, up, down, use, fly, take, nextDevice } = landscapeMove(scene, s.i, s, ticks));
         } else if (s.control === "CPU" && mill.phase) {
           down = mill.phase === "drop";
           direction = mill.direction;
@@ -3835,6 +3838,7 @@ export async function play(options: PartyOptions = {}) {
         const button = !!(mask & jumpButton);
         const move = {
           cpuTyping,
+          fly,
           vertical,
           nextCargo: actionEdge(nextCargo, s.nextCargo),
           nextDevice: actionEdge(nextDevice, s.nextDevice),
