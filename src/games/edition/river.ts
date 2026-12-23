@@ -2735,7 +2735,11 @@ export function river(
     const dx = Math.cos(heading),
       dy = Math.sin(heading);
     const origin = source.body.translation();
-    const streams = (source.streams ??= []);
+    let streams = source.streams;
+    if (streams == null) {
+      streams = [];
+      source.streams = streams;
+    }
     const targets = new Map<R.RigidBody, number>();
     for (let i = 0; i < count; i++) {
       const cross = side(i);
@@ -4394,17 +4398,17 @@ export function river(
       if (item && manualSprayer(item)) {
         const course = crossings[i].includes(item) ? crossings[i] : props;
         const target = reachableFire(item, course);
-        if (item.spent || (target?.art === "hearth" && busy(target))) return;
-        if (!target && !sprayLandscape(item, course, true)) return;
+        if (item.spent || (target?.art === "hearth" && busy(target))) return undefined;
+        if (!target && !sprayLandscape(item, course, true)) return undefined;
         item.spent = true;
         fired.add(item);
-        if (!target) return;
+        if (!target) return undefined;
         showSpray(item, target);
         if (target.art === "hearth") return target;
         const users = sprays.get(target) ?? [];
         users.push("P" + (i + 1));
         sprays.set(target, users);
-        return;
+        return undefined;
       }
       return item?.trigger === "device" && !racers[i].mode && modeFor(item) ? undefined : item;
     });
@@ -4439,20 +4443,21 @@ export function river(
     // allowing several independent lines to share a solid anchor.
     const ties = racers.map((r, i) => {
       const source = sources[i], target = r.target;
-      if (!source || r.finished || !inputs[i].use || r.cargo?.item !== source) return;
+      if (!source || r.finished || !inputs[i].use || r.cargo?.item !== source) return undefined;
       if (!target && !inputs[i].requestedDevice && r.tieGround) {
         const at = groundContact(r, source);
         if (at && Math.hypot(at.x - r.tieGround.x, at.y - r.tieGround.y) <= actionReach) {
-          const body = terrainAnchor ??= world.createRigidBody(R.RigidBodyDesc.fixed());
+          terrainAnchor ??= world.createRigidBody(R.RigidBodyDesc.fixed());
+          const body = terrainAnchor;
           const action = source.binding ? "tied the free end" : "tied one end";
           if (tie(world, source, { body, local: at }, () => releaseCargo(r)))
             notices.push("P" + (i + 1) + " " + action + " here");
-          return;
+          return undefined;
         }
       }
       if (!target || !Number.isFinite(tieDistance(r, source, target))) {
         notices.push("P" + (i + 1) + " needs a nearby solid target");
-        return;
+        return undefined;
       }
       return { source, target, r, i, label: attachmentLabel(source, target) };
     });
@@ -4920,7 +4925,7 @@ export function river(
         const i = racers.findIndex((r) => r.mode?.item === p);
         const pilot = racers[i];
         const owner = pilot ? i : crossings.findIndex((list) => list.includes(p));
-        if (racers.some((r) => r.cargo?.item === p)) return;
+        if (racers.some((r) => r.cargo?.item === p)) return undefined;
         const v = p.body.linvel(),
           pos = p.body.translation();
         const contacts = [...props, ...(crossings[owner] ?? [])].filter(
