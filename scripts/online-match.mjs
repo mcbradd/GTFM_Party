@@ -1,10 +1,14 @@
 import assert from "node:assert/strict";
 import { appendFileSync } from "node:fs";
 import { createServer } from "vite";
+
+// Preserve module initialization order.
+
 import { chromium } from "playwright";
 import { terrainReceipt } from "../src/games/edition/courseInspector.ts";
 import {
-  currentCourseGeneration, bank,
+  bank,
+  currentCourseGeneration,
   gap,
   generateTerrain,
   isCourseProfile,
@@ -42,7 +46,8 @@ const server = await createServer({
   appType: "custom",
   server: { host: "127.0.0.1", port: 0, hmr: false, watch: null },
 });
-const { cpuCourse } = await server.ssrLoadModule("/src/games/edition/cpuCourses.ts")
+const { cpuCourse } = await server
+  .ssrLoadModule("/src/games/edition/cpuCourses.ts")
   .finally(() => server.close());
 const browser = await chromium.launch({
   args: [
@@ -65,7 +70,7 @@ async function buildCrossing(p, phrase, selection) {
       assert.equal(await input.inputValue(), phrase, "A field tap must not spend a build");
       await build.tap();
     } else {
-      for (let k = 0; k < 10 && await option.getAttribute("aria-selected") !== "true"; k++)
+      for (let k = 0; k < 10 && (await option.getAttribute("aria-selected")) !== "true"; k++)
         await input.press("ArrowDown");
       assert.equal(await option.getAttribute("aria-selected"), "true");
       await build.click();
@@ -92,7 +97,14 @@ async function buildCrossing(p, phrase, selection) {
 }
 
 const starts = ["equip wheel", "equip sail", "equip bike", "equip skis", "equip shoe", "equip car"];
-const gear = ["equip paddle", "equip swimsuit", "equip boat", "equip board", "equip mask", "equip tube"];
+const gear = [
+  "equip paddle",
+  "equip swimsuit",
+  "equip boat",
+  "equip board",
+  "equip mask",
+  "equip tube",
+];
 const kits = flightKits.map((word) => `equip ${word}`);
 
 async function blocked(p, phrase, messages) {
@@ -100,7 +112,8 @@ async function blocked(p, phrase, messages) {
   await input.fill(phrase);
   await input.press("Enter");
   const status = p.locator("[role=status]");
-  for (const message of messages) await status.filter({ hasText: message }).waitFor({ timeout: 3000 });
+  for (const message of messages)
+    await status.filter({ hasText: message }).waitFor({ timeout: 3000 });
   assert.equal(await input.inputValue(), phrase);
   await input.fill("");
   await input.blur();
@@ -123,7 +136,7 @@ async function client(_, index) {
       },
     });
   });
-  const bundle = page.waitForResponse(r => /\/assets\/party-[\w-]+\.js$/.test(r.url()));
+  const bundle = page.waitForResponse((r) => /\/assets\/party-[\w-]+\.js$/.test(r.url()));
   await page.goto(site.href);
   assert((await (await bundle).text()).includes(sha), "Stale game code on device " + (index + 1));
   return page;
@@ -155,10 +168,13 @@ function agree(values, message) {
 // returns. All six must advance into the race without any host input.
 async function inspectStart(all, round, draws) {
   const ids = await all(async (p) => {
-    await p.waitForFunction((n) =>
-      document.querySelector("header strong").textContent === "Round " + n + "/6" &&
-      /^↑ \d+s$/.test(document.querySelector("time").textContent),
-      round, { timeout: 12000 });
+    await p.waitForFunction(
+      (n) =>
+        document.querySelector("header strong").textContent === "Round " + n + "/6" &&
+        /^↑ \d+s$/.test(document.querySelector("time").textContent),
+      round,
+      { timeout: 12000 },
+    );
     assert.equal(await p.locator("#go").isVisible(), false);
     assert.equal(await p.getByLabel("Course piece", { exact: true }).isVisible(), false);
     assert.equal(await p.locator("#endRace").isVisible(), false);
@@ -176,20 +192,33 @@ async function inspectStart(all, round, draws) {
 }
 
 function verifyClock(labels, first, expired) {
-  const up = labels.filter(label => label.startsWith("↑"));
-  const down = labels.filter(label => label.startsWith("↓"));
-  const times = parts => parts.map(label => parseInt(label.slice(2), 10));
+  const up = labels.filter((label) => label.startsWith("↑"));
+  const down = labels.filter((label) => label.startsWith("↓"));
+  const times = (parts) => parts.map((label) => parseInt(label.slice(2), 10));
   const rising = times(up);
   const falling = times(down);
   const trace = labels.join(", ");
-  assert.ok(labels.some(label => label.startsWith("Ready ")), trace);
-  assert.deepEqual(labels.filter(label => /^[↑↓]/.test(label)), [...up, ...down], trace);
+  assert.ok(
+    labels.some((label) => label.startsWith("Ready ")),
+    trace,
+  );
+  assert.deepEqual(
+    labels.filter((label) => /^[↑↓]/.test(label)),
+    [...up, ...down],
+    trace,
+  );
   assert.ok(rising.length > 1 && rising[0] <= 1, trace);
-  assert.ok(rising.every((t, i) => !i || t > rising[i - 1]), trace);
+  assert.ok(
+    rising.every((t, i) => !i || t > rising[i - 1]),
+    trace,
+  );
   assert.ok(Math.abs(rising.at(-1) - first) <= 1.5, trace);
   if (expired || down.length) {
     assert.ok(Math.abs(falling[0] - first) <= 1, trace);
-    assert.ok(falling.every((t, i) => !i || t < falling[i - 1]), trace);
+    assert.ok(
+      falling.every((t, i) => !i || t < falling[i - 1]),
+      trace,
+    );
   }
   if (expired) assert.ok(falling.at(-1) <= 1, trace);
 }
@@ -218,21 +247,29 @@ function holdResults() {
 
 async function connectRoom(creatorOnly) {
   const pages = await Promise.all(kits.map(client));
-  await Promise.all(pages.map(p => p.evaluate(() => {
-    window.clockLabels = [];
-    new MutationObserver(() => {
-      const label = document.querySelector("time")?.textContent;
-      if (label && window.clockLabels.at(-1) !== label) window.clockLabels.push(label);
-    }).observe(document.body, { childList: true, characterData: true, subtree: true });
-  })));
+  await Promise.all(
+    pages.map((p) =>
+      p.evaluate(() => {
+        window.clockLabels = [];
+        new MutationObserver(() => {
+          const label = document.querySelector("time")?.textContent;
+          if (label && window.clockLabels.at(-1) !== label) window.clockLabels.push(label);
+        }).observe(document.body, { childList: true, characterData: true, subtree: true });
+      }),
+    ),
+  );
   // Alternate guest presentation without changing the room protocol or clock.
   if (product === "GTFM_Party") {
-    await Promise.all(pages.filter((_, i) => i % 2).map(async (p) => {
-      await p.click("#homeSettings");
-      await p.locator("#displaySettings [name=presentation]").selectOption("Chibinauts");
-      await p.getByRole("button", { name: "Apply", exact: true }).click();
-      assert.equal(await p.locator("html").getAttribute("data-presentation"), "Chibinauts");
-    }));
+    await Promise.all(
+      pages
+        .filter((_, i) => i % 2)
+        .map(async (p) => {
+          await p.click("#homeSettings");
+          await p.locator("#displaySettings [name=presentation]").selectOption("Chibinauts");
+          await p.getByRole("button", { name: "Apply", exact: true }).click();
+          assert.equal(await p.locator("html").getAttribute("data-presentation"), "Chibinauts");
+        }),
+    );
   }
   const host = pages[0];
   const sharing = host.getByLabel("Items built by racers");
@@ -300,7 +337,15 @@ try {
     await blocked(p, "fire hose", ["Pip has already created the Pump"]);
     await blocked(p, "amphibious crate", ["Pearl has already created the Speedboat"]);
   });
-  for (const alias of ["rope gun", "grappling gun", "grapnel", "harpoon gun", "equip gloves", "climbing rope", "fixed rope ladder"])
+  for (const alias of [
+    "rope gun",
+    "grappling gun",
+    "grapnel",
+    "harpoon gun",
+    "equip gloves",
+    "climbing rope",
+    "fixed rope ladder",
+  ])
     await blocked(shared.seats[3], alias, ["Snip has already created the Climbing rope"]);
   // Exercise both the host and a guest beyond the CPU planning budget.
   await shared.host.keyboard.down("a");
@@ -313,10 +358,22 @@ try {
   for (const phrase of ["bucket", "nail", "screw", "hinge", "latch"])
     await buildCrossing(shared.host, phrase, phrase === "bucket" ? "tap" : undefined);
   await blocked(shared.seats[5], "latch", ["Pip has already created the Latch"]);
-  for (const phrase of ["ingot", "bolt", "staple", "washer", "rivet", "tape", "doubloon", "opal", "medal", "trophy"])
+  for (const phrase of [
+    "ingot",
+    "bolt",
+    "staple",
+    "washer",
+    "rivet",
+    "tape",
+    "doubloon",
+    "opal",
+    "medal",
+    "trophy",
+  ])
     await buildCrossing(shared.seats[5], phrase, phrase === "trophy" ? "highlight" : undefined);
   await blocked(shared.host, "trophy", ["Mallow has already created the Trophy"]);
-  for (const seat of [0, 5]) assert.match(await shared.seats[seat].innerText("#raceGoal"), /Made 10\b/);
+  for (const seat of [0, 5])
+    assert.match(await shared.seats[seat].innerText("#raceGoal"), /Made 10\b/);
   console.log("Host and guest each built ten items. Their last claims agreed across devices.");
   console.log("All six seats blocked repeated builds, sprayers, fan variants and amphibious craft");
   console.log("Verified tether, climbing glove and bike exclusions");
@@ -350,7 +407,10 @@ try {
         // Leave one unfinished seat for a real expiry, with no manual stop.
         await buildCrossing(p, "blue flying car");
         await blocked(p, "large cars", ["Mallow has already created the Car"]);
-        await blocked(p, "blue flying truck", ["Mallow has already used Blue", "Mallow has already used Flying"]);
+        await blocked(p, "blue flying truck", [
+          "Mallow has already used Blue",
+          "Mallow has already used Flying",
+        ]);
         return;
       }
       for (const phrase of [starts[j], gear[j], kits[j]]) await buildCrossing(p, phrase);
@@ -371,7 +431,9 @@ try {
         while (Date.now() < deadline) {
           const label = await p.evaluate(() =>
             document.querySelector("#courseName").getClientRects().length
-              ? null : document.querySelector("#raceGoal").innerText);
+              ? null
+              : document.querySelector("#raceGoal").innerText,
+          );
           if (label === null) break;
           goal = label;
           const count = Number(goal.match(/Used (\d)\/3/)?.[1]);
@@ -389,7 +451,7 @@ try {
         if (drive.flew) powered.add(j);
         return { solved, flew: drive.flew };
       } catch (e) {
-        console.error("seed", field.seed, "P" + (j+1), goal, await p.innerText("section"));
+        console.error("seed", field.seed, "P" + (j + 1), goal, await p.innerText("section"));
         throw e;
       } finally {
         await drive.release();
@@ -409,7 +471,7 @@ try {
       });
       assert(await host.locator("#go").isDisabled());
       await seats[5].evaluate(() => window.releaseResult());
-      await all(p => p.locator("p[role=status]").filter({ hasText: "Settled" }).waitFor());
+      await all((p) => p.locator("p[role=status]").filter({ hasText: "Settled" }).waitFor());
       assert(await host.locator("#go").isEnabled());
       console.log("G04c", round, "six clients settled after P6 confirmed");
     }
@@ -447,7 +509,9 @@ try {
       assert.doesNotMatch(card, /★|total|points/i);
       return card.replace(/^P\d\s*(?:#\d )?/, "");
     });
-    const times = outcomes.map((outcome) => outcome.startsWith("Missed") ? Infinity : parseFloat(outcome));
+    const times = outcomes.map((outcome) =>
+      outcome.startsWith("Missed") ? Infinity : parseFloat(outcome),
+    );
     const first = Math.min(...times);
     assert.ok(first > 0 && Number.isFinite(first), cards.join(" "));
     if (sitOut !== -1) assert.equal(times[sitOut], Infinity);
@@ -456,7 +520,7 @@ try {
       assert.ok(t <= 2 * first + 0.001, "Outside the first finisher's window");
       assert.ok(progress[j].flew, `P${j + 1} finished without personal flight`);
       assert.equal(progress[j].solved, 3, "Missing personal uses for P" + (j + 1));
-      const rank = 1 + times.filter(other => other < t).length;
+      const rank = 1 + times.filter((other) => other < t).length;
       assert.ok(cards[j].includes("#" + rank + " "), cards[j]);
     });
     await all(async (p) => {
@@ -472,11 +536,17 @@ try {
     if (round < 6) await host.click("#go");
   }
   assert.equal(powered.size, 6, "Every seat must operate its own powered flight kit");
-  assert.ok(draws.some((seed, i) => seed !== draws[0] + i), "Sequential seeds: " + draws);
+  assert.ok(
+    draws.some((seed, i) => seed !== draws[0] + i),
+    "Sequential seeds: " + draws,
+  );
   const report = agree(await all((p) => copy(p, "Copy match")), "Export disagreement");
   assert.ok(report.startsWith(product + " " + sha.slice(0, 7) + " · Online · Finish times"));
   assert.doesNotMatch(report, /Total|Maker|★|points/i);
-  assert.deepEqual(report.split("\n").filter(line => /^\| \d /.test(line)), records);
+  assert.deepEqual(
+    report.split("\n").filter((line) => /^\| \d /.test(line)),
+    records,
+  );
   await host.getByRole("button", { name: "Rematch" }).click();
   const rematch = await inspectStart(all, 1, draws);
   assert.equal(rematch.seed, announced, "Rematch must use the seed from the final results");
@@ -490,8 +560,14 @@ try {
     await replay.locator("[role=status]").filter({ hasText: "Shared course." }).waitFor();
     const saved = await copy(replay, "Copy course");
     assert.equal(new URL(saved).hash, firstCourse, "Cross-product replay changed the course");
-    assert.equal(await readTerrain(replay), firstTerrain, "Cross-product replay changed the terrain");
-    console.log("Reopened and re-exported the same course at " + peerSite.origin + peerSite.pathname);
+    assert.equal(
+      await readTerrain(replay),
+      firstTerrain,
+      "Cross-product replay changed the terrain",
+    );
+    console.log(
+      "Reopened and re-exported the same course at " + peerSite.origin + peerSite.pathname,
+    );
     await replay.close();
   }
   assert.deepEqual(errors, []);
@@ -503,7 +579,9 @@ try {
         sha +
         "\n\n" +
         report +
-        "\n\nAll six devices agreed on the generated fields, including five guests with different seed locks. The six races and first rematch drew " + draws.join(", ") + "." +
+        "\n\nAll six devices agreed on the generated fields, including five guests with different seed locks. The six races and first rematch drew " +
+        draws.join(", ") +
+        "." +
         "\n\nEvery finisher used three personal creations. The clock counted up until the first finish and counted down to expiry with P6 deliberately unfinished in round six. All clients agreed on results, courses and the rematch.",
     );
 } finally {

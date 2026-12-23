@@ -9,8 +9,7 @@ const server = await createServer({
   appType: "custom",
 });
 try {
-  const load = (name) =>
-    server.ssrLoadModule("/src/games/edition/" + name + ".ts");
+  const load = (name) => server.ssrLoadModule("/src/games/edition/" + name + ".ts");
   const { frequency } = await load("raceChoices");
   const { creationWords } = await load("words");
   const { crossingPiece } = await load("river");
@@ -49,7 +48,8 @@ try {
       effects = {},
       wins = {},
       actionUsers = {};
-    const itineraries = {}, seatWins = {};
+    const itineraries = {},
+      seatWins = {};
     let conflicts = 0,
       finishes = 0,
       seconds = 0;
@@ -57,7 +57,7 @@ try {
       assert.equal(game.racers.length, 6);
       seconds += Math.max(...game.racers.map((p) => p.finish ?? 7200)) / 120;
       if (game.draws?.[0]?.tick !== undefined)
-        assert.equal(new Set(game.draws.filter(d => d.tick === 0).map(d => d.seat)).size, 6);
+        assert.equal(new Set(game.draws.filter((d) => d.tick === 0).map((d) => d.seat)).size, 6);
       const spent = new Set();
       for (const { eligible, phrase } of game.draws ?? []) {
         assert(eligible.includes(phrase));
@@ -68,13 +68,13 @@ try {
         }
       }
       const best = Math.min(...game.racers.map((p) => p.finish ?? Infinity));
-      if (game.racers.every(r => r.route)) {
+      if (game.racers.every((r) => r.route)) {
         for (const racer of game.racers) {
           assert.equal(racer.route.length, 7);
           assert(racer.route.every(Boolean));
         }
         // Exclude the first launch to measure divergence after single-use gear.
-        add(itineraries, new Set(game.racers.map(r => r.route.slice(1).join("/"))).size);
+        add(itineraries, new Set(game.racers.map((r) => r.route.slice(1).join("/"))).size);
       }
       for (const [seat, racer] of game.racers.entries()) {
         if (racer.finish === best) add(seatWins, seat + 1);
@@ -116,11 +116,7 @@ try {
     console.log(tag, summary, effects, wins);
     writeFileSync(
       dir + "/summary.json",
-      JSON.stringify(
-        { summary, built, used, effects, wins, expected, flat, actionUsers },
-        null,
-        2,
-      ),
+      JSON.stringify({ summary, built, used, effects, wins, expected, flat, actionUsers }, null, 2),
     );
     if (process.env.STRICT) {
       assert.equal(conflicts, 0);

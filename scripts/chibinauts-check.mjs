@@ -289,7 +289,10 @@ try {
   await page.getByRole("button", { name: "Try a log" }).click();
   await page.getByRole("button", { name: "Try a cork" }).click();
   await page.getByRole("link", { name: "Main menu", exact: true }).click();
-  assert.equal(await page.getByLabel("Atlas route").locator("option:checked").textContent(), "Automatic");
+  assert.equal(
+    await page.getByLabel("Atlas route").locator("option:checked").textContent(),
+    "Automatic",
+  );
   await page.locator("#devPanel summary").click();
   const panel = page.locator("#devPanel");
   await panel.getByLabel("Map seed", { exact: true }).waitFor();
@@ -346,16 +349,25 @@ try {
   await first.click();
   await save.waitFor();
   await page.locator("#go").click();
-  await page.locator("header strong").filter({ hasText: /^Round 1\/6$/ }).waitFor();
+  await page
+    .locator("header strong")
+    .filter({ hasText: /^Round 1\/6$/ })
+    .waitFor();
   await page.getByLabel("Your crossing").waitFor();
-  await page.locator("time").filter({hasText: /^Untimed$/}).waitFor();
+  await page
+    .locator("time")
+    .filter({ hasText: /^Untimed$/ })
+    .waitFor();
   const rewind = page.getByRole("button", { name: "Rewind scene", exact: true });
   await rewind.waitFor();
   assert.equal(await page.locator("#courseName").isVisible(), false);
   await rewind.click();
   await save.waitFor();
   assert.deepEqual(layout(new URL(page.url()).hash), starting);
-  assert.equal(await page.evaluate(() => Object.keys(localStorage).filter(k => k.includes(".proof")).length), 0);
+  assert.equal(
+    await page.evaluate(() => Object.keys(localStorage).filter((k) => k.includes(".proof")).length),
+    0,
+  );
 
   await page.goto(new URL("?library=studio", site).href);
   const downloadEvent = page.waitForEvent("download");
@@ -395,12 +407,12 @@ try {
     .getByRole("combobox", { name: "Atlas route" })
     .selectOption({ label: "The Night Exchange" });
   await page.getByRole("button", { name: "Solo", exact: true }).click();
-  await page.locator("time").filter({hasText: /^↑/}).waitFor();
+  await page.locator("time").filter({ hasText: /^↑/ }).waitFor();
   assert.equal(await page.innerText("#inspectTerrain"), "Seed 1008");
   assert.equal(await page.getByRole("button", { name: "Rewind scene" }).count(), 0);
   await page.goto(site.href);
   await page.getByLabel("Atlas route").selectOption({ label: "The Night Exchange" });
-  await page.getByRole("link", {name:"Studio", exact:true}).click();
+  await page.getByRole("link", { name: "Studio", exact: true }).click();
   const supplies = page.getByRole("combobox", { name: "Atlas supplies" });
   await supplies.waitFor();
   await supplies.selectOption({ label: "lamp" });

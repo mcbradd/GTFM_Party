@@ -1,21 +1,34 @@
 // Instrument the production Demo at build time. Never ship the diagnostic clock.
 import { build, preview } from "vite";
+
+// Preserve module initialization order.
+
 import { chromium } from "playwright";
-import { writeFileSync, appendFileSync, mkdirSync } from "node:fs";
+
+// Preserve module initialization order.
+
+import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
+
+// Preserve module initialization order.
+
 import assert from "node:assert/strict";
-import { generateTerrain, bank, gap } from "../src/games/edition/terrain.ts";
+import { bank, gap, generateTerrain } from "../src/games/edition/terrain.ts";
 import { controlMapDraw, observeTyping } from "./race-sample/typing.ts";
+
 // PHOTO_PROOF=1 node scripts/race-sample.mjs photo-1
 // Reproduce six fixed maps starting at 294336 for Photo 1. The instrumented
 // sampler controls map draws separately from the room's CPU typing seed.
 // LEGACY_PHOTO=1 additionally selects the old versioned geometry in this diagnostic bundle only.
 const legacyPhoto = process.env.LEGACY_PHOTO === "1";
 const photoProof = legacyPhoto || process.env.PHOTO_PROOF === "1";
-const [tag = "sample", countArg = photoProof ? "6" : "100", startArg = "0"] =
-  process.argv.slice(2);
+const [tag = "sample", countArg = photoProof ? "6" : "100", startArg = "0"] = process.argv.slice(2);
 const count = Number(countArg),
   start = Number(startArg);
-const roomSeed = process.env.ROOM_SEED ? Number(process.env.ROOM_SEED) : photoProof ? 49056 : undefined;
+const roomSeed = process.env.ROOM_SEED
+  ? Number(process.env.ROOM_SEED)
+  : photoProof
+    ? 49056
+    : undefined;
 if (photoProof) assert.equal(count, 6, "Photo 1 needs six rounds");
 
 function checkPhotoRound({ seed, roundIndex, refusal, racers, generation, draws, ticks }, round) {
@@ -24,12 +37,12 @@ function checkPhotoRound({ seed, roundIndex, refusal, racers, generation, draws,
   assert.equal(racers.length, 6);
   assert.equal(generation, legacyPhoto ? 10 : 11);
   const terrain = generateTerrain(seed, bank, gap, undefined, true, generation);
-  const tiers = terrain.shelves.filter(s => s.kind === "viaduct" || s.kind === "mill").length;
+  const tiers = terrain.shelves.filter((s) => s.kind === "viaduct" || s.kind === "mill").length;
   assert.ok(refusal?.rejected, "Did not exercise P1's rejected duplicate");
-  const finishes = racers.map(r => r.finish).filter(t => t !== null);
+  const finishes = racers.map((r) => r.finish).filter((t) => t !== null);
   assert.ok(finishes.length, "No viable finisher on " + seed);
   const deadline = 2 * Math.min(...finishes);
-  assert.ok(finishes.every(t => t <= deadline));
+  assert.ok(finishes.every((t) => t <= deadline));
   assert.equal(ticks, finishes.length === 6 ? Math.max(...finishes) : deadline);
   for (const [seat, r] of racers.entries()) {
     const who = "Map " + seed + " P" + (seat + 1);
@@ -41,34 +54,74 @@ function checkPhotoRound({ seed, roundIndex, refusal, racers, generation, draws,
     assert.ok(new Set(r.personal).size >= 3, who + " needs three distinct personal uses");
     if (!legacyPhoto) {
       const { finish, start } = terrain.landscape;
-      assert.ok(draws.filter(d => d.seat === seat && d.due > d.tick).length >= 3, who + " missing draft time");
-      assert.ok(r.start[0] >= start.x && r.start[0] < start.x + start.width &&
-        Math.abs(r.start[1] + 24 - start.y) < 4, who + " bad start");
+      assert.ok(
+        draws.filter((d) => d.seat === seat && d.due > d.tick).length >= 3,
+        who + " missing draft time",
+      );
+      assert.ok(
+        r.start[0] >= start.x &&
+          r.start[0] < start.x + start.width &&
+          Math.abs(r.start[1] + 24 - start.y) < 4,
+        who + " bad start",
+      );
       assert.deepEqual(r.start, racers[0].start, who + " unequal start");
-      assert.ok(r.end[0] >= finish.x && r.end[0] <= finish.x + finish.width &&
-        Math.abs(r.end[1] + 24 - finish.y) < 55, who + " missed the finish platform");
+      assert.ok(
+        r.end[0] >= finish.x &&
+          r.end[0] <= finish.x + finish.width &&
+          Math.abs(r.end[1] + 24 - finish.y) < 55,
+        who + " missed the finish platform",
+      );
       assert.ok(r.climbed > 150 && r.fell > 150, who + " no vertical travel");
       assert.ok(r.objectives, who + " incomplete course objective");
-      assert.deepEqual(r.solved, terrain.landscape.challenges.map(c => c.kind), who + " missed an obstacle");
+      assert.deepEqual(
+        r.solved,
+        terrain.landscape.challenges.map((c) => c.kind),
+        who + " missed an obstacle",
+      );
       continue;
     }
     assert.equal(r.route.length, tiers, who + " incomplete ascent");
     assert.ok(r.route.every(Boolean), who + " missing physical route evidence");
-    assert.ok(r.launches.some(l => l.action === r.route[0]), who + " unverified first launch");
+    assert.ok(
+      r.launches.some((l) => l.action === r.route[0]),
+      who + " unverified first launch",
+    );
   }
   if (!legacyPhoto) {
-    console.log(seed, finishes.length, "finishes from", racers[0].start, "to", racers.find(r => r.finish).end,
-      "at ticks", racers.map(r => r.finish).join("/"), "P1 duplicate rejected");
+    console.log(
+      seed,
+      finishes.length,
+      "finishes from",
+      racers[0].start,
+      "to",
+      racers.find((r) => r.finish).end,
+      "at ticks",
+      racers.map((r) => r.finish).join("/"),
+      "P1 duplicate rejected",
+    );
     return;
   }
-  const grips = racers.flatMap(r => r.launches).filter(l => l.action === "climb");
+  const grips = racers.flatMap((r) => r.launches).filter((l) => l.action === "climb");
   assert.ok(grips.length <= 1, "More than one grip launch on " + seed);
-  const paths = racers.map(r => r.route.slice(1));
-  const variety = new Set(paths.map(path => path.join("/"))).size;
-  assert.ok(variety >= 2 && paths[0].some((_, tier) =>
-    paths.some(path => path[tier] === "stone") && paths.some(path => path[tier] === "timber")),
-    "No split between stone and timber landings on " + seed);
-  console.log(seed, "6 finishes,", variety, "upper routes,", grips.length, "grip launches, P1 duplicate rejected");
+  const paths = racers.map((r) => r.route.slice(1));
+  const variety = new Set(paths.map((path) => path.join("/"))).size;
+  assert.ok(
+    variety >= 2 &&
+      paths[0].some(
+        (_, tier) =>
+          paths.some((path) => path[tier] === "stone") &&
+          paths.some((path) => path[tier] === "timber"),
+      ),
+    "No split between stone and timber landings on " + seed,
+  );
+  console.log(
+    seed,
+    "6 finishes,",
+    variety,
+    "upper routes,",
+    grips.length,
+    "grip launches, P1 duplicate rejected",
+  );
 }
 
 const dir = "test-results/races/" + tag;
@@ -91,25 +144,32 @@ await build({
           return inject(s, "currentCourseGeneration = 11", "currentCourseGeneration = 10");
         if (id.endsWith("/mapSeed.ts")) return controlMapDraw(s);
         if (id.endsWith("/raceRoom.ts"))
+          return inject(s, "Math.floor(Math.random() * 65536)", "globalThis.sampleSeed");
+        if (legacyPhoto && id.endsWith("/edition/river.ts"))
           return inject(
             s,
-            "Math.floor(Math.random() * 65536)",
-            "globalThis.sampleSeed",
-          );
-        if (legacyPhoto && id.endsWith("/edition/river.ts"))
-          return inject(s, "r.rested = landing?.y ?? bank;", `
+            "r.rested = landing?.y ?? bank;",
+            `
             r.sampleLanding = landing;
-            r.rested = landing?.y ?? bank;`);
+            r.rested = landing?.y ?? bank;`,
+          );
         if (!id.endsWith("/edition/party.ts")) return;
         if (photoProof) {
           // Force a real duplicate through the host, once per course. Neither an
           // ignored packet nor a silent grant is evidence of a rejected request.
-          s = inject(s, "else if (seat === room.seat) buildReply(false);", `
+          s = inject(
+            s,
+            "else if (seat === room.seat) buildReply(false);",
+            `
             else if (seat === room.seat) {
               if (scene.testingRejection) scene.refusal.rejected = true;
               buildReply(false);
-            }`);
-          s = inject(s, 'receive(s.i, ["buildCrossing", turn(), draft.phrase]);', `
+            }`,
+          );
+          s = inject(
+            s,
+            'receive(s.i, ["buildCrossing", turn(), draft.phrase]);',
+            `
             receive(s.i, ["buildCrossing", turn(), draft.phrase]);
             if (demo && s.i === 0 && own.length > count && !scene.refusal) {
               const before = status.textContent;
@@ -119,7 +179,8 @@ await build({
               scene.testingRejection = false;
               if (!scene.refusal.rejected || own.length !== count + 1 || status.textContent !== before)
                 throw Error("P1 duplicate must be refused privately at " + ticks);
-            }`);
+            }`,
+          );
         }
         s = inject(
           s,
@@ -168,12 +229,16 @@ await build({
           const timing = typingTime(`,
         );
         s = observeTyping(s);
-        s = inject(s, "        s.nextCargo = nextCargo;", `
+        s = inject(
+          s,
+          "        s.nextCargo = nextCargo;",
+          `
           const origin = racer.body.translation();
           racer.origin ??= [origin.x,origin.y];
           racer.lastY = origin.y;
           if (racer.typing && (move.direction || move.vertical || move.jump || move.use || move.take)) throw Error("Input while typing");
-          s.nextCargo = nextCargo;`);
+          s.nextCargo = nextCargo;`,
+        );
         s = inject(
           s,
           "function endRound() {",
@@ -278,10 +343,7 @@ async function match(seed, n, realtime = false) {
     });
     await page.goto(new URL("?online", srv.resolvedUrls.local[0]).href);
     await page.click("#demo", { noWaitAfter: true });
-    const timer = setTimeout(
-      () => page.close(),
-      (realtime ? 75000 : 12000) * n,
-    );
+    const timer = setTimeout(() => page.close(), (realtime ? 75000 : 12000) * n);
     try {
       await done;
     } finally {
@@ -304,15 +366,20 @@ try {
           roomSeed ?? ((start + offset / 6) * 3797) % 65536,
           Math.min(6, count - offset),
         );
-        appendFileSync(
-          log,
-          rows.map((r) => JSON.stringify(r)).join("\n") + "\n",
-        );
+        appendFileSync(log, rows.map((r) => JSON.stringify(r)).join("\n") + "\n");
         if (photoProof) {
           rows.forEach(checkPhotoRound);
-          if (legacyPhoto && roomSeed === 49056) assert.ok(rows.some(row => row.racers.some(r =>
-            r.launches.some(l => l.action === "climb") && r.used.includes("climbing chalk"))),
-            "Exercise a real chalk climb in the reproduced match");
+          if (legacyPhoto && roomSeed === 49056)
+            assert.ok(
+              rows.some((row) =>
+                row.racers.some(
+                  (r) =>
+                    r.launches.some((l) => l.action === "climb") &&
+                    r.used.includes("climbing chalk"),
+                ),
+              ),
+              "Exercise a real chalk climb in the reproduced match",
+            );
         }
         console.log(
           offset,
@@ -325,10 +392,7 @@ try {
   if (process.env.PARITY) {
     const seed = roomSeed ?? (start * 3797) % 65536;
     const n = Math.min(count, Number(process.env.PARITY));
-    const [regular, fast] = await Promise.all([
-      match(seed, n, true),
-      match(seed, n),
-    ]);
+    const [regular, fast] = await Promise.all([match(seed, n, true), match(seed, n)]);
     writeFileSync(dir + "/parity.json", JSON.stringify({ regular, fast }));
     assert.deepEqual(regular, fast);
     console.log("Matched real-time replay");
