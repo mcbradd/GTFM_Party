@@ -303,7 +303,7 @@ For DIR-04 join frame time, displayed support sample, contact phase, generation,
 | Actions per courier | What to catch between poses |
 | --- | --- |
 | 1–6 · start, reverse, stop, buffered jump, short hop, full arc | First push and last plant on the correct support. Compare the buffered press with the actual launch. |
-| 7–12 · edge grace, lost footing, overhead strike, light landing, heavy landing, sliding landing | A reach without a false grip. Separate the head strike from a completed leap and skid from drift. |
+| 7–12 · edge departure, lost footing, overhead strike, light landing, heavy landing, sliding landing | A reach without a false grip. Separate the head strike from a completed leap and skid from drift. |
 | 13–18 · moving-deck landing, incline, rotating support, swing, buoyant ride, dive | Boot and shadow move with the surface until release. An actual water crossing changes the trim. |
 | 19–24 · flight, escape, interrupted reach, soaked burdened ride, mounting, handover | Use a legal flying support. Preserve a canceled hand, weight-bearing side and the exact instant of transfer. |
 

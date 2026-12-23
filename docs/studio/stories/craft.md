@@ -13,7 +13,7 @@ I can change the crossing for everyone and still recognize my own action.
 | ID | Wave | Owner/paths | Depends | Hours | Player story | Done | Positive | Negative | Integration |
 |---|---|---|---|---:|---|---|---|---|---|
 | K01 | 2 | Solver E/matter | C01 | 4 | I trust shared impacts | Fixed 60 Hz Rapier worker, canonical forces, quantized commands, swept hulls | Strike thin plate | Reject nonfinite state and tunneling | Reversed seats and restored worker match |
-| K02 | 2 | Motion E/matter/travel | K01 | 4 | I jump from moving decks | TECH-04 capsule, slopes, inherited velocity, grip and buffers | Land rotating | No snap on takeoff | All six ride then dismount |
+| K02 | 2 | Motion E/matter/travel | K01 | 4 | I jump from moving decks | TECH-04 capsule, slopes, inherited velocity, no wall grip and landing buffers | Land rotating | No snap on takeoff | All six ride then dismount |
 | K03 | 2 | Matter E/matter/budget | K01 | 2 | I know what fits | Stage simultaneous geometry, 72 bodies, 64 joints, four Run bodies each, six reaction reserves | Fill last slot | Refuse overlap without charge | Saturate five, sixth retains capacity |
 | K04 | 2/3 | Mechanics E/matter/links | K03 | 2 | I build a loaded machine | Per rope, pivot, slide, spring, hoist, socket implement limits and break | Lift weight | Reject cycles and excess reach | Ten-minute soak, no free energy or repeated break |
 | K05 | 2/3 | Matter E/matter/forces | K01 | 2 | I predict motion | Per buoyancy, drag, exposed wind, traction, weight, magnetism measure contact force and cap | Loaded response | Remove exposure | Six pushes sum once |

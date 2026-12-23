@@ -52,10 +52,9 @@ reviewed independently for rules, spectator information and rendering before
 integration. These challenges changed the design and the evidence.
 
 * **What if the game just hides chalk?** On a2b6f944 the sampler caught a
-  climb with unspent chalk at tick 2085. Keep chalk as a real option subject
-  to typing time and a physical pickup. On room 49056 require a successful
-  use somewhere in the match and reject repeat launches. Also test exact
-  ties, ownership, a late arrival, releasing Up and a competing wall kit.
+  climb with unspent chalk at tick 2085. The 23 December rule supersedes
+  that historical interaction. Keep the archived pickup and ownership
+  checks. Refuse any ascent and credit from chalk, even on first use.
   A manually tied rope needs both knots. Shooting and riding a deployed
   line are different operations.
 * **What if spending gear makes the course impossible?** The old spacing
