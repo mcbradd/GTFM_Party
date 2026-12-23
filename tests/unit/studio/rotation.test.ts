@@ -1,0 +1,91 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { resultTicks } from "../../../src/games/edition/maker/ledger.ts";
+import { ferryRoute, pinFerry } from "../../../src/games/edition/maker/opening.ts";
+import { type FrameCommand, quickRotation } from "../../../src/games/edition/maker/rotation.ts";
+
+const seats = [0, 1, 2, 3, 4, 5];
+const sample = (seat: number, action?: FrameCommand["action"]) => ({
+  seat,
+  seq: 1,
+  input: { axis: 0, jump: false },
+  action,
+});
+const stamp = { phrase: "spring", x: 49 * 1024, y: 25.5 * 1024, turn: 0 };
+
+test("G27a six makers, six simultaneous crossings, first ticks, every signed total and clean rematch", async () => {
+  const game = quickRotation(await pinFerry());
+  const scores = seats.map(() => 0);
+  const step = (commands: FrameCommand[] = []) => game.step(game.cursor(), commands);
+  try {
+    const first = game.cursor();
+    assert.equal(game.rematch(), false);
+    for (const maker of seats) {
+      const { phase, contest, tick } = game.cursor();
+      assert.deepEqual([phase, contest, tick], ["make", maker, 0]);
+      assert.equal(game.read().sheet.edits.length, 0);
+      await assert.rejects(step([sample((maker + 1) % 6, stamp)]));
+      assert.equal(game.cursor().tick, 0);
+      await step([sample(maker, stamp)]);
+      assert(game.read().sheet.proof);
+      await assert.rejects(game.step(first, []));
+      for (let i = 0; i < 4; i++) await step();
+      assert((game.read().proof?.tick ?? 0) > 0);
+      await step([sample(maker, "go")]);
+      assert.equal(game.cursor().phase, "count");
+      assert.equal(game.read().proof, undefined);
+      for (let i = 0; i < 90; i++) await step();
+      assert.equal(game.cursor().phase, "run");
+      for (let i = 0; i < 2400 && game.cursor().phase === "run"; i++) {
+        const round = game.read().run;
+        assert(round);
+        const commands = round.riders.map((r, seat) => ({
+          seat,
+          seq: i + 1,
+          input: ferryRoute(r, seat === maker),
+        }));
+        await step(maker % 2 ? commands : commands.reverse());
+      }
+      assert.equal(game.cursor().phase, "result");
+      const after = game.read().ledger;
+      scores[maker] += 6;
+      assert.deepEqual(after.totals, scores);
+      const receipt = after.receipts[maker];
+      assert.deepEqual(
+        receipt.ticks,
+        seats.map((i) => (i === maker ? 1027 : 1685)),
+      );
+      assert.deepEqual(
+        receipt.points,
+        seats.map((i) => (i === maker ? 6 : 0)),
+      );
+      await assert.rejects(step([sample(maker, "go")]));
+      for (let i = 0; i < resultTicks; i++) {
+        assert.equal(game.cursor().phase, "result");
+        await step();
+      }
+    }
+    assert.equal(game.cursor().phase, "complete");
+    assert.deepEqual(game.read().ledger.winners, seats);
+    assert(game.rematch());
+    assert.equal(game.cursor().match, 2);
+    assert.equal(game.read().ledger.receipts.length, 0);
+    assert.deepEqual(game.read().ledger.totals, [0, 0, 0, 0, 0, 0]);
+    await assert.rejects(game.step(first, [sample(0, "go")]));
+  } finally {
+    game.dispose();
+  }
+});
+test("G27a timeout keeps the maker's last legal stamp, six misses do not skip the maker penalty", async () => {
+  const game = quickRotation(await pinFerry());
+  try {
+    for (let i = 0; i < 2159; i++) await game.step(game.cursor(), []);
+    await game.step(game.cursor(), [sample(0, stamp)]);
+    assert.equal(game.read().run?.edits.length, 1);
+    for (let i = 0; i < 2490; i++) await game.step(game.cursor(), []);
+    assert.deepEqual(game.read().ledger.totals, [-5, 0, 0, 0, 0, 0]);
+    assert.equal(game.read().ledger.remaining, 300);
+  } finally {
+    game.dispose();
+  }
+});
