@@ -27,14 +27,7 @@ export function equipment(
   function shape(d: string, fill: string, width?: number) {
     paint(new Path2D(d), fill, width);
   }
-  function oval(
-    x: number,
-    y: number,
-    w: number,
-    h: number,
-    fill: string,
-    width?: number,
-  ) {
+  function oval(x: number, y: number, w: number, h: number, fill: string, width?: number) {
     const p = new Path2D();
     p.ellipse(x, y, w, h, 0, 0, Math.PI * 2);
     paint(p, fill, width);
@@ -91,14 +84,7 @@ export function equipment(
       }
       shape("M-14 7L-6 -6H9L0 7ZM14 7L7 -13H15M-6 -6L-8 -11H-13", color, 3);
       oval(0, 7, 4, 4, gold);
-      oval(
-        3 * Math.cos(time / 132),
-        7 + 3 * Math.sin(time / 132),
-        2,
-        2,
-        ink,
-        0,
-      );
+      oval(3 * Math.cos(time / 132), 7 + 3 * Math.sin(time / 132), 2, 2, ink, 0);
       break;
     case "mask":
     case "goggles":

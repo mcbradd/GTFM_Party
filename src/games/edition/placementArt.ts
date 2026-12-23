@@ -1,4 +1,7 @@
 import { groundY } from "./landform";
+
+// Preserve module initialization order.
+
 import { cablePoint } from "./actions";
 import { reactiveCharge } from "./placement";
 import { bank, type Prop, type river } from "./river";
@@ -37,8 +40,9 @@ export function brace(c: Pen, scene: Race, p: Prop) {
     const x = at.x + offset.x,
       y = at.y + offset.y;
     const creek = t.path?.creek;
-    let floor = t.landscape ? groundY(t.landscape, x) :
-      x > t.near && x < t.far
+    let floor = t.landscape
+      ? groundY(t.landscape, x)
+      : x > t.near && x < t.far
         ? t.riverbed
         : creek && x > creek.left && x < creek.right
           ? creek.floor

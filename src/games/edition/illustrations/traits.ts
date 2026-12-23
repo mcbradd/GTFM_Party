@@ -1,6 +1,9 @@
 import type { Idea } from "../river";
 import { cutout } from "./cutout";
 import { art, type Motif } from "./motifs";
+
+// Preserve module initialization order.
+
 import { modifiers } from "./modifiers";
 import { vignette } from "./vignette";
 

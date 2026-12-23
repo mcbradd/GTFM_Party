@@ -1,4 +1,7 @@
 import { landscapeOverview } from "./landscapeArt";
+
+// Preserve module initialization order.
+
 import { ceiling } from "./collapse";
 import { demoCamera } from "./demoCamera";
 import { courseBounds, type Point, type river } from "./river";
@@ -37,8 +40,10 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
   }
   let buildCenter = center;
   function reset(scene?: ReturnType<typeof river>) {
-    if (scene) buildCenter = scene.terrain.landscape ?
-      { x: courseBounds.left + 500, y: scene.terrain.landscape.start.y - 116 } : center;
+    if (scene)
+      buildCenter = scene.terrain.landscape
+        ? { x: courseBounds.left + 500, y: scene.terrain.landscape.start.y - 116 }
+        : center;
     x = buildCenter.x;
     y = buildCenter.y;
     zoom = 1;
@@ -74,19 +79,22 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
       // An expanded score strip or wrapped instruction can intrude into
       // the dead zone on short screens. Keep the local body in clear view.
       const box = arena.getBoundingClientRect();
-      const unit = box.width * zoom / 1000;
+      const unit = (box.width * zoom) / 1000;
       if (!unit) return;
       const center = box.top + box.height / 2;
       const margin = Math.min(space.height / 2, 44 * unit + 6);
-      y = clamp(y, player.y + (center - space.bottom + margin) / unit,
-        player.y + (center - space.top - margin) / unit);
+      y = clamp(
+        y,
+        player.y + (center - space.bottom + margin) / unit,
+        player.y + (center - space.top - margin) / unit,
+      );
     }
   }
   function followDemo(scene: ReturnType<typeof river>, space: DOMRect, dt: number) {
     const flag = scene.flag;
     const distance = (p: Point) => Math.hypot(p.x - flag.x, p.y - flag.y);
-    const subjects = scene.racers.flatMap((r, seat) =>
-      r.finished ? [] : [{ seat, point: r.body.translation() }])
+    const subjects = scene.racers
+      .flatMap((r, seat) => (r.finished ? [] : [{ seat, point: r.body.translation() }]))
       .sort((a, b) => distance(a.point) - distance(b.point))
       .slice(0, 3);
     const leaders = subjects.map(({ point }) => point);
@@ -100,9 +108,13 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
     const centerY = space.top + space.height / 2;
     // As the last leaders reach the roof the finish belongs in the
     // clear area too. Never replace a racer or frame a distant flag.
-    const nearFinish = leaders.some(p => distance(p) < 300);
-    const frame = spectator(leaders, { width, height: space.height, centerY, maxScale: 3 * unit }, dt,
-      nearFinish ? flag : undefined);
+    const nearFinish = leaders.some((p) => distance(p) < 300);
+    const frame = spectator(
+      leaders,
+      { width, height: space.height, centerY, maxScale: 3 * unit },
+      dt,
+      nearFinish ? flag : undefined,
+    );
     zoom = frame.scale / unit;
     x = frame.x + (box.left + box.width / 2 - space.left - width / 2) / frame.scale;
     y = frame.y + (box.top + box.height / 2 - centerY) / frame.scale;
@@ -147,29 +159,37 @@ export function courseView(canvas: HTMLCanvasElement, arena: HTMLElement, cancel
     ctx.clip();
     const { path, near, far, shelves, ledges } = scene.terrain;
     if (scene.terrain.landscape) {
-      landscapeOverview(ctx, scene.terrain.landscape, mx, my, scene.ecology.nodes, scene.racers[focus]?.solved);
+      landscapeOverview(
+        ctx,
+        scene.terrain.landscape,
+        mx,
+        my,
+        scene.ecology.nodes,
+        scene.racers[focus]?.solved,
+      );
     } else {
-    ctx.fillStyle = "#89ad69";
-    ctx.fillRect(left, my(320), width, 5);
-    ctx.fillStyle = "#4bcceb";
-    ctx.fillRect(mx(near), my(320), sx * (far - near), 5);
-    if (path)
-      ctx.fillRect(mx(path.creek.left), my(320), sx * (path.creek.right - path.creek.left), 5);
-    if (path && scene.terrain.generation >= 10) {
-      for (const p of path.solids) {
-        ctx.fillStyle = p.kind === "log" ? "#ecb368" : "#89ad69";
-        ctx.fillRect(mx(p.x), my(p.y), sx * p.width, sy * (p.bottom - p.y));
+      ctx.fillStyle = "#89ad69";
+      ctx.fillRect(left, my(320), width, 5);
+      ctx.fillStyle = "#4bcceb";
+      ctx.fillRect(mx(near), my(320), sx * (far - near), 5);
+      if (path)
+        ctx.fillRect(mx(path.creek.left), my(320), sx * (path.creek.right - path.creek.left), 5);
+      if (path && scene.terrain.generation >= 10) {
+        for (const p of path.solids) {
+          ctx.fillStyle = p.kind === "log" ? "#ecb368" : "#89ad69";
+          ctx.fillRect(mx(p.x), my(p.y), sx * p.width, sy * (p.bottom - p.y));
+        }
       }
-    }
-    ctx.fillStyle = "#557078";
-    for (const p of shelves)
-      for (const b of p.bearings) ctx.fillRect(mx(b.x) - 1, my(p.y), 2, my(b.floor) - my(p.y) + 1);
-    for (const p of shelves) {
-      ctx.fillStyle = p.kind === "left" ? "#ecb368" : "#9abcb4";
-      ctx.fillRect(mx(p.x), my(p.y), p.width * sx, 2);
-    }
-    ctx.fillStyle = "#bdd6ff";
-    for (const p of ledges) ctx.fillRect(mx(p.x), my(p.y), p.width * sx, 1);
+      ctx.fillStyle = "#557078";
+      for (const p of shelves)
+        for (const b of p.bearings)
+          ctx.fillRect(mx(b.x) - 1, my(p.y), 2, my(b.floor) - my(p.y) + 1);
+      for (const p of shelves) {
+        ctx.fillStyle = p.kind === "left" ? "#ecb368" : "#9abcb4";
+        ctx.fillRect(mx(p.x), my(p.y), p.width * sx, 2);
+      }
+      ctx.fillStyle = "#bdd6ff";
+      for (const p of ledges) ctx.fillRect(mx(p.x), my(p.y), p.width * sx, 1);
     }
     const mark = (p: Point, color: string) => {
       ctx.fillStyle = color;
@@ -361,8 +381,8 @@ function mapSeats(
   const columns = Math.floor(width / (2 * radius + 1));
   const rows = Math.floor(height / (2 * radius + 1));
   const slots = Array.from({ length: rows * columns }, (_, index) => ({
-    x: left + ((index % columns) + 0.5) * width / columns,
-    y: top + (Math.floor(index / columns) + 0.5) * height / rows,
+    x: left + (((index % columns) + 0.5) * width) / columns,
+    y: top + ((Math.floor(index / columns) + 0.5) * height) / rows,
   }));
   const labels = anchors.map((p) => {
     let best = Infinity;

@@ -1,11 +1,6 @@
 import type { Idea } from "../river";
 
-export function airframe(
-  c: CanvasRenderingContext2D,
-  o: Idea,
-  time: number,
-  direction?: number,
-) {
+export function airframe(c: CanvasRenderingContext2D, o: Idea, time: number, direction?: number) {
   const word = o.word;
   if (
     o.sampleColor ||
@@ -97,12 +92,7 @@ export function airframe(
         : "M-51 -17Q-27 -19 -11 -7V7Q-27 19 -51 17L-40 0Z",
       red,
     );
-    panel(
-      missile
-        ? "M-46 -8H24L52 0L24 8H-46Z"
-        : "M-45 -10Q12 -18 51 0Q12 18 -45 10Z",
-      cream,
-    );
+    panel(missile ? "M-46 -8H24L52 0L24 8H-46Z" : "M-45 -10Q12 -18 51 0Q12 18 -45 10Z", cream);
     panel(missile ? "M23 -8L52 0L23 8Z" : "M27 -8L51 0L27 8Z", red);
     if (missile) panel("M-17 -8H-9V8H-17ZM-4 -8H4V8H-4Z", ink);
     else panel("M-6 0A8 8 0 1 1 10 0A8 8 0 1 1 -6 0Z", glass);

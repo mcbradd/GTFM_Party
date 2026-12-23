@@ -111,7 +111,15 @@ export function drawCourier(
   function arm(side: number) {
     const swing = side * stride;
     let gx = side * (24 + (folded || jump || climb ? 9 : 0)) - 11 * swing;
-    let gy = climb ? -43 - side * pull * 14 : win ? -61 : jump ? -43 + side * 7 : hit ? -45 : -24 - 8 * Math.abs(swing);
+    let gy = climb
+      ? -43 - side * pull * 14
+      : win
+        ? -61
+        : jump
+          ? -43 + side * 7
+          : hit
+            ? -45
+            : -24 - 8 * Math.abs(swing);
     if (side < 0) {
       // Pip leans into the launch. Tack tests the air, Pearl wipes her visor,
       // Quill points, Snip checks the cape, Mallow tips the survey brim.
