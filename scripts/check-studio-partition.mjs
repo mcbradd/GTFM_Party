@@ -66,7 +66,7 @@ try {
     page.on("pageerror", (e) => errors.push(e.name));
     if (index === 3) await page.addInitScript(delayFourthSeat);
     const loaded = page.waitForResponse((r) => /\/assets\/party-[\w-]+\.js$/.test(r.url()));
-    await page.goto(new URL("?online&rev=" + sha, site).href);
+    await page.goto(new URL(`?online&rev=${sha}`, site).href);
     assert((await (await loaded).text()).includes(sha));
     return page;
   }

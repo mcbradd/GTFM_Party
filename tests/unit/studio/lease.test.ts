@@ -153,3 +153,35 @@ test("G06c2 replies require a monotonic host pulse on the existing epoch and mem
   assert(!authorityLease(77, [1, 1], 0));
   assert(!authorityLease(77, members, NaN));
 });
+
+test("G06c2 partial pulses cannot be pooled across a partition or revived after host suspension", () => {
+  const lease = open();
+  const left = lease.pulse(500, finish);
+  const right = lease.pulse(1000, finish);
+  for (const seat of [1, 2]) assert(!lease.confirm(seat, seat, receipt(left, seat), 1200));
+  for (const seat of [3, 4]) assert(!lease.confirm(seat, seat, receipt(right, seat), 1200));
+  assert.equal(lease.lastQuorum, 0);
+  assert(!lease.confirm(3, 3, receipt(left, 3), 2500));
+  assert.equal(lease.lastQuorum, 0);
+  const queued = lease.pulse(leaseMs - 1, finish);
+  for (const seat of [1, 2]) assert(!lease.confirm(seat, seat, receipt(queued, seat), leaseMs - 1));
+  // The first task run by an inactive host on wake may be the queued
+  // deciding response. Expiry must win before any timer gets to run.
+  assert(!lease.confirm(3, 3, receipt(queued, 3), leaseMs));
+  assert(!lease.pulse(leaseMs + 1));
+  assert(!lease.live(leaseMs - 1));
+});
+
+test("G06c2 slow consecutive confirmations use the actual send time even with earlier pulses in flight", () => {
+  const lease = open();
+  const earlier = lease.pulse(500, finish);
+  const later = lease.pulse(1000, finish);
+  for (const seat of [1, 2]) {
+    assert(!lease.confirm(seat, seat, receipt(earlier, seat), 1010));
+    assert(!lease.confirm(seat, seat, receipt(later, seat), 1010));
+  }
+  assert.deepEqual(lease.confirm(3, 3, receipt(later, 3), 1770), finish);
+  assert(!lease.confirm(3, 3, receipt(earlier, 3), 1800));
+  assert.equal(lease.lastQuorum, 1000);
+  assert(!lease.live(leaseMs + 1000));
+});
