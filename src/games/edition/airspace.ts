@@ -1,21 +1,27 @@
 import { archRadius, foundation } from "./foundations";
+
+// Preserve module initialization order.
+
 import R from "@dimforge/rapier2d-deterministic-compat";
 import { ceiling, pitch, type Shelf } from "./collapse";
 import type { Point, Prop } from "./river";
+
+// Preserve module initialization order.
+
 import type { Binding } from "./attachments";
 import type { generateTerrain } from "./terrain";
 
 // More than the tallest adjacent rise (including its height variation),
 // less than two full storeys. A fresh craft cannot reset this allowance.
 export const ascent = 600;
-export { hooks as rigs, firesLine } from "./raceTools";
+export { firesLine, hooks as rigs } from "./raceTools";
 // Motor, hand-over-hand, and planted tools have different cadences.
 export function climbSpeed(kit: string, tick: number) {
   if (kit === "ascender") return Math.min(290, 100 + tick * 4);
   if (kit.startsWith("ice ")) return tick % 60 < 17 ? 0 : 355;
   if (kit.startsWith("piton")) return tick % 90 < 30 ? 0 : 380;
   if (kit === "climbing claws" || kit === "crampons" || kit === "climbing spikes")
-    return 263 + 110 * Math.sin(tick * Math.PI / 12);
+    return 263 + 110 * Math.sin((tick * Math.PI) / 12);
   if (kit === "climbing harness" || kit === "belay device") return 245;
   return 310;
 }
@@ -41,20 +47,29 @@ const pierOffset = (s: Shelf) => archRadius(s) - 15;
 // Use the solid cores drawn by foundations.ts, excluding arch openings,
 // projecting beams and the eroded edges of the cliff.
 export function hasGrip(t: Terrain, pos: Point, hook: Point) {
-  return t.shelves.some(s => s.kind !== "balcony" && s.y === hook.y + 24 && hook.x >= s.x && hook.x <= s.x + s.width &&
-    s.bearings.some(b => {
-      if (pos.y + 24 > b.floor + 2) return false;
-      const dx = Math.abs(pos.x - b.x);
-      switch (s.kind) {
-        case "crag": return dx <= 63;
-        case "stones": return dx <= 21;
-        case "left":
-        case "pine": return Math.abs(dx - 42) <= 17;
-        default: {
-          return Math.abs(dx - pierOffset(s)) <= gripTolerance;
+  return t.shelves.some(
+    (s) =>
+      s.kind !== "balcony" &&
+      s.y === hook.y + 24 &&
+      hook.x >= s.x &&
+      hook.x <= s.x + s.width &&
+      s.bearings.some((b) => {
+        if (pos.y + 24 > b.floor + 2) return false;
+        const dx = Math.abs(pos.x - b.x);
+        switch (s.kind) {
+          case "crag":
+            return dx <= 63;
+          case "stones":
+            return dx <= 21;
+          case "left":
+          case "pine":
+            return Math.abs(dx - 42) <= 17;
+          default: {
+            return Math.abs(dx - pierOffset(s)) <= gripTolerance;
+          }
         }
-      }
-    }));
+      }),
+  );
 }
 
 export function anchor(t: Terrain, pos: Point, direction: number) {
@@ -97,13 +112,29 @@ export function millGrips(t: Terrain, floorY: number, contact?: Point): Grips {
         if (Math.abs(x - center) > gripTolerance || Math.abs(at.y + 24 - floorY) > 2) continue;
         if (ground) {
           const path = t.path;
-          if (!path || x < path.creek.right ||
-            path.solids.some(s => x >= s.x && x <= s.x + s.width)) continue;
-        } else if (b.foot !== "viaduct" || !t.shelves.some(p =>
-          p.kind === b.foot && p.y === floorY && x >= p.x && x <= p.x + p.width)) continue;
+          if (
+            !path ||
+            x < path.creek.right ||
+            path.solids.some((s) => x >= s.x && x <= s.x + s.width)
+          )
+            continue;
+        } else if (
+          b.foot !== "viaduct" ||
+          !t.shelves.some(
+            (p) => p.kind === b.foot && p.y === floorY && x >= p.x && x <= p.x + p.width,
+          )
+        )
+          continue;
         const hook = anchor(t, at, 0);
-        if (hook && hook.y + 24 === cap.y && hook.x >= cap.x && hook.x <= cap.x + cap.width &&
-          Math.abs(hook.x - x) < 32 && hasGrip(t, at, hook)) grips[side] = center;
+        if (
+          hook &&
+          hook.y + 24 === cap.y &&
+          hook.x >= cap.x &&
+          hook.x <= cap.x + cap.width &&
+          Math.abs(hook.x - x) < 32 &&
+          hasGrip(t, at, hook)
+        )
+          grips[side] = center;
       }
     }
   }
@@ -133,7 +164,14 @@ export function airspace(
   water: number,
 ) {
   let shelf: Terrain["shelves"][number] | undefined;
-  const boxes: { center: Point; shape: R.Cuboid; w: number; h: number; shelf?: Terrain["shelves"][number]; liquid: boolean }[] = [];
+  const boxes: {
+    center: Point;
+    shape: R.Cuboid;
+    w: number;
+    h: number;
+    shelf?: Terrain["shelves"][number];
+    liquid: boolean;
+  }[] = [];
   function box(x: number, y: number, w: number, h: number, liquid = false) {
     boxes.push({
       center: { x: x + w / 2, y: y + h / 2 },
@@ -182,8 +220,11 @@ export function airspace(
     let hit: LineHit | undefined;
     for (const b of boxes) {
       if (wet && b.liquid) continue;
-      if (Math.abs(b.center.x - from.x) > b.w + Math.abs(v.x) ||
-          Math.abs(b.center.y - from.y) > b.h + Math.abs(v.y)) continue;
+      if (
+        Math.abs(b.center.x - from.x) > b.w + Math.abs(v.x) ||
+        Math.abs(b.center.y - from.y) > b.h + Math.abs(v.y)
+      )
+        continue;
       const time = b.shape.castRay(ray, b.center, 0, first, true);
       if (time < 0 || (hit && time >= first)) continue;
       first = time;

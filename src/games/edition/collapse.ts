@@ -23,7 +23,15 @@ const bearingHalf: Record<Surface, number> = {
   crag: 117,
 };
 export type Bearing = { x: number; half: number; floor: number; foot: Surface | "bank" | "bed" };
-export type Shelf = { attachmentPoint: "Single"; rigidity: 8 | 10; x: number; y: number; width: number; kind: Surface; bearings: Bearing[] };
+export type Shelf = {
+  attachmentPoint: "Single";
+  rigidity: 8 | 10;
+  x: number;
+  y: number;
+  width: number;
+  kind: Surface;
+  bearings: Bearing[];
+};
 function fits(a: Tile, b: Tile, vertical: boolean) {
   if (a === "air" && b === "air") return true;
   // a is below b. Only a full point of contact can carry the next storey.
@@ -61,16 +69,20 @@ function districts(seed: number, layout: District): Tile[][] {
   else if (open === 1) height[2] = Math.min(height[2], 3);
   else height[3] = draw(0, 3);
   height[7] = layout.tiers - 1;
-  return height.flatMap((_, y) => height.map((top, x): Tile[] => {
-    if (!y || x === 7 && y === 7) return [];
-    if (y > top) return ["air"];
-    if (x === 7) return ["crag"];
-    if (x === arch) return [y === top ? "arch" : "crag"];
-    if (!x && y === 1) return ["crag"];
-    if (y === roadY && x === road) return ["left"];
-    if (y === roadY && x === road + 1) return ["right"];
-    return tiles.filter(t => t !== "air" && !(x === 0 && t === "right") && !(x >= 6 && t === "left"));
-  }));
+  return height.flatMap((_, y) =>
+    height.map((top, x): Tile[] => {
+      if (!y || (x === 7 && y === 7)) return [];
+      if (y > top) return ["air"];
+      if (x === 7) return ["crag"];
+      if (x === arch) return [y === top ? "arch" : "crag"];
+      if (!x && y === 1) return ["crag"];
+      if (y === roadY && x === road) return ["left"];
+      if (y === roadY && x === road + 1) return ["right"];
+      return tiles.filter(
+        (t) => t !== "air" && !(x === 0 && t === "right") && !(x >= 6 && t === "left"),
+      );
+    }),
+  );
 }
 
 // Simple tiled Wave Function Collapse with uniform weights. Propagate
@@ -95,23 +107,25 @@ function collapse(seed: number, layout?: District) {
   heights[airX + 1] = 1 + pick(2);
   heights[roadX] = heights[roadX + 1] = roadY;
   heights[7] = 6;
-  const domains = layout ? districts(seed, layout) : Array.from({ length: size * size }, (_, i) => {
-    const x = i % size,
-      y = Math.floor(i / size);
-    if (y === 0 || i === size * size - 1) return [] as Tile[];
-    if (y > heights[x]) return ["air"] as Tile[];
-    // Open trestles preserve sightlines through the starting channel.
-    // Rocky banks anchor both shores before timber can grow above them.
-    if (x === 1 && y === 1) return ["pine"] as Tile[];
-    if ((x === 2 || x === 6) && y <= Math.min(2, heights[x])) return ["crag"] as Tile[];
-    if (x === 7) return ["crag"] as Tile[];
-    if (y === roadY && x === roadX) return ["left"] as Tile[];
-    if (y === roadY && x === roadX + 1) return ["right"] as Tile[];
-    if (y === 2 && x === 0) return ["arch"] as Tile[];
-    return tiles.filter(
-      (t) => t !== "air" && !(x === 0 && t === "right") && !(x >= 6 && t === "left"),
-    );
-  });
+  const domains = layout
+    ? districts(seed, layout)
+    : Array.from({ length: size * size }, (_, i) => {
+        const x = i % size,
+          y = Math.floor(i / size);
+        if (y === 0 || i === size * size - 1) return [] as Tile[];
+        if (y > heights[x]) return ["air"] as Tile[];
+        // Open trestles preserve sightlines through the starting channel.
+        // Rocky banks anchor both shores before timber can grow above them.
+        if (x === 1 && y === 1) return ["pine"] as Tile[];
+        if ((x === 2 || x === 6) && y <= Math.min(2, heights[x])) return ["crag"] as Tile[];
+        if (x === 7) return ["crag"] as Tile[];
+        if (y === roadY && x === roadX) return ["left"] as Tile[];
+        if (y === roadY && x === roadX + 1) return ["right"] as Tile[];
+        if (y === 2 && x === 0) return ["arch"] as Tile[];
+        return tiles.filter(
+          (t) => t !== "air" && !(x === 0 && t === "right") && !(x >= 6 && t === "left"),
+        );
+      });
   function solve(cells: Tile[][]): Tile[][] | undefined {
     let changed = true;
     while (changed) {
@@ -163,24 +177,24 @@ export function field(
   const bedrock = rangeFor(seed, 8);
   // Slide whole columns, keeping the paired road and each load path aligned.
   const shifts = Array.from({ length: size }, (_, i) =>
-    tower.procedural && i > 0 && i < 7 ? bedrock(-16, 16) : 0);
+    tower.procedural && i > 0 && i < 7 ? bedrock(-16, 16) : 0,
+  );
 
   // Each column carries a load through a spine shared by every socket.
   // A double-width deck needs independent left and right abutments.
   const roof = (tower.layout?.tiers ?? size - 1) * size + size - 1;
   for (const [i, domain] of collapse(seed, tower.layout).entries()) {
     const kind =
-      i === roof
-        ? "mill"
-        : i % size === size - 1 && domain[0] === "crag"
-          ? "viaduct"
-          : domain[0];
+      i === roof ? "mill" : i % size === size - 1 && domain[0] === "crag" ? "viaduct" : domain[0];
     if (!kind || kind === "air" || kind === "right") continue;
     const col = i % size;
     const first = i < size * 2;
-    const x = col === 7 ? mill + 218 + (first ? 0 : tower.upperOffset)
-      : col === 0 && tower.layout ? tower.layout.quay
-      : Math.round((col + 0.5) * pitch) + shifts[col];
+    const x =
+      col === 7
+        ? mill + 218 + (first ? 0 : tower.upperOffset)
+        : col === 0 && tower.layout
+          ? tower.layout.quay
+          : Math.round((col + 0.5) * pitch) + shifts[col];
     const jitter = ((Math.imul(seed + 37 * i, 0x45d9f3b) >>> 16) % 97) - 48;
     const level = Math.floor(i / size);
     const offset = col !== 7 ? jitter : tower.procedural && kind !== "mill" ? draw(-10, 10) : 0;
@@ -204,7 +218,15 @@ export function field(
       width: number,
       bearings: Bearing[],
     ) {
-      const p: Shelf = { attachmentPoint: "Single", rigidity: surface === "pine" ? 8 : 10, kind: surface, x: center - width / 2, y: top, width, bearings };
+      const p: Shelf = {
+        attachmentPoint: "Single",
+        rigidity: surface === "pine" ? 8 : 10,
+        kind: surface,
+        x: center - width / 2,
+        y: top,
+        width,
+        bearings,
+      };
       shelves.push(p);
       below[col] = p;
       return p;
@@ -233,7 +255,13 @@ export function field(
         break;
       }
       case "viaduct":
-        add(kind, x, y + 54, first ? tower.landingWidth : tower.procedural ? draw(182, 196) * 2 : 368, [base]);
+        add(
+          kind,
+          x,
+          y + 54,
+          first ? tower.landingWidth : tower.procedural ? draw(182, 196) * 2 : 368,
+          [base],
+        );
         break;
       case "crag":
         add(kind, x, y + 54, 280 + (jitter % 22) * 2, [base]);
@@ -256,17 +284,22 @@ export function galleries(shelves: Shelf[], seed: number, procedural = false) {
     const height = b.floor - cap.y;
     const variant = Math.imul(seed + b.floor, 0x45d9f3b) >>> 0;
     for (const side of [-1, 1]) {
-      const short = side === ((variant & 256) ? 1 : -1);
+      const short = side === (variant & 256 ? 1 : -1);
       const count = Math.ceil(height / 75) + (short ? 0 : 1);
       for (let step = 1; step < count; step++) {
         const pier = b.x + side * 120;
         const width = procedural ? (short ? draw(40, 45) : draw(65, 72)) * 2 : short ? 80 : 138;
         const offset = (short ? 42 : 20) + ((variant >>> (step * 3)) % 6);
         const x = pier + (step % 2 ? offset : -offset) * side - width / 2;
-        const y = b.floor - Math.round(step * height / count);
+        const y = b.floor - Math.round((step * height) / count);
         const joint = Math.max(x + 10, Math.min(x + width - 10, pier));
         platforms.push({
-          kind: "balcony", x, y, width, attachmentPoint: "Single", rigidity: short ? 10 : 8,
+          kind: "balcony",
+          x,
+          y,
+          width,
+          attachmentPoint: "Single",
+          rigidity: short ? 10 : 8,
           bearings: [{ x: joint, floor: y + 20, half: 10, foot: "viaduct" }],
         });
       }

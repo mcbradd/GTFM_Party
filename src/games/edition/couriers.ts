@@ -1,4 +1,7 @@
 import { drawCourier } from "../../chibinauts/art/crew";
+
+// Preserve module initialization order.
+
 import { brush, ivory } from "../../chibinauts/art/brush";
 import type { Point } from "./river";
 
@@ -24,7 +27,9 @@ export function courier(
     54,
     seat,
     seconds,
-    motion === "jump" && holding ? "carry-jump" : motion ?? (holding ? "grab" : moving ? "run" : "idle"),
+    motion === "jump" && holding
+      ? "carry-jump"
+      : (motion ?? (holding ? "grab" : moving ? "run" : "idle")),
     facing,
   );
   if (wet) {

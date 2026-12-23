@@ -1,20 +1,32 @@
 import { landscapePrompt } from "./landscape";
+
+// Preserve module initialization order.
+
 import { instruments } from "../../audio/instruments";
 import { drawPaths } from "./paths";
 import { localTurns } from "./turns";
+
+// Preserve module initialization order.
+
 import { controller } from "./controller";
 import { meanings, suggestions, UnknownWord } from "./words";
+
+// Preserve module initialization order.
+
 import R from "@dimforge/rapier2d-deterministic-compat";
 import { painter } from "./draw";
 import {
-  lockHint,
+  flagTask,
   type Idea,
+  lockHint,
   type Point,
   type Prop,
   describe as parse,
-  flagTask,
   river,
 } from "./river";
+
+// Preserve module initialization order.
+
 import "./crossing.css";
 
 declare const __BUILD__: { sha: string };

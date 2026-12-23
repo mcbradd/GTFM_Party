@@ -1,5 +1,11 @@
 import type { Material } from "./words";
+
+// Preserve module initialization order.
+
 import type { Prop } from "./river";
+
+// Preserve module initialization order.
+
 import type R from "@dimforge/rapier2d-deterministic-compat";
 
 export const signals = ["metal", "water", "heat", "wind", "charge", "sound"] as const;

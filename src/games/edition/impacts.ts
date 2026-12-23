@@ -34,8 +34,7 @@ export function impacts() {
       if (!left || !right) return;
       let hit: Point | null = null;
       world.contactPair(left, right, (manifold) => {
-        if (manifold.numSolverContacts())
-          hit ??= manifold.solverContactPoint(0);
+        if (manifold.numSolverContacts()) hit ??= manifold.solverContactPoint(0);
       });
       const p = left.translation(),
         q = right.translation();
@@ -52,8 +51,7 @@ export function impacts() {
     submerged.add(body);
     mark({ x: body.translation().x, y: water }, "splash");
     const v = body.linvel();
-    if (v.y > 0 && body.isDynamic())
-      body.setLinvel({ x: v.x * 0.94, y: v.y * 0.64 }, true);
+    if (v.y > 0 && body.isDynamic()) body.setLinvel({ x: v.x * 0.94, y: v.y * 0.64 }, true);
   }
 
   // Soft player contacts allow overtaking. Accumulate before applying so

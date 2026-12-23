@@ -110,11 +110,7 @@ export const hints: Record<Tool, string> = {
 
 export function slot(role: Tool) {
   if (highTools.has(role)) return "ascent";
-  if (
-    ["surf", "ferry", "paddle", "swim", "dive", "waterjet", "float"].includes(
-      role,
-    )
-  )
+  if (["surf", "ferry", "paddle", "swim", "dive", "waterjet", "float"].includes(role))
     return "water";
   if (role === "brake" || role === "glide") return "descent";
   return role;

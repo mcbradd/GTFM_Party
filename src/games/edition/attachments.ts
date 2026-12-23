@@ -92,7 +92,11 @@ export function untie(world: R.World, source: Prop) {
 
 export function tie(world: R.World, source: Prop, end: End, drop: () => void) {
   const target = end.item;
-  const count = target ? requiredEnds(source, target) : source.attachmentPoint === "Multiple" ? 2 : 0;
+  const count = target
+    ? requiredEnds(source, target)
+    : source.attachmentPoint === "Multiple"
+      ? 2
+      : 0;
   if (!count) return false;
   const hand = source.body.translation();
   const first = source.binding?.first ?? end;
@@ -101,7 +105,9 @@ export function tie(world: R.World, source: Prop, end: End, drop: () => void) {
   if (count === 2 && !source.binding) {
     // Pay out one gallery of slack from a fixed knot. A tow line on a
     // moving body still draws taut at the original hand distance.
-    const length = first.body.isFixed() ? 500 : Math.max(48, Math.hypot(at.x - hand.x, at.y - hand.y));
+    const length = first.body.isFixed()
+      ? 500
+      : Math.max(48, Math.hypot(at.x - hand.x, at.y - hand.y));
     const joint = world.createImpulseJoint(
       R.JointData.rope(length, first.local, origin),
       first.body,

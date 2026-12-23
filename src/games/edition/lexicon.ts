@@ -1,19 +1,37 @@
 import { brood } from "./brood.ts";
 import { meals } from "./food.ts";
 import { artSupplies } from "./paint.ts";
+
+// Preserve module initialization order.
+
 import { homonyms } from "./meanings.ts";
 import type { Traits } from "./words";
+
+// Preserve module initialization order.
+
 import { sensors } from "./sensors.ts";
 import { sight } from "./sight.ts";
+
+// Preserve module initialization order.
+
 import { aquatic } from "./aquatic.ts";
 import { motion } from "./motion.ts";
 import { roles } from "./roles.ts";
 import { surfaces } from "./surfaces.ts";
+
+// Preserve module initialization order.
+
 import { electrical } from "./power.ts";
+
+// Preserve module initialization order.
+
 import { kitchen } from "./kitchen.ts";
 import { music } from "./music.ts";
 import { transport } from "./transport.ts";
 import { wildlife } from "./wildlife.ts";
+
+// Preserve module initialization order.
+
 import { workshop } from "./tools.ts";
 
 // Derive from the finished parent, including its art and physical exceptions.
@@ -972,11 +990,12 @@ export function extendLibrary(nouns: Map<string, Traits>) {
     flammable: false,
     color: "#ec362d",
   });
-  inherit(
-    "plane",
-    "water bomber|fire plane|air tanker|firefighting aircraft|fire drone",
-    { respondsToFire: true, spray: 260, speed: 160, color: "#ed5330" },
-  );
+  inherit("plane", "water bomber|fire plane|air tanker|firefighting aircraft|fire drone", {
+    respondsToFire: true,
+    spray: 260,
+    speed: 160,
+    color: "#ed5330",
+  });
   inherit("helicopter", "fire helicopter|water helicopter", {
     respondsToFire: true,
     spray: 260,

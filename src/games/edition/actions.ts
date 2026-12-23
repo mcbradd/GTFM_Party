@@ -1,4 +1,4 @@
-import type { Idea, Prop, Point } from "./river";
+import type { Idea, Point, Prop } from "./river";
 
 export function isEscalator(item: Idea) {
   return item.art === "escalator" || item.attachedSteps === "escalator";
@@ -50,8 +50,11 @@ export function manualSprayer(item: Idea) {
 // Riding, carrying, standing and climbing are movement. Passive scenery
 // and checkpoints can serve all six seats without firing an action.
 export function activationKind(item: Idea): "once" | "passive" | "toggle" {
-  if (manualSprayer(item) || (item.pickupOnly && !item.keyType &&
-      !item.lootKind && !item.lootContainer)) return "once";
+  if (
+    manualSprayer(item) ||
+    (item.pickupOnly && !item.keyType && !item.lootKind && !item.lootContainer)
+  )
+    return "once";
   if (item.courseControl === "plate") return "passive";
   if (item.trigger || item.courseControl || item.liftRate) return "toggle";
   return "passive";
