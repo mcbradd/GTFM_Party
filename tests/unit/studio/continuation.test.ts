@@ -244,3 +244,54 @@ test("G06d3b expire before accepting delayed data and never revive a stopped str
   assert.deepEqual(s.queue, []);
   assert.deepEqual(s.fail, []);
 });
+
+test("G06d3b presence cannot mask a silent controller, stale membership or withheld receipt", () => {
+  const g = group();
+  assert(!g.host.link.receive(3, ["present", 8, 1, 4]));
+  assert(!g.host.link.receive(3, ["present", 9, 1, 99]));
+  for (let time = 100; time <= 8100; time += 500) {
+    g.tick(time);
+    for (const seat of [2, 3, 4]) assert(g.get(seat).link.send(["keys", 0, 0, 6, 6, time]));
+    g.flush();
+  }
+  assert.deepEqual(g.covered, [5]);
+  assert.deepEqual(g.fail, [5]);
+  assert(g.host.link.send(step()));
+  g.flush();
+  assert(g.peers.slice(0, 4).every((p) => p.journal.cursor.tick === 12));
+
+  const p = group("pending");
+  p.tick(100);
+  const missing = p.queue.find((m) => m.raw[0] === "finishAck" && m.from === 5);
+  assert(missing);
+  p.queue.splice(p.queue.indexOf(missing), 1);
+  p.flush();
+  for (let time = 600; time <= 5100; time += 500) {
+    p.tick(time);
+    p.flush();
+  }
+  assert.deepEqual(p.covered, [5]);
+  assert.deepEqual(p.settled.sort(), [1, 2, 3, 4]);
+  assert(!p.dispatch(missing));
+  assert.deepEqual(p.fail, []);
+});
+
+test("G06d3b cover at a settled result cannot confirm that result again", () => {
+  const g = group("settled");
+  g.host.link.lost(3);
+  g.flush();
+  assert.deepEqual(g.settled, []);
+  assert(g.get(4).journal.settled);
+  assert.deepEqual(g.covered, [3]);
+});
+
+test("G06d3b corrupted host diff stops the guest and no late receipt revives it", () => {
+  const g = group();
+  assert(g.host.link.send(step()));
+  const msg = g.queue[0];
+  const raw = msg.raw.with(1, g.host.old);
+  assert(!g.get(msg.to).link.receive(1, raw));
+  assert(!g.dispatch(msg));
+  assert.deepEqual(g.fail, [msg.to]);
+  assert(!g.get(msg.to).link.send(["keys", 0, 0, 6, 6, 0]));
+});
