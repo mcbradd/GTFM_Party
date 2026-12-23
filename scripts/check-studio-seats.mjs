@@ -138,8 +138,9 @@ try {
       .waitForFunction((values) => window.seatView.masks?.join() === values.join(), expected, {
         timeout: 5000,
       })
-      .catch(async () => {
+      .catch(async (error) => {
         assert.deepEqual(await host.evaluate(() => window.seatView.masks), expected);
+        throw error;
       });
   }
   await Promise.all(seats.map((page) => page.keyboard.down("ArrowLeft")));
@@ -165,6 +166,9 @@ try {
   const start = await host.evaluate(() => window.seatView);
   await crossing(host).press("Escape");
   await host.keyboard.down("ArrowRight");
+  await masks(2, typing, typing, typing, typing, typing);
+  // Type the movement and tool hotkeys while another seat races.
+  await Promise.all(seats.slice(1).map((page) => crossing(page).pressSequentially("wasderf")));
   await masks(2, typing, typing, typing, typing, typing);
   await host.waitForFunction(
     () => !window.seatView.visible.includes(2) && window.seatView.visible.includes(1),
@@ -194,7 +198,7 @@ try {
   assert.equal(new Set(views.map(({ x, y }) => [x, y].join())).size, 6);
   assert(!views[0].visible.includes(2));
   assert(!views[1].visible.includes(1));
-  assert.equal(await crossing(guest).inputValue(), draft(1));
+  assert.equal(await crossing(guest).inputValue(), `${draft(1)}wasderf`);
   assert.deepEqual(errors, []);
   console.log(JSON.stringify({ sha, views, elapsed }));
 } finally {

@@ -2134,9 +2134,12 @@ export async function play(options: PartyOptions = {}) {
 
   function updateControls() {
     if (!room || room.watching || room.replaying || demo || catchingUp) return;
+    // A background tab keeps its focused draft. Drop the public typing
+    // indicator on blur and resume it only when the player returns.
+    const typing = document.activeElement === crossingInput && document.hasFocus() && !document.hidden;
     const mask = onlineKeys.reduce(
       (n, codes, i) => n | (codes.some((code) => held(code) || taps.has(code)) ? 1 << i : 0),
-      (document.activeElement === crossingInput ? typingBit : 0) |
+      (typing ? typingBit : 0) |
       (taps.has("PreviousDevice") ? previousDevice : 0) |
         (Math.abs(touch.x) << 21) |
         (Math.abs(touch.y) << 25) |
