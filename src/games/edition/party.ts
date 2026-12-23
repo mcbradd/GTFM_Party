@@ -3666,7 +3666,7 @@ export async function play(options: PartyOptions = {}) {
           up = !!(mask & 4);
           down = !!(mask & 8) && !(mask & jumpButton);
           use = !!(mask & 16);
-          fly = use && !!scene.terrain.landscape && !racer.mode &&
+          fly = use && !racer.mode &&
             (!racer.target || (!!racer.switched && !!racer.target.instrument));
           take = !!(mask & 32);
           nextCargo = !!(mask & 64);
@@ -3772,7 +3772,8 @@ export async function play(options: PartyOptions = {}) {
               up = !s.up && (!!r.grace || r.body.linvel().y >= -1);
             else if (Math.abs(aim - p.x) < 10 && r.grace) {
               direction = 0;
-              up = !s.up && scene.launchReady(r, p);
+              fly = hasAscentKit(r) && scene.launchReady(r, p);
+              up = !fly && !s.up && scene.launchReady(r, p);
             }
           }
           if (p.y > bank && (r.grace || r.body.linvel().y >= -1) && Math.abs(scene.terrain.far - p.x) < 120)

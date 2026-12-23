@@ -41,7 +41,7 @@ export function raceDrive(
       needsBell = bell;
       const side = ring ? "" : goal.includes("←") ? "a" : "d";
       const up = clearBell || /↑ (Swim|Jump|Push)/.test(goal);
-      const power = !!fly && !ring;
+      const power = !!fly && !ring && !clearBell;
       await hold(side, power ? "e" : up ? "w" : "");
       if (power) flew = true;
       if (ring && !goal.includes("Wait")) await keys.press("e", { delay: 95 });
