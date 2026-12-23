@@ -267,6 +267,13 @@ export function quickReceiver<T = void>(connection: QuickBinding, last = 0) {
         (compare(frame, previous) === 0 && frame.startMs !== previous.startMs))
     )
       return;
+    // Preserve the latest trusted marker even when the command turns out
+    // to be a replay or is awaiting resync. A delayed callback may have
+    // captured an older clock snapshot before the authority closed it.
+    const nextPhase = !previous || compare(frame, previous) > 0;
+    if (nextPhase) admitted = -1;
+    const through = Math.max(frame.through ?? -1, nextPhase ? -1 : (previous?.through ?? -1));
+    previous = { ...frame, through };
     const { seat, seq, tick, input, action } = packet;
     const content = JSON.stringify(packet);
     if (seq <= last) {
@@ -278,13 +285,11 @@ export function quickReceiver<T = void>(connection: QuickBinding, last = 0) {
       onGap?.(last + 1);
       return;
     }
-    if (!previous || compare(frame, previous) > 0) admitted = -1;
     const status =
-      compare(packet, frame) < 0 || tick < admitted || tick <= (frame.through ?? -1)
+      compare(packet, frame) < 0 || tick < admitted || tick <= through
         ? "closed"
         : time.admit(seat, tick, receivedMs);
     if (status === "invalid") return;
-    previous = { ...frame };
     last = seq;
     const receipt: Receipt<T> = { seq, duplicate: false, status };
     if (status === "admit") {
