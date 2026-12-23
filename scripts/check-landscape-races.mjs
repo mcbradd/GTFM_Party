@@ -76,6 +76,7 @@ try {
   }
   const orders = new Set();
   const tasks = new Set();
+  const objectives = new Set();
   // Extremes among the first 1024 draws: drop, rise, lake depth, lake
   // width, total uphill travel. 294339 completes all six challenge orders.
   for (const seed of [878, 815, 736, 54, 497, 294339]) {
@@ -86,6 +87,21 @@ try {
     const course = cpuCourse(race.terrain);
     tasks.add(course.briefing);
     assert.ok(openRace(race, course.hash), "Inadmissible maker course " + seed);
+    // Check the admitted objects, independently of the briefing strings.
+    const parcel = race.parcel;
+    if (race.requireSwitch) {
+      if (parcel) assert.ok(parcel.x >= landscape.finish.x);
+      objectives.add(parcel ? "bell and parcel" : "bell");
+    } else {
+      assert.ok(parcel);
+      if (parcel.x >= landscape.finish.x) {
+        assert.ok(landscape.finish.y - parcel.y > 24 + 38, "Parcel reachable without jumping");
+        objectives.add("jump for parcel");
+      } else {
+        assert.ok(parcel.x > race.startPoint.x && parcel.x < landscape.start.x + landscape.start.width);
+        objectives.add("starting parcel");
+      }
+    }
     const grid = race.racers.map(r => r.body.translation());
     assert.equal(new Set(grid.map(p => p.x)).size, 6);
     assert.ok(grid.every(p => p.x >= landscape.start.x + 14 &&
@@ -94,29 +110,67 @@ try {
     race.startRace();
     const { racers } = race;
     assert.equal(new Set(racers.map(r => r.body.translation().x)).size, 1);
+    for (const { body } of racers) {
+      const { x, y } = body.translation();
+      assert.deepEqual({ x, y }, race.startPoint);
+      assert.equal(Math.hypot(body.linvel().x, body.linvel().y), 0);
+    }
     // Rotate first choice. Wait a tick for the actual pickups after each
     // wave of claims so later requests can inspect the worn equipment.
     for (let phase = 0; phase < 3; phase++) {
+      let claimed;
       for (let i = 0; i < 6; i++) {
         const seat = (i + phase + seed) % 6;
         const options = landscapePlans(race, seat).next().value;
-        assert.ok(options?.some(word => race.buildCrossing(seat, word, !!(seed % 2))),
-          "No available tool on " + seed + " for P" + (seat + 1));
+        // All six ask for the first accepted word before the next tick.
+        // Losing a claim neither spends a creation nor prevents an alternate.
+        const build = word => race.buildCrossing(seat, word, !!(seed % 2));
+        if (claimed) {
+          assert.equal(build(claimed), false, "Contested word awarded twice");
+          assert.equal(race.buildsBySeat[seat].length, phase);
+        }
+        const accepted = options?.find(word => word !== claimed && build(word));
+        assert.ok(accepted, "No available tool on " + seed + " for P" + (seat + 1));
+        claimed ??= accepted;
+        assert.equal(race.buildsBySeat[seat].length, phase + 1);
       }
       race.race(racers.map(() => idle));
     }
+    for (const r of racers) {
+      assert.equal(r.tools.size, 3);
+      assert.equal(r.solved.size, 0, "Equipping three tools at spawn solved an obstacle");
+      assert.equal(r.solutions.size, 0);
+    }
     const prior = racers.map(() => ({ ...idle, up: false }));
     const solved = racers.map(() => []);
+    const rang = new Set();
+    const collected = new Set();
     for (let tick = 0; tick < 120 / race.dt && racers.some(r => !r.finished); tick++) {
-      race.race(racers.map((r, i) => {
+      const inputs = racers.map((r, i) => {
         const last = prior[i];
         const move = landscapeMove(race, i, last, tick);
         prior[i] = move;
         return { ...idle, ...move, vertical: Number(move.down) - Number(move.up),
           jump: move.up && !last.up, dropPressed: move.down && !last.down,
           use: move.use && !last.use, nextDevice: move.nextDevice && !last.nextDevice };
-      }));
+      });
+      const { events } = race.race(inputs);
+      for (const { device, users } of events) {
+        if (device.creator !== undefined) continue;
+        assert.equal(device.word, "bell");
+        for (const player of users) {
+          assert(inputs[player - 1].use, "Bell credit without a personal action");
+          rang.add(player - 1);
+        }
+      }
       for (const [seat, r] of racers.entries()) {
+        assert.equal(r.switched, rang.has(seat), "A rival rang my bell on " + seed);
+        if (r.collected && !collected.has(seat)) {
+          const { x, y } = r.body.translation();
+          assert(race.parcel && Math.abs(x - race.parcel.x) < 30 && Math.abs(y - race.parcel.y) < 38,
+            "Parcel credit without personal contact on " + seed);
+          collected.add(seat);
+        }
         if (r.solved.size > solved[seat].length) {
           const pending = order[solved[seat].length];
           assert.ok(r.solved.has(pending), "Skipped " + pending);
@@ -132,6 +186,8 @@ try {
       assert.ok(r.finished, message);
       assert.deepEqual(solved[seat], order, message);
       assert.equal(r.assists.size, 3, message);
+      assert.equal(r.solutions.size, 3, message);
+      assert.deepEqual(r.solutions, new Set(race.buildsBySeat[seat].map(item => item.useKey)), message);
       assert.ok(race.buildsBySeat[seat].every(item =>
         item.creator === seat && r.assists.has(item.useKey)), message);
       assert.ok(!race.requireSwitch || r.switched, message);
@@ -142,6 +198,28 @@ try {
   }
   assert.equal(orders.size, 6);
   assert.equal(tasks.size, 4);
+  assert.deepEqual(objectives, new Set(["bell", "bell and parcel", "starting parcel", "jump for parcel"]));
+
+  // P1 carries a personal creation into the first obstacle while everyone
+  // moves. The ball is still in hand and has done nothing to cross the lake.
+  const carrying = make(22);
+  try {
+    assert.ok(openRace(carrying, cpuCourse(carrying.terrain).hash));
+    carrying.startRace();
+    assert.ok(carrying.buildCrossing(0, "tiny ball", true));
+    const [ball] = carrying.buildsBySeat[0];
+    const [runner] = carrying.racers;
+    for (let tick = 0; tick < 251; tick++) {
+      carrying.race(carrying.racers.map((_, seat) =>
+        tick === 9 && !seat ? { ...idle, take: true, requestedItem: ball }
+          : { ...idle, direction: tick > 9 ? 1 : 0 }));
+    }
+    assert.ok(runner.swimming && runner.cargo?.item === ball);
+    assert.equal(runner.solved.size, 0);
+    assert.equal(runner.solutions.size, 0);
+  } finally {
+    carrying.dispose();
+  }
 
   // Attempt to bypass the terrain with one tool, including a powered
   // launch. A missing creation has to stop progress before the flag.
