@@ -153,7 +153,8 @@ body:has(#game) header {
 #timer {
   margin-left: auto;
   font:
-    bold clamp(14px, 3vh, 28px) "Nunito Sans", sans-serif,
+    bold clamp(14px, 3vh, 28px) "Nunito Sans",
+    sans-serif,
     monospace;
   color: #8ae2df;
 }

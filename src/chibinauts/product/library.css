@@ -67,7 +67,7 @@ body:has(#libraryApp) {
   border-block-start: 2px solid var(--ink);
   padding-top: 1.5em;
 }
-#libraryApp main > section :is(h2,p,.row) {
+#libraryApp main > section :is(h2, p, .row) {
   margin-bottom: 0.8em;
 }
 #transferPreview fieldset {

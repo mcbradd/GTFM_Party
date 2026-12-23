@@ -6,7 +6,8 @@ body {
   background: #162d38;
   color: #fffbf0;
   font:
-    14px "Nunito Sans", sans-serif,
+    14px "Nunito Sans",
+    sans-serif,
     monospace;
   height: 100svh;
   min-height: 360px;

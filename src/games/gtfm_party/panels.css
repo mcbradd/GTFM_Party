@@ -14,7 +14,8 @@
     radial-gradient(ellipse at center, #24586a, #162d38ee 75%);
   border-radius: 3svh;
   font:
-    700 3.75svh / 1.25 "Nunito Sans", sans-serif,
+    700 3.75svh / 1.25 "Nunito Sans",
+    sans-serif,
     monospace;
 }
 #panel .gtfm-title,

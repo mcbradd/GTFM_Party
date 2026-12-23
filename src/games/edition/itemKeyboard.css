@@ -38,7 +38,9 @@
   padding: 0;
   min-width: 0;
   border-radius: 6px;
-  font: 700 clamp(15px, 4.4vw, 21px) "Nunito Sans", sans-serif;
+  font:
+    700 clamp(15px, 4.4vw, 21px) "Nunito Sans",
+    sans-serif;
   text-transform: uppercase;
 }
 .item-keys [data-letter="Space"] {
@@ -196,7 +198,9 @@ main.race-player.portrait-test:has(#crossing:not([hidden])) .touch-act [data-key
   width: calc(var(--jump-slot) - 4px);
   font-size: 14px;
 }
-main.race-player.portrait-test.right-stick:has(#crossing:not([hidden])) .touch-act [data-key="KeyW"] {
+main.race-player.portrait-test.right-stick:has(#crossing:not([hidden]))
+  .touch-act
+  [data-key="KeyW"] {
   left: calc(env(safe-area-inset-left) + 4px);
   right: auto;
 }
@@ -222,8 +226,12 @@ main.race-player.portrait-test.right-stick:has(#crossing:not([hidden])) .touch-a
     --key-width: clamp(228px + var(--jump-slot), 46vw, 420px);
     --touch-height: clamp(
       44px,
-      100dvh - 254px - env(safe-area-inset-bottom) - env(safe-area-inset-top),
-      44px * var(--touch-scale, 1)
+      100dvh -
+      254px -
+      env(safe-area-inset-bottom) -
+      env(safe-area-inset-top),
+      44px *
+      var(--touch-scale, 1)
     );
     padding-right: calc(var(--key-width) + env(safe-area-inset-right));
     padding-bottom: env(safe-area-inset-bottom);
