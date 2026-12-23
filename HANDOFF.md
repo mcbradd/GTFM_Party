@@ -8,6 +8,9 @@ Start with the advertised main revision and [public identity](https://mcbradd.gi
 
 | Issue 3 ticket | Owner and checkout | State at the opening cut |
 | --- | --- | --- |
+| G27d3a,b,c G27e2 | Integrator, release/studio-unification 5181/4181 | After 9ae69453 and 002ae051. Own Quick host, guest, sample, orders timing and session bindings plus focused tests. |
+| G27e1 | Solver, feat/studio-sound 5192/4192 | After G27d1 and H10. Own src/ui/quickWaiting.ts, CSS and stand-alone lobby test. |
+| G27f | QA, feat/studio-explore 5195/4195 | After G27e display and G27d4. Prepare independent script first from the interface contract. Run after session binding and approval of the multi-client slot. |
 | C01, H01 | Integrator, release/studio-unification, 5181/4181 | Fixtures, entry resolver and six focused tests. Observed locally. QA compared 24,576 score inputs with raceScores. Independent browser QA on a93967db loaded seven routes and checked six lobby actions. Live proof required. |
 | C02, Release/P01–02 | Integrator, same checkout | Maintain this file, AGENTS, release index and landing copy. Recheck links and public claims at every cut. |
 | R01–02 | Archivist, studio-archivist | Inventory and private Git preservation. Recovery QA must prove an independent restoration before retirement. |
@@ -182,6 +185,8 @@ Start with the advertised main revision and [public identity](https://mcbradd.gi
 
 * [8392d2da](https://github.com/mcbradd/GTFM_Party/actions/runs/51273029299) passed the generated match and [extension](https://github.com/mcbradd/Chibinauts/actions/runs/51273092476). Public Sandbox preserved held item 1 as more crates arrived. Five simultaneous grabs tied. P5 won the next grab, then released the same crate beside its duplicate. The hosted sampler failed because it still looked for a parameterless draw function. Separate public Back then Escape testing intermittently reopened Stay. Both dialog cancel events fired from one key.
 * [64781a5c](https://github.com/mcbradd/GTFM_Party/actions/runs/51274699051) passed [release](https://github.com/mcbradd/GTFM_Party/actions/runs/51274532008), online, photo, CodeQL and steward. Local sampler on 294336–41 recorded all 36 finishes. Public keyboard, pointer, protected shutdown, delayed close, denied storage, six remaps, both thumb sides, three sizes and rotation passed. During host loss P2 continued once both before and after agreement. Another loss stopped with equal recaps. Primary main advanced on the verified build.
+
+* [a75f9e39](https://github.com/mcbradd/Chibinauts/actions/runs/51274716886) synchronized 64781a5c and passed the extension checks.
 
 These are generated Race results. Rotating Make & Race, the content catalogue and the ten release judgments are open.
 
