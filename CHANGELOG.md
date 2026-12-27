@@ -2,10 +2,15 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+590.1** · [b137023](https://github.com/mcbradd/GTFM_Party/commit/b13702304aaf2ee76fc8da974386ec3d5fe6dea3) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52182709493) · Built 2026-12-27T22:41:34.982Z
+Verified **v0.1.2+591.1** · [dbc82f8](https://github.com/mcbradd/GTFM_Party/commit/dbc82f805542e01900d5aa85e3dd67759bd8feb2) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52184597494) · Built 2026-12-27T22:58:22.530Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-27 | [dbc82f8](https://github.com/mcbradd/GTFM_Party/commit/dbc82f805542e01900d5aa85e3dd67759bd8feb2) | Respond to the blocked launch with one visible two-spring recovery and reset on takeover (&#35;3 G29a) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-27 | [dd84a16](https://github.com/mcbradd/GTFM_Party/commit/dd84a1620d54db9d262ab3eec8751e3032a8acdf) | Require a successful recovery through the public order queue (&#35;3 G29a) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-27 | [0e1b0a7](https://github.com/mcbradd/GTFM_Party/commit/0e1b0a7f610703a730f9d35e630b36f57b73ce58) | Let the road racer contest an exposed spring with one ordinary stamp (&#35;3 G29a) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-27 | [dd1221e](https://github.com/mcbradd/GTFM_Party/commit/dd1221ee771b8f4c52c44e9e3ee14241e3d09997) | Reproduce the unchallenged prepared spring across maker rotations (&#35;3 G29a) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-27 | [5751a1f](https://github.com/mcbradd/GTFM_Party/commit/5751a1f15639cbc7d8355559ce8bce6eb708c079) | Set six-racer criteria for countering the prepared launch (&#35;3 G29a) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-27 | [b137023](https://github.com/mcbradd/GTFM_Party/commit/b13702304aaf2ee76fc8da974386ec3d5fe6dea3) | Record recovered tests and distinguish historical controls from current evidence (&#35;3 R06) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-27 | [af78cdf](https://github.com/mcbradd/GTFM_Party/commit/af78cdf3bc70329c1016ee290dc8bc3b36d204ce) | Sync GTFM&#95;Party main at d88b24699a89f739ae54948790f15817e649f054 | [@github-actions&#91;bot&#93;](https://github.com/github-actions%5Bbot%5D) | — |
 | 2026-12-27 | [d88b246](https://github.com/mcbradd/GTFM_Party/commit/d88b24699a89f739ae54948790f15817e649f054) | Link historical replay code and record withheld gameplay changes (&#35;3 R06) | [@mcbradd](https://github.com/mcbradd) | +1 |
