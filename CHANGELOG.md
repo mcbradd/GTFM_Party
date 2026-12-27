@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+593.1** · [750a6f5](https://github.com/mcbradd/GTFM_Party/commit/750a6f5e67d5dc75c036fdc28478a7660b5f67f7) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52186948082) · Built 2026-12-27T23:18:15.627Z
+Verified **v0.1.2+594.1** · [e750247](https://github.com/mcbradd/GTFM_Party/commit/e7502476d08b7a49b97531d061da08f11ec1b093) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52188479758) · Built 2026-12-27T23:31:38.893Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-27 | [e750247](https://github.com/mcbradd/GTFM_Party/commit/e7502476d08b7a49b97531d061da08f11ec1b093) | Keep the exact release detector check aligned with PR 43 (&#35;3 R06) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-27 | [7a7e28a](https://github.com/mcbradd/GTFM_Party/commit/7a7e28ad41b51c7b6af634e8bce104fed812fd3a) | Rotate all six maker plans and verify three winning routes by contact (&#35;3 G29b) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-27 | [0630a22](https://github.com/mcbradd/GTFM_Party/commit/0630a2210b4469400038a58101b47fcb53dc5e45) | Reproduce three repeated plans across six CPU maker turns (&#35;3 G29b) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-27 | [dbc82f8](https://github.com/mcbradd/GTFM_Party/commit/dbc82f805542e01900d5aa85e3dd67759bd8feb2) | Respond to the blocked launch with one visible two-spring recovery and reset on takeover (&#35;3 G29a) | [@mcbradd](https://github.com/mcbradd) | +1 |
