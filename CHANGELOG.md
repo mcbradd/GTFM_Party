@@ -2,10 +2,32 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+582.1** · [498854a](https://github.com/mcbradd/GTFM_Party/commit/498854a84ffdb0163f48d1c507f066a9cc9f0dd4) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51309350647) · Built 2026-12-23T10:28:20.163Z
+Verified **v0.1.2+584.1** · [8d3d7fd](https://github.com/mcbradd/GTFM_Party/commit/8d3d7fd093d5926840aa8ee817a3335b1c4ecc86) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52175581562) · Built 2026-12-27T21:41:25.868Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-27 | [8d3d7fd](https://github.com/mcbradd/GTFM_Party/commit/8d3d7fd093d5926840aa8ee817a3335b1c4ecc86) | Explain both six-player routes from the main menu and document public verification | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-27 | [9b83210](https://github.com/mcbradd/GTFM_Party/commit/9b83210e6f269db5e7610adae0dc5cc1f9e70248) | Require a visible route choice on the main menu | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-27 | [bf7985d](https://github.com/mcbradd/GTFM_Party/commit/bf7985db6e6901257b3463b07a1da7387b78f7ed) | Claim H32a menu guidance and pin prior room behavior | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-27 | [e931e6c](https://github.com/mcbradd/GTFM_Party/commit/e931e6cc8249d438124c09b9313ad24e16b8473d) | Mark the switchback and keep all six badges clear of spring takeoff | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-27 | [945ba82](https://github.com/mcbradd/GTFM_Party/commit/945ba82d36e903a4846a11179fee141d3bd28c61) | Measure held and repeated jumps against the same wall in six browsers | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [3898890](https://github.com/mcbradd/GTFM_Party/commit/3898890d30dd253ad28c75eba8557278c584aed6) | G28e confine the retreat launch cue to the upper deck | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [157f45f](https://github.com/mcbradd/GTFM_Party/commit/157f45f6aa2c55ca2a90a09fae07bc7729fca4f3) | Require a return to the floor between observed jumps on a vertical face | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [1ba0062](https://github.com/mcbradd/GTFM_Party/commit/1ba00629ead249cb8695318103bf459c677c50e8) | Assign the wall sample verifier and negative tests | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [7dc1a48](https://github.com/mcbradd/GTFM_Party/commit/7dc1a485f9641632745f125e8330750409e12e06) | G28e catch an extra jump on the lower road after removing the retreat pad | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [7d023e2](https://github.com/mcbradd/GTFM_Party/commit/7d023e217f18f6f0b0422882ad93dfc4fb29dfa2) | Guard the actual Pin Ferry turn before every Pages build | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [c8637f0](https://github.com/mcbradd/GTFM_Party/commit/c8637f01fe28513e5d0c77ee2aff66c91d280fa4) | G28e reconcile replay contacts against purchases, post and rival controls | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [4cf3e87](https://github.com/mcbradd/GTFM_Party/commit/4cf3e8713bc6ebfb46b2e7434871fa77d14cf14b) | Reject a publish gate missing six-seat ferry wall coverage | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [9376d42](https://github.com/mcbradd/GTFM_Party/commit/9376d42542b2e6ed1c9298b290121c2767a27468) | Set live wall sampling and course regression criteria | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [cd0f55a](https://github.com/mcbradd/GTFM_Party/commit/cd0f55a9351dc0dc37e67aa72d652409c696acc9) | Steer from each guest view and prove both routes without delaying opponents | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [2b21295](https://github.com/mcbradd/GTFM_Party/commit/2b21295e8f8474ae7a2cf1a643679c00b7b12547) | Pin the hidden takeoff badges and missing turn marker in both Ferry styles | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [3a308e1](https://github.com/mcbradd/GTFM_Party/commit/3a308e1a955b1ca392de7f31e7a02299c02bf4e2) | G28e expose false acceptance when both replays omit the same contact | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [8746060](https://github.com/mcbradd/GTFM_Party/commit/87460606a2d4caa7d87fb2f1a355403d20bfe18c) | G28e replay direct, lip, early road and copied recovery through Quick authority | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [aa0e855](https://github.com/mcbradd/GTFM_Party/commit/aa0e855031b2da9b4f9d82eab1433e46cdc2991b) | Extend G28f to affected guest and parity checks | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [184d1a4](https://github.com/mcbradd/GTFM_Party/commit/184d1a4ef23b2df57fea155ac59fac9afd9caadc) | G28e pin the post, shared retreat and paired removal through six-seat Quick | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [8e5d5ae](https://github.com/mcbradd/GTFM_Party/commit/8e5d5ae332f05f1989e0803628cf48217218a56d) | End the switchback at a solid fender below the spring trajectory | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [2a25435](https://github.com/mcbradd/GTFM_Party/commit/2a254353a1098434538d97f0cb1e6ae1a9515bdc) | Reproduce the direct ferry bypass with six jump patterns | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-23 | [5e806ef](https://github.com/mcbradd/GTFM_Party/commit/5e806ef3f9f83f4e0b65149e81b19cbc8c31ca14) | Freeze six-seat shortcut, wall abuse and visibility criteria before implementation | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-23 | [1593485](https://github.com/mcbradd/GTFM_Party/commit/1593485da41182088d39ed1e66fb92596b08abeb) | Run Quick movement and six-rider support regressions before Pages publication | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-23 | [ba6a805](https://github.com/mcbradd/GTFM_Party/commit/ba6a80541eaf38999b8fe8e7c4a3b144e9693cc0) | Reject a release missing Quick wall and landing tests | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-23 | [b7f1050](https://github.com/mcbradd/GTFM_Party/commit/b7f10508eec44f9b548fc94e45f4cc7bc5634faa) | Require Quick movement regression coverage on every release | [@mcbradd](https://github.com/mcbradd) | +1 |

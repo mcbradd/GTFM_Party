@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+582.1** · [498854a](https://github.com/mcbradd/GTFM_Party/commit/498854a84ffdb0163f48d1c507f066a9cc9f0dd4) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/51309350647) · Built 2026-12-23T10:28:20.163Z
+Verified **v0.1.2+584.1** · [8d3d7fd](https://github.com/mcbradd/GTFM_Party/commit/8d3d7fd093d5926840aa8ee817a3335b1c4ecc86) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52175581562) · Built 2026-12-27T21:41:25.868Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
-| 2026-12-23 | [1593485](https://github.com/mcbradd/GTFM_Party/commit/1593485da41182088d39ed1e66fb92596b08abeb) | Run Quick movement and six-rider support regressions before Pages publication | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [ba6a805](https://github.com/mcbradd/GTFM_Party/commit/ba6a80541eaf38999b8fe8e7c4a3b144e9693cc0) | Reject a release missing Quick wall and landing tests | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [b7f1050](https://github.com/mcbradd/GTFM_Party/commit/b7f10508eec44f9b548fc94e45f4cc7bc5634faa) | Require Quick movement regression coverage on every release | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [70f4cb6](https://github.com/mcbradd/GTFM_Party/commit/70f4cb63c5543e5c4f8493c7881d04efb7267262) | Exercise Solo bridge edits, grounded launch and reset through the visible controls | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-23 | [f2ac6a0](https://github.com/mcbradd/GTFM_Party/commit/f2ac6a0430ef705ef2a363c9de853d3a9e111ac5) | Fit Classic action row to portrait width without clipping controls (&#35;3 P05g) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-27 | [8d3d7fd](https://github.com/mcbradd/GTFM_Party/commit/8d3d7fd093d5926840aa8ee817a3335b1c4ecc86) | Explain both six-player routes from the main menu and document public verification | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-27 | [9b83210](https://github.com/mcbradd/GTFM_Party/commit/9b83210e6f269db5e7610adae0dc5cc1f9e70248) | Require a visible route choice on the main menu | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-27 | [bf7985d](https://github.com/mcbradd/GTFM_Party/commit/bf7985db6e6901257b3463b07a1da7387b78f7ed) | Claim H32a menu guidance and pin prior room behavior | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-27 | [e931e6c](https://github.com/mcbradd/GTFM_Party/commit/e931e6cc8249d438124c09b9313ad24e16b8473d) | Mark the switchback and keep all six badges clear of spring takeoff | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-27 | [945ba82](https://github.com/mcbradd/GTFM_Party/commit/945ba82d36e903a4846a11179fee141d3bd28c61) | Measure held and repeated jumps against the same wall in six browsers | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
