@@ -107,7 +107,14 @@ export function quickHost(stage: Awaited<ReturnType<typeof pinFerry>>, io: Host)
       }
       // A late arrival streams a bounded number of pages per pump. Other
       // players continue to receive the same sealed prefix without waiting.
-      if (force || now - link.sent >= 45 || log.length - link.offset >= 3) {
+      // The host sees every sealed turn immediately. Do not make active
+      // rivals wait for two more ticks before they can react to it.
+      const racing =
+        at.phase === "run" &&
+        link.seat !== null &&
+        view.controllers[link.seat] === m &&
+        link.offset < log.length;
+      if (racing || force || now - link.sent >= 45 || log.length - link.offset >= 3) {
         for (let i = 0; i < 3; i++) {
           const page = log.page(link.offset);
           if (!page || !io.send(m, page)) break;
