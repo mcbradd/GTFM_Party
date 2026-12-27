@@ -87,3 +87,33 @@ test("G27b responsive CPU make and Run use normal commands. Cover drops stale he
     table.dispose();
   }
 });
+
+test("G29a six CPU racers counter the prepared launch and recover through the shared springs", async () => {
+  const table = quickOrders(stage, 0, [], start);
+  try {
+    const paid: number[] = [];
+    const boosts = new Set<number>();
+    let turned = false;
+    for (let n = 0; n < 4650 && table.cursor().phase !== "result"; n++) {
+      const step = await table.advance(table.due());
+      assert(step);
+      assert.deepEqual(step.replies, []);
+      if (step.at.phase !== "run") continue;
+      for (const sample of step.commands) if (sample.action) paid.push(sample.seat);
+      const run = table.read().run;
+      if (!run) continue;
+      const rider = run.riders[2];
+      turned ||= rider.vx < 0 && rider.y >= 24;
+      if (rider.vy > 14) for (const hit of rider.hits) if (hit.id >= 10) boosts.add(hit.id);
+    }
+    assert.deepEqual(paid, [3, 2]);
+    assert(turned);
+    assert.equal(boosts.size, 2);
+    const result = table.read().ledger.receipts[0];
+    assert(result.ticks.every((t) => t !== null));
+    assert.equal(result.points[2], 5);
+    assert.equal(result.points[0], 1);
+  } finally {
+    table.dispose();
+  }
+});
