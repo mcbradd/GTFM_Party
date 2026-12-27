@@ -13,6 +13,8 @@
 
 **[Make & Race](https://mcbradd.github.io/GTFM_Party/?quick=1)** — Try the spring pilot on Pin Ferry. Type `spring` and place a shortcut anyone can use. Jump onto the spring to clear the post. Missed it? Turn left on the middle deck, drop off the end and run right to the flag. Race all six together, then pass the maker role to the next player. Score a point for each opponent you beat. The maker earns one extra point for finishing or loses five for missing. Choose **Host**, **Solo with five CPUs**, **Join** or **Watch** inside Make & Race. This pilot has one course and one kind of invention.
 
+In Solo, watch the edge of the upper deck. A rival can put a second spring above your shortcut and spoil the jump. You can wait to print during the race, turn back to set up a longer jump, or take the marked road.
+
 Choose **Sandbox** to build freely without CPUs or timers. Reuse any word. Friends can drop in anytime by entering the four-digit code and choosing **Join**.
 
 Under **Explore**, open **Studio** to edit a course or resume a saved scene. Choose an **Atlas route** before opening Studio or vote on the first course with friends. To copy saved scenes and progress to another browser, [export a file from Studio library](docs/play.md) and review it there before applying changes.

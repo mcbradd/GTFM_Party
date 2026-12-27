@@ -153,3 +153,58 @@ export function cpuRun(seat: number, state: RunView, style = seat, maker?: numbe
     return { input, action: main() };
   return { input };
 }
+
+// G28e's alternate approach follows visible contacts and positions. Each
+// controller gets one attempt per Run and discards it on a change of driver.
+export function cpuRunner() {
+  let phase: "approach" | "back" | "return" | "coast" | "done" = "approach";
+  let until = 0;
+  return (seat: number, state: RunView, style: number, maker: number): Move => {
+    const normal = cpuRun(seat, state, style, maker);
+    if (style !== 2 || state.closed || state.remaining || state.finished[seat] || phase === "done")
+      return normal;
+    const r = state.riders[seat];
+    const purse = state.seats[seat];
+    const at = (x: number, y: number) =>
+      state.edits.some(({ body }) => body.x === x && body.y === y);
+    const ready = !purse.pending && purse.remaining > 0 && state.tick >= purse.ready;
+    const takeoff = at(lip - 4.5, 25.5);
+    const pair = at(lip - 1, 25.5) && at(lip - 2, 26.5);
+    if (phase === "approach") {
+      if (
+        !pair ||
+        (!takeoff && !ready) ||
+        r.support?.id !== 1 ||
+        r.x < lip - 3.4 ||
+        r.x >= lip - 2 ||
+        r.vx <= 0
+      )
+        return normal;
+      phase = "back";
+      until = state.tick + 240;
+    }
+    const road = ferryRoute(r, false);
+    if (!pair || state.tick >= until || r.y < 24) {
+      phase = "done";
+      return { input: road };
+    }
+    if (phase === "back") {
+      if (r.x > lip - 7) return { input: { axis: -1, jump: false } };
+      phase = "return";
+      if (!takeoff && ready) return { input: road, action: spring(lip - 4.5, 25.5) };
+    }
+    if (phase === "return") {
+      if (!takeoff) {
+        phase = "done";
+        return { input: road };
+      }
+      if (r.x >= lip - 2.5 && r.y > 27) phase = "coast";
+      else return { input: { axis: 1, jump: r.vx > 0 && r.x >= lip - 7.2 && r.x < lip - 5.55 } };
+    }
+    if (r.vy < 0 && r.y <= 29.05) {
+      phase = "done";
+      return { input: road };
+    }
+    return { input: { axis: 0, jump: false } };
+  };
+}

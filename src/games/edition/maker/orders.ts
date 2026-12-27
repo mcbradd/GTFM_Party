@@ -1,7 +1,7 @@
 import { quickWindow } from "../online/admission.ts";
 import type { QuickCommand, QuickFrame } from "../online/quickWire.ts";
 import { isCourseProfile } from "../terrain.ts";
-import { cpuMake, cpuRun } from "./cpu.ts";
+import { cpuMake, cpuRunner } from "./cpu.ts";
 import type { pinFerry } from "./opening.ts";
 import { type Boundary, type FrameCommand, quickRotation } from "./rotation.ts";
 import { countTicks } from "./start.ts";
@@ -29,6 +29,7 @@ export function quickOrders(
     throw Error("Invalid Quick opening");
   const rotation = quickRotation(stage);
   const covered = seats.map((seat) => !humans.includes(seat));
+  const runners = seats.map(cpuRunner);
   const held = seats.map(still);
   const last = seats.map(() => -1);
   const queue = seats.map(() => new Map<number, QuickCommand>());
@@ -39,6 +40,7 @@ export function quickOrders(
   let origin = startMs;
 
   function clear(seat: number) {
+    runners[seat] = cpuRunner();
     queue[seat].clear();
     pending.delete(seat);
     held[seat] = still();
@@ -108,7 +110,7 @@ export function quickOrders(
           const action = cpuMake(seat, tick, state.sheet, state.proof, style);
           if (action) samples.push({ seat, seq, input: still(), action });
         } else if (now.phase === "run" && state.run)
-          samples.push({ seat, seq, ...cpuRun(seat, state.run, style, now.contest) });
+          samples.push({ seat, seq, ...runners[seat](seat, state.run, style, now.contest) });
         continue;
       }
       const row = queue[seat].get(tick);
