@@ -70,3 +70,11 @@ The recovery inventory at that cut covers 2,215 main commits. File comparisons f
 R06 retired 33 local names with exact remote copies and merged ancestry. Four clean checkouts were archived and removed, leaving 217. The old live-links checkout had an extra pre-rebase commit. Its patch matches 6d19771a and an independent Git archive retains the original. Git integrity passed. Remote deletion remains restricted by ruleset 29971893.
 
 The four historical hearings contributed 40 original single-file ballot commits. Each original blob matches its collected copy. The nine subsequent changes match the before and after blobs of naming revision 2292ca97. Integration through 2c584d40 preserved the exact 7da09723 tree. These ballots describe historical plans. Live release approval remains open.
+
+### History reconciliation through feccaf19
+
+The [6649213b release](https://github.com/mcbradd/GTFM_Party/actions/runs/52178972739) and its [online match](https://github.com/mcbradd/GTFM_Party/actions/runs/52179103827) passed. Recovery copies, local consumer checks and exact registry comparisons supported retiring 40 hearing and 42 planning checkouts and their branches. Git integrity passed after both batches. The registry then contained 135 checkouts and 220 local branches.
+
+For 75 branches, 112 original commits matched full binary diffs in main. Merge messages record the paired commit IDs. Later work reconciled 25 more branch tips across 103 file comparisons. Original ballots had moved to docs/reviews. Fourteen files from the historical tie and ascent work matched efd475cf exactly. The remaining party.ts change at that integration adjusted the Demo map offset. Six additional branches matched the same added and removed lines in their integrated counterparts.
+
+Every merge through feccaf19 preserved the exact 6649213b tree. This protects newer movement, scoring and camera behavior from stale replacements. Historical pier climbing remains superseded. Matching historical changes proves incorporation only. Active behavior still requires current checks. At this cut 42 local branches remained outside the integration history. The separate live-report branch is an active input to the audit and contribution workflows.
