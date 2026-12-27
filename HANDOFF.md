@@ -2,6 +2,10 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • H32a route briefing and revision audit
+
+Integration owns raceRoom.ts, check-studio-home.mjs, README and verification notes. Preserve the menu entry from 05a2c100, dedicated score briefing from 6323885a and room history from 9b3583de. Done when the menu explains how all six take either route and why the maker rotates. Reject missing jump or turn cue. Check the public bundle at four sizes and play six rounds. Keep Race timing separate.
+
 ## Issue 3 • J11–12 real wall
 
 Integration owns the J10 release paths, scripts/studio/wallSample.ts, tests/unit/studio/wallSample.test.ts and scripts/maker-online.mjs on the same branch. A recurring jump exploit needs a permanent check on live course geometry. Require the six-seat wall test before deployment. Use CHECK_WALL=1 in a separate unedited room after deployment. Compare ordinary walking, holding and repeated presses on the same wall without a spring. Preserve regular match and disputed-print checks.
