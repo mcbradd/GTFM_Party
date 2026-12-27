@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+587.1** · [6649213](https://github.com/mcbradd/GTFM_Party/commit/6649213bccbf444e4ac74f506a7dd0c0da1a3000) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52178972739) · Built 2026-12-27T22:09:54.598Z
+Verified **v0.1.2+588.1** · [b6d5d44](https://github.com/mcbradd/GTFM_Party/commit/b6d5d4467fd93926375771bd55dc8af535717f62) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52179804489) · Built 2026-12-27T22:16:42.403Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-27 | [b6d5d44](https://github.com/mcbradd/GTFM_Party/commit/b6d5d4467fd93926375771bd55dc8af535717f62) | Document verified historical destinations and cleanup boundaries (&#35;3 R06) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-27 | [69f7ef6](https://github.com/mcbradd/GTFM_Party/commit/69f7ef6c5e9ba945f113d0735a2446947fe249d3) | Record post-interruption verification, timing limits and historical ballot reconciliation | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-27 | [7da0972](https://github.com/mcbradd/GTFM_Party/commit/7da09723f3b08004a4c30e9e989325af4c38f3d5) | Send sealed Run frames to active racers without waiting for three ticks | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-27 | [f041a9a](https://github.com/mcbradd/GTFM_Party/commit/f041a9a773e6b42984283a1d3c1dd337f3ef6b7d) | Expose guest tick lag with instant delivery to all five peers | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-27 | [f82104b](https://github.com/mcbradd/GTFM_Party/commit/f82104b76c782c3f23a699819c1645aedce366bf) | Define equal access to sealed Run frames after host timing lead | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-27 | [8d3d7fd](https://github.com/mcbradd/GTFM_Party/commit/8d3d7fd093d5926840aa8ee817a3335b1c4ecc86) | Explain both six-player routes from the main menu and document public verification | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
