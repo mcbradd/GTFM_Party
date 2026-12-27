@@ -30,4 +30,3 @@ Reviewed [spec v1](../spec-v1.md) and [findings](../findings.md) at `eb7797df`. 
 ## Decision
 
 The fully bank-supported shift is readable in principle using the existing renderer. The remaining visual uncertainty is the narrow upstream separation and contact under crowded camera framing. The offline trial may proceed with the above evidence required before release. No art capture or fresh-panel result is claimed by this review.
-

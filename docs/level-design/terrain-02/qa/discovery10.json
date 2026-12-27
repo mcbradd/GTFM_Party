@@ -1,0 +1,64 @@
+{
+  "base": "discovery-control",
+  "candidate": "discovery-trial10",
+  "rooms": 21,
+  "scheduled": 126,
+  "joint": 126,
+  "pa": 95,
+  "pb": 98,
+  "delta": 0.023809523809523808,
+  "interval": [
+    -0.007936507936507936,
+    0.06349206349206349
+  ],
+  "oldCut": 98,
+  "fullA": 21,
+  "fullB": 21,
+  "meanDelay": 2.9074074074074074,
+  "slowDelay": 0.1794871794871795,
+  "changes": [
+    [
+      600,
+      4,
+      true,
+      false
+    ],
+    [
+      1803,
+      5,
+      false,
+      true
+    ],
+    [
+      3233,
+      2,
+      false,
+      true
+    ],
+    [
+      10577,
+      6,
+      false,
+      true
+    ],
+    [
+      17332,
+      5,
+      true,
+      false
+    ],
+    [
+      19450,
+      3,
+      false,
+      true
+    ],
+    [
+      30672,
+      5,
+      false,
+      true
+    ]
+  ],
+  "stalls": []
+}
