@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+584.1** · [8d3d7fd](https://github.com/mcbradd/GTFM_Party/commit/8d3d7fd093d5926840aa8ee817a3335b1c4ecc86) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52175581562) · Built 2026-12-27T21:41:25.868Z
+Verified **v0.1.2+585.1** · [7da0972](https://github.com/mcbradd/GTFM_Party/commit/7da09723f3b08004a4c30e9e989325af4c38f3d5) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52176751675) · Built 2026-12-27T21:51:06.428Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-27 | [7da0972](https://github.com/mcbradd/GTFM_Party/commit/7da09723f3b08004a4c30e9e989325af4c38f3d5) | Send sealed Run frames to active racers without waiting for three ticks | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-27 | [f041a9a](https://github.com/mcbradd/GTFM_Party/commit/f041a9a773e6b42984283a1d3c1dd337f3ef6b7d) | Expose guest tick lag with instant delivery to all five peers | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-27 | [f82104b](https://github.com/mcbradd/GTFM_Party/commit/f82104b76c782c3f23a699819c1645aedce366bf) | Define equal access to sealed Run frames after host timing lead | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-27 | [8d3d7fd](https://github.com/mcbradd/GTFM_Party/commit/8d3d7fd093d5926840aa8ee817a3335b1c4ecc86) | Explain both six-player routes from the main menu and document public verification | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-27 | [9b83210](https://github.com/mcbradd/GTFM_Party/commit/9b83210e6f269db5e7610adae0dc5cc1f9e70248) | Require a visible route choice on the main menu | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-27 | [bf7985d](https://github.com/mcbradd/GTFM_Party/commit/bf7985db6e6901257b3463b07a1da7387b78f7ed) | Claim H32a menu guidance and pin prior room behavior | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-27 | [e931e6c](https://github.com/mcbradd/GTFM_Party/commit/e931e6cc8249d438124c09b9313ad24e16b8473d) | Mark the switchback and keep all six badges clear of spring takeoff | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-27 | [945ba82](https://github.com/mcbradd/GTFM_Party/commit/945ba82d36e903a4846a11179fee141d3bd28c61) | Measure held and repeated jumps against the same wall in six browsers | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
