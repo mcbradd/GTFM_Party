@@ -2,6 +2,12 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • R06 release check after PR 43
+
+Integration on release/studio-unification owns tests/unit/edition/A1/release.ts.
+The full suite rejects the six-player build because A1 still expects Impeccable 4.13.16 after PR 43 installed 4.13.20.
+Update the exact pin and replay the positive and negative detector checks. No change to simulation, controls, scoring or network messages.
+
 ## Issue 3 • G29b six different maker turns
 
 At dbc82f80 the maker index counted twice in the CPU style draw. Seed 0 repeated the same retreat win six times. Integration owns maker/orders.ts, maker/cpu.ts and the two CPU and order tests. Use a balanced six-by-six rotation so every seat, turn and maker sequence gets each style once. Shift on rematch. One opportunist can choose Go on an untouched opening and print in Run. Check public commands and physical finishes in a complete match, and guard takeover, stamp limits and scoring.
