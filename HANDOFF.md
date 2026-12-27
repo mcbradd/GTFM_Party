@@ -2,6 +2,10 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • G29a contest a prepared launch
+
+On b1370230 the prepared spring and a Run print both finished at tick 1027 for six points against five road runners in every rotation. A rival counter at 48 m reduced both to one point. Integration owns maker/cpu.ts, maker/orders.ts and makerCpu.test.ts. Let the road policy contest an exposed prepared pad when a rival is approaching. Use only public motion and the racer's own allowance. Keep the late print as a response and preserve ordinary claims, six independent controls, the lower route and single jumps. Test six rotations, reversed requests, no rival, no budget and removal. This is one Pin Ferry matchup within G29.
+
 ## Issue 3 • G28g simultaneous route feedback
 
 At 8d3d7fd0 the host finished 4, 7, 2, 2 and 7 ticks before the fastest other road racer on public turns 2–6. Local pilot leads were 0, 2, 3, 2 and 1. Integration owns quickHost.ts and quickGuest.test.ts. Preserve clocks, private claims, result votes and watcher catch-up. End the deliberate wait for extra Run frames for active racers. No compensation or score changes. Check the no-latency case separately from public browser scheduling.
