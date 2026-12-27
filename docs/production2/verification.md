@@ -9,6 +9,12 @@
 * **Publishing.** Build on main, deploy the output to Pages and confirm the expected SHA at [build.json](https://mcbradd.github.io/GTFM_Party/build.json). A failed build leaves the previous site in place. On a bad deployment, fix forward or revert the offending change and confirm the replacement. A public SHA identifies the release. Only play can establish whether it is fun.
 * **Community input.** Continue to validate permissions, reservations, filenames and untrusted data. Keep licensing and secret protections. These safeguards apply throughout development.
 
+## Pin Ferry route checks
+
+Run `node scripts/maker-online.mjs` with SITE and RELEASE_SHA. Each client moves after the same count. Rotate the spring user and steer the other five by their own camera at both turns. Keep all 36 finishes, score comparisons, recap and rematch. Earlier results with staggered starts cannot measure the shortcut advantage.
+
+Set CHECK_WALL=1 in a separate run for six unassisted approaches. Compare two walkers, two holds and two repeated presses at the post. Require a return to ground between arcs and six finishes after reversing. The release gate checks intermediate physics ticks in travel.test.ts and ferryWall.test.ts.
+
 ## Single jump regression
 
 Each of six racers can start one ordinary jump from a supporting face up to 42° from horizontal. Holding Jump cannot repeat it. A new press can take effect on landing. Touching a wall, turning, equipping a tool or sitting on a board cannot grant another impulse. Powered transport uses a separate action.

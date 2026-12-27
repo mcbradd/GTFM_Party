@@ -26,7 +26,10 @@ try {
     await page.goto(site.href);
     assert.ok((await (await bundle).text()).includes(sha));
     await page.locator("#raceRoom").waitFor();
-    assert.match(await page.locator("#quickHelp").innerText(), /take turns.*all six.*jump.*turn left/i);
+    assert.match(
+      await page.locator("#quickHelp").innerText(),
+      /take turns.*all six.*jump.*turn left/i,
+    );
     assert.equal(await page.locator("#rotateDevice[open]").count(), 0, "Menu must work upright");
     const room = page.locator("#raceRoom");
     assert.match(await room.innerText(), /Explore/);
