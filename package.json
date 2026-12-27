@@ -37,13 +37,13 @@
   },
   "homepage": "https://github.com/mcbradd/GTFM_Party#readme",
   "devDependencies": {
-    "@biomejs/biome": "2.6.11",
+    "@biomejs/biome": "2.6.12",
     "@playwright/test": "1.66.1",
     "@types/node": "26.6.12",
-    "impeccable": "4.13.16",
+    "impeccable": "4.13.20",
     "sharp": "0.35.6",
     "typescript": "7.1.2",
-    "vite": "8.4.4"
+    "vite": "8.4.5"
   },
   "dependencies": {
     "@dimforge/rapier2d-deterministic-compat": "0.21.0",
