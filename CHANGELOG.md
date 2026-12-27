@@ -2,10 +2,12 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+591.1** · [dbc82f8](https://github.com/mcbradd/GTFM_Party/commit/dbc82f805542e01900d5aa85e3dd67759bd8feb2) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52184597494) · Built 2026-12-27T22:58:22.530Z
+Verified **v0.1.2+592.1** · [7a7e28a](https://github.com/mcbradd/GTFM_Party/commit/7a7e28ad41b51c7b6af634e8bce104fed812fd3a) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52185911989) · Built 2026-12-27T23:09:30.261Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-27 | [7a7e28a](https://github.com/mcbradd/GTFM_Party/commit/7a7e28ad41b51c7b6af634e8bce104fed812fd3a) | Rotate all six maker plans and verify three winning routes by contact (&#35;3 G29b) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-27 | [0630a22](https://github.com/mcbradd/GTFM_Party/commit/0630a2210b4469400038a58101b47fcb53dc5e45) | Reproduce three repeated plans across six CPU maker turns (&#35;3 G29b) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-27 | [dbc82f8](https://github.com/mcbradd/GTFM_Party/commit/dbc82f805542e01900d5aa85e3dd67759bd8feb2) | Respond to the blocked launch with one visible two-spring recovery and reset on takeover (&#35;3 G29a) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-27 | [dd84a16](https://github.com/mcbradd/GTFM_Party/commit/dd84a1620d54db9d262ab3eec8751e3032a8acdf) | Require a successful recovery through the public order queue (&#35;3 G29a) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-27 | [0e1b0a7](https://github.com/mcbradd/GTFM_Party/commit/0e1b0a7f610703a730f9d35e630b36f57b73ce58) | Let the road racer contest an exposed spring with one ordinary stamp (&#35;3 G29a) | [@mcbradd](https://github.com/mcbradd) | +1 |
