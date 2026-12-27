@@ -2,6 +2,10 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • G28g simultaneous route feedback
+
+At 8d3d7fd0 the host finished 4, 7, 2, 2 and 7 ticks before the fastest other road racer on public turns 2–6. Local pilot leads were 0, 2, 3, 2 and 1. Integration owns quickHost.ts and quickGuest.test.ts. Preserve clocks, private claims, result votes and watcher catch-up. End the deliberate wait for extra Run frames for active racers. No compensation or score changes. Check the no-latency case separately from public browser scheduling.
+
 ## Issue 3 • H32a route briefing and revision audit
 
 Integration owns raceRoom.ts, check-studio-home.mjs, README and verification notes. Preserve the menu entry from 05a2c100, dedicated score briefing from 6323885a and room history from 9b3583de. Done when the menu explains how all six take either route and why the maker rotates. Reject missing jump or turn cue. Check the public bundle at four sizes and play six rounds. Keep Race timing separate.
