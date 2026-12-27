@@ -123,3 +123,45 @@ test("G27d3b mismatched first clock fails and no commands leave review", async (
     guest.dispose();
   }
 });
+
+test("G28g all five guests see each sealed Run tick without a batching delay", async () => {
+  let now = 0;
+  const clocks = { now: () => now, reply: () => {} };
+  const host = quickHost(stage, {
+    ...clocks,
+    room: () => view(0),
+    send: (m, data) => {
+      guests[m - 2].receive(structuredClone(data));
+      return true;
+    },
+    admit: () => false,
+  });
+  const guests = [1, 2, 3, 4, 5].map((seat) =>
+    quickGuest(stage, {
+      ...clocks,
+      room: () => view(seat),
+      send: (data) => host.receive(seat, seat + 1, data),
+    }),
+  );
+  try {
+    for (let seat = 1; seat <= 5; seat++) host.connect(seat, seat + 1);
+    let checked = 0;
+    for (let i = 0; i < 240 && checked < 60; i++) {
+      now = (i * 1000) / 60;
+      await host.pump();
+      for (const guest of guests) await guest.pump();
+      if (!i) assert(host.input({ axis: 0, jump: false }, "go"));
+      const state = host.read();
+      if (state.phase !== "run") continue;
+      for (const guest of guests) {
+        assert.equal(guest.read()?.phase, "run");
+        assert.equal(guest.read()?.tick, state.tick);
+      }
+      checked++;
+    }
+    assert.equal(checked, 60);
+  } finally {
+    for (const guest of guests) guest.dispose();
+    host.dispose();
+  }
+});
