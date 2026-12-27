@@ -2,7 +2,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { cpuMake, cpuRun } from "../../../src/games/edition/maker/cpu.ts";
 import { makeTurn } from "../../../src/games/edition/maker/edit.ts";
-import { ferry, ferryPrint, pinFerry } from "../../../src/games/edition/maker/opening.ts";
+import {
+  ferry,
+  ferryPrint,
+  ferryRoute,
+  pinFerry,
+} from "../../../src/games/edition/maker/opening.ts";
 import { ferryProof } from "../../../src/games/edition/maker/proof.ts";
 import { ferryRun } from "../../../src/games/edition/maker/run.ts";
 import type { Box } from "../../../src/games/edition/matter/solver.ts";
@@ -209,4 +214,76 @@ test("G26 late maker cover fills an empty opening without restarting the clock o
     [spring],
   );
   assert.equal(cpuMake(4, 2159, turn.read(), undefined, 1), undefined);
+});
+
+test("G29a the road rival can deny a prepared launch but a late print can beat the read", async () => {
+  const body = ferryPrint(stage)(spring, []);
+  if (typeof body === "string") throw Error(body);
+  for (const maker of seats) {
+    const rival = (maker + 1) % 6;
+    for (const late of [false, true]) {
+      const edits = late ? [] : [{ stamp: spring, body }];
+      const run = await ferryRun(
+        stage,
+        { maker, edits, revision: edits.length, closed: true, pending: false },
+        maker,
+      );
+      try {
+        const paid: number[] = [];
+        let boosted = false;
+        for (let frame = 0; frame < 2200; frame++) {
+          const state = run.read();
+          if (state.closed) break;
+          const response = cpuRun(rival, state, 3, maker);
+          const inputs = state.riders.map((r, i) =>
+            i === rival ? response.input : ferryRoute(r, i === maker),
+          );
+          if (response.action) {
+            assert.equal(late, false);
+            assert.equal(cpuRun(rival, state, 3, rival).action, undefined);
+            assert.equal(
+              cpuRun(
+                rival,
+                {
+                  ...state,
+                  riders: state.riders.map((r, i) => (i === rival ? r : { ...r, x: 2 })),
+                },
+                3,
+                maker,
+              ).action,
+              undefined,
+            );
+            for (const change of [{ remaining: 0 }, { pending: true }, { ready: state.tick + 1 }]) {
+              const seats = state.seats.with(rival, { ...state.seats[rival], ...change });
+              assert.equal(cpuRun(rival, { ...state, seats }, 3, maker).action, undefined);
+            }
+          }
+          for (const seat of maker % 2 ? seats.toReversed() : seats) {
+            const action =
+              seat === rival
+                ? response.action
+                : seat === maker && late && state.tick === 485
+                  ? spring
+                  : undefined;
+            if (action) assert.equal(run.request(seat, frame + 1, action), "pending");
+          }
+          boosted ||= state.riders[maker].vy > 14;
+          const result = await run.step(inputs);
+          assert.deepEqual(result.refused, []);
+          paid.push(...result.accepted.map((r) => r.seat));
+        }
+        const end = run.read();
+        assert.deepEqual(paid, [late ? maker : rival]);
+        assert(end.finished.every(Boolean));
+        assert.equal(boosted, late);
+        assert.equal(end.receipt?.points[maker], late ? 6 : 1);
+        assert.equal(
+          end.seats.reduce((total, s) => total + s.spent, 0),
+          1,
+        );
+      } finally {
+        run.dispose();
+      }
+    }
+  }
 });
