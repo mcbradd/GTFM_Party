@@ -2,6 +2,10 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • G29b six different maker turns
+
+At dbc82f80 the maker index counted twice in the CPU style draw. Seed 0 repeated the same retreat win six times. Integration owns maker/orders.ts, maker/cpu.ts and the two CPU and order tests. Use a balanced six-by-six rotation so every seat, turn and maker sequence gets each style once. Shift on rematch. One opportunist can choose Go on an untouched opening and print in Run. Check public commands and physical finishes in a complete match, and guard takeover, stamp limits and scoring.
+
 ## Issue 3 • G29a contest a prepared launch
 
 On b1370230 the prepared spring and a Run print both finished at tick 1027 for six points against five road runners in every rotation. A rival counter at 48 m reduced both to one point. Integration owns maker/cpu.ts, maker/orders.ts and makerCpu.test.ts. Let the road policy contest an exposed prepared pad when a rival is approaching. Use only public motion and the racer's own allowance. Keep the late print as a response and preserve ordinary claims, six independent controls, the lower route and single jumps. Test six rotations, reversed requests, no rival, no budget and removal. This is one Pin Ferry matchup within G29.

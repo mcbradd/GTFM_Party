@@ -169,3 +169,31 @@ test("G29a a driver change cancels the retreat and a missing takeoff cannot spen
     }
   }
 });
+
+test("G29b six CPU makers show six distinct plans, including immediate Go, with different winning routes", async () => {
+  const table = quickOrders(stage, 0, [], start);
+  const plans = seats.map(() => [] as string[]);
+  const winners = new Set<number>();
+  try {
+    for (let i = 0; i < 28000 && table.cursor().phase !== "complete"; i++) {
+      const step = await table.advance(table.due());
+      assert(step);
+      if (step.at.phase !== "make") continue;
+      const command = step.commands.find((c) => c.seat === step.at.contest);
+      const a = command?.action;
+      if (a) plans[step.at.contest].push(typeof a === "string" ? a : JSON.stringify(a));
+    }
+    assert.equal(table.cursor().phase, "complete");
+    const records = table.read().ledger.receipts;
+    assert.equal(records.length, 6);
+    for (const r of records) {
+      assert(r.ticks.every((t) => t !== null));
+      winners.add(Math.min(...r.ticks.map((t) => t ?? Infinity)));
+    }
+    assert.equal(new Set(plans.map((p) => p.join("|"))).size, 6);
+    assert.equal(plans.filter((p) => p.join() === "go").length, 1);
+    assert(winners.size >= 2);
+  } finally {
+    table.dispose();
+  }
+});
