@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { cpuRunner } from "../../../src/games/edition/maker/cpu.ts";
 import { pinFerry } from "../../../src/games/edition/maker/opening.ts";
-import { quickOrders } from "../../../src/games/edition/maker/orders.ts";
+import { cpuStyle, quickOrders } from "../../../src/games/edition/maker/orders.ts";
 
 const stage = await pinFerry();
 const seats = [0, 1, 2, 3, 4, 5];
@@ -173,11 +173,22 @@ test("G29a a driver change cancels the retreat and a missing takeoff cannot spen
 test("G29b six CPU makers show six distinct plans, including immediate Go, with different winning routes", async () => {
   const table = quickOrders(stage, 0, [], start);
   const plans = seats.map(() => [] as string[]);
-  const winners = new Set<number>();
+  const winners = new Set<string>();
+  const paths = seats.map(() =>
+    seats.map(() => ({ road: false, back: false, pads: new Set<number>() })),
+  );
   try {
     for (let i = 0; i < 28000 && table.cursor().phase !== "complete"; i++) {
       const step = await table.advance(table.due());
       assert(step);
+      if (step.at.phase === "run") {
+        table.read().run?.riders.forEach((r, seat) => {
+          const path = paths[step.at.contest][seat];
+          path.road ||= r.support?.id === 2;
+          path.back ||= r.vx < 0 && r.y >= 24;
+          if (r.vy > 14) for (const hit of r.hits) if (hit.id >= 10) path.pads.add(hit.id);
+        });
+      }
       if (step.at.phase !== "make") continue;
       const command = step.commands.find((c) => c.seat === step.at.contest);
       const a = command?.action;
@@ -188,12 +199,31 @@ test("G29b six CPU makers show six distinct plans, including immediate Go, with 
     assert.equal(records.length, 6);
     for (const r of records) {
       assert(r.ticks.every((t) => t !== null));
-      winners.add(Math.min(...r.ticks.map((t) => t ?? Infinity)));
+      const first = Math.min(...r.ticks.map((t) => t ?? Infinity));
+      r.ticks.forEach((tick, seat) => {
+        if (tick !== first) return;
+        const { road, back, pads } = paths[r.maker][seat];
+        if (road && !pads.size) winners.add("road");
+        if (!road && !back && pads.size) winners.add("launch");
+        if (!road && back && pads.size >= 2) winners.add("recovery");
+      });
     }
     assert.equal(new Set(plans.map((p) => p.join("|"))).size, 6);
     assert.equal(plans.filter((p) => p.join() === "go").length, 1);
-    assert(winners.size >= 2);
+    assert.deepEqual(winners, new Set(["road", "launch", "recovery"]));
   } finally {
     table.dispose();
+  }
+});
+
+test("G29b every seat, turn and maker gets all policies and rematches shift assignments", () => {
+  for (const seed of seats) {
+    const rows = seats.map((turn) => seats.map((seat) => cpuStyle(seed, 1, turn, seat)));
+    for (const n of seats) {
+      assert.deepEqual(rows[n].toSorted(), seats);
+      assert.deepEqual(rows.map((row) => row[n]).sort(), seats);
+      for (const seat of seats) assert.notEqual(cpuStyle(seed, 2, n, seat), rows[n][seat]);
+    }
+    assert.deepEqual(rows.map((row, i) => row[i]).sort(), seats);
   }
 });

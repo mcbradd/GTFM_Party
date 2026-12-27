@@ -60,6 +60,10 @@ export function cpuMake(
     tick >= phaseTicks.make
   )
     return;
+  // This runner prefers to print on approach. Never fast-forward a
+  // human maker's remaining turn when taking over an existing session.
+  if (style === 4 && tick === 0 && !sheet.revision && !sheet.edits.length && !sheet.proof)
+    return "go";
   if (tick >= 936 + style * 12) return "go";
   if (tick % 12 !== 0) return;
   if (sheet.revision === 0 && !sheet.edits.length && tick >= 72)

@@ -7,6 +7,20 @@ import { type Boundary, type FrameCommand, quickRotation } from "./rotation.ts";
 import { countTicks } from "./start.ts";
 
 const seats = [0, 1, 2, 3, 4, 5];
+// Rows are turns and columns are seats. Each row, column and the maker
+// diagonal uses each policy once. Adding seat and turn modulo six used
+// to count the maker twice, leaving only three policies on the diagonal.
+const rotationStyles = [
+  [0, 1, 2, 3, 4, 5],
+  [5, 2, 1, 4, 0, 3],
+  [2, 3, 4, 1, 5, 0],
+  [3, 4, 0, 5, 1, 2],
+  [1, 0, 5, 2, 3, 4],
+  [4, 5, 3, 0, 2, 1],
+] as const;
+export function cpuStyle(seed: number, match: number, contest: number, seat: number) {
+  return (rotationStyles[contest][seat] + seed + match - 1) % 6;
+}
 const still = () => ({ axis: 0, jump: false });
 const changes = (a: Boundary, b: Boundary) =>
   a.phase !== b.phase || a.match !== b.match || a.contest !== b.contest;
@@ -105,7 +119,7 @@ export function quickOrders(
       // Private channel sequences may change during CPU substitution.
       const seq = tick + 1;
       if (covered[seat] && state) {
-        const style = (seed + seat + now.contest) % 6;
+        const style = cpuStyle(seed, now.match, now.contest, seat);
         if (now.phase === "make" && seat === now.contest) {
           const action = cpuMake(seat, tick, state.sheet, state.proof, style);
           if (action) samples.push({ seat, seq, input: still(), action });
