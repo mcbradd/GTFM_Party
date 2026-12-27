@@ -52,13 +52,18 @@ window.paint=view=>{
   const {scale,project,unproject}=paintFerry(canvas,view);
   c.roundRect=round;c.beginPath=begin;c.lineTo=line;c.ellipse=ellipse;
   const post=project({x:56,y:21});
+  const bright=({x,y})=>{
+    const [r,g,b]=c.getImageData(Math.floor(x*devicePixelRatio),Math.floor(y*devicePixelRatio),1,1).data;
+    return r>190&&g>190&&b>180;
+  };
   const left=arrows.some(([a,b,d])=>a.x>b.x&&a.y<b.y&&d.x>b.x&&d.y>b.y&&
     Math.abs(a.x-post.x-scale/2)<Math.max(9,scale/2)&&
-    Math.abs(b.y-post.y-2.5*scale)<scale);
+    Math.abs(b.y-post.y-2.5*scale)<scale&&bright(b));
   const plates=view.edits.map(({body})=>{
     const p=project(body);
     const count=Math.round(body.width*scale*devicePixelRatio);
-    const row=c.getImageData(Math.round(p.x*devicePixelRatio-count/2),Math.floor(p.y*devicePixelRatio),count,1).data;
+    // Sample below the cream highlight on the upper lip.
+    const row=c.getImageData(Math.round(p.x*devicePixelRatio-count/2),Math.floor((p.y+0.025*body.width*scale)*devicePixelRatio),count,1).data;
     let red=0;
     for(let i=0;i<row.length;i+=4) if(row[i]>215&&row[i+1]<150&&row[i+2]<120) red++;
     return red/count;
@@ -223,13 +228,27 @@ try {
             ),
             `${tag} missing true fender`,
           );
+          for (const b of boxes.filter((b) => b.r === 10)) {
+            assert.ok(
+              b.right < post.x ||
+                b.x > post.x + scale ||
+                b.bottom < post.y ||
+                b.y > post.y + scale * 5,
+              `${tag} badge over fender`,
+            );
+          }
           assert.ok(left, `${tag} missing left chevron`);
           if (view.run) {
+            const map = boxes.find((b) => b.r === 9 && near(b.right - b.x, mapWidth + 18));
+            assert.ok(
+              map && (map.right < post.x || map.x > post.x + scale),
+              `${tag} map over fender`,
+            );
             const m = mapWidth / stage.width;
             assert.ok(
               boxes.some(
                 (b) =>
-                  near((b.x + b.right) / 2, mapLeft + 9 + 56.5 * m) &&
+                  near((b.x + b.right) / 2, map.x + 9 + 56.5 * m) &&
                   near(b.y, 15 + 15 * m) &&
                   near(b.bottom, 15 + 20 * m),
               ),

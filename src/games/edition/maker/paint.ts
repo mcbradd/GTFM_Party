@@ -101,12 +101,44 @@ function harbor(
   }
 }
 
+// A rubber quay guard, bolted down at the very end of the middle deck.
+// In the overview only the painted turn symbol grows beyond the steel.
+function fender(c: Canvas, cam: Camera, view: FerryView) {
+  const p = guardBounds(view.stage, cam.project, cam.scale);
+  if (!p) return;
+  const { width: w, height: h } = p;
+  const { rect, line, dot, grad } = brush(c);
+  const night = view.style === "Chibinauts";
+  c.save();
+  c.translate(p.x, p.y);
+  rect(0, 0, w, h, ink);
+  rect(w * 0.08, w * 0.08, w * 0.84, h - w * 0.16, night ? "#635489" : "#35777a", w * 0.11);
+  rect(w * 0.2, w * 0.15, w * 0.58, h - w * 0.3, ink, w * 0.12);
+  for (const y of [w * 0.14, h - w * 0.66]) {
+    rect(0.05 * w, y, 0.9 * w, 0.52 * w, grad(y, y + 0.52 * w, paper, brass, "#af5c30"), 0.08 * w);
+    for (const x of [0.22, 0.78]) dot(w * x, y + w * 0.26, 0.07 * w, ink);
+  }
+  for (const sign of [-1, 1]) {
+    for (const d of [1.04, 1.37]) {
+      const y = h / 2 + sign * d * w;
+      line(night ? "#ab9bdf" : "#69c3b7", w * 0.095, 0.3 * w, y, 0.7 * w, y);
+    }
+  }
+  const arm = Math.max(3, w * 0.25);
+  const x = w / 2,
+    y = h / 2;
+  line(ink, arm * 0.68 + 2, x + arm, y - arm * 1.45, x - arm, y, x + arm, y + arm * 1.45);
+  line(ivory, arm * 0.68, x + arm, y - arm * 1.45, x - arm, y, x + arm, y + arm * 1.45);
+  c.restore();
+}
+
 function docks(c: Canvas, cam: Camera, { stage, style }: FerryView) {
   const { scale, project } = cam;
   const { line, dot } = brush(c);
   for (const deck of stage.decks) {
     if (deck.y + deck.height / 2 > stage.height || deck.x < 0 || deck.x > stage.width) continue;
     const p = project({ x: deck.x - deck.width / 2, y: deck.y + deck.height / 2 });
+    if (deck.id === 7) continue;
     c.save();
     c.translate(p.x, p.y);
     c.scale(scale / 32, scale / 32);
@@ -211,7 +243,34 @@ function aimMark(c: Canvas, p: Point, scale: number, run = false) {
       line(color, w, p.x, p.y + sign * (r - 3), p.x, p.y + sign * (r + 5));
     }
   }
-  dot(p.x, p.y, 2.4, ivory, ink, 1.5);
+  if (!run) dot(p.x, p.y, 2.4, ivory, ink, 1.5);
+}
+
+function guardBounds(
+  stage: FerryView["stage"],
+  project: (p: Point) => Point,
+  scale: number,
+  minWidth = 0,
+) {
+  const deck = stage.decks.find((d) => d.id === 7);
+  if (!deck) return;
+  const { x, y } = project(deck);
+  const width = Math.max(minWidth, deck.width * scale),
+    height = deck.height * scale;
+  return { x: x - width / 2, y: y - height / 2, width, height };
+}
+
+function mapBounds(w: number, stage: FerryView["stage"], localX: number, cam: Camera) {
+  const width = clamp(w * 0.23, w < 365 ? 90 : 100, 225);
+  const height = (width * stage.height) / stage.width;
+  const guard = guardBounds(stage, cam.project, cam.scale);
+  const overlaps =
+    guard &&
+    guard.x + guard.width > w - width - 28 &&
+    guard.x < w &&
+    guard.y < height + 28 &&
+    guard.y + guard.height > 6;
+  return { x: localX > w * 0.6 || overlaps ? 15 : w - width - 15, y: 15, width, height };
 }
 
 function crew(
@@ -253,6 +312,30 @@ function crew(
     if (group) group.push(p);
     else groups.push([p]);
   }
+  const map = mapBounds(w, view.stage, people[view.local].x, cam);
+  const occupied = view.run
+    ? [{ x: map.x - 9, y: map.y - 9, width: map.width + 18, height: map.height + 18 }]
+    : [];
+  const guard = guardBounds(view.stage, cam.project, cam.scale);
+  if (guard) occupied.push(guard);
+  for (const [rider] of groups) {
+    occupied.push({
+      x: rider.x - size * 0.5,
+      y: rider.y + cam.scale * 0.61 - size,
+      width: size,
+      height: size,
+    });
+  }
+  for (const { body } of view.edits) {
+    const p = cam.project(body);
+    const width = Math.max(17, body.width * cam.scale);
+    occupied.push({
+      x: p.x - width * 0.54,
+      y: p.y - width * 0.58,
+      width: width * 1.08,
+      height: width * 0.9,
+    });
+  }
   for (const group of groups.reverse()) {
     const [p] = group;
     const sole = p.y + cam.scale * 0.61;
@@ -266,9 +349,39 @@ function crew(
     const height = many ? pitch + 18 : 23;
     const beside = top < height + 12;
     const offset = beside ? (width / 2 + size * 0.7) * (p.x < w / 2 ? 1 : -1) : 0;
-    const x = clamp(p.x + offset, 10 + width / 2, w - 10 - width / 2);
-    const y = clamp(top - height - 10, 8, h - height - 5);
-    line(ink, 3, clamp(p.x, x - width / 2 + 12, x + width / 2 - 12), y + height, p.x, top - 1);
+    const center = (x: number) => clamp(x, 10 + width / 2, w - 10 - width / 2);
+    let x = center(p.x + offset);
+    let y = clamp(top - height - 10, 8, h - height - 5);
+    let linked = true;
+    if (view.run || view.riders) {
+      // Never displace a rider to fit portraits. Move the banner to free
+      // space above or behind the pack, reserving each group as it lands.
+      const clear = (cx: number, cy: number) =>
+        occupied.every(
+          (b) =>
+            cx + width / 2 + 4 < b.x ||
+            cx - width / 2 - 4 > b.x + b.width ||
+            cy + height + 4 < b.y ||
+            cy - 4 > b.y + b.height,
+        );
+      if (!clear(x, y)) {
+        linked = false;
+        const behind = center(p.x - size * 0.7 - width / 2);
+        const ahead = center(p.x + size * 0.7 + width / 2);
+        const candidates = [x, behind, ahead, center(0), center(w)];
+        for (const row of [8, y, h - height - 8]) {
+          const free = candidates.find((cx) => clear(cx, row));
+          if (free !== undefined) {
+            x = free;
+            y = row;
+            break;
+          }
+        }
+      }
+      occupied.push({ x: x - width / 2, y, width, height });
+    }
+    if (linked)
+      line(ink, 3, clamp(p.x, x - width / 2 + 12, x + width / 2 - 12), y + height, p.x, top - 1);
     rect(x - width / 2, y, width, height, ink, 10, local ? brass : ivory, 2);
     for (const [i, { seat }] of group.toSorted((a, b) => a.seat - b.seat).entries()) {
       const cx = x + (i - (group.length - 1) / 2) * pitch;
@@ -296,10 +409,7 @@ function inset(
   h: number,
 ) {
   const { rect, line, dot } = brush(c);
-  const width = clamp(w * 0.23, w < 365 ? 90 : 100, 225),
-    height = (width * view.stage.height) / view.stage.width;
-  const x = cam.project(riders[view.local]).x > w * 0.6 ? 15 : w - width - 15,
-    y = 15;
+  const { x, y, width, height } = mapBounds(w, view.stage, cam.project(riders[view.local]).x, cam);
   const scale = width / view.stage.width;
   rect(x - 9, y - 9, width + 18, height + 18, "#112837e6", 9, ivory, 1.5);
   for (const deck of view.stage.decks) {
@@ -314,6 +424,13 @@ function inset(
       y + height - deck.y * scale,
     );
   }
+  const guard = guardBounds(
+    view.stage,
+    (p) => ({ x: x + p.x * scale, y: y + height - p.y * scale }),
+    scale,
+    2,
+  );
+  if (guard) rect(guard.x, guard.y, guard.width, guard.height, brass);
   const start = cam.unproject({ x: 0, y: 0 });
   rect(
     x + start.x * scale,
@@ -332,10 +449,20 @@ function inset(
     seat,
   }));
   const dots: typeof marks = [];
+  const coversGuard = (cx: number, cy: number) =>
+    guard &&
+    cx > guard.x - 5 &&
+    cx < guard.x + guard.width + 5 &&
+    cy > guard.y - 5 &&
+    cy < guard.y + guard.height + 5;
   for (const p of marks) {
     let cx = p.x,
       cy = p.y;
-    for (let i = 0; dots.some((q) => Math.hypot(cx - q.x, cy - q.y) < 8.5); i++) {
+    for (
+      let i = 0;
+      coversGuard(cx, cy) || dots.some((q) => Math.hypot(cx - q.x, cy - q.y) < 8.5);
+      i++
+    ) {
       const radius = 9 * (1 + Math.floor(i / 6));
       const angle = (i * Math.PI) / 3;
       cx = p.x + radius * Math.cos(angle);
@@ -387,9 +514,17 @@ export function paintFerry(canvas: HTMLCanvasElement, view: FerryView) {
     rect(x - 26, y - 10, 52, 20, ink, 4, ivory, 1.4);
     label(c, text, x, y, 14);
   }
+  if (view.run) fender(c, cam, view);
+  if (view.run && view.aim) aimMark(c, cam.project(view.aim), cam.scale, true);
   for (const print of view.edits) spring(c, cam, print);
   crew(c, cam, view, riders, w, h);
-  if (view.aim) aimMark(c, cam.project(view.aim), cam.scale, view.run);
+  // A minimum-size portrait can span the entire guard in the proof overview.
+  if (!view.run) fender(c, cam, view);
+  if (view.aim) {
+    const p = cam.project(view.aim);
+    if (!view.run) aimMark(c, p, cam.scale);
+    else brush(c).dot(p.x, p.y, 2.4, ivory, ink, 1.5);
+  }
   if (view.run) inset(c, cam, view, riders, w, h);
   c.restore();
   return cam;
