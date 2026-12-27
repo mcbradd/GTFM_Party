@@ -108,7 +108,7 @@ export function quickOrders(
           const action = cpuMake(seat, tick, state.sheet, state.proof, style);
           if (action) samples.push({ seat, seq, input: still(), action });
         } else if (now.phase === "run" && state.run)
-          samples.push({ seat, seq, ...cpuRun(seat, state.run, style) });
+          samples.push({ seat, seq, ...cpuRun(seat, state.run, style, now.contest) });
         continue;
       }
       const row = queue[seat].get(tick);

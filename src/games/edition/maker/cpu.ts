@@ -88,13 +88,13 @@ export function cpuMake(
   }
 }
 
-export function cpuRun(seat: number, state: RunView, style = seat): Move {
+export function cpuRun(seat: number, state: RunView, style = seat, maker?: number): Move {
   if (!valid(seat) || !valid(style) || state.closed || state.remaining || state.finished[seat])
     return { input: { axis: 0, jump: false } };
   const rider = state.riders[seat];
   const input = ferryRoute(rider, false);
   const { lead, print } = plans[style];
-  if (!lead || rider.y < 24 || rider.x >= lip) return { input };
+  if (rider.y < 24 || rider.x >= lip) return { input };
   const pad = state.edits.find(
     ({ body }) => Math.abs(body.x - (lip - 1)) <= 0.5 && Math.abs(body.y - 25.5) <= 0.1,
   )?.body;
@@ -106,6 +106,33 @@ export function cpuRun(seat: number, state: RunView, style = seat): Move {
       body !== pad && body.x > target - 3 && body.x < target + 2 && body.y > 25 && body.y < 28.75,
   );
   if (blocked) return { input };
+  const purse = state.seats[seat];
+  const ready = !purse.pending && purse.remaining > 0 && state.tick >= purse.ready;
+  if (!lead) {
+    // The road racer reads the approach once, just before the usual
+    // Run print. A late pad can still surprise it. No draft inspection.
+    const mark = lip - 5.4;
+    if (
+      pad &&
+      maker !== undefined &&
+      seat !== maker &&
+      ready &&
+      rider.support?.id === 1 &&
+      rider.x >= mark &&
+      rider.x - rider.displacement.x < mark &&
+      state.riders.some(
+        (other, i) =>
+          i !== seat &&
+          !state.finished[i] &&
+          other.support?.id === 1 &&
+          other.vx > 4.5 &&
+          other.x >= rider.x - 2 &&
+          other.x < target,
+      )
+    )
+      return { input, action: spring(target - 1, pad.y + 1) };
+    return { input };
+  }
   if (pad) {
     // Grounded approach and an already held jump are distinct. Never
     // issue a new jump on expiry of a grace or buffer timer.
@@ -114,7 +141,6 @@ export function cpuRun(seat: number, state: RunView, style = seat): Move {
     input.jump = launch || (rider.held && rider.lift !== undefined && distance > 0);
     return { input };
   }
-  const purse = state.seats[seat];
   // Crossing the aiming mark gives one ordinary press, not a per-tick
   // retry. Inspect a rival's accepted shortcut on the following sample.
   if (
@@ -122,9 +148,7 @@ export function cpuRun(seat: number, state: RunView, style = seat): Move {
     distance <= print &&
     distance + rider.displacement.x > print &&
     rider.support?.id === 1 &&
-    !purse.pending &&
-    purse.remaining &&
-    state.tick >= purse.ready
+    ready
   )
     return { input, action: main() };
   return { input };

@@ -236,7 +236,7 @@ test("G29a the road rival can deny a prepared launch but a late print can beat t
           if (state.closed) break;
           const response = cpuRun(rival, state, 3, maker);
           const inputs = state.riders.map((r, i) =>
-            i === rival ? response.input : ferryRoute(r, i === maker),
+            state.remaining ? neutral : i === rival ? response.input : ferryRoute(r, i === maker),
           );
           if (response.action) {
             assert.equal(late, false);
