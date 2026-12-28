@@ -102,6 +102,7 @@ import {
   type Prop,
   river,
   sandboxPiece,
+  sandboxRequest,
 } from "./river";
 import {
   type CourseGeneration,
@@ -2407,11 +2408,13 @@ export async function play(options: PartyOptions = {}) {
     return "Up jumps back, Down drops forward";
   }
   function conflictMessage(idea: Idea, phrase?: string, claims = scene.words) {
-    if (sandbox)
-      return wordConflict(
-        claims,
-        new Map([...creationWords(idea, phrase)].filter(([k]) => k.startsWith("noun:"))),
-      );
+    if (sandbox) {
+      const request = sandboxRequest(idea);
+      if (!request) return "";
+      if (request.claims.repeated)
+        return "Two items share a class. Keep one or choose a different item.";
+      return wordConflict(claims, request.claims);
+    }
     return wordConflict(claims, creationWords(idea, phrase));
   }
   function wordConflict(claims: ReturnType<typeof levelWords>, requested: Map<string, string>) {

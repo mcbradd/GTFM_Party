@@ -1538,6 +1538,22 @@ export function creationWords(piece: CoursePiece, phrase?: string) {
   return words;
 }
 
+// Sandbox permits the same decoration on distinct objects. Keep class
+// collisions visible to levelWords even inside a container or a list.
+export function sandboxWords(pieces: readonly CoursePiece[]) {
+  const claims = new CreationWords();
+  for (const piece of pieces) {
+    const keys = creationWords(piece);
+    if (keys.repeatedNoun) claims.repeated ??= piece.word;
+    for (const key of keys.keys()) {
+      if (!key.startsWith("noun:")) continue;
+      if (claims.has(key)) claims.repeated ??= piece.word;
+      else claims.set(key, piece.word);
+    }
+  }
+  return claims;
+}
+
 // A matching lock or machine can inherit a color from another piece.
 // Reserve it once even when the original piece is removed or placed last.
 export function makerWords(pieces: readonly CoursePiece[]) {

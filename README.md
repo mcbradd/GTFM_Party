@@ -28,7 +28,7 @@ Each finisher earns one point per rival beaten. The maker earns one extra point 
 
 **Item rules** — All six racers share one inventory for the whole match. In Race, Make & Race and Classic, changing the course keeps spent classes locked. A rematch restores them. In Race, type **equip cheetah** for a starting burst, **equip dolphin** to swim or **equip eagle** for a sustained flight. Each suit also reserves the animal’s name. A different spelling or modifier won’t give another player a fresh use. Static creations stay in the world. Automatic equipment works while worn. A manual activation fires once. Hold flight through the ascent because releasing it ends that flight. A two-ended line gets one attachment at each end. If the last flight ends before anyone can clear the cliff, its owner can jump between the safety net’s staggered platforms.
 
-Choose **Sandbox** to build without CPUs or timers. Each class is available once per session. Friends can drop in anytime by entering the four-digit code and choosing **Join**.
+Choose **Sandbox** to build without CPUs or timers. Each class is available once per session, even after a player leaves. Try **a dog, a cat and a ball** together. If one class is taken, edit the list and try again. Friends can drop in anytime by entering the four-digit code and choosing **Join**.
 
 Under **Explore**, open **Studio** to edit a course or resume a saved scene. Choose an **Atlas route** before opening Studio or vote on the first course with friends. To copy saved scenes and progress to another browser, [export a file from Studio library](docs/play.md) and review it there before applying changes.
 

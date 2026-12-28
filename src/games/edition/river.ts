@@ -76,6 +76,7 @@ import {
   pickupWeight,
   recoat,
   repaint,
+  sandboxWords,
   scrub,
 } from "./words";
 
@@ -417,6 +418,15 @@ export function crossingPiece(text: string) {
   // A personal pad launches its owner on contact. It cannot be used
   // as one of the maker's shared switches.
   return piece.trigger ? { ...piece, trigger: undefined } : piece;
+}
+
+export function sandboxRequest(first: Idea) {
+  const pieces: Idea[] = [];
+  for (const piece of [first, ...(first.nextBuilds ?? []).map(sandboxPiece)]) {
+    if (!piece) return;
+    pieces.push(piece.perRacer ?? piece);
+  }
+  return { pieces, claims: sandboxWords(pieces) };
 }
 
 // Keep the existing controls for equipped tools, then use the maker catalog
@@ -1282,26 +1292,19 @@ export function river(
     const pos = racer.body.translation();
     const first = sandboxPiece(phrase);
     if (!first) return false;
-    // Resolve an entire list before creating any bodies. A matching key or
-    // connected machine must travel with the phrase on every peer.
+    const request = sandboxRequest(first);
+    if (!request) return false;
+    const { pieces, claims } = request;
+    for (const key of claims.keys()) if (activatedClasses.has(key)) return false;
+    // A refused list must leave all its classes and placement slots free.
     const pending: Placement[] = [];
-    for (const piece of [first, ...(first.nextBuilds ?? []).map(sandboxPiece)]) {
-      if (!piece) return false;
-      const idea = piece.perRacer ?? piece;
+    for (const idea of pieces) {
       const target = at ?? crossingTarget(idea, racer, pos);
       const spot = nearestCrossing(idea, target, pos, true, racer.layer, pending);
       if (!spot) return false;
       pending.push({ idea, spot });
     }
-    const requested = new Map<string, string>();
-    for (const { idea } of pending) {
-      if (creationWords(idea).repeatedNoun) return false;
-      for (const key of itemClasses(idea)) {
-        if (requested.has(key) || activatedClasses.has(key)) return false;
-        requested.set(key, idea.word);
-      }
-    }
-    if (!words.claim(seat, requested)) return false;
+    if (!words.claim(seat, claims)) return false;
     for (const { idea, spot } of pending) addRaceItem(seat, idea, spot, true);
     return true;
   }

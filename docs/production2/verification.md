@@ -41,7 +41,7 @@ Run `npm run qa:test-interactions` to compare equipped and unequipped trajectori
 
 ## Automated online match
 
-For the shared sandbox, run `node scripts/sandbox-online.mjs` with `RELEASE_SHA` set to the published commit. Six isolated browsers check the loaded revision, a solo start without CPUs, drop-in access to earlier items, simultaneous duplicate builds, shared pickup state, seat replacement and host exit.
+For the shared sandbox, run `node scripts/sandbox-online.mjs` with `RELEASE_SHA` set to the published commit. Six isolated browsers check the loaded revision, a solo start without CPUs and drop-in access to earlier items. Six simultaneous requests must yield one bucket. Check that aliases, a duplicate inside a chest and a conflict later in a list leave the entire draft editable. Accept repeated colors on distinct items. Verify all 18 numbered carryables on every client through a guest exit, rejoin and tab replacement. Closing the host ends the session. A new session can claim the crate again. Keep the separate contested pickup and release check.
 
 The [Online match workflow](../../.github/workflows/online-match.yml) follows successful main releases. It runs independently of publishing and checks the public build against the release SHA. The [runner](../../scripts/online-match.mjs) uses six isolated Chromium sessions, real lobby connections and ordinary game controls. It reads course links and match results through each page’s clipboard boundary. It never substitutes CPU seats or injects simulation state.
 

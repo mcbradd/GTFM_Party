@@ -69,8 +69,8 @@ async function check(pages, builds) {
 }
 
 // Each client reports its own camera and cards. The fixed bell cannot be
-// carried and does not receive a crate number.
-async function compareWorld(pages, crates, expected = []) {
+// carried and does not receive a carryable number.
+async function compareWorld(pages, count, expected = []) {
   await expect(async () => {
     const screens = await Promise.all(
       pages.map(async (page) => {
@@ -82,7 +82,7 @@ async function compareWorld(pages, crates, expected = []) {
             (card) => card.innerText,
           ),
         }));
-        return sandboxWorld(markers, cards, crates);
+        return sandboxWorld(markers, cards, count);
       }),
     );
     for (const pickups of screens) assert.deepEqual(pickups, expected);
@@ -90,8 +90,8 @@ async function compareWorld(pages, crates, expected = []) {
   console.log(
     "Sandbox",
     pages.length,
-    "views agreed on crate count",
-    crates,
+    "views agreed on carryable count",
+    count,
     "and pickups",
     expected,
   );
@@ -117,7 +117,7 @@ async function refuse(page, phrase, reason) {
 // The guest array can be in any order. Read the winner's seat from its
 // own card and require all six worlds to agree on just one new object.
 async function contestBuild(pages) {
-  const phrase = "tiny light bottle";
+  const phrase = "tiny light bucket";
   const inputs = pages.map((p) => p.locator("#crossing input"));
   await Promise.all(inputs.map((input) => input.fill(phrase)));
   await Promise.all(inputs.map((input) => input.press("Enter")));
@@ -127,7 +127,7 @@ async function contestBuild(pages) {
         (await inputs[i].inputValue()) === ""
           ? "built"
           : (await conflict(p)
-                .filter({ hasText: /Bottle/i })
+                .filter({ hasText: /Bucket/i })
                 .isVisible())
             ? "refused"
             : "pending",
@@ -139,9 +139,11 @@ async function contestBuild(pages) {
   const seat = Number((await pages[winner].locator("article.mine").innerText())[1]);
   const counts = [3, 0, 0, 0, 0, 0];
   counts[seat - 1]++;
+  for (const [i, input] of inputs.entries())
+    await expect(input).toHaveValue(i === winner ? "" : phrase);
   await check(pages, counts);
   await compareWorld(pages, 3, [[2, 1]]);
-  console.log("One bottle across six requests, won by P" + seat);
+  console.log("One bucket across six requests, won by P" + seat);
   return counts;
 }
 
@@ -183,7 +185,7 @@ async function contest() {
   assert.ok(seat >= 2 && seat <= 6);
   await compareWorld(pages, 1, [[seat, 1]]);
   await refuse(host, "blue tiny light box", "has already created");
-  await build(host, "blue tiny light suitcase");
+  await build(host, "blue tiny light drum");
   await compareWorld(pages, 2, [[seat, 1]]);
   const winningPage = (
     await Promise.all(guests.map((p) => p.locator("article.mine").innerText()))
@@ -226,17 +228,19 @@ try {
   await expect(host.locator("article").nth(1)).toContainText("Holding");
   await compareWorld([host, guest], 1, [[2, 1]]);
   await refuse(host, crate, "has already created");
-  await refuse(host, "tiny light suitcase, blue tiny light crate", "has already created");
-  await refuse(host, "red tiny light bottle, blue tiny light bottle", "share a class");
+  await refuse(host, "tiny light drum, blue tiny light crate", "has already created");
+  await expect(conflict(guest)).toHaveCount(0);
+  await refuse(host, "red tiny light bucket, blue tiny light bucket", "share a class");
   await refuse(host, "chest with apple and red apple", "share a class");
   await refuse(host, "tiny light apple, tiny light pear", "share a class");
-  await build(host, "blue tiny light suitcase");
+  await expect(conflict(guest)).toHaveCount(0);
+  await build(host, "blue tiny light drum");
   await host.locator("#crossing input").fill("fixed tiny triggered bell");
   await host.touchscreen.tap(750, 300);
   await expect(host.locator("#crossing input")).toHaveValue("");
   await check([host, guest], [3, 0]);
   await compareWorld([host, guest], 2, [[2, 1]]);
-  console.log("P2 holds the original crate. Rejected lists left the suitcase and bottle free");
+  console.log("P2 holds the original crate. Rejected lists left the drum and bucket free");
 
   const newcomers = await Promise.all(Array.from({ length: 4 }, () => client()));
   await Promise.all(newcomers.map((p) => join(p, code)));
@@ -249,7 +253,7 @@ try {
   await Promise.all(pages.map((p) => refuse(p, "green tiny light box", "has already created")));
   await compareWorld(pages, 2, [[2, 1]]);
   const counts = await contestBuild(pages);
-  const unique = ["book", "brick", "vase", "bag", "mug", "drum"];
+  const unique = ["book", "brick", "vase", "bag", "mug", "suitcase"];
   await Promise.all(pages.map((p, i) => build(p, "tiny light " + unique[i])));
   const after = counts.map((n) => n + 1);
   await check(pages, after);
@@ -262,11 +266,11 @@ try {
   await check(pages, after);
   await compareWorld(pages, 9);
   await refuse(guest, "red tiny light brick", "has already created");
-  await refuse(guest, "red tiny light bottle", "has already created");
+  await refuse(guest, "red tiny light bucket", "has already created");
   for (const group of [
-    ["shovel", "bucket", "cup"],
-    ["sock", "pillow", "pencil"],
-    ["brush", "hammer", "fork"],
+    ["rock", "coin", "feather"],
+    ["flute", "horn", "whistle"],
+    ["needle", "helmet", "ball"],
   ]) {
     const list = group
       .map((noun, i) => ["red", "green", "blue"][i] + " tiny light " + noun)
@@ -283,7 +287,7 @@ try {
   const replacement = await client();
   await join(replacement, code);
   pages[1] = replacement;
-  await refuse(replacement, "tiny light hammer", "has already created");
+  await refuse(replacement, "tiny light helmet", "has already created");
   await refuse(replacement, "tiny light box", "has already created");
   await check(pages, after.with(1, 0));
   await compareWorld(pages, 18);

@@ -28,7 +28,7 @@ Open the main page with your phone upright for the on-screen keyboard. Start sid
 
 ## Sandbox
 
-Choose **Sandbox** in the [main menu](https://mcbradd.github.io/GTFM_Party/). Type an item like `red tiny light crate`. Click or tap the playfield to place it, or use Enter or **Build** for automatic placement. Everyone can create and use items at the same time. Try repeating a word or building several things at once with `a dog, a dog and a ball`. There are no CPU players, turns, timers, scores or word reservations.
+Choose **Sandbox** in the [main menu](https://mcbradd.github.io/GTFM_Party/). Type an item like `red tiny light crate`. Click or tap the playfield to place it, or use Enter or **Build** for automatic placement. All six players share one inventory. Once someone creates an item, its class stays taken until the host closes the session. A different color, another name or a seat change won’t restore it. Try `a dog, a cat and a ball` to build several items together. If two entries share a class, or one is taken, the whole list stays in the text box for editing. You can reuse colors on different items. There are no CPU players, turns, timers or scores.
 
 Share the four-digit code at the top of the screen. Up to five friends can enter the code in **Room code** and press **Join**, even after play has started. Keep the host tab active. **Exit sandbox** returns a guest to the menu and frees their seat. Their creations stay in the world. When the host exits, the sandbox closes for everyone.
 
