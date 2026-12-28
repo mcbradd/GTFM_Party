@@ -2,6 +2,12 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • G38d • Lantern Fen bark panel
+
+I own feat/fen-panel, the Moth Hollow A crossing, shared movement and stock admission in src/games/edition/atlas, gate direction in maker/clearance.ts, panel tests and scripts/studio/panelScreen.mjs. Windows Node 24, ports 5199 and 4199. A return to Pin Ferry through Moth Hollow requires a playable intervening field. All six can ride the same panel. A fresh pull by a grounded seat spends its class once for the board. Measure the actual swarm at the finish. Keep a Post Road available even with no supply.
+
+Reproduce on 0e37bf6f with the three-turn Orders test. Screen twenty starts per kit. Check the counter, opposing phases, removal, replay, six confirmations, return, prior owners and real support underfoot. Independent verification in GTFM-fen-check. Public Estuary stays at Arrival until the integrated board is playable. Revert this field and its supporting admission and tests together.
+
 ## Issue 3 • R06 / G17 • Shared Sandbox inventory
 
 I own feat/sandbox-lock in scripts/sandbox-online.mjs, scripts/item-qa/single-use.mjs, the Sandbox request and feedback paths in words.ts, river.ts and party.ts, and the matching play and verification guidance. Windows Node 24, ports 5198 and 4198. The published proof still requires duplicate crates. P1 gets a false space error when P2's item comes second in a list. Use the same class check before placement and for the submitter's private reply. Keep lists atomic, adjectives reusable and every distinct carryable numbered. No departure, seat replacement or alias releases an existing claim.
