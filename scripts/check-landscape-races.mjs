@@ -103,6 +103,23 @@ try {
       race.dispose();
     }
   }
+  // A slope meeting a flat approach must not stop any walking racer
+  // or require a jump over an internal edge (published course 86996).
+  {
+    const scene = make(86996);
+    assert.ok(openRace(scene, cpuCourse(scene.terrain).hash));
+    scene.lineUp();
+    scene.startRace();
+    for (const r of scene.racers) {
+      r.solved.add("lake");
+      r.solved.add("hill");
+      r.body.setTranslation({ x: 2380, y: -220 }, true);
+    }
+    for (let t = 0; t < 300; t++) scene.race(scene.racers.map(() => ({ ...idle, direction: 1 })));
+    for (const r of scene.racers)
+      assert.ok(Math.abs(r.body.translation().x - 2768) < 1, JSON.stringify(r.body.translation()));
+    scene.dispose();
+  }
   const orders = new Set();
   const tasks = new Set();
   const objectives = new Set();

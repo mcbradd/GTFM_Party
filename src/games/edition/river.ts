@@ -595,12 +595,33 @@ export function river(
     land?.ground.slice(1).flatMap((b, i) => {
       const a = land.ground[i];
       if (a.x === b.x) return [];
-      const hull = R.ColliderDesc.convexHull(
-        new Float32Array([a.x, a.y, b.x, b.y, b.x, land.bottom, a.x, land.bottom]),
-      )!;
-      world.createCollider(hull.setFriction(0.74));
       return [{ x: a.x, y: a.y, width: b.x - a.x, endY: b.y, layer: 0 }];
     }) ?? [];
+  // Join adjacent convex grades into a single solid. Separate hulls
+  // expose a buried vertical side to the capsule as it crests a slope.
+  // Never bridge a vertical face, gap or concave valley.
+  if (land)
+    for (let i = 0; i < runs.length; i++) {
+      const first = runs[i];
+      const vertices = [first.x, first.y];
+      let run = first;
+      for (;;) {
+        vertices.push(run.x + run.width, run.endY);
+        const next = runs[i + 1];
+        if (
+          !next ||
+          next.x !== run.x + run.width ||
+          next.y !== run.endY ||
+          (next.endY - next.y) * run.width < (run.endY - run.y) * next.width
+        )
+          break;
+        run = next;
+        i++;
+      }
+      vertices.push(run.x + run.width, land.bottom, first.x, land.bottom);
+      const hull = R.ColliderDesc.convexHull(new Float32Array(vertices))!;
+      world.createCollider(hull.setFriction(0.74));
+    }
   const canopies = ecology.nodes.map((n) =>
     world.createCollider(
       R.ColliderDesc.cuboid(n.width / 2, 4)
