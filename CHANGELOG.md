@@ -2,10 +2,12 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+594.1** · [e750247](https://github.com/mcbradd/GTFM_Party/commit/e7502476d08b7a49b97531d061da08f11ec1b093) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52188479758) · Built 2026-12-27T23:31:38.893Z
+Verified **v0.1.2+595.1** · [70d8222](https://github.com/mcbradd/GTFM_Party/commit/70d8222d2a2da8cb737ca05be0893781507b0753) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52193133917) · Built 2026-12-28T00:13:00.498Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-28 | [70d8222](https://github.com/mcbradd/GTFM_Party/commit/70d8222d2a2da8cb737ca05be0893781507b0753) | Challenge a newly visible Run spring once between rival approaches (&#35;3 G29c) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [fe38d74](https://github.com/mcbradd/GTFM_Party/commit/fe38d7498afedc671ee0aadf276432887b3ccff0) | Reproduce six first-place ties from one fixed jump on rival prints (&#35;3 G29c) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-27 | [e750247](https://github.com/mcbradd/GTFM_Party/commit/e7502476d08b7a49b97531d061da08f11ec1b093) | Keep the exact release detector check aligned with PR 43 (&#35;3 R06) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-27 | [7a7e28a](https://github.com/mcbradd/GTFM_Party/commit/7a7e28ad41b51c7b6af634e8bce104fed812fd3a) | Rotate all six maker plans and verify three winning routes by contact (&#35;3 G29b) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-27 | [0630a22](https://github.com/mcbradd/GTFM_Party/commit/0630a2210b4469400038a58101b47fcb53dc5e45) | Reproduce three repeated plans across six CPU maker turns (&#35;3 G29b) | [@mcbradd](https://github.com/mcbradd) | +1 |
