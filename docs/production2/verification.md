@@ -15,6 +15,14 @@ Run `node scripts/maker-online.mjs` with SITE and RELEASE_SHA. Each client moves
 
 Set CHECK_WALL=1 in a separate run for six unassisted approaches. Compare two walkers, two holds and two repeated presses at the post. Require a return to ground between arcs and six finishes after reversing. The release gate checks intermediate physics ticks in travel.test.ts and ferryWall.test.ts.
 
+## Pin Ferry field checks
+
+Run `node scripts/studio/forkScreen.mjs` for the Millwater sorting fork with Gear. The opening screen uses the first 20 unsigned seeds, checks the whole raft stroke against the Post Road and gates and keeps the first usable wheel-first and spill-first starts. Great Wheel and Repair Berth share that mechanism. Each has its own receipt. The script records inputs, millimetre positions, the first deck contact, finish ticks, and a minute of water and fork movement in test-results/fork or EVIDENCE.
+
+Check all six takeoffs together. On the first approach the early jump reaches the raft. In the second opening the same jump misses. Wait on the upper deck before jumping to make the crossing. Removing the water feed breaks both shortcuts. Blocking the beaver leaves a stopped log. A fresh pull at the hammer frees it. Holding the control from spawn cannot. With no log, the hammer alone cannot carry the raft. The unassisted road takes 1,686 steps in either opening.
+
+Run `node --test tests/unit/studio/fork.test.ts tests/unit/studio/forkPack.test.ts` for contested ownership, time and reconstruction boundaries. In an installed field only the simulation may report the observed angle and finish the race. A projected trip can use a C3 fixture. It cannot issue an installed field result. The public Estuary trial still ends at Arrival.
+
 ## Single jump regression
 
 Each of six racers can start one ordinary jump from a supporting face up to 42° from horizontal. Holding Jump cannot repeat it. A new press can take effect on landing. Touching a wall, turning, equipping a tool or sitting on a board cannot grant another impulse. Powered transport uses a separate action.

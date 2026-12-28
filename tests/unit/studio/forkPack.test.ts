@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chairs, openingBoard } from "../../../src/games/edition/atlas/estuary.ts";
+import type { Receipt } from "../../../src/games/edition/atlas/field.ts";
 import { forkOpening, forkPack } from "../../../src/games/edition/atlas/forkPack.ts";
 import { openOrders } from "../../../src/games/edition/atlas/orders.ts";
 import { fingerprint } from "../../../src/games/edition/contracts/bytes.ts";
@@ -14,7 +15,12 @@ const paths = [
   ["EYw"],
   ["EBb", "EBa"],
 ];
-async function arrive(recent: 1 | 2, hammerOwner: number | null = null, pack = forkPack("EMl")) {
+async function arrive(
+  recent: 1 | 2,
+  hammerOwner: number | null = null,
+  pack = forkPack("EMl"),
+  expected?: Receipt,
+) {
   const b = openingBoard(12, 0, 980);
   b.sources.M = "B";
   b.recent.M1BG = recent;
@@ -37,8 +43,9 @@ async function arrive(recent: 1 | 2, hammerOwner: number | null = null, pack = f
   const trip = orders.reveal(500);
   assert.equal(trip?.supply.winner, "G");
 
-  const receipt = await orders.stageField(pack.catalogue, pack.build);
-  assert.equal(receipt.chosen, 3 - recent);
+  const receipt = await orders.stageField(pack.catalogue, pack.build, expected);
+  assert.equal(receipt.preferred, 3 - recent);
+  if (!receipt.fallback) assert.equal(receipt.chosen, receipt.preferred);
   return { orders, receipt };
 }
 test("G38b3 both Pin Ferry stops reconstruct the installed pair exactly and reject unapproved packs", async () => {
@@ -138,4 +145,49 @@ test("G38b3 substituted catalogue cannot authorize its own modified opening", as
   for (const n of [1, 2] as const)
     custom.catalogue[n - 1].digest = await fingerprint(await custom.build(n));
   await assert.rejects(arrive(1, null, custom), /Unrecognized/);
+});
+test("G38b3 a damaged installed start can use its sibling once, then six clients must replay exactly", async () => {
+  const fixed = forkPack("EMl");
+  const build = async (i: 1 | 2) => {
+    if (i === 1) throw Error("missing channel");
+    return fixed.build(i);
+  };
+  const { receipt } = await arrive(2, null, { ...fixed, build });
+  assert.equal(receipt.chosen, 2);
+  assert.equal(receipt.fallback, "construction");
+  for (const seat of chairs) {
+    const tried: number[] = [];
+    const replay = await arrive(
+      2,
+      null,
+      {
+        ...fixed,
+        build: async (i) => {
+          tried.push(i);
+          return fixed.build(i);
+        },
+      },
+      receipt,
+    );
+    assert.deepEqual(tried, [2]);
+    assert.deepEqual(replay.receipt, receipt);
+    assert(replay.orders.confirmField(seat, receipt));
+  }
+  const damaged = async (i: 1 | 2) => {
+    if (i === 2) throw Error("cannot recover");
+    return fixed.build(i);
+  };
+  await assert.rejects(
+    arrive(2, null, { ...fixed, build: damaged }, receipt),
+    /Committed opening unavailable/,
+  );
+  await assert.rejects(
+    arrive(2, null, {
+      ...fixed,
+      build: async () => {
+        throw Error("missing pair");
+      },
+    }),
+    /No usable/,
+  );
 });

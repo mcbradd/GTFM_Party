@@ -97,7 +97,7 @@ async function cross(plan, name, kinds, remove = {}, tape) {
     if (name === "road")
       frames.push(s.riders.map((r) => [Math.round(r.x * 1000), Math.round(r.y * 1000)]));
     while (!s.closed) {
-      const commands = tape?.[s.tick] ?? s.riders.map((r, i) => control(plan, s, r, kinds[i]));
+      const commands = tape ? tape[s.tick] : s.riders.map((r, i) => control(plan, s, r, kinds[i]));
       inputs.push(commands);
       s = run.step(commands);
 
@@ -108,6 +108,7 @@ async function cross(plan, name, kinds, remove = {}, tape) {
       });
       frames.push(row);
     }
+    if (tape) assert.equal(tape.length, inputs.length);
     assert(s.ticks.every((t) => t !== null));
     const result = {
       seed: plan.seed,
