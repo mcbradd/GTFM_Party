@@ -412,7 +412,13 @@ export function cpuRunner() {
     // on the first approach. Read the actual landing, never the buyer's input.
     if (follow && phase === "approach") {
       const pad = state.edits.find(
-        ({ body }) => earlyLanding(body, r) && r.x >= body.x - 2.7 && r.x < body.x - 2,
+        ({ body }) =>
+          // On the seventh layout the ordinary launch is in recovery range.
+          // Coasting there drops a successful jump onto the road.
+          !(body.x === suggestedX && body.y === 25.5) &&
+          earlyLanding(body, r) &&
+          r.x >= body.x - 2.7 &&
+          r.x < body.x - 2,
       );
       if (
         !pad ||
