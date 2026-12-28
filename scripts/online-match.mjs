@@ -6,6 +6,7 @@ import { createServer } from "vite";
 
 import { chromium } from "playwright";
 import { terrainReceipt } from "../src/games/edition/courseInspector.ts";
+import { suitNames } from "../src/games/edition/raceSuits.ts";
 import {
   bank,
   currentCourseGeneration,
@@ -398,22 +399,32 @@ try {
     const prefix = "#race=" + currentCourseGeneration + ".";
     const layout = JSON.parse(decodeURIComponent(expected.slice(prefix.length)));
     const sitOut = round === 6 ? 5 : -1;
+    const loadouts = starts.map((first, j) => {
+      if (round === 1) return [first, gear[j], kits[j]];
+      const pick = (round - 2) * 6 + j;
+      return [suitNames.hill, suitNames.lake, suitNames.cliff].map((list) => "equip " + list[pick]);
+    });
     await all(async (p, j) => {
       const hud = p.locator("#raceGoal");
       const goal = await hud.innerText();
       assert.equal(goal.includes("Use a switch"), layout[3], goal);
       assert.equal(goal.includes("Touch the parcel"), !!layout[1], goal);
+      if (round > 1)
+        await blocked(p, j % 2 ? "equip tire" : "equip wheel", [
+          "Pip has already created the Wheel",
+        ]);
+      if (round === 3) await blocked(p, "equip eagle", ["Pip has already created the Eagle"]);
       if (j === sitOut) {
         // Leave one unfinished seat for a real expiry, with no manual stop.
-        await buildCrossing(p, "blue flying car");
-        await blocked(p, "large cars", ["Mallow has already created the Car"]);
+        await buildCrossing(p, "blue flying plane");
+        await blocked(p, "large planes", ["Mallow has already created the Plane"]);
         await blocked(p, "blue flying truck", [
           "Mallow has already used Blue",
           "Mallow has already used Flying",
         ]);
         return;
       }
-      for (const phrase of [starts[j], gear[j], kits[j]]) await buildCrossing(p, phrase);
+      for (const phrase of loadouts[j]) await buildCrossing(p, phrase);
       await hud.filter({ hasText: "Made 3" }).waitFor();
       assert.match(await hud.innerText(), /Used 0\/3/);
     });
@@ -423,7 +434,7 @@ try {
     // credit, then follow its own directions for the parcel and the flag.
     const progress = await all(async (p, j) => {
       if (j === sitOut) return 0;
-      const drive = raceDrive(p.keyboard, flightKits[j], layout[3]);
+      const drive = raceDrive(p.keyboard, loadouts[j][2].slice(6), layout[3]);
       let solved = 0;
       let goal = "";
       const deadline = Date.now() + 95000;

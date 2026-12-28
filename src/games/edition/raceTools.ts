@@ -1,3 +1,5 @@
+import { type SuitName, suitNames, suits } from "./raceSuits.ts";
+
 // A family is a gameplay action, not the sprite, material or parser template.
 // All aliases of a tool reserve its action as well as its underlying noun.
 const launchers = new Set([
@@ -58,9 +60,9 @@ export const tools = {
   flap: ["wing", "feather"],
   step: ["ladder", "stairs", "steps"],
 };
-export type Tool = keyof typeof tools;
+export type Tool = keyof typeof tools | SuitName;
 export const toolNames = new Map<string, Tool>();
-for (const role of Object.keys(tools) as Tool[])
+for (const role of Object.keys(tools) as (keyof typeof tools)[])
   for (const word of tools[role]) toolNames.set(word, role);
 export const highTools = new Set<Tool>([
   "bounce",
@@ -79,7 +81,12 @@ export const highTools = new Set<Tool>([
 // Rebound and vault gear still need a real launch surface.
 export const gripTools = new Set<Tool>(["step", "climb"]);
 export const flightTools = new Set<Tool>(["fan", "flap", "lift", "thrust", "rotor", "drone"]);
-export const hints: Record<Tool, string> = {
+for (const list of Object.values(suitNames)) for (const name of list) toolNames.set(name, name);
+for (const name of suitNames.cliff) {
+  flightTools.add(name);
+  highTools.add(name);
+}
+export const hints: Record<keyof typeof tools, string> = {
   roll: "Build momentum on land",
   stride: "Take longer strides on the ground",
   sail: "Catch a tailwind on the way down",
@@ -110,6 +117,8 @@ export const hints: Record<Tool, string> = {
 
 export function slot(role: Tool) {
   if (highTools.has(role)) return "ascent";
+  const suit = suits.get(role);
+  if (suit) return suit.kind === "lake" ? "water" : "stride";
   if (["surf", "ferry", "paddle", "swim", "dive", "waterjet", "float"].includes(role))
     return "water";
   if (role === "brake" || role === "glide") return "descent";

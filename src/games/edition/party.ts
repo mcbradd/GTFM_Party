@@ -20,8 +20,9 @@ import {
 
 // Route planning
 
-import { landscapeHint, landscapeMove, landscapePlans } from "./landscapeRoute";
+import { landscapeHint, landscapeMove, landscapePlans, suitPlans } from "./landscapeRoute";
 import { advanceMillRoute, galleryStep, millRoute, recoverySite, releaseHint } from "./millRoute";
+import { suits } from "./raceSuits";
 
 // Equipment hints
 
@@ -116,6 +117,7 @@ import {
   creationWords,
   hardCarrySpeed,
   levelWords,
+  type MatchClaims,
   makerWords,
   pickupWeight,
 } from "./words";
@@ -445,8 +447,18 @@ export async function play(options: PartyOptions = {}) {
   let sandbox = false;
   let historyLog: ReturnType<typeof sandboxHistory> | undefined;
   let catchingUp: ReturnType<typeof sandboxCatchUp> | undefined;
+  let inventory: { prior?: MatchClaims; remaining: number } | undefined;
   const courseRiver = (profile: number, generation: CourseGeneration = currentCourseGeneration) =>
-    river(undefined, undefined, playInstrument, courseBounds, profile, sandbox, generation);
+    river(
+      undefined,
+      undefined,
+      playInstrument,
+      courseBounds,
+      profile,
+      sandbox,
+      generation,
+      inventory,
+    );
   let scene = courseRiver(mapSeed),
     dual = false,
     padFirst = false,
@@ -2268,7 +2280,7 @@ export async function play(options: PartyOptions = {}) {
     if (!room) return;
     if (sandbox) return requestCrossing("grappling gun");
     const options = scene.terrain.landscape
-      ? [...preference(scene.terrain.seed, "face"), "grappling gun"]
+      ? [...preference(scene.terrain.seed, "face"), ...suitPlans(scene, "cliff"), "grappling gun"]
       : ["grappling gun", ...preference(scene.terrain.seed, "height")];
     const available = options.find(
       (name) => !scene.words.conflicts(creationWords(crossingPiece(name)!, name)).length,
@@ -2309,7 +2321,11 @@ export async function play(options: PartyOptions = {}) {
         : built.fieldTool === "waterjet"
           ? "One use"
           : "Passive";
-      return hints[built.fieldTool] + " · " + usage;
+      return (
+        (suits.get(built.fieldTool)?.hint ?? hints[built.fieldTool as keyof typeof hints]) +
+        " · " +
+        usage
+      );
     }
     if (firesLine(built.name))
       return (
@@ -2751,7 +2767,10 @@ export async function play(options: PartyOptions = {}) {
     review.hidden = remix.hidden = true;
     display?.dispose();
     display = undefined;
-    if (!roundIndex) rounds.length = 0;
+    if (!roundIndex) {
+      rounds.length = 0;
+      inventory = room && !studio && !sandbox ? { remaining: 5 } : undefined;
+    }
     cpuBriefing = "";
     terrainInspector.close();
     copy.hidden =
@@ -3863,6 +3882,10 @@ export async function play(options: PartyOptions = {}) {
         pending.push("items " + r.assists.size + "/" + required);
       return pending.join(" + ") || "flag";
     });
+    // Replaying ordered builds and the same result reconstructs ownership
+    // on guests, reconnecting seats and a successor host without a new packet.
+    if (inventory)
+      inventory = { prior: scene.words.nextCourse(), remaining: Math.max(0, 4 - roundIndex) };
     rounds.push({ url: opening, finishes: seats.map((s) => s.finish), missed });
     if (!room)
       checkpoint(

@@ -39,7 +39,7 @@ try {
     assert.match(await page.locator("#quickHelp").innerText(), /once per match/i);
     assert.match(
       await page.locator(".raceChoices").innerText(),
-      /your own.*once per race.*all six/i,
+      /your own.*once per match.*all six/i,
     );
     assert.equal(await page.locator("#rotateDevice[open]").count(), 0, "Menu must work upright");
     const room = page.locator("#raceRoom");

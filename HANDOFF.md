@@ -2,6 +2,10 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • Keep spent classes across Race courses
+
+R06 on feat/race-inventory. The six-device proof currently rebuilds the same kit every round. Keep the first accepted owner of each class through all six rounds and reset on rematch. The host settles contested drafts in order. Each seat keeps its own kit, controls, advice and obstacle credit. Replay must rebuild the same claims. Verify six routes per round and reject alternate spellings and cross-seat retries. Own the edition inventory, movement profiles, route suggestions, home copy and online proof. The separate history audit supplied the Photo 1 and tick-boundary findings already integrated on main.
+
 ## Issue 3 • Keep the first two choices visible
 
 H02 on release/studio-unification. The 320×568 home screen scrolled to Host on open, hiding the title and Make & Race. The one-use wording also dropped the takeoff instruction and personal creation requirement. Restore both without hiding the item rule, preserve the room controls and verify the actual loaded bundle and phone keyboard. Own raceRoom.ts, home.css and the home checks.

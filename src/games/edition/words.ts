@@ -1582,8 +1582,9 @@ export function makerWords(pieces: readonly CoursePiece[]) {
   return claims;
 }
 
-export function levelWords() {
-  const claims = new Map<string, { seat: number; word: string }>();
+export type MatchClaims = ReadonlyMap<string, { seat: number; word: string }>;
+export function levelWords(previous?: MatchClaims) {
+  const claims = new Map(previous);
   function conflicts(words: Map<string, string>) {
     // Check before merging into the level. Otherwise a chest containing
     // an apple and a red apple silently collapses both claims into one.
@@ -1605,7 +1606,12 @@ export function levelWords() {
     for (const [key, word] of words) claims.set(key, { seat, word });
     return true;
   }
-  return { claim, conflicts };
+  // Copy only accepted classes. Modifiers describe this course and can
+  // decorate a different item next round. A preview cannot mutate history.
+  function nextCourse(): MatchClaims {
+    return new Map([...claims].filter(([key]) => key.startsWith("noun:")));
+  }
+  return { claim, conflicts, nextCourse };
 }
 
 function category(word: string) {

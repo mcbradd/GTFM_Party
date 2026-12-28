@@ -60,6 +60,7 @@ import { drawItem } from "../../chibinauts/art/items";
 // Brushes and race overlays
 
 import { ivory as cream, ink, red } from "../../chibinauts/art/brush";
+import { suits } from "./raceSuits";
 import { type RaceMarker, raceTags } from "./raceTags";
 import { recognitionArt } from "./recognitionArt";
 import {
@@ -73,6 +74,7 @@ import {
   ropeOffset,
 } from "./river";
 import { glowReaches } from "./sensors";
+import { coursePiece } from "./words";
 
 export const seatColors = pressColors;
 export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]) {
@@ -393,7 +395,20 @@ export function painter(c: CanvasRenderingContext2D, crew?: PartyOptions["crew"]
   }
   const bridgeAngles = new WeakMap<Idea, { angle: number; time: number }>();
   // Use the same silhouette on the pickup, word menu and active racer.
+  const badges = new Map<Tool, Idea>();
   function toolArt(role: Tool, time: number, color: string, extension = 0) {
+    if (suits.has(role)) {
+      // The same illustrated animal identifies a loose kit, the worn
+      // harness and the powered flight above the player's head.
+      if (!badges.has(role)) badges.set(role, coursePiece(role)!);
+      c.save();
+      disk(0, 0, 18, ink);
+      disk(0, 0, 16, color);
+      c.scale(0.57, 0.57);
+      cardArt(badges.get(role)!, time);
+      c.restore();
+      return;
+    }
     const gold = "#ffd464",
       water = "#7ce5ff";
     const wave = Math.sin(time / 78);

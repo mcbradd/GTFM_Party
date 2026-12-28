@@ -18,6 +18,10 @@ Climbing requires a suitable creation of your own. Neither contact with scenery 
 
 For example, if two racers finish at 18 seconds, both take first. The next finisher takes third. A finish at exactly 36 seconds counts. Record elapsed finish times from Go, even while the clock counts down. Use ticks for place and ties before rounding for display. A miss has no finish time. There are no points, bonuses, penalties or cumulative scores.
 
+## Equipment across the match
+
+An accepted creation reserves its item classes for all six racers through round six. A rejected draft spends nothing. The next course gets fresh scenery and objectives, with all previous class owners retained even on a locked map or after a host change. Rematch starts a fresh inventory. Adjectives can describe new items on the next map. Each animal suit reserves its species too. The course protects enough unused equipment for later rounds. Automatic ground and swimming effects require movement. Hold Fly continuously for one powered ascent.
+
 ## Between rounds
 
 At every round end, including round six, the authority reserves a fresh random [next seed](round-maps.md#1-choose-the-seed-once) unless **Lock seed** is checked. The completed result keeps its original map. P1 advances from review and can start a rematch after six rounds. Demo advances automatically. Explicit historical course links retain their original layout for replay only.

@@ -15,6 +15,7 @@ import { cycleChassis } from "./raceFamilies";
 import { createEcology } from "./ecology";
 import { groundY } from "./landform";
 import { discharge, thermalStep } from "./placement";
+import { suitNames, suits } from "./raceSuits";
 
 // Impacts and tool choices
 
@@ -70,6 +71,7 @@ import {
   feedPhrase,
   hardCarrySpeed,
   levelWords,
+  type MatchClaims,
   personalPiece,
   pickupWeight,
   recoat,
@@ -476,6 +478,7 @@ export function river(
   round = 0,
   sandbox = false,
   generation: CourseGeneration = currentCourseGeneration,
+  match?: { prior?: MatchClaims; remaining: number },
 ) {
   const terrain = generateTerrain(
     round,
@@ -1292,22 +1295,35 @@ export function river(
     return true;
   }
   // A river instance lasts one level. Claims survive consumption and destruction.
-  const words = levelWords();
+  const words = levelWords(match?.prior);
+  const inventory = (Object.keys(reliableGear) as Stretch[]).map((kind) => ({
+    kind,
+    options: match ? [...reliableGear[kind], ...suitNames[kind]] : reliableGear[kind],
+  }));
   // Preserve at least one common candidate for all three stretches,
   // including later faces after the marked cliff. Check before claiming
   // anything so a denied word remains available to another racer.
   function leavesRoute(seat: number, idea?: Idea, request?: Map<string, string>, spend?: Prop) {
-    if (!land || racers.some((r) => r.finished)) return true;
-    const depleted = (Object.keys(reliableGear) as Stretch[]).filter(
-      (kind) =>
-        !reliableGear[kind].some((word) => {
-          const keys = claimForGear(word);
-          return (
-            !words.conflicts(keys).length &&
-            (!request || ![...keys.keys()].some((k) => request.has(k)))
-          );
-        }),
-    );
+    if (!land) return true;
+    // Keep six independent choices for each future course, even after the
+    // first finish. The last available set here must still fit one racer.
+    const reserve = (match?.remaining ?? 0) * racers.length;
+    const depleted: Stretch[] = [];
+    for (const { kind, options } of inventory) {
+      let free = 0;
+      for (const word of options) {
+        const keys = claimForGear(word);
+        if (
+          words.conflicts(keys).length ||
+          (request && [...keys.keys()].some((k) => request.has(k)))
+        )
+          continue;
+        if (++free > reserve) break;
+      }
+      if (free < reserve) return false;
+      if (free === reserve) depleted.push(kind);
+    }
+    if (racers.some((r) => r.finished)) return true;
     if (!depleted.length) return true;
     return racers.some((r, i) => {
       // Include accepted equipment waiting for the first physics step.
@@ -4670,6 +4686,16 @@ export function river(
     r.tools.set(role, item);
   }
 
+  const suitStarts = new WeakMap<Prop, { tick: number; at: Point }>();
+  function suitMotion(item: Prop, at: Point) {
+    if (!suitStarts.has(item)) suitStarts.set(item, { tick: raceTick, at });
+    const start = suitStarts.get(item)!;
+    return {
+      t: raceTick - start.tick,
+      rise: Math.max(0, start.at.y - at.y),
+      drift: Math.abs(start.at.x - at.x),
+    };
+  }
   function travel(r: Racer, seat: number, direction: number, grounded: boolean) {
     if (r.cargo || (!land && !terrain.path)) return;
     if (land) {
@@ -4701,7 +4727,14 @@ export function river(
     const landing = shore < (land ? 48 : 70);
     if (direction && inChannel && y > lip - 32 && !landing) {
       const t = ++r.strokes;
-      if (use("surf")) {
+      const kit = [...r.tools.keys()].find((role) => suits.get(role)?.kind === "lake");
+      const suit = kit && suits.get(kit);
+      if (kit && suit?.kind === "lake" && use(kit)) {
+        const motion = suitMotion(r.tools.get(kit)!, { x, y });
+        const [speed, trim] = suit.swim(motion.t, y - water, shore);
+        vx = direction * speed;
+        vy = Math.min(vy, (water + trim - y) * 6);
+      } else if (use("surf")) {
         vy = Math.min(vy, (water - 34 - y) * 8);
         vx = direction * 356;
       } else if (use("ferry")) {
@@ -4725,6 +4758,14 @@ export function river(
       }
     } else if (grounded && direction && !r.layer && !inChannel) {
       r.momentum = Math.min(120, r.momentum + 1);
+      if (land)
+        for (const [role, item] of r.tools) {
+          const suit = suits.get(role);
+          if (suit?.kind !== "hill" || !use(role)) continue;
+          const grade = (groundY(land, x) - groundY(land, x + direction * 12)) / 12;
+          vx +=
+            direction * suit.run(suitMotion(item, { x, y }).t, Math.max(-1, Math.min(1, grade)));
+        }
       if (use("roll")) vx += direction * r.momentum * 0.65;
       if (r.momentum % 30 < 12 && use("stride")) vx += direction * 108;
       if (use("race")) vx += direction * Math.min(67, r.momentum * 1.6);
@@ -4786,18 +4827,23 @@ export function river(
       if (flightTools.has(high)) {
         if (!flyingSince.has(tool) && !spendPart(tool, "propulsion", r)) return;
         flyingSince.set(tool, raceTick);
-        v.y =
-          high === "lift"
-            ? -356
-            : high === "fan"
-              ? -450
-              : high === "flap"
-                ? -400 - 170 * Math.cos(raceTick / 5)
-                : high === "rotor"
-                  ? -485
-                  : high === "drone"
-                    ? -405
-                    : -800;
+        const suit = suits.get(high);
+        if (suit?.kind === "cliff") {
+          const { t, rise, drift } = suitMotion(tool, at);
+          v.y = -suit.fly(t, rise, drift);
+        } else
+          v.y =
+            high === "lift"
+              ? -356
+              : high === "fan"
+                ? -450
+                : high === "flap"
+                  ? -400 - 170 * Math.cos(raceTick / 5)
+                  : high === "rotor"
+                    ? -485
+                    : high === "drone"
+                      ? -405
+                      : -800;
       } else if (grounded && (high === "spring" || high === "vault" || high === "bounce")) {
         if (!spendPart(tool, "propulsion", r)) return;
         v.y = high === "spring" ? -995 : high === "vault" ? -925 : -840;
@@ -6429,6 +6475,7 @@ export function river(
     buildCrossing,
     classTaken,
     words,
+    series: !!match,
     blocksLastRoute,
     startRace() {
       // Legacy “each” phrases keep their wire slot and one shared body.

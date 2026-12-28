@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import type { Keyboard } from "playwright";
+import { suits } from "../../src/games/edition/raceSuits.ts";
 
 export const flightKits = ["helicopter", "drone", "jetpack", "fan", "wing", "balloon"];
 
@@ -10,7 +11,7 @@ export function raceDrive(
   kit: string,
   needsBell = false,
 ) {
-  assert(flightKits.includes(kit), kit);
+  assert(flightKits.includes(kit) || suits.get(kit)?.kind === "cliff", kit);
   let flew = false;
   const held = new Set<string>();
   async function hold(...wanted: string[]) {

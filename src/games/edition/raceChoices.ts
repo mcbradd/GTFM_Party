@@ -14,7 +14,7 @@ import { creationWords } from "./words";
 
 import { firesLine, highTools, slot, type Tool, tools } from "./raceTools";
 
-function equipped(...roles: Tool[]) {
+function equipped(...roles: (keyof typeof tools)[]) {
   return roles.flatMap((role) => tools[role].map((word) => "equip " + word));
 }
 export const choices = {

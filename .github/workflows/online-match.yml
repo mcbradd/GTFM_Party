@@ -63,6 +63,7 @@ jobs:
           PHOTO_PROOF: "1"
         run: |
           node scripts/check-build-claims.mjs
+          node scripts/check-race-inventory.mjs
           node scripts/check-attachments.mjs
           node scripts/check-landscape-art.mjs
           node scripts/check-map-scenery.mjs

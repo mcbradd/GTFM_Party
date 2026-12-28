@@ -129,7 +129,7 @@ export function raceRoom(
       </div>
       <div class="raceChoices">
         <h3>Play a race</h3>
-        <p>Type a different tool of your own for the hill, lake and cliff. Each class works once per race for all six. Hold Fly to rise.</p>
+        <p>Type a different tool of your own for the hill, lake and cliff. Each class works once per match for all six. Hold Fly to rise.</p>
         <div class="homeActions">
           <button type="button">Host a match</button>
           <button type="button" id="soloRace">Solo</button>
