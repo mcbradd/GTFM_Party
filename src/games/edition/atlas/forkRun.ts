@@ -29,11 +29,24 @@ export async function forkRun(
   spent: number | null,
   isolation: Isolation = {},
 ) {
+  const channel = forkChannel(plan, isolation, spent !== null);
+  return millRun(plan, maker, spent, channel.read(), (pull) => channel.step(pull !== null));
+}
+
+type DeckState = { raftX: number; puntX: number | null; launched: boolean };
+type Grip = (at: number) => number | null;
+
+// Both Millwater machines use one deck solver, tick order and grip test.
+// A machine may reject a request without consuming the supply.
+export async function millRun<S extends DeckState>(
+  plan: ForkPlan,
+  maker: number,
+  spent: number | null,
+  initial: S,
+  advance: (pull: number | null, grip: Grip) => S,
+) {
   const finish = quickFinish(maker);
   if (spent !== null && !chairs.includes(spent)) throw Error("Unknown prior supply owner");
-  // A spent supply may still win the vote. Its stock cannot be placed
-  // again, including the collision surface of a tied-up punt.
-  const channel = forkChannel(plan, isolation, spent !== null);
   const field = await ferryWorld([]);
   const motions = chairs.map((seat) => ({ seat, dx: 0, dy: 0 }));
   const riders = chairs.map(() => startTravel(ferry.from));
@@ -41,7 +54,7 @@ export async function forkRun(
   const done = chairs.map(() => false);
   let owner = spent;
   let tick = 0;
-  let water = channel.read();
+  let water = initial;
   let disposed = false;
   function read() {
     return {
@@ -82,24 +95,23 @@ export async function forkRun(
           Math.abs(r.x - punt.dock) <= punt.width / 2 + 0.42 &&
           Math.abs(r.y - punt.y) <= punt.height / 2 + 0.7,
       );
-    let winner: number | null = null;
-    for (let rank = 0; rank < 6; rank++) {
-      const i = (maker + rank) % 6;
-      const pull = inputs[i].pull;
-      if (
-        pull &&
-        !held[i] &&
-        !dockBlocked &&
-        owner === null &&
-        winner === null &&
-        !done[i] &&
-        riders[i].support?.id === 1 &&
-        Math.abs(riders[i].x - plan.socketX) <= 0.55
-      )
-        winner = i;
-      held[i] = pull;
+    function grip(at: number) {
+      for (let rank = 0; rank < 6; rank++) {
+        const i = (maker + rank) % 6;
+        if (
+          inputs[i].pull &&
+          !held[i] &&
+          !done[i] &&
+          riders[i].support?.id === 1 &&
+          Math.abs(riders[i].x - at) <= 0.55
+        )
+          return i;
+      }
+      return null;
     }
-    const next = channel.step(winner !== null);
+    const winner = !dockBlocked && owner === null ? grip(plan.socketX) : null;
+    const next = advance(winner, grip);
+    for (const i of chairs) held[i] = inputs[i].pull;
     const decks = [floating(raft, water.raftX, next.raftX)];
     if (next.launched && water.puntX !== null && next.puntX !== null)
       decks.push(floating(punt, water.puntX, next.puntX));
@@ -112,7 +124,7 @@ export async function forkRun(
         return racer;
       });
       if (finish.capture(tick, done) === false) throw Error("Nonconsecutive ferry step");
-      owner ??= winner;
+      if (next.launched) owner ??= winner;
       water = next;
       tick++;
       return read();
