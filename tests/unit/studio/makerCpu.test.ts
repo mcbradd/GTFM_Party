@@ -340,3 +340,52 @@ test("G29c a fixed jump on a rival's Run spring can win or lose across maker rot
   }
   assert.deepEqual(outcomes, new Set(["launch", "counter"]));
 });
+
+test("G29c a second look requires witnessed placement, a rival and a free stamp", async () => {
+  const run = await ferryRun(
+    stage,
+    { maker: 0, edits: [], revision: 0, closed: true, pending: false },
+    0,
+  );
+  try {
+    const body = ferryPrint(stage)(spring, []);
+    if (typeof body === "string") throw Error(body);
+    const state = { ...run.read(), remaining: 0 };
+    const approach = (x: number) =>
+      state.riders.map((r) => ({
+        ...r,
+        x,
+        vx: 5,
+        displacement: { x: 0.09, y: 0 },
+        support: { id: 1, local: { x: 0, y: 0 }, normal: { x: 0, y: 1 } },
+      }));
+    const before = { ...state, riders: approach(44.62) };
+    const after = {
+      ...state,
+      tick: state.tick + 6,
+      riders: approach(45.14),
+      edits: [{ stamp: spring, body }],
+    };
+    const check = (seen: typeof before, now: typeof after, maker = 0) => {
+      const drive = cpuRunner();
+      assert.equal(drive(5, seen, 5, maker).action, undefined);
+      const move = drive(5, now, 5, maker);
+      assert.equal(drive(5, seen, 5, maker).action, undefined);
+      assert.equal(drive(5, now, 5, maker).action, undefined);
+      return move.action;
+    };
+    assert.deepEqual(check(before, after), { ...spring, x: 48 * 1024, y: 26.5 * 1024 });
+    assert.equal(check({ ...before, edits: after.edits }, after), undefined);
+    assert.equal(check(before, after, 5), undefined);
+    assert.equal(check(before, { ...after, finished: seats.map((i) => i !== 5) }), undefined);
+    assert.equal(cpuRunner()(5, after, 5, 0).action, undefined);
+    for (const change of [{ pending: true }, { remaining: 0 }, { ready: after.tick + 1 }]) {
+      assert.equal(
+        check(before, { ...after, seats: after.seats.with(5, { ...after.seats[5], ...change }) }),
+        undefined,
+      );
+    }
+  } finally {
+    run.dispose();
+  }
+});

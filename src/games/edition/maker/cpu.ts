@@ -92,16 +92,31 @@ export function cpuMake(
   }
 }
 
+const roadMark = lip - 5.4;
+const lateMark = lip - 4.9;
+const launchPad = (state: RunView) =>
+  state.edits.find(
+    ({ body }) => Math.abs(body.x - (lip - 1)) <= 0.5 && Math.abs(body.y - 25.5) <= 0.1,
+  )?.body;
+
 export function cpuRun(seat: number, state: RunView, style = seat, maker?: number): Move {
+  return drive(seat, state, style, maker, false);
+}
+
+function drive(
+  seat: number,
+  state: RunView,
+  style: number,
+  maker: number | undefined,
+  watchLate: boolean,
+): Move {
   if (!valid(seat) || !valid(style) || state.closed || state.remaining || state.finished[seat])
     return { input: { axis: 0, jump: false } };
   const rider = state.riders[seat];
   const input = ferryRoute(rider, false);
   const { lead, print } = plans[style];
   if (rider.y < 24 || rider.x >= lip) return { input };
-  const pad = state.edits.find(
-    ({ body }) => Math.abs(body.x - (lip - 1)) <= 0.5 && Math.abs(body.y - 25.5) <= 0.1,
-  )?.body;
+  const pad = launchPad(state);
   const target = pad?.x ?? lip - 1;
   const distance = target - rider.x;
   // Low overhead changes spoil the launch. Stay on the marked road.
@@ -112,10 +127,10 @@ export function cpuRun(seat: number, state: RunView, style = seat, maker?: numbe
   if (blocked) return { input };
   const purse = state.seats[seat];
   const ready = !purse.pending && purse.remaining > 0 && state.tick >= purse.ready;
-  if (!lead) {
+  if (!lead || watchLate) {
     // The road racer reads the approach once, just before the usual
     // Run print. A late pad can still surprise it. No draft inspection.
-    const mark = lip - 5.4;
+    const mark = watchLate ? lateMark : roadMark;
     if (
       pad &&
       maker !== undefined &&
@@ -135,7 +150,7 @@ export function cpuRun(seat: number, state: RunView, style = seat, maker?: numbe
       )
     )
       return { input, action: spring(target - 1, pad.y + 1) };
-    return { input };
+    if (!lead) return { input };
   }
   if (pad) {
     // Grounded approach and an already held jump are distinct. Never
@@ -163,8 +178,26 @@ export function cpuRun(seat: number, state: RunView, style = seat, maker?: numbe
 export function cpuRunner() {
   let phase: "approach" | "back" | "return" | "coast" | "done" = "approach";
   let until = 0;
+  let scan: "waiting" | "watching" | "done" = "waiting";
   return (seat: number, state: RunView, style: number, maker: number): Move => {
-    const normal = cpuRun(seat, state, style, maker);
+    // One rival watches the gap between the first two Run printers.
+    // Only challenge a newly revealed spring. A prepared launch stays
+    // available, as does a print after the second look.
+    const rider = state.riders[seat];
+    if (
+      style === 5 &&
+      scan === "waiting" &&
+      rider &&
+      !state.remaining &&
+      !state.closed &&
+      !state.finished[seat] &&
+      rider.x >= roadMark &&
+      rider.x - rider.displacement.x < roadMark
+    ) {
+      scan = launchPad(state) ? "done" : "watching";
+    }
+    const normal = drive(seat, state, style, maker, style === 5 && scan === "watching");
+    if (rider && rider.x >= lateMark) scan = "done";
     if (style !== 2 || state.closed || state.remaining || state.finished[seat] || phase === "done")
       return normal;
     const r = state.riders[seat];
