@@ -10,8 +10,11 @@ try {
     [1280, 800],
     [1024, 600],
     [521, 501],
+    [560, 595],
     [375, 520],
     [320, 568],
+    [360, 601],
+    [390, 610],
     [568, 320],
     [390, 844],
   ]) {
@@ -32,6 +35,11 @@ try {
     assert.match(
       await page.locator("#quickHelp").innerText(),
       /take turns.*all six.*jump.*turn left/i,
+    );
+    assert.match(await page.locator("#quickHelp").innerText(), /once per match/i);
+    assert.match(
+      await page.locator(".raceChoices").innerText(),
+      /your own.*once per race.*all six/i,
     );
     assert.equal(await page.locator("#rotateDevice[open]").count(), 0, "Menu must work upright");
     const room = page.locator("#raceRoom");

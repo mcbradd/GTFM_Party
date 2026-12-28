@@ -351,7 +351,7 @@ html[data-high-contrast] #raceRoom.home {
     max-width: 62dvh;
   }
 }
-@media (max-width: 519px) and (max-height: 600px) {
+@media (max-width: 519px) and (max-height: 700px) {
   #raceRoom.home .homeQuick,
   #raceRoom.home .raceChoices {
     padding-block: 0.35em;
@@ -362,6 +362,14 @@ html[data-high-contrast] #raceRoom.home {
   }
   #raceRoom.home .raceCover {
     max-width: 12em;
+  }
+  /* Keep both modes above the fold when the host button receives focus. */
+  #raceRoom.home .raceChoices {
+    display: flex;
+    flex-direction: column;
+  }
+  #raceRoom.home .raceChoices p {
+    order: 1;
   }
 }
 #raceRoom.home .raceCover canvas {
@@ -391,7 +399,8 @@ html[data-high-contrast] #raceRoom.home {
     aspect-ratio: 800 / 320;
   }
 }
-@media (min-width: 520px) and (max-height: 575px) {
+@media (min-width: 520px) and (max-height: 575px),
+  (min-width: 520px) and (max-width: 780px) and (max-height: 700px) {
   #raceRoom.home h2 {
     font-size: 30px;
   }

@@ -2,6 +2,10 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • Keep the first two choices visible
+
+H02 on release/studio-unification. The 320×568 home screen scrolled to Host on open, hiding the title and Make & Race. The one-use wording also dropped the takeoff instruction and personal creation requirement. Restore both without hiding the item rule, preserve the room controls and verify the actual loaded bundle and phone keyboard. Own raceRoom.ts, home.css and the home checks.
+
 ## Issue 3 • Preserve spectator inspection
 
 G25 and G27e on release/studio-unification. The previous page check used two simultaneous springs to pin a rival’s print. Preserve its purpose with one rival print and a public record of who used it. Only the six-seat run, observer and related tests own this change. A spent tool has no collision, stamp or activation. Inspecting or pinning it must keep the same result, including after a late switch to Watch.

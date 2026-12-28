@@ -124,12 +124,12 @@ export function raceRoom(
     <form novalidate>
       <div class="homeQuick">
         <a href="?quick=1" aria-describedby="quickHelp quickRules">Make &amp; Race</a>
-        <p id="quickHelp">Choose a tool and race all six. First landing spends it for the match. Miss it? Go left at the post, then right below. Highest score wins.</p>
+        <p id="quickHelp">Take turns placing tools like a spring. All six race. Jump onto it first. Each class works once per match. Miss it? Turn left below. Highest score wins.</p>
         <p id="quickRules" class="homeNote">6 turns · 36 s to build · 40 s to race · CPUs fill open seats.</p>
       </div>
       <div class="raceChoices">
         <h3>Play a race</h3>
-        <p>Type a different tool for the hill, lake and cliff. Each class is available once per race across all six players. Hold Fly through the climb.</p>
+        <p>Type a different tool of your own for the hill, lake and cliff. Each class works once per race for all six. Hold Fly to rise.</p>
         <div class="homeActions">
           <button type="button">Host a match</button>
           <button type="button" id="soloRace">Solo</button>
