@@ -2,10 +2,12 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+610.1** · [3488e14](https://github.com/mcbradd/GTFM_Party/commit/3488e143ee94223b47b93a9ec15ed199eb302440) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52237367149) · Built 2026-12-28T06:12:00.759Z
+Verified **v0.1.2+611.1** · [d7ce101](https://github.com/mcbradd/GTFM_Party/commit/d7ce10143db9f96d844478030f68405c58b9e0a4) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52240365391) · Built 2026-12-28T06:34:23.098Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-28 | [d7ce101](https://github.com/mcbradd/GTFM_Party/commit/d7ce10143db9f96d844478030f68405c58b9e0a4) | Vary six Pin Ferry layouts and align the shared spring preview (&#35;3 G30d) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [bb9282b](https://github.com/mcbradd/GTFM_Party/commit/bb9282b42312c9074556c7513cf2826a634725f8) | Require distinct Quick crossing orders and single launches in matches 5, 7 and 9 (&#35;3 G30d) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [3488e14](https://github.com/mcbradd/GTFM_Party/commit/3488e143ee94223b47b93a9ec15ed199eb302440) | Open the earlier spring route on every fourth Quick match (&#35;3 G30c) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [a334364](https://github.com/mcbradd/GTFM_Party/commit/a334364ce552d5b541f2f05357cb8b1c4a4c8987) | Reproduce repeated middle takeoff across Quick rematches (&#35;3 G30c) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [1cf76a5](https://github.com/mcbradd/GTFM_Party/commit/1cf76a52229a5a042fc352b4bfef30c0ba59366f) | Keep the edge spring from bypassing the lower rematch platform (&#35;3 G30b) | [@mcbradd](https://github.com/mcbradd) | +1 |
