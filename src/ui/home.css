@@ -14,10 +14,13 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-color: var(--sea) var(--paper);
-  border-radius: 14px;
+  border-radius: 10px;
   outline: 2px solid var(--ink);
-  outline-offset: -7px;
-  box-shadow: 0 12px 30px #09263755;
+  /* Override the smaller dialog's inset line so scrolling text stays clear. */
+  outline-offset: 0;
+  box-shadow:
+    0 0 0 5px var(--paper),
+    0 12px 30px #09263755;
 }
 #raceRoom.home::backdrop {
   background: #82c2ca var(--menu-world, none) center / cover no-repeat;
@@ -177,6 +180,7 @@
 }
 @media (max-width: 520px) {
   #raceRoom.home .homeQuick {
+    container-type: inline-size;
     gap: 0.4em 0.65em;
     padding: 0.55em 0;
   }
@@ -189,6 +193,13 @@
   }
   #raceRoom.home #quickRules {
     grid-area: 1 / 2;
+  }
+  @container (width < 16em) {
+    #raceRoom.home .homeQuick a[href],
+    #raceRoom.home #quickRules {
+      grid-area: auto / 1 / auto / -1;
+      justify-self: start;
+    }
   }
 }
 #raceRoom.home #roomHelp:empty,
@@ -361,7 +372,8 @@ html[data-high-contrast] #raceRoom.home {
     margin-block: 0.25em;
   }
   #raceRoom.home .raceCover {
-    max-width: 12em;
+    /* Leave space for the full bridge caption, including reduced motion. */
+    max-width: max(248px, 12em);
   }
   /* Keep both modes above the fold when the host button receives focus. */
   #raceRoom.home .raceChoices {
@@ -393,6 +405,11 @@ html[data-high-contrast] #raceRoom.home {
   padding: 0.16em 0.65em;
   white-space: nowrap;
   font-weight: 900;
+}
+@media (max-width: 519px) and (max-height: 700px) {
+  #raceRoom.home .raceCover span {
+    font-size: 14px;
+  }
 }
 @media (max-width: 760px) {
   #raceRoom.home .raceCover canvas {

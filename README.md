@@ -9,7 +9,7 @@
 
 ## Live versions
 
-**[Play GTFM_Party online](https://mcbradd.github.io/GTFM_Party/)** — Start here for the current six-player proof of concept. Race across a changing landscape with five rivals. Type what you need to get over the hill, across the lake and up the cliff. Choose **Demo** to watch or **Solo** to race five CPU players.
+**[Play GTFM_Party online](https://mcbradd.github.io/GTFM_Party/)** — Start here for the current six-player proof of concept. Race across a changing landscape with five rivals. Type what you need to get over the hill, across the lake and up the cliff. Choose **Demo** to watch or **Solo** to race five CPU players. Jump once per landing. Walls give you no foothold. With flight gear, release **Jump** and hold **Use** to fly. Letting go ends that flight.
 
 **[Make & Race](https://mcbradd.github.io/GTFM_Party/?quick=1)** — Take turns setting up a shortcut on Pin Ferry. Choose an unused tool, aim and **Print**. Try it in **Proof**, change it with **Undo** or choose **Go**. Jump from the deck onto the tool before your rivals do. One landing spends that class for everyone across all six turns. Ties start with the maker and proceed in seat order. A rematch restores all six classes.
 

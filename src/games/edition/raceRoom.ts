@@ -129,13 +129,13 @@ export function raceRoom(
       </div>
       <div class="raceChoices">
         <h3>Play a race</h3>
-        <p>Type a different tool of your own for the hill, lake and cliff. Each class works once per match for all six. Hold Fly to rise.</p>
+        <p id="raceHelp">Type a different tool of your own for the hill, lake and cliff. Each class works once per match for all six.</p>
         <div class="homeActions">
-          <button type="button">Host a match</button>
-          <button type="button" id="soloRace">Solo</button>
-          <button type="button" id="demo">Demo</button>
+          <button type="button" aria-describedby="raceHelp raceRules">Host a match</button>
+          <button type="button" id="soloRace" aria-describedby="raceHelp raceRules">Solo</button>
+          <button type="button" id="demo" aria-describedby="raceHelp raceRules">Demo</button>
         </div>
-        <p class="homeNote">1–6 players · 6 timed races. CPUs fill empty seats. If the first racer finishes in 25 seconds, you get 25 more. Ranked by time alone. Ties share places.</p>
+        <p id="raceRules" class="homeNote"><b>Land before jumping again. You can’t jump off walls.</b> With flight gear, release Jump and hold Use. Release Use and the flight ends.<br>1–6 players · 6 timed races. CPUs fill empty seats. If the first racer finishes in 25 seconds, you get 25 more. Ranked by time alone. Ties share places.</p>
       </div>
       <div class="homeJoin">
         <h3>Join friends</h3>

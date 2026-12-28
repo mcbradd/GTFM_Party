@@ -71,7 +71,10 @@ try {
         ? border + parseFloat(style.outlineOffset)
         : 0;
     });
-    assert.ok(frame >= 0, `Menu frame overlaps the scrollport by ${-frame}px at ${width}x${height}`);
+    assert.ok(
+      frame >= 0,
+      `Menu frame overlaps the scrollport by ${-frame}px at ${width}x${height}`,
+    );
     const instructions = await room.locator(".raceChoices").innerText();
     assert.match(instructions, /land before jumping again.*walls/i);
     assert.match(instructions, /hold Use.*release.*ends/i);
