@@ -2,6 +2,10 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • G36–37 field selection and return
+
+In the Journey checkout, use the published C1 draw and C3 opening format in src/games/edition/contracts, the Estuary settlement and tests/unit/studio/estuaryField.test.ts. The six players must enter the same field with both doors ready. A bad construction can select only its qualified sibling before commitment. A later client may never switch to a different field. Test the final legal Run observation, one-use prior and replacement Workshop jobs, cargo, weather, scores and next opportunities. C3 fixtures test this boundary. They cannot qualify an actual G38 field. Keep the first trip playable without granting score until those fields pass.
+
 ## Issue 3 • G36 Estuary journey
 
 On feat/estuary-journey the integrator owns the Journey clock, survey projection, room adapter, board controls and browser and unit checks. All six travelers see one immutable Standard or Express pace before committing, independent paths drawn from the public survey and the same shipment, destination and supply settlement. No trip grants a head start. Check each timed boundary, late frames, reverse travel, Holds, switches, fees, accessibility and private viewing in six public browsers. Use the existing Atlas reviewer in a separate checkout for independent rechecks. Windows Node 24, ports 5187 and 4187. Roll back the isolated Journey changes together. Keep the menu closed to the unfinished field until its qualification and return pass G36–39.
