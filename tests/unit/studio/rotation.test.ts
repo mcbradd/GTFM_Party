@@ -253,3 +253,59 @@ test("G30c the fourth match opens the early route and blocks the previous takeof
     }
   }
 });
+
+test("G30d beam order changes the route for six racers without sealing the road", async () => {
+  const base = await pinFerry();
+  for (const [match, spot, denied] of [
+    [5, 49, 47],
+    [7, 47, 49],
+    [9, 50.5, 47],
+  ] as const) {
+    for (const x of [denied, spot, 52.5]) {
+      const game = quickRotation(base, match);
+      const step = (commands: FrameCommand[] = []) => game.step(game.cursor(), commands);
+      try {
+        await step([sample(0, { ...stamp, x: x * 1024 })]);
+        assert.equal(game.read().sheet.edits.length, 1);
+        await step([sample(0, "go")]);
+        while (game.cursor().phase === "count") await step();
+        const road = new Set<number>(),
+          hits = new Set<number>();
+        const launches = seats.map(() => 0);
+        for (let t = 0; t < 2400 && game.cursor().phase === "run"; t++) {
+          const state = game.read().run;
+          assert(state);
+          const commands = state.riders.map((r, seat) => {
+            if (r.jumped) launches[seat]++;
+            if (r.hits.some((h) => h.id === 9)) hits.add(seat);
+            if (r.support?.id === 2) road.add(seat);
+            const start = Math.min(49.9, x - 2.9);
+            return {
+              seat,
+              seq: t + 1,
+              input: {
+                ...ferryRoute(r, false),
+                jump: seat !== 5 && r.y >= 24 && r.x >= start && r.x < start + 1.25,
+              },
+            };
+          });
+          await step(t % 2 ? commands : commands.reverse());
+        }
+        assert.equal(game.cursor().phase, "result");
+        const receipt = game.read().ledger.receipts[0];
+        assert.equal(receipt.ticks[5], 1685);
+        assert(receipt.ticks.every((t) => t !== null));
+        assert.deepEqual(launches, [1, 1, 1, 1, 1, 0]);
+        assert.deepEqual(
+          road,
+          new Set(x === spot ? [5] : seats),
+          JSON.stringify({ match, x, ticks: receipt.ticks }),
+        );
+        if (x === denied) assert.deepEqual(hits, new Set(seats.slice(0, 5)));
+        if (x === spot) assert.deepEqual(receipt.points, [2, 1, 1, 1, 1, 0]);
+      } finally {
+        game.dispose();
+      }
+    }
+  }
+});
