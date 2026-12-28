@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+603.1** · [01c13bb](https://github.com/mcbradd/GTFM_Party/commit/01c13bbbbdbbf72e0e729aaf3f708f51a6d3ec02) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52212113524) · Built 2026-12-28T02:48:44.436Z
+Verified **v0.1.2+604.1** · [a46ea02](https://github.com/mcbradd/GTFM_Party/commit/a46ea0276be12399ce5bf2e661a195d5da89c930) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52213045390) · Built 2026-12-28T02:56:45.256Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-28 | [a46ea02](https://github.com/mcbradd/GTFM_Party/commit/a46ea0276be12399ce5bf2e661a195d5da89c930) | Separate the Quick winning condition from the time-only Race menu vocabulary (&#35;3 H02b) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [01c13bb](https://github.com/mcbradd/GTFM_Party/commit/01c13bbbbdbbf72e0e729aaf3f708f51a6d3ec02) | Lead with both six-player races and explain which Join to use (&#35;3 H02b) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [6a0b2ab](https://github.com/mcbradd/GTFM_Party/commit/6a0b2ab729f2ea2386051ef3064087820c0a88c4) | Require both six-player race briefs and code directions at entry (&#35;3 H02b) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [91099b2](https://github.com/mcbradd/GTFM_Party/commit/91099b20eb6556afefb067aeacfff20a67c1869c) | Keep the second route purchase with a rival and restore the maker's original stamp sequence (&#35;3 G29h) | [@mcbradd](https://github.com/mcbradd) | +1 |
