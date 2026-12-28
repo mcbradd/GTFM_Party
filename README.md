@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+625.1** · [da2a597](https://github.com/mcbradd/GTFM_Party/commit/da2a597986fa62c68c18ef22d871592f22be7334) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52305007331) · Built 2026-12-28T13:29:55.425Z
+Verified **v0.1.2+626.1** · [d66fea2](https://github.com/mcbradd/GTFM_Party/commit/d66fea2db827ab49d4b36378bc4b5c23d9136976) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52309978159) · Built 2026-12-28T13:59:22.308Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
-| 2026-12-28 | [da2a597](https://github.com/mcbradd/GTFM_Party/commit/da2a597986fa62c68c18ef22d871592f22be7334) | Keep the opening view at the top while preserving Host focus when it fits (&#35;3 H02) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-28 | [1336ecc](https://github.com/mcbradd/GTFM_Party/commit/1336ecc367c5e025691f0969c369c0186220684d) | Reproduce initial focus scroll at narrow breakpoints and with saved large type (&#35;3 H02) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-28 | [c157d70](https://github.com/mcbradd/GTFM_Party/commit/c157d7047fa1e604c8eeef40bd61716307591515) | Keep the frame outside scrolling rules, fit the bridge example and teach the actual Use control (&#35;3 H02) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-28 | [ed0acd6](https://github.com/mcbradd/GTFM_Party/commit/ed0acd633326adef218399d58e8e8c0dcf4a1c45) | Check the settled bridge caption against the actual preview edges (&#35;3 H02) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-28 | [473a198](https://github.com/mcbradd/GTFM_Party/commit/473a19849b72cc0904ae9179d97a282455a3325c) | Expose the inset frame and missing ground and flight instructions on the live home screen (&#35;3 H02) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [d66fea2](https://github.com/mcbradd/GTFM_Party/commit/d66fea2db827ab49d4b36378bc4b5c23d9136976) | Document all three tested fork supplies and their replay boundaries (&#35;3 G38b6) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [1352654](https://github.com/mcbradd/GTFM_Party/commit/1352654e8b0582615ca0dc9d4794d133bb9794d1) | Validate the installed template then seal only available stock in the shared field (&#35;3 G38b6) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [021008a](https://github.com/mcbradd/GTFM_Party/commit/021008aad10b8417e12705874939318123d91d8b) | Require arrival, Make and replay to omit spent stock before the race (&#35;3 G38b6) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [4776bc6](https://github.com/mcbradd/GTFM_Party/commit/4776bc693147fa7a3943c638cbcfd5d89b2ef3ae) | Require a fresh cast into a clear channel before the punt can support a racer (&#35;3 G38b5) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [bdd8851](https://github.com/mcbradd/GTFM_Party/commit/bdd88517903d3748957a8aeaab84c5bce24b4017) | Cover casting off when another rider is in the launch path (&#35;3 G38b5) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
