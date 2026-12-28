@@ -2,6 +2,12 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • G38b4–6 • Millwater sorting fork with Leaf and Sail
+
+I own feat/fork-supply, the Atlas fork, Estuary state and Orders, focused tests in tests/unit/studio, scripts/studio/forkScreen.mjs and the verification notes. Windows Node 24, ports 5188 and 4188. Use the [Millwater supplies](docs/production2/content.md) and the existing M1BG road, stroke, vote and receipts. All six keep their own movement. A fresh command at the socket releases the selected supply once. Resolve simultaneous attempts from the maker around the ring. Keep the winning seat across visits, separately for the hammer, live willow and punt. A dry channel cannot move stock. A player can always take the Post Road. The gauge reads the actual fork even when a different route wins.
+
+Prove wetting and motion by removal and replay. Test the starts in both phases, both stops, an altered receipt, prior use and actual landings. Independent review uses another checkout. Revert this prototype as a unit. Keep the public trip at Arrival until the other encounters and full return are ready.
+
 ## Issue 3 • H02 • Reading the rules on a phone
 
 I own feat/home-frame, src/ui/home.css, initial focus in src/ui/home.ts, the two mode descriptions in src/games/edition/raceRoom.ts, README.md, scripts/check-studio-home.mjs and scripts/check-studio-cover.mjs. Check that the full bridge example fits with reduced motion. Windows Node 24, ports 5189 and 4189. Each of the six players must be able to read the one-jump and shared class rules while scrolling, reach both modes before scrolling at default size and find the same Use action as in Race. Keep individual settings, inputs, focus, scoring and contested ownership intact. Check both presentations and enlarged text. Revert the description, style and check together.
