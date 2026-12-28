@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import { chromium, expect } from "@playwright/test";
+import { emulatePad } from "./studio/emulatePad.mjs";
 
 const site = new URL(process.env.SITE ?? "http://127.0.0.1:4203/GTFM_Party/");
 const alt = process.env.ALT_SITE ? new URL(process.env.ALT_SITE) : site;
@@ -64,6 +65,36 @@ try {
     for (const el of [mode(p), link(p, direct)]) assert.ok((await el.boundingBox()).height >= 44);
     if (i < 3) await p.screenshot({ path: path + "/join-" + i + ".png" });
   }
+  await tiny.addInitScript(emulatePad);
+  await tiny.goto(new URL("?quick=ABC&quick=DEF", alt).href);
+  await expect(code(tiny)).toHaveValue("ABC DEF");
+  await expect(tiny.locator(".makerNotice")).toContainText("six-letter");
+  await tiny.goto(new URL("?quick=a%C3%9Fcde", alt).href);
+  await expect(code(tiny)).toHaveValue("aßcde");
+  await expect(tiny.locator(".makerEntry .padPrompt")).toBeVisible();
+  await code(tiny).focus();
+  const pulse = async (key) => {
+    await tiny.evaluate(async (k) => {
+      const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+      window.padState([k]);
+      await frame();
+      await frame();
+      window.padState([]);
+      await frame();
+      await frame();
+    }, key);
+  };
+  await pulse(0);
+  await expect(tiny.locator("#padKeys")).toBeVisible();
+  await pulse(2);
+  await pulse(3);
+  await expect(code(tiny)).toHaveValue("aßcd");
+  await tiny.locator(".makerBack").click();
+  await expect(mode(tiny)).toHaveValue("quick");
+  await expect(code(tiny)).toHaveValue("aßcd");
+  await tiny.reload();
+  await expect(code(tiny)).toHaveValue("");
+  await tiny.evaluate(() => window.padState(null));
   await link(wide, "Make & Race").click();
   const editAgain = async (p) => {
     await code(p).fill("aßcde");
@@ -93,6 +124,31 @@ try {
   await expect(tiny.locator("#estuary")).toHaveAttribute("data-phase", "entry");
   await expect(code(tiny)).toHaveValue("AAAAAA BBBBBB");
   await press(tiny, "Back").click();
+  const quick = await browser.newPage();
+  await quick.goto(new URL("?quick=1", site).href);
+  await quick.locator(".makerHost").click();
+  const q = await quick.locator(".quickCode").innerText();
+  const pickQuick = async (p, action) => {
+    await mode(p).selectOption("quick");
+    await code(p).fill(q.toLowerCase());
+    await press(p, action).click();
+  };
+  await mode(tiny).selectOption("estuary");
+  await code(tiny).fill(q);
+  await press(tiny, "Join").click();
+  await expect(tiny.locator("#hint")).toContainText("choose Quick", { timeout: 20000 });
+  await expect(code(tiny)).toHaveValue(q);
+  await press(tiny, "Back").click();
+  await expect(code(tiny)).toHaveValue(q);
+  await expect(mode(tiny)).toHaveValue("estuary");
+  await pickQuick(tiny, "Watch");
+  await expect(tiny.locator(".quickSummary")).toContainText("Watching", { timeout: 20000 });
+  await pickQuick(wide, "Join");
+  await expect(wide.locator(".quickSummary")).toContainText("You · P2", { timeout: 20000 });
+  await expect(quick.locator(".quickSummary")).toContainText("2 players · 4 CPU · 1 watching");
+  await Promise.all([tiny.goto(alt.href), wide.goto(site.href)]);
+  await quick.close();
+  console.log("Quick player, watcher, controller editing and mode correction passed");
   await link(host, direct).click();
   await expect(host.locator("#hint")).toContainText("Pin Ferry");
   await press(host, "Host").click();
@@ -109,6 +165,8 @@ try {
   await expect(wide.locator(".makerNotice")).toContainText("Estuary trial");
   await expect(host.locator("#occupancy")).toHaveText("1 ready");
   await wide.locator(".makerBack").click();
+  await expect(mode(wide)).toHaveValue("quick");
+  await expect(code(wide)).toHaveValue(invite);
   await Promise.all(
     [tiny, wide, ...others].map(async (p) => {
       await join(p, "estuary");
