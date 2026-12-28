@@ -14,7 +14,7 @@ const paths = [
   ["EYw"],
   ["EBb", "EBa"],
 ];
-async function arrive(recent: 1 | 2, hammerOwner: number | null = null) {
+async function arrive(recent: 1 | 2, hammerOwner: number | null = null, pack = forkPack("EMl")) {
   const b = openingBoard(12, 0, 980);
   b.sources.M = "B";
   b.recent.M1BG = recent;
@@ -36,7 +36,7 @@ async function arrive(recent: 1 | 2, hammerOwner: number | null = null) {
   }
   const trip = orders.reveal(500);
   assert.equal(trip?.supply.winner, "G");
-  const pack = forkPack("EMl");
+
   const receipt = await orders.stageField(pack.catalogue, pack.build);
   assert.equal(receipt.chosen, 3 - recent);
   return { orders, receipt };
@@ -101,4 +101,41 @@ test("G38b3 actual crossings drive the final weather, one hammer and a fresh six
       run.dispose();
     }
   }
+});
+
+test("G38b3 public field cannot accept a detached step or six invented finishes before physics", async () => {
+  for (const recent of [1, 2] as const) {
+    const { orders, receipt } = await arrive(recent);
+    for (const i of chairs) assert(orders.confirmField(i, receipt));
+    assert(orders.beginMake(3950));
+    const sample = {
+      revision: receipt.revision,
+      digest: receipt.digest,
+      target: "fork",
+      value: 74,
+      step: 0,
+    };
+    assert.throws(() => orders.runStep(sample));
+    assert.throws(() => orders.finish([0, 0, 0, 0, 0, 0], sample));
+    const run = await orders.startFork(3950);
+    run.dispose();
+  }
+});
+test("G38b3 a board must identify a real hammer owner or have an unused hammer before Orders", async () => {
+  for (const bad of [undefined, 6, -1, "1", 0.5]) {
+    const b = openingBoard();
+    Reflect.set(b, "hammerOwner", bad);
+    await assert.rejects(
+      openOrders(b, { pace: "Standard", room: 1, revision: 1, epoch: 2, online: true, start: 0 }),
+      /Invalid board/,
+    );
+  }
+});
+test("G38b3 substituted catalogue cannot authorize its own modified opening", async () => {
+  const custom = forkPack("EMl");
+  const original = custom.build;
+  custom.build = async (i) => ({ ...(await original(i)), revision: 67 });
+  for (const n of [1, 2] as const)
+    custom.catalogue[n - 1].digest = await fingerprint(await custom.build(n));
+  await assert.rejects(arrive(1, null, custom), /Unrecognized/);
 });
