@@ -39,7 +39,7 @@ try {
     assert.equal(await room.evaluate((el) => el.scrollTop), 0, "Initial focus hid the title");
     const quickBrief = room.locator(".homeQuick");
     const brief = await quickBrief.innerText();
-    for (const rule of [/6 turns/i, /36 s/i, /40 s/i, /CPUs fill/i, /points/i])
+    for (const rule of [/6 turns/i, /36 s/i, /40 s/i, /CPUs fill/i, /highest score wins/i])
       assert.match(brief, rule, "Explain Make & Race before opening it");
     assert.match(await room.locator(".homeJoin").innerText(), /Make & Race.*Join/i);
     assert(

@@ -124,7 +124,7 @@ export function raceRoom(
     <form novalidate>
       <div class="homeQuick">
         <a href="?quick=1" aria-describedby="quickHelp quickRules">Make &amp; Race</a>
-        <p id="quickHelp">Take turns placing springs. All six race. Beat rivals for points. Jump on a spring or turn left at the post, then right below.</p>
+        <p id="quickHelp">Take turns placing springs. All six race. Highest score wins. Jump on a spring or turn left at the post, then right below.</p>
         <p id="quickRules" class="homeNote">6 turns · 36 s to build · 40 s to race · CPUs fill open seats.</p>
       </div>
       <div class="raceChoices">
