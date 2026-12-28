@@ -2,6 +2,10 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • G36 Estuary journey
+
+On feat/estuary-journey the integrator owns the Journey clock, survey projection, room adapter, board controls and browser and unit checks. All six travelers see one immutable Standard or Express pace before committing, independent paths drawn from the public survey and the same shipment, destination and supply settlement. No trip grants a head start. Check each timed boundary, late frames, reverse travel, Holds, switches, fees, accessibility and private viewing in six public browsers. Use the existing Atlas reviewer in a separate checkout for independent rechecks. Windows Node 24, ports 5187 and 4187. Roll back the isolated Journey changes together. Keep the menu closed to the unfinished field until its qualification and return pass G36–39.
+
 ## First trip verification • Issue 3
 
 [Open the trial](https://mcbradd.github.io/GTFM_Party/?estuary). Run `node scripts/estuary-online.mjs` with SITE and RELEASE_SHA set to the published game. Add ALT_SITE and ALT_RELEASE_SHA for a room with three browsers per product. The four rooms check a paid order, a free timeout, a changed dispatch, touch and controller handoff, three winning supplies and six matching arrival reports. The control guard requires a fresh action on a displayed quote. Compare the release receipt and the public seals before settlement. Independent reviewer atlasqa owns the isolated authority and input probes. Keep this entry out of the main menu until the destination field and return journey work. Express, matchmaking after a disconnect, Workshop recipients, played weather outcomes and the full board remain outside this trial.
