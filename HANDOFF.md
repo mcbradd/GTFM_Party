@@ -4,7 +4,7 @@
 
 ## Issue 3 • G29j share the early takeoff
 
-Integration on release/studio-unification owns src/games/edition/maker/cpu.ts and tests/unit/studio/orders.test.ts. On 0eef577c a fixed jump and Run purchases at 448 and 493 won ten of twelve matches across the six seats on profiles 0 and 2. Let rivals spot a public early takeoff and coast onto the next landing using ordinary inputs. Preserve the maker's placed route, the retreat, stamp ownership, simultaneous claims and independent six-seat scoring.
+Integration on release/studio-unification owns src/games/edition/maker/cpu.ts and tests/unit/studio/orders.test.ts. On 0eef577c a fixed jump and Run purchases at 448 and 493 won all twelve matches when coasting reset each turn across the six seats on profiles 0 and 2. Let rivals contest a new takeoff with a paid stamp or follow the public route with ordinary jump and coast inputs. Treat the first view after a driver change as existing terrain. Preserve the maker's placed route, the retreat, stamp ownership, simultaneous claims and independent six-seat scoring.
 
 ## Issue 3 • G29i contest a repeated last-tick spring
 

@@ -100,18 +100,26 @@ const lateMark = lip - 4.9;
 // travel's 60 Hz gravity step. A lower landing buys more time in the air.
 // This only selects a target. Ground contact still controls the launch.
 const deckTop = ferry.decks[0].y + ferry.decks[0].height / 2;
+function landingTime(body: FerryPrint["body"]) {
+  // A descending foot can contact the rounded edge just before
+  // reaching the flat face. Account for that margin when aiming.
+  const height = body.y + body.height / 2 - deckTop - 0.06;
+  const rise = 9 + 24 / 120;
+  const remaining = rise * rise - 48 * height;
+  return remaining < 0 ? 0 : (rise + Math.sqrt(remaining)) / 24;
+}
+function earlyLanding(body: FerryPrint["body"], rider: Rider) {
+  // One spring flight at running speed has to reach the next landing.
+  const reach = (rider.vx * 2 * (570 / 40)) / 24;
+  return body.x < lip - 1.75 && body.x + reach + body.width / 2 >= lip - 1 && landingTime(body) > 0;
+}
 function launchPad(state: RunView) {
   let nearest: FerryPrint["body"] | undefined;
   for (const { body } of state.edits) {
     if (nearest && nearest.x <= body.x) continue;
     if (body.x < lip - 1.75 || body.y < 21) continue;
-    // A descending foot can contact the rounded edge just before
-    // reaching the flat face. Account for that margin when aiming.
-    const height = body.y + body.height / 2 - deckTop - 0.06;
-    const rise = 9 + 24 / 120;
-    const remaining = rise * rise - 48 * height;
-    if (remaining < 0) continue;
-    const flight = (rise + Math.sqrt(remaining)) / 24;
+    const flight = landingTime(body);
+    if (!flight) continue;
     if (body.x - body.width / 2 <= lip + 5.4 * flight) nearest = body;
   }
   return nearest;
@@ -143,7 +151,7 @@ function drive(
   style: number,
   maker: number | undefined,
   watchLate: boolean,
-  seen = state.edits.length,
+  seen: readonly number[] | undefined = undefined,
   learned = false,
 ): Move {
   if (!valid(seat) || !valid(style) || state.closed || state.remaining || state.finished[seat])
@@ -151,6 +159,27 @@ function drive(
   const rider = state.riders[seat];
   const input = ferryRoute(rider, false);
   const { lead, print } = plans[style];
+  // The road rival can spend a stamp to cover a newly printed takeoff.
+  // A prepared route and an already passed launch are left alone.
+  if (
+    style === 3 &&
+    maker !== undefined &&
+    seat !== maker &&
+    seen &&
+    rider.support?.id === 1 &&
+    rider.vx > 4.5
+  ) {
+    const bank = state.seats[seat];
+    const fresh = state.edits.find(
+      ({ body }) =>
+        !seen.includes(body.id) &&
+        earlyLanding(body, rider) &&
+        body.x - rider.x >= 2 &&
+        body.x - rider.x <= 4.5,
+    );
+    if (fresh && bank.remaining && !bank.pending && state.tick >= bank.ready)
+      return { input, action: spring(fresh.body.x, fresh.body.y + 1) };
+  }
   let pad = launchPad(state);
   const covered = obstructed(state.edits, pad);
   if (covered) {
@@ -211,8 +240,7 @@ function drive(
       ready &&
       rider.support?.id === 1 &&
       rider.x >= mark &&
-      (rider.x - rider.displacement.x < mark ||
-        (covered && state.edits.findIndex(({ body }) => body === pad) >= seen)) &&
+      (rider.x - rider.displacement.x < mark || (covered && seen && !seen.includes(pad.id))) &&
       state.riders.some(
         (other, i) =>
           i !== seat &&
@@ -257,8 +285,11 @@ function drive(
 export function cpuRunner() {
   let phase: "approach" | "back" | "return" | "coast" | "done" = "approach";
   let until = 0;
+  let shared: number | undefined;
   let retry: "unused" | "check" | "back" | "done" = "unused";
-  let seen = 0;
+  // The first frame after takeover is a baseline. A lift and purchase
+  // can change the visible IDs without changing the number of edits.
+  let seen: number[] | undefined;
   let scan: "waiting" | "watching" | "done" = "waiting";
   return (seat: number, state: RunView, style: number, maker: number, learned = false): Move => {
     // One rival watches the gap between the first two Run printers.
@@ -288,7 +319,7 @@ export function cpuRunner() {
       seen,
       learned,
     );
-    seen = state.edits.length;
+    seen = state.edits.map(({ body }) => body.id);
     if (rider && rider.x >= lateMark) scan = "done";
     // A passing jump can protect the landing zone against every first
     // print. Take one fresh run-up instead of firing into the same crowd.
@@ -317,9 +348,31 @@ export function cpuRunner() {
         retry = "done";
       }
     }
-    if (style !== 2 || state.closed || state.remaining || state.finished[seat] || phase === "done")
+    const follow =
+      style === 0 ||
+      style === 4 ||
+      style === 5 ||
+      (style === 1 && (shared !== undefined || launchPad(state) !== undefined));
+    if (
+      (!follow && style !== 2) ||
+      state.closed ||
+      state.remaining ||
+      state.finished[seat] ||
+      phase === "done"
+    )
       return normal;
     const r = state.riders[seat];
+    // A publicly visible early pad lets a rival enter the recovery line
+    // on the first approach. Read the actual landing, never the buyer's input.
+    if (follow && phase === "approach") {
+      const pad = state.edits.find(
+        ({ body }) => earlyLanding(body, r) && r.x >= body.x - 2.7 && r.x < body.x - 2,
+      );
+      if (!pad || r.support?.id !== 1 || r.vx <= 4.5 || r.held) return normal;
+      shared = pad.body.x;
+      phase = "return";
+      until = state.tick + 180;
+    }
     const purse = state.seats[seat];
     const at = (x: number, y: number) =>
       state.edits.some(({ body }) => body.x === x && body.y === y);
@@ -340,7 +393,7 @@ export function cpuRunner() {
       until = state.tick + 240;
     }
     const road = ferryRoute(r, false);
-    if (!pair || state.tick >= until || r.y < 24) {
+    if ((!follow && !pair) || state.tick >= until || r.y < 24) {
       phase = "done";
       return { input: road };
     }
@@ -350,14 +403,17 @@ export function cpuRunner() {
       if (!takeoff && ready) return { input: road, action: spring(lip - 4.5, 25.5) };
     }
     if (phase === "return") {
-      if (!takeoff) {
+      if (!follow && !takeoff) {
         phase = "done";
         return { input: road };
       }
-      if (r.x >= lip - 2.5 && r.y > 27) phase = "coast";
-      else return { input: { axis: 1, jump: r.vx > 0 && r.x >= lip - 7.2 && r.x < lip - 5.55 } };
+      if (r.x >= lip - (follow && style !== 4 ? 3 : 2.5) && r.y > 27) phase = "coast";
+      else {
+        const target = shared ?? lip - 4.5;
+        return { input: { axis: 1, jump: r.vx > 0 && r.x >= target - 2.7 && r.x < target - 1.05 } };
+      }
     }
-    if (r.vy < 0 && r.y <= 29.05) {
+    if (r.vy < 0 && r.y <= (follow ? (style === 4 ? 29.5 : 30.25) : 29.05)) {
       phase = "done";
       return { input: road };
     }

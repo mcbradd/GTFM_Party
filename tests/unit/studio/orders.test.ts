@@ -273,39 +273,119 @@ test("G29i a winning offshore print teaches rivals across maker turns", async ()
 });
 
 test("G29j rivals share a two-spring Run route without taking the buyer's stamps", async () => {
-  const seat = 2;
-  const table = quickOrders(stage, 0, [seat], start);
-  let coast = false;
-  let released = false;
-  const contacts = seats.map(() => new Set<number>());
-  try {
-    for (let seq = 1; seq <= 4800 && table.cursor().phase !== "result"; seq++) {
-      const { phase, tick } = table.cursor();
-      if (phase === "run") {
-        const frame = table.frame();
-        const run = table.read().run;
-        assert(frame && run);
-        const r = run.riders[seat];
-        for (const i of seats) {
-          const rider = run.riders[i];
-          if (rider.vy > 14) for (const h of rider.hits) if (h.id >= 10) contacts[i].add(h.id);
+  for (const [seat, target] of [
+    [3, 45.5],
+    [3, 44.75],
+    [3, 46.25],
+    [2, 44.5],
+    [2, 45.5],
+  ]) {
+    const table = quickOrders(stage, 0, [seat], start);
+    let coast = false;
+    let released = false;
+    const contacts = seats.map(() => new Set<number>());
+    try {
+      for (let seq = 1; seq <= 4800 && table.cursor().phase !== "result"; seq++) {
+        const { phase, tick } = table.cursor();
+        if (phase === "run") {
+          const frame = table.frame();
+          const run = table.read().run;
+          assert(frame && run);
+          const r = run.riders[seat];
+          for (const i of seats) {
+            const rider = run.riders[i];
+            if (rider.vy > 14) for (const h of rider.hits) if (h.id >= 10) contacts[i].add(h.id);
+          }
+          if (r.x >= 47.5 && r.y > 27) coast = true;
+          if (coast && r.vy < 0 && r.y <= 29.05) released = true;
+          const input = run.remaining
+            ? neutral
+            : {
+                ...ferryRoute(r, false),
+                jump: r.y >= 24 && r.vx > 0 && r.x >= target - 2.7 && r.x < target - 1.05,
+              };
+          if (coast && !released) input.axis = 0;
+          const action =
+            run.tick === 448
+              ? { ...stamp, x: target * 1024 }
+              : run.tick === 493
+                ? { ...stamp, x: 48 * 1024, y: 26.5 * 1024 }
+                : undefined;
+          assert.equal(
+            table.submit(
+              frame,
+              { seat, seq, tick, input, action },
+              frame.startMs + (tick * 1000) / 60,
+            ),
+            "pending",
+          );
         }
-        if (r.x >= 47.5 && r.y > 27) coast = true;
-        if (coast && r.vy < 0 && r.y <= 29.05) released = true;
-        const input = run.remaining
-          ? neutral
-          : { ...ferryRoute(r, false), jump: r.y >= 24 && r.vx > 0 && r.x >= 42.8 && r.x < 44.45 };
-        if (coast && !released) input.axis = 0;
-        const action =
-          run.tick === 448
-            ? { ...stamp, x: 45.5 * 1024 }
-            : run.tick === 493
-              ? { ...stamp, x: 48 * 1024, y: 26.5 * 1024 }
-              : undefined;
+        assert(await table.advance(table.due()));
+      }
+      const run = table.read().run;
+      assert(run);
+      assert(run.receipt);
+      assert(run.receipt.ticks.every((t) => t !== null));
+      if (seat === 2 && target === 45.5) {
+        assert.equal(run.seats[3].spent, 1);
+        assert.equal(contacts[seat].size, 0);
+        assert(run.receipt.ticks.some((t) => t !== null && t < (run.receipt?.ticks[seat] ?? 0)));
+        continue;
+      }
+      assert.equal(run.seats[seat].spent, 2);
+      assert.equal(contacts[seat].size, 2);
+      // The short coast takes the same two springs. The long jumper can
+      // reach the maker's original spring instead of the second purchase.
+      const rival = seats.find((i) => cpuStyle(0, 1, 0, i) === 4);
+      assert(rival !== undefined);
+      assert.equal(run.seats[rival].spent, 0);
+      assert.deepEqual(contacts[rival], contacts[seat]);
+      const t = run.ticks[seat];
+      const other = run.ticks[rival];
+      assert(
+        t !== null && other !== null && other <= t,
+        JSON.stringify({ target, seat, t, other }),
+      );
+    } finally {
+      table.dispose();
+    }
+  }
+});
+
+test("G29j taking over near a prepared spring does not spend a counter stamp", async () => {
+  const table = quickOrders(stage, 0, [0, 3], start);
+  try {
+    for (let seq = 1; seq < 1000; seq++) {
+      const { phase, tick } = table.cursor();
+      const frame = table.frame();
+      assert(frame);
+      if (phase === "make" && (tick === 0 || tick === 60)) {
+        const action = tick === 0 ? { ...stamp, x: 45.5 * 1024 } : "go";
         assert.equal(
           table.submit(
             frame,
-            { seat, seq, tick, input, action },
+            { seat: 0, seq, tick, input: neutral, action },
+            frame.startMs + (tick * 1000) / 60,
+          ),
+          "pending",
+        );
+      }
+      if (phase === "run") {
+        const run = table.read().run;
+        assert(run);
+        if (run.riders[3].x >= 42) {
+          assert.equal(run.edits.length, 1);
+          assert(table.cover(3, true));
+          const step = await table.advance(table.due());
+          assert(step);
+          assert.equal(step.commands.find((c) => c.seat === 3)?.action, undefined);
+          assert.equal(table.read().run?.seats[3].spent, 0);
+          return;
+        }
+        assert.equal(
+          table.submit(
+            frame,
+            { seat: 3, seq, tick, input: { axis: 1, jump: false } },
             frame.startMs + (tick * 1000) / 60,
           ),
           "pending",
@@ -313,16 +393,7 @@ test("G29j rivals share a two-spring Run route without taking the buyer's stamps
       }
       assert(await table.advance(table.due()));
     }
-    const run = table.read().run;
-    assert(run?.receipt?.ticks.every((t) => t !== null));
-    assert.equal(run.seats[seat].spent, 2);
-    assert.equal(contacts[seat].size, 2);
-    const rival = seats.find(
-      (i) => i !== seat && contacts[i].size === 2 && run.seats[i].spent === 0,
-    );
-    assert(rival !== undefined);
-    assert.deepEqual(contacts[rival], contacts[seat]);
-    assert.equal(run.ticks[rival], run.ticks[seat]);
+    assert.fail("takeover position was not reached");
   } finally {
     table.dispose();
   }
