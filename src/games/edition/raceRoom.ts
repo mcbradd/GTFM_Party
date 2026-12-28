@@ -2,7 +2,7 @@ import { guardRoomExit } from "../../ui/roomExit";
 
 // Preserve module initialization order.
 
-import { roomCode } from "../../ui/join";
+import { invitationDraft, readReturn, roomCode } from "../../ui/join";
 
 // Preserve module initialization order.
 
@@ -1524,9 +1524,16 @@ export function raceRoom(
     connect(code, false);
   };
   const codes = query.getAll("code");
-  // Single-line inputs strip CR/LF, potentially turning a bad invitation
-  // into a different valid code. Keep the separator visible for correction.
-  input.value = codes.map((value) => value.replace(/[\r\n]/g, " ")).join(" ");
+  input.value = invitationDraft(codes);
+  const correction = readReturn(new URL(location.href));
+  if (correction) {
+    history.replaceState(history.state, "", location.pathname);
+    input.value = correction.draft;
+    mode.value = correction.mode;
+    mode.dispatchEvent(new Event("change"));
+    mode.focus();
+    mode.scrollIntoView({ block: "center" });
+  }
   const ambiguous = codes.length > 1;
   if (ambiguous) {
     input.setAttribute("aria-invalid", "true");

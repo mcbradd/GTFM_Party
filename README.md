@@ -11,6 +11,8 @@
 
 **[Play GTFM_Party online](https://mcbradd.github.io/GTFM_Party/)** — Start here for the current six-player proof of concept. Race across a changing landscape with five rivals. Type what you need to get over the hill, across the lake and up the cliff. Choose **Demo** to watch or **Solo** to race five CPU players. Jump once per landing. Walls give you no foothold. With flight gear, release **Jump** and hold **Use** to fly. Letting go ends that flight.
 
+**Join friends** — Choose **Race or Sandbox**, **Quick** for Make & Race, or **Estuary trial**. Enter the host’s six letters or four Sandbox digits and choose **Join**. Use **Watch** for Race or Quick. If a Quick code opens the wrong room type, choose **Back** and switch the room type. The code stays editable.
+
 **[Make & Race](https://mcbradd.github.io/GTFM_Party/?quick=1)** — Take turns setting up a shortcut on Pin Ferry. Choose an unused tool, aim and **Print**. Try it in **Proof**, change it with **Undo** or choose **Go**. Jump from the deck onto the tool before your rivals do. One landing spends that class for everyone across all six turns. Ties start with the maker and proceed in seat order. A rematch restores all six classes.
 
 | Tool | What the first racer gets |
@@ -32,7 +34,7 @@ Choose **Sandbox** to build without CPUs or timers. Each class is available once
 
 Under **Explore**, open **Studio** to edit a course or resume a saved scene. Choose an **Atlas route** before opening Studio or vote on the first course with friends. To copy saved scenes and progress to another browser, [export a file from Studio library](docs/play.md) and review it there before applying changes.
 
-**[Race on The Long Estuary](https://mcbradd.github.io/GTFM_Party/?estuary)** — This board trial supports two courses. Choose **Host** and share the six letters with five friends. Pick Standard for five seconds of travel or Express for two. Everyone has 15 seconds to plan and **Lock** a route. An empty seat or timeout takes a free route.
+**[Race on The Long Estuary](https://mcbradd.github.io/GTFM_Party/?estuary)** — Choose **The Long Estuary** under Join friends or inside Make & Race. This trial supports two courses. Choose **Host** and share the six letters with five friends. Pick Standard for five seconds of travel or Express for two. Everyone has 15 seconds to plan and **Lock** a route. An empty seat or timeout takes a free route.
 
 For the first crossing, P1 can choose **Pin Ferry**. P2 can **Hold** at Moss Steps, then choose **Moth Hollow** when it’s their turn. Everyone’s stop votes for Gear, Leaf or Sail. Follow any marker on the map and open **Review all six routes** to see what changed. With six connected players on a supported course, each player chooses **Race here**. Other destinations and smaller groups finish at the trip review.
 

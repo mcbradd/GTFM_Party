@@ -189,9 +189,18 @@ export function quickPeers(options: QuickPeersOptions) {
     if (!offered) {
       // The pilot and Quick use the same address format. Explain an exact
       // cross-mode offer before accepting any seat or sending a saved grant.
-      if (p.length === 7 && kind === "offer" && arg === 1 && p[2] === "quick" && p[3] === code && typeof p[4] === "string") {
+      if (
+        p.length === 7 &&
+        kind === "offer" &&
+        arg === 1 &&
+        p[2] === "quick" &&
+        p[3] === code &&
+        typeof p[4] === "string"
+      ) {
         if (p[4] === "estuary/" + build)
-          return fail("This code is for The Long Estuary. Go back and choose Estuary trial under Join friends.");
+          return fail(
+            "This code is for The Long Estuary. Go back and choose Estuary trial under Join friends.",
+          );
         if (build === "estuary/" + p[4])
           return fail("This code is for Make & Race. Go back and choose Quick under Join friends.");
       }

@@ -58,6 +58,8 @@ function move(root: HTMLElement, key: Action) {
   }
   if (key === "back" || key === "menu") {
     if (root.id === "estuary") root.querySelector<HTMLButtonElement>("#leave")?.click();
+    else if (root.matches(".makerEntry, .quickWaiting"))
+      root.querySelector<HTMLButtonElement>(".makerBack, .quickLeave")?.click();
     else if (root.id === "libraryApp")
       root.querySelector<HTMLAnchorElement>('a[href="?"]')?.click();
     else if (root.id === "raceRoom") {
@@ -70,7 +72,7 @@ function move(root: HTMLElement, key: Action) {
   if (key === "select") {
     if (
       target instanceof HTMLInputElement &&
-      target.matches(".joinRoom input, #devPanel input[type=number]")
+      target.matches(".joinRoom input, .makerChoices input, #devPanel input[type=number]")
     )
       editNumberOrCode(target);
     else if (!(target instanceof HTMLSelectElement)) target.click();
@@ -162,7 +164,11 @@ export function bindGamepad(
       document.querySelector<HTMLElement>("#displaySettings[open]") ??
       (room?.open
         ? room
-        : (document.getElementById("libraryApp") ?? document.getElementById("estuary")));
+        : (document.getElementById("libraryApp") ??
+          document.getElementById("estuary") ??
+          document.querySelector<HTMLElement>(
+            ".quickSession .makerEntry, .quickSession .quickWaiting",
+          )));
     if (!root) {
       prompt.remove();
       // In play B owns camera zoom. Menu opens the existing protected

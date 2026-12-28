@@ -1,6 +1,6 @@
 import { boardControls } from "../../../ui/boardControls.ts";
 import { bindGamepad } from "../../../ui/input/gamepad.ts";
-import { roomCode } from "../../../ui/join.ts";
+import { invitationDraft, returnToJoin, roomCode } from "../../../ui/join.ts";
 import { rideView } from "../../../ui/rideView.ts";
 import { guardRoomExit } from "../../../ui/roomExit.ts";
 import { quickWindow } from "../online/admission.ts";
@@ -58,9 +58,12 @@ export function estuaryRoom(adapter: PartyOptions) {
     crossing?.close();
     peers?.close();
   }
+  let joining: string | undefined;
   function leave() {
+    const draft = root.querySelector<HTMLInputElement>("#boardCode")?.value ?? joining;
     close();
-    location.href = home;
+    if (exit) location.href = home;
+    else location.replace(returnToJoin(home, "estuary", draft));
   }
   function fail(message: string) {
     if (closed || (arrived && !eligible)) return;
@@ -322,6 +325,7 @@ export function estuaryRoom(adapter: PartyOptions) {
   }
   function connect(code?: string, speed: Pace = "Standard") {
     if (peers || closed) return;
+    joining = code;
     pace = code ? undefined : speed;
     view.connecting();
     peers = quickPeers({
@@ -369,6 +373,6 @@ export function estuaryRoom(adapter: PartyOptions) {
   if (values.length > 1 || (arg && arg !== "1")) {
     const code = values.length === 1 && roomCode(arg, true);
     if (code) connect(code);
-    else view.entry(values.join(" ").replace(/[\r\n]/g, " "), "Enter one six-letter Estuary code.");
+    else view.entry(invitationDraft(values), "Enter one six-letter Estuary code.");
   }
 }

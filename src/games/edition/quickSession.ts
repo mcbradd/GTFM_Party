@@ -1,5 +1,6 @@
 import { quickPage } from "../../ui/actions/quickPage.ts";
 import { bindGamepad } from "../../ui/input/gamepad.ts";
+import { invitationDraft, returnToJoin } from "../../ui/join.ts";
 import { type MakerAction, makerEntry, quickCode } from "../../ui/makerEntry.ts";
 import { quickWaiting } from "../../ui/quickWaiting.ts";
 import { guardRoomExit } from "../../ui/roomExit.ts";
@@ -100,7 +101,7 @@ export function playQuick(adapter: PartyOptions) {
   const entry = makerEntry(root, {
     portrait: adapter.crew?.portrait,
     onAction: select,
-    invitation: code,
+    invitation: values.length === 1 && values[0] === "1" ? "" : invitationDraft(values),
   });
   const cleanup = (departed: boolean) => {
     if (ended) return;
@@ -115,8 +116,15 @@ export function playQuick(adapter: PartyOptions) {
     guest?.dispose();
   };
   function back() {
+    const to = exit
+      ? home
+      : returnToJoin(
+          home,
+          "quick",
+          root.querySelector<HTMLInputElement>(".makerChoices input")?.value,
+        );
     cleanup(true);
-    location.replace(home);
+    location.replace(to);
   }
   const leave = () => exit?.ask();
   function stop(message: string) {

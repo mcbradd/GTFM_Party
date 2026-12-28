@@ -17,6 +17,8 @@ Set CHECK_WALL=1 in a separate run for six unassisted approaches. Compare two wa
 
 ## Six-player Estuary return
 
+Run `node scripts/check-studio-board-entry.mjs` with SITE and RELEASE_SHA for the published game, plus ALT_SITE and ALT_RELEASE_SHA for a mixed room. The test opens the board from both menus, edits a malformed invitation with an emulated controller, rejects both wrong-mode attempts, returns the code for correction and checks that reload clears it. It verifies a Quick player and observer separately before six players enter Orders. Run the home, join and access checks alongside this test to retain the earlier Race and Sandbox routes.
+
 Run `node --test tests/unit/studio/district.test.ts tests/unit/studio/districtRoom.test.ts` for the input clock, six confirmations, contested supply, incorrect guest edits, an edit immediately followed by Go, duplicate controls and divergent movement with equal scores. Hold and tap checks also cover the shared travel rules.
 
 Run `node scripts/estuary-online.mjs` for travel, defaults, reveal privacy and supply votes. Then run `node scripts/district-online.mjs` with SITE and RELEASE_SHA pinned to the deployed game. Set ALT_SITE and ALT_RELEASE_SHA together to use three clients of each product. Set EVIDENCE to an empty directory for the results, screenshots and public action log. Run again with `DISTRICT_EXIT=host` to close the host during the first results screen and check the confirmed totals on all five guests.
