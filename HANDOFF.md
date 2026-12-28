@@ -2,6 +2,10 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • G29f late offshore spring
+
+Integration on release/studio-unification owns src/games/edition/maker/cpu.ts and tests/unit/studio/makerCpu.test.ts. At c9deb7d6 a spring at 52.5, 25.5 on tick 517 placed first in all six maker rotations. Let a road rival respond to a reachable second landing beyond a covered first pad using public geometry and its own stamp. Preserve independent controls, admission, placement order, personal score and legitimate wins.
+
 ## Issue 3 • J14 mounted jump at a bridge edge
 
 Integration on release/studio-unification owns src/games/edition/river.ts and scripts/check-studio-single-jump.mjs. On 9829c641 a legal small fixed plank 72 px above the road pulled a skateboard up to 72.54 px during a 55.23 px jump. No vehicle can use an airborne road assist to rise higher. Preserve real landings and grounded access to a low deck. Check each driver seat with the other five present, simultaneous jump and edge approach, held and repeated presses. Keep admission, score, personal controls, camera and vehicle ownership unchanged.

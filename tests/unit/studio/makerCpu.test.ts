@@ -563,3 +563,42 @@ test("G29e rivals can use an offshore spring from real footing and leave an unre
     }
   }
 });
+
+test("G29f a covered first spring does not conceal a late offshore landing", async () => {
+  const maker = 0;
+  const stamp = { ...spring, x: 52.5 * 1024 };
+  const run = await ferryRun(stage, { maker, edits: [], revision: 0, closed: true, pending: false }, maker);
+  const drivers = seats.map(cpuRunner);
+  const paid: number[] = [];
+  try {
+    for (let frame = 0; frame < 2200; frame++) {
+      const s = run.read();
+      if (s.closed) break;
+      const r = s.riders[maker];
+      const moves = seats.map((i) =>
+        i === maker
+          ? {
+              input: s.remaining
+                ? neutral
+                : { ...ferryRoute(r, false), jump: r.y >= 24 && r.x >= 49.9 && r.x < 52.5 },
+              action: s.tick === 517 ? stamp : undefined,
+            }
+          : drivers[i](i, s, i, maker),
+      );
+      for (const i of seats.toReversed()) {
+        const action = moves[i].action;
+        if (action) assert.equal(run.request(i, frame + 1, action), "pending");
+      }
+      const result = await run.step(moves.map((m) => m.input));
+      for (const a of result.accepted) paid.push(a.seat);
+    }
+    const end = run.read();
+    assert(end.finished.every(Boolean));
+    assert.deepEqual(paid, [1, 5, maker, 3, 2]);
+    assert.equal(end.seats[3].spent, 1);
+    assert.equal(end.receipt?.points[maker], 1);
+    assert.equal(end.receipt?.points[2], 5);
+  } finally {
+    run.dispose();
+  }
+});
