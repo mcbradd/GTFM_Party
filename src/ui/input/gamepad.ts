@@ -57,7 +57,9 @@ function move(root: HTMLElement, key: Action) {
     return;
   }
   if (key === "back" || key === "menu") {
-    if (root.id === "libraryApp") root.querySelector<HTMLAnchorElement>('a[href="?"]')?.click();
+    if (root.id === "estuary") root.querySelector<HTMLButtonElement>("#leave")?.click();
+    else if (root.id === "libraryApp")
+      root.querySelector<HTMLAnchorElement>('a[href="?"]')?.click();
     else if (root.id === "raceRoom") {
       // Run the same Dev collapse or protected departure as Escape.
       root.dispatchEvent(new Event("cancel", { cancelable: true }));
@@ -154,7 +156,9 @@ export function bindGamepad(room?: HTMLDialogElement, interrupt?: () => void) {
         "#padKeys[open], #roomExit[open], #displaySettings dialog[open]",
       ) ??
       document.querySelector<HTMLElement>("#displaySettings[open]") ??
-      (room?.open ? room : document.getElementById("libraryApp"));
+      (room?.open
+        ? room
+        : (document.getElementById("libraryApp") ?? document.getElementById("estuary")));
     if (!root) {
       prompt.remove();
       // In play B owns camera zoom. Menu opens the existing protected

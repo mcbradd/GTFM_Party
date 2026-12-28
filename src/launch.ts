@@ -5,7 +5,11 @@ import { applyDisplaySettings } from "./ui/settings/display";
 
 applyDisplaySettings();
 const { entry, allowProduct } = gameRoute(new URL(location.href), history.state?.partyMatch?.url);
-if (entry === "quick") {
+if (entry === "estuary") {
+  import("./games/edition/atlas/room.ts")
+    .then(({ estuaryRoom }) => estuaryRoom(adapter))
+    .catch(exploreFailure);
+} else if (entry === "quick") {
   import("./games/edition/quickSession.ts")
     .then(({ playQuick }) => playQuick(adapter))
     .catch(exploreFailure);

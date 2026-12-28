@@ -7,6 +7,12 @@ mkdirSync(out, { recursive: true });
 const site = process.env.SITE ?? "http://127.0.0.1:4186/GTFM_Party/";
 const build = await (await fetch(new URL("build.json", site))).json();
 if (process.env.RELEASE_SHA) assert.equal(build.sha, process.env.RELEASE_SHA);
+const alternate = process.env.ALT_SITE;
+const companion = alternate && (await (await fetch(new URL("build.json", alternate))).json());
+if (companion) {
+  assert.equal(companion.upstream, build.sha);
+  if (process.env.ALT_RELEASE_SHA) assert.equal(companion.sha, process.env.ALT_RELEASE_SHA);
+}
 const browser = await chromium.launch();
 const failures = [];
 const button = (p, name) => p.getByRole("button", { name, exact: true });
@@ -18,7 +24,7 @@ const sizes = [
   [800, 600],
   [1024, 720],
 ];
-const url = (code) => new URL("?estuary=" + code, site).href;
+const url = (code, base = site) => new URL(`?estuary=${code}`, base).href;
 const trials = [];
 async function play(pivot) {
   const pages = await Promise.all(
@@ -36,21 +42,33 @@ async function play(pivot) {
     await expect(host.locator("#invite")).toHaveText(/^[A-Z]{6}$/);
     const code = await host.locator("#invite").innerText();
     await Promise.all(
-      guests.map(async (p) => {
-        await p.goto(url(code));
+      guests.map(async (p, i) => {
+        await p.goto(url(code, i % 2 === 0 ? alternate : site));
         await button(p, "Ready").click();
       }),
     );
     await expect(host.locator("#occupancy")).toHaveText("6 ready");
     const seats = [];
-    for (const p of pages) {
+    for (const [idx, p] of pages.entries()) {
       const frame = p.locator("#estuary");
-      await expect(frame).toHaveAttribute("data-build", build.sha);
+      await expect(frame).toHaveAttribute(
+        "data-build",
+        idx % 2 && companion ? companion.sha : build.sha,
+      );
       seats[Number(await frame.getAttribute("data-seat"))] = p;
     }
     assert.equal(seats.filter(Boolean).length, 6);
     await button(host, "Start orders").click();
     await Promise.all(seats.map((p) => expect(p.locator("#lock")).toBeEnabled({ timeout: 8000 })));
+    const timeout = pivot === "timeout";
+    const paths = [
+      ["EMs", "EMd"],
+      ["EFl", "EFw"],
+      ["ETd", "ETp"],
+      ["ESl", "ESw"],
+      [],
+      ["EBa", "EBs"],
+    ];
     const trips = ["EMl", null, null, "ESa", null, pivot];
     await Promise.all(
       seats.map(async (page, i) => {
@@ -60,9 +78,17 @@ async function play(pivot) {
           await expect(page.locator("#forecast")).toContainText("Drift Mail");
           await button(page, "Reset").click();
         }
-        const end = trips[i];
-        if (end) await page.locator("button[data-to=" + end + "]").click();
-        else await button(page, "Hold").click();
+        const path = timeout ? paths[i] : trips[i] ? [trips[i]] : [];
+        if (!path.length) await button(page, "Hold").click();
+        for (const end of path) {
+          const next = page.locator(`button[data-to=${end}]`);
+          if (timeout && i > 0 && end === path[1]) await expect(next).toContainText("1 Fare");
+          await next.click();
+        }
+        if (timeout && i === 2)
+          await page.locator("#action").selectOption({ label: "Gear to Millwater" });
+        if (timeout && i === 5)
+          await expect(page.locator("#quote")).toContainText("1 Fare · 0 left");
         await expect(page.locator("#lock")).toBeEnabled();
         const regions = await page.locator("#lock,#quote,#clock").evaluateAll((nodes) =>
           nodes.map((e) => {
@@ -76,42 +102,61 @@ async function play(pivot) {
             );
           }),
         );
+        if (regions.some((v) => !v))
+          await page.screenshot({ path: `${out}/issue-${page.viewportSize().width}.png` });
         assert.deepEqual(regions, [true, true, true], String(i));
         if (pivot === "EBl")
-          await page.screenshot({ path: out + "/plan-" + page.viewportSize().width + ".png" });
+          await page.screenshot({ path: `${out}/plan-${page.viewportSize().width}.png` });
       }),
     );
     await Promise.all(seats.slice(0, 5).map((p) => button(p, "Lock").click()));
     await expect(seats[5].locator("#seals")).toHaveText("5 locked");
     for (const page of seats) await expect(page.locator("#arrivals")).toHaveCount(0);
-    await button(seats[5], "Lock").click();
+    if (!timeout) await button(seats[5], "Lock").click();
+    else {
+      await expect(seats[1].locator("#status")).toContainText("1 Fare reserved");
+      await expect(seats[5].locator("#status")).toHaveText("");
+    }
     const outcomes = await Promise.all(
-      seats.map(async (p, i) => {
-        await expect(p.locator("#arrivals tbody tr")).toHaveCount(6);
+      seats.map(async (p, _i) => {
+        await expect(p.locator("#arrivals tbody tr")).toHaveCount(6, { timeout: 21000 });
         await expect(p.locator("#kit")).toContainText(
           pivot === "EBl" ? "Leaf" : pivot === "EBa" ? "Gear" : "Sail",
         );
-        await expect(p.locator("#arrivals")).toContainText("Great Wheel");
-        await expect(p.locator("#arrivals")).not.toContainText("Default");
+        if (timeout) {
+          await expect(p.locator("#kit")).toContainText("1 Gear / 2 Leaf / 3 Sail");
+          const rows = p.locator("#arrivals tbody tr");
+          await expect(rows.nth(5)).toContainText("Sunken Bell · Default");
+          await expect(rows.nth(5).locator("td").last()).toHaveText("1");
+          for (const i of [1, 2, 3]) await expect(rows.nth(i).locator("td").last()).toHaveText("0");
+          await expect(p.locator("#events")).toContainText(
+            "Millwater traffic · turned to Drift Mail",
+          );
+          await expect(p.locator("#events")).toContainText("P3 won Millwater Dispatch · Gear");
+        } else {
+          await expect(p.locator("#arrivals")).toContainText("Great Wheel");
+          await expect(p.locator("#arrivals")).not.toContainText("Default");
+        }
         if (pivot === "EBl")
-          await p.screenshot({ path: out + "/arrival-" + p.viewportSize().width + ".png" });
+          await p.screenshot({ path: `${out}/arrival-${p.viewportSize().width}.png` });
         return {
           kit: await p.locator("#kit").innerText(),
           rows: await p.locator("#arrivals tbody").innerText(),
+          events: await p.locator("#events").innerText(),
         };
       }),
     );
     for (const result of outcomes) assert.deepEqual(result, outcomes[0]);
     console.log("P6", pivot ?? "Hold", outcomes[0].kit);
-    trials.push({ pivot, build, viewports: sizes, outcomes });
+    trials.push({ pivot, build, companion, viewports: sizes, outcomes });
   } finally {
     await Promise.all(pages.map((p) => p.close()));
   }
 }
 try {
-  for (const pivot of ["EBl", "EBa", null]) await play(pivot);
+  for (const pivot of ["timeout", "EBl", "EBa", null]) await play(pivot);
   assert.deepEqual(failures, []);
-  writeFileSync(out + "/orders.json", JSON.stringify(trials, null, 2));
+  writeFileSync(`${out}/orders.json`, JSON.stringify(trials, null, 2));
 } finally {
   await browser.close();
 }
