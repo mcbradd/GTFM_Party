@@ -23,7 +23,81 @@ test("G38b1 a moving log opens the physical sorting fork and return flow renews 
   const open = sample.findIndex((a) => a.raftX < 57);
   assert(hit > 0 && far > hit && far < 240);
   assert(open > far && open < 600);
-  assert(sample.slice(3540).some((a) => a.logX !== sample.at(-1)!.logX));
+  assert(sample.slice(3540).some((a) => a.logX !== sample[3599].logX));
   assert(sample.slice(3000).some((a) => a.degrees >= 60));
   assert(sample.slice(3000).some((a) => a.degrees <= 45));
+});
+
+import { chairs } from "../../../src/games/edition/atlas/estuary.ts";
+import { type ForkInput, forkRun } from "../../../src/games/edition/atlas/forkRun.ts";
+import { ferryRoute } from "../../../src/games/edition/maker/opening.ts";
+
+test("G38b2 six on the road, one contact winner, spent across turns and a real release to pry", async () => {
+  const plan = await forkPlan(1);
+  for (const maker of chairs) {
+    const run = await forkRun(plan, maker, null, { twig: false });
+    try {
+      let prev = run.read();
+      assert.throws(() => run.step([]));
+      for (let i = 0; i < 550; i++) {
+        const commands = prev.riders.map(
+          (r): ForkInput => ({
+            ...ferryRoute(r, false),
+            pull: i < 250 || Math.abs(r.x - plan.hammerX) < 0.45,
+          }),
+        );
+        prev = run.step(commands);
+        if (prev.owner !== null) break;
+      }
+      assert.equal(prev.owner, maker);
+      assert(prev.riders.every((r) => r.support?.id === 1 && Math.abs(r.x - plan.hammerX) < 0.75));
+      assert(prev.water.pried);
+      const later = await forkRun(plan, (maker + 1) % 6, prev.owner, { twig: false });
+      try {
+        let s = later.read();
+        while (!s.closed)
+          s = later.step(
+            s.riders.map((r) => ({
+              ...ferryRoute(r, false),
+              pull: Math.abs(r.x - plan.hammerX) < 0.45,
+            })),
+          );
+        assert(!s.water.pried);
+        assert.equal(s.owner, maker);
+        assert.deepEqual(s.ticks, Array(6).fill(1685));
+      } finally {
+        later.dispose();
+      }
+    } finally {
+      run.dispose();
+    }
+  }
+});
+test("G38b2 all six can walk the diverted raft, the same takeoff misses without a log", async () => {
+  const plan = await forkPlan(0);
+  for (const load of [true, false]) {
+    const run = await forkRun(plan, 2, null, load ? {} : { load: false });
+    try {
+      let s = run.read();
+      const landed = new Set<number>();
+      while (!s.closed) {
+        s = run.step(
+          s.riders.map((r) => ({
+            ...ferryRoute(r, false),
+            jump: r.x >= 49.45 && r.y >= 24 && r.x < 54,
+          })),
+        );
+        s.riders.forEach((r, i) => {
+          if (r.support?.id === 8) landed.add(i);
+        });
+      }
+      assert.equal(landed.size, load ? 6 : 0);
+      assert(
+        s.ticks.every((t) => t !== null && (load ? t < 1300 : t > 1550)),
+        JSON.stringify(s.ticks),
+      );
+    } finally {
+      run.dispose();
+    }
+  }
 });
