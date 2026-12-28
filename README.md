@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+607.1** · [8ddd529](https://github.com/mcbradd/GTFM_Party/commit/8ddd529829525bd554eb24f31a6a0aff4b1c3633) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52224570245) · Built 2026-12-28T04:30:59.101Z
+Verified **v0.1.2+608.1** · [7577b8b](https://github.com/mcbradd/GTFM_Party/commit/7577b8b4d530f5d50bc8bbd6f14632a1d6b5786f) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52229146356) · Built 2026-12-28T05:08:33.887Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-28 | [7577b8b](https://github.com/mcbradd/GTFM_Party/commit/7577b8b4d530f5d50bc8bbd6f14632a1d6b5786f) | Alternate shared Pin Ferry platforms on Quick rematches (&#35;3 G30a) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [8c7a73a](https://github.com/mcbradd/GTFM_Party/commit/8c7a73a9bacd09c2f54dd9283163cdaafbd0920e) | Reproduce overlapping spring admission on a Quick rematch (&#35;3 G30a) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [8ddd529](https://github.com/mcbradd/GTFM_Party/commit/8ddd529829525bd554eb24f31a6a0aff4b1c3633) | Contest a winner's observed early landing on later maker turns (&#35;3 G29k) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [0b9a079](https://github.com/mcbradd/GTFM_Party/commit/0b9a079023355fbde02852d9d6bdc41283056d0e) | Reproduce a repeating early launch that beats the shared approach (&#35;3 G29k) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [c45b382](https://github.com/mcbradd/GTFM_Party/commit/c45b38299e0178332b4e7835051b98657062bb0c) | Read visible takeoffs, contest new prints and race the shared spring chain (&#35;3 G29j) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-28 | [04a1051](https://github.com/mcbradd/GTFM_Party/commit/04a10512a9333d52462e7bf374d7de3ec6ac4417) | Reproduce an uncontested two-spring shortcut with six racing clients (&#35;3 G29j) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-28 | [0eef577](https://github.com/mcbradd/GTFM_Party/commit/0eef577c101d095233b7265375c6f1fb8d764651) | Let rivals contest repeated offshore wins using public results and paid stamps (&#35;3 G29i) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
