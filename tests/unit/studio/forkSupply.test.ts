@@ -129,13 +129,12 @@ test("G38b5 a late cast cannot place a solid inside a rival or spend the supply 
   const run = await forkRun(plan, 0, null);
   try {
     let s = run.read();
-    let blocked = false,
-      previous = false;
+    let blocked = false;
     while (s.tick < 950 && !s.water.launched) {
       const near = s.riders.some(
         (r) => Math.abs(r.x - punt.dock) < punt.width / 2 && Math.abs(r.y - punt.y) < 0.7,
       );
-      const pull = (!blocked && near) || (blocked && !previous && s.tick > 820);
+      const pull = (!blocked && near) || (blocked && s.tick === 821);
       const wasBlocked = blocked;
       s = run.step(
         s.riders.map((r, i) => {
@@ -155,7 +154,6 @@ test("G38b5 a late cast cannot place a solid inside a rival or spend the supply 
         assert.equal(s.owner, null, "cast into a rival");
         blocked = true;
       }
-      previous = pull;
     }
     assert(blocked);
     assert(s.water.launched);

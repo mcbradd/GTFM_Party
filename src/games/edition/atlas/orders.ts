@@ -14,7 +14,7 @@ import {
   stage,
 } from "./field.ts";
 import { forkPlan } from "./fork.ts";
-import { forkPack } from "./forkPack.ts";
+import { forkPack, spentFork } from "./forkPack.ts";
 import { type ForkInput, forkRun } from "./forkRun.ts";
 import { isPace, journeyFrame, type Pace } from "./journey.ts";
 import { neighbors, type Offer, type Order, settle } from "./settle.ts";
@@ -208,8 +208,9 @@ async function createOrders(
     if (!staging) {
       const trip = arrival;
       const local = snapshot(catalogue) as Catalogue;
+      const spent = !projection && b[owners[trip.supply.winner]] !== null;
       staging = fingerprint([identity, departure, trip.orders]).then((revision) =>
-        stage(b, trip, revision, local, build, exact),
+        stage(b, trip, revision, local, build, exact, spent ? spentFork : undefined),
       );
     }
     const built = await staging;
@@ -261,7 +262,11 @@ async function createOrders(
       throw Error("No playable fork");
     const { scene, receipt } = field;
     const slot = forkPack(scene.site, scene.kit).catalogue[receipt.chosen - 1];
-    if (slot.digest !== receipt.digest || slot.seed !== scene.seed || !beginMake(now))
+    if (
+      slot.digest !== (field.templateDigest ?? receipt.digest) ||
+      slot.seed !== scene.seed ||
+      !beginMake(now)
+    )
       throw Error("Unconfirmed ferry opening");
     driving = true;
     const plan = await forkPlan(scene.seed, scene.kit);

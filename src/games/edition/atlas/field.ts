@@ -21,7 +21,7 @@ export type Receipt = {
   fallback: "construction" | "mismatch" | null;
   draw: { index: number; word: number } | null;
 };
-export type Field = { receipt: Receipt; scene: Opening };
+export type Field = { receipt: Receipt; scene: Opening; templateDigest?: string };
 export type GaugeSample = {
   revision: string;
   step: number;
@@ -38,6 +38,7 @@ export async function stage(
   catalogue: Catalogue,
   build: Build,
   expected?: Receipt,
+  withoutStock?: (opening: Opening) => Opening,
 ): Promise<Field> {
   const exact = expected === undefined ? undefined : (snapshot(expected) as Receipt);
   const pair = snapshot(catalogue) as Catalogue;
@@ -65,7 +66,8 @@ export async function stage(
   ): Promise<Field | "construction" | "mismatch"> {
     const { seed, digest } = pair[chosen - 1];
     const receipt: Receipt = { key, revision, preferred, chosen, digest, draw, fallback };
-    if (exact && canonical(exact) !== canonical(receipt)) throw Error("Different opening receipt");
+    if (exact && !withoutStock && canonical(exact) !== canonical(receipt))
+      throw Error("Different opening receipt");
     let scene: Opening;
     try {
       scene = readOpening(snapshot(await build(chosen)));
@@ -89,7 +91,13 @@ export async function stage(
       (await fingerprint(scene)) !== digest
     )
       return "mismatch";
-    return { receipt, scene };
+    if (!withoutStock) return { receipt, scene };
+    // Validate the complete installed template first. The actual opening
+    // committed by the six peers must contain only the remaining stock.
+    const live = readOpening(withoutStock(scene));
+    receipt.digest = await fingerprint(live);
+    if (exact && canonical(exact) !== canonical(receipt)) throw Error("Different opening receipt");
+    return { receipt, scene: live, templateDigest: digest };
   }
   // An exact join always reconstructs ONE scene. Only an uncommitted
   // authority may try the sibling, without a second Atlas draw.

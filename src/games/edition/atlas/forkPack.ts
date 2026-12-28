@@ -170,6 +170,18 @@ export async function forkOpening(
   });
 }
 
+// Keep the base terrain and receipt of the installed pair. No loose body,
+// swept hull or machine link may be presented a second time on the board.
+export function spentFork(scene: Opening): Opening {
+  const removed = new Set(["claw-hammer", "willow", "mooring-line", "punt", "punt-run"]);
+  return {
+    ...scene,
+    bodies: scene.bodies.filter(([name]) => !removed.has(name)),
+    volumesMm: scene.volumesMm.filter(([name]) => !removed.has(name)),
+    dependencies: scene.dependencies.filter(([from, to]) => !removed.has(from) && !removed.has(to)),
+  };
+}
+
 // Recompute these receipts only after re-running the physical screen.
 // A mutated replay may not supply its own trusted catalogue.
 const installed: Record<Mark, Record<string, { seed: number; digest: string }[]>> = {
