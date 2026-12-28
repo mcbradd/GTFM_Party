@@ -2,6 +2,10 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • H02b choose a six-player race before joining
+
+Integration on release/studio-unification owns src/games/edition/raceRoom.ts, src/ui/home.css and scripts/check-studio-home.mjs. On 91099b20 Make & Race follows the unrelated Join field, with no time, CPU or scoring information. Present both playable races before the generic room field. Identify where to enter each six-letter code. Preserve visible one-action Solo, touch, keyboard and invite routing. Each device chooses independently. No changes to shared controls, timing, claims or scoring.
+
 ## Issue 3 • G29h preserve the maker opening
 
 Integration on release/studio-unification owns src/games/edition/maker/cpu.ts. On 39d16676 the existing orders.test.ts G29a six CPU test recorded paid seats 3, 0, 3, 2 instead of 3, 2. Reserve the alternate route purchase for a rival. Preserve public use by all, existing jump input, ordinary stamp charges and the two-contact comeback.

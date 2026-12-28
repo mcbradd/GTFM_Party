@@ -33,9 +33,25 @@ try {
     assert.equal(await page.locator("#rotateDevice[open]").count(), 0, "Menu must work upright");
     const room = page.locator("#raceRoom");
     assert.match(await room.innerText(), /Explore/);
+    const quickBrief = room.locator(".homeQuick");
+    const brief = await quickBrief.innerText();
+    for (const rule of [/6 turns/i, /36 s/i, /40 s/i, /CPUs fill/i, /points/i])
+      assert.match(brief, rule, "Explain Make & Race before opening it");
+    assert.match(await room.locator(".homeJoin").innerText(), /Make & Race.*Join/i);
+    assert(
+      await room.locator("form").evaluate((form) => {
+        const modes = [...form.querySelectorAll(".homeQuick, .raceChoices, .homeJoin")];
+        return (
+          modes[0].matches(".homeQuick") &&
+          modes[1].matches(".raceChoices") &&
+          modes[2].matches(".homeJoin")
+        );
+      }),
+      "Both modes must precede the code field",
+    );
     await page.evaluate(() => document.fonts.ready);
     if (height > 500) {
-      for (const selector of ["#homeSettings", "#devPanel summary", "#soloRace"]) {
+      for (const selector of ["#homeSettings", "#devPanel summary", ".homeQuick a", "#soloRace"]) {
         const box = await room.locator(selector).boundingBox();
         assert(
           box && box.y >= 0 && box.y + box.height <= height && box.height >= 44,
