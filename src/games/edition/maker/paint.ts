@@ -24,6 +24,7 @@ export type FerryView = {
   run?: boolean;
   aim?: Point;
   seconds?: number;
+  fixtures?: (c: Canvas, cam: Camera) => void;
 };
 const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
 
@@ -128,6 +129,10 @@ function fender(c: Canvas, cam: Camera, view: FerryView) {
   const arm = Math.max(3, w * 0.25);
   const x = w / 2,
     y = h / 2;
+  if (view.stage.from.x > view.stage.to.x) {
+    c.translate(w, 0);
+    c.scale(-1, 1);
+  }
   line(ink, arm * 0.68 + 2, x + arm, y - arm * 1.45, x - arm, y, x + arm, y + arm * 1.45);
   line(ivory, arm * 0.68, x + arm, y - arm * 1.45, x - arm, y, x + arm, y + arm * 1.45);
   c.restore();
@@ -139,7 +144,7 @@ function docks(c: Canvas, cam: Camera, { stage, style }: FerryView) {
   for (const deck of stage.decks) {
     if (deck.y + deck.height / 2 > stage.height || deck.x < 0 || deck.x > stage.width) continue;
     const p = project({ x: deck.x - deck.width / 2, y: deck.y + deck.height / 2 });
-    if (deck.id === 7) continue;
+    if (deck.id === (stage.from.x > stage.to.x ? 8 : 7)) continue;
     c.save();
     c.translate(p.x, p.y);
     c.scale(scale / 32, scale / 32);
@@ -261,7 +266,7 @@ function guardBounds(
   scale: number,
   minWidth = 0,
 ) {
-  const deck = stage.decks.find((d) => d.id === 7);
+  const deck = stage.decks.find((d) => d.id === (stage.from.x > stage.to.x ? 8 : 7));
   if (!deck) return;
   const { x, y } = project(deck);
   const width = Math.max(minWidth, deck.width * scale),
@@ -518,7 +523,7 @@ export function paintFerry(canvas: HTMLCanvasElement, view: FerryView) {
     ["START", cam.project(view.stage.from), 1],
     ["EXIT", cam.project(view.stage.to), -1],
   ] as const) {
-    const x = p.x + sign * 28,
+    const x = p.x + sign * (view.stage.from.x > view.stage.to.x ? -28 : 28),
       y = p.y + cam.scale * 1.65 + 14;
     rect(x - 26, y - 10, 52, 20, ink, 4, ivory, 1.4);
     label(c, text, x, y, 14);
@@ -526,6 +531,7 @@ export function paintFerry(canvas: HTMLCanvasElement, view: FerryView) {
   if (view.run) fender(c, cam, view);
   if (view.run && view.aim) aimMark(c, cam.project(view.aim), cam.scale, true);
   for (const print of view.edits) toolMarker(c, cam, print);
+  view.fixtures?.(c, cam);
   crew(c, cam, view, riders, w, h);
   // A minimum-size portrait can span the entire guard in the proof overview.
   if (!view.run) fender(c, cam, view);

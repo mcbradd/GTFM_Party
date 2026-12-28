@@ -1,13 +1,16 @@
 import { boardControls } from "../../../ui/boardControls.ts";
 import { bindGamepad } from "../../../ui/input/gamepad.ts";
 import { roomCode } from "../../../ui/join.ts";
+import { rideView } from "../../../ui/rideView.ts";
 import { guardRoomExit } from "../../../ui/roomExit.ts";
 import { quickWindow } from "../online/admission.ts";
 import { type QuickPeersView, quickPeers } from "../online/quickPeers.ts";
 import type { PartyOptions } from "../product.ts";
+import { district } from "./district.ts";
 import { openingBoard } from "./estuary.ts";
 import { isPace, journeyFrame, type Pace } from "./journey.ts";
-import { openOrders } from "./orders.ts";
+import { hasCrossing, openOrders } from "./orders.ts";
+import { prepareRide } from "./ride.ts";
 import { orderWitness } from "./witness.ts";
 
 declare const __BUILD__: { sha: string; upstream?: string };
@@ -16,9 +19,7 @@ type Request = Parameters<Authority["lock"]>[1];
 type Arrival = NonNullable<ReturnType<Authority["reveal"]>>;
 const now = () => performance.now();
 
-// First simultaneous Orders, ending at Arrival until the physical field is
-// qualified. Reuse membership and heartbeat handling, with a separate build
-// identity so an existing Quick invitation cannot enter the wrong protocol.
+// Only a full room at a screened site can continue beyond the travel review.
 export function estuaryRoom(adapter: PartyOptions) {
   const root = document.createElement("main");
   root.id = "estuary";
@@ -42,7 +43,11 @@ export function estuaryRoom(adapter: PartyOptions) {
   let pulse: number | undefined;
   let clock: ReturnType<typeof quickWindow>;
   let request: Request | undefined;
-  const witness = orderWitness();
+  let witness = orderWitness();
+  let crossing: ReturnType<typeof district> | undefined;
+  let pending: [number, unknown[]][] = [];
+  let eligible = false;
+  const time = () => now() + offset;
   let id = 0;
   const sent = new Map<number, number>();
   function close() {
@@ -50,6 +55,7 @@ export function estuaryRoom(adapter: PartyOptions) {
     clearInterval(pulse);
     if (frame !== undefined) cancelAnimationFrame(frame);
     exit?.dispose();
+    crossing?.close();
     peers?.close();
   }
   function leave() {
@@ -57,12 +63,18 @@ export function estuaryRoom(adapter: PartyOptions) {
     location.href = home;
   }
   function fail(message: string) {
-    if (closed || arrived) return;
+    if (closed || (arrived && !eligible)) return;
     close();
-    view.failure(message);
+    view.failure(
+      message +
+        (board.contest > 1
+          ? " Last agreed scores · " +
+            board.scores.map((x, i) => "P" + (i + 1) + " " + x).join(" / ")
+          : ""),
+    );
   }
   function stop() {
-    if (!closed && !arrived && exit) exit.ask();
+    if (!closed && (!arrived || eligible) && exit) exit.ask();
     else leave();
   }
   const view = boardControls(root, adapter, board, {
@@ -87,10 +99,13 @@ export function estuaryRoom(adapter: PartyOptions) {
       request = { id: ++id, tick, plan };
       view.notice("Waiting for the host…", true);
       if (room.host) accept(0, 1, request);
-      else if (!peers?.send(["lock", request])) fail("Your route could not reach the host.");
+      else if (!peers?.send(["lock", request, board.contest]))
+        fail("Your route could not reach the host.");
     },
   });
-  bindGamepad(undefined, undefined, view.pad);
+  bindGamepad(undefined, undefined, (key) =>
+    root.dataset.phase === "run" || root.dataset.phase === "count" ? key !== "menu" : view.pad(key),
+  );
   function updateSeals(mask: unknown) {
     view.seals(witness.record(mask));
   }
@@ -113,12 +128,12 @@ export function estuaryRoom(adapter: PartyOptions) {
       return;
     const result = authority.lock(seat, data, now());
     if (seat === 0) receipt(result);
-    else if (!peers?.sendTo(membership, ["receipt", result]))
+    else if (!peers?.sendTo(membership, ["receipt", result, board.contest]))
       return fail("Could not confirm the order.");
     if (result.reason !== "sealed") return;
     const mask = authority.publicState().sealed.reduce((bits, v, i) => bits + (v ? 1 << i : 0), 0);
     updateSeals(mask);
-    if (!peers?.send(["sealed", mask])) return fail("Could not share lock status.");
+    if (!peers?.send(["sealed", mask, board.contest])) return fail("Could not share lock status.");
     finish();
   }
   function present(result: Arrival, closedAt: number) {
@@ -133,6 +148,31 @@ export function estuaryRoom(adapter: PartyOptions) {
     clearInterval(pulse);
     view.notice("All routes sealed", true);
     arrived = true;
+    const model = authority;
+    eligible = room.controllers.every(Boolean) && hasCrossing(result.landing.plate);
+    async function prepare() {
+      const ride = await prepareRide(model, board, result);
+      if (closed) return;
+      crossing = district(ride, {
+        view: rideView(root, seat, time),
+        time,
+        seat,
+        fail,
+        send: (msg) => !!peers?.send(msg),
+        next(b, at) {
+          crossing = undefined;
+          eligible = false;
+          Object.assign(board, b);
+          request = undefined;
+          authority = undefined;
+          arrived = false;
+          witness = orderWitness();
+          void begin(at).catch(() => fail("Could not open the next order."));
+        },
+      });
+      for (const [i, p] of pending) crossing.receive(i, p);
+      pending = [];
+    }
     root.dataset.readyAt = String(readyAt);
     let paint: ReturnType<typeof view.journey> | undefined;
     function draw() {
@@ -141,6 +181,7 @@ export function estuaryRoom(adapter: PartyOptions) {
       if (state.phase === "ready") {
         root.dataset.stage = "ready";
         view.arrival(result, seat, speed);
+        if (eligible) void prepare().catch(() => fail("Could not verify the crossing."));
         return;
       }
       if (state.phase !== "waiting") {
@@ -160,13 +201,15 @@ export function estuaryRoom(adapter: PartyOptions) {
     const trips = result.orders.map((o) =>
       o.source === "default" ? null : [o.quote.path, o.offer],
     );
-    if (!peers?.send(["reveal", trips, Math.ceil(at)])) return fail("Could not share the arrival.");
+    if (!peers?.send(["reveal", trips, Math.ceil(at), board.contest]))
+      return fail("Could not share the arrival.");
     present(result, Math.ceil(at));
   }
   async function begin(at: number) {
-    if (!room?.started || started || !Number.isSafeInteger(at) || at < 0 || room.seat === null)
+    if (!room?.started || authority || !Number.isSafeInteger(at) || at < 0 || room.seat === null)
       return;
     started = true;
+    board.seed = room.seed;
     start = at;
     const seat = room.seat;
     clock = quickWindow("orders", start);
@@ -175,7 +218,7 @@ export function estuaryRoom(adapter: PartyOptions) {
       {
         room: room.epoch,
         epoch: room.epoch,
-        revision: 1,
+        revision: board.contest,
         start,
         pace,
         online: true,
@@ -183,6 +226,8 @@ export function estuaryRoom(adapter: PartyOptions) {
     );
     if (closed) return;
     authority = model;
+    root.dataset.turn = String(board.contest);
+    root.dataset.stage = "orders";
     view.orders(model.desk, seat);
     const run = () => {
       if (closed || arrived) return;
@@ -195,8 +240,11 @@ export function estuaryRoom(adapter: PartyOptions) {
     run();
   }
   function change(next: QuickPeersView) {
-    if (closed || arrived) return;
+    if (closed) return;
+    if (eligible && room?.controllers.some((v, i) => v !== next.controllers[i]))
+      return fail("A racer disconnected before agreement.");
     room = next;
+    if (arrived) return;
     if (!next.connected || next.seat === null) return;
     if (next.review) return fail("Orders already started. Join the next trip.");
     root.dataset.seat = String(next.seat);
@@ -225,8 +273,21 @@ export function estuaryRoom(adapter: PartyOptions) {
     }
   }
   function receive(seat: number, membership: number, raw: unknown) {
-    if (closed || arrived || !room || !Array.isArray(raw)) return;
+    if (closed || !room || !Array.isArray(raw)) return;
+    if (raw[0] === "cross") {
+      if (!eligible || raw[1] !== board.contest || room.controllers[seat] !== membership) return;
+      if (crossing) crossing.receive(seat, raw);
+      else if (pending.length < 16) pending.push([seat, raw]);
+      else fail("Too many early requests.");
+      return;
+    }
+    if (arrived) return;
     const [kind, value, t] = raw;
+    if (
+      ["lock", "receipt", "sealed", "reveal"].includes(kind) &&
+      raw[kind === "reveal" ? 3 : 2] !== board.contest
+    )
+      return;
     if (room.host) {
       if (kind === "ping" && !started) peers?.sendTo(membership, ["pong", value, now()]);
       if (kind === "lock" && room.started) accept(seat, membership, value);
@@ -272,7 +333,7 @@ export function estuaryRoom(adapter: PartyOptions) {
         if (!peers?.sendTo(membership, ["pace", pace])) fail("Could not confirm journey speed.");
       },
       fail: (message) => fail(message.replace(/\bQuick\b/g, "Estuary")),
-      lost: () => fail("The host left before arrival."),
+      lost: () => fail("The host left the trip."),
       data: (seat, membership, raw) => {
         try {
           receive(seat, membership, raw);

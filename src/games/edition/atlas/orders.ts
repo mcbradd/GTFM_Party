@@ -38,6 +38,11 @@ import { wheelPack } from "./wheelPack.ts";
 
 export type { Offer };
 
+export function supplyStops(fen: boolean) {
+  return fen ? [73, 68, 62] : [20, 30, 40];
+}
+export const hasCrossing = (plate: string) => plate === "M1" || plate === "F5";
+
 // Travel-only computations (no pace) support forecasts and the isolated
 // settlement oracle. A playable room always binds its published pace.
 type Scope = {
@@ -302,6 +307,34 @@ async function createOrders(
     F5B: padPack,
     F5C: bloomPack,
   };
+  // Stage from the sealed result, never a client-supplied site or kit.
+  async function stageTrip() {
+    if (!arrival || projection) throw Error("Missing arrival");
+    const key = arrival.landing.plate + arrival.played;
+    if (!Object.hasOwn(machines, key)) throw Error("Unavailable crossing");
+    const site = arrival.orders[desk.maker].quote.endpoint;
+    const pack = machines[key as keyof typeof machines](site, arrival.supply.winner);
+    return stageField(pack.catalogue, pack.build);
+  }
+  let socket: number | undefined;
+  const edits: number[] = [];
+  function placeSupply(seat: number, now: number, x: number | null) {
+    if (!field || driving || projection || seat !== desk.maker) return false;
+    const { plate, kit } = field.scene;
+    const fen = plate === "F5";
+    if (
+      b[(fen ? fenStock : owners)[kit]] !== null ||
+      (x === null
+        ? !edits.length
+        : !supplyStops(fen).includes(x) || x === socket || edits.length >= 6) ||
+      !beginMake(now)
+    )
+      return false;
+    if (x === null) edits.pop();
+    else edits.push(x);
+    socket = edits.at(-1);
+    return true;
+  }
   async function startMachine<
     P,
     F extends {
@@ -339,7 +372,11 @@ async function createOrders(
     driving = true;
     const plan = await planFor(scene.seed, scene.kit);
     const key = (scene.plate === "F5" ? fenStock : owners)[scene.kit];
-    const run = await launch(plan, desk.maker, b[key]);
+    const run = await launch(
+      socket === undefined ? plan : { ...plan, socketX: socket },
+      desk.maker,
+      b[key],
+    );
     return {
       read: run.read,
       dispose: run.dispose,
@@ -438,6 +475,8 @@ async function createOrders(
     lock,
     reveal,
     stageField,
+    stageTrip,
+    placeSupply,
     confirmField,
     beginMake,
     startPad: (now: number) =>

@@ -1,0 +1,148 @@
+#estuary #rideOffer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 12px 0 16px;
+  border-block: 4px double var(--rule);
+}
+#estuary #rideOffer p {
+  margin: 4px 0;
+}
+#estuary #rideOffer #joinRide:enabled,
+#estuary #rideGo:enabled,
+#estuary #course:enabled,
+#estuary [data-ride="jump"] {
+  background: var(--sun);
+}
+#estuary:is([data-phase="make"], [data-phase="count"], [data-phase="run"]) article {
+  width: min(72rem, 100%);
+  overflow: auto;
+}
+#estuary:is([data-phase="make"], [data-phase="count"], [data-phase="run"]) #trip {
+  padding: 0;
+}
+#estuary:is([data-phase="count"], [data-phase="run"]) {
+  padding: 0;
+  touch-action: none;
+}
+#estuary:is([data-phase="count"], [data-phase="run"]) article {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+}
+#estuary:is([data-phase="count"], [data-phase="run"]) #trip {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+#estuary .rideBar,
+#estuary .rideOptions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 7px;
+  padding: 7px clamp(8px, 1.8vw, 18px);
+}
+#estuary #rideTime {
+  font-variant-numeric: tabular-nums;
+  font-weight: 900;
+  white-space: nowrap;
+}
+#estuary .rideOptions {
+  justify-content: center;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+}
+#estuary .rideOptions [data-ride] {
+  touch-action: none;
+  user-select: none;
+  flex: 1;
+  max-width: 145px;
+  font-size: clamp(16px, 2.3vw, 21px);
+  min-height: clamp(48px, 9vh, 82px);
+  padding: 6px 3px;
+}
+#estuary #rideCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #347f86;
+}
+#estuary[data-phase="make"] #rideCanvas {
+  height: clamp(128px, 32vh, 365px);
+}
+#estuary .ridePrep {
+  text-align: center;
+  padding: 14px;
+}
+#estuary .ridePrep .rideOptions {
+  padding: 5px;
+}
+#estuary #rideScene {
+  position: relative;
+  flex: 1;
+  min-height: 110px;
+}
+#estuary #rideScene canvas {
+  position: absolute;
+  inset: 0;
+}
+#estuary #rideCount:not([hidden]) {
+  position: absolute;
+  top: 30%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--sun);
+  border: 3px solid var(--ink);
+  padding: 6px 24px;
+  font:
+    2.4rem "Lilita One",
+    sans-serif;
+  border-radius: 16px;
+}
+#estuary #rideInfo {
+  padding: 4px 6px;
+  text-align: center;
+  font-weight: 900;
+  background: var(--ink);
+  color: var(--paper);
+}
+@media (max-height: 500px) {
+  #estuary:is([data-phase="count"], [data-phase="run"]) header {
+    position: absolute;
+    right: 0;
+    top: 0;
+    z-index: 2;
+    padding: 0;
+    background: transparent;
+  }
+  #estuary:is([data-phase="count"], [data-phase="run"]) h1 {
+    display: none;
+  }
+  #estuary .rideBar {
+    min-height: 48px;
+    padding: 4px 100px 4px 10px;
+  }
+  #estuary .rideOptions {
+    padding-block: 4px 7px;
+  }
+  #estuary[data-phase="make"] #rideCanvas {
+    height: 30vh;
+  }
+}
+@media (max-width: 520px) {
+  #estuary .rideOptions [data-ride] {
+    font-size: 16px;
+  }
+  #estuary #rideInfo {
+    font-size: 0.9rem;
+  }
+  #estuary #rideGo {
+    width: 100%;
+  }
+}

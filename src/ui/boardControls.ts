@@ -1,7 +1,7 @@
 import type { Board, routeDesk } from "../games/edition/atlas/estuary.ts";
 import { chairs, estuarySites } from "../games/edition/atlas/estuary.ts";
 import { isPace, type Pace } from "../games/edition/atlas/journey.ts";
-import type { Offer, openOrders } from "../games/edition/atlas/orders.ts";
+import { hasCrossing, type Offer, type openOrders } from "../games/edition/atlas/orders.ts";
 import { neighbors } from "../games/edition/atlas/settle.ts";
 import type { Mark } from "../games/edition/atlas/survey.ts";
 import type { QuickPeersView } from "../games/edition/online/quickPeers.ts";
@@ -67,13 +67,13 @@ export function boardControls(
   }
   function entry() {
     root.dataset.phase = "entry";
-    trip.innerHTML = `<section class="ticket"><strong>BOARD TRIAL · ONE TRIP</strong>
+    trip.innerHTML = `<section class="ticket"><strong>BOARD TRIAL · SIX TRAVELERS</strong>
    <h2>Choose the next course</h2>
    <p>P1 chooses the destination. All six travelers vote for supplies by choosing where to stop.</p>
    <div id="crew"></div>
    <label class="pace">Host pace <select id="pace"><option value="Standard">Standard · 5 seconds</option><option value="Express">Express · 2 seconds</option></select></label>
    <form class="joinRoom"><button type="button" id="host">Host</button><input aria-label="Room code" placeholder="Room code" autocapitalize="characters" autocomplete="off" spellcheck="false"><button>Join</button></form>
-   <p role="status" id="hint">15 seconds to lock your route. This trial ends at arrival, before the race.</p></section>`;
+   <p role="status" id="hint">15 seconds to lock. Six connected players can race at Pin Ferry and Moth Hollow. Other trips end at Arrival.</p></section>`;
     roster(null);
     find("host").onclick = () => {
       const speed = find<HTMLSelectElement>("pace").value;
@@ -103,7 +103,7 @@ export function boardControls(
       <strong>SHARE THIS CODE</strong><h2 id="invite"></h2>
       <p>You’re ${player(seat)} · ${seat ? "Scout one step or hold." : "Choose the course in up to three steps."} Spend one Fare for an extra step.</p>
       <div id="crew"></div><div class="confirm"><span id="occupancy"></span><button id="ready"></button></div>
-      <p id="tripPace">${pace} · ${pace === "Standard" ? 5 : 2} seconds of travel</p><p>Everyone has 15 seconds. Empty seats and timeouts take free routes. This trial ends at arrival.</p></section>`;
+      <p id="tripPace">${pace} · ${pace === "Standard" ? 5 : 2} seconds of travel</p><p>Everyone has 15 seconds. Empty seats and timeouts take free routes. Six connected players can race at Pin Ferry and Moth Hollow. Other trips end at Arrival.</p></section>`;
       find("invite").textContent = room.code;
       roster(seat);
     }
@@ -134,9 +134,17 @@ export function boardControls(
   }
   function orders(desk: ReturnType<typeof routeDesk>, seat: number) {
     root.dataset.phase = "orders";
+    running = false;
+    pending = false;
+    canLock = false;
     const maker = desk.maker === seat;
     const origin = board.positions[seat];
     const options = desk.choices(seat);
+    const course = maker
+      ? options
+          .filter((q) => hasCrossing(estuarySites[q.endpoint].plate))
+          .sort((a, b) => a.cost - b.cost || a.steps - b.steps)[0]
+      : undefined;
     const fallback = desk.fallback(seat);
     const path = [origin];
     let selected = false;
@@ -149,12 +157,13 @@ export function boardControls(
     <div id="bids"></div><p id="status" role="status"></p>
     <p id="forecast"></p></div>
     <fieldset id="paths"><legend>Plot from ${estuarySites[origin].name}</legend>
-    <div class="tools"><button id="reset">Reset</button><button id="undo">Back one</button>${maker ? "" : '<button id="hold">Hold</button>'}</div>
+    <div class="tools">${course ? `<button id="course">${estuarySites[course.endpoint].plate === "M1" ? "Pin Ferry" : "Moth Hollow"} · ${course.cost} Fare</button>` : ""}<button id="reset">Reset</button><button id="undo">Back one</button>${maker ? "" : '<button id="hold">Hold</button>'}</div>
     <p id="track" tabindex="-1"></p><div id="roads"></div>
     <p>Land on Gear, Leaf or Sail to vote. The most votes win. Tied supplies go to the first voter in this order.</p>
     <strong>${desk.seal.map(player).join(" · ")}</strong>
     </fieldset></div>
-    <div id="crew"></div>`;
+    <div id="crew"></div>
+    ${board.contest > 1 ? `<p id="totals">Turn ${board.contest} · Next maker ${player(desk.maker)} · ${board.scores.map((x, i) => player(i) + " " + x).join(" / ")}</p>` : ""}`;
     roster(seat);
     const offer = () => find<HTMLSelectElement>("action").value;
     let actions: Offer[] = [];
@@ -172,6 +181,12 @@ export function boardControls(
       actions = [null];
       const descriptions: string[] = [];
       if (q && plan) {
+        if (maker)
+          descriptions.push(
+            hasCrossing(estuarySites[q.endpoint].plate)
+              ? "Race available with six players."
+              : "Trip ends here.",
+          );
         const site = estuarySites[q.endpoint];
         find("quote").innerHTML =
           `<strong>${q.steps ? "" : "Hold · "}${site.name}</strong> ${mark(q.mark)}<br>${q.cost} Fare · ${q.after} left`;
@@ -249,6 +264,12 @@ export function boardControls(
       updateLock();
       trip.closest("article")?.scrollTo(0, 0);
     }
+    if (course)
+      find("course").onclick = () => {
+        path.splice(0, path.length, ...course.path);
+        selected = true;
+        revise();
+      };
     find("reset").onclick = () => {
       path.length = 1;
       selected = false;
@@ -305,7 +326,7 @@ export function boardControls(
    <tbody>${a.orders.map((o, i) => `<tr class="${i === seat ? "own" : ""}"><th>${player(i)}</th><td>${estuarySites[o.quote.endpoint].name}${o.source === "default" ? " · Default" : o.quote.steps ? "" : " · Hold"}</td><td>${mark(o.quote.mark)}</td><td>${o.purse[2]}</td></tr>`).join("")}</tbody></table>
    <div id="events"></div>
    <details id="reviewRoutes"><summary>Review all six routes</summary><div id="reviewMap"></div></details>
-   <p>End of the trip. No race score was awarded.</p>
+   <div id="rideOffer"><p>End of the trip. No race score was awarded.</p></div>
    <button id="again">New trip</button></section>`;
     for (const [key, seats] of Object.entries(a.claims)) {
       const [kind, d] = key.split("/");
