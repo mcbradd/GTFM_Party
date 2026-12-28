@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+630.1** · [0e37bf6](https://github.com/mcbradd/GTFM_Party/commit/0e37bf6fcbd10232cf3e9d4fe8043fcab2be8a44) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52330862460) · Built 2026-12-28T15:55:30.476Z
+Verified **v0.1.2+631.1** · [f55ffd3](https://github.com/mcbradd/GTFM_Party/commit/f55ffd38a011256fb4cc32e70bd426b2947b353b) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52337410072) · Built 2026-12-28T16:31:30.767Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-28 | [f55ffd3](https://github.com/mcbradd/GTFM_Party/commit/f55ffd38a011256fb4cc32e70bd426b2947b353b) | Carry six racers through a one-use Moth Hollow crossing and back to Pin Ferry (&#35;3 G38d) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [052106e](https://github.com/mcbradd/GTFM_Party/commit/052106e8ccf55d783bdde281a45505fe1b0713b9) | Require real six-seat results on the first Estuary round trip (&#35;3 G38d) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [0e37bf6](https://github.com/mcbradd/GTFM_Party/commit/0e37bf6fcbd10232cf3e9d4fe8043fcab2be8a44) | Give all six Sandbox players the same class locks and explain rejected lists privately (&#35;3 R06 G17) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [f71e36b](https://github.com/mcbradd/GTFM_Party/commit/f71e36b6b12dd686cdedd0264c1accac0071f096) | Require atomic Sandbox claims, private class refusals and one bottle for six racers (&#35;3 G17) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [51976e1](https://github.com/mcbradd/GTFM_Party/commit/51976e1f424838a59c65a4f39bc119d8d6315cde) | Reject impossible rack, peg and pin owners before opening a mill channel (&#35;3 G38c4) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-28 | [14997cf](https://github.com/mcbradd/GTFM_Party/commit/14997cfda70cf9e9d7485403cad0366e6ed5d229) | Replay the two repair windows, a late counter and the shared deck contacts (&#35;3 G38c5) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-28 | [173d345](https://github.com/mcbradd/GTFM_Party/commit/173d345f1f16399cbbb6789a706e1327e345429d) | Admit repair starts, preserve rack and kit history and read the leak at the final step (&#35;3 G38c3&#8211;4) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
