@@ -4,7 +4,7 @@
 
 ## Issue 3 • H02 • Reading the rules on a phone
 
-I own feat/home-frame, src/ui/home.css, the two mode descriptions in src/games/edition/raceRoom.ts, README.md, scripts/check-studio-home.mjs and scripts/check-studio-cover.mjs. Check that the full bridge example fits with reduced motion. Windows Node 24, ports 5189 and 4189. Each of the six players must be able to read the one-jump and shared class rules while scrolling, reach both modes before scrolling at default size and find the same Use action as in Race. Keep individual settings, inputs, focus, scoring and contested ownership intact. Check both presentations and enlarged text. Revert the description, style and check together.
+I own feat/home-frame, src/ui/home.css, initial focus in src/ui/home.ts, the two mode descriptions in src/games/edition/raceRoom.ts, README.md, scripts/check-studio-home.mjs and scripts/check-studio-cover.mjs. Check that the full bridge example fits with reduced motion. Windows Node 24, ports 5189 and 4189. Each of the six players must be able to read the one-jump and shared class rules while scrolling, reach both modes before scrolling at default size and find the same Use action as in Race. Keep individual settings, inputs, focus, scoring and contested ownership intact. Check both presentations and enlarged text. Revert the description, style and check together.
 
 ## Issue 3 • G38 Millwater Pin Ferry, sorting fork and Gear
 

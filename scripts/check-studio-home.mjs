@@ -12,9 +12,12 @@ try {
     [521, 501],
     [560, 595],
     [375, 520],
+    [320, 501],
     [320, 568],
     [360, 601],
     [390, 610],
+    [520, 320],
+    [521, 320],
     [568, 320],
     [390, 844],
   ]) {
@@ -62,6 +65,8 @@ try {
       "Both modes must precede the code field",
     );
     await page.evaluate(() => document.fonts.ready);
+    assert.equal(await room.evaluate((el) => el.scrollTop), 0, "Font loading scrolled the menu");
+    const bottom = await room.evaluate((el) => el.getBoundingClientRect().bottom);
     const frame = await room.evaluate((el) => {
       const style = getComputedStyle(el);
       // The scrollport starts inside the border. A negative outline can draw
@@ -82,7 +87,7 @@ try {
     for (const selector of ["#homeSettings", "#devPanel summary", ".homeQuick a", "#soloRace"]) {
       const box = await room.locator(selector).boundingBox();
       assert(
-        box && box.y >= 0 && box.y + box.height <= height && box.height >= 44,
+        box && box.y >= 0 && box.y + box.height <= Math.min(height, bottom) && box.height >= 44,
         `${selector} must be available before scrolling at ${width}x${height}`,
       );
     }
@@ -146,6 +151,44 @@ try {
     }
     assert.deepEqual(errors, []);
     console.log("H02", sha, width, height, "pass");
+    await page.close();
+  }
+  for (const [width, height] of [
+    [320, 501],
+    [360, 640],
+  ]) {
+    const page = await browser.newPage({
+      viewport: { width, height },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: "reduce",
+    });
+    await page.goto(site.href);
+    await page.locator("#homeSettings").click();
+    await page.getByLabel("Menu text size").selectOption("150");
+    await page.getByRole("button", { name: "Apply", exact: true }).click();
+    await page.reload();
+    const room = page.locator("#raceRoom");
+    await room.waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    assert.equal(await room.evaluate((el) => getComputedStyle(el).fontSize), "24px");
+    assert.equal(
+      await room.evaluate((el) => el.scrollTop),
+      0,
+      "Saved text size hid the first mode",
+    );
+    assert.ok(
+      await room.evaluate((el) => {
+        const area = el.getBoundingClientRect();
+        return [document.activeElement, el.querySelector(".homeQuick a")].every((node) => {
+          const box = node.getBoundingClientRect();
+          return box.top >= area.top && box.bottom <= area.bottom;
+        });
+      }),
+      "Initial focus and Make & Race must stay on screen at 150%",
+    );
+    await room.locator("#soloRace").click({ trial: true });
+    console.log("H02 enlarged", sha, width, height, "pass");
     await page.close();
   }
 } finally {
