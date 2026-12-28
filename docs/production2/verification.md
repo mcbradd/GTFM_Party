@@ -17,11 +17,13 @@ Set CHECK_WALL=1 in a separate run for six unassisted approaches. Compare two wa
 
 ## Pin Ferry field checks
 
-Run `node scripts/studio/forkScreen.mjs` for the Millwater sorting fork with Gear. The opening screen uses the first 20 unsigned seeds, checks the whole raft stroke against the Post Road and gates and keeps the first usable wheel-first and spill-first starts. Great Wheel and Repair Berth share that mechanism. Each has its own receipt. The script records inputs, millimetre positions, the first deck contact, finish ticks, and a minute of water and fork movement in test-results/fork or EVIDENCE.
+Run `node scripts/studio/forkScreen.mjs` for Gear. Repeat with `FORK_SUPPLY=L` for Leaf and `FORK_SUPPLY=S` for Sail. Use a different EVIDENCE directory per supply or keep the separate defaults. For each supply the screen tests the first 20 unsigned seeds and checks the full motion of the raft and any punt against the Post Road and gates. It keeps the first qualifying wheel-first and spill-first starts for Great Wheel and Repair Berth. Each site has its own pair of receipts. Compare inputs, millimetre positions, raft and punt contacts, final gauge readings, finish ticks and a minute of water and fork movement.
 
 Check all six takeoffs together. On the first approach the early jump reaches the raft. In the second opening the same jump misses. Wait on the upper deck before jumping to make the crossing. Removing the water feed breaks both shortcuts. Blocking the beaver leaves a stopped log. A fresh pull at the hammer frees it. Holding the control from spawn cannot. With no log, the hammer alone cannot carry the raft. The unassisted road takes 1,686 steps in either opening.
 
-Run `node --test tests/unit/studio/fork.test.ts tests/unit/studio/forkPack.test.ts` for contested ownership, time and reconstruction boundaries. In an installed field only the simulation may report the observed angle and finish the race. A projected trip can use a C3 fixture. It cannot issue an installed field result. The public Estuary trial still ends at Arrival.
+Leaf needs six metres of spill flow to saturate the live willow and wedge the latch. The log still has to push the fork. With Sail the first grounded pull at the mooring line casts off the punt. Its bow can push the raft even with no log. The gauge must then read zero. No rider can stand on the punt until it launches. A cast into another rider fails without spending the class. After a contested release all six can cross on the same decks. A return trip checks the installed template first, removes spent stock, then seals the exact scene all six must reproduce.
+
+Run `node --test tests/unit/studio/fork.test.ts tests/unit/studio/forkPack.test.ts tests/unit/studio/forkSupply.test.ts tests/unit/studio/forkVote.test.ts` for contested ownership, time and reconstruction boundaries. In an installed field only the simulation may report the observed angle and finish the race. A projected trip can use a C3 fixture. It cannot issue an installed field result. The public Estuary trial still ends at Arrival.
 
 ## Single jump regression
 

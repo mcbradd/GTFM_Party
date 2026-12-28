@@ -30,7 +30,7 @@ async function open(site: string, kit: Supply, recent: 1 | 2, prior: number | nu
   if (site === "EMw") [ends[0], ends[1]] = [ends[1], ends[0]];
   const b = openingBoard(12, 0, 980);
   b.sources.M = "B";
-  b.recent["M1B" + kit] = recent;
+  b.recent[`M1B${kit}`] = recent;
   b.hammerOwner = 5;
   b[owner[kit]] = prior;
   b.cargo.M = { seat: 0, mark: kit };
@@ -69,7 +69,7 @@ test("G38b6 willow and punt require distinct installed receipts for the actual v
         const wrong = forkPack(site, kit === "L" ? "S" : "L");
         await assert.rejects(orders.stageField(wrong.catalogue, wrong.build), /Unrecognized/);
         const receipt = await orders.stageField(pack.catalogue, pack.build);
-        assert.equal(receipt.key, "M1B" + kit);
+        assert.equal(receipt.key, `M1B${kit}`);
         assert.equal(receipt.chosen, 3 - p);
         for (const seat of chairs) assert(orders.confirmField(seat, receipt));
         const run = await orders.startFork(3950);

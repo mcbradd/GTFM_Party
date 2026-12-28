@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { chairs } from "../../../src/games/edition/atlas/estuary.ts";
 import { forkChannel, forkPlan, punt } from "../../../src/games/edition/atlas/fork.ts";
 import { forkRun, raft } from "../../../src/games/edition/atlas/forkRun.ts";
 import { ferryRoute } from "../../../src/games/edition/maker/opening.ts";

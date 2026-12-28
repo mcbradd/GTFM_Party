@@ -258,7 +258,7 @@ async function createOrders(
   const owners = { G: "hammerOwner", L: "willowOwner", S: "puntOwner" } as const;
   let claim: { key: (typeof owners)[keyof typeof owners]; seat: number } | undefined;
   async function startFork(now: number) {
-    if (driving || reading || !field || field.receipt.key !== "M1B" + field.scene.kit)
+    if (driving || reading || !field || field.receipt.key !== `M1B${field.scene.kit}`)
       throw Error("No playable fork");
     const { scene, receipt } = field;
     const slot = forkPack(scene.site, scene.kit).catalogue[receipt.chosen - 1];

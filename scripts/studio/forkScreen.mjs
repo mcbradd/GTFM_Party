@@ -12,7 +12,7 @@ import { ferryRoute } from "../../src/games/edition/maker/opening.ts";
 const kit = process.env.FORK_SUPPLY ?? "G";
 assert(["G", "L", "S"].includes(kit), "FORK_SUPPLY must be G, L or S");
 const root = resolve(
-  process.env.EVIDENCE || (kit === "G" ? "test-results/fork" : "test-results/fork-" + kit),
+  process.env.EVIDENCE || (kit === "G" ? "test-results/fork" : `test-results/fork-${kit}`),
 );
 mkdirSync(root, { recursive: true });
 function save(name, value) {
@@ -216,4 +216,4 @@ for (const [pair, plan] of phase) {
   );
 }
 save("runs", { version, summary });
-console.log("M1B" + kit, version, starts.length, "candidates, 2 retained, 2 site bindings each");
+console.log(`M1B${kit}`, version, starts.length, "candidates, 2 retained, 2 site bindings each");
