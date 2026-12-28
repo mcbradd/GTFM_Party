@@ -2,10 +2,12 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+608.1** · [7577b8b](https://github.com/mcbradd/GTFM_Party/commit/7577b8b4d530f5d50bc8bbd6f14632a1d6b5786f) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52229146356) · Built 2026-12-28T05:08:33.887Z
+Verified **v0.1.2+609.1** · [1cf76a5](https://github.com/mcbradd/GTFM_Party/commit/1cf76a52229a5a042fc352b4bfef30c0ba59366f) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52233046480) · Built 2026-12-28T05:38:31.265Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-28 | [1cf76a5](https://github.com/mcbradd/GTFM_Party/commit/1cf76a52229a5a042fc352b4bfef30c0ba59366f) | Keep the edge spring from bypassing the lower rematch platform (&#35;3 G30b) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [89c2dc6](https://github.com/mcbradd/GTFM_Party/commit/89c2dc6eac621b5854eab6e5e893f20d72ee4106) | Reproduce five late jumps skipping the rematch road under the shelf (&#35;3 G30b) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [7577b8b](https://github.com/mcbradd/GTFM_Party/commit/7577b8b4d530f5d50bc8bbd6f14632a1d6b5786f) | Alternate shared Pin Ferry platforms on Quick rematches (&#35;3 G30a) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [8c7a73a](https://github.com/mcbradd/GTFM_Party/commit/8c7a73a9bacd09c2f54dd9283163cdaafbd0920e) | Reproduce overlapping spring admission on a Quick rematch (&#35;3 G30a) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [8ddd529](https://github.com/mcbradd/GTFM_Party/commit/8ddd529829525bd554eb24f31a6a0aff4b1c3633) | Contest a winner's observed early landing on later maker turns (&#35;3 G29k) | [@mcbradd](https://github.com/mcbradd) | +1 |
