@@ -29,7 +29,9 @@ export function ferryForMatch(base: Awaited<ReturnType<typeof pinFerry>>, match:
     ...base,
     decks: [
       ...base.decks,
-      { id: 8, x: 43, y: 30.25, width: 1, height: 0.5 },
+      match % 4 === 0
+        ? { id: 8, x: 48, y: 29, width: 1.5, height: 0.5 }
+        : { id: 8, x: 43, y: 30.25, width: 1, height: 0.5 },
       { id: 9, x: 52, y: 26.25, width: 2.5, height: 0.5 },
     ],
   };
