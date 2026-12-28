@@ -188,6 +188,58 @@ try {
       s.dispose();
     }
   }
+  // A switch press is resolved before grabs. A rival's equally timely grab
+  // cannot take the same device or reserve it under another seat.
+  function bellTrial(owner, held, required = false) {
+    const s = river(undefined, undefined, undefined, courseBounds, 1);
+    try {
+      s.lineUp();
+      const { x, y } = s.startPoint;
+      s.drop(coursePiece("light triggered bell"), { x: x + 38, y: y - 5 });
+      const bell = s.props.at(-1);
+      s.requireSwitch = required;
+      s.startRace();
+      const user = s.racers[owner];
+      const rival = s.racers[(owner + 1) % 6];
+      const tick = (input = () => ({})) =>
+        s.race(s.racers.map((r) => ({ direction: 0, ...input(r) })));
+      for (let i = 0; i < 12; i++) tick();
+      assert.ok(user.deviceOptions.includes(bell) && rival.cargoOptions.includes(bell));
+      const use = { use: true, requestedDevice: bell };
+      const take = { take: true, requestedItem: bell };
+      if (held) {
+        tick((r) => (r === rival ? take : {}));
+        assert.equal(rival.cargo?.item, bell);
+        assert.equal(user.deviceOptions.includes(bell), required);
+        // A requested action can outlast the selection it came from.
+        if (!required) user.deviceOptions.push(bell);
+        tick((r) => (r === user ? use : {}));
+        assert.equal(user.switched, required);
+        assert.ok(!bell.usedParts?.length);
+        if (required) return;
+        assert.ok(rival.deviceOptions.includes(bell));
+        tick((r) => (r === rival ? take : {}));
+        assert.ok(user.deviceOptions.includes(bell), "Dropping an unused bell releases it");
+      }
+      tick((r) => (r === user ? use : r === rival ? take : {}));
+      assert.ok(user.switched && !rival.cargo);
+      assert.deepEqual(bell.usedParts, ["switch"]);
+      for (let i = 0; i < 100; i++) tick();
+      for (const r of s.racers) {
+        assert.ok(!r.deviceOptions.includes(bell));
+        if (r !== user) assert.ok(!r.cargoOptions.includes(bell));
+      }
+      tick(() => use);
+      assert.deepEqual(bell.usedParts, ["switch"]);
+    } finally {
+      s.dispose();
+    }
+  }
+  for (let owner = 0; owner < 6; owner++) {
+    bellTrial(owner, false);
+    bellTrial(owner, true);
+    bellTrial(owner, true, true);
+  }
   // A loose end belongs to its first operator, even beside five equally close rivals.
   for (const shared of [true, false])
     for (let seat = 0; seat < 6; seat++) {
