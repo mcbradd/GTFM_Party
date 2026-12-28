@@ -21,6 +21,10 @@ Run `node scripts/studio/panelScreen.mjs` for all three supplies. The screen che
 
 Run `node --test tests/unit/studio/panelPack.test.ts tests/unit/studio/panelReturn.test.ts` for field agreement, refusals, stock, scoring and the first three contests. These tests run the six seats in simulation. The public trip ends at Arrival.
 
+Run `node scripts/studio/fenScreen.mjs` for the two returning encounters. Each combination of pad or wayflower and Gear, Leaf or Sail checks 20 seeds. Race both selected starts, then replay the early and late approaches as well as the supply crossing. Remove the shower, hopper escape or pad to test the lift. For the bloom, remove the shadow, growth or petal. Neither cut may disturb the Post Road. A held press cannot spend the rinse valve or shutter.
+
+Run `node --test tests/unit/studio/fenPack.test.ts tests/unit/studio/fenReturn.test.ts` for exact admission, shared use and a full rotation. On board seed 21, P2 spends the nectar and all six racers encounter the empty socket on both returns. On seed 1 they reach the wayflower before the pad. Confirm the new maker can lock another order after P6. These are simulation checks.
+
 ## Pin Ferry field checks
 
 Run `node scripts/studio/spillScreen.mjs` for Gear at the repair leak. Repeat with `SPILL_SUPPLY=L` and `SPILL_SUPPLY=S`. Use separate EVIDENCE directories or the separate defaults. Run `node --test tests/unit/studio/spill.test.ts tests/unit/studio/spillPack.test.ts` to check the last uncollected twig, simultaneous grips, spending at another landing and commitment of the final seal. An intact rack lets the beavers plug the leak before the bucket fills. Divert the twig or clear the plug and the loaded bucket hauls the ferry back. The punt can push the ferry even with a sealed leak or a broken hoist line. On the last step a sealed leak sends Millwater back to the wheel. An open leak selects the sorting fork.

@@ -9,6 +9,8 @@ import {
   type Quote,
   routeDesk,
 } from "./estuary.ts";
+import { bloomRun, padRun } from "./fen.ts";
+import { bloomPack, padPack } from "./fenPack.ts";
 import {
   advanceGauge,
   type Build,
@@ -65,6 +67,8 @@ export function openOrders(board: Board, scope: Scope, receiver?: ReceiverCheck)
 export async function projectOrders(board: Board, scope: Scope, receiver?: ReceiverCheck) {
   const {
     startFork: _fork,
+    startPad: _pad,
+    startBloom: _bloom,
     startPanel: _panel,
     startWheel: _wheel,
     startSpill: _spill,
@@ -290,7 +294,14 @@ async function createOrders(
   const claims: Partial<
     Pick<Board, (typeof owners)[keyof typeof owners] | keyof MillUses | keyof FenUses>
   > = {};
-  const machines = { M1A: wheelPack, M1B: forkPack, M1C: spillPack, F5A: panelPack };
+  const machines = {
+    M1A: wheelPack,
+    M1B: forkPack,
+    M1C: spillPack,
+    F5A: panelPack,
+    F5B: padPack,
+    F5C: bloomPack,
+  };
   async function startMachine<
     P,
     F extends {
@@ -327,7 +338,7 @@ async function createOrders(
       throw Error("Unconfirmed field opening");
     driving = true;
     const plan = await planFor(scene.seed, scene.kit);
-    const key = (family === "F5A" ? fenStock : owners)[scene.kit];
+    const key = (scene.plate === "F5" ? fenStock : owners)[scene.kit];
     const run = await launch(plan, desk.maker, b[key]);
     return {
       read: run.read,
@@ -429,6 +440,24 @@ async function createOrders(
     stageField,
     confirmField,
     beginMake,
+    startPad: (now: number) =>
+      startMachine(
+        now,
+        "F5B",
+        panelPlan,
+        (plan, maker, spent) => padRun(plan, maker, spent, b.rinseOwner),
+        (f) => f.state.depth,
+        (f) => ({ rinseOwner: f.state.rinseOwner }),
+      ),
+    startBloom: (now: number) =>
+      startMachine(
+        now,
+        "F5C",
+        panelPlan,
+        (plan, maker, spent) => bloomRun(plan, maker, spent, b.shutterOwner),
+        (f) => f.state.opening,
+        (f) => ({ shutterOwner: f.state.shutterOwner }),
+      ),
     startPanel: (now: number) =>
       startMachine(
         now,

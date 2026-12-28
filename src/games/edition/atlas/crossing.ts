@@ -16,6 +16,21 @@ export function floating(deck: Omit<Box, "x">, before: number, after: number): S
   return { id, width, height, sensor: false, before: pose(before), after: pose(after) };
 }
 
+// Vertical supports use the same pre-step and post-step poses in the
+// sweeps and in travel's underfoot test. No impulse is applied to a rider.
+export function rising(deck: Omit<Box, "y">, before: number, after: number): Surface {
+  const pose = (y: number) => ({
+    x: deck.x,
+    y,
+    vx: 0,
+    vy: (after - before) / dt,
+    angle: 0,
+    spin: 0,
+  });
+  const { id, width, height } = deck;
+  return { id, width, height, sensor: false, before: pose(before), after: pose(after) };
+}
+
 export type Grip = (at: number, support?: number) => number | null;
 
 // Every field shares support eligibility, edge detection, seat priority,

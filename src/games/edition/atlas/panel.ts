@@ -60,12 +60,24 @@ export async function panelPlan(seed: number, kit: Mark) {
 }
 export type PanelPlan = Awaited<ReturnType<typeof panelPlan>>;
 export type PanelIsolation = { pane?: "opaque"; swarm?: false; cable?: false; panel?: false };
-const move = (x: number, to: number, amount: number) =>
+export const move = (x: number, to: number, amount: number) =>
   x + Math.max(-amount, Math.min(amount, to - x));
 const near = 51;
 const perch = 48;
 export const rest = 39,
   reach = 50.2;
+export function fenLight(plan: PanelPlan, tick: number) {
+  const { bright, half, pool } = plan;
+  const sweep = ((tick + 0.5 + 1.5 * half) % (2 * half)) / half;
+  const edge = pool + (bright ? 1 : -1) * 4 * (Math.abs(sweep - 1) - 0.5);
+  return { edge, lit: edge > pool };
+}
+export function occupiesReed(r: Rider, x: number) {
+  return (
+    Math.abs(r.x - x) <= reed.width / 2 + 0.42 && Math.abs(r.y - reed.y) <= reed.height / 2 + 0.7
+  );
+}
+
 type Switches = Pick<FenUses, "lampOwner" | "shadeOwner">;
 const fresh = { lampOwner: null, shadeOwner: null };
 
@@ -76,7 +88,7 @@ export function panelChannel(
   previous: Switches = fresh,
   isolation: PanelIsolation = {},
 ) {
-  const { kit, pool, speed, bright, half } = plan;
+  const { kit, pool, speed, bright } = plan;
   let { lampOwner, shadeOwner } = previous;
   if (!validOwner(lampOwner) || !validOwner(shadeOwner)) throw Error("Unknown prior light owner");
   let lamp = false,
@@ -118,9 +130,7 @@ export function panelChannel(
     launched ||= supply;
     // A sweeping aperture crosses the main glow twice per full period.
     // Sample the midpoint of the step so a tie never changes the phase.
-    const sweep = ((tick++ + 0.5 + 1.5 * half) % (2 * half)) / half;
-    edge = pool + (bright ? 1 : -1) * 4 * (Math.abs(sweep - 1) - 0.5);
-    lit = edge > pool;
+    ({ edge, lit } = fenLight(plan, tick++));
     const lure = lamp && !shade && isolation.pane !== "opaque";
     const target =
       launched && kit === "L"
@@ -153,16 +163,7 @@ export async function panelRun(
   const machine = panelChannel(plan, previous, isolation);
   return crossing(hollow, hollowExit, maker, spent, machine.read(), (s, owner, grip, blocked) => {
     const winner = owner === null ? grip(plan.socketX, 2) : null;
-    const cast =
-      winner !== null &&
-      !(
-        plan.kit === "S" &&
-        blocked(
-          (r) =>
-            Math.abs(r.x - s.reedX) <= reed.width / 2 + 0.42 &&
-            Math.abs(r.y - reed.y) <= reed.height / 2 + 0.7,
-        )
-      );
+    const cast = winner !== null && !(plan.kit === "S" && blocked((r) => occupiesReed(r, s.reedX)));
     const next = machine.step(grip(lampX), s.lamp ? grip(shadeX) : null, cast);
     const decks = isolation.panel === false ? [] : [floating(bark, s.panelX, next.panelX)];
     if (plan.kit === "S" && next.launched) decks.push(floating(reed, s.reedX, next.reedX));

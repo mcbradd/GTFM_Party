@@ -2,9 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { raceScores } from "../../../src/core/raceScores.ts";
 import { type Board, chairs, openingBoard } from "../../../src/games/edition/atlas/estuary.ts";
+import { bloomPack, padPack } from "../../../src/games/edition/atlas/fenPack.ts";
 import { forkPack } from "../../../src/games/edition/atlas/forkPack.ts";
 import { openOrders } from "../../../src/games/edition/atlas/orders.ts";
-import { hollowRoute } from "../../../src/games/edition/atlas/panel.ts";
+import { hollowRoute, panelPlan } from "../../../src/games/edition/atlas/panel.ts";
 import { panelPack } from "../../../src/games/edition/atlas/panelPack.ts";
 import { spillPack } from "../../../src/games/edition/atlas/spillPack.ts";
 import { wheelPack } from "../../../src/games/edition/atlas/wheelPack.ts";
@@ -53,15 +54,21 @@ for (const [seed, expected] of [
         : { A: o.startWheel, B: o.startFork, C: o.startSpill }[family];
       assert(start, `missing ${a.landing.plate}${family} after ${turn} crossings`);
       const make = inFen
-        ? family === "A"
-          ? panelPack
-          : (await import("../../../src/games/edition/atlas/fenPack.ts"))[
-              family === "B" ? "padPack" : "bloomPack"
-            ]
+        ? { A: panelPack, B: padPack, C: bloomPack }[family]
         : { A: wheelPack, B: forkPack, C: spillPack }[family];
       const pack = make(site, a.supply.winner);
       const receipt = await o.stageField(pack.catalogue, pack.build);
       for (const i of chairs) assert(o.confirmField(i, receipt));
+      const trySupply = seed === 21 && inFen;
+      if (inFen) assert.equal(a.supply.winner, "L");
+      const scene = o.beginMake(3950);
+      assert(scene);
+      if (inFen)
+        assert.equal(
+          scene.bodies.some(([name]) => name === "nectar"),
+          b.nectarOwner === null,
+        );
+      const socketX = trySupply ? (await panelPlan(scene.seed, scene.kit)).socketX : 0;
       const run = await start(3950);
       try {
         let f = run.read();
@@ -70,7 +77,13 @@ for (const [seed, expected] of [
           chairs.map(() => null),
         );
         const road = inFen ? hollowRoute : ferryRoute;
-        while (!f.closed) f = run.step(f.riders.map((r) => road(r, false)));
+        while (!f.closed)
+          f = run.step(
+            f.riders.map((r) => ({
+              ...road(r, false),
+              pull: trySupply && Math.abs(r.x - socketX) < 0.4,
+            })),
+          );
         const result = run.result();
         assert(result?.next && result.field);
         assert(f.ticks.every((t) => t !== null && t >= 1319 && t < 1800));
@@ -81,6 +94,11 @@ for (const [seed, expected] of [
           result.scores,
           b.scores.map((v, i) => v + result.points[i]),
         );
+        if (trySupply) {
+          assert.equal(result.next.nectarOwner, 1);
+          assert("state" in f);
+          assert.equal(f.state.launched, turn === 1);
+        }
         b = result.next;
       } finally {
         run.dispose();
@@ -90,6 +108,9 @@ for (const [seed, expected] of [
     assert.deepEqual(b.scores, [1, 1, 1, 1, 1, 1]);
     const next = await openOrders(b, { ...scope, revision: 7 });
     assert.equal(next.desk.maker, 0);
-    assert(next.desk.choices(0).some((q) => !!next.prepare(0, q.path)));
+    const q = next.desk.choices(0)[0];
+    const plan = next.prepare(0, q.path);
+    assert(plan);
+    assert.equal(next.lock(0, { id: 1, tick: 0, plan }, 500).reason, "sealed");
   });
 }

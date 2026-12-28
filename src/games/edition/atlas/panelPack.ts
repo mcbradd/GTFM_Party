@@ -17,31 +17,22 @@ import {
 } from "./panel.ts";
 import { estuarySites, type Mark } from "./survey.ts";
 
-const stock = { G: "mirror", L: "nectar", S: "reed" } as const;
+export const stock = { G: "mirror", L: "nectar", S: "reed" } as const;
 let layout: ReturnType<typeof road> | undefined;
 function check(site: string, kit: Mark) {
   if (site !== "EFc" || estuarySites[site].plate !== "F5" || !Object.hasOwn(stock, kit))
     throw Error("Expected a Moth Hollow landing");
 }
-export async function panelOpening(
-  site: string,
-  pair: Pair,
-  seed: number,
-  kit: Mark,
-): Promise<Opening> {
+export function fenRoad(site: string, kit: Mark) {
   check(site, kit);
-  const plan = await panelPlan(seed, kit);
   layout ??= road(hollowRoad());
-  const { stage, clear, certificate } = await layout;
+  return layout;
+}
+export function fenLayout(
+  { stage, clear }: Pick<Awaited<ReturnType<typeof fenRoad>>, "stage" | "clear">,
+  sweeps: ({ name: string } & Parameters<typeof box>[0])[],
+) {
   const [inlet, outlet] = gates(stage);
-  const initial = panelChannel(plan).read();
-  const sweeps = [
-    { name: "track", ...bark, x: (rest + reach) / 2, width: bark.width + reach - rest },
-    { name: "aperture", x: 48, y: 31, width: 10, height: 5 },
-    ...(kit === "S"
-      ? [{ name: "reed-run", ...reed, x: initial.reedX - 0.2, width: reed.width + 0.4 }]
-      : []),
-  ];
   if (
     clear(
       sweeps.map((v) => ({ ...v, width: v.width + 0.03, height: v.height + 0.03 })),
@@ -51,6 +42,37 @@ export async function panelOpening(
     throw Error("Blocked opening");
   const volumesMm = sweeps.map((v) => [v.name, box(v)]);
   const terrain = stage.decks.map((d) => [d.id, ...box(d)]);
+  return {
+    terrain,
+    volumesMm,
+    terrainMm: stage.decks
+      .slice(0, 4)
+      .flatMap((d) =>
+        [-1, 1].map((sign) => [mm(d.x + (sign * d.width) / 2), mm(d.y + d.height / 2)]),
+      ),
+    gates: [
+      ["entrance", mm(stage.from.x), mm(stage.from.y), true, box(inlet)],
+      ["exit", mm(stage.to.x), mm(stage.to.y), true, box(outlet)],
+    ],
+  };
+}
+export async function panelOpening(
+  site: string,
+  pair: Pair,
+  seed: number,
+  kit: Mark,
+): Promise<Opening> {
+  const { stage, clear, certificate } = await fenRoad(site, kit);
+  const plan = await panelPlan(seed, kit);
+  const initial = panelChannel(plan).read();
+  const sweeps = [
+    { name: "track", ...bark, x: (rest + reach) / 2, width: bark.width + reach - rest },
+    { name: "aperture", x: 48, y: 31, width: 10, height: 5 },
+    ...(kit === "S"
+      ? [{ name: "reed-run", ...reed, x: initial.reedX - 0.2, width: reed.width + 0.4 }]
+      : []),
+  ];
+  const common = fenLayout({ stage, clear }, sweeps);
   const bodies = [
     ["glow", mm(plan.pool), 31000, plan.bright ? "bright" : "shadow"],
     ["swarm", mm(initial.swarm), 31000, "perched"],
@@ -63,6 +85,7 @@ export async function panelOpening(
     [stock[kit], mm(plan.socketX), 25000, "ready"],
   ];
   if (kit === "S") bodies.push(["raft", mm(initial.reedX), mm(reed.y), "tied"]);
+  const { terrain, volumesMm, gates: gateBounds, terrainMm } = common;
   const content = await fingerprint({
     revision: 1,
     terrain,
@@ -84,17 +107,10 @@ export async function panelOpening(
     revision: 1,
     content,
     streams: { atlas: 0, behavior: 1, terrain: 1, relationships: 1, bots: 0, decoration: 0 },
-    terrainMm: stage.decks
-      .slice(0, 4)
-      .flatMap((d) =>
-        [-1, 1].map((sign) => [mm(d.x + (sign * d.width) / 2), mm(d.y + d.height / 2)]),
-      ),
+    terrainMm,
     volumesMm,
     bodies,
-    gates: [
-      ["entrance", mm(stage.from.x), mm(stage.from.y), true, box(inlet)],
-      ["exit", mm(stage.to.x), mm(stage.to.y), true, box(outlet)],
-    ],
+    gates: gateBounds,
     road: structuredClone(certificate),
     edits: [],
     dependencies: [
@@ -128,6 +144,7 @@ export function spentFen(b: FenUses, kit: Mark) {
   const removed = new Set<string>();
   if (b[fenStock[kit]] !== null) {
     removed.add(stock[kit]);
+    if (kit === "G") removed.add("ice");
     if (kit === "S") {
       removed.add("raft");
       removed.add("reed-run");
@@ -139,6 +156,8 @@ export function spentFen(b: FenUses, kit: Mark) {
     removed.add("pane");
   }
   if (b.shadeOwner !== null) removed.add("shade");
+  if (b.rinseOwner !== null) removed.add("rinse");
+  if (b.shutterOwner !== null) removed.add("shutter");
   if (!removed.size) return;
   return (scene: Opening): Opening => ({
     ...scene,
@@ -168,11 +187,15 @@ const installed: Installed = {
     ],
   },
 };
-export function panelPack(site: string, kit: Mark) {
+export function fenPack(site: string, kit: Mark, installed: Installed, build: typeof panelOpening) {
   check(site, kit);
   const fixed = installed[kit][site];
   return {
     catalogue: structuredClone(fixed),
-    build: (pair: Pair) => panelOpening(site, pair, fixed[pair - 1].seed, kit),
+    build: (pair: Pair) => build(site, pair, fixed[pair - 1].seed, kit),
   };
+}
+
+export function panelPack(site: string, kit: Mark) {
+  return fenPack(site, kit, installed, panelOpening);
 }

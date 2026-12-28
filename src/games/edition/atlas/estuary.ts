@@ -20,6 +20,8 @@ export type MillUses = WheelUses & { rackOwner: number | null };
 export type FenUses = {
   lampOwner: number | null;
   shadeOwner: number | null;
+  rinseOwner: number | null;
+  shutterOwner: number | null;
   mirrorOwner: number | null;
   nectarOwner: number | null;
   reedOwner: number | null;
@@ -66,6 +68,8 @@ export function openingBoard(length: Length = 12, rematch = 0, seed = 0): Board 
     atlasDraws: 0,
     lampOwner: null,
     shadeOwner: null,
+    rinseOwner: null,
+    shutterOwner: null,
     mirrorOwner: null,
     nectarOwner: null,
     reedOwner: null,
@@ -118,6 +122,8 @@ function valid(snapshot: Board) {
     [
       snapshot.lampOwner,
       snapshot.shadeOwner,
+      snapshot.rinseOwner,
+      snapshot.shutterOwner,
       snapshot.mirrorOwner,
       snapshot.nectarOwner,
       snapshot.reedOwner,

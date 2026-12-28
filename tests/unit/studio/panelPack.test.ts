@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { chairs, type FenUses, openingBoard } from "../../../src/games/edition/atlas/estuary.ts";
+import { chairs, openingBoard } from "../../../src/games/edition/atlas/estuary.ts";
 import { openOrders, projectOrders } from "../../../src/games/edition/atlas/orders.ts";
 import {
   fenStock,
@@ -14,31 +14,10 @@ import {
 import { panelPack } from "../../../src/games/edition/atlas/panelPack.ts";
 import { wheelPack } from "../../../src/games/edition/atlas/wheelPack.ts";
 import { fingerprint } from "../../../src/games/edition/contracts/bytes.ts";
+import { fen } from "./fenOrders.ts";
 import { scope } from "./millOrders.ts";
 
 const kits = ["G", "L", "S"] as const;
-type Kit = (typeof kits)[number];
-async function fen(kit: Kit, recent: 1 | 2, prior: Partial<FenUses> = {}) {
-  const b = Object.assign(openingBoard(), prior);
-  b.recent[`F5A${kit}`] = recent;
-  const o = await openOrders(b, scope);
-  const ends = {
-    G: ["ETd", "ESa", "EYd", "EBa"],
-    L: ["ETl", "ESl", "EYl", "EBl"],
-    S: b.positions.slice(2),
-  };
-  const targets = ["EFc", "EFb", ...ends[kit]];
-  for (const i of chairs) {
-    const q = o.desk.choices(i).find((c) => c.endpoint === targets[i]);
-    assert(q);
-    const plan = o.prepare(i, q.path);
-    assert(plan);
-    assert.equal(o.lock(i, { id: 1, tick: 0, plan }, 500).reason, "sealed");
-  }
-  assert.equal(o.reveal(500)?.supply.winner, kit);
-  return o;
-}
-
 test("F5 binds the landing, supply, phase and all six confirmations before opening", async () => {
   assert(!("startPanel" in (await projectOrders(openingBoard(), scope))));
   assert.throws(() => panelPack("EMl", "L"));
