@@ -1,17 +1,19 @@
 import type { Board, routeDesk } from "../games/edition/atlas/estuary.ts";
 import { chairs, estuarySites } from "../games/edition/atlas/estuary.ts";
+import { isPace, type Pace } from "../games/edition/atlas/journey.ts";
 import type { Offer, openOrders } from "../games/edition/atlas/orders.ts";
 import { neighbors } from "../games/edition/atlas/settle.ts";
 import type { Mark } from "../games/edition/atlas/survey.ts";
 import type { QuickPeersView } from "../games/edition/online/quickPeers.ts";
 import type { PartyOptions } from "../games/edition/product.ts";
+import { estuaryMap } from "./estuaryMap.ts";
 import { orderLock } from "./input/orderLock.ts";
 import { roomCode } from "./join.ts";
 import "./boardControls.css";
 
 type Actions = {
   stop: () => void;
-  connect: (code?: string) => void;
+  connect: (code?: string, speed?: Pace) => void;
   ready: () => void;
   begin: () => void;
   lock: (path: string[], offer: Offer) => void;
@@ -69,10 +71,14 @@ export function boardControls(
    <h2>Choose the next course</h2>
    <p>P1 chooses the destination. All six travelers vote for supplies by choosing where to stop.</p>
    <div id="crew"></div>
+   <label class="pace">Host pace <select id="pace"><option value="Standard">Standard · 5 seconds</option><option value="Express">Express · 2 seconds</option></select></label>
    <form class="joinRoom"><button type="button" id="host">Host</button><input aria-label="Room code" placeholder="Room code" autocapitalize="characters" autocomplete="off" spellcheck="false"><button>Join</button></form>
    <p role="status" id="hint">15 seconds to lock your route. This trial ends at arrival, before the race.</p></section>`;
     roster(null);
-    find("host").onclick = () => act.connect();
+    find("host").onclick = () => {
+      const speed = find<HTMLSelectElement>("pace").value;
+      if (isPace(speed)) act.connect(undefined, speed);
+    };
     const form = trip.querySelector("form");
     if (form)
       form.onsubmit = (e) => {
@@ -87,7 +93,7 @@ export function boardControls(
     root.dataset.phase = "connecting";
     trip.innerHTML = '<h2 role="status">Opening the room…</h2>';
   }
-  function lobby(room: QuickPeersView) {
+  function lobby(room: QuickPeersView, pace: Pace) {
     const seat = room.seat;
     if (seat === null) return;
     if (root.dataset.phase !== "lobby") {
@@ -97,7 +103,7 @@ export function boardControls(
       <strong>SHARE THIS CODE</strong><h2 id="invite"></h2>
       <p>You’re ${player(seat)} · ${seat ? "Scout one step or hold." : "Choose the course in up to three steps."} Spend one Fare for an extra step.</p>
       <div id="crew"></div><div class="confirm"><span id="occupancy"></span><button id="ready"></button></div>
-      <p>Everyone has 15 seconds. Empty seats and timeouts take free routes. This trial ends at arrival.</p></section>`;
+      <p id="tripPace">${pace} · ${pace === "Standard" ? 5 : 2} seconds of travel</p><p>Everyone has 15 seconds. Empty seats and timeouts take free routes. This trial ends at arrival.</p></section>`;
       find("invite").textContent = room.code;
       roster(seat);
     }
@@ -280,7 +286,13 @@ export function boardControls(
   function seals(mask: number) {
     find("seals").textContent = `${chairs.filter((i) => mask & (1 << i)).length} locked`;
   }
-  function arrival(a: Result, seat: number) {
+  function journey(a: Result, seat: number, speed: Pace) {
+    root.dataset.phase = "journey";
+    const paint = estuaryMap(trip, a, seat, speed, board, adapter, marks, names);
+    trip.closest("article")?.scrollTo(0, 0);
+    return paint;
+  }
+  function arrival(a: Result, seat: number, speed: Pace) {
     root.dataset.phase = "arrival";
     const { winner, totals, deciding } = a.supply;
     const mine = a.orders[seat];
@@ -291,7 +303,9 @@ export function boardControls(
    <p>You paid ${mine.debit} Fare. ${other ? `A stop at ${estuarySites[other.path.at(-1) ?? ""].name} would bring ${marks[other.winner]}.` : `Your stop voted for ${marks[mine.quote.mark]}.`}</p>
    <table id="arrivals"><thead><tr><th>Seat</th><th>Stop</th><th>Vote</th><th>Fare</th></tr></thead>
    <tbody>${a.orders.map((o, i) => `<tr class="${i === seat ? "own" : ""}"><th>${player(i)}</th><td>${estuarySites[o.quote.endpoint].name}${o.source === "default" ? " · Default" : o.quote.steps ? "" : " · Hold"}</td><td>${mark(o.quote.mark)}</td><td>${o.purse[2]}</td></tr>`).join("")}</tbody></table>
-   <div id="events"></div><p>End of the Orders trial. No race score was awarded.</p>
+   <div id="events"></div>
+   <details id="reviewRoutes"><summary>Review all six routes</summary><div id="reviewMap"></div></details>
+   <p>End of the trip. No race score was awarded.</p>
    <button id="again">New trip</button></section>`;
     for (const [key, seats] of Object.entries(a.claims)) {
       const [kind, d] = key.split("/");
@@ -312,6 +326,14 @@ export function boardControls(
         p.textContent = `${names[g.district]} traffic · ${g.defended ? "kept" : "turned to"} ${estuarySites[g.exit].name}.`;
         find("events").append(p);
       }
+    const review = find<HTMLDetailsElement>("reviewRoutes");
+    review.ontoggle = () => {
+      const map = find("reviewMap");
+      if (review.open && !map.childElementCount) {
+        const show = estuaryMap(map, a, seat, speed, board, adapter, marks, names);
+        show({ phase: "ready", progress: 1, readyAt: 0 });
+      }
+    };
     find("again").onclick = () => location.assign("?estuary");
     trip.closest("article")?.scrollTo(0, 0);
   }
@@ -321,5 +343,16 @@ export function boardControls(
     const alert = trip.querySelector("p");
     if (alert) alert.textContent = message;
   }
-  return { pad: guard.pad, connecting, lobby, orders, clock, notice, seals, arrival, failure };
+  return {
+    pad: guard.pad,
+    connecting,
+    lobby,
+    orders,
+    clock,
+    notice,
+    seals,
+    journey,
+    arrival,
+    failure,
+  };
 }

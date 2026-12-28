@@ -6,6 +6,7 @@ import { quickWindow } from "../online/admission.ts";
 import { type QuickPeersView, quickPeers } from "../online/quickPeers.ts";
 import type { PartyOptions } from "../product.ts";
 import { openingBoard } from "./estuary.ts";
+import { isPace, journeyFrame, type Pace } from "./journey.ts";
 import { openOrders } from "./orders.ts";
 import { orderWitness } from "./witness.ts";
 
@@ -25,7 +26,9 @@ export function estuaryRoom(adapter: PartyOptions) {
   document.body.replaceChildren(root);
   document.body.hidden = false;
   const home = new URL("?", location.href).href;
-  const board = openingBoard();
+  const board = openingBoard(18);
+  let pace: Pace | undefined;
+  let frame: number | undefined;
   let peers: ReturnType<typeof quickPeers> | undefined;
   let room: QuickPeersView | undefined;
   let exit: ReturnType<typeof guardRoomExit> | undefined;
@@ -45,6 +48,7 @@ export function estuaryRoom(adapter: PartyOptions) {
   function close() {
     closed = true;
     clearInterval(pulse);
+    if (frame !== undefined) cancelAnimationFrame(frame);
     exit?.dispose();
     peers?.close();
   }
@@ -64,7 +68,7 @@ export function estuaryRoom(adapter: PartyOptions) {
   const view = boardControls(root, adapter, board, {
     stop,
     connect,
-    ready: () => peers?.ready(),
+    ready: () => pace && peers?.ready(),
     begin: () => peers?.start(),
     lock(path, offer) {
       if (
@@ -117,11 +121,36 @@ export function estuaryRoom(adapter: PartyOptions) {
     if (!peers?.send(["sealed", mask])) return fail("Could not share lock status.");
     finish();
   }
-  function present(result: Arrival) {
-    if (arrived || closed || !room || room.seat === null) return;
-    arrived = true;
+  function present(result: Arrival, closedAt: number) {
+    if (arrived || closed || !room || room.seat === null || !pace) return;
+    const seat = room.seat,
+      speed = pace;
+    // Both products use the timestamp on this one immutable receipt.
+    // Keep network lead time outside the advertised journey and arrival.
+    if (closedAt > now() + offset + 250) throw Error("Future journey");
+    const zero = closedAt + 250;
+    const readyAt = journeyFrame(speed, zero, zero).readyAt;
     clearInterval(pulse);
-    view.arrival(result, room.seat);
+    view.notice("All routes sealed", true);
+    arrived = true;
+    root.dataset.readyAt = String(readyAt);
+    let paint: ReturnType<typeof view.journey> | undefined;
+    function draw() {
+      if (closed) return;
+      const state = journeyFrame(speed, zero, now() + offset);
+      if (state.phase === "ready") {
+        root.dataset.stage = "ready";
+        view.arrival(result, seat, speed);
+        return;
+      }
+      if (state.phase !== "waiting") {
+        paint ??= view.journey(result, seat, speed);
+        if (root.dataset.stage !== state.phase) root.dataset.stage = state.phase;
+        paint(state);
+      }
+      frame = requestAnimationFrame(draw);
+    }
+    frame = requestAnimationFrame(draw);
   }
   function finish() {
     if (!authority || !room?.host || closed || arrived) return;
@@ -132,7 +161,7 @@ export function estuaryRoom(adapter: PartyOptions) {
       o.source === "default" ? null : [o.quote.path, o.offer],
     );
     if (!peers?.send(["reveal", trips, Math.ceil(at)])) return fail("Could not share the arrival.");
-    present(result);
+    present(result, Math.ceil(at));
   }
   async function begin(at: number) {
     if (!room?.started || started || !Number.isSafeInteger(at) || at < 0 || room.seat === null)
@@ -182,12 +211,12 @@ export function estuaryRoom(adapter: PartyOptions) {
         }, ms);
     }
     if (!next.started) {
-      view.lobby(next);
+      if (pace) view.lobby(next, pace);
       return;
     }
     if (!started && next.host) {
       const at = Math.ceil(now() + 1700);
-      if (!peers?.send(["open", at, now()])) return fail("Could not start all six seats.");
+      if (!peers?.send(["open", at, now(), pace])) return fail("Could not start all six seats.");
       void begin(at).catch(() => fail("Could not open orders."));
     }
   }
@@ -208,7 +237,14 @@ export function estuaryRoom(adapter: PartyOptions) {
       }
       sent.delete(value);
     }
+    if (kind === "pace") {
+      if (started || room.started || pace || !isPace(value)) throw Error("Journey settings");
+      pace = value;
+      view.lobby(room, pace);
+      return;
+    }
     if (kind === "open" && !started && Number.isFinite(t)) {
+      if (!pace || raw[3] !== pace) throw Error("Journey pace");
       if (!Number.isFinite(fastest)) offset = t - now();
       void begin(value).catch(() => fail("Could not open orders."));
     }
@@ -216,17 +252,21 @@ export function estuaryRoom(adapter: PartyOptions) {
     if (kind === "sealed") updateSeals(value);
     if (kind === "reveal") {
       if (!authority || room.seat === null) throw Error("unopened");
-      present(witness.replay(authority, room.seat, start, value, t));
+      present(witness.replay(authority, room.seat, start, value, t), t);
     }
   }
-  function connect(code?: string) {
+  function connect(code?: string, speed: Pace = "Standard") {
     if (peers || closed) return;
+    pace = code ? undefined : speed;
     view.connecting();
     peers = quickPeers({
       mode: code ? "join" : "host",
       code,
       build: `estuary/${__BUILD__.upstream ?? __BUILD__.sha}`,
       change,
+      connected: (_seat, membership) => {
+        if (!peers?.sendTo(membership, ["pace", pace])) fail("Could not confirm journey speed.");
+      },
       fail: (message) => fail(message.replace(/\bQuick\b/g, "Estuary")),
       lost: () => fail("The host left before arrival."),
       data: (seat, membership, raw) => {

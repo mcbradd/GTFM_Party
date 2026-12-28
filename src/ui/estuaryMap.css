@@ -1,0 +1,139 @@
+#estuary #reviewRoutes summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 10px 0;
+  font-weight: 1000;
+  color: var(--teal);
+}
+#estuary .pace {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+#estuary[data-phase="journey"] article {
+  width: min(69rem, 100%);
+}
+#estuary #journey {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+  gap: clamp(12px, 2vw, 28px);
+  align-items: center;
+}
+#estuary :where(#reviewMap) #journey {
+  grid-template-columns: 1fr;
+}
+#estuary #stage {
+  font:
+    400 clamp(1.3rem, 2vw, 1.9rem) / 1.1 "Lilita One",
+    sans-serif;
+}
+#estuary .chart {
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-top: 12px;
+  box-shadow: 0 4px var(--ink);
+  background: #54b2bc;
+}
+#estuary #survey {
+  width: 100%;
+  display: block;
+}
+#estuary .following circle:last-of-type {
+  stroke: #ae330c;
+  stroke-width: 6;
+}
+#estuary .following .way {
+  stroke: #f7662b;
+}
+#estuary #handOver {
+  margin: 12px 0;
+  padding: 10px 0;
+  border-block: 2px dotted var(--rule);
+  font:
+    400 clamp(1.35rem, 2.5vw, 2rem) / 1.1 "Lilita One",
+    sans-serif;
+  text-wrap: balance;
+}
+#estuary #myTrip strong {
+  color: var(--teal);
+  font-weight: 1000;
+}
+#estuary #follow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 6px;
+}
+#estuary #follow button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 3px;
+}
+#estuary #follow button[aria-pressed="true"] {
+  background: var(--sun);
+}
+#estuary #follow img {
+  width: min(44%, 2.4rem);
+  height: 2.6rem;
+  object-fit: contain;
+}
+#estuary #watchTrip {
+  min-height: 3.9em;
+  color: var(--teal);
+  margin-top: 12px;
+}
+@media (max-width: 780px) and (min-height: 471px), (max-width: 529px) {
+  #estuary #journey {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #estuary #follow {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 3px;
+  }
+  #estuary #follow img {
+    display: none;
+  }
+  #estuary #handOver {
+    margin: 6px 0;
+    padding: 6px 0;
+  }
+  #estuary #watchTrip {
+    margin-top: 8px;
+  }
+}
+@media (min-width: 530px) and (max-height: 470px) {
+  #estuary[data-phase="journey"] header {
+    padding-block: 3px;
+  }
+  #estuary #journey {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    font-size: 0.875em;
+    align-items: start;
+  }
+  #estuary #follow img {
+    display: none;
+  }
+  #estuary #follow {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 3px;
+  }
+  #estuary #handOver {
+    margin: 7px 0;
+    font-size: 1.25em;
+    padding: 4px 0;
+  }
+  #estuary .chart {
+    margin-top: 5px;
+  }
+  #estuary #stage {
+    font-size: 1.2em;
+  }
+  #estuary #watchTrip {
+    margin-top: 8px;
+  }
+}

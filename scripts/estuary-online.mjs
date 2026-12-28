@@ -5,7 +5,7 @@ import { emulatePad } from "./studio/emulatePad.mjs";
 
 const out = process.env.EVIDENCE ?? "test-results/estuary";
 mkdirSync(out, { recursive: true });
-const site = process.env.SITE ?? "http://127.0.0.1:4186/GTFM_Party/";
+const site = process.env.SITE ?? "http://127.0.0.1:4187/GTFM_Party/";
 const build = await (await fetch(new URL("build.json", site))).json();
 if (process.env.RELEASE_SHA) assert.equal(build.sha, process.env.RELEASE_SHA);
 const alternate = process.env.ALT_SITE;
@@ -28,6 +28,7 @@ const sizes = [
 const url = (code, base = site) => new URL(`?estuary=${code}`, base).href;
 const trials = [];
 async function play(pivot) {
+  const pace = pivot === "timeout" || pivot === "EBl" ? "Standard" : "Express";
   const pages = await Promise.all(
     sizes.map(async ([width, height]) => {
       const p = await browser.newPage({ hasTouch: true, viewport: { width, height } });
@@ -39,12 +40,15 @@ async function play(pivot) {
   const [host, ...guests] = pages;
   try {
     await host.goto(url(""));
+    await expect(host.locator("#pace")).toHaveValue("Standard");
+    await host.locator("#pace").selectOption(pace);
     await button(host, "Host").click();
     await expect(host.locator("#invite")).toHaveText(/^[A-Z]{6}$/);
     const code = await host.locator("#invite").innerText();
     await Promise.all(
       guests.map(async (p, i) => {
         await p.goto(url(code, i % 2 === 0 ? alternate : site));
+        await expect(p.locator("#tripPace")).toContainText(pace);
         await button(p, "Ready").click();
       }),
     );
@@ -59,6 +63,8 @@ async function play(pivot) {
       seats[Number(await frame.getAttribute("data-seat"))] = p;
     }
     assert.equal(seats.filter(Boolean).length, 6);
+    await expect(host.locator("#tripPace")).toContainText(pace);
+    await seats[4].emulateMedia({ reducedMotion: "reduce" });
     await button(host, "Start orders").click();
     await Promise.all(seats.map((p) => expect(p.locator("#lock")).toBeEnabled({ timeout: 8000 })));
     const timeout = pivot === "timeout";
@@ -154,11 +160,79 @@ async function play(pivot) {
     );
     await expect(seats[5].locator("#seals")).toHaveText("5 locked");
     for (const page of seats) await expect(page.locator("#arrivals")).toHaveCount(0);
+    await Promise.all(
+      seats.map((p) =>
+        p.evaluate(() => {
+          const root = document.querySelector("#estuary");
+          window.travel = [];
+          new MutationObserver(() => {
+            const stage = root.dataset.stage;
+            if (stage && window.travel.at(-1)?.stage !== stage)
+              window.travel.push({ stage, at: performance.now(), readyAt: root.dataset.readyAt });
+          }).observe(root, { attributes: true, attributeFilter: ["data-stage"] });
+        }),
+      ),
+    );
     if (!timeout) await button(seats[5], "Lock").click();
     else {
       await expect(seats[1].locator("#status")).toContainText("1 Fare reserved");
       await expect(seats[5].locator("#status")).toHaveText("");
     }
+    const tickets = await Promise.all(
+      seats.map(async (p, i) => {
+        const trip = p.locator("#journey");
+        await expect(trip).toHaveCount(1, { timeout: 20000 });
+        await expect(trip.locator("[data-pawn]")).toHaveCount(6);
+        await expect(trip.locator("#myTrip")).toContainText(`P${i + 1}`);
+        await expect(trip.locator("#myTrip")).toContainText(
+          timeout && [1, 2, 3].includes(i) ? "1 Fare" : "0 Fare",
+        );
+        if (timeout && i === 5) await expect(trip.locator("#myTrip")).toContainText("Default");
+        const motion = await trip
+          .locator("[data-pawn]")
+          .evaluateAll((nodes) => nodes.map((n) => n.getAttribute("transform")));
+        if (pivot === "EBl") {
+          await expect(p.locator("#estuary")).toHaveAttribute("data-stage", "travel");
+          await p.waitForTimeout(560);
+          await p.screenshot({ path: `${out}/journey-${p.viewportSize().width}.png` });
+          if (i === 1) {
+            await trip.locator("button[data-follow='3']").click();
+            await expect(trip.locator("#watchTrip")).toContainText("Shelf Quay");
+            await trip.locator("button[data-follow='0']").click();
+            await expect(trip.locator("#watchTrip")).toContainText("Great Wheel");
+            await expect(trip.locator("#myTrip")).toContainText("P2");
+          }
+        }
+        await expect(p.locator("#estuary")).toHaveAttribute(
+          "data-stage",
+          /^(settle|unfold|arrival)$/,
+          { timeout: 5000 },
+        );
+        const end = await trip
+          .locator("[data-pawn]")
+          .evaluateAll((nodes) => nodes.map((n) => n.getAttribute("transform")));
+        if (i === 4) assert.deepEqual(motion, end);
+        else assert.notDeepEqual(motion, end);
+        if (!timeout) for (const hold of [1, 2, 4]) assert.equal(motion[hold], end[hold]);
+        const covered = await trip.evaluate((el) => {
+          const chips = [...el.querySelectorAll("[data-pawn] circle:last-of-type")].map((c) =>
+            c.getBoundingClientRect(),
+          );
+          return [...el.querySelectorAll("#survey text:not([data-pawn] text)")]
+            .filter((t) => {
+              const b = t.getBoundingClientRect();
+              return chips.some(
+                (c) => c.x < b.right && c.right > b.x && c.y < b.bottom && c.bottom > b.y,
+              );
+            })
+            .map((t) => t.textContent);
+        });
+        assert.deepEqual(covered, []);
+        const size = await trip.evaluate((el) => [el.scrollWidth, el.clientWidth]);
+        assert(size[0] <= size[1] + 1, `Journey overflow ${size}`);
+        return trip.locator("#myTrip").innerText();
+      }),
+    );
     const outcomes = await Promise.all(
       seats.map(async (p, _i) => {
         await expect(p.locator("#arrivals tbody tr")).toHaveCount(6, { timeout: 21000 });
@@ -180,7 +254,10 @@ async function play(pivot) {
           await expect(p.locator("#arrivals")).not.toContainText("Default");
         }
         if (pivot === "EBl")
-          await p.screenshot({ path: `${out}/arrival-${p.viewportSize().width}.png` });
+          await p.screenshot({
+            path: `${out}/arrival-${p.viewportSize().width}.png`,
+            animations: "disabled",
+          });
         return {
           kit: await p.locator("#kit").innerText(),
           rows: await p.locator("#arrivals tbody").innerText(),
@@ -189,8 +266,23 @@ async function play(pivot) {
       }),
     );
     for (const result of outcomes) assert.deepEqual(result, outcomes[0]);
+    await seats[5].locator("#reviewRoutes summary").click();
+    await seats[5].locator("#reviewMap button[data-follow='0']").click();
+    await expect(seats[5].locator("#watchTrip")).toContainText(
+      timeout ? "Spill Fork" : "Great Wheel",
+    );
+    await expect(seats[5].locator("#myTrip")).toContainText("P6");
+    const clocks = await Promise.all(seats.map((p) => p.evaluate(() => window.travel)));
+    for (const clock of clocks) {
+      const phases = clock.map((x) => x.stage);
+      for (const stage of ["travel", "settle", "arrival", "ready"])
+        assert(phases.includes(stage), phases.join(","));
+      assert(clock.at(-1).at - clock[0].at >= (pace === "Standard" ? 5800 : 2800));
+      assert.equal(new Set(clock.map((c) => c.readyAt)).size, 1);
+    }
+    assert.equal(new Set(clocks.map((c) => c[0].readyAt)).size, 1);
     console.log("P6", pivot ?? "Hold", outcomes[0].kit);
-    trials.push({ pivot, build, companion, viewports: sizes, outcomes });
+    trials.push({ pivot, pace, tickets, clocks, build, companion, viewports: sizes, outcomes });
   } finally {
     await Promise.all(pages.map((p) => p.close()));
   }
