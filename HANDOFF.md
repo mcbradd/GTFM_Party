@@ -2,6 +2,12 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • G38e–f • Two returns to Moth Hollow
+
+I own feat/fen-return, the frog pad and wayflower encounters, shared Fen controls, opening receipts, ownership and Orders under src/games/edition/atlas, tests/unit/studio/fen* and scripts/studio/fenScreen.mjs. Windows Node 24, ports 5201 and 4201. After Pin Ferry and Moth Hollow, neither possible second Fen encounter can start. All six riders need a moving route, a safe road and a lasting record of the single operator of each lever and supply. A moving pad can carry a racer. A rider can jump again only from a real landing.
+
+Run the six-maker test on f55ffd38 first. Verify both orders of the encounters, active and inactive readings, carried owners, exact replays and invalid starts. Screen twenty seeds per kit and encounter. Independent review in GTFM-fen-review. Leave public Estuary at Arrival until six online clients can make the return. Revert the machines, receipts and tests together.
+
 ## Issue 3 • G38d • Lantern Fen bark panel
 
 I own feat/fen-panel, the Moth Hollow A crossing, shared movement and stock admission in src/games/edition/atlas, gate direction in maker/clearance.ts, panel tests and scripts/studio/panelScreen.mjs. Windows Node 24, ports 5199 and 4199. A return to Pin Ferry through Moth Hollow requires a playable intervening field. All six can ride the same panel. A fresh pull by a grounded seat spends its class once for the board. Measure the actual swarm at the finish. Keep a Post Road available even with no supply.
