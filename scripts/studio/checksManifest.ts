@@ -9,7 +9,7 @@ const workflowPins: Record<string, string> = {
   "audit.yml": "a43d247e9eafb691f01e885990669bbdbe97707b034fd9fc99a949c43f09e8cc",
   "boards.yml": "8efbe7648fe8b841cdf035950401f607f8d4ae050f37e5f3a08cbc87ed737431",
   "contributions.yml": "b721fa1c66326250501a82002ab052c030081f3925b04a01df9ee731b603359d",
-  "online-match.yml": "d705a929b6e51c3c4bd326796584642c8cd5f30c37f01337e9db6a7526f0484e",
+  "online-match.yml": "cf5743924fb205091e8239247d784edbbffdc90d4ef5528449a281c7f9f9438b",
   "pages.yml": "76339266e5a2fd9878c7b635417228f3c8fa694d1e7c3a2e784aa339778bcba1",
   "studio.yml": "88e9d6411ce6e928f452de1f790571ba4d94b74ca7de3a8a8dd3e22340d4e380",
 };

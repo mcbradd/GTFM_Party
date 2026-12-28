@@ -81,8 +81,11 @@ export function courseWordMenu(
       for (const word of toolNames.keys()) {
         const name = "equip " + word;
         if (!name.startsWith(prefix)) continue;
-        const item = crossing(name);
-        if (item && !conflict?.(item, name)) names.push(name);
+        if (conflict) {
+          const item = crossing(name);
+          if (!item || conflict(item, name)) continue;
+        }
+        names.push(name);
         if (names.length === 8) break;
       }
     } else names = raceSuggestions(input.value, target(), crossing);
