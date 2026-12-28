@@ -2,6 +2,10 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • G30e Quick CPU launch
+
+Integration on release/studio-unification owns maker/cpu.ts and makerCpu.test.ts. On the seventh layout the visible suggested launch overlaps the early recovery range. Keep forward movement on this ordinary spring for all five jumping styles. Rotate the road runner and all other styles through six seats, count actual boosts and single jumps, and preserve paid counters, alternate recovery springs and the existing scoring and input rules.
+
 ## Issue 3 • G30d Quick crossing order
 
 Integration on release/studio-unification owns maker/opening.ts, editor.ts, proof.ts, rotation.ts, cpu.ts, orders.ts, rotation.test.ts and README.md. Test three more starts with a beam before the lower shelf, after it and above the fender. Matches 5, 7 and 9 in a twelve-match cycle preserve all earlier starts and even matches. Use one shared plan for all six views, placement, preview and movement. Keep one control on the road, compare successful and denied approaches with the same launch timing, retain the blocked late spring and verify credit from crossing ticks. No change to jump physics, controls or score rules.

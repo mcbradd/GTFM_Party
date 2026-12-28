@@ -4,6 +4,7 @@ import { cpuMake, cpuRun, cpuRunner } from "../../../src/games/edition/maker/cpu
 import { makeTurn } from "../../../src/games/edition/maker/edit.ts";
 import {
   ferry,
+  ferryForMatch,
   ferryPrint,
   ferryRoute,
   pinFerry,
@@ -644,4 +645,49 @@ test("G29i a blocked printer can reopen the route before a last-tick spring", as
   assert.equal(end.seats[5].spent, 0);
   const last = ticks[5];
   assert(last !== null && ticks.some((t) => t !== null && t < last));
+});
+
+test("G30e all CPU launch styles carry the suggested spring across the seventh gap", async () => {
+  const course = ferryForMatch(stage, 7);
+  const stamp = { ...spring, x: course.suggestedX * 1024 };
+  const body = ferryPrint(course)(stamp, []);
+  if (typeof body === "string") throw Error(body);
+  for (const maker of seats) {
+    const style = (i: number) => (i + 3 - maker + 6) % 6;
+    const game = await ferryRun(
+      course,
+      { maker, edits: [{ stamp, body }], revision: 1, closed: true, pending: false },
+      maker,
+    );
+    const drivers = seats.map(cpuRunner),
+      road = new Set<number>(),
+      boost = new Set<number>(),
+      jumps = seats.map(() => 0);
+    try {
+      for (let f = 0; f < 2500; f++) {
+        const state = game.read();
+        if (state.closed) break;
+        const moves = state.riders.map((r, i) => {
+          if (r.support?.id === 2) road.add(i);
+          if (r.jumped) jumps[i]++;
+          if (r.vy > 14 && r.hits.some((h) => h.id === body.id)) boost.add(i);
+          const move = drivers[i](i, state, style(i), maker, false, undefined, course.suggestedX);
+          assert.equal(move.action, undefined);
+          return move.input;
+        });
+        await game.step(moves);
+      }
+      const result = game.read();
+      assert(result.finished.every(Boolean));
+      assert.deepEqual(
+        jumps,
+        seats.map((i) => Number(i !== maker)),
+      );
+      assert.deepEqual(boost, new Set(seats.filter((i) => i !== maker)));
+      assert.deepEqual(road, new Set([maker]), JSON.stringify({ maker, ticks: result.ticks }));
+      assert.equal(result.receipt?.points[maker], 1);
+    } finally {
+      game.dispose();
+    }
+  }
 });
