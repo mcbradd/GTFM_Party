@@ -6,6 +6,8 @@ export const raft = Object.freeze({ id: 8, width: 7.2, height: 0.5, y: 23.75 });
 // The shallow bow sits 8 cm below the raft. It stays within the normal
 // downward ground snap without forming an uphill seam between the hulls.
 export const punt = Object.freeze({ id: 9, width: 5, height: 0.5, y: raft.y - 0.08, dock: 69.6 });
+// Metres of spill flow needed to saturate the live bundle.
+export const willowSoak = 6;
 export const bowSpacing = (raft.width + punt.width) / 2;
 
 // The upper feeder and spill return form a closed 11 by 2 m loop.
@@ -97,7 +99,7 @@ export function forkChannel(plan: ForkPlan, isolation: Isolation = {}) {
       pried = plan.kit === "G" && launched;
       // The live bundle swells in the spill. Once it fills the notch it
       // pushes the pawl clear and prevents the return spring from unwinding.
-      if (plan.kit === "L" && launched) willow = Math.min(1, willow + (speed * dt) / 6);
+      if (plan.kit === "L" && launched) willow = Math.min(1, willow + (speed * dt) / willowSoak);
       const latched = pried || willow === 1;
       const free = latched || beaver === 1;
       let impact = false;

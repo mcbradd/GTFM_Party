@@ -194,8 +194,12 @@ async function createOrders(
     if (!arrival || verdict) throw Error("No sealed journey");
     if (!projection) {
       const site = arrival.orders[desk.maker].quote.endpoint;
-      const key = arrival.landing.plate + arrival.played + arrival.supply.winner;
-      if (!pace || key !== "M1BG" || canonical(catalogue) !== canonical(forkPack(site).catalogue))
+      if (
+        !pace ||
+        arrival.landing.plate !== "M1" ||
+        arrival.played !== "B" ||
+        canonical(catalogue) !== canonical(forkPack(site, arrival.supply.winner).catalogue)
+      )
         throw Error("Unrecognized field catalogue");
     }
     const exact = expected === undefined ? undefined : (snapshot(expected) as Receipt);
@@ -250,17 +254,19 @@ async function createOrders(
   // Bind the mechanism to the admitted field before accepting any Run
   // observations. An external score or a detached gauge cannot settle it.
   let driving = false;
-  let hammerOwner = b.hammerOwner;
+  const owners = { G: "hammerOwner", L: "willowOwner", S: "puntOwner" } as const;
+  let claim: { key: (typeof owners)[keyof typeof owners]; seat: number } | undefined;
   async function startFork(now: number) {
-    if (driving || reading || !field || field.receipt.key !== "M1BG")
+    if (driving || reading || !field || field.receipt.key !== "M1B" + field.scene.kit)
       throw Error("No playable fork");
     const { scene, receipt } = field;
-    const slot = forkPack(scene.site).catalogue[receipt.chosen - 1];
+    const slot = forkPack(scene.site, scene.kit).catalogue[receipt.chosen - 1];
     if (slot.digest !== receipt.digest || slot.seed !== scene.seed || !beginMake(now))
       throw Error("Unconfirmed ferry opening");
     driving = true;
-    const plan = await forkPlan(scene.seed);
-    const run = await forkRun(plan, desk.maker, hammerOwner);
+    const plan = await forkPlan(scene.seed, scene.kit);
+    const key = owners[scene.kit];
+    const run = await forkRun(plan, desk.maker, b[key]);
     return {
       read: run.read,
       dispose: run.dispose,
@@ -275,7 +281,7 @@ async function createOrders(
           value: frame.water.degrees,
         };
         runStep(sample);
-        hammerOwner = frame.owner;
+        if (!claim && frame.owner !== null && b[key] === null) claim = { key, seat: frame.owner };
         if (frame.closed) finish(frame.ticks, sample);
         return frame;
       },
@@ -317,7 +323,7 @@ async function createOrders(
     const scores = points.map((delta, i) => b.scores[i] + delta);
     if (next) {
       next.scores = scores;
-      next.hammerOwner = hammerOwner;
+      if (claim) next[claim.key] = claim.seat;
       if (result) {
         const { key, chosen, draw } = result.receipt;
         next.sources = { ...b.sources, [district]: result.base };

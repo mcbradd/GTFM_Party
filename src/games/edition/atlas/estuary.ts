@@ -16,6 +16,8 @@ export type Shipment = { seat: number; mark: Mark };
 export type Family = "A" | "B" | "C";
 export type Board = {
   hammerOwner: number | null;
+  willowOwner: number | null;
+  puntOwner: number | null;
   seed: number;
   atlasDraws: number;
   recent: Record<string, 1 | 2>;
@@ -52,6 +54,8 @@ export function openingBoard(length: Length = 12, rematch = 0, seed = 0): Board 
     seed,
     atlasDraws: 0,
     hammerOwner: null,
+    willowOwner: null,
+    puntOwner: null,
     recent: {},
     sources: {},
     scores: chairs.map(() => 0),
@@ -92,7 +96,9 @@ const district = (s: string) =>
 function valid(snapshot: Board) {
   const { positions, fares, personal, previous, flags, cargo, rematch, visited } = snapshot;
   return (
-    (snapshot.hammerOwner === null || chairs.includes(snapshot.hammerOwner)) &&
+    [snapshot.hammerOwner, snapshot.willowOwner, snapshot.puntOwner].every(
+      (owner) => owner === null || chairs.includes(owner),
+    ) &&
     Number.isInteger(snapshot.seed) &&
     snapshot.seed >= 0 &&
     snapshot.seed <= 0xffffffff &&
