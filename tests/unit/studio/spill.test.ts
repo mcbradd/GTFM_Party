@@ -96,3 +96,37 @@ test("G38c2 a held or airborne rack request leaves the twig for the beavers", as
     run.dispose();
   }
 });
+
+test("G38c2 the rack diverts one twig and opens opposite windows on the two starts", async () => {
+  for (const seed of [0, 1]) {
+    const plan = await forkPlan(seed);
+    const run = await spillRun(plan, 5, null);
+    try {
+      let f = run.read();
+      const landed = f.riders.map(() => false);
+      while (!f.closed) {
+        f = run.step(
+          f.riders.map((r, i) => ({
+            axis: f.tick < (i % 2 ? 770 : 630) && r.x > 47.88 ? 0 : ferryRoute(r, false).axis,
+            jump: r.x >= 49.45 && r.x < 54 && r.y >= 24,
+            pull: [rackX, plan.socketX].some((x) => Math.abs(x - r.x) < 0.4),
+          })),
+        );
+        for (const [i, r] of f.riders.entries()) if (r.support?.id === raft.id) landed[i] = true;
+      }
+      assert.equal(f.owner, null);
+      assert.equal(f.water.rackSeat, 5);
+      assert.equal(f.water.seal, 0);
+      assert.deepEqual(
+        landed,
+        f.riders.map((_, i) => i % 2 === seed),
+      );
+      assert.deepEqual(
+        f.ticks.map((t) => t !== null && t < 1685),
+        landed,
+      );
+    } finally {
+      run.dispose();
+    }
+  }
+});
