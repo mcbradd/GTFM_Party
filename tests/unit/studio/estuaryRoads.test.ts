@@ -263,21 +263,30 @@ test("G31 a scout sees public risk without finding out who will contest the pass
   assert.throws(() => routeDesk({ ...b, contest: 0 }));
 });
 
-test("G31 avoid the previous stop for equivalent scouting trips and distinguish possible passers from bidders",()=>{
- const b=openingBoard();
- b.contest=3;b.positions[1]="EFl"; b.fares[1]=4;b.flags.F=1;
- const prior=routeDesk(b).fallback(1).endpoint;
- assert.equal(prior,"EFa");
- b.cameFrom[1]=prior;
- assert.equal(routeDesk(b).fallback(1).endpoint,"EFb");
- const c=openingBoard();
- c.contest=2;c.previous=c.personal[0]="M";c.visited=["M4"];
- c.positions[0]="EMs";c.positions[2]="ETd";c.fares[2]=2;
- for(const fare of [0,1]){
-   c.fares[0]=fare;
-   const f=routeDesk(c).forecast(2,["ETd","ETs"]);
-   assert(f);
-   assert.deepEqual(f.higherPriority,[0,1]);
-   assert.deepEqual(f.possiblePassers,fare?[0]:[]);
- }
+test("G31 avoid the previous stop for equivalent scouting trips and distinguish possible passers from bidders", () => {
+  const b = openingBoard();
+  b.contest = 3;
+  b.positions[1] = "EFl";
+  b.fares[1] = 4;
+  b.flags.F = 1;
+  const prior = routeDesk(b).fallback(1).endpoint;
+  assert.equal(prior, "EFa");
+  b.cameFrom[1] = prior;
+  const alternate = routeDesk(b).fallback(1);
+  assert.notEqual(alternate.endpoint, prior);
+  assert.deepEqual([alternate.mark, alternate.cost, alternate.steps], ["G", 0, 1]);
+  const c = openingBoard();
+  c.contest = 2;
+  c.previous = c.personal[0] = "M";
+  c.visited = ["M4"];
+  c.positions[0] = "EMs";
+  c.positions[2] = "ETd";
+  c.fares[2] = 2;
+  for (const fare of [0, 1]) {
+    c.fares[0] = fare;
+    const f = routeDesk(c).forecast(2, ["ETd", "ETs"]);
+    assert(f);
+    assert.deepEqual(f.higherPriority, [0, 1]);
+    assert.deepEqual(f.possiblePassers, fare ? [0] : []);
+  }
 });

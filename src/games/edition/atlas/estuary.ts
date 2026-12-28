@@ -19,6 +19,7 @@ export type Board = {
   rematch: number;
   switches: number;
   positions: string[];
+  cameFrom: (string | null)[];
   fares: number[];
   flags: Record<string, number>;
   previous: string | null;
@@ -40,6 +41,7 @@ export function openingBoard(length: Length = 12, rematch = 0): Board {
     rematch,
     switches: 0,
     positions: chairs.map((i) => starts[(i + rematch) % 6]),
+    cameFrom: chairs.map(() => null),
     fares: chairs.map(() => 1),
     flags: {},
     personal: chairs.map(() => null),
@@ -75,11 +77,16 @@ function valid(snapshot: Board) {
     Number.isInteger(rematch) &&
     rematch >= 0 &&
     rematch <= 0xffffffff &&
-    [positions, fares, personal].every((a) => Array.isArray(a) && a.length === 6) &&
+    [positions, fares, personal, snapshot.cameFrom].every(
+      (a) => Array.isArray(a) && a.length === 6,
+    ) &&
     chairs.every(
       (i) =>
         typeof positions[i] === "string" &&
         Object.hasOwn(estuarySites, positions[i]) &&
+        (snapshot.cameFrom[i] === null ||
+          (typeof snapshot.cameFrom[i] === "string" &&
+            Object.hasOwn(estuarySites, snapshot.cameFrom[i] as string))) &&
         Number.isInteger(fares[i]) &&
         fares[i] >= 0 &&
         fares[i] <= 4 &&
@@ -230,7 +237,11 @@ export function routeDesk(snapshot: Board) {
       const useful = q.depot > 0 || (q.service === "flag" && b.flags[site.district] !== seat);
       const changed = site.mark !== estuarySites[b.positions[seat]].mark;
       if (seat === maker) return Number(novel) * 2 + Number(useful);
-      return Number(changed) * 2 + Number(useful && contest < length);
+      return (
+        Number(changed) * 4 +
+        Number(useful && contest < length) * 2 -
+        Number(q.endpoint === b.cameFrom[seat])
+      );
     };
     options.sort((a, b) => value(b) - value(a) || a.steps - b.steps || comparePath(a, b));
     if (!options.length) throw Error("No free route");
@@ -249,6 +260,14 @@ export function routeDesk(snapshot: Board) {
       tide,
       // Cargo is fixed only once the maker's landing is known.
       cargo: seat === maker ? structuredClone(b.cargo[destination.district] ?? null) : undefined,
+      possiblePassers:
+        q.service === "Switch"
+          ? chairs.filter(
+              (s) =>
+                s !== seat &&
+                all(s).some((r) => r.passes.some((p) => p.district === destination.district)),
+            )
+          : [],
       higherPriority: contested ? contests(q.endpoint, earlier) : [],
       gate: q.service === "Switch" ? calendar(destination.district) : undefined,
       passages: q.passes.map((p) => ({
