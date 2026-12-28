@@ -452,22 +452,31 @@ test("G29d jumping early cannot force all six onto the road by vetoing the first
 });
 
 test("G29e moving a reachable spring off the default aim still permits a paid counter", async () => {
-  for (const maker of seats) {
-    const [x, y, lead] = [
-      [49.75, 25.5, 2.55],
-      [48.25, 25.5, 2.55],
-      [50.5, 25.5, 2.55],
-      [51.75, 25.5, 2.55],
-      [52.5, 25.5, 2.85],
-      [53.5, 25.5, 3.6],
-    ][maker];
+  for (const [index, [x, y, lead]] of [
+    [49.75, 25.5, 2.55],
+    [48.25, 25.5, 2.55],
+    [50.5, 25.5, 2.55],
+    [51.75, 25.5, 2.55],
+    [52.5, 25.5, 2.85],
+    [53.5, 25.5, 3.6],
+    [53, 24.5, 3.1],
+    [54, 23, 4.1],
+  ].entries()) {
+    const maker = index % 6;
     const stamp = { ...spring, x: x * 1024, y: y * 1024 };
     const body = ferryPrint(stage)(stamp, []);
     if (typeof body === "string") throw Error(body);
+    const edits = [{ stamp, body }];
+    if (x === 49.75) {
+      const high = { ...spring, x: 47 * 1024, y: 28.5 * 1024 };
+      const decoy = ferryPrint(stage)(high, edits);
+      if (typeof decoy === "string") throw Error(decoy);
+      edits.push({ stamp: high, body: decoy });
+    }
     const rival = (maker + 1) % 6;
     const run = await ferryRun(
       stage,
-      { maker, edits: [{ stamp, body }], revision: 1, closed: true, pending: false },
+      { maker, edits, revision: edits.length, closed: true, pending: false },
       maker,
     );
     try {
@@ -500,6 +509,55 @@ test("G29e moving a reachable spring off the default aim still permits a paid co
       const a = end.ticks[maker],
         b = end.ticks[rival];
       assert(a !== null && b !== null && a >= b, JSON.stringify({ x, y, ticks: end.ticks }));
+    } finally {
+      run.dispose();
+    }
+  }
+});
+
+test("G29e rivals can use an offshore spring from real footing and leave an unreachable one alone", async () => {
+  for (const x of [49.75, 53.5, 54]) {
+    const stamp = { ...spring, x: x * 1024 };
+    const body = ferryPrint(stage)(stamp, []);
+    if (typeof body === "string") throw Error(body);
+    const run = await ferryRun(
+      stage,
+      { maker: 3, edits: [{ stamp, body }], revision: 1, closed: true, pending: false },
+      3,
+    );
+    const jumps = seats.map(() => 0);
+    const boosted = new Set<number>();
+    try {
+      for (let frame = 0; frame < 2200; frame++) {
+        const s = run.read();
+        if (s.closed) break;
+        // Exhausted purses isolate the route choice from new prints.
+        const view = { ...s, seats: s.seats.map((seat) => ({ ...seat, remaining: 0, spent: 3 })) };
+        const inputs = seats.map((i) => {
+          const { input, action } = cpuRun(i, view, i, 3);
+          assert.equal(action, undefined);
+          const r = s.riders[i];
+          if (input.jump && !r.held) {
+            assert.equal(r.support?.id, 1);
+            jumps[i]++;
+          }
+          if (r.vy > 14) boosted.add(i);
+          return input;
+        });
+        await run.step(inputs);
+      }
+      const end = run.read();
+      assert(end.finished.every(Boolean));
+      for (const i of seats) {
+        const uses = i !== 3 && x < 54;
+        assert.equal(jumps[i], Number(uses));
+        assert.equal(boosted.has(i), uses);
+        assert.equal(end.seats[i].spent, 0);
+        const t = end.ticks[i],
+          road = end.ticks[3];
+        assert(t !== null && road !== null);
+        assert.equal(t < road, uses);
+      }
     } finally {
       run.dispose();
     }

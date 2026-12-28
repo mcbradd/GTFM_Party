@@ -94,10 +94,26 @@ export function cpuMake(
 
 const roadMark = lip - 5.4;
 const lateMark = lip - 4.9;
-const launchPad = (state: RunView) =>
-  state.edits.find(
-    ({ body }) => Math.abs(body.x - (lip - 1)) <= 0.5 && Math.abs(body.y - 25.5) <= 0.1,
-  )?.body;
+// Estimate the outer edge of a running jump from the top deck, using
+// travel's 60 Hz gravity step. A lower landing buys more time in the air.
+// This only selects a target. Ground contact still controls the launch.
+const deckTop = ferry.decks[0].y + ferry.decks[0].height / 2;
+function launchPad(state: RunView) {
+  let nearest: FerryPrint["body"] | undefined;
+  for (const { body } of state.edits) {
+    if (nearest && nearest.x <= body.x) continue;
+    if (body.x < lip - 1.75 || body.y < 21) continue;
+    // A descending foot can contact the rounded edge just before
+    // reaching the flat face. Account for that margin when aiming.
+    const height = body.y + body.height / 2 - deckTop - 0.06;
+    const rise = 9 + 24 / 120;
+    const remaining = rise * rise - 48 * height;
+    if (remaining < 0) continue;
+    const flight = (rise + Math.sqrt(remaining)) / 24;
+    if (body.x - body.width / 2 <= lip + 5.4 * flight) nearest = body;
+  }
+  return nearest;
+}
 
 export function cpuRun(seat: number, state: RunView, style = seat, maker?: number): Move {
   return drive(seat, state, style, maker, false);
@@ -115,22 +131,38 @@ function drive(
   const rider = state.riders[seat];
   const input = ferryRoute(rider, false);
   const { lead, print } = plans[style];
-  if (rider.y < 24 || rider.x >= lip) return { input };
   const pad = launchPad(state);
+  if (rider.y < 24 || rider.x >= lip) {
+    // Continue the existing press across open water. Releasing at the
+    // deck edge cuts the arc short before the far spring.
+    input.jump = !!pad && rider.held && rider.lift !== undefined && rider.x < pad.x;
+    return { input };
+  }
   const target = pad?.x ?? lip - 1;
   const distance = target - rider.x;
-  // Low overhead changes spoil the launch. Stay on the marked road.
+  // Before the bounce the helmet stays within 3 m of the deck.
+  // A high shelf behind the spring cannot obstruct either arc.
   const blocked = state.edits.some(
     ({ body }) =>
-      body !== pad && body.x > target - 3 && body.x < target + 2 && body.y > 25 && body.y < 28.75,
+      body !== pad &&
+      body.x > Math.min(lip, target) - 3 &&
+      body.x < target + 2 &&
+      body.y > 25 &&
+      body.y < 28.75 &&
+      (body.y - body.height / 2 <= deckTop + 3 ||
+        body.x + body.width / 2 >= target - (pad?.width ?? 0) / 2),
   );
   if (blocked) return { input };
   const purse = state.seats[seat];
   const ready = !purse.pending && purse.remaining > 0 && state.tick >= purse.ready;
   if (!lead || watchLate) {
-    // The road racer reads the approach once, just before the usual
-    // Run print. A late pad can still surprise it. No draft inspection.
-    const mark = watchLate ? lateMark : roadMark;
+    // From the road, cover a visible landing once within stamp range.
+    // On low or distant routes an overhead spring can help the leader.
+    // Offer a nearer takeoff to the other racers instead.
+    const offshore = target > lip + 1;
+    const atEdge = offshore && (target > lip + 3.6 || (pad && pad.y < 25));
+    const cover = atEdge ? lip - 0.25 : offshore ? target : target - 1;
+    const mark = watchLate ? lateMark : cover - (offshore ? 3.8 : 3.4);
     if (
       pad &&
       maker !== undefined &&
@@ -149,14 +181,19 @@ function drive(
           other.x < target,
       )
     )
-      return { input, action: spring(target - 1, pad.y + 1) };
+      return { input, action: spring(cover, atEdge ? 25.5 : pad.y + 1) };
     if (!lead) return { input };
   }
   if (pad) {
     // Grounded approach and an already held jump are distinct. Never
     // issue a new jump on expiry of a grace or buffer timer.
+    const runUp = Math.max(lead, target - lip + 0.1);
     const launch =
-      rider.support?.id === 1 && !rider.held && rider.vx > 4.5 && distance <= lead && distance >= 2;
+      rider.support?.id === 1 &&
+      !rider.held &&
+      rider.vx > 4.5 &&
+      distance <= runUp &&
+      distance >= 2;
     input.jump = launch || (rider.held && rider.lift !== undefined && distance > 0);
     return { input };
   }
