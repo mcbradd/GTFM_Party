@@ -32,7 +32,9 @@ Choose **Sandbox** to build without CPUs or timers. Each class is available once
 
 Under **Explore**, open **Studio** to edit a course or resume a saved scene. Choose an **Atlas route** before opening Studio or vote on the first course with friends. To copy saved scenes and progress to another browser, [export a file from Studio library](docs/play.md) and review it there before applying changes.
 
-**[Try the first trip on The Long Estuary](https://mcbradd.github.io/GTFM_Party/?estuary)** — Choose **Host** and share the six letters with friends who open the same link. P1 chooses the destination. Each stop casts a vote for Gear, Leaf or Sail. You have 15 seconds to change your route and **Lock** it. Empty seats and unconfirmed trips take free routes. This trial ends when everyone arrives, before racing or scoring.
+**[Try the first trip on The Long Estuary](https://mcbradd.github.io/GTFM_Party/?estuary)** — Pick **Standard** (5 seconds of travel) or **Express** (2 seconds), choose **Host** and share the six letters with friends on the same page. You have 15 seconds to plot a route and **Lock** it. Empty seats and unconfirmed trips take free routes. P1 picks the destination. Everyone’s stop votes for Gear, Leaf or Sail.
+
+Follow your numbered marker or select a rival on the map. At arrival, open **Review all six routes** to see who spent Fare, held position or used a free default. This trial ends before racing or scoring.
 
 Open **Settings** to preview the GTFM_Party or Chibinauts crew on this device. Friends can choose different looks in one room on this site. Adjust menu text, contrast and motion, try music and effects, or turn on captions. Choose **Apply** to keep your settings. Open **Dev panel** to choose a map seed, lock it or change item sharing before hosting. In play, open **Map seed** and expand **Dev panel** to copy the build, local build time, connection state, browser frame timing and current course details.
 
