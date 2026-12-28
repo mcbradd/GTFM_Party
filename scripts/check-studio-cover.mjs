@@ -82,6 +82,15 @@ try {
     assert.equal(await image(), still);
     await page.reload();
     await phase("still");
+    assert.ok(
+      await page.locator(".raceCover span").evaluate((caption) => {
+        const area = caption.parentElement;
+        const box = caption.getBoundingClientRect();
+        const left = area.getBoundingClientRect().left + area.clientLeft;
+        return box.left >= left && box.right <= left + area.clientWidth;
+      }),
+      `Bridge caption clipped at ${width}x${height}`,
+    );
     const cold = await image();
     await page.waitForTimeout(250);
     assert.equal(await image(), cold);
