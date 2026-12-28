@@ -608,3 +608,47 @@ test("G29f a covered first spring does not conceal a late offshore landing", asy
     }
   }
 });
+
+test("G29g race for a second landing before the last legal stamp", async () => {
+  const maker = 1;
+  const stamp = { ...spring, x: 52.5 * 1024 };
+  for (const delay of [538]) {
+    const run = await ferryRun(
+      stage,
+      { maker, edits: [], revision: 0, closed: true, pending: false },
+      maker,
+    );
+    const drivers = seats.map(cpuRunner);
+    const paid: number[] = [];
+    try {
+      for (let frame = 0; frame < 2200; frame++) {
+        const s = run.read();
+        if (s.closed) break;
+        const r = s.riders[maker];
+        const moves = seats.map((i) =>
+          i === maker
+            ? {
+                input: s.remaining
+                  ? neutral
+                  : { ...ferryRoute(r, false), jump: r.y >= 24 && r.x >= 49.9 && r.x < 52.5 },
+                action: s.tick === delay ? stamp : undefined,
+              }
+            : drivers[i](i, s, cpuStyle(0, 1, maker, i), maker),
+        );
+        for (const i of seats) {
+          const action = moves[i].action;
+          if (action) assert.equal(run.request(i, frame + 1, action), "pending");
+        }
+        const result = await run.step(moves.map((m) => m.input));
+        for (const a of result.accepted) paid.push(a.seat);
+      }
+      const end = run.read();
+      assert(end.finished.every(Boolean));
+      assert(!paid.includes(maker));
+      assert(paid.includes(4));
+      assert.equal(end.receipt?.points[maker], 1);
+    } finally {
+      run.dispose();
+    }
+  }
+});
