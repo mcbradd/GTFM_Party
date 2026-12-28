@@ -2,6 +2,10 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • G29i contest a repeated last-tick spring
+
+Integration on release/studio-unification owns src/games/edition/maker/cpu.ts and tests/unit/studio/makerCpu.test.ts. On a46ea027 the sixth racer wins five of six Quick profiles with the same jump and tick 538 spring. Let a blocked printer spend an available second stamp if the alternate route is still missing. Keep the maker opening, real support, shared access, simultaneous admission and individual scoring.
+
 ## Issue 3 • H02b choose a six-player race before joining
 
 Integration on release/studio-unification owns src/games/edition/raceRoom.ts, src/ui/home.css, scripts/check-studio-gamepad.mjs and scripts/check-studio-home.mjs. On 91099b20 Make & Race follows the unrelated Join field, with no time, CPU or scoring information. Present both playable races before the generic room field. Identify where to enter each six-letter code. Preserve visible one-action Solo, touch, keyboard and invite routing. Each device chooses independently. No changes to shared controls, timing, claims or scoring.
