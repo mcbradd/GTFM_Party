@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+628.1** · [5387460](https://github.com/mcbradd/GTFM_Party/commit/53874607ed7c36371b7d70c870593c56316f9a7d) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52319843748) · Built 2026-12-28T14:54:39.985Z
+Verified **v0.1.2+629.1** · [51976e1](https://github.com/mcbradd/GTFM_Party/commit/51976e1f424838a59c65a4f39bc119d8d6315cde) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52324973389) · Built 2026-12-28T15:23:15.199Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
-| 2026-12-28 | [5387460](https://github.com/mcbradd/GTFM_Party/commit/53874607ed7c36371b7d70c870593c56316f9a7d) | Replay both ferry windows and the six-seat rescues against missing parts (&#35;3 G38a5) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-28 | [457ff76](https://github.com/mcbradd/GTFM_Party/commit/457ff76ac46327cf79f89625a4bcb23473052277) | Bind the voted wheel to all six clients and carry spent grips past changes of kit or machine (&#35;3 G38a3&#8211;4) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-28 | [b00fa9c](https://github.com/mcbradd/GTFM_Party/commit/b00fa9cc54856b83d35fe8991bbed284dd3752e6) | Require signed wheel starts, grounded crossings and one operator across both machines (&#35;3 G38a) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-28 | [c9262de](https://github.com/mcbradd/GTFM_Party/commit/c9262de083e9fe48b408fc8484aa2e010644039c) | Drift the freed ferry, wind the return and resolve six grounded claims on the quay (&#35;3 G38a1&#8211;2) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-28 | [fed3ba5](https://github.com/mcbradd/GTFM_Party/commit/fed3ba5da0f0a1f56db83d876bff42eeab80fd1a) | Require the first Estuary wheel, a real return stroke and contested grips (&#35;3 G38a) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [51976e1](https://github.com/mcbradd/GTFM_Party/commit/51976e1f424838a59c65a4f39bc119d8d6315cde) | Reject impossible rack, peg and pin owners before opening a mill channel (&#35;3 G38c4) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [14997cf](https://github.com/mcbradd/GTFM_Party/commit/14997cfda70cf9e9d7485403cad0366e6ed5d229) | Replay the two repair windows, a late counter and the shared deck contacts (&#35;3 G38c5) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [173d345](https://github.com/mcbradd/GTFM_Party/commit/173d345f1f16399cbbb6789a706e1327e345429d) | Admit repair starts, preserve rack and kit history and read the leak at the final step (&#35;3 G38c3&#8211;4) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [643ca09](https://github.com/mcbradd/GTFM_Party/commit/643ca092254b31587c7af862424148d30cdcadc1) | Require six matching Repair Berth receipts and preserve every prior grip (&#35;3 G38c3&#8211;4) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [553e73f](https://github.com/mcbradd/GTFM_Party/commit/553e73f757839f58fc6a432448979c8f6eba4e26) | Feed the thin hoist from the unsealed spill and admit one grounded intervention (&#35;3 G38c1&#8211;2) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
