@@ -2,6 +2,12 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • G38a • Millwater return wheel
+
+I own feat/pin-wheel, the shared Pin Ferry movement and admission code in src/games/edition/atlas, wheel*.ts, the focused tests and scripts/studio/wheelScreen.mjs. Windows Node 24, ports 5194 and 4194. Support the first Millwater family in the same Orders flow as the sorting fork. Use both stops, the existing Post Road and the real six-seat controls. Fish draw the sentry. Pull the cleared pin from the quay, drift in and ride the wheel return. Keep the first operator of each supply across families. A jam must affect the return and the final wheel reading without closing the road or awarding points for the mechanism.
+
+Test first against the missing default encounter. Screen twenty starts per kit and both retained phases. Replay the crew, the dropped feed, blocked release and interventions. Check the contested grip, jump limits, a second trip, old sorting fork, export and online release. Independent review in GTFM-wheel-check. The public journey stays at Arrival pending the other families and integrated return. Revert the wheel, binding and tests together.
+
 ## Issue 3 • R06 • Holding the loose end
 
 I own feat/loose-end, the pickup checks in src/games/edition/river.ts and scripts/check-attachments.mjs. Windows Node 24, ports 5196 and 4196. Each of six racers can still compete for a free prop. Once a racer spends the first end of a shared line, only that racer may pick the line back up to finish it. No rival can drag the loose end, tie it, or tie the pickup contest. Keep stable cargo numbering and reject stale requests. Use the existing component ledger, attachment tests and contact solver. Exercise all owner seats and both sharing settings. Independent review in GTFM-knot-check. Revert pickup and regression changes together.
