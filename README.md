@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+632.1** · [8e46520](https://github.com/mcbradd/GTFM_Party/commit/8e4652042497eb15bb4b1978e8cc9b30264cd124) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52342311693) · Built 2026-12-28T16:59:29.590Z
+Verified **v0.1.2+633.1** · [0eea7ae](https://github.com/mcbradd/GTFM_Party/commit/0eea7ae1cf08db1bc5ef4069be9b55c93ef7b826) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52352131973) · Built 2026-12-28T17:54:29.124Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
-| 2026-12-28 | [8e46520](https://github.com/mcbradd/GTFM_Party/commit/8e4652042497eb15bb4b1978e8cc9b30264cd124) | Let six makers return through the sap-bound pad and wayflower with one shared stock (&#35;3 G38e&#8211;f) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-28 | [99cb8f3](https://github.com/mcbradd/GTFM_Party/commit/99cb8f3da9297dcc08cc977dfa1cf3003b986133) | Require six rotating makers to play both Moth Hollow return orders (&#35;3 G38e&#8211;f) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-28 | [f55ffd3](https://github.com/mcbradd/GTFM_Party/commit/f55ffd38a011256fb4cc32e70bd426b2947b353b) | Carry six racers through a one-use Moth Hollow crossing and back to Pin Ferry (&#35;3 G38d) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-28 | [052106e](https://github.com/mcbradd/GTFM_Party/commit/052106e8ccf55d783bdde281a45505fe1b0713b9) | Require real six-seat results on the first Estuary round trip (&#35;3 G38d) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-28 | [0e37bf6](https://github.com/mcbradd/GTFM_Party/commit/0e37bf6fcbd10232cf3e9d4fe8043fcab2be8a44) | Give all six Sandbox players the same class locks and explain rejected lists privately (&#35;3 R06 G17) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [0eea7ae](https://github.com/mcbradd/GTFM_Party/commit/0eea7ae1cf08db1bc5ef4069be9b55c93ef7b826) | Document the Estuary trial and retain confirmed scores when the host exits (&#35;3 G39) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [11fe61e](https://github.com/mcbradd/GTFM_Party/commit/11fe61edc203615d686066fd0310ac3a0ff5ab8c) | Reject countdown taps and prove guest editing and divergent replay handling (&#35;3 G39) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [70b418c](https://github.com/mcbradd/GTFM_Party/commit/70b418c0ad6c72f62c8bff5184647184c0dc7284) | Verify every live movement, preserve short inputs and shared deck visibility (&#35;3 G39) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [c4215eb](https://github.com/mcbradd/GTFM_Party/commit/c4215eb2acb09f3851858c1a7e86f9bd2e935526) | Carry six live Estuary seats from verified arrival to the next maker (&#35;3 G39) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [268ae3e](https://github.com/mcbradd/GTFM_Party/commit/268ae3e6ec36f0b91c841969eb7106f63d4aa4dc) | Require a verified field and an unused supply before a maker edit (&#35;3 G39) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
