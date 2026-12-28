@@ -156,7 +156,7 @@ function drive(
     if (!pad || pad.x > lip || (lead && style !== 0)) return { input };
     const edits = state.edits.filter(({ body }) => body.x > lip + 1);
     pad = launchPad({ ...state, edits });
-    if (style === 0) {
+    if (style === 0 && maker !== undefined && seat !== maker) {
       const target = lip + 2.5;
       const mark = target - 3.8;
       const purse = state.seats[seat];

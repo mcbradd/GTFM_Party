@@ -2,6 +2,10 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • G29h preserve the maker opening
+
+Integration on release/studio-unification owns src/games/edition/maker/cpu.ts. On 39d16676 the existing orders.test.ts G29a six CPU test recorded paid seats 3, 0, 3, 2 instead of 3, 2. Reserve the alternate route purchase for a rival. Preserve public use by all, existing jump input, ordinary stamp charges and the two-contact comeback.
+
 ## Issue 3 • G29g race for an offshore route
 
 Integration on release/studio-unification owns src/games/edition/maker/cpu.ts and tests/unit/studio/makerCpu.test.ts. On adee7270 the same last legal stamp and jump placed first outright or tied through 36 races including all maker and player seats. Build a rival route before the last warning deadline using ordinary stamps and actual support. Retain contested access, independent inputs, tied ticks, refusals and legitimate late wins.
