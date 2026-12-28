@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+605.1** · [0eef577](https://github.com/mcbradd/GTFM_Party/commit/0eef577c101d095233b7265375c6f1fb8d764651) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52217475749) · Built 2026-12-28T03:32:12.474Z
+Verified **v0.1.2+606.1** · [c45b382](https://github.com/mcbradd/GTFM_Party/commit/c45b38299e0178332b4e7835051b98657062bb0c) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52222999688) · Built 2026-12-28T04:18:00.990Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-28 | [c45b382](https://github.com/mcbradd/GTFM_Party/commit/c45b38299e0178332b4e7835051b98657062bb0c) | Read visible takeoffs, contest new prints and race the shared spring chain (&#35;3 G29j) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [04a1051](https://github.com/mcbradd/GTFM_Party/commit/04a10512a9333d52462e7bf374d7de3ec6ac4417) | Reproduce an uncontested two-spring shortcut with six racing clients (&#35;3 G29j) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [0eef577](https://github.com/mcbradd/GTFM_Party/commit/0eef577c101d095233b7265375c6f1fb8d764651) | Let rivals contest repeated offshore wins using public results and paid stamps (&#35;3 G29i) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [c63c7ae](https://github.com/mcbradd/GTFM_Party/commit/c63c7aeafff2762e0cea06a1d16301f0df3e6c4a) | Reproduce an uncontested last-tick route after a blocked purchase (&#35;3 G29i) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [a46ea02](https://github.com/mcbradd/GTFM_Party/commit/a46ea0276be12399ce5bf2e661a195d5da89c930) | Separate the Quick winning condition from the time-only Race menu vocabulary (&#35;3 H02b) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-28 | [01c13bb](https://github.com/mcbradd/GTFM_Party/commit/01c13bbbbdbbf72e0e729aaf3f708f51a6d3ec02) | Lead with both six-player races and explain which Join to use (&#35;3 H02b) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-28 | [6a0b2ab](https://github.com/mcbradd/GTFM_Party/commit/6a0b2ab729f2ea2386051ef3064087820c0a88c4) | Require both six-player race briefs and code directions at entry (&#35;3 H02b) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
