@@ -34,7 +34,9 @@ Under **Explore**, open **Studio** to edit a course or resume a saved scene. Cho
 
 **[Try the first trip on The Long Estuary](https://mcbradd.github.io/GTFM_Party/?estuary)** — Pick **Standard** (5 seconds of travel) or **Express** (2 seconds), choose **Host** and share the six letters with friends on the same page. You have 15 seconds to plot a route and **Lock** it. Empty seats and unconfirmed trips take free routes. P1 picks the destination. Everyone’s stop votes for Gear, Leaf or Sail.
 
-Follow your numbered marker or select a rival on the map. At arrival, open **Review all six routes** to see who spent Fare, held position or used a free default. This trial ends before racing or scoring. In the [Pin Ferry simulation](docs/production2/verification.md#pin-ferry-field-checks), racers can free a jammed raft with a claw hammer, soak a willow bundle to wedge the latch or cast off a punt to push the raft. These crossings are still in development.
+Follow your numbered marker or select a rival on the map. At arrival, open **Review all six routes** to see who spent Fare, held position or used a free default. This trial ends before racing or scoring.
+
+The [Pin Ferry simulation](docs/production2/verification.md#pin-ferry-field-checks) has two crossings in development. Pull the pin when the sentry follows the fish, then jump onto the returning ferry. At the sorting fork, a floating log diverts the raft. The six racers share a single use of each supply across both crossings. A hammer can free a jam, wet willow can pry it loose, and a punt can push the raft.
 
 Open **Settings** to preview the GTFM_Party or Chibinauts crew on this device. Friends can choose different looks in one room on this site. Adjust menu text, contrast and motion, try music and effects, or turn on captions. Choose **Apply** to keep your settings. Open **Dev panel** to choose a map seed, lock it or change item sharing before hosting. In play, open **Map seed** and expand **Dev panel** to copy the build, local build time, connection state, browser frame timing and current course details.
 
