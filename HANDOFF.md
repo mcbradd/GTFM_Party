@@ -2,6 +2,10 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • G32–35 Estuary orders and settlement
+
+On feat/estuary-orders the integrator owns src/games/edition/atlas and tests/unit/studio/estuary*. After G31, all six seats need a private confirmation and an identical result. Check price, automatic arrivals, a lost bid, a winning defense, a repeated request and an expired request against the frozen travel rules. Resolve all 83,106 supply votes against a second tally. Reuse the G02 binding boundary, C3 site names, authority windows and scoring. The Workshop accepts only a verified physical receiver result. Keep the public board mode unavailable until the district actually opens and returns. Independent Atlas review, Windows Node 24, ports 5186 and 4186. Roll back with the isolated Atlas slice.
+
 ## Issue 3 • G31 Estuary travel
 
 On feat/estuary-orders the integrator owns src/games/edition/atlas and tests/unit/studio/estuary*. The maker must be able to compare two paths to Rope Hall with different effects on the next ferry. The other five independently choose a route or Hold against the same public state. No choice reveals a rival draft. Use the C3 survey, G24 ledger seats and G30f pilot. Check all free exits, every switch mask, posted prices, alternatives and private forecasts before integrating the order desk. A separate high-effort Atlas review will verify the independent road and cost rules. Windows, Node 24, ports 5186 and 4186. Roll back the Atlas change as one unit. Preserve existing route links, Race, Studio and Quick.
