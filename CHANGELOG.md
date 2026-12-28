@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+620.1** · [5cc7bb9](https://github.com/mcbradd/GTFM_Party/commit/5cc7bb90155c9182b7c8960bcb07126eeaad6461) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52277829254) · Built 2026-12-28T10:41:18.316Z
+Verified **v0.1.2+621.1** · [da9ca5a](https://github.com/mcbradd/GTFM_Party/commit/da9ca5a08dcc61de075ff7b3d411bb5fd4b9fdd2) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52281468453) · Built 2026-12-28T11:04:25.483Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-28 | [da9ca5a](https://github.com/mcbradd/GTFM_Party/commit/da9ca5a08dcc61de075ff7b3d411bb5fd4b9fdd2) | Keep the counterplay reversal under test and record the six-course inventory rule (&#35;3 G30f) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [5cc7bb9](https://github.com/mcbradd/GTFM_Party/commit/5cc7bb90155c9182b7c8960bcb07126eeaad6461) | Pin the reviewed inventory proof and preserve equipment menus without a claim filter (&#35;3 R06) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [776e460](https://github.com/mcbradd/GTFM_Party/commit/776e4609746201e67427a9342763f0ac93bc4715) | Keep a physical route after all available flights burn out and carry the host-transfer trial through six fresh drafts (&#35;3 R06) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [06b9b5d](https://github.com/mcbradd/GTFM_Party/commit/06b9b5de8072695dbc193a63ad81351f1c1e6653) | Keep shared Race classes spent through six courses and reserve fresh routes for every seat (&#35;3 R06) | [@mcbradd](https://github.com/mcbradd) | +1 |
