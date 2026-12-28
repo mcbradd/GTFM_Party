@@ -1,5 +1,5 @@
 import type { Board, Quote, routeDesk } from "./estuary.ts";
-import { supplyAlternatives, supplyVote } from "./supply.ts";
+import { supplyComparisons, supplyVote } from "./supply.ts";
 import { districtOrder, estuarySites, type Mark, routesAt } from "./survey.ts";
 
 export type Offer =
@@ -40,6 +40,7 @@ export function settle(b: Board, desk: Desk, locked: readonly Order[]) {
     desk.seal,
     b.cargo[landing.district] ?? null,
   );
+  const comparisons = supplyComparisons(desk, supply);
   const cargo = structuredClone(b.cargo),
     flags = { ...b.flags };
   delete cargo[landing.district];
@@ -111,6 +112,7 @@ export function settle(b: Board, desk: Desk, locked: readonly Order[]) {
     consumed,
     workshops,
     supply,
-    alternatives: supplyAlternatives(desk, supply),
+    comparisons,
+    alternatives: comparisons.map((rows) => rows.filter((r) => r.winner !== supply.winner)),
   };
 }

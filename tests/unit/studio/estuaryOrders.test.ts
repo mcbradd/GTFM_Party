@@ -351,49 +351,58 @@ test("G33 all finish masks settle income only once and the last verdict cannot o
   }
 });
 
-test("G32 the published start binds a trip, and no Workshop callback can interleave a second seal or reveal",async()=>{
- const old=await open();
- const later=await openOrders(openingBoard(),{...scope,start:30500.25});
- const path=["ESb","ESl","ESw"];
- assert.equal(later.lock(3,packet(old,3,path),30500.25).reason,"quote");
- let calls=0;
- const desk=await openOrders(openingBoard(),scope,()=>{
-  calls++;
-  assert.equal(desk.lock(3,packet(desk,3,["ESb"],null,2),500).reason,"busy");
-  assert(!desk.reveal(15700));
-  return true;
- });
- const first=packet(desk,3,path,{kind:"Workshop",receiver:2,recipe:8});
- assert.equal(desk.lock(3,first,500).reason,"sealed");
- assert.equal(desk.lock(3,first,503).reserved,1);
- assert.equal(calls,1);
- assert.equal(desk.reveal(15700)?.orders[3].debit,1);
+test("G32 the published start binds a trip, and no Workshop callback can interleave a second seal or reveal", async () => {
+  const old = await open();
+  const later = await openOrders(openingBoard(), { ...scope, start: 30500.25 });
+  const path = ["ESb", "ESl", "ESw"];
+  assert.equal(later.lock(3, packet(old, 3, path), 30500.25).reason, "quote");
+  let calls = 0;
+  const desk = await openOrders(openingBoard(), scope, () => {
+    calls++;
+    assert.equal(desk.lock(3, packet(desk, 3, ["ESb"], null, 2), 500).reason, "busy");
+    assert(!desk.reveal(15700));
+    return true;
+  });
+  const first = packet(desk, 3, path, { kind: "Workshop", receiver: 2, recipe: 8 });
+  assert.equal(desk.lock(3, first, 500).reason, "sealed");
+  assert.equal(desk.lock(3, first, 503).reserved, 1);
+  assert.equal(calls, 1);
+  assert.equal(desk.reveal(15700)?.orders[3].debit, 1);
 });
 
-test("G32 refuse malformed ownership tables and unstable finish inputs before settlement",async()=>{
- for(const key of ["cargo","workshops","flags"])for(const value of [[],false,2,"bad",null]){
-   await assert.rejects(open({...openingBoard(),[key]:value}));
- }
- const d=await open();assert(d.reveal(15700));
- const ticks=Array(6).fill(null);
- let n=0;
- Object.defineProperty(ticks,0,{get:()=>[null,0,2399,null][n++]});
- assert.throws(()=>d.finish(ticks));
- assert.equal(n,0);
- assert.equal(d.finish([null,0,1,2,3,null]).points[0],-5);
+test("G32 refuse malformed ownership tables and unstable finish inputs before settlement", async () => {
+  for (const key of ["cargo", "workshops", "flags"])
+    for (const value of [[], false, 2, "bad", null]) {
+      await assert.rejects(open({ ...openingBoard(), [key]: value }));
+    }
+  const d = await open();
+  assert(d.reveal(15700));
+  const ticks = Array(6).fill(null);
+  let n = 0;
+  Object.defineProperty(ticks, 0, { get: () => [null, 0, 2399, null][n++] });
+  assert.throws(() => d.finish(ticks));
+  assert.equal(n, 0);
+  assert.equal(d.finish([null, 0, 1, 2, 3, null]).points[0], -5);
 });
 
-test("G35 a landslide still preserves the lawful losing comparisons and seal order",async()=>{
- const trips=[["EMa","EMl"],["EFb","EFl"],["ETw","ETl"],["ESb","ESl"],["EYw","EYl"],["EBb"]];
- const result=await journey(openingBoard(),trips);
- assert.equal(result.alternatives[5].length,0);
- assert.equal(result.comparisons[5].length,2);
- for(const row of result.comparisons[5]){
-   assert.equal(row.winner,"L");
-   assert(row.totals.L>=5);
-   assert.equal(row.deciding,null);
-   assert.deepEqual(row.seal,[5,0,1,2,3,4]);
-   assert.equal(row.cost,0);
-   assert.equal(row.path[0],"EBb");
- }
+test("G35 a landslide still preserves the lawful losing comparisons and seal order", async () => {
+  const trips = [
+    ["EMa", "EMl"],
+    ["EFb", "EFl"],
+    ["ETw", "ETl"],
+    ["ESb", "ESl"],
+    ["EYw", "EYl"],
+    ["EBb"],
+  ];
+  const result = await journey(openingBoard(), trips);
+  assert.equal(result.alternatives[5].length, 0);
+  assert.equal(result.comparisons[5].length, 2);
+  for (const row of result.comparisons[5]) {
+    assert.equal(row.winner, "L");
+    assert(row.totals.L >= 5);
+    assert.equal(row.deciding, null);
+    assert.deepEqual(row.seal, [5, 0, 1, 2, 3, 4]);
+    assert.equal(row.cost, 0);
+    assert.equal(row.path[0], "EBb");
+  }
 });

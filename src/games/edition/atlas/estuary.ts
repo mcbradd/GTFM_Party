@@ -95,6 +95,12 @@ function valid(snapshot: Board) {
         (personal[i] === null || district(personal[i] as string)),
     ) &&
     (previous === null || district(previous)) &&
+    [flags, cargo, snapshot.workshops].every(
+      (value) =>
+        value !== null &&
+        typeof value === "object" &&
+        Object.getPrototypeOf(value) === Object.prototype,
+    ) &&
     Object.entries(flags).every(([d, owner]) => district(d) && chairs.includes(owner)) &&
     Object.entries(cargo).every(
       ([d, c]) => district(d) && chairs.includes(c.seat) && ["G", "L", "S"].includes(c.mark),

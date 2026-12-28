@@ -1,5 +1,5 @@
 import { raceScores } from "../../../core/raceScores.ts";
-import { canonical, fingerprint } from "../contracts/bytes.ts";
+import { canonical, fingerprint, snapshot } from "../contracts/bytes.ts";
 import { onlineTransitTicks, phaseTicks, quickWindow } from "../online/admission.ts";
 import { type Board, chairs, type Quote, routeDesk } from "./estuary.ts";
 import { neighbors, type Offer, type Order, settle } from "./settle.ts";
@@ -32,7 +32,14 @@ export async function openOrders(board: Board, scope: Scope, receiver?: Receiver
     throw new RangeError("Invalid Orders window");
   const clock = timingWindow;
   const desk = Object.freeze(routeDesk(b));
-  const identity = await fingerprint({ board: b, room, epoch, revision, online });
+  const identity = await fingerprint({
+    board: b,
+    room,
+    epoch,
+    revision,
+    online,
+    start: String(start),
+  });
   const last = phaseTicks.orders - 1;
   const inputEnd = start + (phaseTicks.orders * 1000) / 60;
   const deadline = start + ((phaseTicks.orders + (online ? onlineTransitTicks : 0)) * 1000) / 60;
@@ -76,7 +83,9 @@ export async function openOrders(board: Board, scope: Scope, receiver?: Receiver
         return false;
     }
   }
+  let validating = false;
   function lock(seat: number, request: Request, received: number): Decision {
+    if (validating) return { reason: "busy", id: 0, reserved: 0 };
     if (!chairs.includes(seat) || !request || !validId(request.id))
       return { reason: "invalid", id: 0, reserved: 0 };
     const { id, tick, plan } = request;
@@ -105,11 +114,17 @@ export async function openOrders(board: Board, scope: Scope, receiver?: Receiver
     const checked = prepare(seat, plan.quote.path, plan.offer);
     if (!checked || canonical({ id, tick, plan: checked }) !== bytes)
       return remember(refuse("quote"));
-    if (!service(checked.quote, checked.offer)) return remember(refuse("offer"));
+    validating = true;
+    try {
+      if (!service(checked.quote, checked.offer)) return remember(refuse("offer"));
+    } finally {
+      validating = false;
+    }
     locked.set(seat, { source: "lock", quote: checked.quote, offer: checked.offer });
     return remember({ reason: "sealed", id, reserved: checked.quote.cost });
   }
   function reveal(now: number) {
+    if (validating) return;
     if (arrival) return structuredClone(arrival);
     if (!Number.isFinite(now) || now < start) return;
     if (locked.size < 6) {
@@ -146,7 +161,8 @@ export async function openOrders(board: Board, scope: Scope, receiver?: Receiver
           };
     return { ticks: [...ticks], points: raceScores(desk.maker, ticks), fares, next };
   }
-  function finish(ticks: readonly (number | null)[]) {
+  function finish(input: readonly (number | null)[]) {
+    const ticks = snapshot(input) as readonly (number | null)[];
     if (!arrival) throw Error("Orders still open");
     if (
       !Array.isArray(ticks) ||

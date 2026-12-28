@@ -37,7 +37,7 @@ export function supplyVote(
 
 // Only call a choice decisive if another affordable mark on this very
 // board changes the kit with the other five votes held constant.
-export function supplyAlternatives(
+export function supplyComparisons(
   desk: ReturnType<typeof routeDesk>,
   supply: ReturnType<typeof supplyVote>,
 ) {
@@ -50,10 +50,10 @@ export function supplyAlternatives(
       if (!old || q.cost < old.cost || (q.cost === old.cost && q.steps < old.steps))
         best.set(q.mark, q);
     }
-    return [...best.values()].flatMap(({ path, mark, cost }) => {
+    return [...best.values()].map(({ path, mark, cost }) => {
       const votes = supply.votes.with(seat, mark);
-      const { winner } = supplyVote(votes, desk.seal, supply.cargo);
-      return winner === supply.winner ? [] : [{ path, mark, cost, winner }];
+      const { winner, totals, deciding } = supplyVote(votes, desk.seal, supply.cargo);
+      return { path, mark, cost, winner, totals, deciding, seal: [...desk.seal] };
     });
   });
 }
