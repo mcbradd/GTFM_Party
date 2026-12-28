@@ -67,7 +67,8 @@ async function play(pivot) {
     await seats[4].emulateMedia({ reducedMotion: "reduce" });
     await button(host, "Start orders").click();
     await Promise.all(seats.map((p) => expect(p.locator("#lock")).toBeEnabled({ timeout: 8000 })));
-    const timeout = pivot === "timeout";
+    const timeout = pivot === "timeout",
+      overlap = pivot === "overlap";
     const paths = [
       ["EMs", "EMd"],
       ["EFl", "EFw"],
@@ -85,7 +86,13 @@ async function play(pivot) {
           await expect(page.locator("#forecast")).toContainText("Drift Mail");
           await button(page, "Reset").click();
         }
-        const path = timeout ? paths[i] : trips[i] ? [trips[i]] : [];
+        const path = timeout
+          ? paths[i]
+          : overlap
+            ? [["EMl", "EFl", "EFb"], ["EFl"], [], ["ESa"], [], []][i]
+            : trips[i]
+              ? [trips[i]]
+              : [];
         if (!path.length) await button(page, "Hold").click();
         for (const end of path) {
           const next = page.locator(`button[data-to=${end}]`);
@@ -185,9 +192,20 @@ async function play(pivot) {
         await expect(trip.locator("[data-pawn]")).toHaveCount(6);
         await expect(trip.locator("#myTrip")).toContainText(`P${i + 1}`);
         await expect(trip.locator("#myTrip")).toContainText(
-          timeout && [1, 2, 3].includes(i) ? "1 Fare" : "0 Fare",
+          (timeout && [1, 2, 3].includes(i)) || (overlap && !i) ? "1 Fare" : "0 Fare",
         );
         if (timeout && i === 5) await expect(trip.locator("#myTrip")).toContainText("Default");
+        const targets = await trip.locator("#follow button").evaluateAll((els) =>
+          els.map((e) => {
+            const r = e.getBoundingClientRect();
+            return [r.width, r.height];
+          }),
+        );
+        assert(
+          targets.length === 6 && targets.every(([w, h]) => w >= 44 && h >= 44),
+          `Follow targets ${p.viewportSize().width} ${JSON.stringify(targets)}`,
+        );
+        await expect(trip.locator("button[aria-pressed='true']")).toHaveText(`P${i + 1}`);
         const motion = await trip
           .locator("[data-pawn]")
           .evaluateAll((nodes) => nodes.map((n) => n.getAttribute("transform")));
@@ -213,7 +231,8 @@ async function play(pivot) {
           .evaluateAll((nodes) => nodes.map((n) => n.getAttribute("transform")));
         if (i === 4) assert.deepEqual(motion, end);
         else assert.notDeepEqual(motion, end);
-        if (!timeout) for (const hold of [1, 2, 4]) assert.equal(motion[hold], end[hold]);
+        if (!timeout)
+          for (const hold of overlap ? [2, 4, 5] : [1, 2, 4]) assert.equal(motion[hold], end[hold]);
         const covered = await trip.evaluate((el) => {
           const chips = [...el.querySelectorAll("[data-pawn] circle:last-of-type")].map((c) =>
             c.getBoundingClientRect(),
@@ -250,7 +269,9 @@ async function play(pivot) {
           );
           await expect(p.locator("#events")).toContainText("P3 won Millwater Dispatch · Gear");
         } else {
-          await expect(p.locator("#arrivals")).toContainText("Great Wheel");
+          await expect(p.locator("#arrivals")).toContainText(
+            overlap ? "Moss Steps" : "Great Wheel",
+          );
           await expect(p.locator("#arrivals")).not.toContainText("Default");
         }
         if (pivot === "EBl")
@@ -272,12 +293,23 @@ async function play(pivot) {
       timeout ? "Spill Fork" : "Great Wheel",
     );
     await expect(seats[5].locator("#myTrip")).toContainText("P6");
+    if (overlap) {
+      for (const id of [1, 0]) {
+        await seats[5].locator(`#reviewMap button[data-follow='${id}']`).click();
+        await expect(seats[5].locator("#reviewMap [data-route]:last-child")).toHaveAttribute(
+          "data-route",
+          String(id),
+        );
+      }
+    }
     const clocks = await Promise.all(seats.map((p) => p.evaluate(() => window.travel)));
     for (const clock of clocks) {
       const phases = clock.map((x) => x.stage);
       for (const stage of ["travel", "settle", "arrival", "ready"])
         assert(phases.includes(stage), phases.join(","));
-      assert(clock.at(-1).at - clock[0].at >= (pace === "Standard" ? 5800 : 2800));
+      const end = clock.at(-1).at;
+      assert(Math.abs(end - clock[0].at - (pace === "Standard" ? 6200 : 3200)) < 400);
+      assert(Math.abs(end - clock.find((s) => s.stage === "arrival").at - 1200) < 300);
       assert.equal(new Set(clock.map((c) => c.readyAt)).size, 1);
     }
     assert.equal(new Set(clocks.map((c) => c[0].readyAt)).size, 1);
@@ -288,7 +320,7 @@ async function play(pivot) {
   }
 }
 try {
-  for (const pivot of ["timeout", "EBl", "EBa", null]) await play(pivot);
+  for (const pivot of ["overlap", "timeout", "EBl", "EBa", null]) await play(pivot);
   assert.deepEqual(failures, []);
   writeFileSync(`${out}/orders.json`, JSON.stringify(trials, null, 2));
 } finally {

@@ -111,7 +111,7 @@
     padding-block: 3px;
   }
   #estuary #journey {
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.25fr) minmax(279px, 1fr);
     font-size: 0.875em;
     align-items: start;
   }

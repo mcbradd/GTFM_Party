@@ -159,10 +159,18 @@ export function estuaryMap(
   function select(seat: number) {
     for (const [i, b] of follow.entries()) b.setAttribute("aria-pressed", String(i === seat));
     for (const [i, p] of pawns.entries()) p.classList.toggle("following", i === seat);
-    for (const el of paths) el.classList.toggle("following", el.dataset.route === String(seat));
+    for (const el of paths) {
+      const selected = el.dataset.route === String(seat);
+      el.classList.toggle("following", selected);
+      // A later seat can be returning along the very same road.
+      if (selected) el.parentElement?.append(el);
+    }
     const o = a.orders[seat];
     if (watch)
-      watch.textContent = `${seatName(seat)}${seat === a.maker ? " makes" : ""} · ${path(seat)} · ${marks[o.quote.mark]} · ${o.purse[2]} Fare left`;
+      watch.textContent =
+        seat === local
+          ? `${o.purse[2]} Fare left · Choose a seat to follow.`
+          : `${seatName(seat)}${seat === a.maker ? " makes" : ""} · ${path(seat)} · ${marks[o.quote.mark]} · ${o.purse[2]} Fare left`;
   }
   follow.forEach((b, i) => {
     b.onclick = () => select(i);
@@ -170,7 +178,7 @@ export function estuaryMap(
     if (img && adapter.crew) img.src = adapter.crew.portrait(i);
     else if (img) img.hidden = true;
   });
-  select(a.maker);
+  select(local);
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let prior = "",
     last = -1;
