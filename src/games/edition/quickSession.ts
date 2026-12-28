@@ -94,7 +94,14 @@ export function playQuick(adapter: PartyOptions) {
   let room: QuickPeersView;
   let timer: number | undefined;
   const links = new Map<number, number | null>();
-  const entry = makerEntry(root, { portrait: adapter.crew?.portrait, onAction: select });
+  const query = new URLSearchParams(location.search);
+  const values = query.getAll("quick");
+  const code = values.length === 1 ? quickCode(values[0] ?? "") : undefined;
+  const entry = makerEntry(root, {
+    portrait: adapter.crew?.portrait,
+    onAction: select,
+    invitation: code,
+  });
   const cleanup = (departed: boolean) => {
     if (ended) return;
     ended = true;
@@ -293,9 +300,6 @@ export function playQuick(adapter: PartyOptions) {
       leave();
     }
   });
-  const query = new URLSearchParams(location.search);
-  const values = query.getAll("quick");
-  const code = quickCode(values[0] ?? "");
   if (values.length !== 1 || (!code && values[0] !== "1"))
     entry.notice("Enter a six-letter Make & Race room code.");
   else if (code) void open(query.get("watch") === "1" ? "watch" : "join", code).catch(fail);

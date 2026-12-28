@@ -65,8 +65,15 @@ try {
     if (i < 3) await p.screenshot({ path: path + "/join-" + i + ".png" });
   }
   await link(wide, "Make & Race").click();
+  const editAgain = async (p) => {
+    await code(p).fill("aßcde");
+    await code(p).fill("Aa12cc");
+    await expect(code(p)).toHaveValue("Aa12cc");
+  };
+  await editAgain(wide);
   await link(wide, direct).click();
   await expect(wide.locator("#estuary")).toHaveAttribute("data-phase", "entry");
+  await editAgain(wide);
   await press(wide, "Back").click();
   await wide.locator("#raceRoom[open]").waitFor();
   for (const value of ["quick", "estuary"]) {
@@ -99,7 +106,7 @@ try {
   await join(wide, "quick");
   await expect(wide.locator(".makerChoices button").first()).toBeEnabled({ timeout: 20000 });
   await expect(code(wide)).toHaveValue(invite);
-  await expect(wide.locator(".makerNotice")).not.toBeEmpty();
+  await expect(wide.locator(".makerNotice")).toContainText("Estuary trial");
   await expect(host.locator("#occupancy")).toHaveText("1 ready");
   await wide.locator(".makerBack").click();
   await Promise.all(

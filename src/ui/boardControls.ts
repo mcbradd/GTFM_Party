@@ -65,25 +65,31 @@ export function boardControls(
       else img.hidden = true;
     });
   }
-  function entry() {
+  function entry(draft = "", problem = "") {
     root.dataset.phase = "entry";
     trip.innerHTML = `<section class="ticket"><strong>BOARD TRIAL · SIX TRAVELERS</strong>
    <h2>Choose the next course</h2>
-   <p>P1 chooses the destination. All six travelers vote for supplies by choosing where to stop.</p>
+   <p>P1 picks the first course. All six vote for supplies by choosing where to stop. Each supply works once for the group.</p>
    <div id="crew"></div>
    <label class="pace">Host pace <select id="pace"><option value="Standard">Standard · 5 seconds</option><option value="Express">Express · 2 seconds</option></select></label>
-   <form class="joinRoom"><button type="button" id="host">Host</button><input aria-label="Room code" placeholder="Room code" autocapitalize="characters" autocomplete="off" spellcheck="false"><button>Join</button></form>
+   <form class="joinRoom"><button type="button" id="host">Host</button><input id="boardCode" aria-label="Room code" aria-describedby="hint" placeholder="Room code" autocapitalize="characters" autocomplete="off" spellcheck="false"><button>Join</button></form>
    <p role="status" id="hint">15 seconds to lock. Six connected players can race at Pin Ferry and Moth Hollow. Other trips end at Arrival.</p></section>`;
     roster(null);
     find("host").onclick = () => {
       const speed = find<HTMLSelectElement>("pace").value;
       if (isPace(speed)) act.connect(undefined, speed);
     };
+    const input = find<HTMLInputElement>("boardCode");
+    input.value = draft;
+    if (problem) {
+      find("hint").textContent = problem;
+      input.focus();
+    }
     const form = trip.querySelector("form");
     if (form)
       form.onsubmit = (e) => {
         e.preventDefault();
-        const code = roomCode(form.querySelector("input")?.value ?? "", true);
+        const code = roomCode(input.value, true);
         if (!code) find("hint").textContent = "Enter all six letters of the room code.";
         else act.connect(code);
       };
@@ -366,6 +372,7 @@ export function boardControls(
   }
   return {
     pad: guard.pad,
+    entry,
     connecting,
     lobby,
     orders,

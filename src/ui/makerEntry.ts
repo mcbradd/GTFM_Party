@@ -127,6 +127,7 @@ export function makerEntry(
   container: HTMLElement,
   options: {
     onAction: (intent: MakerAction) => void;
+    invitation?: string;
     portrait?: (seat: number) => string;
   },
 ) {
@@ -135,7 +136,7 @@ export function makerEntry(
   let current: Briefing | undefined;
   let pending = false;
   let disposed = false;
-  let code = "";
+  let code = options.invitation ?? "";
 
   function find<T extends HTMLElement>(selector: string) {
     const el = sheet.querySelector<T>(selector);
@@ -195,7 +196,8 @@ export function makerEntry(
 
     sheet.innerHTML = `
       <div class="makerTop"><button type="button" class="makerBack">Back</button>
-        <span>Make &amp; Race</span><b>Quick</b></div>
+        <span>Make &amp; Race</span>
+        <div class="makerModes"><b>Quick</b>${brief ? "" : '<a href="?estuary" aria-description="Board trial for six connected players">The Long Estuary</a>'}</div></div>
       <h2 tabindex="-1">${brief ? hero : "Build a challenge, then all six race it"}</h2>
       <div class="makerTurn"><b>${turn}</b><span>${role}</span></div>
       <ol class="makerLine" aria-label="Maker order and standings"></ol>

@@ -82,6 +82,20 @@
   letter-spacing: 0.075em;
   text-transform: uppercase;
 }
+.makerEntry .makerModes {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75em;
+}
+.makerEntry .makerModes a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--teal);
+  text-underline-offset: 0.22em;
+  font-weight: 900;
+}
 .makerEntry .makerTop b {
   color: var(--paper);
   background: var(--teal);
@@ -216,7 +230,6 @@
   margin-top: 0.1em;
   width: 100%;
   padding-inline: 0.45em;
-  text-transform: uppercase;
   letter-spacing: 0.08em;
 }
 .makerEntry .makerNotice {

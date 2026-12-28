@@ -183,7 +183,6 @@
 #estuary .joinRoom input {
   flex: 1;
   min-width: 0;
-  text-transform: uppercase;
   font-size: 1rem;
 }
 #estuary #invite {

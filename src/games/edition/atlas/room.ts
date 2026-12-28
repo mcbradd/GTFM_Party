@@ -332,7 +332,15 @@ export function estuaryRoom(adapter: PartyOptions) {
       connected: (_seat, membership) => {
         if (!peers?.sendTo(membership, ["pace", pace])) fail("Could not confirm journey speed.");
       },
-      fail: (message) => fail(message.replace(/\bQuick\b/g, "Estuary")),
+      fail: (message) => {
+        const reason = message
+          .replace(/^Quick\b/, "Estuary")
+          .replace("The Quick room", "The Estuary room");
+        if (closed || exit || !code) return fail(reason);
+        // Admission failed. The transport closed this attempt without assigning a seat.
+        peers = undefined;
+        view.entry(code, reason);
+      },
       lost: () => fail("The host left the trip."),
       data: (seat, membership, raw) => {
         try {
@@ -356,10 +364,11 @@ export function estuaryRoom(adapter: PartyOptions) {
       stop();
     }
   });
-  const arg = new URLSearchParams(location.search).get("estuary");
-  if (arg && arg !== "1") {
-    const code = roomCode(arg, true);
+  const values = new URLSearchParams(location.search).getAll("estuary");
+  const arg = values[0];
+  if (values.length > 1 || (arg && arg !== "1")) {
+    const code = values.length === 1 && roomCode(arg, true);
     if (code) connect(code);
-    else fail("Enter a six-letter Estuary code.");
+    else view.entry(values.join(" ").replace(/[\r\n]/g, " "), "Enter one six-letter Estuary code.");
   }
 }

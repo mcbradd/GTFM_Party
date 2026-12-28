@@ -135,15 +135,22 @@ export function raceRoom(
           <button type="button" id="soloRace" aria-describedby="raceHelp raceRules">Solo</button>
           <button type="button" id="demo" aria-describedby="raceHelp raceRules">Demo</button>
         </div>
-        <p id="raceRules" class="homeNote"><b>Land before jumping again. You can’t jump off walls.</b> With flight gear, release Jump and hold Use. Release Use and the flight ends.<br>1–6 players · 6 timed races. CPUs fill empty seats. If the first racer finishes in 25 seconds, you get 25 more. Ranked by time alone. Ties share places.</p>
+        <p id="raceRules" class="homeNote"><b>Land before jumping again. You can’t jump off walls.</b> With flight gear, release Jump and hold Use. Release Use and the flight ends.<br>1–6 players · 6 timed races. CPUs fill empty seats. If the first racer finishes in 25 seconds, you get 25 more. Ranked by time alone. Ties share places. Demo runs six CPUs. Camera icons mark the racers in view.</p>
       </div>
       <div class="homeJoin">
-        <h3>Join friends</h3>
-        <p>Enter six letters for Race or four digits for Sandbox.</p>
+        <div class="joinHeading"><h3>Join friends</h3>
+          <select id="roomMode" aria-label="Room type">
+            <option value="race">Race or Sandbox</option>
+            <option value="quick">Quick</option>
+            <option value="estuary">Estuary trial</option>
+          </select>
+        </div>
+        <p>Six letters for Race, Make &amp; Race or Estuary. Four digits for Sandbox.</p>
         <span class="joinRoom"><input aria-label="Room code" aria-describedby="roomHelp" placeholder="Code" required pattern="[A-Za-z]{6}|[0-9]{4}"
           title="4 digits for Sandbox or 6 letters for a match" autocapitalize="characters" spellcheck="false" autocomplete="off">
         <button>Join</button><button type="submit" id="watchRoom" formnovalidate>Watch</button></span>
-        <p class="homeNote">Have a Make &amp; Race code? Choose Join inside that mode. Demo runs six CPUs. Camera icons mark the racers in view.</p>
+        <div class="homeBoard"><a href="?estuary" aria-describedby="boardHelp">The Long Estuary</a>
+          <p class="homeNote" id="boardHelp">Board trial · Plot a route and vote for supplies. Six connected players can race at two stops.</p></div>
       </div>
       <div class="homeExplore">
         <h3>Explore</h3>
@@ -1474,26 +1481,45 @@ export function raceRoom(
     ).join("");
     connect(code, true);
   };
-  input.oninput = () => {
+  const mode = form.querySelector<HTMLSelectElement>("#roomMode")!;
+  const watch = form.querySelector<HTMLButtonElement>("#watchRoom")!;
+  function clearCodeError() {
     if (!input.hasAttribute("aria-invalid")) return;
     input.removeAttribute("aria-invalid");
     help.textContent = "";
+  }
+  input.oninput = clearCodeError;
+  mode.onchange = () => {
+    clearCodeError();
+    watch.hidden = watch.disabled = mode.value === "estuary";
+    input.pattern = mode.value === "race" ? "[A-Za-z]{6}|[0-9]{4}" : "[A-Za-z]{6}";
+    input.title =
+      mode.value === "race"
+        ? "4 digits for Sandbox or 6 letters for a match"
+        : "6 letters for a match";
   };
   form.onsubmit = (e) => {
     e.preventDefault();
     if (active || closed || peer) return;
     const wantsWatch = (e.submitter as HTMLButtonElement | null)?.id === "watchRoom";
-    const code = roomCode(input.value, wantsWatch);
+    if (wantsWatch && mode.value === "estuary") return;
+    const code = roomCode(input.value, wantsWatch || mode.value !== "race");
     if (!code) {
       input.setAttribute("aria-invalid", "true");
       help.textContent = wantsWatch
         ? "Enter the six letters from P1 to watch a match."
-        : "Enter exactly six letters for a race or four digits for Sandbox.";
+        : mode.value === "race"
+          ? "Enter exactly six letters for a race or four digits for Sandbox."
+          : "Enter exactly six letters for this room.";
       input.focus();
       return;
     }
     input.removeAttribute("aria-invalid");
     input.value = code;
+    // The mode is a deliberate choice. Never probe a second room with the same code.
+    if (mode.value === "estuary") return location.assign("?estuary=" + code);
+    if (mode.value === "quick")
+      return location.assign("?quick=" + code + (wantsWatch ? "&watch=1" : ""));
     watching = wantsWatch;
     connect(code, false);
   };
