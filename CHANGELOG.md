@@ -2,10 +2,12 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+597.1** · [9604245](https://github.com/mcbradd/GTFM_Party/commit/9604245b8135d3d4b8932bb246b348423dd3b212) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52199230746) · Built 2026-12-28T01:02:56.162Z
+Verified **v0.1.2+598.1** · [9829c64](https://github.com/mcbradd/GTFM_Party/commit/9829c641bfb76fb58186460a4ae25cbcc199e3f0) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52202303130) · Built 2026-12-28T01:27:54.520Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-28 | [9829c64](https://github.com/mcbradd/GTFM_Party/commit/9829c641bfb76fb58186460a4ae25cbcc199e3f0) | Read reachable spring positions from the deck and contest displaced shortcuts (&#35;3 G29e) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [30d2bc0](https://github.com/mcbradd/GTFM_Party/commit/30d2bc019fc256cd44ee7a8366538919078fc178) | Reproduce displaced Pin Ferry launches ignored by every rival (&#35;3 G29e) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [9604245](https://github.com/mcbradd/GTFM_Party/commit/9604245b8135d3d4b8932bb246b348423dd3b212) | Give a blocked Pin Ferry rival one fresh run-up after an early jump (&#35;3 G29d) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [bea73b3](https://github.com/mcbradd/GTFM_Party/commit/bea73b396d86f3a2958e5e6025ef484b1b5864d1) | Reproduce a six-way road tie from one early jump across maker rotations (&#35;3 G29d) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [d4160eb](https://github.com/mcbradd/GTFM_Party/commit/d4160ebfed84cacb10e40eb4ada1c6a769ededd9) | Keep a falling racer in contact with the top of a one-way plank until impact resolves (&#35;3 J13) | [@mcbradd](https://github.com/mcbradd) | +1 |
