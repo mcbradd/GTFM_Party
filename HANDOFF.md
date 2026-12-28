@@ -2,6 +2,10 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • G31 Estuary travel
+
+On feat/estuary-orders the integrator owns src/games/edition/atlas and tests/unit/studio/estuary*. The maker must be able to compare two paths to Rope Hall with different effects on the next ferry. The other five independently choose a route or Hold against the same public state. No choice reveals a rival draft. Use the C3 survey, G24 ledger seats and G30f pilot. Check all free exits, every switch mask, posted prices, alternatives and private forecasts before integrating the order desk. A separate high-effort Atlas review will verify the independent road and cost rules. Windows, Node 24, ports 5186 and 4186. Roll back the Atlas change as one unit. Preserve existing route links, Race, Studio and Quick.
+
 ## Issue 3 • Preserve the Pin Ferry counterplay result
 
 G30f on feat/verify-counterplay owns this record and `tests/unit/studio/ferryCounterplay.test.ts`. Run `node --test tests/unit/studio/ferryCounterplay.test.ts` to compare six racers on layout 2. P6 makes the course. P2 can challenge for the one spring. The other four take the road. When both jump together P6 gets six points with the spring and five with Go. When P2 jumps earlier those scores reverse. P6 can move the spring and jump earlier for six. Removing that spring but keeping the new takeoff drops P6 to one. Check the user of the spring, the five road crossings and all six finishes.
