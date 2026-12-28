@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+621.1** · [da9ca5a](https://github.com/mcbradd/GTFM_Party/commit/da9ca5a08dcc61de075ff7b3d411bb5fd4b9fdd2) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52281468453) · Built 2026-12-28T11:04:25.483Z
+Verified **v0.1.2+622.1** · [6efa614](https://github.com/mcbradd/GTFM_Party/commit/6efa61411168a62377dd556445b00292f76f263f) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52289405034) · Built 2026-12-28T11:54:16.930Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
-| 2026-12-28 | [da9ca5a](https://github.com/mcbradd/GTFM_Party/commit/da9ca5a08dcc61de075ff7b3d411bb5fd4b9fdd2) | Keep the counterplay reversal under test and record the six-course inventory rule (&#35;3 G30f) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-28 | [5cc7bb9](https://github.com/mcbradd/GTFM_Party/commit/5cc7bb90155c9182b7c8960bcb07126eeaad6461) | Pin the reviewed inventory proof and preserve equipment menus without a claim filter (&#35;3 R06) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-28 | [776e460](https://github.com/mcbradd/GTFM_Party/commit/776e4609746201e67427a9342763f0ac93bc4715) | Keep a physical route after all available flights burn out and carry the host-transfer trial through six fresh drafts (&#35;3 R06) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-28 | [06b9b5d](https://github.com/mcbradd/GTFM_Party/commit/06b9b5de8072695dbc193a63ad81351f1c1e6653) | Keep shared Race classes spent through six courses and reserve fresh routes for every seat (&#35;3 R06) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-28 | [b677697](https://github.com/mcbradd/GTFM_Party/commit/b6776978d125ce875efa22b9158e801a74243d6b) | Keep both race choices, jump guidance and shared item rules in the opening view (&#35;3 H02) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [6efa614](https://github.com/mcbradd/GTFM_Party/commit/6efa61411168a62377dd556445b00292f76f263f) | Explain the first Estuary trip and where the board trial stops (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [745fd7f](https://github.com/mcbradd/GTFM_Party/commit/745fd7f6e234c02cabe5ca19dc7b223a6f2eec0e) | Guard changed fares and input before Lock and verify every visible seal on arrival (&#35;3 H30) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [afd8b7e](https://github.com/mcbradd/GTFM_Party/commit/afd8b7e72a0ea2a5dac4add4e65f4d2dce30de0a) | Run the first Estuary Orders across six private screens and verify arrival (&#35;3 H30) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [0ad246e](https://github.com/mcbradd/GTFM_Party/commit/0ad246e533cf3cf4fac12f6435e5cbb829fc7af6) | Require actual Estuary votes and identical reveals across six browsers (&#35;3 H30) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [49d466c](https://github.com/mcbradd/GTFM_Party/commit/49d466ce4c2b669f1be157ac5368f1e81560ff05) | Bind Orders to the authority window and retain the full supply comparison (&#35;3 G32&#8211;35) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
