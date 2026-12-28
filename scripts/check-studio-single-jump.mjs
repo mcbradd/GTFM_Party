@@ -117,6 +117,7 @@ try {
       }
     });
   }
+  console.log("J13 six-seat fast plank landings, separate drops and unreachable deck passed");
   ride(0, "skateboard", 43, true);
   ride(4, "fast skateboard", 45, true);
   ride(3, "fast skateboard", 45, true, true);

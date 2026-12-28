@@ -1444,6 +1444,8 @@ export function river(
     const along = load.body.translation().x + load.w / 2 - (at.x - road.w / 2);
     return top + road.h * (1 - Math.min(1, Math.max(0, along / run)));
   }
+  // Track the approach side per body and seat, independently of jump credit.
+  const abovePlank = new WeakMap<R.RigidBody, number>();
   function platforms() {
     for (const [i, pieces] of crossings.entries()) {
       for (const piece of pieces) {
@@ -1514,10 +1516,13 @@ export function river(
       const layer = racers.length ? objectLayer(item) : 0;
       if (racers.length) landingLayers.set(item, layer);
       let mask = 0xffff;
+      const thin = item.oneWay && Math.abs(c) > 0.7;
+      const previous = abovePlank.get(item.body) ?? 0;
+      let above = 0;
       for (const player of players) {
         const p = player.body.translation();
         const depth = ((p.y - at.y) * c - (p.x - at.x) * s) * (c >= 0 ? 1 : -1);
-        const thin = item.oneWay && Math.abs(c) > 0.7;
+        const penetration = depth + 14 + 10 * Math.abs(c) + item.h / 2;
         // A race-built crossing overlaps the bank with a 16-unit lip.
         // Give every runner the same step allowance as a private crossing.
         const step = (sandbox || item.creator !== undefined) && item.fixed ? 17 : 2;
@@ -1526,13 +1531,25 @@ export function river(
           (depth > item.h / 2 + 24 || !shape.contactCollider(player.shape, 4))
         )
           player.dropping = undefined;
-        if (
-          ("layer" in player && player.layer !== layer) ||
-          player.dropping === item.body.handle ||
-          (thin && depth + 14 + 10 * Math.abs(c) > -item.h / 2 + step)
-        )
+        if (("layer" in player && player.layer !== layer) || player.dropping === item.body.handle) {
           mask &= ~player.bit;
+          continue;
+        }
+        if (!thin) continue;
+        // A fast descent can cross the top by more than the lip tolerance
+        // before Rapier resolves contact. Keep only a real top contact
+        // from above. Never raise the body or grant a jump from this mask.
+        if (
+          penetration <= 0 ||
+          ((previous & player.bit) !== 0 &&
+            Math.abs(c) >= walkable &&
+            penetration < 14 &&
+            (player.shape.contactCollider(shape, 0)?.normal1.y ?? 0) >= walkable)
+        )
+          above |= player.bit;
+        else if (penetration > step) mask &= ~player.bit;
       }
+      if (above !== previous) abovePlank.set(item.body, above);
       if (!racers.length) dropping = players[0].dropping;
       // Held pieces touch terrain but cannot pin another runner or block a reach ray.
       // Bits 1–6 identify runners and 7–12 identify their held items. A
