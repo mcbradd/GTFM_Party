@@ -115,6 +115,22 @@ function launchPad(state: RunView) {
   return nearest;
 }
 
+function obstructed(edits: RunView["edits"], pad: FerryPrint["body"] | undefined) {
+  const target = pad?.x ?? lip - 1;
+  // Before the bounce the helmet stays within 3 m of the deck.
+  // A high shelf behind the spring cannot obstruct either arc.
+  return edits.some(
+    ({ body }) =>
+      body !== pad &&
+      body.x > Math.min(lip, target) - 3 &&
+      body.x < target + 2 &&
+      body.y > 25 &&
+      body.y < 28.75 &&
+      (body.y - body.height / 2 <= deckTop + 3 ||
+        body.x + body.width / 2 >= target - (pad?.width ?? 0) / 2),
+  );
+}
+
 export function cpuRun(seat: number, state: RunView, style = seat, maker?: number): Move {
   return drive(seat, state, style, maker, false);
 }
@@ -125,34 +141,31 @@ function drive(
   style: number,
   maker: number | undefined,
   watchLate: boolean,
+  seen = state.edits.length,
 ): Move {
   if (!valid(seat) || !valid(style) || state.closed || state.remaining || state.finished[seat])
     return { input: { axis: 0, jump: false } };
   const rider = state.riders[seat];
   const input = ferryRoute(rider, false);
   const { lead, print } = plans[style];
-  const pad = launchPad(state);
+  let pad = launchPad(state);
   if (rider.y < 24 || rider.x >= lip) {
     // Continue the existing press across open water. Releasing at the
     // deck edge cuts the arc short before the far spring.
     input.jump = !!pad && rider.held && rider.lift !== undefined && rider.x < pad.x;
     return { input };
   }
+  const covered = obstructed(state.edits, pad);
+  if (covered) {
+    // Road runners can pass underneath a covered launch and still
+    // contest an open landing beyond the lip with their own stamp.
+    if (lead || !pad || pad.x > lip) return { input };
+    const edits = state.edits.filter(({ body }) => body.x > lip + 1);
+    pad = launchPad({ ...state, edits });
+    if (!pad || obstructed(edits, pad)) return { input };
+  }
   const target = pad?.x ?? lip - 1;
   const distance = target - rider.x;
-  // Before the bounce the helmet stays within 3 m of the deck.
-  // A high shelf behind the spring cannot obstruct either arc.
-  const blocked = state.edits.some(
-    ({ body }) =>
-      body !== pad &&
-      body.x > Math.min(lip, target) - 3 &&
-      body.x < target + 2 &&
-      body.y > 25 &&
-      body.y < 28.75 &&
-      (body.y - body.height / 2 <= deckTop + 3 ||
-        body.x + body.width / 2 >= target - (pad?.width ?? 0) / 2),
-  );
-  if (blocked) return { input };
   const purse = state.seats[seat];
   const ready = !purse.pending && purse.remaining > 0 && state.tick >= purse.ready;
   if (!lead || watchLate) {
@@ -170,7 +183,8 @@ function drive(
       ready &&
       rider.support?.id === 1 &&
       rider.x >= mark &&
-      rider.x - rider.displacement.x < mark &&
+      (rider.x - rider.displacement.x < mark ||
+        (covered && state.edits.findIndex(({ body }) => body === pad) >= seen)) &&
       state.riders.some(
         (other, i) =>
           i !== seat &&
@@ -216,6 +230,7 @@ export function cpuRunner() {
   let phase: "approach" | "back" | "return" | "coast" | "done" = "approach";
   let until = 0;
   let retry: "unused" | "check" | "back" | "done" = "unused";
+  let seen = 0;
   let scan: "waiting" | "watching" | "done" = "waiting";
   return (seat: number, state: RunView, style: number, maker: number): Move => {
     // One rival watches the gap between the first two Run printers.
@@ -234,7 +249,10 @@ export function cpuRunner() {
     ) {
       scan = launchPad(state) ? "done" : "watching";
     }
-    const normal = drive(seat, state, style, maker, style === 5 && scan === "watching");
+    // A second landing may appear after the usual aiming mark.
+    // Read each public revision once, even when admission refuses it.
+    const normal = drive(seat, state, style, maker, style === 5 && scan === "watching", seen);
+    seen = state.edits.length;
     if (rider && rider.x >= lateMark) scan = "done";
     // A passing jump can protect the landing zone against every first
     // print. Take one fresh run-up instead of firing into the same crowd.
