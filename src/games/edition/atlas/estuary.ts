@@ -13,7 +13,13 @@ export { districtOrder, estuarySites, routesAt };
 export const chairs = Object.freeze([0, 1, 2, 3, 4, 5]);
 const starts = ["EMa", "EFb", "ETw", "ESb", "EYw", "EBb"];
 export type Shipment = { seat: number; mark: Mark };
+export type Family = "A" | "B" | "C";
 export type Board = {
+  seed: number;
+  atlasDraws: number;
+  recent: Record<string, 1 | 2>;
+  sources: Record<string, Family>;
+  scores: number[];
   length: Length;
   contest: number;
   rematch: number;
@@ -28,8 +34,11 @@ export type Board = {
   cargo: Record<string, Shipment>;
   workshops: Record<string, { seat: number; receiver: number; recipe: number }>;
 };
-export function openingBoard(length: Length = 12, rematch = 0): Board {
+export function openingBoard(length: Length = 12, rematch = 0, seed = 0): Board {
   if (
+    !Number.isInteger(seed) ||
+    seed < 0 ||
+    seed > 0xffffffff ||
     !Number.isInteger(rematch) ||
     rematch < 0 ||
     rematch > 0xffffffff ||
@@ -39,6 +48,11 @@ export function openingBoard(length: Length = 12, rematch = 0): Board {
   return {
     length,
     contest: 1,
+    seed,
+    atlasDraws: 0,
+    recent: {},
+    sources: {},
+    scores: chairs.map(() => 0),
     rematch,
     switches: 0,
     positions: chairs.map((i) => starts[(i + rematch) % 6]),
@@ -76,6 +90,28 @@ const district = (s: string) =>
 function valid(snapshot: Board) {
   const { positions, fares, personal, previous, flags, cargo, rematch, visited } = snapshot;
   return (
+    Number.isInteger(snapshot.seed) &&
+    snapshot.seed >= 0 &&
+    snapshot.seed <= 0xffffffff &&
+    Number.isInteger(snapshot.atlasDraws) &&
+    snapshot.atlasDraws >= 0 &&
+    snapshot.atlasDraws < snapshot.contest &&
+    Array.isArray(snapshot.scores) &&
+    snapshot.scores.length === 6 &&
+    chairs.every(
+      (i) =>
+        Number.isSafeInteger(snapshot.scores[i]) &&
+        Math.abs(snapshot.scores[i]) <= (snapshot.contest - 1) * 6,
+    ) &&
+    [snapshot.recent, snapshot.sources].every(
+      (v) => !!v && typeof v === "object" && !Array.isArray(v),
+    ) &&
+    Object.entries(snapshot.recent).every(
+      ([key, last]) => /^[MOBTCFYS][1-6][ABC][GLS]$/.test(key) && (last === 1 || last === 2),
+    ) &&
+    Object.entries(snapshot.sources).every(
+      ([d, s]) => district(d) && ["A", "B", "C"].includes(s),
+    ) &&
     Number.isInteger(rematch) &&
     rematch >= 0 &&
     rematch <= 0xffffffff &&

@@ -128,8 +128,8 @@ export function estuaryRoom(adapter: PartyOptions) {
     // Both products use the timestamp on this one immutable receipt.
     // Keep network lead time outside the advertised journey and arrival.
     if (closedAt > now() + offset + 250) throw Error("Future journey");
-    const zero = closedAt + 250;
-    const readyAt = journeyFrame(speed, zero, zero).readyAt;
+    if (!authority) throw Error("Unopened trip");
+    const { departure: zero, readyAt } = authority.publicState();
     clearInterval(pulse);
     view.notice("All routes sealed", true);
     arrived = true;
@@ -170,13 +170,17 @@ export function estuaryRoom(adapter: PartyOptions) {
     start = at;
     const seat = room.seat;
     clock = quickWindow("orders", start);
-    const model = await openOrders(board, {
-      room: room.epoch,
-      epoch: room.epoch,
-      revision: 1,
-      start,
-      online: true,
-    });
+    const model = await openOrders(
+      { ...board, seed: room.seed },
+      {
+        room: room.epoch,
+        epoch: room.epoch,
+        revision: 1,
+        start,
+        pace,
+        online: true,
+      },
+    );
     if (closed) return;
     authority = model;
     view.orders(model.desk, seat);

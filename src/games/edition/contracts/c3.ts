@@ -461,6 +461,14 @@ function settlement(p: AtlasPacket, { sites, charges }: ReturnType<typeof graph>
   settle(required.size === 0, "missing receipt");
 }
 
+// A field must pass the same construction checks before travel as it
+// will when the completed C3 record is read back.
+export function readOpening(value: unknown): Opening {
+  const record = opening(value, "opening");
+  checkOpening(record);
+  return record;
+}
+
 export async function readAtlas(value: unknown): Promise<AtlasPacket> {
   const p = schema(value, "C3");
   boardState(p);

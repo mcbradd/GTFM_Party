@@ -48,6 +48,8 @@ export function settle(b: Board, desk: Desk, locked: readonly Order[]) {
   const traffic: Record<string, number[]> = {};
   const workshops = structuredClone(b.workshops);
   const consumed = workshops[landing.district] ?? null;
+  const base = b.sources[landing.district] ?? "A";
+  const played = consumed ? (["A", "B", "C"] as const)[consumed.receiver - 1] : base;
   delete workshops[landing.district];
   for (const seat of desk.seal) {
     const k = key(locked[seat]);
@@ -110,6 +112,8 @@ export function settle(b: Board, desk: Desk, locked: readonly Order[]) {
     flags,
     cargo,
     consumed,
+    base,
+    played,
     workshops,
     supply,
     comparisons,

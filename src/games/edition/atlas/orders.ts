@@ -2,12 +2,31 @@ import { raceScores } from "../../../core/raceScores.ts";
 import { canonical, fingerprint, snapshot } from "../contracts/bytes.ts";
 import { onlineTransitTicks, phaseTicks, quickWindow } from "../online/admission.ts";
 import { type Board, chairs, type Quote, routeDesk } from "./estuary.ts";
+import {
+  type Build,
+  type Catalogue,
+  type Field,
+  type GaugeSample,
+  observe,
+  type Receipt,
+  stage,
+} from "./field.ts";
+import { isPace, journeyFrame, type Pace } from "./journey.ts";
 import { neighbors, type Offer, type Order, settle } from "./settle.ts";
 import { estuarySites } from "./survey.ts";
 
 export type { Offer };
 
-type Scope = { room: number; revision: number; epoch: number; start: number; online: boolean };
+// Travel-only computations (no pace) support forecasts and the isolated
+// settlement oracle. A playable room always binds its published pace.
+type Scope = {
+  pace?: Pace;
+  room: number;
+  revision: number;
+  epoch: number;
+  start: number;
+  online: boolean;
+};
 type Plan = { revision: string; quote: Quote; offer: Offer };
 type Request = { id: number; tick: number; plan: Plan };
 type ReceiverCheck = (district: string, seat: number, receiver: number, recipe: number) => boolean;
@@ -20,10 +39,11 @@ const validId = (n: number) => positive(n) && n <= 0xffffffff;
 // No peer supplies a time of receipt, a changed board or a receiver result.
 export async function openOrders(board: Board, scope: Scope, receiver?: ReceiverCheck) {
   const b = structuredClone(board),
-    { room, revision, epoch, start, online } = scope;
+    { room, revision, epoch, start, online, pace } = scope;
   const timingWindow = quickWindow("orders", start);
   if (
     !timingWindow ||
+    (pace !== undefined && !isPace(pace)) ||
     !validId(room) ||
     !validId(revision) ||
     !validId(epoch) ||
@@ -34,6 +54,7 @@ export async function openOrders(board: Board, scope: Scope, receiver?: Receiver
   const desk = Object.freeze(routeDesk(b));
   const identity = await fingerprint({
     board: b,
+    pace: pace ?? null,
     room,
     epoch,
     revision,
@@ -123,6 +144,8 @@ export async function openOrders(board: Board, scope: Scope, receiver?: Receiver
     locked.set(seat, { source: "lock", quote: checked.quote, offer: checked.offer });
     return remember({ reason: "sealed", id, reserved: checked.quote.cost });
   }
+  let departure = 0,
+    readyAt = 0;
   function reveal(now: number) {
     if (validating) return;
     if (arrival) return structuredClone(arrival);
@@ -134,10 +157,63 @@ export async function openOrders(board: Board, scope: Scope, receiver?: Receiver
     const accepted = chairs.map(
       (i): Order => locked.get(i) ?? { source: "default", quote: defaults[i], offer: null },
     );
+    if (pace) {
+      // Allow the ordered receipt to reach the guests. All six use the
+      // same instant, including those who never confirmed a trip.
+      departure = Math.ceil(now) + 250;
+      readyAt = journeyFrame(pace, departure, now).readyAt;
+    }
     arrival = settle(b, desk, accepted);
     return structuredClone(arrival);
   }
-  function complete(a: ReturnType<typeof settle>, ticks: readonly (number | null)[]) {
+  let staging: Promise<Field> | undefined, field: Field | undefined;
+  async function stageField(catalogue: Catalogue, build: Build, expected?: Receipt) {
+    if (!arrival || verdict) throw Error("No sealed journey");
+    const exact = expected === undefined ? undefined : (snapshot(expected) as Receipt);
+    // Reserve the construction before a builder can re-enter. Concurrent
+    // calls share the first result. No client may replace its chosen pair.
+    if (!staging) {
+      const trip = arrival;
+      const local = snapshot(catalogue) as Catalogue;
+      staging = fingerprint([identity, departure, trip.orders]).then((revision) =>
+        stage(b, trip, revision, local, build, exact),
+      );
+    }
+    const built = await staging;
+    if (exact !== undefined && canonical(exact) !== canonical(built.receipt))
+      throw Error("Different opening");
+    field = built;
+    return structuredClone(built.receipt);
+  }
+  let started = false;
+  // Collect one reconstruction from each bound seat, including CPU seats.
+  // Never expose a mutable instance of the committed opening to a renderer.
+  function beginMake(now: number, receipts: readonly Receipt[]) {
+    if (!field || !pace || !Number.isFinite(now) || now < readyAt || verdict) return;
+    const expected = canonical(field.receipt);
+    try {
+      const copies = snapshot(receipts) as Receipt[];
+      if (
+        !Array.isArray(copies) ||
+        copies.length !== 6 ||
+        !chairs.every((i) => canonical(copies[i]) === expected)
+      )
+        return;
+    } catch {
+      return;
+    }
+    started = true;
+    return structuredClone(field.scene);
+  }
+  function complete(
+    a: ReturnType<typeof settle>,
+    ticks: readonly (number | null)[],
+    sample?: GaugeSample,
+  ) {
+    if ((pace && !started) || (staging && (!field || !sample)) || (sample && !field))
+      throw Error("Missing committed field observation");
+    const result =
+      field && sample ? observe(field, a, ticks, sample, b.contest === b.length) : null;
     const fares = a.orders.map((o, i) => Math.min(4, o.purse[2] + Number(ticks[i] !== null)));
     const district = a.landing.district;
     const personal = [...b.personal];
@@ -159,9 +235,21 @@ export async function openOrders(board: Board, scope: Scope, receiver?: Receiver
             fares,
             visited: [...new Set([...b.visited, a.landing.plate])],
           };
-    return { ticks: [...ticks], points: raceScores(desk.maker, ticks), fares, next };
+    const points = raceScores(desk.maker, ticks);
+    const scores = points.map((delta, i) => b.scores[i] + delta);
+    if (next) {
+      next.scores = scores;
+      if (result) {
+        const { key, chosen, draw } = result.receipt;
+        next.sources = { ...b.sources, [district]: result.base };
+        next.recent = { ...b.recent, [key]: chosen };
+        next.atlasDraws += Number(draw !== null);
+      }
+    }
+    return { ticks: [...ticks], points, scores, fares, next, field: result };
   }
-  function finish(input: readonly (number | null)[]) {
+  function finish(input: readonly (number | null)[], observation?: GaugeSample) {
+    const sample = observation === undefined ? undefined : (snapshot(observation) as GaugeSample);
     const ticks = snapshot(input) as readonly (number | null)[];
     if (!arrival) throw Error("Orders still open");
     if (
@@ -178,7 +266,9 @@ export async function openOrders(board: Board, scope: Scope, receiver?: Receiver
       throw Error("Invalid field verdict");
     if (verdict && !chairs.every((i) => verdict?.ticks[i] === ticks[i]))
       throw Error("Conflicting verdict");
-    verdict ??= complete(arrival, ticks);
+    if (verdict && canonical(verdict.field?.sample ?? null) !== canonical(sample ?? null))
+      throw Error("Conflicting observation");
+    verdict ??= complete(arrival, ticks, sample);
     return structuredClone(verdict);
   }
   return {
@@ -186,9 +276,13 @@ export async function openOrders(board: Board, scope: Scope, receiver?: Receiver
     prepare,
     lock,
     reveal,
+    stageField,
+    beginMake,
     finish,
     publicState: () => ({
       revision: identity,
+      departure,
+      readyAt,
       inputEnd,
       deadline,
       defaults: structuredClone(defaults),
