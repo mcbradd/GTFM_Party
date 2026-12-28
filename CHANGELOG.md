@@ -2,10 +2,14 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+633.1** · [0eea7ae](https://github.com/mcbradd/GTFM_Party/commit/0eea7ae1cf08db1bc5ef4069be9b55c93ef7b826) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52352131973) · Built 2026-12-28T17:54:29.124Z
+Verified **v0.1.2+634.1** · [7639696](https://github.com/mcbradd/GTFM_Party/commit/763969609d6311cbb9d0b63b5a4866fac923750d) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52358223113) · Built 2026-12-28T18:29:07.458Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-28 | [7639696](https://github.com/mcbradd/GTFM_Party/commit/763969609d6311cbb9d0b63b5a4866fac923750d) | Return declined codes for one correction and enable the Quick controller keypad (&#35;3 H06) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [3dca1ce](https://github.com/mcbradd/GTFM_Party/commit/3dca1cebaaf0a8989cb23e225347d016357130ae) | Exercise controller correction and both declined invitation paths (&#35;3 H06) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [4feb392](https://github.com/mcbradd/GTFM_Party/commit/4feb39273b86d692f7dea98ae1a0f514af095d30) | Show the two-stop Estuary trial and route typed invitations by explicit mode (&#35;3 H02 H06) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [6d58766](https://github.com/mcbradd/GTFM_Party/commit/6d587660055ea3177d144a300effc22b96729b23) | Require six seats to find and join the board from the game menu (&#35;3 H02 H06) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [0eea7ae](https://github.com/mcbradd/GTFM_Party/commit/0eea7ae1cf08db1bc5ef4069be9b55c93ef7b826) | Document the Estuary trial and retain confirmed scores when the host exits (&#35;3 G39) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [11fe61e](https://github.com/mcbradd/GTFM_Party/commit/11fe61edc203615d686066fd0310ac3a0ff5ab8c) | Reject countdown taps and prove guest editing and divergent replay handling (&#35;3 G39) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [70b418c](https://github.com/mcbradd/GTFM_Party/commit/70b418c0ad6c72f62c8bff5184647184c0dc7284) | Verify every live movement, preserve short inputs and shared deck visibility (&#35;3 G39) | [@mcbradd](https://github.com/mcbradd) | +1 |
