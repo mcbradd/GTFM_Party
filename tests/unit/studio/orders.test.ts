@@ -271,3 +271,59 @@ test("G29i a winning offshore print teaches rivals across maker turns", async ()
     table.dispose();
   }
 });
+
+test("G29j rivals share a two-spring Run route without taking the buyer's stamps", async () => {
+  const seat = 2;
+  const table = quickOrders(stage, 0, [seat], start);
+  let coast = false;
+  let released = false;
+  const contacts = seats.map(() => new Set<number>());
+  try {
+    for (let seq = 1; seq <= 4800 && table.cursor().phase !== "result"; seq++) {
+      const { phase, tick } = table.cursor();
+      if (phase === "run") {
+        const frame = table.frame();
+        const run = table.read().run;
+        assert(frame && run);
+        const r = run.riders[seat];
+        for (const i of seats) {
+          const rider = run.riders[i];
+          if (rider.vy > 14) for (const h of rider.hits) if (h.id >= 10) contacts[i].add(h.id);
+        }
+        if (r.x >= 47.5 && r.y > 27) coast = true;
+        if (coast && r.vy < 0 && r.y <= 29.05) released = true;
+        const input = run.remaining
+          ? neutral
+          : { ...ferryRoute(r, false), jump: r.y >= 24 && r.vx > 0 && r.x >= 42.8 && r.x < 44.45 };
+        if (coast && !released) input.axis = 0;
+        const action =
+          run.tick === 448
+            ? { ...stamp, x: 45.5 * 1024 }
+            : run.tick === 493
+              ? { ...stamp, x: 48 * 1024, y: 26.5 * 1024 }
+              : undefined;
+        assert.equal(
+          table.submit(
+            frame,
+            { seat, seq, tick, input, action },
+            frame.startMs + (tick * 1000) / 60,
+          ),
+          "pending",
+        );
+      }
+      assert(await table.advance(table.due()));
+    }
+    const run = table.read().run;
+    assert(run?.receipt?.ticks.every((t) => t !== null));
+    assert.equal(run.seats[seat].spent, 2);
+    assert.equal(contacts[seat].size, 2);
+    const rival = seats.find(
+      (i) => i !== seat && contacts[i].size === 2 && run.seats[i].spent === 0,
+    );
+    assert(rival !== undefined);
+    assert.deepEqual(contacts[rival], contacts[seat]);
+    assert.equal(run.ticks[rival], run.ticks[seat]);
+  } finally {
+    table.dispose();
+  }
+});

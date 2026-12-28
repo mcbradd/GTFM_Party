@@ -2,6 +2,10 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • G29j share the early takeoff
+
+Integration on release/studio-unification owns src/games/edition/maker/cpu.ts and tests/unit/studio/orders.test.ts. On 0eef577c a fixed jump and Run purchases at 448 and 493 won ten of twelve matches across the six seats on profiles 0 and 2. Let rivals spot a public early takeoff and coast onto the next landing using ordinary inputs. Preserve the maker's placed route, the retreat, stamp ownership, simultaneous claims and independent six-seat scoring.
+
 ## Issue 3 • G29i contest a repeated last-tick spring
 
 Integration on release/studio-unification owns cpu.ts and orders.ts in src/games/edition/maker and their makerCpu and orders tests. On a46ea027 the sixth racer wins five of six Quick profiles with the same jump and tick 538 spring. After a winning offshore purchase, let rival printers spend an available stamp if the alternate route is still missing. Keep the maker opening, real support, shared access, simultaneous admission and individual scoring.
