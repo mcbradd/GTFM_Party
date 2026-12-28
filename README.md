@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+615.1** · [3ca5cf5](https://github.com/mcbradd/GTFM_Party/commit/3ca5cf54618505b1d6a9dcee5151c54e84024b1e) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52262313011) · Built 2026-12-28T09:05:09.336Z
+Verified **v0.1.2+616.1** · [a1c35b5](https://github.com/mcbradd/GTFM_Party/commit/a1c35b53e20ddbd485e9594699bebef53c24b77b) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52267514138) · Built 2026-12-28T09:37:01.449Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-28 | [a1c35b5](https://github.com/mcbradd/GTFM_Party/commit/a1c35b53e20ddbd485e9594699bebef53c24b77b) | Show unused tools, verify rival activations across the rotation and preserve steering (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [92b7e6f](https://github.com/mcbradd/GTFM_Party/commit/92b7e6f7f2691ad28c6c337a8371efc1461688c7) | Keep six maker turns playable with distinct one-use tools and shared first-contact resolution (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [c665cc2](https://github.com/mcbradd/GTFM_Party/commit/c665cc20233ccdaa30cfe932264d8fe89d2a1e66) | Reproduce loss of five maker turns after a single spring (&#35;3 G30) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [3ca5cf5](https://github.com/mcbradd/GTFM_Party/commit/3ca5cf54618505b1d6a9dcee5151c54e84024b1e) | Bury contact edges below continuous valley floors and test both approaches (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [7c1e115](https://github.com/mcbradd/GTFM_Party/commit/7c1e11527c3afedb9d65ef7cdeebb5cba871a4f1) | Join convex slopes without buried collision walls on the way to the cliff (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-28 | [1c23cf2](https://github.com/mcbradd/GTFM_Party/commit/1c23cf295482f8a071d0c8afd6676e36780855f6) | Keep held bell input from spending flight and verify real wall approach (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-28 | [45a492a](https://github.com/mcbradd/GTFM_Party/commit/45a492ab928cd6d8d1cf38910e1ae4f43d2af5e2) | Spend item classes once across six racers and preserve a single-flight route (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-28 | [180b695](https://github.com/mcbradd/GTFM_Party/commit/180b6955e9f8904d263f543d1135d3f3b45b8cc7) | Require match-wide class exhaustion for simultaneous contacts and later turns (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
