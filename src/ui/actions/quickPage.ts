@@ -229,6 +229,7 @@ export function quickPage(root: HTMLElement, options: Options) {
       editor?.update(
         {
           ...view.sheet,
+          consumed: view.proof?.consumed,
           uses: view.uses,
           tick: view.tick,
           pending: pending || view.sheet.pending,

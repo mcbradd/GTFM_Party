@@ -21,7 +21,7 @@ const channel=new BroadcastChannel("editor-fixture");
 let tick=0;
 const stage=await pinFerry();
 const turn=makeTurn(0,0,ferryPrint(stage),{proof:true});
-const sheet=()=>({...turn.read(),tick});
+const sheet=()=>({...turn.read(),tick,uses:{}});
 const editor=ferryEditor(document.querySelector("main"),{local,stage,style:local%2?"Chibinauts":"GTFM_Party",submit(action){
   if(local)throw Error("draft left its device");
   const result=turn.request(local,tick,1000*tick/60,action);
@@ -76,7 +76,7 @@ try {
   const count = async (n) =>
     Promise.all(
       pages.map((p) =>
-        expect(p.locator(".ferryBank")).toHaveText(n === 6 ? "1 spring" : "Spring placed"),
+        expect(p.locator(".ferryBank")).toHaveText(n === 6 ? "6 left" : "Spring placed"),
       ),
     );
   await count(6);
@@ -130,11 +130,19 @@ try {
   }
   await action(host, "Undo").click();
   await count(6);
-  for (let i = 0; i < 6; i++) {
-    if (i > 0) await action(host, "Back to start").click();
+  const options = ["fan", "drill", "anchor", "boots", "glider", "spring"];
+  for (const tool of options) {
+    await host.getByLabel("Choose a tool").selectOption(tool);
+    await expect(word(host)).toHaveValue(tool);
     await action(host, "Suggested spot").click();
     await action(host, "Print").click();
-    await count(5 - i);
+    for (const peer of pages)
+      await expect(peer.locator(".ferryLog")).toHaveText("P1 · " + tool + " · 1 placed");
+    await expect(action(host, "Print")).toBeDisabled();
+    if (tool !== "spring") {
+      await action(host, "Undo").click();
+      await count(6);
+    }
   }
   await expect(action(host, "Print")).toBeDisabled();
   for (const [i, p] of others.entries()) await expect(word(p)).toHaveValue(`private ${i}`);

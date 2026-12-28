@@ -31,7 +31,7 @@ window.mount=async (seat,mirrored)=>{
   ui=quickPage(document.querySelector("main"),{stage,local,
     style:mirrored?"Chibinauts":"GTFM_Party",
     submit:r=>actions.push(r),leave:()=>actions.push("leave"),rematch:()=>{}});
-  state={match:1,contest:0,phase:"count",tick:0,run:{tick:0,remaining:90,
+  state={uses:{},match:1,contest:0,phase:"count",tick:0,run:{tick:0,remaining:90,
     riders:seats.map(()=>startTravel(stage.from)),edits:[],finished:seats.map(()=>false),seats:seats.map(()=>({spent:0}))}};
   ui.update(state);
 };

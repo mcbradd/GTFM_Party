@@ -22,7 +22,7 @@ type Move = { input: TravelInput; action?: RunAction };
 // Pilot only. The publicly visible upper quay and the end of the middle
 // deck define the two lines. No hidden crossing trace or future simulator.
 const lip = ferry.decks[0].x + ferry.decks[0].width / 2;
-// Every accepted Pin Ferry stamp is a spring, regardless of its typed alias.
+// Offshore positions inform the spring route planner.
 export const offshoreSpring = (stamp: Stamp) => stamp.x / 1024 > lip + 1;
 const farEdge = ferry.decks[1].x + ferry.decks[1].width / 2;
 const spring = (x: number, y: number): Stamp => ({
@@ -33,12 +33,12 @@ const spring = (x: number, y: number): Stamp => ({
 });
 const main = (x = lip - 1) => spring(x, 25.5);
 const plans = [
-  { second: [50, 28], lead: 2.55, print: 0 },
-  { second: [53, 29], lead: 2.7, print: 4.2 },
-  { second: [52, 29], lead: 2.4, print: 3.8 },
-  { second: [49, 28], lead: 0, print: 0 },
-  { second: [56, 28], lead: 2.85, print: 3.4 },
-  { second: [55, 30], lead: 2.55, print: 0 },
+  { lead: 2.55, print: 0 },
+  { lead: 2.7, print: 4.2 },
+  { lead: 2.4, print: 3.8 },
+  { lead: 0, print: 0 },
+  { lead: 2.85, print: 3.4 },
+  { lead: 2.55, print: 0 },
 ];
 const valid = (index: number) => Number.isInteger(index) && index >= 0 && index < 6;
 
@@ -73,26 +73,16 @@ export function cpuMake(
     return sheet.proof ? "aim" : main(suggestedX);
   const first = sheet.edits[0]?.body;
   if (!first || first.x !== suggestedX || first.y !== 25.5) return;
-  if (sheet.revision === 1 && sheet.edits.length === 1 && tick >= 144 && tick <= 228) {
-    if (sheet.proof) return "aim";
-    if (tick >= 204) {
-      const [x, y] = plans[style].second;
-      return spring(x, y);
-    }
-  }
-  // At this point the rehearsal should have cleared the switchback.
-  // Only undo the trial pad after watching the same published revision.
+  // Only undo a failed rehearsal from the current revision.
   if (
-    sheet.revision === 2 &&
-    sheet.edits.length === 2 &&
+    sheet.revision === 1 &&
+    sheet.edits.length === 1 &&
     sheet.proof &&
     proof?.revision === sheet.revision &&
-    proof.tick >= 640
-  ) {
-    const [x, y] = plans[style].second;
-    const pad = sheet.edits[1].body;
-    if (pad.x === x && pad.y === y && proof.riders[seat].x <= farEdge) return "undo";
-  }
+    proof.tick >= 640 &&
+    proof.riders[seat].x <= farEdge
+  )
+    return "undo";
 }
 
 const roadMark = lip - 5.4;

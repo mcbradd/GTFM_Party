@@ -186,7 +186,7 @@ export function makerEntry(
     const cue = finished
       ? "Final standings"
       : !brief
-        ? "Spring pilot · Each maker places springs on Pin Ferry."
+        ? "Pin Ferry · Six turns, six one-use tools."
         : local === null
           ? "Follow all six racers without playing."
           : local === maker
@@ -203,8 +203,8 @@ export function makerEntry(
       <div class="makerBody">
         <div class="makerRules">
           <h3>How to play</h3>
-          <p><b>Make · 36 s</b> Type <b>spring</b> and choose where it lands. You get six edits. Test, undo or start early. The other five can draft privately.</p>
-          <p><b>Race · 40 s</b> After a 1.5 s countdown, all six start together. Each racer gets three stamps for springs or removals.</p>
+          <p><b>Make · 36 s</b> Pick a tool or type its name. Aim, print, test or undo. Choose Go to start early. The other five can draft privately.</p>
+          <p><b>Race · 40 s</b> All six start together. The first landing spends that class for everyone. Each racer has three stamps to place or lift an unused tool.</p>
           <p>After six turns, the highest total wins. Tied leaders share first.</p>
         </div>
         <div class="makerScore">

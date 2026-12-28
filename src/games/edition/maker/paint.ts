@@ -12,6 +12,7 @@ import { drawGoal, drawMachine, drawPlatform, drawSky } from "../../../chibinaut
 import { courier, pressColors } from "../couriers.ts";
 import type { Point } from "../matter/solver.ts";
 import type { FerryPrint, ferry } from "./opening.ts";
+import { toolFor } from "./tools.ts";
 
 type Racer = Point & { vx?: number; vy?: number };
 export type FerryView = {
@@ -211,7 +212,16 @@ function road(c: Canvas, cam: Camera, view: FerryView) {
   c.restore();
 }
 
-function spring(c: Canvas, cam: Camera, print: FerryPrint) {
+const toolIcons = {
+  spring: ["#ff543c", "M-10 1L10 5L-10 9H10 M-8 -11L0 -19L8 -11"],
+  fan: ["#59d7c9", "M-15 -9H12 M-10 -15H2 M5 -16L13 -9L5 -3"],
+  glider: ["#96e5f5", "M-15 -10Q0 -27 15 -10L0 -6Z M0 -6V0"],
+  drill: ["#ffc65c", "M-10 -18H10L0 -4Z M-8 -12L7 -15 M-5 -7L5 -10"],
+  boots: ["#fd99ac", "M-8 -19H1L2 -11L11 -8V-5H-8Z M-15 -14H-10"],
+  anchor: ["#b4b1ff", "M0 -21V-5 M-6 -16H6 M-12 -11Q0 2 12 -11"],
+} as const;
+function toolMarker(c: Canvas, cam: Camera, print: FerryPrint) {
+  const [fill, icon] = toolIcons[toolFor(print.stamp.phrase) ?? "spring"];
   const p = cam.project(print.body),
     w = print.body.width * cam.scale;
   const { path, rect } = brush(c);
@@ -222,10 +232,9 @@ function spring(c: Canvas, cam: Camera, print: FerryPrint) {
     [ink, 7],
     ["#ffce58", 3],
   ] as const) {
-    path("M-10 1L10 5L-10 9H10", "", color, weight);
-    path("M-8 -11L0 -19L8 -11", "", color, weight);
+    path(icon, "", color, weight);
   }
-  rect(-20, -3, 40, 6, "#ff543c", 2, ink, 2);
+  rect(-20, -3, 40, 6, fill, 2, ink, 2);
   rect(-16, -2, 27, 1.5, paper);
   c.restore();
 }
@@ -516,7 +525,7 @@ export function paintFerry(canvas: HTMLCanvasElement, view: FerryView) {
   }
   if (view.run) fender(c, cam, view);
   if (view.run && view.aim) aimMark(c, cam.project(view.aim), cam.scale, true);
-  for (const print of view.edits) spring(c, cam, print);
+  for (const print of view.edits) toolMarker(c, cam, print);
   crew(c, cam, view, riders, w, h);
   // A minimum-size portrait can span the entire guard in the proof overview.
   if (!view.run) fender(c, cam, view);

@@ -57,6 +57,7 @@ const reasons: Record<string, string> = {
   "short warning": "Leave rivals time to move",
   "Try spring": "Try spring",
   busy: "Wait for the last print",
+  "Tool already placed": "Tool already placed",
   "Spring already placed": "Spring already placed",
   "Spring already used this match": "Spring already used this match",
   cooldown: "Wait for the stamp to refill",
@@ -279,6 +280,7 @@ export function quickRun(root: HTMLElement, options: Options) {
     if (busy() || composing || local === null || !page) return;
     if (kind === "print" && page.edits.length) {
       notice = "Tool already placed";
+      refresh();
       return;
     }
     const spent = spentReason(input.value, page.uses);
@@ -549,7 +551,7 @@ export function quickRun(root: HTMLElement, options: Options) {
       const at = target();
       aim({ x: at.x + intent.aim.x, y: at.y + intent.aim.y });
     }
-    if (intent.action === "focus") {
+    if (!input.disabled && intent.action === "focus") {
       writing = true;
       pad.reset();
       input.focus({ preventScroll: true });
@@ -576,8 +578,16 @@ export function quickRun(root: HTMLElement, options: Options) {
       if (disposed) return;
       const was = playable();
       if (next.pending || next.spent !== page?.spent || next.refusal) sent = false;
-      if (next.refusal) notice = refusalNotice(next.refusal, local);
+      if (next.refusal)
+        notice =
+          next.refusal === "Try spring"
+            ? "Try " + remainingTools(next.uses)[0]
+            : refusalNotice(next.refusal, local);
       else if (next.spent !== page?.spent && page) notice = "Accepted";
+      if (next.activation && writing) {
+        clearPad();
+        canvas.focus({ preventScroll: true });
+      }
       page = { ...next };
       if (was !== playable()) reset();
       refresh();

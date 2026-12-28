@@ -101,6 +101,7 @@ async function session(players, code, build, match) {
   trace("session", { match, code, build, seeds });
   return seeds[0];
 }
+const toolOrder = ["spring", "fan", "glider", "drill", "boots", "anchor"];
 async function opening(maker) {
   await all(async (page, seat) => {
     await page.locator(".ferryMake").waitFor();
@@ -110,26 +111,35 @@ async function opening(maker) {
     await expect(page.locator(".ferryMake h2")).toHaveText(
       seat === maker ? "Your turn to make" : `P${maker + 1} is making`,
     );
-    await expect(page.locator(".ferryBank")).toHaveText(maker ? "Spring spent" : "1 spring");
+    await expect(page.locator(".ferryBank")).toHaveText(6 - maker + " left");
     await expect(button(page, "Go")).toHaveCount(seat === maker ? 1 : 0);
   });
 }
 async function make(maker) {
   await opening(maker);
   const page = peers[maker];
-  if (maker) {
-    await expect(page.getByRole("textbox", { name: "Your word" })).toBeDisabled();
-    await button(page, "Go").click();
-    return "go";
-  }
-  const phrase = ["spring", "trampoline", "springboard"][maker % 3];
+  const phrase = toolOrder[maker];
   const word = page.getByRole("textbox", { name: "Your word" });
+  const picker = page.getByLabel("Choose a tool");
+  for (const name of toolOrder.slice(0, maker))
+    assert(await picker.locator('option[value="' + name + '"]').evaluate((o) => o.disabled));
+  if (maker) {
+    await word.fill("trampoline");
+    await word.press("Enter");
+    await expect(page.locator(".ferryMake [role=status]")).toContainText(
+      "Spring already used this match",
+    );
+  }
+  await picker.selectOption(phrase);
+  await expect(word).toHaveValue(phrase);
   await word.fill(phrase);
   await word.press("Enter");
   trace("print", { maker, phrase });
   await all(async (p) => {
     await expect(p.locator(".ferryPhase")).toHaveText("Proof");
-    await expect(p.locator(".ferryBank")).toHaveText("Spring placed");
+    await expect(p.locator(".ferryBank")).toHaveText(
+      phrase[0].toUpperCase() + phrase.slice(1) + " placed",
+    );
     await expect(p.locator(".ferryLog")).toHaveText(`P${maker + 1} · ${phrase} · 1 placed`);
   });
   await shot(page, maker, "proof");
@@ -195,6 +205,11 @@ async function probeWall(page, seat) {
   return wallSample(action, samples);
 }
 
+// Alternate maker and rival pickups. Every seat gets a distinct tool once.
+function collector(maker) {
+  return maker % 2 ? (maker + 2) % 6 : maker;
+}
+
 async function run(page, seat, maker, wall = false) {
   const count = page.locator(".quickCount");
   await expect(count).toBeVisible({ timeout: 7000 });
@@ -214,13 +229,17 @@ async function run(page, seat, maker, wall = false) {
     turn = null,
     drop = null;
   let probe;
-  if (maker === 0 && maker === seat && !wall) {
-    // The view trails live input by the 12 tick admission window.
+  if (collector(maker) === seat && !wall) {
     jump = await pose(page, 44.75);
     await key("down", "ArrowUp");
-    peak = await pose(page, 47, 28);
+    if (!maker) peak = await pose(page, 47, 28);
+    await expect(page.locator(".quickBank")).toHaveText(
+      "P" + (seat + 1) + " used " + toolOrder[maker],
+      { timeout: 6000 },
+    );
     await key("up", "ArrowUp");
-  } else {
+  }
+  if (wall || collector(maker) !== seat || maker >= 4) {
     // Follow the visible switchback using this seat's own camera.
     turn = await pose(page, 50, 0, 17);
     assert(turn.x < 56 && turn.y > 16);
@@ -232,7 +251,8 @@ async function run(page, seat, maker, wall = false) {
     await key("up", "ArrowLeft");
     await key("down", "ArrowRight");
   }
-  const finish = await pose(page, 90);
+  // A gliding racer can still be airborne at x = 90. Observe the landing.
+  const finish = await pose(page, 90, 0, 4.99);
   assert(finish.y < 5);
   const record = { seat, start, press, jump, peak, turn, drop, probe, finish, delayMs: 0 };
   trace("nearFlag", { maker, ...record });
@@ -290,7 +310,9 @@ async function disputedPrint(players, code, build, seed) {
   await all((page) => page.keyboard.press("Enter"));
   const claims = await all(async (page, seat) => {
     const status = page.locator(".quickDock [role=status]");
-    await expect(status).toHaveText(/^(Accepted|Occupied|Taken|P[1-6] claimed)/);
+    await expect(status).toHaveText(
+      /^(Accepted|Occupied|Taken|(?:Spring|Tool) already placed|P[1-6] claimed)/,
+    );
     const text = await status.innerText();
     const balance = await page.locator(".quickBank").innerText();
     await expect(page.getByRole("textbox", { name: "Your word" })).toHaveValue(phrases[seat % 3]);
@@ -304,7 +326,7 @@ async function disputedPrint(players, code, build, seed) {
   assert.match(paid[0].text, /^Accepted/);
   const lost = claims.filter((c) => c.seat !== paid[0].seat);
   assert(lost.every((c) => c.balance === "3/3 stamps"));
-  const tied = lost.filter((c) => !c.text.startsWith("Occupied"));
+  const tied = lost.filter((c) => !/^(Occupied|(?:Spring|Tool) already placed)/.test(c.text));
   assert(tied.length > 0, "No same-tick loss observed");
   for (const row of tied) assert.equal(row.text, `P${paid[0].seat + 1} claimed it · Stamp kept`);
   assert.equal(await session(players, code, build, 1), seed);
@@ -380,14 +402,20 @@ async function play(browser) {
     });
     const result = scoreTurn(maker, totals, scores);
     assert(!result.ticks.includes(null), "All six humans must finish");
-    if (maker) assert(controls.every((c) => c.turn && c.drop && !c.peak));
+    const user = collector(maker);
+    assert(controls.every((c, i) => (i === user ? c.jump : c.turn && c.drop && !c.peak)));
+    if (maker)
+      assert(
+        result.ticks.every((tick, i) => i === user || tick > result.ticks[user]),
+        "Each tool must beat the road",
+      );
     else
       assert(
         result.ticks.every((tick, i) => i === maker || tick - result.ticks[maker] > 120),
         "A spring crossing must beat every switchback by at least two seconds",
       );
     assert.equal(await session(players, code, build, 1), seed);
-    const record = { maker, phrase, controls, scores, ...result };
+    const record = { maker, phrase, user, controls, scores, ...result };
     trace("turn", record);
     console.log("Crossings", result.ticks, "points", result.points);
     rounds.push(record);
@@ -432,7 +460,7 @@ async function play(browser) {
   await word.press("Enter");
   await expect(peers[0].locator(".ferryTray [role=status]")).toContainText("That spot is taken");
   await all(async (page) => {
-    await expect(page.locator(".ferryBank")).toHaveText("1 spring");
+    await expect(page.locator(".ferryBank")).toHaveText("6 left");
   });
   rematch.blocked = { x: 53, y: 26.5 };
   await button(peers[0], "Suggested spot").click();

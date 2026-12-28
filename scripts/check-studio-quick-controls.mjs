@@ -31,7 +31,7 @@ window.mount=(local,remaining=0)=>{
     style:local%2?"Chibinauts":"GTFM_Party",draft:"private "+local,
     submit:request=>window.actions.push(request)});
   view={tick:0,remaining,riders:motions.map(()=>startTravel(stage.from)),
-    edits:[],finished:false,spent:0,pending:false,cooldown:0};
+    edits:[],uses:{},finished:false,spent:0,pending:false,cooldown:0};
   controls.update(view);
 };
 window.update=patch=>{Object.assign(view,patch);controls.update(view)};
@@ -274,6 +274,17 @@ try {
     await press(2);
     assert.equal((await actions()).length, 1);
     await press();
+    await press(3);
+    await expect(page.locator("#wheel")).toBeVisible();
+    await update({ activation: { tool: "spring", seat: 0 }, uses: { spring: 0 } });
+    await expect(page.locator("#wheel")).toBeHidden();
+    await expect(field).toBeDisabled();
+    await press();
+    await press(3);
+    await expect(page.locator("#wheel")).toBeHidden();
+    await press();
+    assert.equal((await press(15)).axis, 1);
+    await expect(field).toHaveValue("spring");
   }
   await page.evaluate(() => window.mount(null));
   await expect(field).toHaveCount(0);

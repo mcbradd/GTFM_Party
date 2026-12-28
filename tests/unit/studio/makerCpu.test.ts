@@ -74,16 +74,20 @@ async function make(maker: number, seed: number) {
   }
 }
 
-test("G26 maker reads current public Proof, undoes a failed line, keeps a working second pad and honors the original clock", async () => {
+test("G26 maker keeps one working launch, rejects stale proof and honors the original clock", async () => {
   const first = await make(0, 0);
   const second = await make(0, 1);
-  assert.deepEqual(first.events, ["accepted", "aim", "accepted", "undone", "go"]);
-  assert.deepEqual(second.events, ["accepted", "aim", "accepted", "go"]);
+  assert.deepEqual(first.events, ["accepted", "go"]);
+  assert.deepEqual(second.events, ["accepted", "go"]);
   assert.deepEqual(
     first.sheet.edits.map((e) => e.stamp),
     [spring],
   );
-  assert.equal(second.sheet.edits.length, 2);
+  assert.equal(second.sheet.edits.length, 1);
+  const draftSheet = { ...second.sheet, revision: 1, closed: false, pending: false, proof: true };
+  const failed = { revision: 1, tick: 650, riders: seats.map(() => ({ x: 45, y: 16 })) };
+  assert.equal(cpuMake(0, 768, draftSheet, failed), "undo");
+  assert.equal(cpuMake(0, 768, draftSheet, { ...failed, revision: 0 }), undefined);
   const reassigned = await make(5, 1);
   assert.deepEqual(reassigned.events, first.events);
   assert.deepEqual(reassigned.sheet.edits, first.sheet.edits);

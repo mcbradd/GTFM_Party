@@ -6,7 +6,7 @@ import { ferryForMatch, ferryPrint, type pinFerry } from "./opening.ts";
 import { ferryProof } from "./proof.ts";
 import { ferryRun } from "./run.ts";
 import type { RunAction } from "./stampBank.ts";
-import { spentReason, type ToolUses } from "./tools.ts";
+import { spentReason, type ToolUses, toolFor } from "./tools.ts";
 
 export type FrameCommand = {
   seat: number;
@@ -78,7 +78,11 @@ export function quickRotation(base: Awaited<ReturnType<typeof pinFerry>>, firstM
       0,
       (stamp, edits) =>
         spentReason(stamp.phrase, uses) ??
-        (edits.length ? "Spring already placed" : inspect(stamp, edits)),
+        (edits.length
+          ? toolFor(edits[0].stamp.phrase) === "spring"
+            ? "Spring already placed"
+            : "Tool already placed"
+          : inspect(stamp, edits)),
       { proof: true },
     );
   };

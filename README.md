@@ -11,7 +11,18 @@
 
 **[Play GTFM_Party online](https://mcbradd.github.io/GTFM_Party/)** — Start here for the current six-player proof of concept. Race across a changing landscape with five rivals. Type what you need to get over the hill, across the lake and up the cliff. Choose **Demo** to watch or **Solo** to race five CPU players.
 
-**[Make & Race](https://mcbradd.github.io/GTFM_Party/?quick=1)** — On Pin Ferry, type `spring` and jump onto it from the side. **Only the first landing launches a racer.** That spends the spring for everyone through all six maker turns. Trampoline and springboard count as the same class. If you miss it, run left on the middle deck, drop off the end and head right to the flag. A rematch restores the spring. This pilot has one class, so choose **Go** to race the road once it’s spent.
+**[Make & Race](https://mcbradd.github.io/GTFM_Party/?quick=1)** — Take turns setting up a shortcut on Pin Ferry. Choose an unused tool, aim and **Print**. Try it in **Proof**, change it with **Undo** or choose **Go**. Jump from the deck onto the tool before your rivals do. One landing spends that class for everyone across all six turns. Ties start with the maker and proceed in seat order. A rematch restores all six classes.
+
+| Tool | What the first racer gets |
+| --- | --- |
+| Spring | A high bounce over the post |
+| Fan | A gust to the right |
+| Glider | A slower descent until landing |
+| Drill | A drop through the middle deck |
+| Boots | Seven seconds of faster ground movement |
+| Anchor | Faster falls for two drops |
+
+Missed the tool? Run left on the middle deck, drop off its end and head right to the flag. The Post Road always stays open. This pilot has one active print and one activation per turn. Lifting an unused print frees the spot. Trampoline and springboard spend the same class as spring.
 
 Each finisher earns one point per rival beaten. The maker earns one extra point for finishing or loses five for missing. Choose **Host**, **Solo with five CPUs**, **Join** or **Watch** inside Make & Race.
 

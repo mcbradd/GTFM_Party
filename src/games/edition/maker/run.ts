@@ -19,7 +19,7 @@ export async function ferryRun(
     sheet.edits.length > 1 ||
     (sheet.edits.length && spentReason(sheet.edits[0].stamp.phrase, uses))
   )
-    throw new RangeError("Unavailable opening spring");
+    throw new RangeError("Unavailable opening tool");
   const start = ferryStart(sheet);
   const bank = ferryPlacement(stage, sheet, contest, true);
   let field = await ferryWorld(bank.read().edits, stage.decks);
@@ -54,7 +54,7 @@ export async function ferryRun(
     },
     request(seat: number, seq: number, action: RunAction) {
       if (remaining || closed() || busy || finished[seat]) return "closed";
-      if (action && "phrase" in action) {
+      if (action && typeof action === "object" && "phrase" in action) {
         const reason = spentReason(action.phrase, uses);
         if (reason) return reason;
       }

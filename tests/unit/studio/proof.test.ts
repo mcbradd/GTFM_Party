@@ -98,3 +98,29 @@ test("G19 public ferry proof can cross with the spring but cannot alter the open
   }
   assert.throws(() => proof.step());
 });
+
+test("G30 Proof follows the placed fan, consumes it on contact and keeps the opening intact", async () => {
+  const stage = await pinFerry();
+  const stamp = { ...spring, phrase: "fan", x: 46 * 1024 };
+  const body = ferryPrint(stage)(stamp, []);
+  if (typeof body === "string") assert.fail(body);
+  const sheet = { maker: 3, revision: 1, edits: [{ stamp, body }] };
+  const original = structuredClone(sheet);
+  const proof = await ferryProof(sheet);
+  try {
+    assert(!proof.read().consumed);
+    let gusts = 0;
+    for (let tick = 0; tick < 740; tick++) {
+      const frame = proof.step();
+      if (frame.riders[3].vx === 20) gusts++;
+      assert.equal(frame.consumed, gusts > 0);
+    }
+    assert.equal(gusts, 1);
+    // Too far back to clear the post. The preview must show the detour.
+    const rider = proof.read().riders[3];
+    assert(rider.x < 43 && rider.vx < 0 && rider.support?.id === 2);
+    assert.deepEqual(sheet, original);
+  } finally {
+    proof.dispose();
+  }
+});

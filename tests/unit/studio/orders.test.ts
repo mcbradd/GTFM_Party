@@ -123,7 +123,7 @@ test("G29a a prepared spring cannot be duplicated or rearmed by a driver change"
   }
 });
 
-test("G29b CPU makers use Go after the first launch and finish by road", async () => {
+test("G29b all CPU makers use a distinct tool with an open road", async () => {
   const table = quickOrders(stage, 0, [], start);
   const plans = seats.map(() => [] as string[]);
   const winners = new Set<string>();
@@ -161,8 +161,16 @@ test("G29b CPU makers use Go after the first launch and finish by road", async (
         if (!road && back && pads.size >= 2) winners.add("recovery");
       });
     }
-    assert.equal(new Set(plans.map((p) => p.join("|"))).size, 2);
-    assert.equal(plans.filter((p) => p.join() === "go").length, 5);
+    assert.equal(new Set(plans.map((p) => p.join("|"))).size, 6);
+    assert.deepEqual(Object.keys(table.read().uses).sort(), [
+      "anchor",
+      "boots",
+      "drill",
+      "fan",
+      "glider",
+      "spring",
+    ]);
+    assert(plans.every((p) => p.length === 2 && p[1] === "go"));
     assert.deepEqual(winners, new Set(["road", "launch"]));
   } finally {
     table.dispose();
@@ -218,7 +226,11 @@ test("G29i a late alias cannot restore an exhausted spring in later turns", asyn
     assert.equal(receipts.length, 6);
     assert.notEqual(table.read().springUser, undefined);
     for (const r of receipts.slice(1)) {
-      assert(r.ticks.every((t) => t !== null && t >= 1685));
+      assert(r.ticks.every((t) => t !== null));
+      assert(
+        r.ticks.filter((t) => t !== null && t < 1685).length <= 1,
+        "Only one racer may spend the tool",
+      );
       assert.equal(r.points[seat], Number(r.maker === seat));
     }
     const scores = seats.map((i) => receipts.reduce((sum, r) => sum + r.points[i], 0));
@@ -395,7 +407,13 @@ test("G29k a winning early takeoff cannot be copied until a rematch", async () =
     assert.equal(receipts.length, 6);
     assert.equal(table.read().springUser, 0);
     assert.equal(contested.size, 0);
-    for (const r of receipts.slice(1)) assert(r.ticks.every((t) => t !== null && t >= 1685));
+    for (const r of receipts.slice(1)) {
+      assert(r.ticks.every((t) => t !== null));
+      assert(
+        r.ticks.filter((t) => t !== null && t < 1685).length <= 1,
+        "Only one racer may spend the tool",
+      );
+    }
     assert(table.rematch(start + 1_000_000));
     const frame = table.frame();
     assert(frame);

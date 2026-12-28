@@ -5,6 +5,7 @@ import { resolveClaims } from "../online/claims.ts";
 import { planEscape } from "../online/safety.ts";
 import { type FerryPrint, ferryPrint, ferryStep, type pinFerry } from "./opening.ts";
 import { type StampRefusal, type StampRequest, stampBank } from "./stampBank.ts";
+import { toolFor } from "./tools.ts";
 
 export type RunPrint = StampRequest & { id: number; body?: Box };
 export type RunResult = { accepted: RunPrint[]; refused: StampRefusal[] };
@@ -170,8 +171,11 @@ export function ferryPlacement(
           return "occupied";
         resources.push(`body:${body.id}`);
       } else {
-        if (unique && edits.length) return "Spring already placed";
-        if (unique) resources.push("class:spring");
+        if (unique && edits.length)
+          return toolFor(edits[0].stamp.phrase) === "spring"
+            ? "Spring already placed"
+            : "Tool already placed";
+        if (unique) resources.push("ferry:tool");
         const b = inspect(action, edits);
         if (typeof b === "string") return b;
         if (Math.max(b.width, b.height) > 4) return "extent";

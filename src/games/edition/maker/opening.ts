@@ -57,7 +57,7 @@ export function ferryPrint(stage: typeof ferry & { trace: Point[] }) {
   const check = checkOpening(stage);
   return (stamp: Stamp, edits: readonly FerryPrint[]) => {
     if (!toolFor(stamp.phrase)) return "Try spring";
-    if (stamp.turn !== 0) return "Keep the spring level";
+    if (stamp.turn !== 0) return "Keep the tool level";
     const b = {
       id: 10 + edits.length,
       x: stamp.x / 1024,
@@ -172,7 +172,7 @@ export function ferryEffects(uses: ToolUses, contest: number) {
         () => contacts.push(seat),
         tool === "boots" && elapsed <= 420,
       );
-      if (tool && !prev.support && next.support) drops++;
+      if (tool && tool !== "drill" && !prev.support && next.support) drops++;
       if (tool === "drill" && next.y < 14.35) drops = 1;
       return next;
     },

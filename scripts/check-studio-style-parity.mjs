@@ -43,6 +43,7 @@ function verifyQuick(room) {
   assert.equal(room.rounds.length, 6);
   for (const [maker, round] of room.rounds.entries()) {
     assert.equal(round.maker, maker);
+    assert.equal(round.user, maker % 2 ? (maker + 2) % 6 : maker);
     const expected = scoreTurn(maker, totals, round.scores);
     for (const [key, value] of Object.entries(expected)) assert.deepEqual(round[key], value);
     assert(!expected.ticks.includes(null));
@@ -56,8 +57,11 @@ function verifyQuick(room) {
       assert.equal(c.press.x, c.start.x);
       assert(Math.abs(c.press.y - c.start.y) < 0.01);
       assert(c.finish.x >= 90 && c.finish.y < 5);
-      if (seat === maker && maker === 0) {
-        assert(c.jump.x >= 44.75 && c.peak.x >= 47 && c.peak.y >= 28);
+      if (seat === round.user) {
+        assert(c.jump.x >= 44.75);
+        if (!maker) assert(c.peak.x >= 47 && c.peak.y >= 28);
+        if (maker >= 4) assert(c.turn && c.drop);
+        else assert(!c.turn && !c.drop);
       } else {
         assert.equal(c.jump, null);
         assert.equal(c.peak, null);

@@ -42,6 +42,11 @@ test("G30 six makers can each spend one distinct class and all six racers share 
         if (!activated && run.edits.length && !game.read().run?.edits.length) {
           activated = true;
           const now = game.read().run!;
+          assert.deepEqual(now.activation, { tool, seat: k });
+          assert.deepEqual(
+            game.read().uses,
+            Object.fromEntries(tools.slice(0, k + 1).map((name, i) => [name, i])),
+          );
           const replies = await game.step(
             game.cursor(),
             cmds.map((c) => ({
@@ -62,7 +67,7 @@ test("G30 six makers can each spend one distinct class and all six racers share 
         tool,
       );
       assert.equal(new Set(ticks.filter((_, i) => i !== k)).size, 1);
-      assert.notEqual(ticks[k], ticks[(k + 1) % 6], tool);
+      assert(ticks[k]! < ticks[(k + 1) % 6]!, tool);
     }
     assert(game.rematch());
     for (const tool of tools) {

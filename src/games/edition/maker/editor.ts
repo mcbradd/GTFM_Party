@@ -14,6 +14,7 @@ import "./editor.css";
 
 type Sheet = {
   uses: ToolUses;
+  consumed?: boolean;
   maker: number;
   tick: number;
   revision: number;
@@ -108,7 +109,7 @@ export function ferryEditor(root: HTMLElement, options: Options) {
       stage,
       local: local ?? page.maker,
       style,
-      edits: page.edits,
+      edits: page.proof && page.consumed ? [] : page.edits,
       aim: page.proof || page.closed || local === null ? undefined : target,
       riders: page.proof ? riders : undefined,
       seconds: page.tick / 60,

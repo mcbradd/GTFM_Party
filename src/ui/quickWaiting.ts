@@ -25,8 +25,8 @@ export function quickWaiting(root: HTMLElement, options: Actions) {
    <div class="quickSummary"><strong></strong><span></span></div>
    <ol class="quickSeats" aria-label="Six racers in maker order"></ol>
    <div class="quickGuide">
-    <h2>Pin Ferry · Spring pilot</h2>
-    <p>P1 builds first. Type <strong>spring</strong> to make a shortcut. Only the first landing gets a boost this match. Everyone else takes the lower road.</p>
+    <h2>Pin Ferry · Six tools</h2>
+    <p>P1 builds first. Jump onto a tool to claim it. Each class works once per match. Miss it? Turn left on the middle deck, then right below.</p>
     <p>Six turns · Make for 36 s, race for 40 s. Beat four rivals for 4 points. Makers get +1 for finishing or −5 total for a miss.</p>
    </div>
    <div class="quickActions">
