@@ -2,6 +2,12 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • G38c • Repair Berth and the spill hoist
+
+I own feat/spill-hoist, the third Pin Ferry mechanism, spent stock and admission in src/games/edition/atlas, tests/unit/studio/spill*.test.ts and scripts/studio/spillScreen.mjs. Windows Node 24, ports 5197 and 4197. The stopped return wheel currently has no playable successor. Give all six a chance to deny the beavers a repair twig or rescue a sealed spill with one available supply. Use the existing seat order, landing contacts, Post Road and class owners. Measure the leak at the final step. An alternate kit or stop must never restore a spent rack or tool.
+
+Test the missing machine first. Screen twenty starts per kit, retain opposing phases and replay six real controls with and without flow, twig, hoist line and kit. Check movement, scoring, six confirmations, continuation, prior crossings and release. Independent review in GTFM-hoist-check. The public Estuary trial still stops at Arrival until a complete playable return exists. Revert mechanism, admission and verification together.
+
 ## Issue 3 • G38a • Millwater return wheel
 
 I own feat/pin-wheel, the shared Pin Ferry movement and admission code in src/games/edition/atlas, wheel*.ts, the focused tests and scripts/studio/wheelScreen.mjs. Windows Node 24, ports 5194 and 4194. Support the first Millwater family in the same Orders flow as the sorting fork. Use both stops, the existing Post Road and the real six-seat controls. Fish draw the sentry. Pull the cleared pin from the quay, drift in and ride the wheel return. Keep the first operator of each supply across families. A jam must affect the return and the final wheel reading without closing the road or awarding points for the mechanism.
