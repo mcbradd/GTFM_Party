@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+635.1** · [b08110a](https://github.com/mcbradd/GTFM_Party/commit/b08110af1b3a4a3844c4f9846b8b8af29d7fd898) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52362053927) · Built 2026-12-28T18:51:14.752Z
+Verified **v0.1.2+636.1** · [1ad48d3](https://github.com/mcbradd/GTFM_Party/commit/1ad48d3a3570a794c11826993f01d83240d90657) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52366071566) · Built 2026-12-28T19:13:59.868Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-28 | [1ad48d3](https://github.com/mcbradd/GTFM_Party/commit/1ad48d3a3570a794c11826993f01d83240d90657) | Explain unsupported online rooms before a player connects | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [b08110a](https://github.com/mcbradd/GTFM_Party/commit/b08110af1b3a4a3844c4f9846b8b8af29d7fd898) | Keep room corrections above the game in WebKit until launch | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [7639696](https://github.com/mcbradd/GTFM_Party/commit/763969609d6311cbb9d0b63b5a4866fac923750d) | Return declined codes for one correction and enable the Quick controller keypad (&#35;3 H06) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [3dca1ce](https://github.com/mcbradd/GTFM_Party/commit/3dca1cebaaf0a8989cb23e225347d016357130ae) | Exercise controller correction and both declined invitation paths (&#35;3 H06) | [@mcbradd](https://github.com/mcbradd) | +1 |
