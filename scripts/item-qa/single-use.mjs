@@ -39,6 +39,24 @@ try {
   assert.equal(sandbox.buildCrossing(0, "chest with apple and red apple", true), false);
   assert.equal(sandbox.buildCrossing(1, "apple", true), true);
   assert.equal(sandbox.buildCrossing(2, "red apple", true), false);
+  const request = (text) => g.sandboxRequest(g.sandboxPiece(text)).claims;
+  const conflict = (text) => sandbox.words.conflicts(request(text));
+  for (const list of ["tiny book, red apple", "tiny book, pear", "tiny book, chest with apple"]) {
+    assert.equal(conflict(list)[0]?.seat, 1, list);
+    assert.equal(sandbox.buildCrossing(3, list, true), false);
+  }
+  for (const list of ["tiny book, red book", "crate, box", "chest with pear and red pear"]) {
+    assert.equal(conflict(list)[0]?.seat, null, list);
+    assert.equal(sandbox.buildCrossing(4, list, true), false);
+  }
+  assert.deepEqual(conflict("red tiny book, red tiny mug"), []);
+  assert(sandbox.buildCrossing(5, "red tiny book, red tiny mug", true));
+  sandbox.setSandboxSeat(5, false);
+  sandbox.setSandboxSeat(5, true);
+  for (let seat = 0; seat < 6; seat++) {
+    assert.equal(sandbox.buildCrossing(seat, "tiny light book", true), false);
+    assert.equal(conflict("green mug")[0]?.seat, 5);
+  }
 } finally {
   sandbox.dispose();
 }

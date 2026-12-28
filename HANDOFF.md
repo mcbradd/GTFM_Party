@@ -2,6 +2,12 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • R06 / G17 • Shared Sandbox inventory
+
+I own feat/sandbox-lock in scripts/sandbox-online.mjs, scripts/item-qa/single-use.mjs, the Sandbox request and feedback paths in words.ts, river.ts and party.ts, and the matching play and verification guidance. Windows Node 24, ports 5198 and 4198. The published proof still requires duplicate crates. P1 gets a false space error when P2's item comes second in a list. Use the same class check before placement and for the submitter's private reply. Keep lists atomic, adjectives reusable and every distinct carryable numbered. No departure, seat replacement or alias releases an existing claim.
+
+Reproduce on 51976e1f. Exercise a six-way claim, concurrent distinct builds, long lists, shared pickups, rejoin, host exit and reset in a different session. Preserve six-view replay and compare the world after eighteen unique carryables. Independent checks in a separate checkout. Repeat against the published revision. Revert preview, admission and checks together.
+
 ## Issue 3 • G38c • Repair Berth and the spill hoist
 
 I own feat/spill-hoist, the third Pin Ferry mechanism, spent stock and admission in src/games/edition/atlas, tests/unit/studio/spill*.test.ts and scripts/studio/spillScreen.mjs. Windows Node 24, ports 5197 and 4197. The stopped return wheel currently has no playable successor. Give all six a chance to deny the beavers a repair twig or rescue a sealed spill with one available supply. Use the existing seat order, landing contacts, Post Road and class owners. Measure the leak at the final step. An alternate kit or stop must never restore a spent rack or tool.
