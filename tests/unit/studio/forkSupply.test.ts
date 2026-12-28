@@ -58,7 +58,8 @@ test("G38b5 one grounded winner per supply, real deck contacts and no reuse on t
         const run = await forkRun(plan, prior === null ? 4 : 1, prior, isolation);
         try {
           let s = run.read();
-          if (prior !== null) assert.equal(s.water.puntX, null, "spent supply left a rideable hull");
+          if (prior !== null)
+            assert.equal(s.water.puntX, null, "spent supply left a rideable hull");
           const deck = new Set<number>(),
             punt = new Set<number>();
           while (!s.closed) {

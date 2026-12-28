@@ -52,7 +52,7 @@ function position(distance: number) {
   return { logX: left, logY: top - (distance - 2 * span - 2) };
 }
 
-export function forkChannel(plan: ForkPlan, isolation: Isolation = {}) {
+export function forkChannel(plan: ForkPlan, isolation: Isolation = {}, spent = false) {
   const speed = isolation.flow === false ? 0 : plan.speed;
   const loaded = isolation.load !== false;
   const twig = isolation.twig !== false;
@@ -69,7 +69,7 @@ export function forkChannel(plan: ForkPlan, isolation: Isolation = {}) {
     pried = false;
   let launched = false,
     willow = 0;
-  let puntX: number | null = plan.kit === "S" ? punt.dock : null;
+  let puntX: number | null = plan.kit === "S" && !spent ? punt.dock : null;
   function read(impact = false) {
     return {
       ...position(distance),
@@ -95,7 +95,7 @@ export function forkChannel(plan: ForkPlan, isolation: Isolation = {}) {
       wheel = (wheel + (speed * dt) / 2) % (2 * Math.PI);
       if (twig) soaked = Math.min(1, soaked + (speed * dt) / (plan.wheelFirst ? 3 : 2));
       if (soaked === 1) beaver = Math.min(1, beaver + dt * 1.2);
-      launched ||= pull;
+      launched ||= pull && !spent;
       pried = plan.kit === "G" && launched;
       // The live bundle swells in the spill. Once it fills the notch it
       // pushes the pawl clear and prevents the return spring from unwinding.

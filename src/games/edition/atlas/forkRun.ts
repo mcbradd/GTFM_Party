@@ -31,7 +31,9 @@ export async function forkRun(
 ) {
   const finish = quickFinish(maker);
   if (spent !== null && !chairs.includes(spent)) throw Error("Unknown prior supply owner");
-  const channel = forkChannel(plan, isolation);
+  // A spent supply may still win the vote. Its stock cannot be placed
+  // again, including the collision surface of a tied-up punt.
+  const channel = forkChannel(plan, isolation, spent !== null);
   const field = await ferryWorld([]);
   const motions = chairs.map((seat) => ({ seat, dx: 0, dy: 0 }));
   const riders = chairs.map(() => startTravel(ferry.from));
