@@ -1,7 +1,14 @@
 import { raceScores } from "../../../core/raceScores.ts";
 import { canonical, fingerprint, snapshot } from "../contracts/bytes.ts";
 import { onlineTransitTicks, phaseTicks, quickWindow } from "../online/admission.ts";
-import { type Board, chairs, type MillUses, type Quote, routeDesk } from "./estuary.ts";
+import {
+  type Board,
+  chairs,
+  type FenUses,
+  type MillUses,
+  type Quote,
+  routeDesk,
+} from "./estuary.ts";
 import {
   advanceGauge,
   type Build,
@@ -13,11 +20,13 @@ import {
   type Receipt,
   stage,
 } from "./field.ts";
-import { type ForkPlan, forkPlan } from "./fork.ts";
+import { forkPlan } from "./fork.ts";
 import { forkPack } from "./forkPack.ts";
 import { type ForkInput, forkRun } from "./forkRun.ts";
 import { isPace, journeyFrame, type Pace } from "./journey.ts";
 import { spentMill } from "./millPack.ts";
+import { fenStock, panelPlan, panelRun } from "./panel.ts";
+import { panelPack, spentFen } from "./panelPack.ts";
 import { neighbors, type Offer, type Order, settle } from "./settle.ts";
 import { spillRun } from "./spill.ts";
 import { spillPack } from "./spillPack.ts";
@@ -56,6 +65,7 @@ export function openOrders(board: Board, scope: Scope, receiver?: ReceiverCheck)
 export async function projectOrders(board: Board, scope: Scope, receiver?: ReceiverCheck) {
   const {
     startFork: _fork,
+    startPanel: _panel,
     startWheel: _wheel,
     startSpill: _spill,
     ...projection
@@ -203,13 +213,13 @@ async function createOrders(
   async function stageField(catalogue: Catalogue, build: Build, expected?: Receipt) {
     if (!arrival || verdict) throw Error("No sealed journey");
     if (!projection) {
-      const family = arrival.played;
+      const code = arrival.landing.plate + arrival.played;
       const site = arrival.orders[desk.maker].quote.endpoint;
       if (
         !pace ||
-        arrival.landing.plate !== "M1" ||
-        !Object.hasOwn(machines, family) ||
-        canonical(catalogue) !== canonical(machines[family](site, arrival.supply.winner).catalogue)
+        !Object.hasOwn(machines, code) ||
+        canonical(catalogue) !==
+          canonical(machines[code as keyof typeof machines](site, arrival.supply.winner).catalogue)
       )
         throw Error("Unrecognized field catalogue");
     }
@@ -222,12 +232,14 @@ async function createOrders(
       const wheel = trip.played === "A";
       const withoutStock = projection
         ? undefined
-        : spentMill({
-            supply: b[owners[trip.supply.winner]] !== null,
-            peg: wheel && b.pegOwner !== null,
-            pin: wheel && b.pinOwner !== null,
-            rack: trip.played === "C" && b.rackOwner !== null,
-          });
+        : trip.landing.plate === "F5"
+          ? spentFen(b, trip.supply.winner)
+          : spentMill({
+              supply: b[owners[trip.supply.winner]] !== null,
+              peg: wheel && b.pegOwner !== null,
+              pin: wheel && b.pinOwner !== null,
+              rack: trip.played === "C" && b.rackOwner !== null,
+            });
       staging = fingerprint([identity, departure, trip.orders]).then((revision) =>
         stage(b, trip, revision, local, build, exact, withoutStock),
       );
@@ -275,9 +287,12 @@ async function createOrders(
   // observations. An external score or a detached gauge cannot settle it.
   let driving = false;
   const owners = { G: "hammerOwner", L: "willowOwner", S: "puntOwner" } as const;
-  const claims: Partial<Pick<Board, (typeof owners)[keyof typeof owners] | keyof MillUses>> = {};
-  const machines = { A: wheelPack, B: forkPack, C: spillPack };
-  async function startMill<
+  const claims: Partial<
+    Pick<Board, (typeof owners)[keyof typeof owners] | keyof MillUses | keyof FenUses>
+  > = {};
+  const machines = { M1A: wheelPack, M1B: forkPack, M1C: spillPack, F5A: panelPack };
+  async function startMachine<
+    P,
     F extends {
       tick: number;
       closed: boolean;
@@ -287,8 +302,9 @@ async function createOrders(
   >(
     now: number,
     family: keyof typeof machines,
+    planFor: (seed: number, kit: "G" | "L" | "S") => Promise<P>,
     launch: (
-      plan: ForkPlan,
+      plan: P,
       maker: number,
       spent: number | null,
     ) => Promise<{
@@ -297,10 +313,10 @@ async function createOrders(
       dispose: () => void;
     }>,
     measure: (f: F) => number,
-    gripOwners?: (frame: F) => Partial<MillUses>,
+    gripOwners?: (frame: F) => Partial<MillUses & FenUses>,
   ) {
-    if (driving || reading || !field || field.receipt.key !== `M1${family}${field.scene.kit}`)
-      throw Error("No playable ferry opening");
+    if (driving || reading || !field || field.receipt.key !== `${family}${field.scene.kit}`)
+      throw Error("No playable field opening");
     const { scene, receipt } = field;
     const slot = machines[family](scene.site, scene.kit).catalogue[receipt.chosen - 1];
     if (
@@ -308,10 +324,10 @@ async function createOrders(
       slot.seed !== scene.seed ||
       !beginMake(now)
     )
-      throw Error("Unconfirmed ferry opening");
+      throw Error("Unconfirmed field opening");
     driving = true;
-    const plan = await forkPlan(scene.seed, scene.kit);
-    const key = owners[scene.kit];
+    const plan = await planFor(scene.seed, scene.kit);
+    const key = (family === "F5A" ? fenStock : owners)[scene.kit];
     const run = await launch(plan, desk.maker, b[key]);
     return {
       read: run.read,
@@ -413,19 +429,30 @@ async function createOrders(
     stageField,
     confirmField,
     beginMake,
-    startSpill: (now: number) =>
-      startMill(
+    startPanel: (now: number) =>
+      startMachine(
         now,
-        "C",
+        "F5A",
+        panelPlan,
+        (plan, maker, spent) => panelRun(plan, maker, spent, b),
+        (f) => f.state.load,
+        (f) => ({ lampOwner: f.state.lampOwner, shadeOwner: f.state.shadeOwner }),
+      ),
+    startSpill: (now: number) =>
+      startMachine(
+        now,
+        "M1C",
+        forkPlan,
         (plan, maker, spent) => spillRun(plan, maker, spent, {}, b.rackOwner),
         (f) => f.water.perMille,
         (f) => ({ rackOwner: f.water.rackSeat }),
       ),
-    startFork: (now: number) => startMill(now, "B", forkRun, (f) => f.water.degrees),
+    startFork: (now: number) => startMachine(now, "M1B", forkPlan, forkRun, (f) => f.water.degrees),
     startWheel: (now: number) =>
-      startMill(
+      startMachine(
         now,
-        "A",
+        "M1A",
+        forkPlan,
         (plan, maker, spent) => wheelRun(plan, maker, spent, {}, b),
         (f) => f.water.milliRadiansPerSecond,
         (f) => ({ pegOwner: f.water.pegSeat, pinOwner: f.water.pinSeat }),

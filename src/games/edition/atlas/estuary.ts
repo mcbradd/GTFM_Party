@@ -17,29 +17,37 @@ export type Shipment = { seat: number; mark: Mark };
 export type Family = "A" | "B" | "C";
 export type WheelUses = { pegOwner: number | null; pinOwner: number | null };
 export type MillUses = WheelUses & { rackOwner: number | null };
-export type Board = MillUses & {
-  hammerOwner: number | null;
-  willowOwner: number | null;
-  puntOwner: number | null;
-  seed: number;
-  atlasDraws: number;
-  recent: Record<string, 1 | 2>;
-  sources: Record<string, Family>;
-  scores: number[];
-  length: Length;
-  contest: number;
-  rematch: number;
-  switches: number;
-  positions: string[];
-  cameFrom: (string | null)[];
-  fares: number[];
-  flags: Record<string, number>;
-  previous: string | null;
-  personal: (string | null)[];
-  visited: string[];
-  cargo: Record<string, Shipment>;
-  workshops: Record<string, { seat: number; receiver: number; recipe: number }>;
+export type FenUses = {
+  lampOwner: number | null;
+  shadeOwner: number | null;
+  mirrorOwner: number | null;
+  nectarOwner: number | null;
+  reedOwner: number | null;
 };
+export type Board = MillUses &
+  FenUses & {
+    hammerOwner: number | null;
+    willowOwner: number | null;
+    puntOwner: number | null;
+    seed: number;
+    atlasDraws: number;
+    recent: Record<string, 1 | 2>;
+    sources: Record<string, Family>;
+    scores: number[];
+    length: Length;
+    contest: number;
+    rematch: number;
+    switches: number;
+    positions: string[];
+    cameFrom: (string | null)[];
+    fares: number[];
+    flags: Record<string, number>;
+    previous: string | null;
+    personal: (string | null)[];
+    visited: string[];
+    cargo: Record<string, Shipment>;
+    workshops: Record<string, { seat: number; receiver: number; recipe: number }>;
+  };
 export function openingBoard(length: Length = 12, rematch = 0, seed = 0): Board {
   if (
     !Number.isInteger(seed) ||
@@ -56,6 +64,11 @@ export function openingBoard(length: Length = 12, rematch = 0, seed = 0): Board 
     contest: 1,
     seed,
     atlasDraws: 0,
+    lampOwner: null,
+    shadeOwner: null,
+    mirrorOwner: null,
+    nectarOwner: null,
+    reedOwner: null,
     hammerOwner: null,
     rackOwner: null,
     pegOwner: null,
@@ -103,6 +116,11 @@ function valid(snapshot: Board) {
   const { positions, fares, personal, previous, flags, cargo, rematch, visited } = snapshot;
   return (
     [
+      snapshot.lampOwner,
+      snapshot.shadeOwner,
+      snapshot.mirrorOwner,
+      snapshot.nectarOwner,
+      snapshot.reedOwner,
       snapshot.rackOwner,
       snapshot.pegOwner,
       snapshot.pinOwner,

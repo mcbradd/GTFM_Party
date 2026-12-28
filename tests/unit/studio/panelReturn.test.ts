@@ -4,6 +4,8 @@ import { raceScores } from "../../../src/core/raceScores.ts";
 import { type Board, chairs, openingBoard } from "../../../src/games/edition/atlas/estuary.ts";
 import { forkPack } from "../../../src/games/edition/atlas/forkPack.ts";
 import { openOrders } from "../../../src/games/edition/atlas/orders.ts";
+import { hollowRoute } from "../../../src/games/edition/atlas/panel.ts";
+import { panelPack } from "../../../src/games/edition/atlas/panelPack.ts";
 import { spillPack } from "../../../src/games/edition/atlas/spillPack.ts";
 import { wheelPack } from "../../../src/games/edition/atlas/wheelPack.ts";
 import { ferryRoute } from "../../../src/games/edition/maker/opening.ts";
@@ -27,16 +29,7 @@ test("Pin Ferry to Moth Hollow and back uses three six-seat finishes without a f
     const fen = turn === 1;
     assert.equal(arrival.landing.plate, fen ? "F5" : "M1");
     assert.equal(arrival.maker, turn);
-    if (fen)
-      assert.equal(
-        typeof orders.startPanel,
-        "function",
-        "Moth Hollow must admit a playable crossing",
-      );
-    const { panelPack } = fen
-      ? await import("../../../src/games/edition/atlas/panelPack.ts")
-      : { panelPack: undefined };
-    const make = panelPack ?? { A: wheelPack, B: forkPack, C: spillPack }[arrival.played];
+    const make = fen ? panelPack : { A: wheelPack, B: forkPack, C: spillPack }[arrival.played];
     const pack = make(target, arrival.supply.winner);
     const receipt = await orders.stageField(pack.catalogue, pack.build);
     const launch = fen
@@ -48,9 +41,7 @@ test("Pin Ferry to Moth Hollow and back uses three six-seat finishes without a f
     if (fen) await assert.rejects(orders.startWheel(3950));
     const run = await launch(3950);
     try {
-      const route = fen
-        ? (await import("../../../src/games/edition/atlas/panel.ts")).hollowRoute
-        : ferryRoute;
+      const route = fen ? hollowRoute : ferryRoute;
       let frame = run.read();
       while (!frame.closed) frame = run.step(frame.riders.map((r) => route(r, false)));
       const result = run.result();

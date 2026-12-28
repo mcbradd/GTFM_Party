@@ -18,8 +18,8 @@ export function box(e: Envelope): [number, number, number, number] {
 
 // The static road is common to the whole plate. Keep the original trace,
 // not a straight line through the turns, for admission of swept volumes.
-async function road() {
-  const stage = await pinFerry();
+export async function road(layout = pinFerry()) {
+  const stage = await layout;
   const samples = stage.trace.map((p) => [mm(p.x), mm(p.y)]);
   const x = samples.map((p) => p[0]),
     y = samples.map((p) => p[1]);

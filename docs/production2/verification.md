@@ -15,6 +15,12 @@ Run `node scripts/maker-online.mjs` with SITE and RELEASE_SHA. Each client moves
 
 Set CHECK_WALL=1 in a separate run for six unassisted approaches. Compare two walkers, two holds and two repeated presses at the post. Require a return to ground between arcs and six finishes after reversing. The release gate checks intermediate physics ticks in travel.test.ts and ferryWall.test.ts.
 
+## Moth Hollow field checks
+
+Run `node scripts/studio/panelScreen.mjs` for all three supplies. The screen checks 20 seeds per supply and retains the first bright and shadowed openings. Check the aperture, swarm and carriage at 1, 4, 10 and 60 seconds. Each group of three should catch a different window. A lamp offsets the carriage. Shading it or blocking the light restores the original timing. Remove the swarm, cable or bark to check the effect on actual landings. Replay both windows and the supply route for all six seats. The raft jump requires a recorded landing. The ordinary Post Road must match its complete trace on each opening.
+
+Run `node --test tests/unit/studio/panelPack.test.ts tests/unit/studio/panelReturn.test.ts` for field agreement, refusals, stock, scoring and the first three contests. These tests run the six seats in simulation. The public trip ends at Arrival.
+
 ## Pin Ferry field checks
 
 Run `node scripts/studio/spillScreen.mjs` for Gear at the repair leak. Repeat with `SPILL_SUPPLY=L` and `SPILL_SUPPLY=S`. Use separate EVIDENCE directories or the separate defaults. Run `node --test tests/unit/studio/spill.test.ts tests/unit/studio/spillPack.test.ts` to check the last uncollected twig, simultaneous grips, spending at another landing and commitment of the final seal. An intact rack lets the beavers plug the leak before the bucket fills. Divert the twig or clear the plug and the loaded bucket hauls the ferry back. The punt can push the ferry even with a sealed leak or a broken hoist line. On the last step a sealed leak sends Millwater back to the wheel. An open leak selects the sorting fork.

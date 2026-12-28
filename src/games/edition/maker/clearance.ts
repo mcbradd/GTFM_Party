@@ -26,7 +26,8 @@ export function gates({ from, to }: Pick<Opening, "from" | "to">) {
     width: 2.4,
     height: 2.4,
   });
-  return [approach(from, 1), approach(to, -1)] as const;
+  const direction = to.x < from.x ? -1 : 1;
+  return [approach(from, direction), approach(to, -direction)] as const;
 }
 
 export function checkOpening(stage: Opening) {
