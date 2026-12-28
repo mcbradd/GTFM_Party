@@ -2,10 +2,12 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+609.1** · [1cf76a5](https://github.com/mcbradd/GTFM_Party/commit/1cf76a52229a5a042fc352b4bfef30c0ba59366f) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52233046480) · Built 2026-12-28T05:38:31.265Z
+Verified **v0.1.2+610.1** · [3488e14](https://github.com/mcbradd/GTFM_Party/commit/3488e143ee94223b47b93a9ec15ed199eb302440) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52237367149) · Built 2026-12-28T06:12:00.759Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-28 | [3488e14](https://github.com/mcbradd/GTFM_Party/commit/3488e143ee94223b47b93a9ec15ed199eb302440) | Open the earlier spring route on every fourth Quick match (&#35;3 G30c) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [a334364](https://github.com/mcbradd/GTFM_Party/commit/a334364ce552d5b541f2f05357cb8b1c4a4c8987) | Reproduce repeated middle takeoff across Quick rematches (&#35;3 G30c) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [1cf76a5](https://github.com/mcbradd/GTFM_Party/commit/1cf76a52229a5a042fc352b4bfef30c0ba59366f) | Keep the edge spring from bypassing the lower rematch platform (&#35;3 G30b) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [89c2dc6](https://github.com/mcbradd/GTFM_Party/commit/89c2dc6eac621b5854eab6e5e893f20d72ee4106) | Reproduce five late jumps skipping the rematch road under the shelf (&#35;3 G30b) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [7577b8b](https://github.com/mcbradd/GTFM_Party/commit/7577b8b4d530f5d50bc8bbd6f14632a1d6b5786f) | Alternate shared Pin Ferry platforms on Quick rematches (&#35;3 G30a) | [@mcbradd](https://github.com/mcbradd) | +1 |
