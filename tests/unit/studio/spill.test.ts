@@ -130,3 +130,32 @@ test("G38c2 the rack diverts one twig and opens opposite windows on the two star
     }
   }
 });
+
+test("G38c4 the last grip before collection works, one step later only a fresh supply can help", async () => {
+  for (const seed of [0, 1]) {
+    const p = await forkPlan(seed, "G");
+    const early = spillChannel(p),
+      late = spillChannel(p);
+    for (let tick = 0; tick < 120; tick++) {
+      const after = late.step({ supply: 3 });
+      assert(!after.launched);
+      if (after.wet === 1) break;
+      early.step();
+    }
+    assert.equal(late.read().wet, 1);
+    assert.equal(early.step({ rack: 5 }).rackSeat, 5);
+    assert.equal(late.step({ rack: 5 }).rackSeat, null);
+    for (let i = 0; i < 180; i++) {
+      early.step();
+      late.step();
+    }
+    assert.equal(late.read().seal, 1);
+    assert.equal(early.read().seal, 0);
+    const freed = late.step({ supply: 0 });
+    assert(freed.dislodged && freed.seal === 0);
+    for (let i = 0; i < 600; i++) {
+      const s = late.step({ rack: 2, supply: 4 });
+      assert(s.dislodged && s.seal === 0 && s.rackSeat === null);
+    }
+  }
+});

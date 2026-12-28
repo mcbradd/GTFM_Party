@@ -36,7 +36,7 @@ Under **Explore**, open **Studio** to edit a course or resume a saved scene. Cho
 
 Follow your numbered marker or select a rival on the map. At arrival, open **Review all six routes** to see who spent Fare, held position or used a free default. This trial ends before racing or scoring.
 
-The [Pin Ferry simulation](docs/production2/verification.md#pin-ferry-field-checks) has two crossings in development. Pull the pin when the sentry follows the fish, then jump onto the returning ferry. At the sorting fork, a floating log diverts the raft. The six racers share a single use of each supply across both crossings. A hammer can free a jam, wet willow can pry it loose, and a punt can push the raft.
+The [Pin Ferry simulation](docs/production2/verification.md#pin-ferry-field-checks) has three crossings in development. Follow the fish to free the ferry pin, time your jump as a log diverts the raft, or take a twig before the beavers plug the leak that powers a hoist. The six racers share one use of each supply across all three crossings. A hammer can free a jam, wet willow can pry it loose, and a punt can push the raft.
 
 Open **Settings** to preview the GTFM_Party or Chibinauts crew on this device. Friends can choose different looks in one room on this site. Adjust menu text, contrast and motion, try music and effects, or turn on captions. Choose **Apply** to keep your settings. Open **Dev panel** to choose a map seed, lock it or change item sharing before hosting. In play, open **Map seed** and expand **Dev panel** to copy the build, local build time, connection state, browser frame timing and current course details.
 
