@@ -2,6 +2,10 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • J14 mounted jump at a bridge edge
+
+Integration on release/studio-unification owns src/games/edition/river.ts and scripts/check-studio-single-jump.mjs. On 9829c641 a legal small fixed plank 72 px above the road pulled a skateboard up to 72.54 px during a 55.23 px jump. No vehicle can use an airborne road assist to rise higher. Preserve real landings and grounded access to a low deck. Check each driver seat with the other five present, simultaneous jump and edge approach, held and repeated presses. Keep admission, score, personal controls, camera and vehicle ownership unchanged.
+
 ## Issue 3 • G29e displaced shortcuts
 
 Integration on release/studio-unification owns src/games/edition/maker/cpu.ts and tests/unit/studio/makerCpu.test.ts. On 9604245b a spring three arrow taps from the default aim let every maker beat all five rivals without a response. Use only the public spring and the upper deck to judge the approach. Preserve individual controls, shared contacts, admission, stamp ownership, finish ticks and score. Check paid counters, real landings, unreachable placements and mirrored submission order.
