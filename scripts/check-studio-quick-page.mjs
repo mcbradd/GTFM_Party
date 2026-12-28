@@ -102,13 +102,19 @@ try {
       await word.press("Enter");
       await apply("accepted");
       await shot("proof");
+      await button("Undo").click();
+      await apply("undone");
       await button("Go").click();
       await apply("go");
     } else {
       await expect(word).toHaveValue("private");
       await word.press("Enter");
       assert.deepEqual(await take(), []);
-      await step([command(maker, stamp)]);
+      if (maker !== 1) {
+        const phrase = ["fan", "glider", "drill", "boots"][maker - 2];
+        const [reply] = await step([command(maker, { ...stamp, phrase })]);
+        assert.equal(reply.reason, "accepted");
+      }
       await step([command(maker, "go")]);
     }
     assert.equal(game.cursor().phase, "count");
@@ -130,10 +136,24 @@ try {
       await word.press("Enter");
       await expect(button("Print")).toBeDisabled();
       const [request] = await take();
-      const replies = await step([command(0, request), command(1, { ...stamp, x: 5.5 * 1024 })]);
-      assert.equal(replies.find((r) => r.seat === 1)?.reason, "accepted");
-      await send(replies.find((r) => r.seat === 0)?.reason);
+      const [rejected] = await step([command(0, request)]);
+      assert.equal(rejected.reason, "Try spring");
+      await send(rejected.reason);
       await expect(button("Print")).toBeEnabled();
+      while (game.read().run.riders[1].x < 45.1) {
+        await step(
+          game
+            .read()
+            .run.riders.map((r, seat) => ({
+              ...command(seat, undefined),
+              input: ferryRoute(r, false),
+            })),
+        );
+      }
+      const replies = await step([command(1, stamp)]);
+      assert.equal(replies.find((r) => r.seat === 1)?.reason, "accepted");
+      await send();
+      await expect(button("Print")).toBeDisabled();
       await expect(word).toHaveValue("private");
       race = game.read();
       await shot("run");
@@ -148,6 +168,7 @@ try {
         await page.getByRole("combobox", { name: "Follow", exact: true }).selectOption("5");
         await page.getByRole("combobox", { name: "Inspect", exact: true }).selectOption("19");
         await button("Pin").click();
+        await expect(page.locator(".ferryObserver [role=status]")).toContainText("Used by P1");
         await shot("observe");
         await page.keyboard.press("ArrowUp");
         assert.deepEqual(await sample(), neutral);

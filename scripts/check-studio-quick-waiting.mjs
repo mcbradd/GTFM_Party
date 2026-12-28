@@ -62,7 +62,8 @@ try {
   };
   await expect(button("Code")).toHaveText("QUIZBX");
   await expect(room).toContainText("Pin Ferry");
-  await expect(room).toContainText(/spring/i);
+  await expect(room).toContainText(/Six tools/i);
+  await expect(room).toContainText(/Each class works once per match/i);
   await expect(room.locator(".quickSeats li")).toHaveCount(6);
   await expect(room.locator('[data-state="cpu"]')).toHaveCount(4);
   await expect(room.locator('[data-local="true"]')).toHaveCount(1);

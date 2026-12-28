@@ -40,6 +40,7 @@ export async function ferryRun(
 
   return {
     read() {
+      const layout = bank.read();
       return {
         remaining,
         tick,
@@ -48,8 +49,11 @@ export async function ferryRun(
         ticks: finish.ticks,
         riders: structuredClone(riders),
         finished: [...finished],
-        ...bank.read(),
-        ...(effects.activation ? { edits: [], activation: { ...effects.activation } } : {}),
+        ...layout,
+        // A receipt stays inspectable without returning the tool to play.
+        ...(effects.activation
+          ? { edits: [], spentPrint: layout.edits[0], activation: { ...effects.activation } }
+          : {}),
       };
     },
     request(seat: number, seq: number, action: RunAction) {

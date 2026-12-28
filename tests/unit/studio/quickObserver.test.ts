@@ -68,12 +68,16 @@ test("G25 P5 cannot reuse P6's spent launch. Watch recalls P2's lifted opening i
       assert.equal(watch.read().follow, 0);
       assert.deepEqual(
         player.read().ideas.map((idea) => idea.phrase),
-        [],
+        ["springboard"],
       );
-      assert(!player.inspect(31));
-      assert(!player.pin());
+      assert.deepEqual(frame.edits, []);
+      assert(player.inspect(31));
+      assert(player.pin());
+      assert.match(player.recap()!.cause, /used by P5/i);
+      assert.equal(player.recap()!.owner, 5);
+      assert.equal(run.request(2, 1, stamp), "Spring already used this match");
       secondWatch.update(frame);
-      assert(!secondWatch.inspect(31));
+      assert(secondWatch.inspect(31));
       const idea = secondWatch.recap();
       assert(idea);
       assert.equal(idea.owner, 5);
@@ -87,7 +91,7 @@ test("G25 P5 cannot reuse P6's spent launch. Watch recalls P2's lifted opening i
     assert.deepEqual(result.receipt?.ticks, [1685, 1685, 1685, 1685, 1027, 1685]);
     player.update(result);
     watch.update(result);
-    assert.equal(player.recap(), null);
+    assert.equal(player.recap()?.phrase, "springboard");
     assert.equal(secondWatch.recap()?.phrase, "springboard");
     assert.equal(watch.recap()?.phrase, "trampoline");
   } finally {

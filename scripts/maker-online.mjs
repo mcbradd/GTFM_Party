@@ -256,6 +256,17 @@ async function run(page, seat, maker, wall = false) {
   assert(finish.y < 5);
   const record = { seat, start, press, jump, peak, turn, drop, probe, finish, delayMs: 0 };
   trace("nearFlag", { maker, ...record });
+  if (!wall && maker === 1 && seat === collector(maker)) {
+    // The fan vanished before this seat finished. Its public receipt should
+    // still be available, without disclosing the pin to the other players.
+    const panel = page.locator(".ferryObserver");
+    await panel.getByRole("combobox", { name: "Inspect", exact: true }).selectOption("10");
+    await button(page, "Pin").click();
+    const status = panel.locator("[role=status]");
+    await expect(status).toContainText(/Pinned.*P2.*fan.*Used by P4.*gust/);
+    record.pin = await status.innerText();
+    trace("pinned", { maker, seat, text: record.pin });
+  }
   return record;
 }
 async function readScores(page, seat) {
@@ -444,6 +455,13 @@ async function play(browser) {
       page.getByRole("combobox", { name: "Turn", exact: true }).selectOption(String(maker)),
     );
     assert.deepEqual(await all(readScores), scores, `Turn ${maker + 1} changed on recall`);
+    await all(async (page, seat) => {
+      const pin = page.locator(".quickPin");
+      if (maker === 1 && seat === collector(maker)) {
+        await expect(pin).toBeVisible();
+        await expect(pin).toContainText(/Pinned.*P2.*fan.*Used by P4.*gust/);
+      } else await expect(pin).toBeHidden();
+    });
   }
   await button(peers[0], "Rematch").click();
   const rematch = { match: 2, seed: await session(players, code, build, 2) };

@@ -1,8 +1,14 @@
 import { phaseTicks } from "../online/admission.ts";
 import type { Stamp } from "./edit.ts";
 import type { FerryPrint } from "./opening.ts";
+import { type Activation, effectHint, toolFor } from "./tools.ts";
 
-type Frame = { ticks: readonly (number | null)[]; edits: readonly FerryPrint[] };
+type Frame = {
+  activation?: Activation;
+  spentPrint?: FerryPrint;
+  ticks: readonly (number | null)[];
+  edits: readonly FerryPrint[];
+};
 type Idea = Readonly<{
   id: number;
   phase: "make" | "run";
@@ -14,14 +20,20 @@ type Idea = Readonly<{
 
 // Only read the accepted layout from ferryRun. Pin Ferry reserves IDs 10–15
 // for Make, then three per runner, including spent slots after Lift.
-function ideaFor(maker: number, { body: { id }, stamp: { phrase, x, y, turn } }: FerryPrint): Idea {
+function ideaFor(
+  maker: number,
+  { body: { id }, stamp: { phrase, x, y, turn } }: FerryPrint,
+  activation?: Activation,
+): Idea {
+  const tool = toolFor(phrase);
+  const hint = tool && tool !== "spring" ? effectHint[tool] + "." : "Land on top to launch upward.";
   return Object.freeze({
     id,
     phase: id < 16 ? "make" : "run",
     owner: id < 16 ? maker : Math.floor((id - 16) / 3),
     phrase,
     stamp: Object.freeze({ phrase, x, y, turn }),
-    cause: "Land on top to launch upward.",
+    cause: activation ? "Used by P" + (activation.seat + 1) + ". " + hint : hint,
   });
 }
 
@@ -37,7 +49,7 @@ export function quickObserver(viewer: number | null, maker: number) {
   let pinned: Idea | null = null;
   const canPin = () => !!inspected && inspected.owner !== viewer;
   return {
-    update({ ticks, edits }: Frame) {
+    update({ ticks, edits, activation, spentPrint }: Frame) {
       active =
         ticks.length === 6 &&
         Array.from(ticks).every(
@@ -46,7 +58,11 @@ export function quickObserver(viewer: number | null, maker: number) {
         (viewer === null || ticks[viewer] !== null);
       targets = active ? ticks.flatMap((tick, seat) => (tick === null ? [seat] : [])) : [];
       if (follow === null || !targets.includes(follow)) follow = targets[0] ?? null;
-      ideas = active ? edits.map((edit) => ideaFor(maker, edit)) : [];
+      ideas = !active
+        ? []
+        : activation && spentPrint
+          ? [ideaFor(maker, spentPrint, activation)]
+          : edits.map((edit) => ideaFor(maker, edit));
       inspected = ideas.find((i) => i.id === inspected?.id) ?? null;
     },
     read: () => ({

@@ -2,6 +2,10 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • Preserve spectator inspection
+
+G25 and G27e on release/studio-unification. The previous page check used two simultaneous springs to pin a rival’s print. Preserve its purpose with one rival print and a public record of who used it. Only the six-seat run, observer and related tests own this change. A spent tool has no collision, stamp or activation. Inspecting or pinning it must keep the same result, including after a late switch to Watch.
+
 ## Issue 3 • Six maker turns after the first use
 
 G30 pilot on release/studio-unification. One spring made five maker turns empty, blocking six real choices and counterplay. Own maker opening, run, proof, rotation, orders, paint, quick UI, public match and regression checks. Reuse the sealed six-seat tick, travel sweep, aim clearance and owner-only lift. One live print at a time, one activation per turn. A consumed class stays unavailable to everyone through the recap. No reserved class changes on inspection or undo. Resolve simultaneous landings once in maker order and preserve an uninterrupted Post Road. Test each physical effect, every spent alias, all six finishers and the rematch on the public build. This pilot is not the full board or jury milestone.
