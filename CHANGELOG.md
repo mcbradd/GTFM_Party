@@ -2,10 +2,15 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+624.1** · [6217253](https://github.com/mcbradd/GTFM_Party/commit/6217253519eee9967baf215220cca3c7e0d46760) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52300911061) · Built 2026-12-28T13:05:46.051Z
+Verified **v0.1.2+625.1** · [da2a597](https://github.com/mcbradd/GTFM_Party/commit/da2a597986fa62c68c18ef22d871592f22be7334) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52305007331) · Built 2026-12-28T13:29:55.425Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-28 | [da2a597](https://github.com/mcbradd/GTFM_Party/commit/da2a597986fa62c68c18ef22d871592f22be7334) | Keep the opening view at the top while preserving Host focus when it fits (&#35;3 H02) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [1336ecc](https://github.com/mcbradd/GTFM_Party/commit/1336ecc367c5e025691f0969c369c0186220684d) | Reproduce initial focus scroll at narrow breakpoints and with saved large type (&#35;3 H02) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [c157d70](https://github.com/mcbradd/GTFM_Party/commit/c157d7047fa1e604c8eeef40bd61716307591515) | Keep the frame outside scrolling rules, fit the bridge example and teach the actual Use control (&#35;3 H02) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [ed0acd6](https://github.com/mcbradd/GTFM_Party/commit/ed0acd633326adef218399d58e8e8c0dcf4a1c45) | Check the settled bridge caption against the actual preview edges (&#35;3 H02) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [473a198](https://github.com/mcbradd/GTFM_Party/commit/473a19849b72cc0904ae9179d97a282455a3325c) | Expose the inset frame and missing ground and flight instructions on the live home screen (&#35;3 H02) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [6217253](https://github.com/mcbradd/GTFM_Party/commit/6217253519eee9967baf215220cca3c7e0d46760) | Exercise exact field recovery on all six clients and document the moving raft trial (&#35;3 G38b3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [fc9cf0b](https://github.com/mcbradd/GTFM_Party/commit/fc9cf0b7e9cb5e65606250c0659864676198f344) | Freeze shared collision and gate geometry before issuing any opening receipts (&#35;3 G38b3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [58ab65e](https://github.com/mcbradd/GTFM_Party/commit/58ab65e7de79df56c73c0b97149076eabadc5e54) | Reject post-confirmation changes to the gate, ferry and raft (&#35;3 G38b3) | [@mcbradd](https://github.com/mcbradd) | +1 |
