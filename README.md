@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+623.1** · [8cc263b](https://github.com/mcbradd/GTFM_Party/commit/8cc263bff5be69b0191c5367b0862a3de46891d3) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52294830775) · Built 2026-12-28T12:28:08.288Z
+Verified **v0.1.2+624.1** · [6217253](https://github.com/mcbradd/GTFM_Party/commit/6217253519eee9967baf215220cca3c7e0d46760) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52300911061) · Built 2026-12-28T13:05:46.051Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
-| 2026-12-28 | [8cc263b](https://github.com/mcbradd/GTFM_Party/commit/8cc263bff5be69b0191c5367b0862a3de46891d3) | Show both speeds and how to inspect shared journeys on GitHub (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-28 | [8d40e4f](https://github.com/mcbradd/GTFM_Party/commit/8d40e4f13a13aeb9e869c3910335cbc429e0409a) | Require the six bound confirmations, last admission and every committed gauge step (&#35;3 G36&#8211;37) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-28 | [357c7f8](https://github.com/mcbradd/GTFM_Party/commit/357c7f877d166a05dbeb8e500fe2f4f38ecf0f8b) | Bind a qualified start to six arrivals and carry the final mechanism into the next trip (&#35;3 G36&#8211;37) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-28 | [de5d01b](https://github.com/mcbradd/GTFM_Party/commit/de5d01b984d70c87b53d3336fe2c3b9338ebc9cf) | Require exact Atlas reconstruction and observed return on the last legal step (&#35;3 G36&#8211;37) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-28 | [c4ec108](https://github.com/mcbradd/GTFM_Party/commit/c4ec108e1a865b71ef8f6f0c5123595054e56b7a) | Keep the selected route on top and all six touch targets usable on narrow screens (&#35;3 G36) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [6217253](https://github.com/mcbradd/GTFM_Party/commit/6217253519eee9967baf215220cca3c7e0d46760) | Exercise exact field recovery on all six clients and document the moving raft trial (&#35;3 G38b3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [fc9cf0b](https://github.com/mcbradd/GTFM_Party/commit/fc9cf0b7e9cb5e65606250c0659864676198f344) | Freeze shared collision and gate geometry before issuing any opening receipts (&#35;3 G38b3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [58ab65e](https://github.com/mcbradd/GTFM_Party/commit/58ab65e7de79df56c73c0b97149076eabadc5e54) | Reject post-confirmation changes to the gate, ferry and raft (&#35;3 G38b3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [0906441](https://github.com/mcbradd/GTFM_Party/commit/09064417cd9359ad1d054c0f17b1f23ddb2160f2) | Separate the C3 projection from the physical field, pin both records and retain paired controls (&#35;3 G38b3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [959d746](https://github.com/mcbradd/GTFM_Party/commit/959d7464b8a7ad22cad06e2a024dcafa8dc9a0dc) | Reject invented finishes, substituted opening pairs and impossible hammer owners (&#35;3 G38b3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 

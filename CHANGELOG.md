@@ -2,10 +2,21 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+623.1** · [8cc263b](https://github.com/mcbradd/GTFM_Party/commit/8cc263bff5be69b0191c5367b0862a3de46891d3) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52294830775) · Built 2026-12-28T12:28:08.288Z
+Verified **v0.1.2+624.1** · [6217253](https://github.com/mcbradd/GTFM_Party/commit/6217253519eee9967baf215220cca3c7e0d46760) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52300911061) · Built 2026-12-28T13:05:46.051Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-28 | [6217253](https://github.com/mcbradd/GTFM_Party/commit/6217253519eee9967baf215220cca3c7e0d46760) | Exercise exact field recovery on all six clients and document the moving raft trial (&#35;3 G38b3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [fc9cf0b](https://github.com/mcbradd/GTFM_Party/commit/fc9cf0b7e9cb5e65606250c0659864676198f344) | Freeze shared collision and gate geometry before issuing any opening receipts (&#35;3 G38b3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [58ab65e](https://github.com/mcbradd/GTFM_Party/commit/58ab65e7de79df56c73c0b97149076eabadc5e54) | Reject post-confirmation changes to the gate, ferry and raft (&#35;3 G38b3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [0906441](https://github.com/mcbradd/GTFM_Party/commit/09064417cd9359ad1d054c0f17b1f23ddb2160f2) | Separate the C3 projection from the physical field, pin both records and retain paired controls (&#35;3 G38b3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [959d746](https://github.com/mcbradd/GTFM_Party/commit/959d7464b8a7ad22cad06e2a024dcafa8dc9a0dc) | Reject invented finishes, substituted opening pairs and impossible hammer owners (&#35;3 G38b3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [18eeb3b](https://github.com/mcbradd/GTFM_Party/commit/18eeb3b0ee539715e98204e8a9e57d3ec78552b5) | Reconstruct both sorting channels and settle from the last real fork position (&#35;3 G38b3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [35a2a3d](https://github.com/mcbradd/GTFM_Party/commit/35a2a3da2bda79294fe91fbd94ad676290121f68) | Require real C3 openings, six arrivals, spent gear and a final fork reading from play (&#35;3 G38b3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [61adec8](https://github.com/mcbradd/GTFM_Party/commit/61adec8b230a6ef30e929875e98394b0e8919e1a) | Resolve one pull at the hammer socket and share one moving support across six grounded racers (&#35;3 G38b2) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [3a01a01](https://github.com/mcbradd/GTFM_Party/commit/3a01a01bb586255ceaa1b0c1c6c005eb6ae3be52) | Exercise six-way hammer priority and compare identical raft takeoffs with and without the load (&#35;3 G38b2) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [e0c8a6a](https://github.com/mcbradd/GTFM_Party/commit/e0c8a6a59a7279882fcca1aed8b9aeaabedbfee1) | Drive the sorting boom and raft from a returning loaded flume (&#35;3 G38b1) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [fd4abaa](https://github.com/mcbradd/GTFM_Party/commit/fd4abaa57d959ca1d4cac665f61f9902ce69b57e) | Require a log-driven fork, a usable raft window and renewed motion (&#35;3 G38b1) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [8cc263b](https://github.com/mcbradd/GTFM_Party/commit/8cc263bff5be69b0191c5367b0862a3de46891d3) | Show both speeds and how to inspect shared journeys on GitHub (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [8d40e4f](https://github.com/mcbradd/GTFM_Party/commit/8d40e4f13a13aeb9e869c3910335cbc429e0409a) | Require the six bound confirmations, last admission and every committed gauge step (&#35;3 G36&#8211;37) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [357c7f8](https://github.com/mcbradd/GTFM_Party/commit/357c7f877d166a05dbeb8e500fe2f4f38ecf0f8b) | Bind a qualified start to six arrivals and carry the final mechanism into the next trip (&#35;3 G36&#8211;37) | [@mcbradd](https://github.com/mcbradd) | +1 |
