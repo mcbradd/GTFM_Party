@@ -2,6 +2,10 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## First trip verification • Issue 3
+
+[Open the trial](https://mcbradd.github.io/GTFM_Party/?estuary). Run `node scripts/estuary-online.mjs` with SITE and RELEASE_SHA set to the published game. Add ALT_SITE and ALT_RELEASE_SHA for a room with three browsers per product. The four rooms check a paid order, a free timeout, a changed dispatch, touch and controller handoff, three winning supplies and six matching arrival reports. The control guard requires a fresh action on a displayed quote. Compare the release receipt and the public seals before settlement. Independent reviewer atlasqa owns the isolated authority and input probes. Keep this entry out of the main menu until the destination field and return journey work. Express, matchmaking after a disconnect, Workshop recipients, played weather outcomes and the full board remain outside this trial.
+
 ## Issue 3 • G31–35 and H30 Estuary Orders in a room
 
 On feat/estuary-orders the integrator connects the verified travel and settlement rules to the first Board decision in src/launch.ts, edition/routes, edition/atlas, ui/boardControls, input/gamepad and their browser checks. Six real clients must inspect, revise and seal routes privately, then agree on the winning kit. Fail on a public draft, stale price, inconsistent reveal or a missing result. Keep Quick and Race independent. Use a direct Estuary trial link during development. End at the real arrival without fabricating a race or advertising a complete board. Next connect the field and return after G36–38. Independent public check, Windows Node 24, ports 5186 and 4186. Roll back with the Orders entry.
