@@ -2,10 +2,18 @@ import type { Point } from "../matter/solver.ts";
 import type { Stamp } from "./edit.ts";
 import { type FerryPrint, ferryPrint, type pinFerry } from "./opening.ts";
 import { paintFerry } from "./paint.ts";
+import {
+  effectHint,
+  ferryTools,
+  remainingTools,
+  type ToolUses,
+  toolFor,
+  toolLabel,
+} from "./tools.ts";
 import "./editor.css";
 
 type Sheet = {
-  springUser?: number;
+  uses: ToolUses;
   maker: number;
   tick: number;
   revision: number;
@@ -27,15 +35,15 @@ const replies: Record<string, string> = {
   entrance: "Leave the entrance clear. Try the upper ledge.",
   exit: "Leave the exit clear. Try the upper ledge.",
   road: "Keep the Post Road clear. Aim above the marked path.",
-  occupied: "That spot is taken. Move your spring into open space.",
+  occupied: "That spot is taken. Move the tool into open space.",
   bounds: "Aim inside the course.",
-  accepted: "Spring set. Land on its coils to launch over the wharf.",
+  accepted: "First landing wins the tool.",
   undone: "Last print removed. One stamp returned.",
   proof: "Proof running. No points count here.",
   aim: "Back at the opening. Check your aim before printing.",
   exhausted: "All six stamps used. Undo a print to try another.",
   late: "That print arrived too late. Your last layout stands.",
-  invalid: "Type spring to set a launch pad.",
+  invalid: "Type an available tool or choose one from the list.",
 };
 
 export function ferryEditor(root: HTMLElement, options: Options) {
@@ -46,7 +54,7 @@ export function ferryEditor(root: HTMLElement, options: Options) {
   section.innerHTML = `<header><h2></h2><span class="ferryBank"></span><time></time></header>
  <canvas role="button" tabindex="0" aria-label="Aim on course" aria-description="Point or use arrow keys. Hold Shift for small adjustments."></canvas>
  <div class="ferryTray">
- <div class="ferryStrip"><strong class="ferryPhase"></strong><span class="ferryLog"></span></div>
+ <div class="ferryStrip"><strong class="ferryPhase"></strong><select aria-label="Choose a tool"><option value="">Tools</option></select><span class="ferryLog"></span></div>
  <form><input aria-label="Your word" placeholder="Type spring" maxlength="128" autocomplete="off" spellcheck="false">
  <button type="submit">Print</button><button type="button" class="ferrySpot">Suggested spot</button></form>
  <p role="status"></p>
@@ -61,6 +69,23 @@ export function ferryEditor(root: HTMLElement, options: Options) {
   const canvas = find<HTMLCanvasElement>("canvas");
   const input = find<HTMLInputElement>("input");
   input.value = options.draft ?? "";
+  const choice = find<HTMLSelectElement>("select");
+  for (const tool of ferryTools) choice.add(new Option(toolLabel(tool), tool));
+  choice.onchange = () => {
+    const tool = toolFor(choice.value);
+    if (!tool) return;
+    input.value = tool;
+    status.textContent = effectHint[tool] + ". First landing wins it.";
+    choice.value = "";
+  };
+  input.oninput = () => {
+    const tool = toolFor(input.value);
+    if (!tool || !page) return;
+    status.textContent =
+      page.uses[tool] === undefined
+        ? effectHint[tool] + ". First landing wins it."
+        : toolLabel(tool) + " already used this match.";
+  };
   const print = find<HTMLButtonElement>('[type="submit"]');
   const spot = find<HTMLButtonElement>(".ferrySpot");
   const tools = find(".ferryTools");
@@ -105,8 +130,8 @@ export function ferryEditor(root: HTMLElement, options: Options) {
         Math.abs(b.x - target.x) <= b.width / 2 + 0.25 && Math.abs(b.y - target.y) < 0.6,
     );
     status.textContent = hit
-      ? `P${page.maker + 1} · ${hit.stamp.phrase} · Land on top for a high bounce.`
-      : `Aim ${target.x.toFixed(2)} m across, ${target.y.toFixed(2)} m up. Jump onto the spring from the side.`;
+      ? `P${page.maker + 1} · ${hit.stamp.phrase} · ${effectHint[toolFor(hit.stamp.phrase)!]}.`
+      : `Aim ${target.x.toFixed(2)} m across, ${target.y.toFixed(2)} m up. Jump on top to activate.`;
     draw();
   }
   canvas.onclick = (event) => {
@@ -173,6 +198,7 @@ export function ferryEditor(root: HTMLElement, options: Options) {
     update(sheet: Sheet, decision?: string, actors?: readonly Point[]) {
       const mine = local === sheet.maker;
       const first = !page || page.maker !== sheet.maker;
+      const changed = page?.revision !== sheet.revision;
       page = sheet;
       riders = actors;
       const busy = sheet.closed || sheet.pending;
@@ -180,7 +206,20 @@ export function ferryEditor(root: HTMLElement, options: Options) {
       const label = `P${sheet.maker + 1}`;
       const title = mine ? "Your turn to make" : `${label} is making`;
       if (who.textContent !== title) who.textContent = title;
-      bank.textContent = count ? "Spring placed" : "1 spring";
+      const available = remainingTools(sheet.uses);
+      const active = toolFor(sheet.edits[0]?.stamp.phrase);
+      bank.textContent = active ? toolLabel(active) + " placed" : available.length + " left";
+      choice.hidden = local === null;
+      choice.disabled = busy || sheet.proof || !!count;
+      if (first) {
+        for (const [i, tool] of ferryTools.entries()) {
+          const owner = sheet.uses[tool];
+          choice.options[i + 1].disabled = owner !== undefined;
+          choice.options[i + 1].textContent =
+            toolLabel(tool) + (owner === undefined ? "" : " · P" + (owner + 1) + " used");
+        }
+        input.placeholder = "Type " + available[0];
+      }
       timer.textContent = `${Math.max(0, Math.ceil((2160 - sheet.tick) / 60))}s`;
       phase.textContent = sheet.closed
         ? "Ready"
@@ -191,29 +230,28 @@ export function ferryEditor(root: HTMLElement, options: Options) {
             : "Pin Ferry";
       log.textContent = count
         ? `${label} · ${sheet.edits[count - 1].stamp.phrase} · ${count} placed`
-        : "Follow the Post Road to the flag";
+        : "First landing wins";
       print.hidden = tools.hidden = spot.hidden = !mine;
       input.hidden = local === null;
-      input.disabled = sheet.closed || sheet.springUser !== undefined;
-      print.disabled = spot.disabled =
-        busy || sheet.springUser !== undefined || sheet.proof || count >= 1;
+      input.disabled = sheet.closed;
+      print.disabled = spot.disabled = busy || sheet.proof || count >= 1;
       undo.disabled = busy || !count;
       preview.textContent = sheet.proof ? "Back to start" : "Proof";
       preview.disabled = go.disabled = busy;
       if (first)
         status.textContent = mine
-          ? "First landing gets the only spring boost this match. Miss the flag and lose 5 points."
+          ? "Choose one tool or Go. Each class works once per match. Miss the flag and lose 5."
           : local === null
             ? "Watch the maker change the course."
             : "Inspect a print or draft your own word for the race. Only you see your text.";
-      if (decision && mine)
-        status.textContent = replies[decision] ?? "Try spring on the upper ledge.";
-      if (sheet.springUser !== undefined) {
-        bank.textContent = "Spring spent";
-        status.textContent =
-          `P${sheet.springUser + 1} used the spring this match. ` +
-          (mine ? "Press Go to race the road." : "Follow the Post Road.");
+      if (active && (changed || first || decision === "accepted")) {
+        const text = effectHint[active] + ". First landing wins it.";
+        if (status.textContent !== text) status.textContent = text;
       }
+      if (decision && mine && decision !== "accepted")
+        status.textContent = decision.endsWith("already used this match")
+          ? decision + ". Choose another tool."
+          : (replies[decision] ?? replies.invalid);
       if (sheet.closed) status.textContent = "Ready · Everyone starts together.";
       draw();
     },

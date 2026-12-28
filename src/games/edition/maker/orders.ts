@@ -5,6 +5,7 @@ import { cpuMake, cpuRunner, earlyBoost, offshoreSpring } from "./cpu.ts";
 import { ferryRoute, type pinFerry } from "./opening.ts";
 import { type Boundary, type FrameCommand, quickRotation } from "./rotation.ts";
 import { countTicks } from "./start.ts";
+import { remainingTools, toolFor } from "./tools.ts";
 
 const seats = [0, 1, 2, 3, 4, 5];
 // Rows are turns and columns are seats. Each row, column and the maker
@@ -132,22 +133,37 @@ export function quickOrders(
       // Private channel sequences may change during CPU substitution.
       const seq = tick + 1;
       if (covered[seat] && state) {
-        if (state.springUser !== undefined) {
-          if (now.phase === "make" && seat === now.contest)
-            samples.push({ seat, seq, input: still(), action: "go" });
-          if (now.phase === "run" && state.run)
-            samples.push({ seat, seq, input: ferryRoute(state.run.riders[seat], false) });
-          continue;
-        }
         const style = cpuStyle(seed, now.match, now.contest, seat);
         if (now.phase === "make" && seat === now.contest) {
+          // Retain every maker's decision even when earlier turns spent
+          // the spring. CPU choices only see the shared public inventory.
+          const options = remainingTools(state.uses);
+          const pick = options[style % options.length];
           const action = state.sheet.edits.length
             ? tick >= 144
               ? "go"
               : undefined
-            : cpuMake(seat, tick, state.sheet, state.proof, style, rotation.suggestedX());
+            : state.springUser !== undefined
+              ? !pick || tick >= 144
+                ? ("go" as const)
+                : tick === 72
+                  ? { phrase: pick, x: rotation.suggestedX() * 1024, y: 25.5 * 1024, turn: 0 }
+                  : undefined
+              : cpuMake(seat, tick, state.sheet, state.proof, style, rotation.suggestedX());
           if (action) samples.push({ seat, seq, input: still(), action });
         } else if (now.phase === "run" && state.run) {
+          const printed = state.run.edits[0];
+          const tool = toolFor(printed?.stamp.phrase);
+          if (
+            state.run.activation ||
+            (tool && tool !== "spring") ||
+            (!printed && state.springUser !== undefined)
+          ) {
+            const rider = state.run.riders[seat];
+            const approach = !!printed && style !== 3;
+            samples.push({ seat, seq, input: ferryRoute(rider, approach, printed?.body.x) });
+            continue;
+          }
           const move = {
             seat,
             seq,

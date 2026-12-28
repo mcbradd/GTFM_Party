@@ -81,13 +81,19 @@
   text-transform: uppercase;
   letter-spacing: 0.07em;
 }
+.ferryMake select {
+  width: 6em;
+  min-height: 2em;
+  padding: 0.2em;
+  background: #fffdf5;
+}
 .ferryLog {
   overflow-wrap: anywhere;
 }
 .ferryMake form {
   grid-column: 1;
 }
-.ferryMake :is(button, input) {
+.ferryMake :is(button, input, select) {
   font: inherit;
   color: var(--ink);
   border: 2px solid var(--ink);

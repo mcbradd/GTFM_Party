@@ -2,6 +2,7 @@ import { type Box, createMatter, type Point, type Surface } from "../matter/solv
 import { type Rider, startTravel, type TravelInput, travel } from "../matter/travel.ts";
 import { checkOpening } from "./clearance.ts";
 import type { Print, Stamp } from "./edit.ts";
+import { type Activation, type ToolUses, toolFor } from "./tools.ts";
 
 // Millwater M1 prototype. A marked switchback below the upper quay leaves
 // a long, safe route open when nobody prints a shortcut. Positive Y is up.
@@ -55,7 +56,7 @@ export type FerryPrint = Print<Box>;
 export function ferryPrint(stage: typeof ferry & { trace: Point[] }) {
   const check = checkOpening(stage);
   return (stamp: Stamp, edits: readonly FerryPrint[]) => {
-    if (!/^(?:spring|springboard|trampoline)$/i.test(stamp.phrase.trim())) return "Try spring";
+    if (!toolFor(stamp.phrase)) return "Try spring";
     if (stamp.turn !== 0) return "Keep the spring level";
     const b = {
       id: 10 + edits.length,
@@ -73,8 +74,9 @@ export function ferryStep(
   input: TravelInput,
   surfaces: readonly Surface[],
   contact?: () => void,
+  sprint = false,
 ) {
-  const next = travel(rider, input, surfaces);
+  const next = travel(rider, input, surfaces, sprint);
   if (next.support && next.support.id >= 10 && !rider.support) {
     // Reuse the game's 570 px/s spring launch at 40 units/m.
     next.support = undefined;
@@ -136,4 +138,57 @@ export async function pinFerry() {
   const stage = { ...ferry, trace, suggestedX: 49 };
   checkOpening(stage);
   return stage;
+}
+
+// One transient effect for this turn. The rehearsal receives its own ledger.
+// A winner is selected only after all riders see the same contact surface.
+export function ferryEffects(uses: ToolUses, contest: number) {
+  const contacts: number[] = [];
+  let activation: Activation | undefined;
+  let elapsed = 0,
+    drops = 0;
+  return {
+    get activation() {
+      return activation;
+    },
+    get contact() {
+      return contacts.length > 0;
+    },
+    step(seat: number, prev: Rider, input: TravelInput, surfaces: readonly Surface[]) {
+      const tool = activation?.seat === seat ? activation.tool : undefined;
+      // A spent pad vanishes in both the simulation and the disposable proof.
+      const deck = activation
+        ? surfaces.filter((s) => s.id < 10 && !(tool === "drill" && !drops && s.id === 2))
+        : surfaces;
+      if (tool) elapsed++;
+      let rider = prev;
+      if (tool === "glider" && !drops && prev.vy < -1.6) rider = { ...prev, vy: -1.6 };
+      if (tool === "anchor" && drops < 2 && !prev.support && prev.vy <= 0)
+        rider = { ...prev, vy: Math.max(-22, prev.vy - 1.6) };
+      const next = ferryStep(
+        rider,
+        input,
+        deck,
+        () => contacts.push(seat),
+        tool === "boots" && elapsed <= 420,
+      );
+      if (tool && !prev.support && next.support) drops++;
+      if (tool === "drill" && next.y < 14.35) drops = 1;
+      return next;
+    },
+    resolve(riders: Rider[], edits: readonly FerryPrint[]) {
+      if (activation || !contacts.length) return false;
+      const tool = toolFor(edits[0]?.stamp.phrase);
+      if (!tool || uses[tool] !== undefined) throw Error("Invalid tool contact");
+      const rank = (i: number) => (i - contest + 6) % 6;
+      const seat = contacts.reduce((a, b) => (rank(a) < rank(b) ? a : b));
+      activation = { tool, seat };
+      uses[tool] = seat;
+      contacts.length = 0;
+      const winner = riders[seat];
+      if (tool === "spring") winner.vy = 570 / 40;
+      if (tool === "fan") winner.vx = 20;
+      return true;
+    },
+  };
 }

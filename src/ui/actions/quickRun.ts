@@ -2,6 +2,14 @@ import { gamepads, controller as letterWheel } from "../../games/edition/control
 import type { Stamp } from "../../games/edition/maker/edit.ts";
 import type { FerryPrint, pinFerry } from "../../games/edition/maker/opening.ts";
 import { type FerryView, paintFerry } from "../../games/edition/maker/paint.ts";
+import {
+  type Activation,
+  remainingTools,
+  spentReason,
+  type ToolUses,
+  toolFor,
+  toolLabel,
+} from "../../games/edition/maker/tools.ts";
 import type { Point } from "../../games/edition/matter/solver.ts";
 import type { TravelInput } from "../../games/edition/matter/travel.ts";
 import { quickPad } from "../input/quickPad.ts";
@@ -14,7 +22,8 @@ import "./quickRun.css";
 type Lift = Point & { id: number; generation: number };
 export type QuickRunView = {
   tick: number;
-  springUser?: number;
+  activation?: Activation;
+  uses: ToolUses;
   remaining: number;
   riders: NonNullable<FerryView["riders"]>;
   edits: readonly FerryPrint[];
@@ -37,8 +46,8 @@ type Options = {
 const reasons: Record<string, string> = {
   claimed: "Spot claimed · Stamp kept",
   occupied: "Occupied · move your aim",
-  stale: "Spring moved · aim again",
-  owner: "Lift your own spring",
+  stale: "Tool moved · aim again",
+  owner: "Lift your own tool",
   blocked: "Aim in clear sight",
   range: "Aim within 4.5 m",
   entrance: "Leave the start clear",
@@ -60,6 +69,7 @@ function refusalNotice(reason: string, local: number | null) {
   const winner = /^claimed:P([1-6])$/.exec(reason)?.[1];
   if (winner && local !== null && Number(winner) !== local + 1)
     return `P${winner} claimed it · Stamp kept`;
+  if (reason.endsWith("already used this match")) return reason;
   return Object.hasOwn(reasons, reason) ? reasons[reason] : "Refused · try another spot";
 }
 const neutral = (): TravelInput => ({ axis: 0, jump: false });
@@ -75,7 +85,7 @@ export function quickRun(root: HTMLElement, options: Options) {
   const screen = document.createElement("section");
   screen.className = "quickRun";
   screen.innerHTML = `<div class="quickField">
-    <canvas role="button" aria-label="Aim a spring" tabindex="0"
+    <canvas role="button" aria-label="Aim a tool" tabindex="0"
       aria-description="Point or use I J K L to aim. Zero follows your racer. Enter to type."></canvas>
     <strong class="quickCount" hidden></strong>
   </div>
@@ -89,7 +99,7 @@ export function quickRun(root: HTMLElement, options: Options) {
       </div>
       <input aria-label="Your word" placeholder="Type spring" maxlength="128" autocomplete="off" spellcheck="false"
         aria-description="Use arrows to race. Shift and arrows select text. Escape returns to aim.">
-      <button type="submit">Print</button><button type="button" class="quickLift" title="Spend one stamp to remove your spring">Lift</button>
+      <button type="submit">Print</button><button type="button" class="quickLift" title="Spend one stamp to remove your tool">Lift</button>
       <small></small>
     </form>
   </div>`;
@@ -151,7 +161,7 @@ export function quickRun(root: HTMLElement, options: Options) {
     : undefined;
   const busy = () =>
     !playable() ||
-    page?.springUser !== undefined ||
+    !!page?.activation ||
     !!page?.pending ||
     sent ||
     !!page?.cooldown ||
@@ -201,23 +211,26 @@ export function quickRun(root: HTMLElement, options: Options) {
     if (remaining) count.textContent = `Ready · ${(remaining / 60).toFixed(1)}`;
     const time = `${Math.max(0, Math.ceil((2400 - tick) / 60))}s`;
     if (timer.textContent !== time) timer.textContent = time;
-    const balance =
-      page.springUser !== undefined
-        ? `P${page.springUser + 1} used spring`
-        : `${3 - spent}/3 stamps`;
+    const balance = page.activation
+      ? `P${page.activation.seat + 1} used ${page.activation.tool}`
+      : `${3 - spent}/3 stamps`;
     if (bank.textContent !== balance) bank.textContent = balance;
-    input.disabled = page.springUser !== undefined || finished || tick >= 2400;
+    input.placeholder = "Type " + (remainingTools(page.uses)[0] ?? "tool");
+    input.disabled = !!page.activation || finished || tick >= 2400;
     print.disabled = busy() || page.edits.length > 0;
     lift.disabled = busy() || !selected();
     for (const button of moves) button.disabled = !playable();
+    const placed = toolFor(page.edits[0]?.stamp.phrase);
     const msg = finished
       ? "Finished"
       : tick >= 2400
         ? "Time up"
         : remaining
-          ? "Start together"
-          : page.springUser !== undefined
-            ? "Spring spent · Follow the arrows"
+          ? placed
+            ? "Land on " + placed + " first"
+            : "Start together"
+          : page.activation
+            ? "Spent · Follow the arrows"
             : local === null
               ? "Follow the flag"
               : pending || sent
@@ -225,6 +238,7 @@ export function quickRun(root: HTMLElement, options: Options) {
                 : cooldown
                   ? `Accepted · ${(cooldown / 60).toFixed(1)}s`
                   : notice ||
+                    (placed ? "Jump onto " + toolLabel(placed) : "") ||
                     (touch
                       ? `Drag ${mirrored ? "right" : "left"} side · Tap to aim`
                       : "Follow the arrows to the flag");
@@ -264,20 +278,26 @@ export function quickRun(root: HTMLElement, options: Options) {
   function submit(kind: "print" | "lift") {
     if (busy() || composing || local === null || !page) return;
     if (kind === "print" && page.edits.length) {
-      notice = "Spring already placed";
+      notice = "Tool already placed";
+      return;
+    }
+    const spent = spentReason(input.value, page.uses);
+    if (kind === "print" && spent) {
+      notice = spent;
+      refresh();
       return;
     }
     const rider = page.riders[local];
     const selection = kind === "lift" ? selected() : undefined;
     const point = kind === "lift" ? selection : target();
     if (!point || Math.hypot(point.x - rider.x, point.y - rider.y) > 4.5) {
-      notice = point ? reasons.range : "Aim at your own spring";
+      notice = point ? reasons.range : "Aim at your own tool";
       refresh();
       return;
     }
     const phrase = input.value.trim();
     if (kind === "print" && !phrase) {
-      notice = "Type spring to print";
+      notice = "Choose an unused tool";
       input.focus({ preventScroll: true });
       refresh();
       return;

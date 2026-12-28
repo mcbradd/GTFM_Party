@@ -203,7 +203,8 @@ export function quickPage(root: HTMLElement, options: Options) {
       return owner === local ? [{ id, x, y, generation: 1 }] : [];
     });
     controls.update({
-      springUser: view.springUser,
+      activation: run.activation,
+      uses: view.uses,
       tick: run.tick,
       remaining: run.remaining,
       riders: run.riders,
@@ -228,7 +229,7 @@ export function quickPage(root: HTMLElement, options: Options) {
       editor?.update(
         {
           ...view.sheet,
-          springUser: view.springUser,
+          uses: view.uses,
           tick: view.tick,
           pending: pending || view.sheet.pending,
         },

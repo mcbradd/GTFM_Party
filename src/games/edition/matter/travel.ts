@@ -120,7 +120,12 @@ function approach(value: number, target: number, acceleration: number) {
 
 // One independent controller per seat, after the shared rigid-body step.
 // Velocities are world m/s. Pace is relative to the current walking plane.
-export function travel(prev: Rider, input: TravelInput, surfaces: readonly Surface[]): Rider {
+export function travel(
+  prev: Rider,
+  input: TravelInput,
+  surfaces: readonly Surface[],
+  sprint = false,
+): Rider {
   if (
     !Number.isFinite(input.axis) ||
     Math.abs(input.axis) > 1 ||
@@ -144,7 +149,7 @@ export function travel(prev: Rider, input: TravelInput, surfaces: readonly Surfa
   const walking = !!(support && body);
   const buffer = input.jump && !prev.held ? 8 : prev.buffer;
   const jumped = buffer > 0 && !!support?.face;
-  const target = input.axis * 5.4;
+  const target = input.axis * (walking && sprint ? 8.1 : 5.4);
   const pace = walking ? approach(prev.pace, target, 30) : 0;
   const carrierY = walking ? carry.y / dt : prev.carrierY;
   let vx = approach(prev.vx, target, 20),

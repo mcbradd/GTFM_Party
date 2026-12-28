@@ -1,5 +1,12 @@
 import { startTravel, type TravelInput } from "../matter/travel.ts";
-import { type FerryPrint, ferry, ferryExit, ferryRoute, ferryStep, ferryWorld } from "./opening.ts";
+import {
+  type FerryPrint,
+  ferry,
+  ferryEffects,
+  ferryExit,
+  ferryRoute,
+  ferryWorld,
+} from "./opening.ts";
 
 export type FerrySheet = { maker: number; revision: number; edits: readonly FerryPrint[] };
 
@@ -20,6 +27,7 @@ export async function ferryProof(
   )
     throw new Error("Invalid Proof");
   const field = await ferryWorld(structuredClone(edits), decks);
+  const effects = ferryEffects({}, maker);
   const commands = Array.from({ length: 6 }, (_, seat) => ({ seat, dx: 0, dy: 0 }));
   const riders = commands.map(() => startTravel(ferry.from));
   const read = () => ({ revision, tick: field.tick, riders: structuredClone(riders) });
@@ -34,10 +42,11 @@ export async function ferryProof(
           if (ferryExit(current)) return current;
           const controls =
             seat === maker && input ? input : ferryRoute(current, seat === maker, suggestedX);
-          const next = ferryStep(current, controls, surfaces);
+          const next = effects.step(seat, current, controls, surfaces);
           riders[seat] = next;
           return next;
         });
+        if (effects.contact) effects.resolve(riders, edits);
       }
       return read();
     },
