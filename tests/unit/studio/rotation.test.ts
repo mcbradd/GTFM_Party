@@ -189,3 +189,67 @@ test("G30b the last-edge spring cannot skip the rematch road but earlier shared 
     }
   }
 });
+
+test("G30c the fourth match opens the early route and blocks the previous takeoff", async () => {
+  const base = await pinFerry();
+  for (const [match, x, fast] of [
+    [2, 44.5, false],
+    [2, 47, true],
+    [4, 44.5, true],
+    [4, 47, false],
+    [4, 49, true],
+    [4, 52.5, false],
+    [6, 47, true],
+    [8, 44.5, true],
+  ] as const) {
+    const game = quickRotation(base, match);
+    const step = (commands: FrameCommand[] = []) => game.step(game.cursor(), commands);
+    try {
+      await step([sample(0, { ...stamp, x: x * 1024 })]);
+      assert.equal(game.read().sheet.edits.length, 1);
+      await step([sample(0, "go")]);
+      while (game.cursor().phase === "count") await step();
+      const high = new Set<number>(),
+        low = new Set<number>(),
+        road = new Set<number>();
+      for (let t = 0; t < 2400 && game.cursor().phase === "run"; t++) {
+        const state = game.read().run;
+        assert(state);
+        const commands = state.riders.map((r, seat) => {
+          if (r.hits.some((h) => h.id === 8)) high.add(seat);
+          if (r.hits.some((h) => h.id === 9)) low.add(seat);
+          if (r.support?.id === 2) road.add(seat);
+          const start = Math.min(49.9, x - (x === 44.5 ? 2.9 : 2.6));
+          return {
+            seat,
+            seq: t + 1,
+            input: {
+              ...ferryRoute(r, false),
+              jump: seat !== 5 && r.y >= 24 && r.x >= start && r.x < start + 1.25,
+            },
+          };
+        });
+        await step(t % 2 ? commands.reverse() : commands);
+      }
+      assert.equal(game.cursor().phase, "result");
+      const receipt = game.read().ledger.receipts[0];
+      assert.equal(receipt.ticks[5], 1685);
+      assert(receipt.ticks.every((t) => t !== null));
+      assert.deepEqual(
+        road,
+        new Set(fast ? [5] : seats),
+        JSON.stringify({ match, x, ticks: receipt.ticks }),
+      );
+      if (match % 4 === 0 && x === 44.5) {
+        assert.deepEqual(high, new Set(seats.slice(0, 5)));
+        assert.deepEqual(low, high);
+      }
+      if (fast) {
+        assert(receipt.ticks.slice(0, 5).every((t) => t !== null && t < 1200));
+        assert.deepEqual(receipt.points, [2, 1, 1, 1, 1, 0]);
+      }
+    } finally {
+      game.dispose();
+    }
+  }
+});

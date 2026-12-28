@@ -2,6 +2,10 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • G30c Fourth Quick match
+
+Integration on release/studio-unification owns maker/opening.ts, rotation.test.ts and README.md. The spring at 47 won every maker turn in the second layout. Every fourth match moves the upper platform into the middle of the crossing. Compare the real takeoffs at 44.5 and 47, keep the suggested and road routes and preserve the edge-jump denial. Use match number for every client, with one layout throughout the six turns. No changes to individual controls, public stamp ownership, admission, ties or scoring. The other three matches keep their existing layouts.
+
 ## Issue 3 • G30b repeated late spring
 
 Integration on release/studio-unification owns maker/opening.ts, rotation.test.ts and README.md. The fixed late print at 52.5 won 30 of 36 rematch simulations on 7577b8b4. Place the lower shelf over its approach so the road stays open but that spring cannot carry a last-edge jump over the fender. Verify all six on the same contested field, preserve independent scores and require earlier successful shared takeoffs. Keep the first match, proof, admission, jump and scoring rules unchanged.
