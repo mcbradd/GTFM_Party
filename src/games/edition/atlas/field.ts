@@ -22,7 +22,13 @@ export type Receipt = {
   draw: { index: number; word: number } | null;
 };
 export type Field = { receipt: Receipt; scene: Opening };
-export type GaugeSample = { step: number; digest: string; target: string; value: number | null };
+export type GaugeSample = {
+  revision: string;
+  step: number;
+  digest: string;
+  target: string;
+  value: number | null;
+};
 const other = (n: Pair): Pair => (n === 1 ? 2 : 1);
 
 export async function stage(
@@ -106,21 +112,22 @@ export async function stage(
 const activeNext: Record<Family, Family> = { A: "B", B: "C", C: "A" };
 const idleNext: Record<Family, Family> = { A: "C", B: "A", C: "B" };
 
-// Only the simulation owner supplies this sample, from the last committed
-// step. A late settling pose never replaces an accepted observation.
-export function observe(
+// The Run owner supplies exactly one reading per committed step. The
+// middle band retains the *previous step*, not the opening value.
+export type Reading = { sample: GaugeSample; active: boolean; prior: boolean; base: Family };
+export function advanceGauge(
   field: Field,
-  trip: Journey,
-  ticks: readonly (number | null)[],
+  previous: Reading | undefined,
   sample: GaugeSample,
-  final: boolean,
-) {
-  const step = ticks.includes(null) ? phaseTicks.run - 1 : Math.max(...(ticks as number[]));
+): Reading {
+  const step = previous ? previous.sample.step + 1 : 0;
   const { scene, receipt } = field;
   const gauge = scene.gauge;
   if (
     !sample ||
-    Object.keys(sample).length !== 4 ||
+    Object.keys(sample).length !== 5 ||
+    step >= phaseTicks.run ||
+    sample.revision !== receipt.revision ||
     sample.step !== step ||
     sample.digest !== receipt.digest ||
     sample.target !== gauge.target ||
@@ -129,12 +136,30 @@ export function observe(
   )
     throw Error("Invalid final field observation");
   const { value } = sample;
+  const prior = previous?.active ?? gauge.initial >= gauge.on;
   const active =
-    value === null
-      ? gauge.missing === "active"
-      : value >= gauge.on || (value > gauge.off && gauge.initial >= gauge.on);
-  const base = active ? activeNext[trip.played] : idleNext[trip.played];
+    value === null ? gauge.missing === "active" : value >= gauge.on || (value > gauge.off && prior);
+  const base = active ? activeNext[scene.encounter] : idleNext[scene.encounter];
+  return { sample, active, prior, base };
+}
+
+export function observe(
+  field: Field,
+  trip: Journey,
+  ticks: readonly (number | null)[],
+  reading: Reading,
+  sample: GaugeSample,
+  final: boolean,
+) {
+  const step = ticks.includes(null) ? phaseTicks.run - 1 : Math.max(...(ticks as number[]));
+  if (sample.step !== step || canonical(sample) !== canonical(reading.sample))
+    throw Error("Uncommitted gauge");
+  const {
+    scene: { gauge },
+    receipt,
+  } = field;
+  const { base } = reading;
   const pending = trip.workshops[trip.landing.district];
   const next = final ? null : pending ? (["A", "B", "C"] as const)[pending.receiver - 1] : base;
-  return { sample, gauge, active, base, played: trip.played, next, receipt };
+  return { ...reading, gauge, played: trip.played, next, receipt };
 }

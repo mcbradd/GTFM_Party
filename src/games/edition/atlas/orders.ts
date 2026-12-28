@@ -3,11 +3,13 @@ import { canonical, fingerprint, snapshot } from "../contracts/bytes.ts";
 import { onlineTransitTicks, phaseTicks, quickWindow } from "../online/admission.ts";
 import { type Board, chairs, type Quote, routeDesk } from "./estuary.ts";
 import {
+  advanceGauge,
   type Build,
   type Catalogue,
   type Field,
   type GaugeSample,
   observe,
+  type Reading,
   type Receipt,
   stage,
 } from "./field.ts";
@@ -104,7 +106,8 @@ export async function openOrders(board: Board, scope: Scope, receiver?: Receiver
         return false;
     }
   }
-  let validating = false;
+  let validating = false,
+    latestAccepted = start;
   function lock(seat: number, request: Request, received: number): Decision {
     if (validating) return { reason: "busy", id: 0, reserved: 0 };
     if (!chairs.includes(seat) || !request || !validId(request.id))
@@ -141,6 +144,7 @@ export async function openOrders(board: Board, scope: Scope, receiver?: Receiver
     } finally {
       validating = false;
     }
+    latestAccepted = Math.max(latestAccepted, received);
     locked.set(seat, { source: "lock", quote: checked.quote, offer: checked.offer });
     return remember({ reason: "sealed", id, reserved: checked.quote.cost });
   }
@@ -149,7 +153,7 @@ export async function openOrders(board: Board, scope: Scope, receiver?: Receiver
   function reveal(now: number) {
     if (validating) return;
     if (arrival) return structuredClone(arrival);
-    if (!Number.isFinite(now) || now < start) return;
+    if (!Number.isFinite(now) || now < latestAccepted) return;
     if (locked.size < 6) {
       if (now < deadline) return;
       if (online && !clock.seal(last, now)) return;
@@ -186,34 +190,48 @@ export async function openOrders(board: Board, scope: Scope, receiver?: Receiver
     return structuredClone(built.receipt);
   }
   let started = false;
-  // Collect one reconstruction from each bound seat, including CPU seats.
-  // Never expose a mutable instance of the committed opening to a renderer.
-  function beginMake(now: number, receipts: readonly Receipt[]) {
-    if (!field || !pace || !Number.isFinite(now) || now < readyAt || verdict) return;
-    const expected = canonical(field.receipt);
+  let confirmations = 0;
+  // Like Lock, the adapter supplies the bound seat, never the command.
+  function confirmField(seat: number, receipt: Receipt) {
+    if (!field || !pace || started || !chairs.includes(seat)) return false;
     try {
-      const copies = snapshot(receipts) as Receipt[];
-      if (
-        !Array.isArray(copies) ||
-        copies.length !== 6 ||
-        !chairs.every((i) => canonical(copies[i]) === expected)
-      )
-        return;
+      if (canonical(receipt) !== canonical(field.receipt)) return false;
     } catch {
-      return;
+      return false;
     }
+    confirmations |= 1 << seat;
+    return true;
+  }
+  function beginMake(now: number) {
+    if (
+      !field ||
+      !pace ||
+      !Number.isFinite(now) ||
+      now < readyAt ||
+      verdict ||
+      confirmations !== 63
+    )
+      return;
     started = true;
     return structuredClone(field.scene);
+  }
+  let reading: Reading | undefined;
+  function runStep(sample: GaugeSample) {
+    if (!started || !field || verdict) throw Error("No active field");
+    reading = advanceGauge(field, reading, snapshot(sample) as GaugeSample);
+    return structuredClone(reading);
   }
   function complete(
     a: ReturnType<typeof settle>,
     ticks: readonly (number | null)[],
     sample?: GaugeSample,
   ) {
-    if ((pace && !started) || (staging && (!field || !sample)) || (sample && !field))
+    if ((pace && !started) || (staging && (!field || !sample || !reading)) || (sample && !field))
       throw Error("Missing committed field observation");
     const result =
-      field && sample ? observe(field, a, ticks, sample, b.contest === b.length) : null;
+      field && sample && reading
+        ? observe(field, a, ticks, reading, sample, b.contest === b.length)
+        : null;
     const fares = a.orders.map((o, i) => Math.min(4, o.purse[2] + Number(ticks[i] !== null)));
     const district = a.landing.district;
     const personal = [...b.personal];
@@ -277,7 +295,9 @@ export async function openOrders(board: Board, scope: Scope, receiver?: Receiver
     lock,
     reveal,
     stageField,
+    confirmField,
     beginMake,
+    runStep,
     finish,
     publicState: () => ({
       revision: identity,
