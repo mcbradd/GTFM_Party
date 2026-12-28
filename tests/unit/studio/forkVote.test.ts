@@ -90,6 +90,29 @@ test("G38b6 only the active class is consumed and its prior owner survives anoth
       const receipt = await orders.stageField(pack.catalogue, pack.build);
       for (const seat of chairs) assert(orders.confirmField(seat, receipt));
       const plan = await forkPlan(pack.catalogue[receipt.chosen - 1].seed, kit);
+      const scene = orders.beginMake(3950);
+      assert(scene);
+      assert.equal(
+        scene.bodies.some(([name]) => name === (kit === "L" ? "willow" : "punt")),
+        !spent,
+      );
+      assert.equal(
+        scene.volumesMm.some(([name]) => name === "punt-run"),
+        kit === "S" && !spent,
+      );
+      assert.equal(await fingerprint(scene), receipt.digest);
+      assert.equal(receipt.digest !== pack.catalogue[receipt.chosen - 1].digest, spent);
+      const replay = await open("EMl", kit, spent ? 1 : 2, spent ? 0 : null);
+      assert.deepEqual(await replay.stageField(pack.catalogue, pack.build, receipt), receipt);
+      if (spent) {
+        const stale = await open("EMl", kit, 1, 0);
+        await assert.rejects(
+          stale.stageField(pack.catalogue, pack.build, {
+            ...receipt,
+            digest: pack.catalogue[receipt.chosen - 1].digest,
+          }),
+        );
+      }
       const run = await orders.startFork(3950);
       try {
         let s = run.read();
