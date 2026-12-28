@@ -11,6 +11,7 @@ import { prepareHome } from "../../ui/home";
 // Preserve module initialization order.
 
 import Peer, { type DataConnection } from "peerjs";
+import { canUseRooms, roomNotice } from "../../ui/roomSupport";
 import { devPanel, type MatchSettings } from "./devPanel";
 import { admitStart, lobbyCount, roomSeed, watchCountLimit } from "./online/admit";
 import { type EventBinding, type EventFrame, eventReceiver, eventSender } from "./online/events";
@@ -603,7 +604,7 @@ export function raceRoom(
     }
   }
   function connect(code: string, host: boolean, attempt = 0) {
-    if (closed || active || (peer && !attempt)) return;
+    if (!canUseRooms || closed || active || (peer && !attempt)) return;
     if (!navigator.onLine) {
       output.textContent = "Offline. Reconnect and try again. Settings are available here.";
       if (!host) input.focus();
@@ -1500,7 +1501,7 @@ export function raceRoom(
   };
   form.onsubmit = (e) => {
     e.preventDefault();
-    if (active || closed || peer) return;
+    if (!canUseRooms || active || closed || peer) return;
     const wantsWatch = (e.submitter as HTMLButtonElement | null)?.id === "watchRoom";
     if (wantsWatch && mode.value === "estuary") return;
     const code = roomCode(input.value, wantsWatch || mode.value !== "race");
@@ -1552,7 +1553,19 @@ export function raceRoom(
             : action === "solo"
               ? "#soloRace"
               : "";
-  if (selector) queueMicrotask(() => dialog.querySelector<HTMLButtonElement>(selector)?.click());
+  // Resolve before removing Host. A host link must never fall through to Solo.
+  const launchButton = selector ? dialog.querySelector<HTMLButtonElement>(selector) : null;
+  if (!canUseRooms) {
+    hostButton.remove();
+    form.querySelector("#sandbox")?.remove();
+    const note = form.querySelector(".homeExplore .homeNote");
+    if (note) note.textContent = "Edit a course in Studio or try Classic.";
+    const reason = roomNotice(input.value, "Solo and Demo work here.");
+    form.querySelector(".homeJoin")?.replaceChildren(reason);
+    if (input.value || action === "host") reason.scrollIntoView({ block: "nearest" });
+    else dialog.querySelector<HTMLButtonElement>("#soloRace")?.focus({ preventScroll: true });
+  }
+  if (launchButton?.isConnected) queueMicrotask(() => launchButton.click());
   return {
     connection,
     checkGuests,

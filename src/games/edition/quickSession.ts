@@ -4,6 +4,7 @@ import { invitationDraft, returnToJoin } from "../../ui/join.ts";
 import { type MakerAction, makerEntry, quickCode } from "../../ui/makerEntry.ts";
 import { quickWaiting } from "../../ui/quickWaiting.ts";
 import { guardRoomExit } from "../../ui/roomExit.ts";
+import { canUseRooms, roomNotice } from "../../ui/roomSupport.ts";
 import { preferences } from "../../ui/settings/store.ts";
 import { pinFerry } from "./maker/opening.ts";
 import { quickGuest } from "./online/quickGuest.ts";
@@ -98,10 +99,12 @@ export function playQuick(adapter: PartyOptions) {
   const query = new URLSearchParams(location.search);
   const values = query.getAll("quick");
   const code = values.length === 1 ? quickCode(values[0] ?? "") : undefined;
+  const draft = values.length === 1 && values[0] === "1" ? "" : invitationDraft(values);
   const entry = makerEntry(root, {
     portrait: adapter.crew?.portrait,
     onAction: select,
-    invitation: values.length === 1 && values[0] === "1" ? "" : invitationDraft(values),
+    invitation: draft,
+    unavailable: canUseRooms ? undefined : roomNotice(draft, "You can still race five CPUs."),
   });
   const cleanup = (departed: boolean) => {
     if (ended) return;
@@ -244,7 +247,7 @@ export function playQuick(adapter: PartyOptions) {
     if (started && !host && !guest) begin();
   }
   async function open(mode: "solo" | "host" | "join" | "watch", code?: string) {
-    if (opening || ended) return;
+    if (opening || ended || (!canUseRooms && mode !== "solo")) return;
     opening = true;
     entry.notice("Preparing Pin Ferry…");
     for (const button of root.querySelectorAll<HTMLButtonElement>(".makerChoices button"))
@@ -308,6 +311,7 @@ export function playQuick(adapter: PartyOptions) {
       leave();
     }
   });
+  if (!canUseRooms) return;
   if (values.length !== 1 || (!code && values[0] !== "1"))
     entry.notice("Enter a six-letter Make & Race room code.");
   else if (code) void open(query.get("watch") === "1" ? "watch" : "join", code).catch(fail);

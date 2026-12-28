@@ -12,7 +12,7 @@ const { sha } = await (await fetch(new URL("build.json", site), { cache: "no-sto
 if (process.env.RELEASE_SHA) assert.equal(sha, process.env.RELEASE_SHA);
 const engine = process.env.WEBKIT === "1" ? webkit : chromium;
 const browser = await engine.launch();
-try {
+async function checkEditor() {
   const page = await browser.newPage({
     viewport: { width: 390, height: 844 },
     hasTouch: true,
@@ -30,6 +30,21 @@ try {
   const watch = page.getByRole("button", { name: "Watch", exact: true });
   const form = page.locator("#raceRoom form");
   await page.goto(site.href);
+  if (await page.evaluate(() => typeof RTCPeerConnection === "undefined")) {
+    // Windows WebKit can run standalone games but has no peer transport.
+    await page.getByText(/WebRTC/).waitFor();
+    assert.equal(await join.count(), 0);
+    assert.equal(await watch.count(), 0);
+    await page.goto(new URL("?online&action=join&code=0012", site).href);
+    assert.equal(await code.inputValue(), "0012");
+    assert.equal(await code.isEditable(), false);
+    await code.press("Enter");
+    await page.getByRole("link", { name: "Make & Race", exact: true }).click();
+    await page.locator(".makerSolo").waitFor();
+    assert.deepEqual(peers, []);
+    console.log("H02", sha, "no WebRTC, draft retained and standalone menu still usable");
+    return;
+  }
   for (const mode of ["quick", "estuary", "race"]) {
     await page.locator("#roomMode").selectOption(mode);
     await code.fill("abc12c");
@@ -76,6 +91,9 @@ try {
     await page.goto(site.href);
   }
   console.log("H06a", sha, "whole input, correction, Watch rejection, padded invitations passed");
+}
+try {
+  await checkEditor();
 } finally {
   await browser.close();
   await server?.close();

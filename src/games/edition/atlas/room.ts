@@ -3,6 +3,7 @@ import { bindGamepad } from "../../../ui/input/gamepad.ts";
 import { invitationDraft, returnToJoin, roomCode } from "../../../ui/join.ts";
 import { rideView } from "../../../ui/rideView.ts";
 import { guardRoomExit } from "../../../ui/roomExit.ts";
+import { canUseRooms, roomNotice } from "../../../ui/roomSupport.ts";
 import { quickWindow } from "../online/admission.ts";
 import { type QuickPeersView, quickPeers } from "../online/quickPeers.ts";
 import type { PartyOptions } from "../product.ts";
@@ -324,7 +325,7 @@ export function estuaryRoom(adapter: PartyOptions) {
     }
   }
   function connect(code?: string, speed: Pace = "Standard") {
-    if (peers || closed) return;
+    if (!canUseRooms || peers || closed) return;
     joining = code;
     pace = code ? undefined : speed;
     view.connecting();
@@ -370,6 +371,11 @@ export function estuaryRoom(adapter: PartyOptions) {
   });
   const values = new URLSearchParams(location.search).getAll("estuary");
   const arg = values[0];
+  if (!canUseRooms) {
+    joining = values.length === 1 && arg === "1" ? "" : invitationDraft(values);
+    view.unavailable(roomNotice(joining, "Go back for Solo or Demo."));
+    return;
+  }
   if (values.length > 1 || (arg && arg !== "1")) {
     const code = values.length === 1 && roomCode(arg, true);
     if (code) connect(code);

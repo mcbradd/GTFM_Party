@@ -372,6 +372,9 @@ export function boardControls(
   }
   return {
     pad: guard.pad,
+    unavailable(notice: HTMLElement) {
+      trip.replaceChildren(notice);
+    },
     entry,
     connecting,
     lobby,

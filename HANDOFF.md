@@ -2,6 +2,10 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • H02/H07 • Browser without room connections
+
+A player in the same group can be sent to a browser without peer data channels. The valid invitation then looks broken. I own feat/room-availability, the Race, Quick and Estuary entrances, shared room support and their browser checks. Use Windows Node 24, ports 5205 and 4205. Prove the failure against b08110af. Explain the browser limitation before connecting. Keep invitation codes available for another browser. Preserve Solo, Demo and Quick against CPU players. Check real six-browser entry when the capability exists. Revert the availability check, views and paired tests together.
+
 ## Issue 3 • H02/H06 • Enter the playable district
 
 The six-player district cannot be found from the game. I own feat/board-entry, the home and Quick entry views, room choice, Estuary admission and their browser checks. On Windows Node 24, ports 5203 and 4203. Expose the two-course trial and its limits. Route one validated code to the explicitly chosen room, preserve corrections and reject mismatched rules. Keep existing invitations and Sandbox leading zeros. Never create a seat on a mode change. Prove the current gap on 0eea7ae1 and check six public guests including the host across both sites. Revert the entry links, routing and browser checks together.

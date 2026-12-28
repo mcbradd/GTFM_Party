@@ -128,6 +128,7 @@ export function makerEntry(
   options: {
     onAction: (intent: MakerAction) => void;
     invitation?: string;
+    unavailable?: HTMLElement;
     portrait?: (seat: number) => string;
   },
 ) {
@@ -197,7 +198,7 @@ export function makerEntry(
     sheet.innerHTML = `
       <div class="makerTop"><button type="button" class="makerBack">Back</button>
         <span>Make &amp; Race</span>
-        <div class="makerModes"><b>Quick</b>${brief ? "" : '<a href="?estuary" aria-description="Board trial for six connected players">The Long Estuary</a>'}</div></div>
+        <div class="makerModes"><b>Quick</b>${brief || options.unavailable ? "" : '<a href="?estuary" aria-description="Board trial for six connected players">The Long Estuary</a>'}</div></div>
       <h2 tabindex="-1">${brief ? hero : "Build a challenge, then all six race it"}</h2>
       <div class="makerTurn"><b>${turn}</b><span>${role}</span></div>
       <ol class="makerLine" aria-label="Maker order and standings"></ol>
@@ -238,7 +239,11 @@ export function makerEntry(
     }
     find(".makerBack").onclick = () => send({ action: "back" });
     const choices = find(".makerChoices");
-    if (!brief) {
+    if (!brief && options.unavailable) {
+      choices.innerHTML = '<button type="button" class="makerSolo">Solo with five CPUs</button>';
+      choices.append(options.unavailable);
+      find(".makerSolo").onclick = () => send({ action: "solo" });
+    } else if (!brief) {
       choices.innerHTML = `<button type="button" class="makerHost">Host</button>
         <button type="button" class="makerSolo">Solo with five CPUs</button>
         <form><label>Room code<input autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDEF"></label>
@@ -275,6 +280,7 @@ export function makerEntry(
     if (!sheet.isConnected) container.replaceChildren(sheet);
     find("h2").focus({ preventScroll: true });
     sheet.scrollIntoView({ block: "start" });
+    if (code) options.unavailable?.scrollIntoView({ block: "nearest" });
   }
   sheet.onkeydown = (event) => {
     if (event.isComposing) return;

@@ -1,0 +1,31 @@
+.roomNotice {
+  min-width: 0;
+  flex: 1 0 100%;
+  overflow-wrap: anywhere;
+}
+
+.roomNotice h3 {
+  margin: 0;
+}
+
+.roomNotice label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5em;
+  font-weight: 800;
+}
+
+:is(#raceRoom, #estuary, .makerEntry) .roomNotice input {
+  margin: 0;
+  width: 7em;
+  max-width: 100%;
+  min-height: 44px;
+  user-select: text;
+  -webkit-touch-callout: default;
+  text-transform: none;
+}
+
+#raceRoom.home .roomNotice {
+  grid-row: span 4;
+}
