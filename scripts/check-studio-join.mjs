@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { chromium } from "playwright";
+import { chromium, webkit } from "playwright";
 import { preview } from "vite";
 
 const server = process.env.SITE
@@ -10,12 +10,14 @@ const server = process.env.SITE
 const site = new URL(process.env.SITE ?? server.resolvedUrls.local[0]);
 const { sha } = await (await fetch(new URL("build.json", site), { cache: "no-store" })).json();
 if (process.env.RELEASE_SHA) assert.equal(sha, process.env.RELEASE_SHA);
-const browser = await chromium.launch();
+const engine = process.env.WEBKIT === "1" ? webkit : chromium;
+const browser = await engine.launch();
 try {
   const page = await browser.newPage({
     viewport: { width: 390, height: 844 },
     hasTouch: true,
-    isMobile: true,
+    // Desktop WebKit supports fullscreen. The mobile emulation cannot expose this bug.
+    isMobile: engine !== webkit,
   });
   page.setDefaultTimeout(5000);
   const peers = [];
@@ -28,12 +30,22 @@ try {
   const watch = page.getByRole("button", { name: "Watch", exact: true });
   const form = page.locator("#raceRoom form");
   await page.goto(site.href);
+  for (const mode of ["quick", "estuary", "race"]) {
+    await page.locator("#roomMode").selectOption(mode);
+    await code.fill("abc12c");
+    await code.press("Enter");
+    assert.equal(await code.getAttribute("aria-invalid"), "true");
+    await page.getByRole("link", { name: "Make & Race", exact: true }).click({ trial: true });
+    assert.equal(await page.evaluate(() => !!document.fullscreenElement), false);
+  }
   for (const value of ["ABCDEFG", "ABCDE1", "ABCDß", "a bcdef", "00012", "0012"]) {
     await code.fill("");
     await page.keyboard.insertText(value);
     assert.equal(await code.inputValue(), value);
     await (value === "0012" || value === "ABCDß" ? watch : join).tap();
     assert.ok(await form.isVisible());
+    await page.getByRole("link", { name: "Make & Race", exact: true }).click({ trial: true });
+    assert.equal(await page.evaluate(() => !!document.fullscreenElement), false);
     assert.equal(await code.inputValue(), value);
     assert.ok(await code.evaluate((el) => el === document.activeElement));
     assert.equal(await code.getAttribute("aria-invalid"), "true");

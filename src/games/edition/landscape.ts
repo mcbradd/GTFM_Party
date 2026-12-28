@@ -50,19 +50,19 @@ export function landscapePrompt(
   upright = false,
 ) {
   root.classList.toggle("viewport-only", !canFullscreen);
-  document.addEventListener(
-    "click",
-    (event) => {
-      const target = event.target;
-      if (!(target instanceof Element)) return;
-      if (
-        target.closest("[data-fullscreen]") ||
-        (!document.fullscreenElement && target.closest(startSelector))
-      )
-        void enterFullscreen(lock, upright);
-    },
-    true,
-  );
+  // Let the button handler close the menu first. Fullscreening the root over
+  // an open dialog can leave WebKit sending the next click to the game canvas.
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    if (
+      target.closest("[data-fullscreen]") ||
+      (!document.fullscreenElement &&
+        target.closest(startSelector) &&
+        !target.closest("dialog[open]"))
+    )
+      void enterFullscreen(lock, upright);
+  });
   for (const name of [
     "contextmenu",
     "selectstart",

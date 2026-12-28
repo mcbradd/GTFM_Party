@@ -6,6 +6,8 @@
 
 The six-player district cannot be found from the game. I own feat/board-entry, the home and Quick entry views, room choice, Estuary admission and their browser checks. On Windows Node 24, ports 5203 and 4203. Expose the two-course trial and its limits. Route one validated code to the explicitly chosen room, preserve corrections and reject mismatched rules. Keep existing invitations and Sandbox leading zeros. Never create a seat on a mode change. Prove the current gap on 0eea7ae1 and check six public guests including the host across both sites. Revert the entry links, routing and browser checks together.
 
+Follow-up on 76396960. The shared fullscreen listener can move an open room behind the canvas in WebKit. Run check-studio-join with and without WEBKIT=1 and check-studio-board-entry. Rejected keyboard and touch attempts must leave the menu clickable. Keep the explicit fullscreen control and allow automatic fullscreen after a successful launch.
+
 ## Issue 3 • G39 • Play across the Estuary
 
 I own feat/estuary-crossing, the room, Orders and field adapter in src/games/edition/atlas, Estuary controls in src/ui, the district tests and six-browser journey. Windows Node 24, ports 5202 and 4202. A shared trip currently ends before all six can race. Keep ordinary route review. Offer the two screened crossings to a full room. Confirm the same opening, let the maker reposition a remaining supply, race six independent inputs and carry the accepted result, positions, exhausted stock and fares into fresh Orders. Keep all unbuilt destinations at the trip review.

@@ -115,6 +115,8 @@ try {
       await expect(code(tiny)).toHaveAttribute("aria-invalid", "true");
       await expect(code(tiny)).toHaveValue(bad);
     }
+    await link(tiny, "Make & Race").click({ trial: true });
+    assert.equal(await tiny.evaluate(() => !!document.fullscreenElement), false);
     if (value === "estuary") await expect(press(tiny, "Watch")).toHaveCount(0);
   }
   await mode(tiny).selectOption("race");
