@@ -78,13 +78,14 @@ test("G21c all six pursue the same airborne print, jump and land without gaining
         });
         if (after.closed) {
           assert(placed && peak > 28);
-          assert.deepEqual(crossings, [1027, 1685, 1027, 1685, 1027, 1685]);
+          assert.deepEqual(crossings, [1027, 1685, 1685, 1685, 1685, 1685]);
+          assert.deepEqual(after.edits, []);
           assert.equal(
             after.seats.reduce((n, s) => n + s.spent, 0),
             1,
           );
           assert.deepEqual(after.receipt?.ticks, crossings);
-          assert.deepEqual(after.receipt?.points, [4, 0, 3, 0, 3, 0]);
+          assert.deepEqual(after.receipt?.points, [6, 0, 0, 0, 0, 0]);
           assert.equal(run.request(4, 3, spring), "closed");
           await assert.rejects(run.step(right));
           return crossings;
@@ -129,4 +130,17 @@ test("G21c build collisions only from accepted stamps. Lift removes the exact sp
   } finally {
     run.dispose();
   }
+});
+
+test("A stale sheet cannot restore a spent or duplicate spring", async () => {
+  const stage = await pinFerry();
+  const print = { stamp: spring, body: { id: 10, x: 49, y: 25.5, width: 1.75, height: 0.25 } };
+  await assert.rejects(
+    ferryRun(stage, { ...start, edits: [print] }, 0, { spring: 0 }),
+    /Unavailable opening/,
+  );
+  await assert.rejects(
+    ferryRun(stage, { ...start, edits: [print, print] }, 0),
+    /Unavailable opening/,
+  );
 });

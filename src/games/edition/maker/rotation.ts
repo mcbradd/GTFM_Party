@@ -68,7 +68,22 @@ export function quickRotation(base: Awaited<ReturnType<typeof pinFerry>>, firstM
   let phase: Phase = "make";
   const cursor = (): Boundary => ({ match, contest, tick, phase });
   let stage = ferryForMatch(base, match);
-  const opening = (maker: number) => makeTurn(maker, 0, ferryPrint(stage), { proof: true });
+  // Shared by all six turns. Proof, inspection and undo never claim an activation.
+  const uses: { spring?: number } = {};
+  const opening = (maker: number) => {
+    const inspect = ferryPrint(stage);
+    return makeTurn<import("../matter/solver.ts").Box>(
+      maker,
+      0,
+      (stamp, edits) =>
+        uses.spring !== undefined
+          ? "Spring already used this match"
+          : edits.length
+            ? "Spring already placed"
+            : inspect(stamp, edits),
+      { proof: true },
+    );
+  };
   let turn = opening(0);
   let proof: Awaited<ReturnType<typeof ferryProof>> | undefined;
   let run: Awaited<ReturnType<typeof ferryRun>> | undefined;
@@ -107,7 +122,7 @@ export function quickRotation(base: Awaited<ReturnType<typeof pinFerry>>, firstM
     const sheet = turn.read();
     if (!sheet.proof || sheet.closed) stopProof();
     if (sheet.closed) {
-      run = await ferryRun(stage, sheet, contest);
+      run = await ferryRun(stage, sheet, contest, uses);
       tick = 0;
       phase = "count";
       return;
@@ -159,6 +174,7 @@ export function quickRotation(base: Awaited<ReturnType<typeof pinFerry>>, firstM
     suggestedX: () => stage.suggestedX,
     read: () => ({
       ...cursor(),
+      springUser: uses.spring,
       sheet: turn.read(),
       proof: proof?.read(),
       run: run?.read(),
@@ -185,6 +201,7 @@ export function quickRotation(base: Awaited<ReturnType<typeof pinFerry>>, firstM
     },
     rematch() {
       if (stopped || busy || phase !== "complete" || !ledger.rematch()) return false;
+      delete uses.spring;
       match++;
       stage = ferryForMatch(base, match);
       begin(0);

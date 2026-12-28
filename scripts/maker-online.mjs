@@ -110,13 +110,18 @@ async function opening(maker) {
     await expect(page.locator(".ferryMake h2")).toHaveText(
       seat === maker ? "Your turn to make" : `P${maker + 1} is making`,
     );
-    await expect(page.locator(".ferryBank")).toHaveText("6 / 6 stamps");
+    await expect(page.locator(".ferryBank")).toHaveText(maker ? "Spring spent" : "1 spring");
     await expect(button(page, "Go")).toHaveCount(seat === maker ? 1 : 0);
   });
 }
 async function make(maker) {
   await opening(maker);
   const page = peers[maker];
+  if (maker) {
+    await expect(page.getByRole("textbox", { name: "Your word" })).toBeDisabled();
+    await button(page, "Go").click();
+    return "go";
+  }
   const phrase = ["spring", "trampoline", "springboard"][maker % 3];
   const word = page.getByRole("textbox", { name: "Your word" });
   await word.fill(phrase);
@@ -124,7 +129,7 @@ async function make(maker) {
   trace("print", { maker, phrase });
   await all(async (p) => {
     await expect(p.locator(".ferryPhase")).toHaveText("Proof");
-    await expect(p.locator(".ferryBank")).toHaveText("5 / 6 stamps");
+    await expect(p.locator(".ferryBank")).toHaveText("Spring placed");
     await expect(p.locator(".ferryLog")).toHaveText(`P${maker + 1} · ${phrase} · 1 placed`);
   });
   await shot(page, maker, "proof");
@@ -209,7 +214,7 @@ async function run(page, seat, maker, wall = false) {
     turn = null,
     drop = null;
   let probe;
-  if (maker === seat && !wall) {
+  if (maker === 0 && maker === seat && !wall) {
     // The view trails live input by the 12 tick admission window.
     jump = await pose(page, 44.75);
     await key("down", "ArrowUp");
@@ -375,10 +380,12 @@ async function play(browser) {
     });
     const result = scoreTurn(maker, totals, scores);
     assert(!result.ticks.includes(null), "All six humans must finish");
-    assert(
-      result.ticks.every((tick, i) => i === maker || tick - result.ticks[maker] > 120),
-      "A spring crossing must beat every switchback by at least two seconds",
-    );
+    if (maker) assert(controls.every((c) => c.turn && c.drop && !c.peak));
+    else
+      assert(
+        result.ticks.every((tick, i) => i === maker || tick - result.ticks[maker] > 120),
+        "A spring crossing must beat every switchback by at least two seconds",
+      );
     assert.equal(await session(players, code, build, 1), seed);
     const record = { maker, phrase, controls, scores, ...result };
     trace("turn", record);
@@ -425,7 +432,7 @@ async function play(browser) {
   await word.press("Enter");
   await expect(peers[0].locator(".ferryTray [role=status]")).toContainText("That spot is taken");
   await all(async (page) => {
-    await expect(page.locator(".ferryBank")).toHaveText("6 / 6 stamps");
+    await expect(page.locator(".ferryBank")).toHaveText("1 spring");
   });
   rematch.blocked = { x: 53, y: 26.5 };
   await button(peers[0], "Suggested spot").click();

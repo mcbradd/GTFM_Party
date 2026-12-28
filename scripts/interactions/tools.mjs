@@ -192,9 +192,11 @@ export function toolTrial(g, word, role, seat, shared, scenario) {
           tick(1, { fly: true });
           tick(260);
           check(
-            "existing rope shared",
+            "spent rope cannot lift rivals",
             true,
-            s.racers.every((r) => r.body.translation().y < 0),
+            s.racers.every((r) =>
+              r === racer ? r.body.translation().y < 0 : r.body.translation().y > 200,
+            ),
           );
         }
       }

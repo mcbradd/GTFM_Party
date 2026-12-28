@@ -5,7 +5,7 @@ import { idle } from "./item-qa/simulation.mjs";
 
 const g = await runtime();
 const maximum = g.jumpSpeed ** 2 / (2 * g.gravity);
-function race(test, scene = g.river(undefined, undefined, undefined, g.courseBounds, 1)) {
+function race(test, scene = g.river(undefined, undefined, undefined, g.courseBounds, 10)) {
   try {
     scene.lineUp();
     scene.startRace();
@@ -232,7 +232,7 @@ try {
     }
   }
   race((scene, run) => {
-    run(170, () => ({ direction: 1 }));
+    run(220, () => ({ direction: 1 }));
     assert(scene.buildCrossing(0, "stairs", false));
     run(4);
     const r = scene.racers[0];
@@ -246,7 +246,7 @@ try {
   });
   race((scene, run) => checkArc(scene, run, 0, true));
   race((scene, run) => {
-    run(170, () => ({ direction: 1 }));
+    run(220, () => ({ direction: 1 }));
     checkArc(scene, run, 1);
   });
   for (const dir of [-1, 1]) {
@@ -336,7 +336,7 @@ try {
       kit.forEach((word, i) => {
         assert(s.buildCrossing(i, word, false), word);
       });
-      run(170, () => ({ direction: 1 }));
+      run(220, () => ({ direction: 1 }));
       checkArc(s, run, 1);
       assert(
         s.racers.every((r) => !r.solved.size),

@@ -382,23 +382,23 @@ try {
     ])
       assert.equal(s.buildCrossing(0, alias, true), false, alias);
     s.race(s.racers.map((_, i) => ({ ...idle, fly: i !== 5 })));
-    assert.ok(s.racers.slice(0, 5).every((r) => r.tether?.hit === s.ropes[0].hit));
+    assert.ok(s.racers.slice(0, 5).every((r) => !r.tether && r.rested === bank));
     assert.ok(!s.racers[5].tether);
     for (let i = 0; i < 240; i++) tick();
     assert.equal(s.ropes.length, 1);
-    assert.ok(s.racers.every((r) => r.rested === top && !r.tether));
+    assert.ok(s.racers.every((r, i) => r.rested === (i === 5 ? top : bank) && !r.tether));
     assert.deepEqual(
       s.racers.map((r) => r.assists.size),
       [0, 0, 0, 0, 0, 1],
     );
-    // Everyone drops through the same ledge and retries from the original launch point.
+    // The shooter drops through the ledge and retries from the original launch point.
     s.race(s.racers.map(() => ({ ...idle, down: true, dropPressed: true })));
     for (let i = 0; i < 150; i++) tick();
     assert.ok(s.racers.every((r) => r.rested === bank && r.grace));
     tick(true);
     assert.ok(
       s.racers.every((r) => !r.tether),
-      "The shooter and all five rivals spent their ride",
+      "The shot is spent for all six racers",
     );
     assert.equal(s.ropes.length, 1);
     s.dispose();
@@ -411,14 +411,14 @@ try {
     for (let i = 0; i < 12; i++) tick();
     const first = tick(true);
     assert.equal(first.events.length, 1);
-    assert.equal(first.events[0].users.length, 6);
+    assert.equal(first.events[0].users.length, 1);
     assert.equal(tick(true).events.length, 0);
     for (let i = 0; i < 72; i++) tick();
     assert.ok(s.busy(s.props[0]));
     assert.equal(tick(true).events.length, 0, "Wait for the gong to finish");
     for (let i = 0; i < 5; i++) tick();
     assert.ok(!s.busy(s.props[0]));
-    assert.equal(tick(true).events.length, 1);
+    assert.equal(tick(true).events.length, 0, "Cooldown cannot refresh the gong");
     s.dispose();
   }
   {
@@ -442,7 +442,7 @@ try {
     for (let i = 0; i < 120; i++) tick();
     assert.equal(car.trip.progress, 1);
     tick({ use: true });
-    assert.equal(car.trip.direction, -1);
+    assert.equal(car.trip.direction, 0, "No return trip after dismount");
     s.dispose();
   }
   {

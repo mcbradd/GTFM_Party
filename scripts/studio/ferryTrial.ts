@@ -89,6 +89,7 @@ async function contest(game: Rotation, arm: Arm, reverse: boolean) {
   const boosts = seats.map(() => [] as { tick: number; id: number }[]);
   const direct = seats.map((i) => directRoute((i + 6 - maker) % 6));
   const retreat = seats.map(retreatRoute);
+  const spentBefore = game.read().springUser;
   const before = game.read().ledger;
   let seq = 0;
   async function step(commands: FrameCommand[] = []) {
@@ -117,7 +118,7 @@ async function contest(game: Rotation, arm: Arm, reverse: boolean) {
   }
   assert.equal(game.cursor().phase, "count");
   const opening = game.read().sheet.edits;
-  assert.equal(opening.length, Number(shared && arm !== "remove"));
+  assert.equal(opening.length, Number(spentBefore === undefined && shared && arm !== "remove"));
   for (let t = 0; t < 90; t++) await step();
   assert.equal(game.cursor().phase, "run");
   let state = game.read().run;
@@ -178,7 +179,7 @@ async function contest(game: Rotation, arm: Arm, reverse: boolean) {
   const receipt = after.receipts[maker];
   assert.deepEqual(receipt.ticks, crossings);
   const spent = state.seats.map((s) => s.spent);
-  if (claims) {
+  if (claims && spentBefore === undefined) {
     const winner = (maker + 485) % 6;
     assert.deepEqual(
       spent,
@@ -186,11 +187,13 @@ async function contest(game: Rotation, arm: Arm, reverse: boolean) {
     );
     assert.equal(events.filter((e) => e.reason === "claimed").length, 5);
   }
-  if (arm === "block") assert.equal(spent[(maker + 1) % 6], 1);
+  if (arm === "block") assert.equal(spent[(maker + 1) % 6], 0);
   while (game.cursor().phase === "result") await step();
   return {
     arm,
     maker,
+    spentBefore,
+    user: game.read().springUser,
     makeTicks,
     runTicks: state.tick,
     controls,
@@ -246,34 +249,17 @@ function verifyRoutes(row: Trial["rounds"][number]) {
     }
     return;
   }
-  if (arm !== "retreat" && arm !== "copy" && arm !== "without") return;
-  const rival = (maker + 1) % 6;
-  const purchases = [{ seat: rival, action: counter }];
-  if (arm !== "without") purchases.push({ seat: maker, action: second });
-  assert.deepEqual(
-    accepted.map(({ seat, action }) => ({ seat, action })),
-    purchases,
-  );
-  const removed = arm === "without";
-  assert.deepEqual(
-    row.edits.map((e) => e.stamp),
-    [pad, ...purchases.map((p) => p.action)],
-  );
-  for (const seat of arm === "copy" ? seats : [maker]) {
-    assert(row.ticks[seat] !== null);
-    assert.equal(row.ticks[seat], row.ticks[maker]);
-    assert.deepEqual(row.controls[seat], row.controls[maker]);
-    assert.equal(row.middle[seat], removed);
-    assert.equal(row.boosted[seat], !removed);
-    // First the paid retreat pad, then the rival's overhead counter.
-    assert.deepEqual(
-      row.boosts[seat].map((b) => b.id),
-      removed ? [] : [row.edits[2].body.id, row.edits[1].body.id],
-    );
-    assert.deepEqual(row.boosts[seat], row.boosts[maker]);
+  if (row.spentBefore !== undefined) {
+    assert.equal(row.opening.length, 0);
+    assert.equal(accepted.length, 0);
+    assert(row.middle.every(Boolean));
+    assert(!row.boosted.some(Boolean));
+  }
+  if (arm === "retreat" || arm === "copy" || arm === "without" || arm === "block") {
+    assert.equal(accepted.length, 0);
+    assert(row.events.some((e) => e.phase === "run" && e.reason.startsWith("Spring already")));
   }
 }
-
 export function verifyTrial(orders: readonly Arm[], trial: Trial, repeat: Trial) {
   assert.deepEqual(trial, repeat);
   assert.equal(trial.draw, draw);
@@ -284,9 +270,21 @@ export function verifyTrial(orders: readonly Arm[], trial: Trial, repeat: Trial)
     orders,
   );
   let totals = seats.map(() => 0);
+  let owner: number | undefined;
   for (const [maker, row] of trial.rounds.entries()) {
     assert.equal(row.maker, maker);
     assert.equal(row.ticks.length, 6);
+    assert.equal(row.spentBefore, owner);
+    for (const i of seats) {
+      assert.equal(row.boosted[i], row.boosts[i].length === 1);
+      assert(row.controls[i].length > 0 && row.controls[i][0].axis === 1);
+      for (const hit of row.boosts[i]) {
+        assert.equal(owner, undefined);
+        assert(hit.id >= 10 && hit.tick >= 0 && hit.tick < row.runTicks);
+        owner = i;
+      }
+    }
+    assert.equal(row.user, owner);
     verifyRoutes(row);
     assert.deepEqual(row.before, totals);
     assert.deepEqual(row.ranksBefore, rank(totals));

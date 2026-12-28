@@ -33,21 +33,28 @@ try {
         });
       },
     });
-  }, generateLandscape(1));
+  }, generateLandscape(10));
   const bundle = page.waitForResponse((r) => /\/assets\/party-[\w-]+\.js$/.test(r.url()));
   await page.goto(new URL("?online&jump=" + sha, site).href);
   assert((await (await bundle).text()).includes(sha));
   await page.click("#devPanel summary");
-  await page.locator("#devPanel .map-seed-settings input[type=number]").fill("1");
+  await page.locator("#devPanel .map-seed-settings input[type=number]").fill("10");
   await page.locator("#devPanel .map-seed-settings input[type=checkbox]").check();
   await page.click("#devPanel summary");
   await page.click("#soloRace");
   await page.locator("time").filter({ hasText: /^↑/ }).waitFor({ timeout: 12000 });
-  assert.equal(Number((await page.innerText("#inspectTerrain")).match(/\d+/)[0]), 1);
+  assert.equal(Number((await page.innerText("#inspectTerrain")).match(/\d+/)[0]), 10);
   await page.keyboard.down("ArrowRight");
-  await page.waitForFunction(() => window.samples.at(-1)?.x > -6.25, null, { timeout: 5000 });
+  const land = generateLandscape(10);
+  const cliff = land.challenges.find((c) => c.kind === "cliff");
+  const face = land.ground.find(
+    (v, i) => v.x > cliff.left && v.x < cliff.right && land.ground[i - 1].x === v.x,
+  );
+  await page.waitForFunction((x) => window.samples.at(-1)?.x > x - 14.25, face.x, {
+    timeout: 5000,
+  });
   const origin = await page.evaluate(() => window.samples.at(-1));
-  assert(Math.abs(origin.y + 522) < 0.5, JSON.stringify(origin));
+  assert(Math.abs(origin.y - (cliff.y - 24)) < 0.5, JSON.stringify(origin));
   for (const held of [true, false]) {
     await page.evaluate(() => (window.samples.length = 0));
     if (held) {

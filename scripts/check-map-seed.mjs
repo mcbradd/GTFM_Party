@@ -163,7 +163,7 @@ try {
   const build = await page.request.get(new URL("build.json?verify=" + Date.now(), site).href);
   assert.ok(build.ok());
   const { sha, courseGeneration } = await build.json();
-  assert.equal(courseGeneration, 11);
+  assert.equal(courseGeneration, 12);
   if (process.env.RELEASE_SHA) assert.equal(sha, process.env.RELEASE_SHA);
   site.searchParams.set("rev", sha);
   await demoControls();

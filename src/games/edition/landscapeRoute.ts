@@ -56,7 +56,7 @@ function objective(scene: Race, seat: number) {
   const back = cliff && p.x >= cliff.x - 12 && goal.x > cliff.x;
   const dx = (back ? cliff.x - 65 : missed ? (pending.left + pending.right) / 2 : goal.x) - p.x;
   const direction = Math.sign(dx);
-  const swimming = p.x > lake.left && p.x < lake.right && p.y > lake.water - 20;
+  const swimming = p.x > lake.left && p.x < lake.right && p.y + 24 > lake.water;
   // Look along the polyline in either direction. A missed maker objective
   // can put a cliff or lake between the runner and the return journey.
   const enterWater = pending?.kind === "lake" && p.x > lake.left && p.x < lake.right;
@@ -77,7 +77,12 @@ function objective(scene: Race, seat: number) {
   return { device, target, dx, direction, swimming, wall, height: p.y - goal.y, inside, pending };
 }
 
-export function landscapeMove(scene: Race, seat: number, prior: Buttons, ticks: number) {
+export function landscapeMove(
+  scene: Race,
+  seat: number,
+  prior: Buttons & { fly?: boolean },
+  ticks: number,
+) {
   const r = scene.racers[seat];
   const move = {
     direction: 0,
@@ -117,7 +122,9 @@ export function landscapeMove(scene: Race, seat: number, prior: Buttons, ticks: 
   const reach = target && distance < 44 && height > 35;
   const stuck = move.direction && prior.direction === move.direction && Math.abs(velocity.x) < 10;
   if (swimming) move.up = true;
-  else if (wall) move.fly = true;
+  else if (wall && (inside === "cliff" || prior.fly || scene.terrain.generation === 11))
+    move.fly = true;
+  else if (wall && grounded && !prior.up) move.up = true;
   else if (grounded && !prior.up && (reach || (stuck && !inside))) move.up = true;
   return move;
 }

@@ -117,6 +117,7 @@ export function ferryPlacement(
   stage: Stage,
   sheet: { maker: number; edits: readonly FerryPrint[] },
   contest: number,
+  unique = false,
 ) {
   const { maker } = sheet;
   if (
@@ -169,6 +170,8 @@ export function ferryPlacement(
           return "occupied";
         resources.push(`body:${body.id}`);
       } else {
+        if (unique && edits.length) return "Spring already placed";
+        if (unique) resources.push("class:spring");
         const b = inspect(action, edits);
         if (typeof b === "string") return b;
         if (Math.max(b.width, b.height) > 4) return "extent";

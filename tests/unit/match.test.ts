@@ -57,12 +57,15 @@ test("maker alone edits, keeps ordinary route and undoes in reverse", () => {
   assert.ok(place(s, 1, "unknown"));
   const neighbors = [1, 13].filter((c) => !maps[0].walls.includes(c));
   for (const c of neighbors.slice(1)) assert.equal(place(s, c, "rock"), "");
-  assert.match(place(s, neighbors[0], "rock"), /ordinary floor/i);
+  assert.match(place(s, neighbors[0], "rock"), neighbors.length > 1 ? /used/i : /ordinary floor/i);
   assert.equal(s.stamps.length, neighbors.length - 1);
-  for (let i = 0; i < 91 && s.stamps.length < 8; i++) place(s, i, "rock");
-  assert.equal(s.stamps.length, 8);
-  for (let i = 0; i < 91; i++) assert.ok(place(s, i, "rock"));
-  for (let i = 0; i < 8; i++) assert.equal(act(s, 0, { kind: "undo" }), "");
+  for (const word of ["fire", "water", "ice", "spring"]) {
+    for (let i = 0; i < 91; i++) if (!place(s, i, word)) break;
+    assert(s.stamps.some((t) => t.word === word));
+  }
+  const count = s.stamps.length;
+  for (let i = 0; i < 91; i++) assert.ok(place(s, i, "star"));
+  for (let i = 0; i < count; i++) assert.equal(act(s, 0, { kind: "undo" }), "");
   assert.equal(s.end, 90);
   act(s, 0, { kind: "undo" });
   assert.deepEqual([s.start, s.end], [0, -1]);
@@ -175,4 +178,52 @@ test("earlier finishers beat later racers and misses, never a tied rival", () =>
     assert.equal(s.delta, 5);
     assert.deepEqual(s.scores, [5, 4, 3, 2, 0, 0]);
   }
+});
+test("automatic extinguishing spends both classes once on Go or timeout", () => {
+  for (const timeout of [true, false]) {
+    const s = build();
+    assert.equal(place(s, 0), "");
+    assert.equal(place(s, 12), "");
+    assert.equal(place(s, 1, "fire"), "");
+    assert.equal(place(s, 2, "sticky water"), "");
+    assert.deepEqual(s.usedClasses, []);
+    if (timeout) tick(s, s.left);
+    else assert.equal(act(s, 0, { kind: "go" }), "");
+    assert.deepEqual(s.stamps, []);
+    assert.deepEqual(s.usedClasses, ["reset", "slow"]);
+    tick(s, 20);
+    for (const seat of seats) {
+      assert.equal(act(s, seat, { kind: "move", dir: 1 }), "");
+      assert.equal(s.runners[seat].cell, 1);
+    }
+    tick(s, 270);
+    assert.equal(place(s, 0), "");
+    assert.equal(place(s, 90), "");
+    for (const word of ["spike", "mud", "fiery tree", "sticky star"]) {
+      assert.match(place(s, 1, word), /already used/);
+    }
+  }
+});
+
+test("a spring passes over mud without taking its slow from the next racer", () => {
+  const s = build();
+  for (const [cell, word] of [
+    [0, ""],
+    [12, ""],
+    [1, "spring"],
+    [2, "mud"],
+  ] as const)
+    assert.equal(place(s, cell, word), "");
+  assert.equal(act(s, 0, { kind: "go" }), "");
+  tick(s, 20);
+  for (const seat of seats) assert.equal(act(s, seat, { kind: "move", dir: 1 }), "");
+  assert.deepEqual(s.usedClasses, ["jump"]);
+  assert.equal(s.runners[0].cell, 3);
+  tick(s, 2);
+  for (const seat of seats.slice(1)) assert.equal(act(s, seat, { kind: "move", dir: 1 }), "");
+  assert.deepEqual(
+    s.runners.slice(1).map((r) => r.wait),
+    [6, 2, 2, 2, 2],
+  );
+  assert.deepEqual(s.usedClasses, ["jump", "slow"]);
 });

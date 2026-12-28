@@ -68,12 +68,20 @@ export function ferryPrint(stage: typeof ferry & { trace: Point[] }) {
   };
 }
 
-export function ferryStep(rider: Rider, input: TravelInput, surfaces: readonly Surface[]) {
+export function ferryStep(
+  rider: Rider,
+  input: TravelInput,
+  surfaces: readonly Surface[],
+  contact?: () => void,
+) {
   const next = travel(rider, input, surfaces);
   if (next.support && next.support.id >= 10 && !rider.support) {
     // Reuse the game's 570 px/s spring launch at 40 units/m.
     next.support = undefined;
-    next.vy = 570 / 40;
+    if (contact) {
+      contact();
+      next.vy = 0;
+    } else next.vy = 570 / 40;
     next.grace = 0;
   }
   return next;

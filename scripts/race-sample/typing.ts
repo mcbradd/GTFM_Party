@@ -14,3 +14,9 @@ export function controlMapDraw(source: string) {
   assert.equal(source.match(signature)?.length ?? 0, 1, "Expected exactly one authority draw");
   return source.replace(signature, "$& return globalThis.sampleProfile++;");
 }
+
+export function legacyTerrain(source: string, generation: number) {
+  const marker = `export const currentCourseGeneration = ${generation};`;
+  assert.equal(source.split(marker).length, 2, "Expected exactly one generation declaration");
+  return source.replace(marker, "export const currentCourseGeneration = 10;");
+}

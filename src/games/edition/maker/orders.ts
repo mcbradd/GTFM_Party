@@ -2,7 +2,7 @@ import { quickWindow } from "../online/admission.ts";
 import type { QuickCommand, QuickFrame } from "../online/quickWire.ts";
 import { isCourseProfile } from "../terrain.ts";
 import { cpuMake, cpuRunner, earlyBoost, offshoreSpring } from "./cpu.ts";
-import type { pinFerry } from "./opening.ts";
+import { ferryRoute, type pinFerry } from "./opening.ts";
 import { type Boundary, type FrameCommand, quickRotation } from "./rotation.ts";
 import { countTicks } from "./start.ts";
 
@@ -132,19 +132,23 @@ export function quickOrders(
       // Private channel sequences may change during CPU substitution.
       const seq = tick + 1;
       if (covered[seat] && state) {
+        if (state.springUser !== undefined) {
+          if (now.phase === "make" && seat === now.contest)
+            samples.push({ seat, seq, input: still(), action: "go" });
+          if (now.phase === "run" && state.run)
+            samples.push({ seat, seq, input: ferryRoute(state.run.riders[seat], false) });
+          continue;
+        }
         const style = cpuStyle(seed, now.match, now.contest, seat);
         if (now.phase === "make" && seat === now.contest) {
-          const action = cpuMake(
-            seat,
-            tick,
-            state.sheet,
-            state.proof,
-            style,
-            rotation.suggestedX(),
-          );
+          const action = state.sheet.edits.length
+            ? tick >= 144
+              ? "go"
+              : undefined
+            : cpuMake(seat, tick, state.sheet, state.proof, style, rotation.suggestedX());
           if (action) samples.push({ seat, seq, input: still(), action });
-        } else if (now.phase === "run" && state.run)
-          samples.push({
+        } else if (now.phase === "run" && state.run) {
+          const move = {
             seat,
             seq,
             ...runners[seat](
@@ -156,7 +160,10 @@ export function quickOrders(
               previous,
               rotation.suggestedX(),
             ),
-          });
+          };
+          if (state.run.edits.length) delete move.action;
+          samples.push(move);
+        }
         continue;
       }
       const row = queue[seat].get(tick);

@@ -197,8 +197,14 @@ export async function verifyVocabulary(server) {
       for (let t = 0; t < 12; t++) scene.race(idle);
       const velocity = scene.racers[0].body.linvel();
       assert(Number.isFinite(velocity.y));
-      for (const runner of scene.racers) assert.deepEqual(runner.body.linvel(), velocity);
-      if (adjective && piece.bouncy) assert(velocity.y < 0, "shared rebound");
+      if (piece.bouncy || piece.launchSpeed) {
+        assert.equal(
+          scene.racers.filter((r) => r.body.linvel().y < -200).length,
+          1,
+          "one rebound per item class",
+        );
+      } else for (const runner of scene.racers) assert.deepEqual(runner.body.linvel(), velocity);
+      if (adjective && piece.bouncy) assert(velocity.y < 0, "first user rebound");
       // Independent, nonexclusive completion on a common legal tick.
       for (const runner of scene.racers) {
         runner.body.setTranslation({ x: scene.flag.x, y: scene.startPoint.y }, true);

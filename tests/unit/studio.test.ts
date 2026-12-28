@@ -5,6 +5,7 @@ import { reservations, strategy, target } from "../../scripts/stories.ts";
 import { useStrategy } from "../../src/games/gtfm_party/bots.ts";
 import { advance, create } from "../../src/games/gtfm_party/match.ts";
 import { path } from "../../src/games/gtfm_party/physics.ts";
+import { classes } from "../../src/games/gtfm_party/words.ts";
 
 test("only the studio can assign another login and first reservation wins", () => {
   const time = new Date().toISOString();
@@ -20,7 +21,7 @@ test("only the studio can assign another login and first reservation wins", () =
   assert.throws(() => strategy("jade-jump", ["spring", "star", "fire", "water", "<script>"]));
   assert.throws(() => strategy("jade-jump", ["ice", "star", "fire", "water", "spring"]));
 });
-test("every distinct strategy yields five legal stamps and a safe route on both bot stops", () => {
+test("every distinct strategy uses only available item classes and a safe route on both bot stops", () => {
   const seen = new Set<string>();
   for (const file of readdirSync("tactics").filter((name) => name.endsWith(".json"))) {
     const words = strategy(file.slice(0, -5), JSON.parse(readFileSync(`tactics/${file}`, "utf8")));
@@ -34,7 +35,13 @@ test("every distinct strategy yields five legal stamps and a safe route on both 
       assert.equal(s.phase, "ready");
       assert.deepEqual(
         s.stamps.map((stamp) => stamp.word),
-        words,
+        words.reduce<string[]>(
+          (placed, w) =>
+            classes(w).some((k) => placed.some((v) => classes(v).includes(k)))
+              ? placed
+              : [...placed, w],
+          [],
+        ),
         file,
       );
       assert(path(s, s.start));

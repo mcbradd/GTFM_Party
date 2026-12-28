@@ -1,12 +1,12 @@
-import { generateLandscape, type Landscape } from "./landform.ts";
+import { generateLandscape, type Landscape, legacyLandscape } from "./landform.ts";
 import { rangeFor } from "./random.ts";
 
 // Preserve module initialization order.
 
 import { field, galleries, pitch, rise } from "./collapse.ts";
-export const courseGenerations = [6, 7, 8, 9, 10, 11] as const;
+export const courseGenerations = [6, 7, 8, 9, 10, 11, 12] as const;
 export type CourseGeneration = (typeof courseGenerations)[number];
-export const currentCourseGeneration = 11;
+export const currentCourseGeneration = 12;
 export const roomSeedCount = 65_536;
 export type Biome = {
   name: string;
@@ -350,8 +350,8 @@ export function generateTerrain(
   extended = true,
   generation: CourseGeneration = currentCourseGeneration,
 ) {
-  if (extended && generation === 11) {
-    const landscape = generateLandscape(round);
+  if (extended && generation >= 11) {
+    const landscape = generation === 11 ? legacyLandscape(round) : generateLandscape(round);
     const { start, finish, lake } = landscape;
     return {
       landscape,

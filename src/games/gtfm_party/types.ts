@@ -11,6 +11,7 @@ export type State = {
   start: number;
   end: number;
   stamps: Stamp[];
+  usedClasses?: Effect[];
   runners: Runner[];
   delta: number;
 };

@@ -13,7 +13,7 @@ import {
   generateTerrain,
   isCourseProfile,
 } from "../src/games/edition/terrain.ts";
-import { flightKits, raceDrive } from "./studio/raceDrive.ts";
+import { flightKits, raceDrive, withinWindow } from "./studio/raceDrive.ts";
 
 const site = new URL(process.env.LIVE_URL || "https://mcbradd.github.io/GTFM_Party/");
 async function releaseAt(site) {
@@ -517,7 +517,7 @@ try {
     if (sitOut !== -1) assert.equal(times[sitOut], Infinity);
     times.forEach((t, j) => {
       if (!Number.isFinite(t)) return;
-      assert.ok(t <= 2 * first + 0.001, "Outside the first finisher's window");
+      assert.ok(withinWindow(first, t), "Outside the first finisher's window");
       assert.ok(progress[j].flew, `P${j + 1} finished without personal flight`);
       assert.equal(progress[j].solved, 3, "Missing personal uses for P" + (j + 1));
       const rank = 1 + times.filter((other) => other < t).length;

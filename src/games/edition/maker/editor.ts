@@ -5,6 +5,7 @@ import { paintFerry } from "./paint.ts";
 import "./editor.css";
 
 type Sheet = {
+  springUser?: number;
   maker: number;
   tick: number;
   revision: number;
@@ -179,7 +180,7 @@ export function ferryEditor(root: HTMLElement, options: Options) {
       const label = `P${sheet.maker + 1}`;
       const title = mine ? "Your turn to make" : `${label} is making`;
       if (who.textContent !== title) who.textContent = title;
-      bank.textContent = `${6 - count} / 6 stamps`;
+      bank.textContent = count ? "Spring placed" : "1 spring";
       timer.textContent = `${Math.max(0, Math.ceil((2160 - sheet.tick) / 60))}s`;
       phase.textContent = sheet.closed
         ? "Ready"
@@ -193,19 +194,26 @@ export function ferryEditor(root: HTMLElement, options: Options) {
         : "Follow the Post Road to the flag";
       print.hidden = tools.hidden = spot.hidden = !mine;
       input.hidden = local === null;
-      input.disabled = sheet.closed;
-      print.disabled = spot.disabled = busy || sheet.proof || count >= 6;
+      input.disabled = sheet.closed || sheet.springUser !== undefined;
+      print.disabled = spot.disabled =
+        busy || sheet.springUser !== undefined || sheet.proof || count >= 1;
       undo.disabled = busy || !count;
       preview.textContent = sheet.proof ? "Back to start" : "Proof";
       preview.disabled = go.disabled = busy;
       if (first)
         status.textContent = mine
-          ? "Print a spring, then race your own shortcut. Miss the flag and lose 5 points."
+          ? "First landing gets the only spring boost this match. Miss the flag and lose 5 points."
           : local === null
             ? "Watch the maker change the course."
             : "Inspect a print or draft your own word for the race. Only you see your text.";
       if (decision && mine)
         status.textContent = replies[decision] ?? "Try spring on the upper ledge.";
+      if (sheet.springUser !== undefined) {
+        bank.textContent = "Spring spent";
+        status.textContent =
+          `P${sheet.springUser + 1} used the spring this match. ` +
+          (mine ? "Press Go to race the road." : "Follow the Post Road.");
+      }
       if (sheet.closed) status.textContent = "Ready · Everyone starts together.";
       draw();
     },

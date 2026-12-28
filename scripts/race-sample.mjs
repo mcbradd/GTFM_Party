@@ -12,8 +12,13 @@ import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 // Preserve module initialization order.
 
 import assert from "node:assert/strict";
-import { bank, gap, generateTerrain } from "../src/games/edition/terrain.ts";
-import { controlMapDraw, observeTyping } from "./race-sample/typing.ts";
+import {
+  bank,
+  currentCourseGeneration,
+  gap,
+  generateTerrain,
+} from "../src/games/edition/terrain.ts";
+import { controlMapDraw, legacyTerrain, observeTyping } from "./race-sample/typing.ts";
 
 // PHOTO_PROOF=1 node scripts/race-sample.mjs photo-1
 // Reproduce six fixed maps starting at 294336 for Photo 1. The instrumented
@@ -35,7 +40,7 @@ function checkPhotoRound({ seed, roundIndex, refusal, racers, generation, draws,
   assert.equal(seed, roomSeed * 6 + round, "Unexpected profile");
   assert.equal(roundIndex, round);
   assert.equal(racers.length, 6);
-  assert.equal(generation, legacyPhoto ? 10 : 11);
+  assert.equal(generation, legacyPhoto ? 10 : currentCourseGeneration);
   const terrain = generateTerrain(seed, bank, gap, undefined, true, generation);
   const tiers = terrain.shelves.filter((s) => s.kind === "viaduct" || s.kind === "mill").length;
   assert.ok(refusal?.rejected, "Did not exercise P1's rejected duplicate");
@@ -141,7 +146,7 @@ await build({
       enforce: "pre",
       transform(s, id) {
         if (legacyPhoto && id.endsWith("/edition/terrain.ts"))
-          return inject(s, "currentCourseGeneration = 11", "currentCourseGeneration = 10");
+          return legacyTerrain(s, currentCourseGeneration);
         if (id.endsWith("/mapSeed.ts")) return controlMapDraw(s);
         if (id.endsWith("/raceRoom.ts"))
           return inject(s, "Math.floor(Math.random() * 65536)", "globalThis.sampleSeed");

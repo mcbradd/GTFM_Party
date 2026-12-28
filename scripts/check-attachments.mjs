@@ -105,6 +105,7 @@ try {
             : mode === "lasso"
               ? put("dog", -62, -5)
               : put("ball", -51, -5);
+      if (mode === "switch") s.requireSwitch = true;
       const b = mode === "bridge" ? put("box", 90, -10) : undefined;
       s.startRace();
       const r = s.racers[0];
@@ -241,12 +242,13 @@ try {
       assert.ok(!r.cargo && coil.binding?.complete);
       assert.equal(s.buildCrossing(1, "grappling hook", shared), false);
       assert.ok(s.ropeAt(start, r));
-      assert.equal(!!s.ropeAt(start, other), shared);
+      assert.deepEqual(coil.usedParts, ["first", "second"]);
+      assert.equal(s.ropeAt(start, other), undefined);
       if (shared) {
         s.race(s.racers.map((_, i) => ({ direction: 0, fly: i !== 0 })));
-        assert.ok(s.racers.slice(1).every((p) => p.tether?.tool === coil));
+        assert.ok(s.racers.slice(1).every((p) => !p.tether));
         tick({}, 220);
-        assert.ok(s.racers.every((p) => p.rested === r.rested));
+        assert.ok(s.racers.slice(1).every((p) => p.rested === bank));
         assert.ok(s.racers.slice(1).every((p) => !s.ropeAt(start, p) && !p.assists.size));
       }
       assert.equal(r.assists.size, 2);
@@ -258,7 +260,7 @@ try {
   // and anchored ropes never give five rivals a free climb.
   const { groundY } = await load("landform");
   function approach(seed, x) {
-    const s = river(undefined, undefined, undefined, courseBounds, seed);
+    const s = river(undefined, undefined, undefined, courseBounds, seed, false, 11);
     s.lineUp();
     s.startRace();
     const [r, rival] = s.racers;

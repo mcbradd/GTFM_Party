@@ -3,7 +3,7 @@ import { buildBot, pilot } from "./bots.ts";
 import { defaults, maps } from "./maps.ts";
 import { path, step } from "./physics.ts";
 import type { Action, State } from "./types.ts";
-import { parse } from "./words.ts";
+import { classes, effect, parse } from "./words.ts";
 
 export function create(humans: boolean[]): State {
   return {
@@ -15,6 +15,7 @@ export function create(humans: boolean[]): State {
     start: -1,
     end: -1,
     stamps: [],
+    usedClasses: [],
     runners: [],
     delta: 0,
   };
@@ -23,6 +24,17 @@ export function create(humans: boolean[]): State {
 function ready(s: State) {
   if (s.start < 0) s.start = 0;
   if (s.end < 0) s.end = defaults(s.turn, s.start);
+  // Class uniqueness guarantees at most one pair. Build previews remain reversible.
+  const extinguished = s.stamps.some((t) => effect(s.stamps, t.cell) === "clear");
+  s.stamps = s.stamps.filter((t) => {
+    const tile = parse(t.word);
+    const spent = extinguished && (tile === "reset" || tile === "slow");
+    if (spent || tile === "solid") {
+      s.usedClasses ??= [];
+      s.usedClasses.push(...classes(t.word));
+    }
+    return !spent;
+  });
   s.runners = s.humans.map(() => ({ cell: s.start, done: false, wait: 0 }));
   s.phase = "ready";
   s.left = 20;
@@ -51,8 +63,13 @@ function place(s: State, cell: number, word: string) {
     if (distance < 6) return "Place the exit at least six steps away";
     s.end = cell;
   } else {
-    if (s.stamps.length >= 8) return "Eight stamps used. Undo one first";
     if (typeof word !== "string" || !parse(word)) return "Pick from our word list";
+    if (
+      classes(word).some(
+        (k) => s.usedClasses?.includes(k) || s.stamps.some((t) => classes(t.word).includes(k)),
+      )
+    )
+      return "Item class already used this match";
     s.stamps.push({ cell, word });
   }
   const route = path(s, s.start);
@@ -69,7 +86,13 @@ export function act(s: State, seat: number, a: Action): string {
   if (s.phase === "race" && a.kind === "move") {
     const r = s.runners[seat];
     if (r.done || r.wait > 0 || ![-13, 1, 13, -1].includes(a.dir)) return "Cannot move now";
-    const next = step(s, r.cell, a.dir);
+    const next = step(s, r.cell, a.dir, (word) => {
+      s.usedClasses ??= [];
+      s.usedClasses.push(...classes(word));
+    });
+    s.stamps = s.stamps.filter(
+      (t) => !classes(t.word).some((k) => s.usedClasses?.includes(k)) || parse(t.word) === "solid",
+    );
     s.runners[seat] = next;
     if (next.done) s.runners[seat].finishTick = 201 - s.left;
     return "";
@@ -140,7 +163,12 @@ export function advance(s: State): void {
     case "score":
       if (--s.left === 0) {
         if (s.turn === 5) s.phase = "final";
-        else Object.assign(s, create(s.humans), { turn: s.turn + 1, scores: s.scores });
+        else
+          Object.assign(s, create(s.humans), {
+            turn: s.turn + 1,
+            scores: s.scores,
+            usedClasses: s.usedClasses,
+          });
       }
       break;
     case "final":

@@ -56,7 +56,7 @@ function verifyQuick(room) {
       assert.equal(c.press.x, c.start.x);
       assert(Math.abs(c.press.y - c.start.y) < 0.01);
       assert(c.finish.x >= 90 && c.finish.y < 5);
-      if (seat === maker) {
+      if (seat === maker && maker === 0) {
         assert(c.jump.x >= 44.75 && c.peak.x >= 47 && c.peak.y >= 28);
       } else {
         assert.equal(c.jump, null);
@@ -263,7 +263,7 @@ async function replay({ seats, styles, first }) {
     const body = ferryPrint(stage)(stamp, []);
     if (typeof body === "string") throw Error(body);
     const edits = [{ body, stamp }];
-    const field = await ferryWorld(edits);
+    let field = await ferryWorld(edits);
     try {
       const riders = seats.map(() => startTravel(stage.from));
       const motions = seats.map((seat) => ({ seat, dx: 0, dy: 0 }));
@@ -277,18 +277,26 @@ async function replay({ seats, styles, first }) {
       }
       select(0);
       for (let tick = 0; tick < 2400 && rows.some((r) => !r.tick); tick++) {
+        const contacts = [];
         field.step(motions, ({ seat }, _, surfaces) => {
           const row = rows[seat],
             prev = riders[seat];
           if (row.tick) return prev;
           const input = ferryRoute(prev, seat % 2 === 0);
           row.controls.push(input);
-          const next = ferryStep(prev, input, surfaces);
+          const next = ferryStep(prev, input, surfaces, () => contacts.push(seat));
           riders[seat] = next;
           row.contacts.push([next.x, next.y, next.hits, next.support?.id]);
           if (ferryExit(next)) row.tick = tick;
           return next;
         });
+        if (contacts.length) {
+          if (edits.length !== 1) throw Error("Spring used twice");
+          riders[Math.min(...contacts)].vy = 570 / 40;
+          edits.length = 0;
+          field.dispose();
+          field = await ferryWorld([], stage.decks);
+        }
         if (tick === 0 || tick === 530 || tick === 630 || tick === 900) {
           for (const row of rows) {
             const local = row.seat,

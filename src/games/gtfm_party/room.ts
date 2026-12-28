@@ -1,6 +1,6 @@
 import Peer, { type DataConnection } from "peerjs";
 import type { Action, Phase, State } from "./types.ts";
-import { parse } from "./words.ts";
+import { classes, itemClasses, parse } from "./words.ts";
 
 const broker = (id?: string) => (id ? new Peer(id) : new Peer());
 const address = (code: string) => `gtfm-party-v2-${code}`;
@@ -23,6 +23,24 @@ function command(x: unknown): Action | null {
     return { kind, cell, word: w };
   return null;
 }
+function validLocks(used: unknown, stamps: State["stamps"], phase: string) {
+  if (
+    !Array.isArray(used) ||
+    used.length > itemClasses.size ||
+    !used.every((k) => itemClasses.has(k)) ||
+    new Set(used).size !== used.length
+  )
+    return false;
+  const seen = new Set();
+  for (const { word } of stamps) {
+    const committedSolid = phase !== "build" && phase !== "board" && parse(word) === "solid";
+    for (const k of classes(word)) {
+      if (seen.has(k) || used.includes(k) !== committedSolid) return false;
+      seen.add(k);
+    }
+  }
+  return true;
+}
 function snapshot(s: unknown): s is State {
   if (!record(s)) return false;
   const { turn, phase, left, scores, humans, start, end, delta, stamps, runners } = s;
@@ -41,8 +59,9 @@ function snapshot(s: unknown): s is State {
     humans.length === 6 &&
     humans.every((h) => typeof h === "boolean") &&
     Array.isArray(stamps) &&
-    stamps.length <= 8 &&
+    stamps.length <= itemClasses.size &&
     stamps.every((t) => record(t) && integer(t.cell, 0, 90) && word(t.word)) &&
+    validLocks(s.usedClasses, stamps, phase) &&
     Array.isArray(runners) &&
     (runners.length === 6 || (!runners.length && (phase === "build" || phase === "board"))) &&
     runners.every(

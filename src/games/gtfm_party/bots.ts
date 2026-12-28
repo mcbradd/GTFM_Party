@@ -1,14 +1,15 @@
 import { defaults, maps } from "./maps.ts";
 import { path, step } from "./physics.ts";
 import type { Action, Dir, State } from "./types.ts";
+import { classes } from "./words.ts";
 
 const width = 13;
 const entrances = [0, 12, 78, 90, 6, 84];
 const courses = [
-  ["rock", "mud", "bouncy crate"],
+  ["rock", "mud", "spring"],
   ["fire", "tree", "ice", "spring"],
   ["frozen rock", "crate", "spike", "star", "sticky tree"],
-  ["water", "fiery crate", "rock"],
+  ["water", "fiery crate", "ice"],
   ["spike", "bouncy tree", "mud", "frozen crate"],
   ["ice", "fire", "water", "tree", "spring"],
 ];
@@ -34,7 +35,12 @@ export function buildBot(s: State): Action | null {
     return { kind: "place", cell: defaults(s.turn, s.start), word: "" };
   }
 
-  const word = courses[s.turn][s.stamps.length];
+  const word = courses[s.turn].find(
+    (w) =>
+      !classes(w).some(
+        (k) => s.usedClasses?.includes(k) || s.stamps.some((t) => classes(t.word).includes(k)),
+      ),
+  );
   const direct = path(s, s.start);
   if (!word || !direct) return { kind: "go" };
   const route = [s.start];

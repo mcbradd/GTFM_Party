@@ -14,7 +14,7 @@ test("H17 current report uses only the five displayed geometry fields", () => {
     ["Obstacles", land.challenges.map((c) => c.kind).join(" → ")],
   ]);
   assert.deepEqual(report[0], ["Current map seed", "0"]);
-  assert.match(report[1][1], /^v11-0-[0-9a-f]{8}$/);
+  assert.match(report[1][1], /^v12-0-[0-9a-f]{8}$/);
   assert.equal(report.length, 5);
   assert.doesNotMatch(JSON.stringify(report), /secret|roomCode/);
 });

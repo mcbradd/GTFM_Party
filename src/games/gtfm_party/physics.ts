@@ -18,7 +18,7 @@ function neighbor(cell: number, dir: Dir): number {
   return onBoard(next) ? next : -1;
 }
 
-export function step(s: State, cell: number, dir: Dir): Runner {
+export function step(s: State, cell: number, dir: Dir, consume?: (word: string) => void): Runner {
   const runner: Runner = { cell, done: cell === s.end && onBoard(cell), wait: 0 };
   const map = maps[s.turn];
   if (!map || !onBoard(cell) || runner.done) return runner;
@@ -36,6 +36,13 @@ export function step(s: State, cell: number, dir: Dir): Runner {
       runner.done = true;
       break;
     }
+    if (
+      consume &&
+      (tile === "reset" || (tile === "slide" && !jumping) || (tile === "jump" && traveled === 0))
+    ) {
+      const stamp = s.stamps.find((t) => t.cell === next);
+      if (stamp) consume(stamp.word);
+    }
     if (tile === "reset") {
       runner.cell = s.start;
       break;
@@ -43,6 +50,11 @@ export function step(s: State, cell: number, dir: Dir): Runner {
     if (traveled === 0 && tile === "jump") jumping = true;
     if (jumping && traveled < 2) continue;
     if (jumping || tile !== "slide") break;
+  }
+  // Only a landing actually applies the slowdown.
+  if (consume && runner.wait === 6) {
+    const landing = s.stamps.find((t) => t.cell === runner.cell);
+    if (landing) consume(landing.word);
   }
   return runner;
 }

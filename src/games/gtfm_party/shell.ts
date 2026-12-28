@@ -345,8 +345,8 @@ export function boot() {
   el("watch").onclick = () => start(0);
   el("rules").onclick = () =>
     lobby(`<strong>One circuit • Six makers</strong>
-  <div class="guide"><p><b>Build</b> Tap a mint entry, then a gold exit six steps away. Type “fiery tree” or pick words. Tap to stamp. Keep a plain floor route open.</p>
-  <p><b>Race</b> Hold arrows, WASD or the pad to reach gold. Ice slides, springs launch, mud slows. Fire resets you. Water beside fire puts it out.</p>
+  <div class="guide"><p><b>Build</b> Tap a mint entry, then a gold exit six steps away. Tap to stamp. Keep a plain route open. Each object and modifier class locks for everyone after use.</p>
+  <p><b>Race</b> Hold arrows, WASD or the pad to reach gold. Blocks stay put. Ice, springs, mud and fire trigger once. Adjacent fire and water cancel at Go.</p>
   <p><b>Score</b> Finish for +1 per player behind, including misses. Ties give no extra points. Maker gets +1 more for finishing or −5 for missing. Highest total wins.</p></div>`);
   el("host").onclick = openRoom;
   el("join").onclick = enter;

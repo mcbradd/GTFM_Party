@@ -429,6 +429,7 @@ export async function play(options: PartyOptions = {}) {
       nextCargo: false,
       nextDevice: false,
       jumpButton: false,
+      fly: false,
       up: false,
       down: false,
       direction: 0,
@@ -1107,7 +1108,7 @@ export async function play(options: PartyOptions = {}) {
           : raceKeys() + " · " + keyHint("cargo") + "/" + keyHint("device") + " cycle";
         const detail =
           (shareItems ? "Shared objects" : "Creator only") +
-          " · Unlimited builds · " +
+          " · Each item class once · " +
           (items.length ? "✓ Used · ○ Unused — " + items.join(" · ") : controls);
         if (personalBuilds.textContent !== detail) personalBuilds.textContent = detail;
       }
@@ -2154,7 +2155,7 @@ export async function play(options: PartyOptions = {}) {
     return "";
   }
   function loadLayout(hash: string, previewOnly = false) {
-    let fresh = courseRiver(mapSeed, replayGeneration(hash));
+    const fresh = courseRiver(mapSeed, replayGeneration(hash));
     fresh.lineUp();
     if (!openRace(fresh, hash) || (studio && claimLayout(fresh.props, fresh.words))) {
       fresh.dispose();
@@ -2388,7 +2389,11 @@ export async function play(options: PartyOptions = {}) {
     return "Up jumps back, Down drops forward";
   }
   function conflictMessage(idea: Idea, phrase?: string, claims = scene.words) {
-    if (sandbox) return "";
+    if (sandbox)
+      return wordConflict(
+        claims,
+        new Map([...creationWords(idea, phrase)].filter(([k]) => k.startsWith("noun:"))),
+      );
     return wordConflict(claims, creationWords(idea, phrase));
   }
   function wordConflict(claims: ReturnType<typeof levelWords>, requested: Map<string, string>) {
@@ -3640,7 +3645,7 @@ export async function play(options: PartyOptions = {}) {
     remaining = 2;
     ticks = lag = 0;
     seats.forEach((s) => {
-      s.nextCargo = s.nextDevice = s.take = s.use = s.up = s.jumpButton = s.down = false;
+      s.nextCargo = s.nextDevice = s.take = s.use = s.fly = s.up = s.jumpButton = s.down = false;
       s.direction = 0;
     });
     const first = scene.openingGoal();
@@ -3653,8 +3658,8 @@ export async function play(options: PartyOptions = {}) {
         : demo
           ? "Demo · Six CPU racers"
           : touchScreen
-            ? "Drag on " + touch.side + " to move · Tap Jump · Use each word once"
-            : raceKeys() + " · Use each word once";
+            ? "Drag on " + touch.side + " to move · Tap Jump · One use per class for all six"
+            : raceKeys() + " · One use per class for all six";
       status.textContent = briefing;
       return;
     }
@@ -3683,7 +3688,7 @@ export async function play(options: PartyOptions = {}) {
     if (cpuBriefing) status.textContent = cpuBriefing;
     else if (onScreen)
       status.textContent =
-        "Use each noun and adjective once per round · Drag left to move · Tap Jump on the right";
+        "One use per item class for everyone · Drag left to move · Tap Jump on the right";
     else if (scene.props.some(modeFor))
       status.textContent = [
         "Each noun and adjective is available once per round",
@@ -4299,6 +4304,7 @@ export async function play(options: PartyOptions = {}) {
         s.nextDevice = nextDevice;
         s.take = take;
         s.use = use;
+        s.fly = fly;
         s.jumpButton = button;
         s.up = up;
         s.down = down;

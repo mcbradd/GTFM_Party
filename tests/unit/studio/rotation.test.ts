@@ -27,10 +27,10 @@ test("G27a six makers, six simultaneous crossings, first ticks, every signed tot
       await assert.rejects(step([sample((maker + 1) % 6, stamp)]));
       assert.equal(game.cursor().tick, 0);
       await step([sample(maker, stamp)]);
-      assert(game.read().sheet.proof);
+      assert.equal(game.read().sheet.proof, maker === 0);
       await assert.rejects(game.step(first, []));
       for (let i = 0; i < 4; i++) await step();
-      assert((game.read().proof?.tick ?? 0) > 0);
+      assert.equal((game.read().proof?.tick ?? 0) > 0, maker === 0);
       await step([sample(maker, "go")]);
       assert.equal(game.cursor().phase, "count");
       assert.equal(game.read().proof, undefined);
@@ -42,22 +42,22 @@ test("G27a six makers, six simultaneous crossings, first ticks, every signed tot
         const commands = round.riders.map((r, seat) => ({
           seat,
           seq: i + 1,
-          input: ferryRoute(r, seat === maker),
+          input: ferryRoute(r, !maker && seat === maker),
         }));
         await step(maker % 2 ? commands : commands.reverse());
       }
       assert.equal(game.cursor().phase, "result");
       const after = game.read().ledger;
-      scores[maker] += 6;
+      scores[maker] += maker === 0 ? 6 : 1;
       assert.deepEqual(after.totals, scores);
       const receipt = after.receipts[maker];
       assert.deepEqual(
         receipt.ticks,
-        seats.map((i) => (i === maker ? 1027 : 1685)),
+        seats.map((i) => (!maker && i === maker ? 1027 : 1685)),
       );
       assert.deepEqual(
         receipt.points,
-        seats.map((i) => (i === maker ? 6 : 0)),
+        seats.map((i) => (i === maker ? (maker === 0 ? 6 : 1) : 0)),
       );
       await assert.rejects(step([sample(maker, "go")]));
       for (let i = 0; i < resultTicks; i++) {
@@ -66,7 +66,7 @@ test("G27a six makers, six simultaneous crossings, first ticks, every signed tot
       }
     }
     assert.equal(game.cursor().phase, "complete");
-    assert.deepEqual(game.read().ledger.winners, seats);
+    assert.deepEqual(game.read().ledger.winners, [0]);
     assert(game.rematch());
     assert.equal(game.cursor().match, 2);
     assert.equal(game.read().ledger.receipts.length, 0);
@@ -182,8 +182,8 @@ test("G30b the last-edge spring cannot skip the rematch road but earlier shared 
       const ticks = game.read().ledger.receipts[0].ticks;
       assert.equal(ticks[5], 1685);
       assert(ticks.every((t) => t !== null));
-      assert.deepEqual(road, new Set(x === 52.5 ? seats : [5]));
-      assert.deepEqual(boosted, new Set(x === 52.5 ? [] : seats.slice(0, 5)));
+      assert.deepEqual(road, new Set(x === 52.5 ? seats : seats.filter((i) => !boosted.has(i))));
+      assert.equal(boosted.size, x === 52.5 ? 0 : 1);
     } finally {
       game.dispose();
     }
@@ -237,16 +237,21 @@ test("G30c the fourth match opens the early route and blocks the previous takeof
       assert(receipt.ticks.every((t) => t !== null));
       assert.deepEqual(
         road,
-        new Set(fast ? [5] : seats),
+        new Set(fast ? seats.slice(1) : seats),
         JSON.stringify({ match, x, ticks: receipt.ticks }),
       );
       if (match % 4 === 0 && x === 44.5) {
-        assert.deepEqual(high, new Set(seats.slice(0, 5)));
+        assert.deepEqual(high, new Set([0]));
         assert.deepEqual(low, high);
       }
       if (fast) {
-        assert(receipt.ticks.slice(0, 5).every((t) => t !== null && t < 1200));
-        assert.deepEqual(receipt.points, [2, 1, 1, 1, 1, 0]);
+        assert((receipt.ticks[0] ?? Infinity) < 1200);
+        assert.deepEqual(
+          receipt.points,
+          receipt.ticks.map(
+            (t, i) => Number(i === 0) + receipt.ticks.filter((b) => b! > t!).length,
+          ),
+        );
       }
     } finally {
       game.dispose();
@@ -298,11 +303,17 @@ test("G30d beam order changes the route for six racers without sealing the road"
         assert.deepEqual(launches, [1, 1, 1, 1, 1, 0]);
         assert.deepEqual(
           road,
-          new Set(x === spot ? [5] : seats),
+          new Set(x === spot ? seats.slice(1) : seats),
           JSON.stringify({ match, x, ticks: receipt.ticks }),
         );
-        if (x === denied) assert.deepEqual(hits, new Set(seats.slice(0, 5)));
-        if (x === spot) assert.deepEqual(receipt.points, [2, 1, 1, 1, 1, 0]);
+        if (x === denied) assert.deepEqual(hits, new Set([0]));
+        if (x === spot)
+          assert.deepEqual(
+            receipt.points,
+            receipt.ticks.map(
+              (t, i) => Number(i === 0) + receipt.ticks.filter((b) => b! > t!).length,
+            ),
+          );
       } finally {
         game.dispose();
       }

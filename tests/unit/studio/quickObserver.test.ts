@@ -12,7 +12,7 @@ const opening = {
   body: { id: 10, x: 20, y: 25.5, width: 1.75, height: 0.25 },
 };
 
-test("G25 P5 learns from P6's launch pad after crossing. Watch recalls P2's opening independently", async () => {
+test("G25 P5 cannot reuse P6's spent launch. Watch recalls P2's lifted opening independently", async () => {
   const run = await ferryRun(
     await pinFerry(),
     { maker, edits: [opening], revision: 1, closed: true, pending: false },
@@ -35,16 +35,28 @@ test("G25 P5 learns from P6's launch pad after crossing. Watch recalls P2's open
     assert(watch.pin());
     assert.equal(watch.recap()?.owner, maker);
     assert.equal(watch.recap()?.phase, "make");
+    const secondWatch = quickObserver(null, maker);
+    let lifted = false;
     let printed = false;
     for (let tick = 0; tick < 2400; tick++) {
       const state = run.read();
       if (state.closed) break;
+      if (!lifted && state.riders[maker].x >= 16.1) {
+        assert.equal(run.request(maker, 1, { lift: 10, generation: 1 }), "pending");
+        lifted = true;
+      }
       if (!printed && state.riders[5].x >= 45.1) {
+        assert.deepEqual(state.edits, []);
         assert.equal(run.request(5, 1, stamp), "pending");
         assert.equal(run.request(3, 1, { ...stamp, phrase: "private" }), "pending");
         printed = true;
       }
-      await run.step(state.riders.map((r, i) => ferryRoute(r, i === 4)));
+      const decision = await run.step(state.riders.map((r, i) => ferryRoute(r, i === 4)));
+      if (decision.accepted.some((a) => a.seat === 5)) {
+        secondWatch.update(run.read());
+        assert(secondWatch.inspect(31));
+        assert(secondWatch.pin());
+      }
       if (tick !== 1027) continue;
       const frame = run.read();
       assert.deepEqual(frame.ticks, [null, null, null, null, 1027, null]);
@@ -56,11 +68,13 @@ test("G25 P5 learns from P6's launch pad after crossing. Watch recalls P2's open
       assert.equal(watch.read().follow, 0);
       assert.deepEqual(
         player.read().ideas.map((idea) => idea.phrase),
-        ["trampoline", "springboard"],
+        [],
       );
-      assert(player.inspect(31));
-      assert(player.pin());
-      const idea = player.recap();
+      assert(!player.inspect(31));
+      assert(!player.pin());
+      secondWatch.update(frame);
+      assert(!secondWatch.inspect(31));
+      const idea = secondWatch.recap();
       assert(idea);
       assert.equal(idea.owner, 5);
       assert.equal(idea.phase, "run");
@@ -73,7 +87,8 @@ test("G25 P5 learns from P6's launch pad after crossing. Watch recalls P2's open
     assert.deepEqual(result.receipt?.ticks, [1685, 1685, 1685, 1685, 1027, 1685]);
     player.update(result);
     watch.update(result);
-    assert.equal(player.recap()?.phrase, "springboard");
+    assert.equal(player.recap(), null);
+    assert.equal(secondWatch.recap()?.phrase, "springboard");
     assert.equal(watch.recap()?.phrase, "trampoline");
   } finally {
     run.dispose();

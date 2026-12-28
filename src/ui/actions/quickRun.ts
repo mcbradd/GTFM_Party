@@ -14,6 +14,7 @@ import "./quickRun.css";
 type Lift = Point & { id: number; generation: number };
 export type QuickRunView = {
   tick: number;
+  springUser?: number;
   remaining: number;
   riders: NonNullable<FerryView["riders"]>;
   edits: readonly FerryPrint[];
@@ -47,6 +48,8 @@ const reasons: Record<string, string> = {
   "short warning": "Leave rivals time to move",
   "Try spring": "Try spring",
   busy: "Wait for the last print",
+  "Spring already placed": "Spring already placed",
+  "Spring already used this match": "Spring already used this match",
   cooldown: "Wait for the stamp to refill",
   exhausted: "All three stamps spent",
   closed: "Race closed",
@@ -147,7 +150,12 @@ export function quickRun(root: HTMLElement, options: Options) {
       })
     : undefined;
   const busy = () =>
-    !playable() || !!page?.pending || sent || !!page?.cooldown || (page?.spent ?? 0) >= 3;
+    !playable() ||
+    page?.springUser !== undefined ||
+    !!page?.pending ||
+    sent ||
+    !!page?.cooldown ||
+    (page?.spent ?? 0) >= 3;
   let press: Lift | undefined;
   function reset() {
     clearPad();
@@ -193,10 +201,13 @@ export function quickRun(root: HTMLElement, options: Options) {
     if (remaining) count.textContent = `Ready · ${(remaining / 60).toFixed(1)}`;
     const time = `${Math.max(0, Math.ceil((2400 - tick) / 60))}s`;
     if (timer.textContent !== time) timer.textContent = time;
-    const balance = `${3 - spent}/3 stamps`;
+    const balance =
+      page.springUser !== undefined
+        ? `P${page.springUser + 1} used spring`
+        : `${3 - spent}/3 stamps`;
     if (bank.textContent !== balance) bank.textContent = balance;
-    input.disabled = finished || tick >= 2400;
-    print.disabled = busy();
+    input.disabled = page.springUser !== undefined || finished || tick >= 2400;
+    print.disabled = busy() || page.edits.length > 0;
     lift.disabled = busy() || !selected();
     for (const button of moves) button.disabled = !playable();
     const msg = finished
@@ -205,16 +216,18 @@ export function quickRun(root: HTMLElement, options: Options) {
         ? "Time up"
         : remaining
           ? "Start together"
-          : local === null
-            ? "Follow the flag"
-            : pending || sent
-              ? "Pending"
-              : cooldown
-                ? `Accepted · ${(cooldown / 60).toFixed(1)}s`
-                : notice ||
-                  (touch
-                    ? `Drag ${mirrored ? "right" : "left"} side · Tap to aim`
-                    : "Follow the arrows to the flag");
+          : page.springUser !== undefined
+            ? "Spring spent · Follow the arrows"
+            : local === null
+              ? "Follow the flag"
+              : pending || sent
+                ? "Pending"
+                : cooldown
+                  ? `Accepted · ${(cooldown / 60).toFixed(1)}s`
+                  : notice ||
+                    (touch
+                      ? `Drag ${mirrored ? "right" : "left"} side · Tap to aim`
+                      : "Follow the arrows to the flag");
     if (status.textContent !== msg) status.textContent = msg;
     const settings = preferences.original;
     const text = writing
@@ -250,6 +263,10 @@ export function quickRun(root: HTMLElement, options: Options) {
   };
   function submit(kind: "print" | "lift") {
     if (busy() || composing || local === null || !page) return;
+    if (kind === "print" && page.edits.length) {
+      notice = "Spring already placed";
+      return;
+    }
     const rider = page.riders[local];
     const selection = kind === "lift" ? selected() : undefined;
     const point = kind === "lift" ? selection : target();

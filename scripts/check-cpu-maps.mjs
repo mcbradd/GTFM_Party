@@ -13,7 +13,7 @@ try {
   const { openRace, replayGeneration } = await load("raceLink");
   const { airspace, millGrips } = await load("airspace");
   const { river, courseBounds, bank } = await load("river");
-  for (const generation of [10, undefined]) {
+  for (const generation of [10, 11, undefined]) {
     const objectives = new Set();
     const placements = new Set();
     for (const seed of [
@@ -42,7 +42,7 @@ try {
           const { left, right } = millGrips(t, bank);
           assert.ok(left && right, `Blocked mill pier on ${seed}`);
         } else {
-          assert.equal(t.generation, 11);
+          assert.equal(t.generation, generation ?? 12);
           assert.ok(t.landscape);
         }
         const { hash, briefing } = cpuCourse(t);

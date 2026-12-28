@@ -111,7 +111,7 @@ try {
   const file = (rows) => JSON.stringify({ format, version, records: rows });
   const record = (key, kind, value) => ({ key, kind, raw: JSON.stringify(value) });
   // The current shared admission path also accepts replay generations 4 and 5.
-  for (let generation = 4; generation <= 11; generation++) {
+  for (let generation = 4; generation <= 12; generation++) {
     const course = courseHash([6, null, []], false, 0, generation);
     const rows = [record(slot, "scene", { ...scene, course })];
     assert.deepEqual(previewTransfer(file(rows)).records, rows);

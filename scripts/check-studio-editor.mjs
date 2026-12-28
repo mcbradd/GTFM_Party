@@ -74,7 +74,11 @@ try {
   const action = (p, name) => p.getByRole("button", { name, exact: true });
   const word = (p) => p.getByRole("textbox");
   const count = async (n) =>
-    Promise.all(pages.map((p) => expect(p.locator(".ferryBank")).toHaveText(`${n} / 6 stamps`)));
+    Promise.all(
+      pages.map((p) =>
+        expect(p.locator(".ferryBank")).toHaveText(n === 6 ? "1 spring" : "Spring placed"),
+      ),
+    );
   await count(6);
   for (const [index, p] of others.entries()) {
     await word(p).fill(`private ${index}`);

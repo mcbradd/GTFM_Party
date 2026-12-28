@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium, expect } from "@playwright/test";
 import { preview } from "vite";
-import { raceDrive } from "./studio/raceDrive.ts";
+import { raceDrive, withinWindow } from "./studio/raceDrive.ts";
 
 const server = process.env.SITE
   ? undefined
@@ -106,7 +106,7 @@ function record(round, cards, used) {
   assert(times.slice(1).some(Number.isFinite), "No human-controlled seat finished");
   for (const [i, t] of times.entries()) {
     if (!Number.isFinite(t)) continue;
-    assert(t <= 2 * first + 0.001, cards[i]);
+    assert(withinWindow(first, t), cards[i]);
     if (i) {
       assert(used[i - 1].flew, cards[i]);
       assert.equal(used[i - 1].used, 3, cards[i]);
@@ -231,7 +231,7 @@ try {
       const href = await card
         .getByRole("link", { name: "Open course in Studio" })
         .getAttribute("href");
-      assert.match(href, /^\?studio#race=11\./);
+      assert.match(href, /^\?studio#race=12\./);
       assert.equal(JSON.parse(decodeURIComponent(href.slice(href.indexOf(".") + 1)))[0], seed);
       assert(!href.includes(code) && !decodeURIComponent(href).includes("draftcanary"));
       return duration;

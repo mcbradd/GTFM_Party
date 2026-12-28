@@ -19,7 +19,7 @@ const origin = {
 };
 const journal = raceCheckpoint(origin);
 assert(journal);
-assert(journal.append(["start", 0, "#race=11.%5B36%2Cnull%2C%5B%5D%2Cfalse%2C0%5D"]));
+assert(journal.append(["start", 0, "#race=12.%5B36%2Cnull%2C%5B%5D%2Cfalse%2C0%5D"]));
 assert(journal.append(["go", 0]));
 const confirmed: ElectionRecord = {
   game: origin.game,

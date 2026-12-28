@@ -1439,6 +1439,7 @@ for (const [name, tool] of toolNames) {
 // request for personal builds. Saved courses contain only resolved names.
 class CreationWords extends Map<string, string> {
   repeated?: string;
+  repeatedNoun = false;
 }
 
 export function creationWords(piece: CoursePiece, phrase?: string) {
@@ -1527,7 +1528,9 @@ export function creationWords(piece: CoursePiece, phrase?: string) {
   for (const reward of requested.rewards ?? piece.rewards ?? []) {
     const contents = creationWords(reward);
     words.repeated ??= contents.repeated;
+    words.repeatedNoun ||= contents.repeatedNoun;
     for (const [key, label] of contents) {
+      if (words.has(key) && key.startsWith("noun:")) words.repeatedNoun = true;
       if (words.has(key)) words.repeated ??= words.get(key);
       else words.set(key, label);
     }

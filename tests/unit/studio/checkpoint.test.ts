@@ -13,7 +13,7 @@ const origin: RaceOrigin = {
   roomSeed: 87,
   members: [1, 1, 2, 3, 4, 5],
 };
-const start = ["start", 0, "#race=11.%5B36%2Cnull%2C%5B%5D%2Cfalse%2C0%5D"];
+const start = ["start", 0, "#race=12.%5B36%2Cnull%2C%5B%5D%2Cfalse%2C0%5D"];
 const go = ["go", 0];
 const step = (n: number, mask = 0) => [
   "step",
@@ -21,7 +21,7 @@ const step = (n: number, mask = 0) => [
   n,
   ...Array.from({ length: 6 }, (_, i) => [i === 1 ? mask : 0, 0, 0]),
 ];
-const finish = ["finish", 0, [1, 6, null, null, 6, 4]];
+const finish = ["finish", 0, [3, 6, null, null, 6, 4]];
 const opening = [start, ["buildCrossing", 0, "equip boots", 1], go];
 const commands = [...opening, step(2), step(3), step(1, 1), finish];
 
@@ -237,7 +237,7 @@ test("G04a a replacement invalidates its predecessor's provisional vote", () => 
   assert(!log.acknowledge(0, 1, log.cursor));
   assert(log.acknowledge(2, 7, log.cursor));
   const host = run([]);
-  assert(!host.append(["start", 0, "#race=11.%5B37%2Cnull%2C%5B%5D%2Cfalse%2C0%5D"]));
+  assert(!host.append(["start", 0, "#race=12.%5B37%2Cnull%2C%5B%5D%2Cfalse%2C0%5D"]));
 });
 
 test("G05b replicated controller changes keep the clock and let remaining human seats settle the same finish", () => {

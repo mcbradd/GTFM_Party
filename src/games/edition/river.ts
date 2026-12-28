@@ -199,6 +199,9 @@ export type Prop = Idea & {
   warmth?: number;
   burstTicks?: number;
   spent?: boolean;
+  // Stored with the object so dropping, detaching and changing operator
+  // cannot reset the next endpoint, boarding or manual activation.
+  usedParts?: string[];
   rewardsTaken?: boolean;
   readyAt?: number;
   trip?: { progress: number; direction: number };
@@ -496,6 +499,8 @@ export function river(
     const shot = ropes.find(
       (line) =>
         (!land || owns(line.tool, rider)) &&
+        permitted(line.tool, rider) &&
+        available(line.tool, "line") &&
         !rider.ridden.has(line.tool) &&
         near(line.origin) &&
         (line.hit!.item ? line.head.y : line.hit!.top.y) < pos.y,
@@ -512,6 +517,8 @@ export function river(
         link.first.item?.bound === tool ||
         !link.first.body.isFixed() ||
         !link.second.body.isFixed() ||
+        !permitted(tool, rider) ||
+        !available(tool, "line") ||
         rider.ridden.has(tool)
       )
         continue;
@@ -837,7 +844,10 @@ export function river(
   // All peers start from the same item-specific target. Use the common start
   // during countdown rather than the individual positions in the lineup.
   function crossingTarget(idea: Idea, racer: Racer, pos: Point): Point {
-    const feet = Math.min(land ? riverbed : bank, Math.round(pos.y + 24));
+    const feet = Math.min(
+      land ? (overWater(pos.x) ? riverbed : land.bottom) : bank,
+      Math.round(pos.y + 24),
+    );
     const beside = pos.x + racer.facing * (idea.w / 2 + 24);
     if (manualSprayer(idea) || idea.art === "hearth") return { x: beside, y: feet - idea.h / 2 };
     if (idea.pickupOnly) {
@@ -964,7 +974,7 @@ export function river(
     const left = bounds.left + w,
       right = bounds.right - w;
     const top = skyTop + h,
-      bottom = riverbed - h;
+      bottom = (land?.bottom ?? riverbed) - h;
     if (left > right || top > bottom || !Number.isFinite(target.x) || !Number.isFinite(target.y))
       return;
     // Expand obstacles by the footprint so we can test just the centre.
@@ -1176,6 +1186,40 @@ export function river(
       for (const emitter of shared ? props : crossings[seat])
         if (emitter.hasWind) emitter.streams = undefined;
   }
+  // Issued race objectives are not inventions. For player objects keep
+  // the same canonical nouns and traversal families as the build ledger.
+  const activatedClasses = new Map<string, string[]>();
+  function itemClasses(item: Idea) {
+    return [...creationWords(item).keys()].filter((k) => k.startsWith("noun:"));
+  }
+  function classTaken(idea: Idea, except?: Prop) {
+    if (creationWords(idea).repeatedNoun) return true;
+    const keys = itemClasses(idea);
+    return (
+      keys.some((k) => activatedClasses.has(k)) ||
+      props.some((p) => p !== except && itemClasses(p).some((k) => keys.includes(k)))
+    );
+  }
+  function available(item: Prop, component: string) {
+    if (item.usedParts?.includes(component)) return false;
+    return itemClasses(item).every(
+      (k) => !activatedClasses.has(k) || activatedClasses.get(k) === item.usedParts,
+    );
+  }
+  const operators = new WeakMap<string[], Racer>();
+  function permitted(item: Prop, r?: Racer) {
+    const owner = item.usedParts && operators.get(item.usedParts);
+    return !owner || owner === r;
+  }
+  function spendPart(item: Prop, component: string, r?: Racer) {
+    if (!permitted(item, r)) return false;
+    if (!available(item, component)) return false;
+    item.usedParts ??= [];
+    item.usedParts.push(component);
+    if (r) operators.set(item.usedParts, r);
+    for (const key of itemClasses(item)) activatedClasses.set(key, item.usedParts);
+    return true;
+  }
   function sandboxBuild(seat: number, phrase: string, at?: Point) {
     const racer = racers[seat];
     const pos = racer.body.translation();
@@ -1192,6 +1236,15 @@ export function river(
       if (!spot) return false;
       pending.push({ idea, spot });
     }
+    const requested = new Map<string, string>();
+    for (const { idea } of pending) {
+      if (creationWords(idea).repeatedNoun) return false;
+      for (const key of itemClasses(idea)) {
+        if (requested.has(key) || activatedClasses.has(key)) return false;
+        requested.set(key, idea.word);
+      }
+    }
+    if (!words.claim(seat, requested)) return false;
     for (const { idea, spot } of pending) addRaceItem(seat, idea, spot, true);
     return true;
   }
@@ -1309,7 +1362,13 @@ export function river(
       let mask = 0;
       if (!n.ruined)
         for (const r of racers) {
-          if (r.finished || r.mode || r.descending) continue;
+          if (
+            r.finished ||
+            r.mode ||
+            r.descending ||
+            Math.abs(r.body.translation().x - n.x) > n.width / 2
+          )
+            continue;
           // Rapier can integrate across the top before resolving contact
           // on the following tick. Keep that landing enabled if the feet
           // crossed from above. Ascents and requested drops pass through.
@@ -1845,10 +1904,17 @@ export function river(
   function busy(item: Prop) {
     return inTransit(item) || raceTick < (item.readyAt ?? 0);
   }
-  function toggleDevice(item: Prop) {
+  function toggleDevice(item: Prop, automatic = false, r?: Racer) {
+    const manual =
+      !automatic &&
+      !staging &&
+      !item.courseControl &&
+      !(requireSwitch && item.creator === undefined);
+    if (manual && (!permitted(item, r) || !available(item, "switch"))) return false;
     if (racers.length && !staging && (activationKind(item) !== "toggle" || busy(item)))
       return false;
     if (!changeState(item)) return false;
+    if (manual) spendPart(item, "switch", r);
     // A switch has a press/release stroke. A sounding device also waits
     // for its note. Mechanical travel can keep the lock past this tick.
     if (racers.length && !staging) {
@@ -3192,7 +3258,7 @@ export function river(
       const v = item.body.linvel();
       const target = pad.launchSpeed / Math.sqrt(Math.max(1, item.density));
       const change = target - (v.x * dx + v.y * dy);
-      if (change > 0) {
+      if (change > 0 && spendPart(pad, "launch")) {
         discharge(pad);
         item.body.setLinvel({ x: v.x + dx * change, y: v.y + dy * change }, true);
       }
@@ -3427,7 +3493,16 @@ export function river(
         grace = stride = 0;
         vy = 160;
       }
-    } else if (pad && launchCooldown <= 0 && landing) {
+    } else if (
+      pad &&
+      launchCooldown <= 0 &&
+      landing &&
+      spendPart(
+        support,
+        "launch",
+        racers.find((r) => r.body === hero),
+      )
+    ) {
       vy = -(terrain.path ? 1100 : 785) * Math.cos(padAngle);
       launchDrift = 785 * Math.sin(padAngle);
       discharge(support);
@@ -3695,7 +3770,7 @@ export function river(
     for (const machine of props) {
       if (!remotelyControlled(machine)) continue;
       const shouldStop = !poweredByControl(machine);
-      if (machine.switchedOff === shouldStop || !toggleDevice(machine)) continue;
+      if (machine.switchedOff === shouldStop || !toggleDevice(machine, true)) continue;
       if (sound && machine.noise) onWhistle?.(machine);
     }
   }
@@ -3741,7 +3816,8 @@ export function river(
     });
     const events = [];
     for (const [device, users] of requests) {
-      if (!toggleDevice(device)) continue;
+      if (!toggleDevice(device, false, racers[users[0] - 1])) continue;
+      if (device.usedParts?.includes("switch")) users.splice(1);
       if (device.creator === undefined) for (const seat of users) racers[seat - 1].switched = true;
       events.push({ device, users });
     }
@@ -3822,6 +3898,16 @@ export function river(
       if (!other.finished && other.shape.contactCollider(item.body.collider(0), 0))
         other.dropping = item.body.handle;
     }
+  }
+  function attachEnd(source: Prop, end: Parameters<typeof tie>[2], r: Racer) {
+    const part = source.binding ? "second" : "first";
+    if (
+      !permitted(source, r) ||
+      !available(source, part) ||
+      !tie(world, source, end, () => releaseCargo(r))
+    )
+      return false;
+    return spendPart(source, part, r);
   }
   function fastener(r: Racer) {
     const source = r.cargo?.item;
@@ -4233,6 +4319,7 @@ export function river(
   }
 
   function canOperate(item: Prop, racer: Racer) {
+    if (!permitted(item, racer)) return false;
     if (
       modeFor(item) === "Climb" &&
       !item.liftRate &&
@@ -4289,7 +4376,7 @@ export function river(
       )
         return;
       const kind = modeFor(item);
-      if (!kind) return;
+      if (!kind || !available(item, "board")) return;
       const distance = reachDistance(item, r.shape, r.body);
       if (!Number.isFinite(distance)) return;
       const list = requests.get(item) ?? [];
@@ -4358,6 +4445,7 @@ export function river(
             continue;
           }
         }
+        if (!spendPart(item, "board", r)) continue;
         if (cycleChassis(item, item.useKey)) cycleOwners.set(item, r);
         if (land && kind === "Climb") boardedAt.set(boarding, progress);
         r.mode = boarding;
@@ -4519,6 +4607,10 @@ export function river(
   function applyTool(r: Racer, seat: number, role: Tool) {
     const item = r.tools.get(role);
     if (!item) return false;
+    // Passive equipment is fitted once. Its continuous simulation is
+    // independent of the number of directional samples or stops.
+    if (!highTools.has(role) && !item.usedParts?.includes("wear") && !spendPart(item, "wear", r))
+      return false;
     r.activeTool = role;
     creditUse(seat, item);
     return true;
@@ -4539,6 +4631,13 @@ export function river(
     if (r.cargo || (!land && !terrain.path)) return;
     if (land) {
       const p = r.body.translation();
+      for (const [role, gear] of r.tools) {
+        if (highTools.has(role) || !r.solutions.has(gear.useKey)) continue;
+        const stretch = land.challenges.find(
+          (c) => c.kind === (slot(role) === "water" ? "lake" : "hill"),
+        );
+        if (stretch && p.x > stretch.right + 24) r.tools.delete(role);
+      }
       grounded ||= Math.abs(p.y + 24 - groundY(land, p.x)) < 12;
     }
     const { x, y } = r.body.translation();
@@ -4556,7 +4655,7 @@ export function river(
         : direction > 0
           ? terrain.far - x
           : x - terrain.near;
-    const landing = !land && shore < 70;
+    const landing = shore < (land ? 48 : 70);
     if (direction && inChannel && y > lip - 32 && !landing) {
       const t = ++r.strokes;
       if (use("surf")) {
@@ -4605,6 +4704,7 @@ export function river(
 
   // Flight is an explicit device control, never an effect of jumping or
   // touching a wall. Every pilot gets the same thrust over empty space.
+  const flyingSince = new WeakMap<Prop, number>();
   function traverse(
     r: Racer,
     seat: number,
@@ -4618,6 +4718,18 @@ export function river(
     const high = [...r.tools.keys()].find((t) => highTools.has(t));
     const worn = high && r.tools.get(high);
     const tool = worn && owns(worn, r) ? worn : undefined;
+    // Only consecutive held samples belong to the original flight.
+    // Landing, releasing Use or interrupting it ends the session.
+    const operating = !!(tool && high && m.fly && !m.down && !m.jump && !r.mode && !r.swimming);
+    if (
+      tool &&
+      high &&
+      flyingSince.has(tool) &&
+      (!operating || (grounded && v.y >= 0) || flyingSince.get(tool) !== raceTick - 1)
+    ) {
+      r.tools.delete(high);
+      flyingSince.delete(tool);
+    }
     if (r.swimming) {
       const bank = Math.min(at.x - near, far - at.x) < 65;
       v.y =
@@ -4627,8 +4739,10 @@ export function river(
             ? 265
             : Math.min(115, v.y);
       if (Math.abs(v.x) <= walkSpeed) v.x *= 0.68;
-    } else if (tool && high && m.fly && !m.down && !m.jump && !r.mode) {
+    } else if (tool && high && operating && r.tools.get(high) === tool) {
       if (flightTools.has(high)) {
+        if (!flyingSince.has(tool) && !spendPart(tool, "propulsion", r)) return;
+        flyingSince.set(tool, raceTick);
         v.y =
           high === "lift"
             ? -356
@@ -4642,10 +4756,12 @@ export function river(
                     ? -405
                     : -800;
       } else if (grounded && (high === "spring" || high === "vault" || high === "bounce")) {
+        if (!spendPart(tool, "propulsion", r)) return;
         v.y = high === "spring" ? -995 : high === "vault" ? -925 : -840;
       } else return;
       if (launches.get(r)?.item !== tool) launches.set(r, { item: tool, at });
       applyTool(r, seat, high);
+      if (!flightTools.has(high)) r.tools.delete(high);
       r.grace = r.jumpBuffer = 0;
     }
     r.body.setLinvel(v, true);
@@ -4725,7 +4841,7 @@ export function river(
         commitAscent(r, p, tool, item);
         r.grace = r.jumpBuffer = r.liftTicks = 0;
         applyTool(r, seat, tool);
-        if (!sandbox) r.tools.delete(tool);
+        r.tools.delete(tool);
       }
     }
     const motion = r.rising;
@@ -4812,9 +4928,11 @@ export function river(
       if (item && manualSprayer(item)) {
         const course = crossings[i].includes(item) ? crossings[i] : props;
         const target = reachableFire(item, course);
-        if (item.spent || (target?.art === "hearth" && busy(target))) return undefined;
+        if (item.spent || (target?.art === "hearth" && busy(target)) || !available(item, "spray"))
+          return undefined;
         if (!target && !sprayLandscape(item, course, true)) return undefined;
         item.spent = true;
+        spendPart(item, "spray", racers[i]);
         fired.add(item);
         if (!target) return undefined;
         showSpray(item, target);
@@ -4838,7 +4956,11 @@ export function river(
       activated,
     );
     switches.forEach((item, i) => {
-      if (item?.trigger === "device" && crossings[i].includes(item) && toggleDevice(item)) {
+      if (
+        item?.trigger === "device" &&
+        crossings[i].includes(item) &&
+        toggleDevice(item, false, racers[i])
+      ) {
         creditUse(i, item);
         notices.push("P" + (i + 1) + (item.switchedOff ? " stopped " : " started ") + item.word);
       }
@@ -4865,7 +4987,7 @@ export function river(
           terrainAnchor ??= world.createRigidBody(R.RigidBodyDesc.fixed());
           const body = terrainAnchor;
           const action = source.binding ? "tied the free end" : "tied one end";
-          if (tie(world, source, { body, local: at }, () => releaseCargo(r)))
+          if (attachEnd(source, { body, local: at }, r))
             notices.push("P" + (i + 1) + " " + action + " here");
           return undefined;
         }
@@ -4886,7 +5008,7 @@ export function river(
         notices.push("Contested wrap on " + target.word + ". Try again.");
         continue;
       }
-      if (tie(world, source, contactEnd(target, r.body.translation()), () => releaseCargo(r)))
+      if (attachEnd(source, contactEnd(target, r.body.translation()), r))
         notices.push("P" + (i + 1) + " · " + label + " " + target.word);
       else notices.push("P" + (i + 1) + " needs a closer attachment");
     }
@@ -4970,11 +5092,12 @@ export function river(
       ) {
         const tool = r.rig;
         if (rope && !m.direction) {
-          if (launchReady(r, pos)) r.tether = { ...rope, ticks: 0 };
+          if (launchReady(r, pos) && spendPart(rope.tool, "line", r))
+            r.tether = { ...rope, ticks: 0 };
           else waitForLanding = r.body.linvel().y > 0;
         } else if (land && tool && firesLine(tool.name) && !m.direction) {
           const aim = cliffAim(pos, r.facing) ?? { x: pos.x, y: pos.y - 500 };
-          if (launchReady(r, pos)) {
+          if (launchReady(r, pos) && spendPart(tool, "line", r)) {
             r.rig = undefined;
             r.tether = {
               attachmentPoint: "Multiple",
@@ -4992,8 +5115,8 @@ export function river(
             y: r.rested - ascent - 24,
           };
           if (!launchReady(r, pos)) waitForLanding = r.body.linvel().y > 0;
-          else if (target.y + 24 >= r.rested - ascent) {
-            if (!sandbox) r.rig = undefined;
+          else if (target.y + 24 >= r.rested - ascent && spendPart(tool, "line", r)) {
+            r.rig = undefined;
             r.tether = {
               attachmentPoint: "Multiple",
               rigidity: 3,
@@ -5585,6 +5708,7 @@ export function river(
       // couriers collide with the bed. Release in place, preserving progress.
       const hull = r.mode?.item;
       if (
+        overWater(x) &&
         y > riverbed - 23 &&
         !(hull?.waterRide && hull.diving && hull.body.translation().y < riverbed)
       ) {
@@ -5867,6 +5991,8 @@ export function river(
       const available = actions.filter(
         (p) =>
           canOperate(p, r) &&
+          !(p.usedParts?.includes("switch") && devices.includes(p) && !modeFor(p)) &&
+          !(p.usedParts?.includes("board") && !devices.includes(p)) &&
           // Everyone can use an open route. The lock still needs a key.
           (!p.locked || (!r.mode && p.doorway && p.passage && p.climbPath) || hasKey(r, p)) &&
           (!r.mode || p.pickupOnly || devices.includes(p)) &&
@@ -6140,6 +6266,8 @@ export function river(
     const switchIndex = flagSwitch ? props.indexOf(flagSwitch) : -1;
     const carrierIndex = parcelCarrier ? props.indexOf(parcelCarrier) : -1;
     const bytes = world.takeSnapshot();
+    // Undo restores bodies but must retain the original component ledger.
+    for (const p of props) p.usedParts ??= [];
     const layout = props.map(({ body, ...idea }) => ({
       handle: body.handle,
       idea: { ...idea, streams: undefined },
@@ -6256,6 +6384,7 @@ export function river(
     buildsBySeat,
     sharedBuilds,
     buildCrossing,
+    classTaken,
     words,
     blocksLastRoute,
     startRace() {
@@ -6465,6 +6594,7 @@ export function river(
     removeRacePiece,
     dt: world.timestep,
     reset() {
+      activatedClasses.clear();
       for (const prop of [...props]) remove(prop);
       firstDone = undefined;
       secondTask = undefined;

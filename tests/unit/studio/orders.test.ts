@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { cpuRunner } from "../../../src/games/edition/maker/cpu.ts";
+
 import { ferryRoute, pinFerry } from "../../../src/games/edition/maker/opening.ts";
 import { cpuStyle, quickOrders } from "../../../src/games/edition/maker/orders.ts";
 
@@ -89,88 +89,41 @@ test("G27b responsive CPU make and Run use normal commands. Cover drops stale he
   }
 });
 
-test("G29a six CPU racers counter the prepared launch and recover through the shared springs", async () => {
-  const table = quickOrders(stage, 0, [], start);
+test("G29a a prepared spring cannot be duplicated or rearmed by a driver change", async () => {
+  const table = quickOrders(stage, 0, [2], start);
   try {
-    const paid: number[] = [];
-    const boosts = new Set<number>();
-    let turned = false;
+    assert(table.cover(2, true));
+    let user: number | undefined;
+    const boosts: number[] = [];
     for (let n = 0; n < 4650 && table.cursor().phase !== "result"; n++) {
       const step = await table.advance(table.due());
       assert(step);
-      assert.deepEqual(step.replies, []);
       if (step.at.phase !== "run") continue;
-      for (const sample of step.commands) if (sample.action) paid.push(sample.seat);
-      const run = table.read().run;
-      if (!run) continue;
-      const rider = run.riders[2];
-      turned ||= rider.vx < 0 && rider.y >= 24;
-      if (rider.vy > 14) for (const hit of rider.hits) if (hit.id >= 10) boosts.add(hit.id);
+      assert(!step.commands.some((c) => c.action));
+      const state = table.read();
+      state.run?.riders.forEach((r, i) => {
+        if (r.vy > 14) boosts.push(i);
+      });
+      if (user === undefined && state.springUser !== undefined) {
+        user = state.springUser;
+        assert(table.cover(2, false));
+        const idle = await table.advance(table.due());
+        assert.equal(idle?.commands.find((c) => c.seat === 2)?.input.axis, 0);
+        assert(table.cover(2, true));
+        const next = await table.advance(table.due());
+        assert.equal(next?.commands.find((c) => c.seat === 2)?.input.axis, 1);
+      }
     }
-    assert.deepEqual(paid, [3, 2]);
-    assert(turned);
-    assert.equal(boosts.size, 2);
-    const result = table.read().ledger.receipts[0];
-    assert(result.ticks.every((t) => t !== null));
-    assert.equal(result.points[2], 5);
-    assert.equal(result.points[0], 1);
+    assert.notEqual(user, undefined);
+    assert.deepEqual(boosts, [user]);
+    assert.equal(table.read().springUser, user);
+    assert(table.read().ledger.receipts[0].ticks.every((t) => t !== null));
   } finally {
     table.dispose();
   }
 });
 
-test("G29a a driver change cancels the retreat and a missing takeoff cannot spend a second stamp", async () => {
-  for (const handover of [true, false]) {
-    const table = quickOrders(stage, 0, [2], start);
-    try {
-      table.cover(2, true);
-      let retreat = false;
-      for (let n = 0; n < 3000 && table.cursor().phase !== "result"; n++) {
-        const state = table.read();
-        if (
-          state.phase === "run" &&
-          state.run &&
-          state.run.riders[2].vx < 0 &&
-          state.run.riders[2].y >= 24
-        ) {
-          retreat = true;
-          if (handover) {
-            assert(table.cover(2, false));
-            const next = await table.advance(table.due());
-            assert(next);
-            assert.equal(next.commands.find((c) => c.seat === 2)?.input.axis, 0);
-            assert(table.cover(2, true));
-            const resumed = await table.advance(table.due());
-            assert(resumed);
-            assert.equal(resumed.commands.find((c) => c.seat === 2)?.input.axis, 1);
-            break;
-          }
-          const driver = cpuRunner();
-          const snapshot = state.run;
-          const steer = (x: number) => {
-            const rider = { ...snapshot.riders[2], x, vx: 5 };
-            return driver(2, { ...snapshot, riders: snapshot.riders.with(2, rider) }, 2, 0);
-          };
-          assert.equal(steer(46.7).input.axis, -1);
-          assert(steer(43).action);
-          for (const x of [43, 44, 46.7, 43]) {
-            const move = steer(x);
-            assert.equal(move.action, undefined);
-            assert.equal(move.input.axis, 1);
-            assert.equal(move.input.jump, false);
-          }
-          break;
-        }
-        await table.advance(table.due());
-      }
-      assert(retreat);
-    } finally {
-      table.dispose();
-    }
-  }
-});
-
-test("G29b six CPU makers show six distinct plans, including immediate Go, with different winning routes", async () => {
+test("G29b CPU makers use Go after the first launch and finish by road", async () => {
   const table = quickOrders(stage, 0, [], start);
   const plans = seats.map(() => [] as string[]);
   const winners = new Set<string>();
@@ -208,9 +161,9 @@ test("G29b six CPU makers show six distinct plans, including immediate Go, with 
         if (!road && back && pads.size >= 2) winners.add("recovery");
       });
     }
-    assert.equal(new Set(plans.map((p) => p.join("|"))).size, 6);
-    assert.equal(plans.filter((p) => p.join() === "go").length, 1);
-    assert.deepEqual(winners, new Set(["road", "launch", "recovery"]));
+    assert.equal(new Set(plans.map((p) => p.join("|"))).size, 2);
+    assert.equal(plans.filter((p) => p.join() === "go").length, 5);
+    assert.deepEqual(winners, new Set(["road", "launch"]));
   } finally {
     table.dispose();
   }
@@ -228,7 +181,7 @@ test("G29b every seat, turn and maker gets all policies and rematches shift assi
   }
 });
 
-test("G29i a winning offshore print teaches rivals across maker turns", async () => {
+test("G29i a late alias cannot restore an exhausted spring in later turns", async () => {
   const seat = 5;
   const table = quickOrders(stage, 2, [seat], start);
   try {
@@ -263,8 +216,11 @@ test("G29i a winning offshore print teaches rivals across maker turns", async ()
     assert.equal(table.cursor().phase, "complete");
     const { receipts } = table.read().ledger;
     assert.equal(receipts.length, 6);
-    assert.equal(receipts[1].ticks[seat], Math.min(...receipts[1].ticks.map((t) => t ?? Infinity)));
-    assert.equal(receipts[2].points[seat], 0);
+    assert.notEqual(table.read().springUser, undefined);
+    for (const r of receipts.slice(1)) {
+      assert(r.ticks.every((t) => t !== null && t >= 1685));
+      assert.equal(r.points[seat], Number(r.maker === seat));
+    }
     const scores = seats.map((i) => receipts.reduce((sum, r) => sum + r.points[i], 0));
     assert(scores[seat] < Math.max(...scores));
   } finally {
@@ -272,7 +228,7 @@ test("G29i a winning offshore print teaches rivals across maker turns", async ()
   }
 });
 
-test("G29j rivals share a two-spring Run route without taking the buyer's stamps", async () => {
+test("G29j rivals cannot add a second spring to an existing route or spend the buyer's stamps", async () => {
   for (const [seat, target] of [
     [3, 45.5],
     [3, 44.75],
@@ -326,26 +282,13 @@ test("G29j rivals share a two-spring Run route without taking the buyer's stamps
       assert(run);
       assert(run.receipt);
       assert(run.receipt.ticks.every((t) => t !== null));
-      if (seat === 2 && target === 45.5) {
-        assert.equal(run.seats[3].spent, 1);
-        assert.equal(contacts[seat].size, 0);
-        assert(run.receipt.ticks.some((t) => t !== null && t < (run.receipt?.ticks[seat] ?? 0)));
-        continue;
-      }
-      assert.equal(run.seats[seat].spent, 2);
-      assert.equal(contacts[seat].size, 2);
-      // The short coast takes the same two springs. The long jumper can
-      // reach the maker's original spring instead of the second purchase.
-      const rival = seats.find((i) => cpuStyle(0, 1, 0, i) === 4);
-      assert(rival !== undefined);
-      assert.equal(run.seats[rival].spent, 0);
-      assert.deepEqual(contacts[rival], contacts[seat]);
-      const t = run.ticks[seat];
-      const other = run.ticks[rival];
-      assert(
-        t !== null && other !== null && other <= t,
-        JSON.stringify({ target, seat, t, other }),
+      assert(run.seats.every((v) => v.spent === 0));
+      assert.equal(
+        contacts.reduce((n, set) => n + set.size, 0),
+        1,
       );
+      assert.equal(contacts[seat].size, 0);
+      assert.notEqual(table.read().springUser, seat);
     } finally {
       table.dispose();
     }
@@ -399,7 +342,7 @@ test("G29j taking over near a prepared spring does not spend a counter stamp", a
   }
 });
 
-test("G29k a winning early takeoff can be contested before a repeat", async () => {
+test("G29k a winning early takeoff cannot be copied until a rematch", async () => {
   const table = quickOrders(stage, 0, [0], start);
   let coast = 0;
   const contested = new Set<number>();
@@ -450,11 +393,9 @@ test("G29k a winning early takeoff can be contested before a repeat", async () =
     }
     const { receipts } = table.read().ledger;
     assert.equal(receipts.length, 6);
-    assert.equal(receipts[0].points[0], 6);
-    assert(!contested.has(0));
-    assert(contested.size > 0);
-    const totals = seats.map((i) => receipts.reduce((sum, r) => sum + r.points[i], 0));
-    assert(totals[0] < Math.max(...totals), JSON.stringify(totals));
+    assert.equal(table.read().springUser, 0);
+    assert.equal(contested.size, 0);
+    for (const r of receipts.slice(1)) assert(r.ticks.every((t) => t !== null && t >= 1685));
     assert(table.rematch(start + 1_000_000));
     const frame = table.frame();
     assert(frame);

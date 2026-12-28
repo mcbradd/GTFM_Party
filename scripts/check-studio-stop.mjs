@@ -86,7 +86,7 @@ try {
       const link = stopped.getByRole("link", { name: "Open course in Studio" });
       await expect(link).toBeVisible();
       const href = await link.getAttribute("href");
-      assert.match(href, /^\?studio#race=11\./);
+      assert.match(href, /^\?studio#race=12\./);
       assert(!href.includes(code) && !decodeURIComponent(href).includes("draftcanary"));
       assert(!(await stopped.innerText()).includes("draftcanary"));
       await expect(p.getByRole("link", { name: "Home", exact: true })).toBeVisible();

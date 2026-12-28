@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
 import test from "node:test";
 import type Peer from "peerjs";
+import { create } from "../../src/games/gtfm_party/match.ts";
 import { host, join } from "../../src/games/gtfm_party/room.ts";
 import type { State } from "../../src/games/gtfm_party/types.ts";
 
@@ -116,4 +117,34 @@ test("guest reports host loss once and drops malformed states", async () => {
   guest.close();
   assert.equal(lost.length, 1);
   assert.ok(peer.dead);
+});
+test("guests accept only valid class locks and distinct available stamp classes", async () => {
+  const peer = new Broker();
+  const states: State[] = [];
+  const pending = join(
+    "QWER",
+    (s) => states.push(s),
+    () => {},
+    peer.create,
+  );
+  peer.emit("open");
+  peer.wire.emit("data", { seat: 2 });
+  const guest = await pending;
+  const state = { ...create(Array(6).fill(true)), phase: "build", usedClasses: ["jump"] };
+  try {
+    for (const usedClasses of [undefined, "jump", ["clear"], ["jump", "jump"], ["bogus"]])
+      peer.wire.emit("data", { state: { ...state, usedClasses } });
+    for (const stamps of [
+      [{ cell: 2, word: "star" }],
+      [
+        { cell: 2, word: "rock" },
+        { cell: 3, word: "frozen crate" },
+      ],
+    ])
+      peer.wire.emit("data", { state: { ...state, stamps } });
+    peer.wire.emit("data", { state });
+    assert.deepEqual(states, [state]);
+  } finally {
+    guest.close();
+  }
 });

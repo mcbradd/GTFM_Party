@@ -12,13 +12,14 @@ const nounEffects = new Map<string, Effect>([
   ["spring", "jump"],
   ["star", "jump"],
 ]);
-const adjectiveEffects = new Map<string, Effect>([
+export const adjectiveEffects: ReadonlyMap<string, Effect> = new Map<string, Effect>([
   ["frozen", "slide"],
   ["fiery", "reset"],
   ["sticky", "slow"],
   ["bouncy", "jump"],
 ]);
 
+export const itemClasses = new Set(nounEffects.values());
 export const nouns = [...nounEffects.keys()];
 export const adjectives = [...adjectiveEffects.keys()];
 
@@ -27,6 +28,12 @@ export function parse(word: string): Effect | null {
   if (second === undefined) return nounEffects.get(first) ?? null;
   if (rest.length || !nounEffects.has(second)) return null;
   return adjectiveEffects.get(first) ?? null;
+}
+
+export function classes(word: string) {
+  const base = nounEffects.get(word.split(" ").at(-1) ?? "");
+  const action = parse(word);
+  return base && action ? [...new Set([base, action])] : [];
 }
 
 export function effect(stamps: Stamp[], cell: number): Effect {

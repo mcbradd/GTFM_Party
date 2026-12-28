@@ -56,7 +56,7 @@ try {
   assert.ok(build.ok());
   const { sha, courseGeneration } = await build.json();
   if (process.env.RELEASE_SHA) assert.equal(sha, process.env.RELEASE_SHA);
-  assert.equal(courseGeneration, 11);
+  assert.equal(courseGeneration, 12);
   site.searchParams.set("rev", sha);
   const party = page.waitForResponse((r) => /\/assets\/party-[\w-]+\.js$/.test(r.url()));
   await page.addInitScript(observeMap);

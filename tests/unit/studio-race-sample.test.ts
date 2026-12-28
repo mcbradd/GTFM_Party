@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { controlMapDraw, observeTyping } from "../../scripts/race-sample/typing.ts";
+import { controlMapDraw, legacyTerrain, observeTyping } from "../../scripts/race-sample/typing.ts";
 
 test("Photo 1 records one draft after setting the typing mask before and after formatting", () => {
   const file = "src/games/edition/party.ts";
@@ -43,4 +43,24 @@ test("Photo 1 controls only the authority draw and preserves its typed parameter
   ]) {
     assert.throws(() => controlMapDraw(invalid), /authority draw/);
   }
+});
+
+import {
+  bank,
+  currentCourseGeneration,
+  gap,
+  generateTerrain,
+} from "../../src/games/edition/terrain.ts";
+
+test("Photo 1 tracks current terrain and pins only the legacy diagnostic", () => {
+  const source = readFileSync("src/games/edition/terrain.ts", "utf8");
+  assert.equal(
+    generateTerrain(294336, bank, gap, undefined, true).generation,
+    currentCourseGeneration,
+  );
+  assert.match(
+    legacyTerrain(source, currentCourseGeneration),
+    /export const currentCourseGeneration = 10;/,
+  );
+  assert.throws(() => legacyTerrain(source + source, currentCourseGeneration));
 });

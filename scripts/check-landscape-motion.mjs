@@ -2,6 +2,7 @@
 // goes through the race API except for the deliberate stale-ledger attack.
 import assert from "node:assert/strict";
 import "./check-studio-single-jump.mjs";
+import "./item-qa/single-use.mjs";
 import { groundY } from "../src/games/edition/landform.ts";
 import { runtime } from "./item-qa/catalog.mjs";
 import { idle } from "./item-qa/simulation.mjs";
@@ -12,8 +13,9 @@ const up = { vertical: -1 };
 const fly = { fly: true };
 const dive = { vertical: 1, down: true };
 const close = (a, b) => Math.abs(a - b) < 2;
+// These fixtures use surveyed v11 contact coordinates. Current generated routes run in check-landscape-races.
 function check(seed, test) {
-  const scene = g.river(undefined, undefined, undefined, g.courseBounds, seed);
+  const scene = g.river(undefined, undefined, undefined, g.courseBounds, seed, false, 11);
   try {
     scene.lineUp();
     scene.startRace();
@@ -88,6 +90,11 @@ function sharedVillage({ scene, racers, position, run, build }) {
   build(5, "glue");
   run(20);
   assert(!house.ruined && !house.burn);
+  run(12, (i) => (i <= 1 ? fly : {}));
+  assert(floor(0) && floor(1), "A spent rotor restarted");
+  build(0, "equip jetpack");
+  build(1, "equip wing");
+  run(6);
   run(89, (i) => (i <= 1 ? clearRoof(i) : {}));
   run(211);
   assert(roof(1, house) && floor(0), "only the repaired roof supports a landing");

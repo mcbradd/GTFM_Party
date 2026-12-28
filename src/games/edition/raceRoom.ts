@@ -124,18 +124,18 @@ export function raceRoom(
     <form novalidate>
       <div class="homeQuick">
         <a href="?quick=1" aria-describedby="quickHelp quickRules">Make &amp; Race</a>
-        <p id="quickHelp">Take turns placing springs. All six race. Highest score wins. Jump on a spring or turn left at the post, then right below.</p>
+        <p id="quickHelp">All six race. Only the first landing gets a spring boost for the whole match. Take the road by turning left at the post, then right below. Highest score wins.</p>
         <p id="quickRules" class="homeNote">6 turns · 36 s to build · 40 s to race · CPUs fill open seats.</p>
       </div>
       <div class="raceChoices">
         <h3>Play a race</h3>
-        <p>Type and use a different tool of your own for the hill, lake and cliff.</p>
+        <p>Type a different tool for the hill, lake and cliff. Each class is available once per race across all six players. Hold Fly through the climb.</p>
         <div class="homeActions">
           <button type="button">Host a match</button>
           <button type="button" id="soloRace">Solo</button>
           <button type="button" id="demo">Demo</button>
         </div>
-        <p class="homeNote">1–6 players · 6 rounds. CPUs fill empty seats. If the first racer finishes in 25 seconds, you get 25 more. Ranked by time alone. Ties share places.</p>
+        <p class="homeNote">1–6 players · 6 timed races. CPUs fill empty seats. If the first racer finishes in 25 seconds, you get 25 more. Ranked by time alone. Ties share places.</p>
       </div>
       <div class="homeJoin">
         <h3>Join friends</h3>

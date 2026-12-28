@@ -53,7 +53,7 @@ for (let seed = 0; seed < mapSeedCount; seed++) {
   }
   const t = generateTerrain(seed, bank, gap);
   check(
-    t.generation === 11 &&
+    t.generation === 12 &&
       t.landscape?.seed === seed &&
       !t.path &&
       !t.ledges.length &&
@@ -104,6 +104,12 @@ for (let seed = 0; seed < mapSeedCount; seed++) {
         (!prev || prev.x < p.x || (prev.x === p.x && prev.y !== p.y)),
       "profile continuity",
     );
+    if (prev && p.x === prev.x && p.y < prev.y && p.x !== lake.right) {
+      check(
+        challenges.some((c) => c.kind === "cliff" && p.x > c.left && p.x < c.right),
+        "additional powered wall",
+      );
+    }
     clearSky = Math.min(clearSky, p.y - l.top);
   }
   check(

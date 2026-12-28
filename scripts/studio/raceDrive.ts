@@ -48,3 +48,13 @@ export function raceDrive(
     },
   };
 }
+
+// Results show milliseconds, but Race admits arrivals through exactly 2T at 120 Hz.
+export function withinWindow(first: number, arrival: number) {
+  return (
+    Number.isFinite(first) &&
+    first > 0 &&
+    arrival >= first &&
+    Math.round(arrival * 120) <= 2 * Math.round(first * 120)
+  );
+}

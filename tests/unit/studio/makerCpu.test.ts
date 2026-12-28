@@ -218,7 +218,7 @@ test("G26 late maker cover fills an empty opening without restarting the clock o
   assert.equal(cpuMake(4, 2159, turn.read(), undefined, 1), undefined);
 });
 
-test("G29a the road rival can deny a prepared launch but a late print can beat the read", async () => {
+test("G29a a road rival cannot overwrite a prepared launch and a late print can still win", async () => {
   const body = ferryPrint(stage)(spring, []);
   if (typeof body === "string") throw Error(body);
   for (const maker of seats) {
@@ -271,17 +271,17 @@ test("G29a the road rival can deny a prepared launch but a late print can beat t
           }
           boosted ||= state.riders[maker].vy > 14;
           const result = await run.step(inputs);
-          assert.deepEqual(result.refused, []);
+          for (const a of result.refused) assert.equal(a.reason, "Spring already placed");
           paid.push(...result.accepted.map((r) => r.seat));
         }
         const end = run.read();
-        assert.deepEqual(paid, [late ? maker : rival]);
+        assert.deepEqual(paid, late ? [maker] : []);
         assert(end.finished.every(Boolean));
-        assert.equal(boosted, late);
-        assert.equal(end.receipt?.points[maker], late ? 6 : 1);
+        assert(boosted);
+        assert.equal(end.receipt?.points[maker], 6);
         assert.equal(
           end.seats.reduce((total, s) => total + s.spent, 0),
-          1,
+          Number(late),
         );
       } finally {
         run.dispose();
@@ -290,8 +290,7 @@ test("G29a the road rival can deny a prepared launch but a late print can beat t
   }
 });
 
-test("G29c a fixed jump on a rival's Run spring can win or lose across maker rotations", async () => {
-  const outcomes = new Set<string>();
+test("G29c a rival can beat the same maker jump across all six rotations", async () => {
   for (const maker of seats) {
     const run = await ferryRun(
       stage,
@@ -318,7 +317,7 @@ test("G29c a fixed jump on a rival's Run spring can win or lose across maker rot
           if (action) assert.equal(run.request(i, frame + 1, action), "pending");
         }
         const result = await run.step(moves.map((m) => m.input));
-        assert.deepEqual(result.refused, []);
+        for (const a of result.refused) assert.equal(a.reason, "Spring already placed");
         paid.push(...result.accepted.map((a) => styles[a.seat]));
       }
       const end = run.read();
@@ -327,19 +326,17 @@ test("G29c a fixed jump on a rival's Run spring can win or lose across maker rot
       const receipt = end.receipt;
       assert(receipt);
       const first = Math.min(...receipt.ticks.map((t) => t ?? Infinity));
-      const won = receipt.ticks[maker] === first;
-      assert.equal(won, !paid.includes(5));
-      if (!won) {
-        assert.deepEqual(paid.slice(0, 2), [1, 5]);
-        assert.equal(end.seats[styles.indexOf(5)].spent, 1);
-        assert.equal(receipt.points[maker], 1);
-      }
-      outcomes.add(won ? "launch" : "counter");
+      assert.notEqual(receipt.ticks[maker], first);
+      assert.equal(receipt.ticks.filter((t) => t === first).length, 1);
+      assert.equal(paid.length, 1);
+      assert.equal(
+        end.seats.reduce((sum, p) => sum + p.spent, 0),
+        1,
+      );
     } finally {
       run.dispose();
     }
   }
-  assert.deepEqual(outcomes, new Set(["launch", "counter"]));
 });
 
 test("G29c a second look requires witnessed placement, a rival and a free stamp", async () => {
@@ -452,7 +449,7 @@ test("G29d jumping early cannot force all six onto the road by vetoing the first
   }
 });
 
-test("G29e moving a reachable spring off the default aim still permits a paid counter", async () => {
+test("G29e moving a spring off the default aim does not allow a duplicate paid counter", async () => {
   for (const [index, [x, y, lead]] of [
     [49.75, 25.5, 2.55],
     [48.25, 25.5, 2.55],
@@ -472,7 +469,20 @@ test("G29e moving a reachable spring off the default aim still permits a paid co
       const high = { ...spring, x: 47 * 1024, y: 28.5 * 1024 };
       const decoy = ferryPrint(stage)(high, edits);
       if (typeof decoy === "string") throw Error(decoy);
-      edits.push({ stamp: high, body: decoy });
+      await assert.rejects(
+        ferryRun(
+          stage,
+          {
+            maker,
+            edits: [...edits, { stamp: high, body: decoy }],
+            revision: 2,
+            closed: true,
+            pending: false,
+          },
+          maker,
+        ),
+        /Unavailable opening/,
+      );
     }
     const rival = (maker + 1) % 6;
     const run = await ferryRun(
@@ -499,17 +509,17 @@ test("G29e moving a reachable spring off the default aim still permits a paid co
         if (response.action)
           assert.equal(run.request(rival, frame + 1, response.action), "pending");
         const result = await run.step(inputs);
-        assert.deepEqual(result.refused, []);
+        for (const a of result.refused) assert.equal(a.reason, "Spring already placed");
         paid.push(...result.accepted.map((a) => a.seat));
       }
       const end = run.read();
       assert(end.finished.every(Boolean));
-      assert.deepEqual(paid, [rival], JSON.stringify({ x, y, ticks: end.ticks }));
-      assert.equal(end.seats[rival].spent, 1);
+      assert.deepEqual(paid, [], JSON.stringify({ x, y, ticks: end.ticks }));
+      assert.equal(end.seats[rival].spent, 0);
       assert.equal(end.seats[maker].spent, 0);
       const a = end.ticks[maker],
         b = end.ticks[rival];
-      assert(a !== null && b !== null && a >= b, JSON.stringify({ x, y, ticks: end.ticks }));
+      assert(a !== null && b !== null && a < b, JSON.stringify({ x, y, ticks: end.ticks }));
     } finally {
       run.dispose();
     }
@@ -552,12 +562,12 @@ test("G29e rivals can use an offshore spring from real footing and leave an unre
       for (const i of seats) {
         const uses = i !== 3 && x < 54;
         assert.equal(jumps[i], Number(uses));
-        assert.equal(boosted.has(i), uses);
+        assert.equal(boosted.has(i), uses && i === 4);
         assert.equal(end.seats[i].spent, 0);
         const t = end.ticks[i],
           road = end.ticks[3];
         assert(t !== null && road !== null);
-        assert.equal(t < road, uses);
+        assert.equal(t < road, boosted.has(i) || (uses && x === 53.5));
       }
     } finally {
       run.dispose();
@@ -581,6 +591,7 @@ async function lateLanding(
   );
   const drivers = seats.map(cpuRunner);
   const paid: number[] = [];
+  let denied = "";
   try {
     for (let frame = 0; frame < 2200; frame++) {
       const s = run.read();
@@ -601,53 +612,63 @@ async function lateLanding(
       );
       for (const i of delay === 517 ? seats.toReversed() : seats) {
         const action = moves[i].action;
-        if (action) assert.equal(run.request(i, frame + 1, action), "pending");
+        if (action) {
+          const status = run.request(i, frame + 1, action);
+          if (i === player) denied = status;
+          else assert.equal(status, "pending");
+        }
       }
       const result = await run.step(moves.map((m) => m.input));
       for (const a of result.accepted) paid.push(a.seat);
+      for (const a of result.refused) if (a.seat === player) denied = a.reason;
     }
     const end = run.read();
     assert(end.finished.every(Boolean));
     assert(end.receipt);
-    return { end, paid, boosted, points: end.receipt.points, ticks: end.receipt.ticks };
+    return { end, paid, boosted, denied, points: end.receipt.points, ticks: end.receipt.ticks };
   } finally {
     run.dispose();
   }
 }
 
-test("G29f a covered first spring does not conceal a late offshore landing", async () => {
+test("G29f both placed and spent springs bar a late offshore duplicate", async () => {
   for (const delay of [517, 537]) {
-    const { end, paid, points } = await lateLanding(0, delay);
-    assert.deepEqual(paid, [1, 5, 0, 3, 2]);
-    assert.equal(end.seats[3].spent, 1);
+    const { end, paid, points, boosted, denied } = await lateLanding(0, delay);
+    assert.equal(
+      denied,
+      delay === 517 ? "Spring already placed" : "Spring already used this match",
+    );
+    assert.deepEqual(paid, [1]);
+    assert.deepEqual(boosted, new Set([4]));
+    assert.equal(end.seats[0].spent, 0);
     assert.equal(points[0], 1);
-    assert.equal(points[2], 5);
+    assert.equal(points[4], 5);
   }
 });
 
-test("G29g a rival can build and ride the offshore spring unless another racer covers it", async () => {
+test("G29g the first contact wins even when a rival stays on the road", async () => {
   for (const roadOnly of [false, true]) {
-    const { end, paid, boosted, points, ticks } = await lateLanding(1, 538, roadOnly);
-    assert(!paid.includes(1));
-    assert(paid.includes(4));
-    assert.equal(end.seats[4].spent, 1);
-    assert.equal(paid.includes(5), !roadOnly);
-    assert.equal(boosted.has(4), roadOnly);
-    if (roadOnly) assert.equal(ticks[4], ticks[1]);
-    else assert.equal(points[1], 1);
+    const { end, paid, boosted, points, denied } = await lateLanding(1, 538, roadOnly);
+    assert.equal(denied, "Spring already used this match");
+    assert.deepEqual(paid, [2]);
+    assert.equal(end.seats[2].spent, 1);
+    assert.deepEqual(boosted, new Set([3]));
+    assert.equal(points[1], 1);
   }
 });
 
-test("G29i a blocked printer can reopen the route before a last-tick spring", async () => {
-  const { end, paid, ticks } = await lateLanding(2, 538, false, 5, true);
-  assert.equal(end.seats[3].spent, 2);
-  assert.equal(paid.filter((i) => i === 3).length, 2);
+test("G29i a learned fallback cannot buy another launch after the first contact", async () => {
+  const { end, paid, ticks, denied, boosted } = await lateLanding(2, 538, false, 5, true);
+  assert.equal(denied, "Spring already used this match");
+  assert.deepEqual(paid, [3]);
+  assert.deepEqual(boosted, new Set([2]));
+  assert.equal(end.seats[3].spent, 1);
   assert.equal(end.seats[5].spent, 0);
   const last = ticks[5];
   assert(last !== null && ticks.some((t) => t !== null && t < last));
 });
 
-test("G30e all CPU launch styles carry the suggested spring across the seventh gap", async () => {
+test("G30e five launch styles compete for one spring across the seventh gap", async () => {
   const course = ferryForMatch(stage, 7);
   const stamp = { ...spring, x: course.suggestedX * 1024 };
   const body = ferryPrint(course)(stamp, []);
@@ -683,9 +704,13 @@ test("G30e all CPU launch styles carry the suggested spring across the seventh g
         jumps,
         seats.map((i) => Number(i !== maker)),
       );
-      assert.deepEqual(boost, new Set(seats.filter((i) => i !== maker)));
-      assert.deepEqual(road, new Set([maker]), JSON.stringify({ maker, ticks: result.ticks }));
-      assert.equal(result.receipt?.points[maker], 1);
+      assert.deepEqual(boost, new Set([(maker + 1) % 6]));
+      assert.deepEqual(
+        road,
+        new Set(seats.filter((i) => !boost.has(i))),
+        JSON.stringify({ maker, ticks: result.ticks }),
+      );
+      assert.equal(result.receipt?.points[maker], 2);
     } finally {
       game.dispose();
     }

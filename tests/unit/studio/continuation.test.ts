@@ -6,9 +6,9 @@ import type { EventFrame } from "../../../src/games/edition/online/events.ts";
 import { leaseMs } from "../../../src/games/edition/online/lease.ts";
 
 const members = [1, 7, 9, 4, 3, 11];
-const start = (round = 0) => ["start", round, "#race=11.%5B36%2Cnull%2C%5B%5D%2Cfalse%2C0%5D"];
+const start = (round = 0) => ["start", round, "#race=12.%5B36%2Cnull%2C%5B%5D%2Cfalse%2C0%5D"];
 const step = (round = 0) => ["step", round, 6, ...members.map(() => [0, 0, 0])];
-const finish = (round = 0) => ["finish", round, [1, 6, null, null, 6, 4]];
+const finish = (round = 0) => ["finish", round, [3, 6, null, null, 6, 4]];
 const ids = [1, 2, 3, 4, 5];
 type Message = { from: number; to: number; raw: unknown[] };
 type Link = NonNullable<ReturnType<typeof raceContinuation>>;

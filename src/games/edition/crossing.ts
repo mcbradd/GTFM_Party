@@ -750,6 +750,8 @@ export async function play() {
     e.preventDefault();
     prepare();
     if (selected && idea) {
+      if (scene.classTaken(idea, selected))
+        return say("Item class already used. Choose a different item.");
       const previous = snapshot();
       if (
         scene.blocked(idea, selected.body.translation(), rotated ? angle : selected.body.rotation())
@@ -982,6 +984,8 @@ export async function play() {
     if (selected) {
       prepare();
       if (!idea) return;
+      if (scene.classTaken(idea, selected))
+        return say("Item class already used. Choose a different item.");
       const previous = snapshot();
       if (scene.blocked(idea, at, angle)) return say(zoneHint);
       if (!scene.edit(selected, idea, at, angle))
@@ -995,6 +999,7 @@ export async function play() {
     if (!idea && input.value.trim()) prepare();
     pos = at;
     if (idea) {
+      if (scene.classTaken(idea)) return say("Item class already used. Choose a different item.");
       if (turns.atLimit)
         return say("One at a time. Undo removes your creation. Esc lets you select and edit it.");
       if (scene.blocked(idea, pos, angle)) return say(zoneHint);
