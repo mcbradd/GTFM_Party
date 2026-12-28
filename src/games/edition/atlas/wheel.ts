@@ -1,4 +1,5 @@
 import { dt } from "../matter/solver.ts";
+import type { WheelUses } from "./estuary.ts";
 import { bowSpacing, type ForkPlan, punt, willowSoak } from "./fork.ts";
 import { millRun } from "./forkRun.ts";
 
@@ -12,7 +13,12 @@ const drum = 1.5;
 type Isolation = { flow?: false; fish?: false; line?: false };
 type Actions = { peg?: number | null; pin?: number | null; supply?: number | null };
 
-export function wheelChannel(plan: ForkPlan, isolate: Isolation = {}, spent = false) {
+export function wheelChannel(
+  plan: ForkPlan,
+  isolate: Isolation = {},
+  spent = false,
+  previous?: WheelUses,
+) {
   const current = isolate.flow === false ? 0 : plan.speed;
   const travel = current * dt;
   const near = plan.mooring,
@@ -21,8 +27,10 @@ export function wheelChannel(plan: ForkPlan, isolate: Isolation = {}, spent = fa
   let wheel = 0,
     spin = 0,
     taut = false;
-  let pegSeat: number | null = null,
-    pinSeat: number | null = null;
+  // A removed pin leaves the ferry floating on later trips. The old
+  // wedge cannot be driven into the new return stroke a second time.
+  let pegSeat = previous?.pegOwner ?? null,
+    pinSeat = previous?.pinOwner ?? null;
   let jammed = false,
     launched = false,
     willow = 0;
@@ -104,8 +112,9 @@ export function wheelRun(
   maker: number,
   spent: number | null,
   isolate: Isolation = {},
+  previous?: WheelUses,
 ) {
-  const channel = wheelChannel(plan, isolate, spent !== null);
+  const channel = wheelChannel(plan, isolate, spent !== null, previous);
   return millRun(plan, maker, spent, channel.read(), (supply, grip) =>
     channel.step({ peg: grip(pegX), pin: grip(pinX), supply }),
   );

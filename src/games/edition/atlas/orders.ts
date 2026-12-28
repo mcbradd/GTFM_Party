@@ -1,7 +1,7 @@
 import { raceScores } from "../../../core/raceScores.ts";
 import { canonical, fingerprint, snapshot } from "../contracts/bytes.ts";
 import { onlineTransitTicks, phaseTicks, quickWindow } from "../online/admission.ts";
-import { type Board, chairs, type Quote, routeDesk } from "./estuary.ts";
+import { type Board, chairs, type Quote, routeDesk, type WheelUses } from "./estuary.ts";
 import {
   advanceGauge,
   type Build,
@@ -13,12 +13,15 @@ import {
   type Receipt,
   stage,
 } from "./field.ts";
-import { forkPlan } from "./fork.ts";
-import { forkPack, spentFork } from "./forkPack.ts";
+import { type ForkPlan, forkPlan } from "./fork.ts";
+import { forkPack } from "./forkPack.ts";
 import { type ForkInput, forkRun } from "./forkRun.ts";
 import { isPace, journeyFrame, type Pace } from "./journey.ts";
+import { spentMill } from "./millPack.ts";
 import { neighbors, type Offer, type Order, settle } from "./settle.ts";
 import { estuarySites } from "./survey.ts";
+import { wheelRun } from "./wheel.ts";
+import { wheelPack } from "./wheelPack.ts";
 
 export type { Offer };
 
@@ -49,7 +52,11 @@ export function openOrders(board: Board, scope: Scope, receiver?: ReceiverCheck)
 // A forecast can use synthetic C3 fields and recorded observations. Its
 // results are not authority packets. No room receives this adapter.
 export async function projectOrders(board: Board, scope: Scope, receiver?: ReceiverCheck) {
-  const { startFork: _play, ...projection } = await createOrders(board, scope, receiver, true);
+  const {
+    startFork: _fork,
+    startWheel: _wheel,
+    ...projection
+  } = await createOrders(board, scope, receiver, true);
   return projection;
 }
 
@@ -193,12 +200,13 @@ async function createOrders(
   async function stageField(catalogue: Catalogue, build: Build, expected?: Receipt) {
     if (!arrival || verdict) throw Error("No sealed journey");
     if (!projection) {
+      const family = arrival.played;
       const site = arrival.orders[desk.maker].quote.endpoint;
       if (
         !pace ||
         arrival.landing.plate !== "M1" ||
-        arrival.played !== "B" ||
-        canonical(catalogue) !== canonical(forkPack(site, arrival.supply.winner).catalogue)
+        (family !== "A" && family !== "B") ||
+        canonical(catalogue) !== canonical(machines[family](site, arrival.supply.winner).catalogue)
       )
         throw Error("Unrecognized field catalogue");
     }
@@ -208,9 +216,16 @@ async function createOrders(
     if (!staging) {
       const trip = arrival;
       const local = snapshot(catalogue) as Catalogue;
-      const spent = !projection && b[owners[trip.supply.winner]] !== null;
+      const wheel = trip.played === "A";
+      const withoutStock = projection
+        ? undefined
+        : spentMill(
+            b[owners[trip.supply.winner]] !== null,
+            wheel && b.pegOwner !== null,
+            wheel && b.pinOwner !== null,
+          );
       staging = fingerprint([identity, departure, trip.orders]).then((revision) =>
-        stage(b, trip, revision, local, build, exact, spent ? spentFork : undefined),
+        stage(b, trip, revision, local, build, exact, withoutStock),
       );
     }
     const built = await staging;
@@ -256,12 +271,34 @@ async function createOrders(
   // observations. An external score or a detached gauge cannot settle it.
   let driving = false;
   const owners = { G: "hammerOwner", L: "willowOwner", S: "puntOwner" } as const;
-  let claim: { key: (typeof owners)[keyof typeof owners]; seat: number } | undefined;
-  async function startFork(now: number) {
-    if (driving || reading || !field || field.receipt.key !== `M1B${field.scene.kit}`)
-      throw Error("No playable fork");
+  const claims: Partial<Pick<Board, (typeof owners)[keyof typeof owners] | keyof WheelUses>> = {};
+  const machines = { A: wheelPack, B: forkPack };
+  async function startMill<
+    F extends {
+      tick: number;
+      closed: boolean;
+      ticks: readonly (number | null)[];
+      owner: number | null;
+    },
+  >(
+    now: number,
+    family: keyof typeof machines,
+    launch: (
+      plan: ForkPlan,
+      maker: number,
+      spent: number | null,
+    ) => Promise<{
+      read: () => F;
+      step: (commands: readonly ForkInput[]) => F;
+      dispose: () => void;
+    }>,
+    measure: (f: F) => number,
+    wheelUses?: (frame: F) => WheelUses,
+  ) {
+    if (driving || reading || !field || field.receipt.key !== `M1${family}${field.scene.kit}`)
+      throw Error("No playable ferry opening");
     const { scene, receipt } = field;
-    const slot = forkPack(scene.site, scene.kit).catalogue[receipt.chosen - 1];
+    const slot = machines[family](scene.site, scene.kit).catalogue[receipt.chosen - 1];
     if (
       slot.digest !== (field.templateDigest ?? receipt.digest) ||
       slot.seed !== scene.seed ||
@@ -271,7 +308,7 @@ async function createOrders(
     driving = true;
     const plan = await forkPlan(scene.seed, scene.kit);
     const key = owners[scene.kit];
-    const run = await forkRun(plan, desk.maker, b[key]);
+    const run = await launch(plan, desk.maker, b[key]);
     return {
       read: run.read,
       dispose: run.dispose,
@@ -283,11 +320,14 @@ async function createOrders(
           digest: receipt.digest,
           target: scene.gauge.target,
           step: frame.tick - 1,
-          value: frame.water.degrees,
+          value: measure(frame),
         };
         runStep(sample);
-        if (!claim && frame.owner !== null && b[key] === null) claim = { key, seat: frame.owner };
-        if (frame.closed) finish(frame.ticks, sample);
+        if (frame.closed) {
+          if (frame.owner !== null && b[key] === null) claims[key] = frame.owner;
+          if (wheelUses) Object.assign(claims, wheelUses(frame));
+          finish(frame.ticks, sample);
+        }
         return frame;
       },
     };
@@ -328,7 +368,7 @@ async function createOrders(
     const scores = points.map((delta, i) => b.scores[i] + delta);
     if (next) {
       next.scores = scores;
-      if (claim) next[claim.key] = claim.seat;
+      Object.assign(next, claims);
       if (result) {
         const { key, chosen, draw } = result.receipt;
         next.sources = { ...b.sources, [district]: result.base };
@@ -369,7 +409,15 @@ async function createOrders(
     stageField,
     confirmField,
     beginMake,
-    startFork,
+    startFork: (now: number) => startMill(now, "B", forkRun, (f) => f.water.degrees),
+    startWheel: (now: number) =>
+      startMill(
+        now,
+        "A",
+        (plan, maker, spent) => wheelRun(plan, maker, spent, {}, b),
+        (f) => f.water.milliRadiansPerSecond,
+        (f) => ({ pegOwner: f.water.pegSeat, pinOwner: f.water.pinSeat }),
+      ),
     runStep(sample: GaugeSample) {
       if (!projection) throw Error("Observation belongs to field");
       return runStep(sample);

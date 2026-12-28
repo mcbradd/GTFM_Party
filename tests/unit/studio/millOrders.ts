@@ -18,6 +18,7 @@ export async function millOrders(
   kit: Supply,
   recent: 1 | 2,
   prior: number | null,
+  previous?: { pegOwner: number | null; pinOwner: number | null },
 ) {
   const ends = [
     ["EMa", "EMl"],
@@ -33,6 +34,10 @@ export async function millOrders(
   b.recent[`M1${family}${kit}`] = recent;
   if (family === "B" && kit !== "G") b.hammerOwner = 5;
   b[owner[kit]] = prior;
+  if (previous) {
+    b.pegOwner = previous.pegOwner;
+    b.pinOwner = previous.pinOwner;
+  }
   b.cargo.M = { seat: 0, mark: kit };
   b.positions = ends.map((p) => p[0]);
   const orders = await openOrders(b, scope);

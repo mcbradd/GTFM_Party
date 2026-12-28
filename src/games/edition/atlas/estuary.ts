@@ -14,7 +14,8 @@ export const chairs = Object.freeze([0, 1, 2, 3, 4, 5]);
 const starts = ["EMa", "EFb", "ETw", "ESb", "EYw", "EBb"];
 export type Shipment = { seat: number; mark: Mark };
 export type Family = "A" | "B" | "C";
-export type Board = {
+export type WheelUses = { pegOwner: number | null; pinOwner: number | null };
+export type Board = WheelUses & {
   hammerOwner: number | null;
   willowOwner: number | null;
   puntOwner: number | null;
@@ -54,6 +55,8 @@ export function openingBoard(length: Length = 12, rematch = 0, seed = 0): Board 
     seed,
     atlasDraws: 0,
     hammerOwner: null,
+    pegOwner: null,
+    pinOwner: null,
     willowOwner: null,
     puntOwner: null,
     recent: {},
@@ -96,9 +99,13 @@ const district = (s: string) =>
 function valid(snapshot: Board) {
   const { positions, fares, personal, previous, flags, cargo, rematch, visited } = snapshot;
   return (
-    [snapshot.hammerOwner, snapshot.willowOwner, snapshot.puntOwner].every(
-      (owner) => owner === null || chairs.includes(owner),
-    ) &&
+    [
+      snapshot.pegOwner,
+      snapshot.pinOwner,
+      snapshot.hammerOwner,
+      snapshot.willowOwner,
+      snapshot.puntOwner,
+    ].every((owner) => owner === null || chairs.includes(owner)) &&
     Number.isInteger(snapshot.seed) &&
     snapshot.seed >= 0 &&
     snapshot.seed <= 0xffffffff &&

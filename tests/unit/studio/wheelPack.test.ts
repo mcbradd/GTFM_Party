@@ -29,7 +29,7 @@ test("G38a3 bind the default wheel to the real vote, stop, phase and six confirm
           await assert.rejects(desk.stageField(wrong.catalogue, wrong.build), /Unrecognized/);
         }
         const r = await desk.stageField(pack.catalogue, pack.build);
-        assert.equal(r.key, "M1A" + kit);
+        assert.equal(r.key, `M1A${kit}`);
         assert.equal(r.chosen, 3 - recent);
         assert.equal(r.fallback, null);
         assert(!seen.has(r.digest));
@@ -114,7 +114,7 @@ test("G38a4 the operator keeps a spent class in both directions between wheel an
           assert.deepEqual(result.ticks, Array(6).fill(1685));
           assert.deepEqual(result.points, raceScores(0, result.ticks));
           if ("milliRadiansPerSecond" in f.water) {
-            const turning = kit !== "S" && holder === null;
+            const turning: boolean = kit !== "S" && holder === null;
             assert.equal(result.field?.sample.value, f.water.milliRadiansPerSecond);
             assert.equal(result.field?.active, turning);
             assert.equal(result.next.sources.M, turning ? "B" : "C");
@@ -125,4 +125,65 @@ test("G38a4 the operator keeps a spent class in both directions between wheel an
         }
       }
     }
+});
+
+test("G38a4 a different kit cannot restore a spent peg or pin on a return visit", async () => {
+  const first = await millOrders("A", "EMl", "G", 2, null);
+  const gear = wheelPack("EMl", "G");
+  const r = await first.stageField(gear.catalogue, gear.build);
+  for (const seat of chairs) assert(first.confirmField(seat, r));
+  const a = await first.startWheel(3950);
+  const prior = await (async () => {
+    try {
+      let f = a.read();
+      while (!f.closed)
+        f = a.step(
+          f.riders.map((p, i) => ({
+            ...ferryRoute(p, false),
+            pull:
+              (i === 3 && Math.abs(p.x - pegX) < 0.4) || (i === 2 && Math.abs(p.x - pinX) < 0.4),
+          })),
+        );
+      const next = a.result()?.next;
+      assert(next);
+      assert.equal(next.pegOwner, 3);
+      assert.equal(next.pinOwner, 2);
+      return next;
+    } finally {
+      a.dispose();
+    }
+  })();
+  const sail = wheelPack("EMw", "S");
+  const desk = await millOrders("A", "EMw", "S", 1, null, prior);
+  const used = await desk.stageField(sail.catalogue, sail.build);
+  assert.notEqual(used.digest, sail.catalogue[used.chosen - 1].digest);
+  for (const seat of chairs) assert(desk.confirmField(seat, used));
+  const scene = desk.beginMake(3950);
+  assert(scene && !scene.bodies.some(([id]) => id === "peg" || id === "pin"));
+  assert(scene.bodies.some(([id, , , state]) => id === "raft" && state === "floating"));
+  const repeat = await desk.startWheel(3950);
+  try {
+    let s = repeat.read();
+    const x = s.water.raftX;
+    while (!s.closed) {
+      s = repeat.step(
+        s.riders.map((p) => ({
+          ...ferryRoute(p, false),
+          pull: [pegX, pinX].some((z) => Math.abs(p.x - z) < 0.45),
+        })),
+      );
+      assert(!s.water.jammed);
+      if (s.tick === 5) assert(s.water.raftX > x);
+    }
+    const next = repeat.result()?.next;
+    assert(next);
+    assert.equal(next.pegOwner, 3);
+    assert.equal(next.pinOwner, 2);
+    assert.equal(next.puntOwner, null);
+  } finally {
+    repeat.dispose();
+  }
+  const fresh = openingBoard(12, 1);
+  assert.equal(fresh.pinOwner, null);
+  assert.equal(fresh.pegOwner, null);
 });
