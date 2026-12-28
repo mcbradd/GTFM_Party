@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+622.1** · [6efa614](https://github.com/mcbradd/GTFM_Party/commit/6efa61411168a62377dd556445b00292f76f263f) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52289405034) · Built 2026-12-28T11:54:16.930Z
+Verified **v0.1.2+623.1** · [8cc263b](https://github.com/mcbradd/GTFM_Party/commit/8cc263bff5be69b0191c5367b0862a3de46891d3) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52294830775) · Built 2026-12-28T12:28:08.288Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
-| 2026-12-28 | [6efa614](https://github.com/mcbradd/GTFM_Party/commit/6efa61411168a62377dd556445b00292f76f263f) | Explain the first Estuary trip and where the board trial stops (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-28 | [745fd7f](https://github.com/mcbradd/GTFM_Party/commit/745fd7f6e234c02cabe5ca19dc7b223a6f2eec0e) | Guard changed fares and input before Lock and verify every visible seal on arrival (&#35;3 H30) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-28 | [afd8b7e](https://github.com/mcbradd/GTFM_Party/commit/afd8b7e72a0ea2a5dac4add4e65f4d2dce30de0a) | Run the first Estuary Orders across six private screens and verify arrival (&#35;3 H30) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-28 | [0ad246e](https://github.com/mcbradd/GTFM_Party/commit/0ad246e533cf3cf4fac12f6435e5cbb829fc7af6) | Require actual Estuary votes and identical reveals across six browsers (&#35;3 H30) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-28 | [49d466c](https://github.com/mcbradd/GTFM_Party/commit/49d466ce4c2b669f1be157ac5368f1e81560ff05) | Bind Orders to the authority window and retain the full supply comparison (&#35;3 G32&#8211;35) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [8cc263b](https://github.com/mcbradd/GTFM_Party/commit/8cc263bff5be69b0191c5367b0862a3de46891d3) | Show both speeds and how to inspect shared journeys on GitHub (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [8d40e4f](https://github.com/mcbradd/GTFM_Party/commit/8d40e4f13a13aeb9e869c3910335cbc429e0409a) | Require the six bound confirmations, last admission and every committed gauge step (&#35;3 G36&#8211;37) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [357c7f8](https://github.com/mcbradd/GTFM_Party/commit/357c7f877d166a05dbeb8e500fe2f4f38ecf0f8b) | Bind a qualified start to six arrivals and carry the final mechanism into the next trip (&#35;3 G36&#8211;37) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [de5d01b](https://github.com/mcbradd/GTFM_Party/commit/de5d01b984d70c87b53d3336fe2c3b9338ebc9cf) | Require exact Atlas reconstruction and observed return on the last legal step (&#35;3 G36&#8211;37) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [c4ec108](https://github.com/mcbradd/GTFM_Party/commit/c4ec108e1a865b71ef8f6f0c5123595054e56b7a) | Keep the selected route on top and all six touch targets usable on narrow screens (&#35;3 G36) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
