@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { chairs } from "../../../src/games/edition/atlas/estuary.ts";
 import { forkChannel, forkPlan } from "../../../src/games/edition/atlas/fork.ts";
-import { type ForkInput, forkRun } from "../../../src/games/edition/atlas/forkRun.ts";
-import { ferryRoute } from "../../../src/games/edition/maker/opening.ts";
+import { type ForkInput, forkRun, raft } from "../../../src/games/edition/atlas/forkRun.ts";
+import { ferry, ferryRoute } from "../../../src/games/edition/maker/opening.ts";
 
 test("G38b1 a moving log opens the physical sorting fork and return flow renews the crossing", async () => {
   const plan = await forkPlan(0);
@@ -99,4 +99,11 @@ test("G38b2 all six can walk the diverted raft, the same takeoff misses without 
       run.dispose();
     }
   }
+});
+test("G38b3 the field, gates and raft cannot move under a confirmed opening",()=>{
+ for(const geometry of [ferry,ferry.from,ferry.to,ferry.decks,...ferry.decks,raft]){
+   assert(Object.isFrozen(geometry));
+ }
+ assert.equal(Reflect.set(raft,"y",2),false);
+ assert.equal(Reflect.set(ferry.to,"x",ferry.from.x),false);
 });
