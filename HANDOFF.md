@@ -2,6 +2,10 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • G30a Quick rematch routes
+
+Integration in release/studio-unification owns maker/opening.ts, rotation.ts, proof.ts, run.ts, paint.ts, ui/actions/quickPage.ts and rotation.test.ts. Even Quick matches place a high platform before the open takeoff and a lower one over the recovery route. Keep one shared layout across all six turns, replay and reconnect. All six retain the clear road and independent inputs. Use the same geometry for drawing, placement, proof and travel. Preserve prior odd matches, admission order, personal replies and first crossing scores. Check conflicting placements, observed contact, all six finishes and the public rematch.
+
 ## Issue 3 • G29k recognize a winning early spring
 
 Integration on release/studio-unification owns maker/cpu.ts, maker/orders.ts and tests/unit/studio/orders.test.ts. On c45b3829 an earlier coast at 47 and release below 30.25 beat all rivals across both sampled profiles in seat one. A rival may contest a previously successful takeoff with one ordinary public print on later turns. Observe actual spring contact and settled first place. Preserve the opening, private inputs, admission, existing stamps, independent use and scoring. Start fresh on rematch.

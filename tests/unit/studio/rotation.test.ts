@@ -89,3 +89,16 @@ test("G27a timeout keeps the maker's last legal stamp, six misses do not skip th
     game.dispose();
   }
 });
+
+test("G30a a resumed rematch protects both platforms without changing the opening", async () => {
+  const stage = await pinFerry();
+  for (const match of [1, 2, 3]) {
+    for (const [x,y] of [[43,30.25],[53,26.5],[49,25.5]]) {
+      const game = quickRotation(stage, match);
+      try {
+        await game.step(game.cursor(), [sample(0, {...stamp,x:x*1024,y:y*1024})]);
+        assert.equal(game.read().sheet.edits.length, match===2 && x!==49 ? 0 : 1, JSON.stringify({match,x,y}));
+      } finally { game.dispose(); }
+    }
+  }
+});
