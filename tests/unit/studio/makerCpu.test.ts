@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { cpuMake, cpuRun } from "../../../src/games/edition/maker/cpu.ts";
+import { cpuMake, cpuRun, cpuRunner } from "../../../src/games/edition/maker/cpu.ts";
 import { makeTurn } from "../../../src/games/edition/maker/edit.ts";
 import {
   ferry,
@@ -8,6 +8,7 @@ import {
   ferryRoute,
   pinFerry,
 } from "../../../src/games/edition/maker/opening.ts";
+import { cpuStyle } from "../../../src/games/edition/maker/orders.ts";
 import { ferryProof } from "../../../src/games/edition/maker/proof.ts";
 import { ferryRun } from "../../../src/games/edition/maker/run.ts";
 import type { Box } from "../../../src/games/edition/matter/solver.ts";
@@ -286,4 +287,56 @@ test("G29a the road rival can deny a prepared launch but a late print can beat t
       }
     }
   }
+});
+
+test("G29c a fixed jump on a rival's Run spring can win or lose across maker rotations", async () => {
+  const outcomes = new Set<string>();
+  for (const maker of seats) {
+    const run = await ferryRun(
+      stage,
+      { maker, edits: [], revision: 0, closed: true, pending: false },
+      maker,
+    );
+    const drivers = seats.map(cpuRunner);
+    const styles = seats.map((i) => cpuStyle(0, 1, maker, i));
+    const paid: number[] = [];
+    try {
+      for (let frame = 0; frame < 2200; frame++) {
+        const state = run.read();
+        if (state.closed) break;
+        const moves = seats.map((i) =>
+          i === maker
+            ? {
+                input: state.remaining ? neutral : ferryRoute(state.riders[i], true),
+                action: undefined,
+              }
+            : drivers[i](i, state, styles[i], maker),
+        );
+        for (const i of maker % 2 ? seats.toReversed() : seats) {
+          const action = moves[i].action;
+          if (action) assert.equal(run.request(i, frame + 1, action), "pending");
+        }
+        const result = await run.step(moves.map((m) => m.input));
+        assert.deepEqual(result.refused, []);
+        paid.push(...result.accepted.map((a) => styles[a.seat]));
+      }
+      const end = run.read();
+      assert(end.finished.every(Boolean));
+      assert.equal(end.seats[maker].spent, 0);
+      const receipt = end.receipt;
+      assert(receipt);
+      const first = Math.min(...receipt.ticks.map((t) => t ?? Infinity));
+      const won = receipt.ticks[maker] === first;
+      assert.equal(won, !paid.includes(5));
+      if (!won) {
+        assert.deepEqual(paid.slice(0, 2), [1, 5]);
+        assert.equal(end.seats[styles.indexOf(5)].spent, 1);
+        assert.equal(receipt.points[maker], 1);
+      }
+      outcomes.add(won ? "launch" : "counter");
+    } finally {
+      run.dispose();
+    }
+  }
+  assert.deepEqual(outcomes, new Set(["launch", "counter"]));
 });

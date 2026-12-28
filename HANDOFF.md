@@ -2,6 +2,10 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • G29c repeating a fixed jump
+
+On e7502476 a maker taking Go and jumping at the same spot tied for first in all six rotations. Another racer always supplied the spring. Integration on release/studio-unification owns src/games/edition/maker/cpu.ts and tests/unit/studio/makerCpu.test.ts. Replay the same six-seat input against rotating rivals. A rival may challenge a new public print once on approach with its own available stamp. Preserve an opening for a later print, shared access, a walkable road, independent controls and the existing score and contact rules. Verify both outcomes with real finishes and reverse request order.
+
 ## Issue 3 • R06 release check after PR 43
 
 Integration on release/studio-unification owns tests/unit/edition/A1/release.ts.
