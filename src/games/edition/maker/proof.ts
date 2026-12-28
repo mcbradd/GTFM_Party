@@ -6,7 +6,11 @@ export type FerrySheet = { maker: number; revision: number; edits: readonly Ferr
 // Disposable public preview, isolated from the authority clock and Run.
 // The maker can steer their own attempt. The five road demonstrations
 // never sample an inspecting player's private cursor or draft.
-export async function ferryProof({ maker, revision, edits }: FerrySheet, decks = ferry.decks) {
+export async function ferryProof(
+  { maker, revision, edits }: FerrySheet,
+  decks = ferry.decks,
+  suggestedX = 49,
+) {
   if (
     !Number.isInteger(maker) ||
     maker < 0 ||
@@ -28,7 +32,8 @@ export async function ferryProof({ maker, revision, edits }: FerrySheet, decks =
         field.step(commands, ({ seat }, _, surfaces) => {
           const current = riders[seat];
           if (ferryExit(current)) return current;
-          const controls = seat === maker && input ? input : ferryRoute(current, seat === maker);
+          const controls =
+            seat === maker && input ? input : ferryRoute(current, seat === maker, suggestedX);
           const next = ferryStep(current, controls, surfaces);
           riders[seat] = next;
           return next;

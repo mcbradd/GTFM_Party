@@ -31,7 +31,7 @@ const spring = (x: number, y: number): Stamp => ({
   y: y * 1024,
   turn: 0,
 });
-const main = () => spring(lip - 1, 25.5);
+const main = (x = lip - 1) => spring(x, 25.5);
 const plans = [
   { second: [50, 28], lead: 2.55, print: 0 },
   { second: [53, 29], lead: 2.7, print: 4.2 },
@@ -50,6 +50,7 @@ export function cpuMake(
   sheet: MakeView,
   proof?: ProofView,
   style = seat,
+  suggestedX = lip - 1,
 ): MakeAction | undefined {
   if (
     !valid(seat) ||
@@ -69,9 +70,9 @@ export function cpuMake(
   if (tick >= 936 + style * 12) return "go";
   if (tick % 12 !== 0) return;
   if (sheet.revision === 0 && !sheet.edits.length && tick >= 72)
-    return sheet.proof ? "aim" : main();
+    return sheet.proof ? "aim" : main(suggestedX);
   const first = sheet.edits[0]?.body;
-  if (!first || first.x !== lip - 1 || first.y !== 25.5) return;
+  if (!first || first.x !== suggestedX || first.y !== 25.5) return;
   if (sheet.revision === 1 && sheet.edits.length === 1 && tick >= 144 && tick <= 228) {
     if (sheet.proof) return "aim";
     if (tick >= 204) {
@@ -121,11 +122,11 @@ export function earlyBoost(state: RunView, rider: Rider): Point | undefined {
   );
   return pad && { x: pad.body.x, y: pad.body.y };
 }
-function launchPad(state: RunView) {
+function launchPad(state: RunView, suggestedX: number) {
   let nearest: FerryPrint["body"] | undefined;
   for (const { body } of state.edits) {
     if (nearest && nearest.x <= body.x) continue;
-    if (body.x < lip - 1.75 || body.y < 21) continue;
+    if ((body.x < lip - 1.75 && body.x !== suggestedX) || body.y < 21) continue;
     const flight = landingTime(body);
     if (!flight) continue;
     if (body.x - body.width / 2 <= lip + 5.4 * flight) nearest = body;
@@ -161,6 +162,7 @@ function drive(
   watchLate: boolean,
   seen: readonly number[] | undefined = undefined,
   learned = false,
+  suggestedX = lip - 1,
 ): Move {
   if (!valid(seat) || !valid(style) || state.closed || state.remaining || state.finished[seat])
     return { input: { axis: 0, jump: false } };
@@ -188,7 +190,7 @@ function drive(
     if (fresh && bank.remaining && !bank.pending && state.tick >= bank.ready)
       return { input, action: spring(fresh.body.x, fresh.body.y + 1) };
   }
-  let pad = launchPad(state);
+  let pad = launchPad(state, suggestedX);
   const covered = obstructed(state.edits, pad);
   if (covered) {
     // Run under the covered pad. The road style contests a second
@@ -199,7 +201,7 @@ function drive(
     const retryPrint = learned && (style === 1 || style === 4);
     if (lead && style !== 0 && !retryPrint) return { input };
     const edits = state.edits.filter(({ body }) => body.x > lip + 1);
-    pad = launchPad({ ...state, edits });
+    pad = launchPad({ ...state, edits }, suggestedX);
     if ((style === 0 || retryPrint) && maker !== undefined && seat !== maker) {
       const target = lip + 2.5;
       const mark = target - (retryPrint ? (style === 1 ? 3.4 : 3.1) : 3.8);
@@ -229,7 +231,7 @@ function drive(
     input.jump = !!pad && rider.held && rider.lift !== undefined && rider.x < pad.x;
     return { input };
   }
-  const target = pad?.x ?? lip - 1;
+  const target = pad?.x ?? suggestedX;
   const distance = target - rider.x;
   const purse = state.seats[seat];
   const ready = !purse.pending && purse.remaining > 0 && state.tick >= purse.ready;
@@ -284,7 +286,7 @@ function drive(
     rider.support?.id === 1 &&
     ready
   )
-    return { input, action: main() };
+    return { input, action: main(suggestedX) };
   return { input };
 }
 
@@ -306,6 +308,7 @@ export function cpuRunner() {
     maker: number,
     learned = false,
     previous?: Point,
+    suggestedX = lip - 1,
   ): Move => {
     // One rival watches the gap between the first two Run printers.
     // Only challenge a newly revealed spring. A prepared launch stays
@@ -321,7 +324,7 @@ export function cpuRunner() {
       rider.x >= roadMark &&
       rider.x - rider.displacement.x < roadMark
     ) {
-      scan = launchPad(state) ? "done" : "watching";
+      scan = launchPad(state, suggestedX) ? "done" : "watching";
     }
     // A second landing may appear after the usual aiming mark.
     // Read each public revision once, even when admission refuses it.
@@ -333,6 +336,7 @@ export function cpuRunner() {
       style === 5 && scan === "watching",
       seen,
       learned,
+      suggestedX,
     );
     seen = state.edits.map(({ body }) => body.id);
     // Give the road racer the first opportunity. The second approach
@@ -394,7 +398,7 @@ export function cpuRunner() {
       style === 0 ||
       style === 4 ||
       style === 5 ||
-      (style === 1 && (shared !== undefined || launchPad(state) !== undefined));
+      (style === 1 && (shared !== undefined || launchPad(state, suggestedX) !== undefined));
     if (
       (!follow && style !== 2) ||
       state.closed ||

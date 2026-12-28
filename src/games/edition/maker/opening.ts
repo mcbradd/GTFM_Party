@@ -24,6 +24,21 @@ export const ferry = {
 // Match number is in the replay header. Resolve from the original stage
 // each time so rematching never mutates a spectator's earlier rotation.
 export function ferryForMatch(base: Awaited<ReturnType<typeof pinFerry>>, match: number) {
+  const round = match % 12;
+  if (round === 5 || round === 7 || round === 9) {
+    // The approach, far side and fender each interrupt a different arc.
+    const [x, y, suggestedX] =
+      round === 5 ? [51, 30, 49] : round === 7 ? [54, 30, 47] : [56.5, 24, 50.5];
+    return {
+      ...base,
+      suggestedX,
+      decks: [
+        ...base.decks,
+        { id: 8, x: 52, y: 26.25, width: 2.5, height: 0.5 },
+        { id: 9, x, y, width: 1.5, height: 0.5 },
+      ],
+    };
+  }
   if (match % 2) return base;
   return {
     ...base,
@@ -66,9 +81,12 @@ export function ferryStep(rider: Rider, input: TravelInput, surfaces: readonly S
 export function ferryExit(p: Point) {
   return p.x >= ferry.to.x && Math.abs(p.y - ferry.to.y) < 0.05;
 }
-export function ferryRoute(p: Rider, spring: boolean): TravelInput {
+export function ferryRoute(p: Rider, spring: boolean, target = 49): TravelInput {
   const middle = p.y < 17 && p.y > 11 && p.x < 57;
-  return { axis: middle ? -1 : 1, jump: spring && p.y >= 24 && p.x >= 46.45 && p.x < 49 };
+  return {
+    axis: middle ? -1 : 1,
+    jump: spring && p.y >= 24 && p.x >= target - 2.55 && p.x < target,
+  };
 }
 export async function ferryWorld(edits: readonly FerryPrint[], decks = ferry.decks) {
   return createMatter({
@@ -107,7 +125,7 @@ export async function crossFerry(
 }
 export async function pinFerry() {
   const [trace] = await crossFerry([], Array(6).fill("road"));
-  const stage = { ...ferry, trace };
+  const stage = { ...ferry, trace, suggestedX: 49 };
   checkOpening(stage);
   return stage;
 }

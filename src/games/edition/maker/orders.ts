@@ -134,13 +134,28 @@ export function quickOrders(
       if (covered[seat] && state) {
         const style = cpuStyle(seed, now.match, now.contest, seat);
         if (now.phase === "make" && seat === now.contest) {
-          const action = cpuMake(seat, tick, state.sheet, state.proof, style);
+          const action = cpuMake(
+            seat,
+            tick,
+            state.sheet,
+            state.proof,
+            style,
+            rotation.suggestedX(),
+          );
           if (action) samples.push({ seat, seq, input: still(), action });
         } else if (now.phase === "run" && state.run)
           samples.push({
             seat,
             seq,
-            ...runners[seat](seat, state.run, style, now.contest, learned, previous),
+            ...runners[seat](
+              seat,
+              state.run,
+              style,
+              now.contest,
+              learned,
+              previous,
+              rotation.suggestedX(),
+            ),
           });
         continue;
       }

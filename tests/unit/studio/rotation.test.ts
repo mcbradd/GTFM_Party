@@ -309,3 +309,25 @@ test("G30d beam order changes the route for six racers without sealing the road"
     }
   }
 });
+
+test("G30d the suggested spring sends the preview maker across the upper gap", async () => {
+  const base = await pinFerry();
+  for (const [match, spot] of [
+    [5, 49],
+    [7, 47],
+    [9, 50.5],
+  ]) {
+    const game = quickRotation(base, match);
+    try {
+      assert.equal(game.suggestedX(), spot);
+      await game.step(game.cursor(), [sample(0, { ...stamp, x: spot * 1024 })]);
+      for (let t = 0; t < 700; t++) await game.step(game.cursor(), []);
+      const riders = game.read().proof?.riders;
+      assert(riders);
+      assert(riders[0].x > 57, JSON.stringify({ match, riders }));
+      assert(riders.slice(1).every((r) => r.x < 57));
+    } finally {
+      game.dispose();
+    }
+  }
+});

@@ -73,7 +73,7 @@ export function ferryEditor(root: HTMLElement, options: Options) {
   const timer = find("time");
   const status = find('[role="status"]');
   let page: Sheet | undefined;
-  let target = { x: 49, y: 25.5 };
+  let target = { x: stage.suggestedX, y: 25.5 };
   let riders: readonly Point[] | undefined;
   let view: ReturnType<typeof paintFerry> | undefined;
   function draw() {
@@ -134,7 +134,7 @@ export function ferryEditor(root: HTMLElement, options: Options) {
   spot.onclick = () => {
     if (!page || page.proof || page.pending || page.closed) return;
     for (let i = 0; i < 24; i++) {
-      const p = { x: 49 - i * 2, y: 25.5 };
+      const p = { x: stage.suggestedX - i * 2, y: 25.5 };
       if (typeof inspect(stamp("spring", p), page.edits) !== "string") {
         aim(p);
         input.focus({ preventScroll: true });

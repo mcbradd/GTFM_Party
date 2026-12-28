@@ -113,7 +113,7 @@ export function quickRotation(base: Awaited<ReturnType<typeof pinFerry>>, firstM
       return;
     }
     if (sheet.proof) {
-      proof ??= await ferryProof(sheet, stage.decks);
+      proof ??= await ferryProof(sheet, stage.decks, stage.suggestedX);
       proof.step();
     }
     tick++;
@@ -156,6 +156,7 @@ export function quickRotation(base: Awaited<ReturnType<typeof pinFerry>>, firstM
   }
   return {
     cursor,
+    suggestedX: () => stage.suggestedX,
     read: () => ({
       ...cursor(),
       sheet: turn.read(),
