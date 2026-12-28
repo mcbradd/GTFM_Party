@@ -137,6 +137,12 @@ try {
     }
     await maker.locator("#rideGo").click();
     await all((p) => expect(p.locator("#estuary")).toHaveAttribute("data-phase", "count"));
+    // A tap that finishes during the countdown must not leak into Run.
+    if (!t) {
+      await seats[1].keyboard.press("Space");
+      await seats[3].getByRole("button", { name: "pull", exact: true }).tap();
+      await expect(host.locator("#estuary")).toHaveAttribute("data-phase", "count");
+    }
     const first = fen ? "Left" : "Right",
       other = fen ? "Right" : "Left";
     const a = fen ? "←" : "→",

@@ -233,7 +233,7 @@ export function district(ride: Ride, room: Room) {
     ) {
       checks.set(i, x);
       if (checks.size !== 6) return;
-      if (!digest || !chairs.every((j) => checks.get(j) === digest)) bad();
+      if (!digest || !chairs.every((j) => checks.get(j) === digest)) return fail();
       const next = Math.ceil(time() + 5200);
       send("result", digest, next);
       settle(digest, next);

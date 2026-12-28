@@ -132,7 +132,12 @@ function fixtures(r: Ride, f?: Frame): FerryView["fixtures"] {
   };
 }
 
-function controls(root: HTMLElement, signal: AbortSignal) {
+function controls(root: HTMLElement, signal: AbortSignal, localStart: number) {
+  // The countdown may accept steering. A completed Jump or Pull during
+  // the countdown cannot become a fresh edge on tick zero.
+  function admitted(action: string, at: number) {
+    return action === "left" || action === "right" || at >= localStart;
+  }
   const keys = new Set<string>(),
     touch = new Map<number, string>();
   const bindings: Record<string, string> = {
@@ -184,7 +189,7 @@ function controls(root: HTMLElement, signal: AbortSignal) {
           return;
         e.preventDefault();
         if (kind === "keyup") keys.delete(e.code);
-        else if (!e.repeat) keys.add(e.code);
+        else if (!e.repeat && admitted(bindings[e.code], e.timeStamp)) keys.add(e.code);
         edges();
       },
       { signal },
@@ -194,6 +199,7 @@ function controls(root: HTMLElement, signal: AbortSignal) {
       "pointerdown",
       (e) => {
         e.preventDefault();
+        if (!admitted(btn.dataset.ride ?? "", e.timeStamp)) return;
         btn.setPointerCapture(e.pointerId);
         touch.set(e.pointerId, btn.dataset.ride ?? "");
         edges();
@@ -347,7 +353,7 @@ export function rideView(root: HTMLElement, seat: number, time: () => number): R
    <div id="rideScene"><canvas id="rideCanvas" aria-label="Race course"></canvas><strong id="rideCount">Ready</strong></div>
    <div id="rideInfo">${road(ride.fen)}</div>
    <div class="rideOptions">${["left", "right", "jump", "pull"].map((k, i) => `<button data-ride="${k}" aria-label="${k}">${["←", "→", "Jump", "Pull"][i]}</button>`).join("")}</div>`;
-      input = controls(root, lifetime.signal);
+      input = controls(root, lifetime.signal, performance.now() + (at - time()));
       watch();
       clock = window.setInterval(() => {
         if (time() >= at) {
@@ -372,6 +378,23 @@ export function rideView(root: HTMLElement, seat: number, time: () => number): R
           Math.abs(me.x + me.vx * 0.24 - x) <= 0.55 &&
           Math.abs(me.y - y - 0.615) < 0.08,
       );
+      const w = "water" in f ? f.water : undefined;
+      const unavailable =
+        point && point[3] === null
+          ? point[2] === "Guarded"
+            ? "Wait for the sentry"
+            : point[2] === "Shade" && "state" in f && "lamp" in f.state && !f.state.lamp
+              ? "Light the lamp first"
+              : point[2] === "Rack" && w && "wet" in w && (w.wet >= 1 || w.dislodged)
+                ? "Twig already collected"
+                : point[2] === ride.name && ride.kit !== "S" && w
+                  ? "jammed" in w && !w.jammed
+                    ? "Wedge the wheel first"
+                    : "seal" in w && w.seal <= 0
+                      ? "Wait for the leak to seal"
+                      : null
+                  : null
+          : null;
       const owner = f.owner;
       const direction = ride.fen
         ? me.y < 17 && me.y > 11
@@ -385,11 +408,12 @@ export function rideView(root: HTMLElement, seat: number, time: () => number): R
       info.textContent =
         tick !== null
           ? `Finished · ${(tick / 60).toFixed(2)}s · ${status}`
-          : point
-            ? point[3] === null
-              ? "Pull · " + point[2]
-              : point[2] + " spent by " + player(point[3])
-            : "Post Road " + direction + "   ·   " + status;
+          : (unavailable ??
+            (point
+              ? point[3] === null
+                ? "Pull · " + point[2]
+                : point[2] + " spent by " + player(point[3])
+              : "Post Road " + direction + "   ·   " + status));
       draw();
     },
     result(v) {

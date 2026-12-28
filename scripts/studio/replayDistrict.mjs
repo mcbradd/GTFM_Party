@@ -82,6 +82,10 @@ export async function replayDistrict(tape, journey) {
         assert.equal(tick, f.tick);
         for (const row of rows) {
           rowsPlayed.push(Number.parseInt(row.map((k) => k.toString(16)).join(""), 16));
+          if (turn === 1 && f.tick < 30) {
+            assert(!decode(row[1]).jump, "countdown Jump leaked into Run");
+            assert(!decode(row[3]).pull, "countdown Pull leaked into Run");
+          }
           f = run.step(row.map(decode));
           steps++;
         }
