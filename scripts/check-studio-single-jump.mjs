@@ -92,6 +92,31 @@ function checkArc(s, run, dir, hold = false) {
   return peak;
 }
 try {
+  // Vary descent speed independently on one shared plank. A fast
+  // landing must not punch through, and Drop only releases its own seat.
+  for (const height of [16, 68, 86]) {
+    race((scene, run) => {
+      const { x, y } = p(scene.racers[0]);
+      scene.drop(
+        { ...g.coursePiece("plank"), fixed: true, oneWay: true, h: 16, w: 180 },
+        { x, y: y + 24 - height + 8 },
+      );
+      run(3);
+      const taps = height === 16 ? [9, 10, 15, 17, 20, 21] : [29, 31, 33, 35, 37, 39];
+      run(120, (i, t) => ({ jump: t === 0, down: t === taps[i] }));
+      const heights = () => scene.racers.map((r) => Math.round(y - p(r).y) || 0);
+      const expected = height === 86 ? 0 : height;
+      assert.deepEqual(
+        heights(),
+        idle.map(() => expected),
+        "landing at " + height,
+      );
+      if (height === 68) {
+        run(45, (i, t) => ({ down: i % 2 === 0 && t === 0, dropPressed: i % 2 === 0 && t === 0 }));
+        assert.deepEqual(heights(), [0, 68, 0, 68, 0, 68]);
+      }
+    });
+  }
   ride(0, "skateboard", 43, true);
   ride(4, "fast skateboard", 45, true);
   ride(3, "fast skateboard", 45, true, true);

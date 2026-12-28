@@ -53,6 +53,30 @@ test("a supported jump crosses the plank but walking cannot climb its lip", asyn
   }
 });
 
+test("J13 fast descent onto a heavy plank survives a change of one physics tick", async () => {
+  await R.init();
+  for (const tap of [9, 10, 13, 14, 15, 16, 17, 18, 19, 20, 21]) {
+    const game = river();
+    try {
+      game.reset();
+      game.drop(parse("heavy plank"), { x: 503, y: 180 });
+      for (let t = 0; t < 143; t++) game.step(0, false);
+      let result: ReturnType<typeof game.step>;
+      let supported = 0;
+      for (let t = 0; t < 390 && !result; t++) {
+        const down = t === 58 + tap;
+        if (down) assert(game.hero.linvel().y < 0);
+        result = game.step(1, t === 58, down, down);
+        if (game.standing === game.props[0]) supported++;
+      }
+      assert.equal(result, "won", "Down at tick " + tap);
+      assert(supported > 30);
+    } finally {
+      game.dispose();
+    }
+  }
+});
+
 test("walking into a crate pushes it without climbing it", async (t) => {
   await R.init();
   const game = river();

@@ -2,6 +2,10 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • J13 fast landings on one-way planks
+
+Integration on release/studio-unification owns src/games/edition/river.ts, tests/unit/river.test.ts and scripts/check-studio-single-jump.mjs. At 70d8222d the unchanged bridge replay sometimes lost contact after a fast descent. Check the actual first crossing at 120 Hz. Keep the decision per racer on shared objects. Require approach from above, allow explicit drop and passage from below, preserve the existing foot test and never add a vertical step or another launch. Verify the same bridge controls and all six seats on the release path.
+
 ## Issue 3 • G29c repeating a fixed jump
 
 On e7502476 a maker taking Go and jumping at the same spot tied for first in all six rotations. Another racer always supplied the spring. Integration on release/studio-unification owns src/games/edition/maker/cpu.ts and tests/unit/studio/makerCpu.test.ts. Replay the same six-seat input against rotating rivals. A rival may challenge a new public print once on approach with its own available stamp. Preserve an opening for a later print, shared access, a walkable road, independent controls and the existing score and contact rules. Verify both outcomes with real finishes and reverse request order.
