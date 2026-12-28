@@ -6,7 +6,7 @@ export type FerrySheet = { maker: number; revision: number; edits: readonly Ferr
 // Disposable public preview, isolated from the authority clock and Run.
 // The maker can steer their own attempt. The five road demonstrations
 // never sample an inspecting player's private cursor or draft.
-export async function ferryProof({ maker, revision, edits }: FerrySheet) {
+export async function ferryProof({ maker, revision, edits }: FerrySheet, decks = ferry.decks) {
   if (
     !Number.isInteger(maker) ||
     maker < 0 ||
@@ -15,7 +15,7 @@ export async function ferryProof({ maker, revision, edits }: FerrySheet) {
     revision < 0
   )
     throw new Error("Invalid Proof");
-  const field = await ferryWorld(structuredClone(edits));
+  const field = await ferryWorld(structuredClone(edits), decks);
   const commands = Array.from({ length: 6 }, (_, seat) => ({ seat, dx: 0, dy: 0 }));
   const riders = commands.map(() => startTravel(ferry.from));
   const read = () => ({ revision, tick: field.tick, riders: structuredClone(riders) });

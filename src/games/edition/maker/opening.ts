@@ -21,6 +21,19 @@ export const ferry = {
     { id: 7, x: 56.5, y: 18.5, width: 1, height: 5 },
   ],
 };
+// Match number is in the replay header. Resolve from the original stage
+// each time so rematching never mutates a spectator's earlier rotation.
+export function ferryForMatch(base: Awaited<ReturnType<typeof pinFerry>>, match: number) {
+  if (match % 2) return base;
+  return {
+    ...base,
+    decks: [
+      ...base.decks,
+      { id: 8, x: 43, y: 30.25, width: 1, height: 0.5 },
+      { id: 9, x: 53, y: 26.5, width: 2.5, height: 0.5 },
+    ],
+  };
+}
 export type FerryPrint = Print<Box>;
 export function ferryPrint(stage: typeof ferry & { trace: Point[] }) {
   const check = checkOpening(stage);
@@ -55,9 +68,9 @@ export function ferryRoute(p: Rider, spring: boolean): TravelInput {
   const middle = p.y < 17 && p.y > 11 && p.x < 57;
   return { axis: middle ? -1 : 1, jump: spring && p.y >= 24 && p.x >= 46.45 && p.x < 49 };
 }
-export async function ferryWorld(edits: readonly FerryPrint[]) {
+export async function ferryWorld(edits: readonly FerryPrint[], decks = ferry.decks) {
   return createMatter({
-    boxes: [...ferry.decks, ...edits.map((e) => e.body)],
+    boxes: [...decks, ...edits.map((e) => e.body)],
     starts: Array(6).fill(ferry.from),
   });
 }

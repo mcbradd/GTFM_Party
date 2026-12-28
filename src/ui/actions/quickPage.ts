@@ -4,7 +4,7 @@ import type { MakeAction } from "../../games/edition/maker/edit.ts";
 import { ferryEditor } from "../../games/edition/maker/editor.ts";
 import { mountObserver, quickObserver } from "../../games/edition/maker/observer.ts";
 import "../../games/edition/maker/observer.css";
-import type { pinFerry } from "../../games/edition/maker/opening.ts";
+import { ferryForMatch, type pinFerry } from "../../games/edition/maker/opening.ts";
 import type { QuickView } from "../../games/edition/maker/rotation.ts";
 import type { RunAction } from "../../games/edition/maker/stampBank.ts";
 import type { TravelInput } from "../../games/edition/matter/travel.ts";
@@ -146,7 +146,8 @@ function scoreboard(root: HTMLElement, state: QuickView, options: Options, pins:
 }
 
 export function quickPage(root: HTMLElement, options: Options) {
-  const { local, stage, style } = options;
+  const { local, style } = options;
+  let stage = options.stage;
   const page = document.createElement("section");
   page.className = "quickPage";
   page.innerHTML = `<div class="quickTop"><strong>Quick</strong><span></span>
@@ -266,6 +267,7 @@ export function quickPage(root: HTMLElement, options: Options) {
       )
         release();
       if (fresh) {
+        stage = ferryForMatch(options.stage, state.match);
         pins.clear();
         draft = "";
       }

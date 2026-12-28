@@ -143,7 +143,7 @@ function docks(c: Canvas, cam: Camera, { stage, style }: FerryView) {
     c.translate(p.x, p.y);
     c.scale(scale / 32, scale / 32);
     const width = deck.width * 32;
-    for (let x = 38; x < width - 24; x += 184) {
+    for (let x = 38; deck.height >= 1 && x < width - 24; x += 184) {
       line(ink, 12, x - 25, 26, x, 53, x + 25, 26);
       line("#985033", 6, x - 25, 26, x, 53, x + 25, 26);
       line(ink, 18, x, 25, x, 62);
@@ -413,7 +413,7 @@ function inset(
   const scale = width / view.stage.width;
   rect(x - 9, y - 9, width + 18, height + 18, "#112837e6", 9, ivory, 1.5);
   for (const deck of view.stage.decks) {
-    if (deck.width < 2 || deck.y > view.stage.height) continue;
+    if ((deck.width < 2 && deck.id < 8) || deck.y > view.stage.height) continue;
     const left = x + (deck.x - deck.width / 2) * scale;
     line(
       paper,

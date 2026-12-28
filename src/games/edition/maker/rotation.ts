@@ -2,7 +2,7 @@ import type { TravelInput } from "../matter/travel.ts";
 import { onlineTransitTicks } from "../online/admission.ts";
 import { type MakeAction, makeTurn } from "./edit.ts";
 import { quickLedger } from "./ledger.ts";
-import { ferryPrint, type pinFerry } from "./opening.ts";
+import { ferryForMatch, ferryPrint, type pinFerry } from "./opening.ts";
 import { ferryProof } from "./proof.ts";
 import { ferryRun } from "./run.ts";
 import type { RunAction } from "./stampBank.ts";
@@ -60,13 +60,14 @@ function ordered(commands: readonly FrameCommand[], at: Boundary) {
 
 // One ordered, sealed boundary. Network custody, arrival time and replay
 // checks precede this reducer. No browser wall clock drives the simulation.
-export function quickRotation(stage: Awaited<ReturnType<typeof pinFerry>>, firstMatch = 1) {
+export function quickRotation(base: Awaited<ReturnType<typeof pinFerry>>, firstMatch = 1) {
   const ledger = quickLedger(firstMatch);
   let match = firstMatch,
     contest = 0,
     tick = 0;
   let phase: Phase = "make";
   const cursor = (): Boundary => ({ match, contest, tick, phase });
+  let stage = ferryForMatch(base, match);
   const opening = (maker: number) => makeTurn(maker, 0, ferryPrint(stage), { proof: true });
   let turn = opening(0);
   let proof: Awaited<ReturnType<typeof ferryProof>> | undefined;
@@ -112,7 +113,7 @@ export function quickRotation(stage: Awaited<ReturnType<typeof pinFerry>>, first
       return;
     }
     if (sheet.proof) {
-      proof ??= await ferryProof(sheet);
+      proof ??= await ferryProof(sheet, stage.decks);
       proof.step();
     }
     tick++;
@@ -184,6 +185,7 @@ export function quickRotation(stage: Awaited<ReturnType<typeof pinFerry>>, first
     rematch() {
       if (stopped || busy || phase !== "complete" || !ledger.rematch()) return false;
       match++;
+      stage = ferryForMatch(base, match);
       begin(0);
       return true;
     },

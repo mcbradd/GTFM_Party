@@ -15,7 +15,7 @@ export async function ferryRun(
 ) {
   const start = ferryStart(sheet);
   const bank = ferryPlacement(stage, sheet, contest);
-  let field = await ferryWorld(bank.read().edits);
+  let field = await ferryWorld(bank.read().edits, stage.decks);
   let remaining = countTicks;
   let tick = 0;
   let busy = false,
@@ -64,7 +64,7 @@ export async function ferryRun(
         if (outcome.accepted.length) {
           // This opening has fixed decks and springs only. Replace exactly
           // those colliders, keeping unquantized rider motion and support IDs.
-          const replaced = await ferryWorld(bank.read().edits);
+          const replaced = await ferryWorld(bank.read().edits, stage.decks);
           if (stopped) {
             replaced.dispose();
             throw Error("Run disposed");

@@ -417,6 +417,20 @@ async function play(browser) {
     await expect(page.getByRole("textbox", { name: "Your word" })).toHaveValue("");
     await shot(page, seat, "rematch");
   });
+  const aim = peers[0].getByRole("button", { name: "Aim on course" });
+  for (let i = 0; i < 16; i++) await aim.press("ArrowRight");
+  for (let i = 0; i < 4; i++) await aim.press("ArrowUp");
+  const word = peers[0].getByRole("textbox", { name: "Your word" });
+  await word.fill("spring");
+  await word.press("Enter");
+  await expect(peers[0].locator(".ferryTray [role=status]")).toContainText("That spot is taken");
+  await all(async (page) => {
+    await expect(page.locator(".ferryBank")).toHaveText("6 / 6 stamps");
+  });
+  rematch.blocked = { x: 53, y: 26.5 };
+  await button(peers[0], "Suggested spot").click();
+  await make(0);
+  rematch.accepted = { x: 49, y: 25.5 };
   for (const site of [primary, alternate].filter(Boolean))
     assert.deepEqual(
       await release(site.site, site.sha, site.upstream),

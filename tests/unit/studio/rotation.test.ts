@@ -72,6 +72,8 @@ test("G27a six makers, six simultaneous crossings, first ticks, every signed tot
     assert.equal(game.read().ledger.receipts.length, 0);
     assert.deepEqual(game.read().ledger.totals, [0, 0, 0, 0, 0, 0]);
     await assert.rejects(game.step(first, [sample(0, "go")]));
+    await step([sample(0, { ...stamp, x: 53 * 1024, y: 26.5 * 1024 })]);
+    assert.equal(game.read().sheet.edits.length, 0);
   } finally {
     game.dispose();
   }
@@ -93,12 +95,55 @@ test("G27a timeout keeps the maker's last legal stamp, six misses do not skip th
 test("G30a a resumed rematch protects both platforms without changing the opening", async () => {
   const stage = await pinFerry();
   for (const match of [1, 2, 3]) {
-    for (const [x,y] of [[43,30.25],[53,26.5],[49,25.5]]) {
+    for (const [x, y] of [
+      [43, 30.25],
+      [53, 26.5],
+      [49, 25.5],
+    ]) {
       const game = quickRotation(stage, match);
       try {
-        await game.step(game.cursor(), [sample(0, {...stamp,x:x*1024,y:y*1024})]);
-        assert.equal(game.read().sheet.edits.length, match===2 && x!==49 ? 0 : 1, JSON.stringify({match,x,y}));
-      } finally { game.dispose(); }
+        await game.step(game.cursor(), [sample(0, { ...stamp, x: x * 1024, y: y * 1024 })]);
+        assert.equal(
+          game.read().sheet.edits.length,
+          match === 2 && x !== 49 ? 0 : 1,
+          JSON.stringify({ match, x, y }),
+        );
+      } finally {
+        game.dispose();
+      }
     }
+  }
+});
+
+test("G30a six racers hit the new recovery shelf and can finish by road", async () => {
+  const game = quickRotation(await pinFerry(), 2);
+  const step = (commands: FrameCommand[] = []) => game.step(game.cursor(), commands);
+  try {
+    await step([sample(0, { ...stamp, x: 52.5 * 1024 })]);
+    assert.equal(game.read().sheet.edits.length, 1);
+    await step([sample(0, "go")]);
+    while (game.cursor().phase === "count") await step();
+    const hit = new Set<number>();
+    for (let t = 0; t < 2400 && game.cursor().phase === "run"; t++) {
+      const state = game.read().run;
+      assert(state);
+      await step(
+        state.riders
+          .map((r, seat) => {
+            if (r.hits.some((h) => h.id === 9)) hit.add(seat);
+            return {
+              seat,
+              seq: t + 1,
+              input: { ...ferryRoute(r, false), jump: r.y >= 24 && r.x >= 49.9 && r.x < 52.5 },
+            };
+          })
+          .reverse(),
+      );
+    }
+    assert.equal(hit.size, 6);
+    assert.equal(game.cursor().phase, "result");
+    assert(game.read().ledger.receipts[0].ticks.every((t) => t !== null));
+  } finally {
+    game.dispose();
   }
 });
