@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+626.1** · [d66fea2](https://github.com/mcbradd/GTFM_Party/commit/d66fea2db827ab49d4b36378bc4b5c23d9136976) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52309978159) · Built 2026-12-28T13:59:22.308Z
+Verified **v0.1.2+627.1** · [6a61fec](https://github.com/mcbradd/GTFM_Party/commit/6a61fec67dbe30d50ab1e3777755629ff95a544b) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52313933639) · Built 2026-12-28T14:21:21.348Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-28 | [6a61fec](https://github.com/mcbradd/GTFM_Party/commit/6a61fec67dbe30d50ab1e3777755629ff95a544b) | Reserve a carried device for its holder and leave required checkpoints open (&#35;3 R06) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [da303e1](https://github.com/mcbradd/GTFM_Party/commit/da303e19230bdd35999458b56689a1ed3a5936d2) | Cover grabs before and during a switch press without locking required bells (&#35;3 R06) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [67ccdfc](https://github.com/mcbradd/GTFM_Party/commit/67ccdfc853cbbf3e80021d4934eeb135f04e5b0a) | Filter pickup offers and stale requests by the six-seat component owner (&#35;3 R06) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [f236cfb](https://github.com/mcbradd/GTFM_Party/commit/f236cfbfda4c5870d9f191308ed5ea1c2da23447) | Reproduce a rival taking the loose end after its first attachment (&#35;3 R06) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [d66fea2](https://github.com/mcbradd/GTFM_Party/commit/d66fea2db827ab49d4b36378bc4b5c23d9136976) | Document all three tested fork supplies and their replay boundaries (&#35;3 G38b6) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-28 | [1352654](https://github.com/mcbradd/GTFM_Party/commit/1352654e8b0582615ca0dc9d4794d133bb9794d1) | Validate the installed template then seal only available stock in the shared field (&#35;3 G38b6) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-28 | [021008a](https://github.com/mcbradd/GTFM_Party/commit/021008aad10b8417e12705874939318123d91d8b) | Require arrival, Make and replay to omit spent stock before the race (&#35;3 G38b6) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-28 | [4776bc6](https://github.com/mcbradd/GTFM_Party/commit/4776bc693147fa7a3943c638cbcfd5d89b2ef3ae) | Require a fresh cast into a clear channel before the punt can support a racer (&#35;3 G38b5) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-28 | [bdd8851](https://github.com/mcbradd/GTFM_Party/commit/bdd88517903d3748957a8aeaab84c5bce24b4017) | Cover casting off when another rider is in the launch path (&#35;3 G38b5) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
