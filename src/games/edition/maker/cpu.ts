@@ -22,6 +22,8 @@ type Move = { input: TravelInput; action?: RunAction };
 // Pilot only. The publicly visible upper quay and the end of the middle
 // deck define the two lines. No hidden crossing trace or future simulator.
 const lip = ferry.decks[0].x + ferry.decks[0].width / 2;
+// Every accepted Pin Ferry stamp is a spring, regardless of its typed alias.
+export const offshoreSpring = (stamp: Stamp) => stamp.x / 1024 > lip + 1;
 const farEdge = ferry.decks[1].x + ferry.decks[1].width / 2;
 const spring = (x: number, y: number): Stamp => ({
   phrase: "spring",
@@ -142,6 +144,7 @@ function drive(
   maker: number | undefined,
   watchLate: boolean,
   seen = state.edits.length,
+  learned = false,
 ): Move {
   if (!valid(seat) || !valid(style) || state.closed || state.remaining || state.finished[seat])
     return { input: { axis: 0, jump: false } };
@@ -153,12 +156,16 @@ function drive(
   if (covered) {
     // Run under the covered pad. The road style contests a second
     // landing, while the long jumper can build and use one.
-    if (!pad || pad.x > lip || (lead && style !== 0)) return { input };
+    if (!pad || pad.x > lip) return { input };
+    // After a winning offshore print, stagger two fallback approaches.
+    // Give the long jumper priority and wait out the ordinary cooldown.
+    const retryPrint = learned && (style === 1 || style === 4);
+    if (lead && style !== 0 && !retryPrint) return { input };
     const edits = state.edits.filter(({ body }) => body.x > lip + 1);
     pad = launchPad({ ...state, edits });
-    if (style === 0 && maker !== undefined && seat !== maker) {
+    if ((style === 0 || retryPrint) && maker !== undefined && seat !== maker) {
       const target = lip + 2.5;
-      const mark = target - 3.8;
+      const mark = target - (retryPrint ? (style === 1 ? 3.4 : 3.1) : 3.8);
       const purse = state.seats[seat];
       // Leave the approach alone while a rival is in flight nearby.
       const busy = state.riders.some(
@@ -253,7 +260,7 @@ export function cpuRunner() {
   let retry: "unused" | "check" | "back" | "done" = "unused";
   let seen = 0;
   let scan: "waiting" | "watching" | "done" = "waiting";
-  return (seat: number, state: RunView, style: number, maker: number): Move => {
+  return (seat: number, state: RunView, style: number, maker: number, learned = false): Move => {
     // One rival watches the gap between the first two Run printers.
     // Only challenge a newly revealed spring. A prepared launch stays
     // available, as does a print after the second look.
@@ -272,7 +279,15 @@ export function cpuRunner() {
     }
     // A second landing may appear after the usual aiming mark.
     // Read each public revision once, even when admission refuses it.
-    const normal = drive(seat, state, style, maker, style === 5 && scan === "watching", seen);
+    const normal = drive(
+      seat,
+      state,
+      style,
+      maker,
+      style === 5 && scan === "watching",
+      seen,
+      learned,
+    );
     seen = state.edits.length;
     if (rider && rider.x >= lateMark) scan = "done";
     // A passing jump can protect the landing zone against every first

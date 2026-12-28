@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { cpuRunner } from "../../../src/games/edition/maker/cpu.ts";
-import { pinFerry } from "../../../src/games/edition/maker/opening.ts";
+import { ferryRoute, pinFerry } from "../../../src/games/edition/maker/opening.ts";
 import { cpuStyle, quickOrders } from "../../../src/games/edition/maker/orders.ts";
 
 const stage = await pinFerry();
@@ -225,5 +225,49 @@ test("G29b every seat, turn and maker gets all policies and rematches shift assi
       for (const seat of seats) assert.notEqual(cpuStyle(seed, 2, n, seat), rows[n][seat]);
     }
     assert.deepEqual(rows.map((row, i) => row[i]).sort(), seats);
+  }
+});
+
+test("G29i a winning offshore print teaches rivals across maker turns", async () => {
+  const seat = 5;
+  const table = quickOrders(stage, 2, [seat], start);
+  try {
+    for (let seq = 1; seq <= 32000 && table.cursor().phase !== "complete"; seq++) {
+      const { phase, tick, contest } = table.cursor();
+      if (phase === "run" || (phase === "make" && contest === seat && tick === 0)) {
+        const frame = table.frame();
+        assert(frame);
+        const run = table.read().run;
+        let input = neutral;
+        if (phase === "run" && run && !run.remaining) {
+          const r = run.riders[seat];
+          input = { ...ferryRoute(r, false), jump: r.y >= 24 && r.x >= 49.9 && r.x < 52.5 };
+        }
+        const action =
+          phase === "make"
+            ? "go"
+            : run?.tick === 538
+              ? { ...stamp, phrase: " TrAmPoLiNe ", x: 52.5 * 1024 }
+              : undefined;
+        assert.equal(
+          table.submit(
+            frame,
+            { seat, seq, tick, input, action },
+            frame.startMs + (tick * 1000) / 60,
+          ),
+          "pending",
+        );
+      }
+      assert(await table.advance(table.due()));
+    }
+    assert.equal(table.cursor().phase, "complete");
+    const { receipts } = table.read().ledger;
+    assert.equal(receipts.length, 6);
+    assert.equal(receipts[1].ticks[seat], Math.min(...receipts[1].ticks.map((t) => t ?? Infinity)));
+    assert.equal(receipts[2].points[seat], 0);
+    const scores = seats.map((i) => receipts.reduce((sum, r) => sum + r.points[i], 0));
+    assert(scores[seat] < Math.max(...scores));
+  } finally {
+    table.dispose();
   }
 });

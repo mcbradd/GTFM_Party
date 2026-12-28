@@ -1,7 +1,7 @@
 import { quickWindow } from "../online/admission.ts";
 import type { QuickCommand, QuickFrame } from "../online/quickWire.ts";
 import { isCourseProfile } from "../terrain.ts";
-import { cpuMake, cpuRunner } from "./cpu.ts";
+import { cpuMake, cpuRunner, offshoreSpring } from "./cpu.ts";
 import type { pinFerry } from "./opening.ts";
 import { type Boundary, type FrameCommand, quickRotation } from "./rotation.ts";
 import { countTicks } from "./start.ts";
@@ -43,6 +43,9 @@ export function quickOrders(
     throw Error("Invalid Quick opening");
   const rotation = quickRotation(stage);
   const covered = seats.map((seat) => !humans.includes(seat));
+  // Learn from accepted public placements and settled finishes only.
+  const offshore = new Set<number>();
+  let learned = false;
   const runners = seats.map(cpuRunner);
   const held = seats.map(still);
   const last = seats.map(() => -1);
@@ -124,7 +127,11 @@ export function quickOrders(
           const action = cpuMake(seat, tick, state.sheet, state.proof, style);
           if (action) samples.push({ seat, seq, input: still(), action });
         } else if (now.phase === "run" && state.run)
-          samples.push({ seat, seq, ...runners[seat](seat, state.run, style, now.contest) });
+          samples.push({
+            seat,
+            seq,
+            ...runners[seat](seat, state.run, style, now.contest, learned),
+          });
         continue;
       }
       const row = queue[seat].get(tick);
@@ -204,6 +211,23 @@ export function quickOrders(
             ? { seat, seq, input, action }
             : { seat, seq, input };
         });
+        if (before.phase === "run" && !learned) {
+          for (const sample of applied) {
+            if ("action" in sample) {
+              const a = sample.action;
+              if (typeof a === "object" && "phrase" in a && offshoreSpring(a))
+                offshore.add(sample.seat);
+            }
+          }
+          if (at.phase === "result") {
+            const ticks = rotation.read().run?.receipt?.ticks;
+            if (ticks) {
+              const first = Math.min(...ticks.map((t) => t ?? Infinity));
+              learned = [...offshore].some((i) => ticks[i] === first);
+            }
+            offshore.clear();
+          }
+        }
         return { at: before, commands: applied, replies };
       } finally {
         sealing = -1;
@@ -214,6 +238,8 @@ export function quickOrders(
       if (!Number.isFinite(ms) || ms < origin || busy || !rotation.rematch()) return false;
       at = rotation.cursor();
       origin = ms;
+      learned = false;
+      offshore.clear();
       seats.forEach(clear);
       return true;
     },

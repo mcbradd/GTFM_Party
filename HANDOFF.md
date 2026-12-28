@@ -4,7 +4,7 @@
 
 ## Issue 3 • G29i contest a repeated last-tick spring
 
-Integration on release/studio-unification owns src/games/edition/maker/cpu.ts and tests/unit/studio/makerCpu.test.ts. On a46ea027 the sixth racer wins five of six Quick profiles with the same jump and tick 538 spring. Let a blocked printer spend an available second stamp if the alternate route is still missing. Keep the maker opening, real support, shared access, simultaneous admission and individual scoring.
+Integration on release/studio-unification owns cpu.ts and orders.ts in src/games/edition/maker and their makerCpu and orders tests. On a46ea027 the sixth racer wins five of six Quick profiles with the same jump and tick 538 spring. After a winning offshore purchase, let rival printers spend an available stamp if the alternate route is still missing. Keep the maker opening, real support, shared access, simultaneous admission and individual scoring.
 
 ## Issue 3 • H02b choose a six-player race before joining
 
