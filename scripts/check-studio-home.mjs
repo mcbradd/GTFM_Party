@@ -8,6 +8,9 @@ const browser = await chromium.launch();
 try {
   for (const [width, height] of [
     [1280, 800],
+    [1024, 600],
+    [521, 501],
+    [375, 520],
     [320, 568],
     [568, 320],
     [390, 844],
@@ -33,6 +36,7 @@ try {
     assert.equal(await page.locator("#rotateDevice[open]").count(), 0, "Menu must work upright");
     const room = page.locator("#raceRoom");
     assert.match(await room.innerText(), /Explore/);
+    assert.equal(await room.evaluate((el) => el.scrollTop), 0, "Initial focus hid the title");
     const quickBrief = room.locator(".homeQuick");
     const brief = await quickBrief.innerText();
     for (const rule of [/6 turns/i, /36 s/i, /40 s/i, /CPUs fill/i, /points/i])
@@ -50,14 +54,12 @@ try {
       "Both modes must precede the code field",
     );
     await page.evaluate(() => document.fonts.ready);
-    if (height > 500) {
-      for (const selector of ["#homeSettings", "#devPanel summary", ".homeQuick a", "#soloRace"]) {
-        const box = await room.locator(selector).boundingBox();
-        assert(
-          box && box.y >= 0 && box.y + box.height <= height && box.height >= 44,
-          `${selector} must be available before scrolling at ${width}x${height}`,
-        );
-      }
+    for (const selector of ["#homeSettings", "#devPanel summary", ".homeQuick a", "#soloRace"]) {
+      const box = await room.locator(selector).boundingBox();
+      assert(
+        box && box.y >= 0 && box.y + box.height <= height && box.height >= 44,
+        `${selector} must be available before scrolling at ${width}x${height}`,
+      );
     }
     for (const name of ["Host a match", "Solo", "Demo", "Sandbox", "Join", "Watch", "Settings"]) {
       const control = room.getByRole("button", { name, exact: true });

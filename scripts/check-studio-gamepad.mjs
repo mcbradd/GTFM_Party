@@ -188,8 +188,14 @@ try {
       await sample(p, { axes: [0.11, -0.12], frames: 4 });
       await expect(hostButton(p)).toBeFocused();
       await sample(p, { axes: [0, -0.95], frames: 5 });
+      const quick = p.getByRole("link", { name: "Make & Race", exact: true });
+      await expect(quick).toBeFocused();
+      await sample(p);
+      await press(p, "up");
       await expect(p.locator("#devPanel summary")).toBeFocused();
       await sample(p);
+      await press(p, "down");
+      await expect(quick).toBeFocused();
       await press(p, "down");
       await expect(hostButton(p)).toBeFocused();
       return p;

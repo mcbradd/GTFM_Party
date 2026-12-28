@@ -4,7 +4,7 @@
 
 ## Issue 3 • H02b choose a six-player race before joining
 
-Integration on release/studio-unification owns src/games/edition/raceRoom.ts, src/ui/home.css and scripts/check-studio-home.mjs. On 91099b20 Make & Race follows the unrelated Join field, with no time, CPU or scoring information. Present both playable races before the generic room field. Identify where to enter each six-letter code. Preserve visible one-action Solo, touch, keyboard and invite routing. Each device chooses independently. No changes to shared controls, timing, claims or scoring.
+Integration on release/studio-unification owns src/games/edition/raceRoom.ts, src/ui/home.css, scripts/check-studio-gamepad.mjs and scripts/check-studio-home.mjs. On 91099b20 Make & Race follows the unrelated Join field, with no time, CPU or scoring information. Present both playable races before the generic room field. Identify where to enter each six-letter code. Preserve visible one-action Solo, touch, keyboard and invite routing. Each device chooses independently. No changes to shared controls, timing, claims or scoring.
 
 ## Issue 3 • G29h preserve the maker opening
 
