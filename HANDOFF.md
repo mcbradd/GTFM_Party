@@ -2,6 +2,12 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • G39 • Play across the Estuary
+
+I own feat/estuary-crossing, the room, Orders and field adapter in src/games/edition/atlas, Estuary controls in src/ui, the district tests and six-browser journey. Windows Node 24, ports 5202 and 4202. A shared trip currently ends before all six can race. Keep ordinary route review. Offer the two screened crossings to a full room. Confirm the same opening, let the maker reposition a remaining supply, race six independent inputs and carry the accepted result, positions, exhausted stock and fares into fresh Orders. Keep all unbuilt destinations at the trip review.
+
+Run the new checks first on 8e465204. Verify actual crossings, duplicate or stale commands, unauthorized edits, an intervening landing for every new jump, matched results before returning and a guest changing the vote. Verify the published rooms on the same revision. Revert the trial integration and its checks together. The larger board, multiple prints and additional plates stay unadvertised until playable.
+
 ## Issue 3 • G38e–f • Two returns to Moth Hollow
 
 I own feat/fen-return, the frog pad and wayflower encounters, shared Fen controls, opening receipts, ownership and Orders under src/games/edition/atlas, tests/unit/studio/fen* and scripts/studio/fenScreen.mjs. Windows Node 24, ports 5201 and 4201. After Pin Ferry and Moth Hollow, neither possible second Fen encounter can start. All six riders need a moving route, a safe road and a lasting record of the single operator of each lever and supply. A moving pad can carry a racer. A rider can jump again only from a real landing.
