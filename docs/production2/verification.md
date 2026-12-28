@@ -15,11 +15,21 @@ Run `node scripts/maker-online.mjs` with SITE and RELEASE_SHA. Each client moves
 
 Set CHECK_WALL=1 in a separate run for six unassisted approaches. Compare two walkers, two holds and two repeated presses at the post. Require a return to ground between arcs and six finishes after reversing. The release gate checks intermediate physics ticks in travel.test.ts and ferryWall.test.ts.
 
+## Six-player Estuary return
+
+Run `node --test tests/unit/studio/district.test.ts tests/unit/studio/districtRoom.test.ts` for the input clock, six confirmations, contested supply, incorrect guest edits, an edit immediately followed by Go, duplicate controls and divergent movement with equal scores. Hold and tap checks also cover the shared travel rules.
+
+Run `node scripts/estuary-online.mjs` for travel, defaults, reveal privacy and supply votes. Then run `node scripts/district-online.mjs` with SITE and RELEASE_SHA pinned to the deployed game. Set ALT_SITE and ALT_RELEASE_SHA together to use three clients of each product. Set EVIDENCE to an empty directory for the results, screenshots and public action log. Run again with `DISTRICT_EXIT=host` to close the host during the first results screen and check the confirmed totals on all five guests.
+
+The second test plays six turns between Pin Ferry and Moth Hollow and locks a seventh order. It tests all six confirmations, a guest vote that changes the supply, movement on both roads, a real Pull and persistent ownership on later Fen visits. It records the common public orders, opening receipts, changes and input batches from a test room. The replay reverses order submission, advances one tick at a time and compares every finish, score, digest and next board. Invites, rejoin tokens and private drafts stay out of the log.
+
+This is a two-course trial with one voted supply to position. A full party must opt into each crossing. A disconnected racing group stops on its last agreed scores. Other destinations keep the trip review. These checks do not qualify the remaining courses, full board lengths or a recovery with replacement racers.
+
 ## Moth Hollow field checks
 
 Run `node scripts/studio/panelScreen.mjs` for all three supplies. The screen checks 20 seeds per supply and retains the first bright and shadowed openings. Check the aperture, swarm and carriage at 1, 4, 10 and 60 seconds. Each group of three should catch a different window. A lamp offsets the carriage. Shading it or blocking the light restores the original timing. Remove the swarm, cable or bark to check the effect on actual landings. Replay both windows and the supply route for all six seats. The raft jump requires a recorded landing. The ordinary Post Road must match its complete trace on each opening.
 
-Run `node --test tests/unit/studio/panelPack.test.ts tests/unit/studio/panelReturn.test.ts` for field agreement, refusals, stock, scoring and the first three contests. These tests run the six seats in simulation. The public trip ends at Arrival.
+Run `node --test tests/unit/studio/panelPack.test.ts tests/unit/studio/panelReturn.test.ts` for field agreement, refusals, stock, scoring and the first three contests. These tests run the six seats in simulation.
 
 Run `node scripts/studio/fenScreen.mjs` for the two returning encounters. Each combination of pad or wayflower and Gear, Leaf or Sail checks 20 seeds. Race both selected starts, then replay the early and late approaches as well as the supply crossing. Remove the shower, hopper escape or pad to test the lift. For the bloom, remove the shadow, growth or petal. Neither cut may disturb the Post Road. A held press cannot spend the rinse valve or shutter.
 
@@ -39,7 +49,7 @@ Check all six takeoffs together. On the first approach the early jump reaches th
 
 Leaf needs six metres of spill flow to saturate the live willow and wedge the latch. The log still has to push the fork. With Sail the first grounded pull at the mooring line casts off the punt. Its bow can push the raft even with no log. The gauge must then read zero. No rider can stand on the punt until it launches. A cast into another rider fails without spending the class. After a contested release all six can cross on the same decks. A return trip checks the installed template first, removes spent stock, then seals the exact scene all six must reproduce.
 
-Run `node --test tests/unit/studio/fork.test.ts tests/unit/studio/forkPack.test.ts tests/unit/studio/forkSupply.test.ts tests/unit/studio/forkVote.test.ts` for contested ownership, time and reconstruction boundaries. In an installed field only the simulation may report the observed angle and finish the race. A projected trip can use a C3 fixture. It cannot issue an installed field result. The public Estuary trial still ends at Arrival.
+Run `node --test tests/unit/studio/fork.test.ts tests/unit/studio/forkPack.test.ts tests/unit/studio/forkSupply.test.ts tests/unit/studio/forkVote.test.ts` for contested ownership, time and reconstruction boundaries. In an installed field only the simulation may report the observed angle and finish the race. A projected trip can use a C3 fixture. It cannot issue an installed field result.
 
 ## Single jump regression
 

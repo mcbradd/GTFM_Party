@@ -33,6 +33,7 @@ const paths = [
   [[], [], [], [], ["ECa", "EMa", "EMl"], ["EBl"]],
   [[], [], [], [], [], ["EBd", "EFa", "EFc"]],
 ];
+const exitOnResult = process.env.DISTRICT_EXIT === "host";
 const seats = [];
 const all = (fn) => Promise.all(seats.map(fn));
 const snap = async (step) => all((p, i) => p.screenshot({ path: `${dir}/${step}-${i}.png` }));
@@ -187,22 +188,42 @@ try {
       JSON.stringify(await host.evaluate(() => window.districtTape)),
     );
     console.log(cards[0]);
+    if (exitOnResult) {
+      const totals = cards[0]
+        .split("\n")
+        .map((line, i) => "P" + (i + 1) + " " + line.split("\t")[3])
+        .join(" / ");
+      await host.close();
+      await Promise.all(
+        guests.map((p) =>
+          expect(p.locator('[role="alert"]')).toContainText("Last agreed scores · " + totals, {
+            timeout: 13500,
+          }),
+        ),
+      );
+      assert.deepEqual(errors, []);
+      console.log("Five guests preserved", totals);
+      break;
+    }
   }
-  await all(async (p) => {
-    await expect(p.locator("#estuary")).toHaveAttribute("data-turn", "7", { timeout: 9500 });
-    await expect(p.locator("#lock")).toBeEnabled();
-    await p.waitForTimeout(100);
-    await p.locator("#lock").click();
-  });
-  await all((p) => expect(p.locator("#arrivals tbody tr")).toHaveCount(6, { timeout: 22000 }));
-  assert.deepEqual(errors, []);
-  const tape = await host.evaluate(() => window.districtTape);
-  writeFileSync(dir + "/tape.json", JSON.stringify(tape));
-  const { replayDistrict } = await import("./studio/replayDistrict.mjs");
-  await replayDistrict(tape, journey);
-  console.log("Six crossings and order seven matched", build.sha);
+  if (!exitOnResult) {
+    await all(async (p) => {
+      await expect(p.locator("#estuary")).toHaveAttribute("data-turn", "7", { timeout: 9500 });
+      await expect(p.locator("#lock")).toBeEnabled();
+      await p.waitForTimeout(100);
+      await p.locator("#lock").click();
+    });
+    await all((p) => expect(p.locator("#arrivals tbody tr")).toHaveCount(6, { timeout: 22000 }));
+    assert.deepEqual(errors, []);
+    const tape = await host.evaluate(() => window.districtTape);
+    writeFileSync(dir + "/tape.json", JSON.stringify(tape));
+    const { replayDistrict } = await import("./studio/replayDistrict.mjs");
+    await replayDistrict(tape, journey);
+    console.log("Six crossings and order seven matched", build.sha);
+  }
 } catch (e) {
   await all(async (p, i) => {
+    if (p.isClosed()) return;
     console.error(i, (await p.locator("body").innerText()).slice(0, 220));
     await p.screenshot({ path: `${dir}/fail-${i}.png` });
   });

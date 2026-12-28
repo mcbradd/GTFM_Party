@@ -64,12 +64,12 @@ export function estuaryRoom(adapter: PartyOptions) {
   }
   function fail(message: string) {
     if (closed || (arrived && !eligible)) return;
+    const scores = crossing?.agreed ?? (board.contest > 1 ? board.scores : undefined);
     close();
     view.failure(
       message +
-        (board.contest > 1
-          ? " Last agreed scores · " +
-            board.scores.map((x, i) => "P" + (i + 1) + " " + x).join(" / ")
+        (scores
+          ? " Last agreed scores · " + scores.map((x, i) => "P" + (i + 1) + " " + x).join(" / ")
           : ""),
     );
   }

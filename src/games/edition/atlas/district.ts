@@ -366,5 +366,11 @@ export function district(ride: Ride, room: Room) {
     }
   }, 16);
   invite();
-  return { receive, close };
+  return {
+    receive,
+    close,
+    get agreed() {
+      return phase === "result" ? verdict?.scores.slice() : undefined;
+    },
+  };
 }
