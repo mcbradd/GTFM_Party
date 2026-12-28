@@ -4074,7 +4074,7 @@ export function river(
       if (r.cargo) {
         notices.push("P" + (i + 1) + " dropped " + r.cargo.item.name);
         releaseCargo(r);
-      } else if (r.nearby) {
+      } else if (r.nearby && permitted(r.nearby, r)) {
         const list = requests.get(r.nearby) ?? [];
         list.push({ seat: i, distance: reachDistance(r.nearby, r.shape, r.body) });
         requests.set(r.nearby, list);
@@ -6102,7 +6102,10 @@ export function river(
     for (const [seat, r] of racers.entries()) {
       r.nearby = findTargets(
         r,
-        r.finished || r.cargo || r.mode ? [] : carryables(seat, availableCargo),
+        // Keep the shared numbering stable while reserving loose ends for their operator.
+        r.finished || r.cargo || r.mode
+          ? []
+          : carryables(seat, availableCargo).filter((item) => permitted(item, r)),
         r.cargoOptions,
         r.chosenCargo,
       );
