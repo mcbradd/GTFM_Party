@@ -389,3 +389,58 @@ test("G29c a second look requires witnessed placement, a rival and a free stamp"
     run.dispose();
   }
 });
+
+test("G29d jumping early cannot force all six onto the road by vetoing the first prints", async () => {
+  for (const mark of [44, 44.5]) {
+    for (const maker of seats) {
+      const run = await ferryRun(
+        stage,
+        { maker, edits: [], revision: 0, closed: true, pending: false },
+        maker,
+      );
+      const drivers = seats.map(cpuRunner);
+      const styles = seats.map((i) => cpuStyle(0, 1, maker, i));
+      const refused = new Set<number>();
+      const paid = new Set<number>();
+      const requests = seats.map(() => 0);
+      try {
+        for (let frame = 0; frame < 2200; frame++) {
+          const s = run.read();
+          if (s.closed) break;
+          const r = s.riders[maker];
+          const moves = seats.map((i) =>
+            i === maker
+              ? {
+                  input: s.remaining
+                    ? neutral
+                    : { ...ferryRoute(r, false), jump: r.y >= 24 && r.x >= mark && r.x < 49.5 },
+                  action: undefined,
+                }
+              : drivers[i](i, s, styles[i], maker),
+          );
+          for (const i of mark === 44 ? seats : seats.toReversed()) {
+            const action = moves[i].action;
+            if (!action) continue;
+            requests[i]++;
+            assert.equal(run.request(i, frame + 1, action), "pending");
+          }
+          const result = await run.step(moves.map((m) => m.input));
+          for (const a of result.refused) refused.add(a.seat);
+          for (const a of result.accepted) paid.add(a.seat);
+        }
+        const end = run.read();
+        assert(end.finished.every(Boolean));
+        assert.equal(end.seats[maker].spent, 0);
+        assert(refused.size > 0);
+        assert(requests.every((n) => n <= 2));
+        const ticks = end.receipt!.ticks;
+        assert(
+          [...paid].some((i) => refused.has(i) && end.seats[i].spent === 1 && ticks[i]! < ticks[maker]!),
+          JSON.stringify({ maker, mark, ticks, requests, paid: [...paid] }),
+        );
+      } finally {
+        run.dispose();
+      }
+    }
+  }
+});

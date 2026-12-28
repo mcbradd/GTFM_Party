@@ -2,6 +2,10 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • G29d early jump denying every Run print
+
+Integration on release/studio-unification owns src/games/edition/maker/cpu.ts and tests/unit/studio/makerCpu.test.ts. At d4160ebf a maker jumping at 44 or 44.5 instead of 46.45 can deny every shortcut and force six equal finishes on every turn. Keep the protective refusals. A rival whose own approach print failed may take a fresh run-up once after the pack passes. Test both marks in all six rotations with reversed request orders, actual paid launches, finish ticks and unchanged maker costs. No private draft access or changes to controls, camera, physics, accounting or admission.
+
 ## Issue 3 • J13 fast landings on one-way planks
 
 Integration on release/studio-unification owns src/games/edition/river.ts, tests/unit/river.test.ts and scripts/check-studio-single-jump.mjs. At 70d8222d the unchanged bridge replay sometimes lost contact after a fast descent. Check the actual first crossing at 120 Hz. Keep the decision per racer on shared objects. Require approach from above, allow explicit drop and passage from below, preserve the existing foot test and never add a vertical step or another launch. Verify the same bridge controls and all six seats on the release path.
