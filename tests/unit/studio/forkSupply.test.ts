@@ -88,3 +88,38 @@ test("G38b5 one grounded winner per supply, real deck contacts and no reuse on t
     }
   }
 });
+
+test("G38b5 a jump from the returning raft cannot board the punt before the line is released", async () => {
+  for (const seed of [0, 1]) {
+    const plan = await forkPlan(seed, "S");
+    const run = await forkRun(plan, 3, null);
+    try {
+      let s = run.read();
+      const passed = new Set<number>();
+      while (!s.closed) {
+        s = run.step(
+          s.riders.map((r, i) => {
+            const wait = seed === 1 && r.x >= 46 && s.tick < 800;
+            const ride =
+              r.support?.id === raft.id && r.x - s.water.raftX >= 1.7 && s.water.raftX < 60.9;
+            if (r.x > 67.5) passed.add(i);
+            return {
+              axis: wait || ride ? 0 : ferryRoute(r, false).axis,
+              jump:
+                (r.y >= 24 && r.x >= 49.45 && r.x < 54) ||
+                (r.y > 24 && r.x > 62.9 + 0.29 * i && r.x < 71),
+              pull: false,
+            };
+          }),
+        );
+        for (const r of s.riders) assert.notEqual(r.support?.id, 9, "unreleased hull gave support");
+      }
+      assert.equal(passed.size, 6);
+      assert.equal(s.owner, null);
+      assert(!s.water.launched);
+      assert(s.ticks.every((t) => t !== null));
+    } finally {
+      run.dispose();
+    }
+  }
+});
