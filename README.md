@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+618.1** · [b677697](https://github.com/mcbradd/GTFM_Party/commit/b6776978d125ce875efa22b9158e801a74243d6b) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52270961625) · Built 2026-12-28T09:58:42.777Z
+Verified **v0.1.2+619.1** · [776e460](https://github.com/mcbradd/GTFM_Party/commit/776e4609746201e67427a9342763f0ac93bc4715) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52276541429) · Built 2026-12-28T10:33:03.409Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-28 | [776e460](https://github.com/mcbradd/GTFM_Party/commit/776e4609746201e67427a9342763f0ac93bc4715) | Keep a physical route after all available flights burn out and carry the host-transfer trial through six fresh drafts (&#35;3 R06) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [06b9b5d](https://github.com/mcbradd/GTFM_Party/commit/06b9b5de8072695dbc193a63ad81351f1c1e6653) | Keep shared Race classes spent through six courses and reserve fresh routes for every seat (&#35;3 R06) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [b677697](https://github.com/mcbradd/GTFM_Party/commit/b6776978d125ce875efa22b9158e801a74243d6b) | Keep both race choices, jump guidance and shared item rules in the opening view (&#35;3 H02) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [3592f65](https://github.com/mcbradd/GTFM_Party/commit/3592f65624b563f2c9ac7aa693f2cfc046f7ca0d) | Apply stable formatting to the rival placement rehearsal (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [f932994](https://github.com/mcbradd/GTFM_Party/commit/f9329949ebff58bd45ff51c585682e22911c66ea) | Keep the spent print inspectable without restoring it to the course (&#35;3 G25) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-28 | [a1c35b5](https://github.com/mcbradd/GTFM_Party/commit/a1c35b53e20ddbd485e9594699bebef53c24b77b) | Show unused tools, verify rival activations across the rotation and preserve steering (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-28 | [92b7e6f](https://github.com/mcbradd/GTFM_Party/commit/92b7e6f7f2691ad28c6c337a8371efc1461688c7) | Keep six maker turns playable with distinct one-use tools and shared first-contact resolution (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
