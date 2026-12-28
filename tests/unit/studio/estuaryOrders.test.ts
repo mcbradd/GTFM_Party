@@ -219,89 +219,134 @@ test("G35 independent tally across 83,106 endpoint, sender, mark and priority pa
   assert.equal(cases, 83106);
 });
 
-test("G32–35 Quill can reach Great Wheel only with the prior Switch setting, and prior Dispatch breaks a tie",async()=>{
- async function play(throwSwitch:boolean,mail:boolean){
-  let b=openingBoard();
-  const ends=[
-    ["ECa","EFa","ETd","ESa","EYw","EBb"],
-    ["ECa","EFl","ETs","ESs","EYw","EBb"],
-    ["ECa","EFa","ETp","ESa","EYw","EBb"]
-  ];
-  for(const [n,row] of ends.entries()){
-   const d=await open(b);
-   for(const seat of chairs.toReversed()){
-    const from=b.positions[seat],target=row[seat];
-    const offer:Offer=n===1&&seat===3&&throwSwitch?{kind:"Switch",exit:"EMa"}:n===2&&seat===2&&mail?{kind:"Dispatch",district:"M",mark:"G"}:null;
-    const request=packet(d,seat,from===target?[from]:[from,target],offer);
-    assert.equal(d.lock(seat,request,500).reason,"sealed");
-   }
-   const a=d.reveal(500);assert(a);
-   const verdict=d.finish([10,20,30,null,40,50]);assert(verdict.next);
-   b=verdict.next;
-   assert.equal(b.fares[3],1);
-   assert.equal(b.previous,["C","F","T"][n]);
+test("G32–35 Quill can reach Great Wheel only with the prior Switch setting, and prior Dispatch breaks a tie", async () => {
+  async function play(throwSwitch: boolean, mail: boolean) {
+    let b = openingBoard();
+    const ends = [
+      ["ECa", "EFa", "ETd", "ESa", "EYw", "EBb"],
+      ["ECa", "EFl", "ETs", "ESs", "EYw", "EBb"],
+      ["ECa", "EFa", "ETp", "ESa", "EYw", "EBb"],
+    ];
+    for (const [n, row] of ends.entries()) {
+      const d = await open(b);
+      for (const seat of chairs.toReversed()) {
+        const from = b.positions[seat],
+          target = row[seat];
+        const offer: Offer =
+          n === 1 && seat === 3 && throwSwitch
+            ? { kind: "Switch", exit: "EMa" }
+            : n === 2 && seat === 2 && mail
+              ? { kind: "Dispatch", district: "M", mark: "G" }
+              : null;
+        const request = packet(d, seat, from === target ? [from] : [from, target], offer);
+        assert.equal(d.lock(seat, request, 500).reason, "sealed");
+      }
+      const a = d.reveal(500);
+      assert(a);
+      const verdict = d.finish([10, 20, 30, null, 40, 50]);
+      assert(verdict.next);
+      b = verdict.next;
+      assert.equal(b.fares[3], 1);
+      assert.equal(b.previous, ["C", "F", "T"][n]);
+    }
+    const fourth = await open(b);
+    assert.equal(fourth.desk.maker, 3);
+    assert.equal(fourth.desk.tide, "high");
+    const take = ["ESa", "EMa", "EMl"];
+    if (!throwSwitch) {
+      assert(!fourth.desk.choices(3).some((q) => q.endpoint === "EMl"));
+      const approach = fourth.desk.quote(3, ["ESa", "ESs", "ECs", "ECa", "EMa"]);
+      assert(approach);
+      assert.deepEqual(
+        approach.passes.map((p) => p.district),
+        ["S", "C"],
+      );
+      return;
+    }
+    for (const seat of chairs) {
+      const req = packet(fourth, seat, seat === 3 ? take : [b.positions[seat]]);
+      assert.equal(fourth.lock(seat, req, 500).reason, "sealed");
+    }
+    const a = fourth.reveal(500);
+    assert(a);
+    assert.deepEqual(a.orders[3].purse, [1, 0, 0]);
+    assert.equal(a.landing.plate, "M1");
+    assert.deepEqual(a.supply.totals, { G: mail ? 4 : 2, L: 2, S: 2 });
+    assert.equal(a.supply.winner, mail ? "G" : "L");
+    assert(!a.cargo.M);
+    assert.equal(fourth.finish([null, null, null, 2399, null, null]).next?.cameFrom[3], "ESa");
   }
-  const fourth=await open(b);
-  assert.equal(fourth.desk.maker,3);
-  assert.equal(fourth.desk.tide,"high");
-  const take=["ESa","EMa","EMl"];
-  if(!throwSwitch){
-    assert(!fourth.desk.choices(3).some(q=>q.endpoint==="EMl"));
-    const approach=fourth.desk.quote(3,["ESa","ESs","ECs","ECa","EMa"]);
-    assert(approach);assert.deepEqual(approach.passes.map(p=>p.district),["S","C"]);
-    return;
-  }
-  for(const seat of chairs){
-    const req=packet(fourth,seat,seat===3?take:[b.positions[seat]]);
-    assert.equal(fourth.lock(seat,req,500).reason,"sealed");
-  }
-  const a=fourth.reveal(500);assert(a);
-  assert.deepEqual(a.orders[3].purse,[1,0,0]);
-  assert.equal(a.landing.plate,"M1");
-  assert.deepEqual(a.supply.totals,{G:mail?4:2,L:2,S:2});
-  assert.equal(a.supply.winner,mail?"G":"L");
-  assert(!a.cargo.M);
-  assert.equal(fourth.finish([null,null,null,2399,null,null]).next?.cameFrom[3],"ESa");
- }
- await play(true,true);await play(true,false);await play(false,true);
+  await play(true, true);
+  await play(true, false);
+  await play(false, true);
 });
 
-test("G34 every seat can win a Workshop against five rivals, the next visit consumes the old one before a replacement",async()=>{
- for(const lead of chairs){
-   const b=openingBoard(12,(lead+1)%6);
-   b.positions.fill("EMl");
-   const d=await openOrders(b,scope,(district,seat,receiver,recipe)=>district==="M"&&receiver===1&&recipe===seat+1);
-   for(const seat of chairs.toReversed()){
-    const request=packet(d,seat,["EMl","EMw"],{kind:"Workshop",receiver:1,recipe:seat+1});
-    assert.equal(d.lock(seat,request,500).reason,"sealed");
-   }
-   const a=d.reveal(500);assert(a);
-   assert.equal(a.workshops.M.seat,lead);
-   assert.equal(a.orders.filter(o=>o.won===false).length,5);
-   const {next}=d.finish(chairs.map(()=>null));assert(next);
-   assert.deepEqual(a.workshops,next.workshops);
-   // A later legal landing uses the waiting item even with a new bid on that trip.
-   next.previous="B";next.positions.fill("EMl");
-   const later=await openOrders(next,scope,()=>true);
-   for(const seat of chairs){
-     assert.equal(later.lock(seat,packet(later,seat,["EMl","EMw"],{kind:"Workshop",receiver:2,recipe:9}),500).reason,"sealed");
-   }
-   const r=later.reveal(500);assert(r);
-   assert.deepEqual(r.consumed,a.workshops.M);
-   assert.equal(r.workshops.M.recipe,9);
- }
+test("G34 every seat can win a Workshop against five rivals, the next visit consumes the old one before a replacement", async () => {
+  for (const lead of chairs) {
+    const b = openingBoard(12, (lead + 1) % 6);
+    b.positions.fill("EMl");
+    const d = await openOrders(
+      b,
+      scope,
+      (district, seat, receiver, recipe) =>
+        district === "M" && receiver === 1 && recipe === seat + 1,
+    );
+    for (const seat of chairs.toReversed()) {
+      const request = packet(d, seat, ["EMl", "EMw"], {
+        kind: "Workshop",
+        receiver: 1,
+        recipe: seat + 1,
+      });
+      assert.equal(d.lock(seat, request, 500).reason, "sealed");
+    }
+    const a = d.reveal(500);
+    assert(a);
+    assert.equal(a.workshops.M.seat, lead);
+    assert.equal(a.orders.filter((o) => o.won === false).length, 5);
+    const { next } = d.finish(chairs.map(() => null));
+    assert(next);
+    assert.deepEqual(a.workshops, next.workshops);
+    // A later legal landing uses the waiting item even with a new bid on that trip.
+    next.previous = "B";
+    next.positions.fill("EMl");
+    const later = await openOrders(next, scope, () => true);
+    for (const seat of chairs) {
+      assert.equal(
+        later.lock(
+          seat,
+          packet(later, seat, ["EMl", "EMw"], { kind: "Workshop", receiver: 2, recipe: 9 }),
+          500,
+        ).reason,
+        "sealed",
+      );
+    }
+    const r = later.reveal(500);
+    assert(r);
+    assert.deepEqual(r.consumed, a.workshops.M);
+    assert.equal(r.workshops.M.recipe, 9);
+  }
 });
 
-test("G33 all finish masks settle income only once and the last verdict cannot open more Orders",async()=>{
- const b=openingBoard(24);b.contest=24;
- for(let mask=0;mask<64;mask++){
-  const d=await open(b);
-  const a=d.reveal(15700);assert(a);
-  const ticks=chairs.map(i=>mask&(1<<i)?2399:null);
-  const v=d.finish(ticks);
-  assert.equal(v.next,null);
-  assert.deepEqual(v.fares,a.orders.map((o,i)=>o.purse[2]+Number(ticks[i]!==null)));
-  assert.deepEqual(v.points,ticks.map((t,i)=>t===null?(i===5?-5:0):ticks.filter(x=>x===null).length+Number(i===5)));
-  assert.deepEqual(d.finish(ticks),v);
- }
+test("G33 all finish masks settle income only once and the last verdict cannot open more Orders", async () => {
+  const b = openingBoard(24);
+  b.contest = 24;
+  for (let mask = 0; mask < 64; mask++) {
+    const d = await open(b);
+    const a = d.reveal(15700);
+    assert(a);
+    const ticks = chairs.map((i) => (mask & (1 << i) ? 2399 : null));
+    const v = d.finish(ticks);
+    assert.equal(v.next, null);
+    assert.deepEqual(
+      v.fares,
+      a.orders.map((o, i) => o.purse[2] + Number(ticks[i] !== null)),
+    );
+    assert.deepEqual(
+      v.points,
+      ticks.map((t, i) =>
+        t === null ? (i === 5 ? -5 : 0) : ticks.filter((x) => x === null).length + Number(i === 5),
+      ),
+    );
+    assert.deepEqual(d.finish(ticks), v);
+  }
 });

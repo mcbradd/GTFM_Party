@@ -26,6 +26,7 @@ export type Board = {
   personal: (string | null)[];
   visited: string[];
   cargo: Record<string, Shipment>;
+  workshops: Record<string, { seat: number; receiver: number; recipe: number }>;
 };
 export function openingBoard(length: Length = 12, rematch = 0): Board {
   if (
@@ -48,6 +49,7 @@ export function openingBoard(length: Length = 12, rematch = 0): Board {
     previous: null,
     visited: [],
     cargo: {},
+    workshops: {},
   };
 }
 type Leg = Lane & { direction: 0 | 1 };
@@ -96,6 +98,15 @@ function valid(snapshot: Board) {
     Object.entries(flags).every(([d, owner]) => district(d) && chairs.includes(owner)) &&
     Object.entries(cargo).every(
       ([d, c]) => district(d) && chairs.includes(c.seat) && ["G", "L", "S"].includes(c.mark),
+    ) &&
+    Object.entries(snapshot.workshops).every(
+      ([d, w]) =>
+        district(d) &&
+        chairs.includes(w.seat) &&
+        [1, 2, 3].includes(w.receiver) &&
+        Number.isInteger(w.recipe) &&
+        w.recipe > 0 &&
+        w.recipe <= 0xffffffff,
     ) &&
     Array.isArray(visited) &&
     visited.every((p) => typeof p === "string" && /^[MOBTCFYS][1-6]$/.test(p))
