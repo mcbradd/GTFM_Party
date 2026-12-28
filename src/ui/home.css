@@ -354,7 +354,7 @@ html[data-high-contrast] #raceRoom.home {
   border-radius: 7px;
   overflow: hidden;
   margin: 0.45em auto 0.65em;
-  max-width: 46em;
+  max-width: min(46em, 85dvh);
   pointer-events: none;
 }
 @media (max-height: 700px) {
@@ -375,13 +375,24 @@ html[data-high-contrast] #raceRoom.home {
     /* Leave space for the full bridge caption, including reduced motion. */
     max-width: max(248px, 12em);
   }
-  /* Keep both modes above the fold when the host button receives focus. */
+  /* Keep both modes visible on short screens. */
   #raceRoom.home .raceChoices {
     display: flex;
     flex-direction: column;
   }
   #raceRoom.home .raceChoices p {
     order: 1;
+  }
+}
+@media (max-width: 359px) and (max-height: 540px) {
+  #raceRoom.home {
+    padding-block: 8px;
+  }
+  #raceRoom.home h2 {
+    font-size: 30px;
+  }
+  #raceRoom.home .raceCover {
+    margin-block: 0.2em;
   }
 }
 #raceRoom.home .raceCover canvas {

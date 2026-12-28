@@ -37,7 +37,6 @@ export function prepareHome(room: HTMLDialogElement) {
     heading.before(head);
     head.append(heading, tools);
   }
-  room.querySelector("form button")?.setAttribute("autofocus", "");
   if (temporary) {
     const notice = document.createElement("p");
     notice.textContent = temporaryNotice;

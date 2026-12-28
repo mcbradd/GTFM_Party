@@ -202,6 +202,11 @@ export function raceRoom(
   const panel = devPanel(dialog, connection);
   prepareHome(dialog);
   dialog.showModal();
+  // Keep the first mode visible. At large text sizes leave focus on Settings
+  // if the Host button would scroll the heading out of the dialog.
+  const hostButton = form.querySelector("button")!;
+  if (hostButton.getBoundingClientRect().bottom <= dialog.getBoundingClientRect().bottom)
+    hostButton.focus({ preventScroll: true });
   if (query.has("dev")) panel.show();
   const lobbyUrl = portraitTest ? "?portrait&online" : "?online";
   retry.href = lobbyUrl;
@@ -1463,7 +1468,7 @@ export function raceRoom(
         }, 1500);
     });
   }
-  form.querySelector("button")!.onclick = () => {
+  hostButton.onclick = () => {
     const code = Array.from(crypto.getRandomValues(new Uint8Array(6)), (n) =>
       String.fromCharCode(65 + (n % 26)),
     ).join("");
