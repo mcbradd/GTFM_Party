@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chairs } from "../../../src/games/edition/atlas/estuary.ts";
-import { forkChannel, forkPlan } from "../../../src/games/edition/atlas/fork.ts";
+import { forkChannel, forkPlan, punt } from "../../../src/games/edition/atlas/fork.ts";
 import { forkRun, raft } from "../../../src/games/edition/atlas/forkRun.ts";
 import { ferryRoute } from "../../../src/games/edition/maker/opening.ts";
 
@@ -121,5 +121,46 @@ test("G38b5 a jump from the returning raft cannot board the punt before the line
     } finally {
       run.dispose();
     }
+  }
+});
+
+test("G38b5 a late cast cannot place a solid inside a rival or spend the supply on a rejected pull", async () => {
+  const plan = await forkPlan(0, "S");
+  const run = await forkRun(plan, 0, null);
+  try {
+    let s = run.read();
+    let blocked = false,
+      previous = false;
+    while (s.tick < 950 && !s.water.launched) {
+      const near = s.riders.some(
+        (r) => Math.abs(r.x - punt.dock) < punt.width / 2 && Math.abs(r.y - punt.y) < 0.7,
+      );
+      const pull = (!blocked && near) || (blocked && !previous && s.tick > 820);
+      const wasBlocked = blocked;
+      s = run.step(
+        s.riders.map((r, i) => {
+          if (!i) return { axis: r.x < plan.socketX - 0.45 ? 1 : 0, jump: false, pull };
+          const ride =
+            r.support?.id === raft.id && r.x - s.water.raftX >= 1.7 && s.water.raftX < 60.9;
+          return {
+            axis: ride ? 0 : ferryRoute(r, false).axis,
+            jump:
+              (r.y >= 24 && r.x >= 49.45 && r.x < 54) ||
+              (r.y > 24 && r.x > 62.9 + 0.29 * i && r.x < 71),
+          };
+        }),
+      );
+      if (!wasBlocked && pull) {
+        assert(Math.abs(s.riders[0].x - plan.socketX) <= 0.55);
+        assert.equal(s.owner, null, "cast into a rival");
+        blocked = true;
+      }
+      previous = pull;
+    }
+    assert(blocked);
+    assert(s.water.launched);
+    assert.equal(s.owner, 0);
+  } finally {
+    run.dispose();
   }
 });
