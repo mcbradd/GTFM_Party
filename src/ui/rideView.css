@@ -77,6 +77,9 @@
   height: clamp(128px, 32vh, 365px);
 }
 #estuary .ridePrep {
+  border: 0;
+  min-width: 0;
+  margin: 0;
   text-align: center;
   padding: 14px;
 }

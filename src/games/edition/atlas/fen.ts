@@ -1,7 +1,16 @@
 import { dt } from "../matter/solver.ts";
 import { crossing, floating, rising } from "./crossing.ts";
 import { validOwner } from "./estuary.ts";
-import { fenLight, hollow, hollowExit, move, occupiesReed, type PanelPlan, reed } from "./panel.ts";
+import {
+  fenLight,
+  hasReed,
+  hollow,
+  hollowExit,
+  move,
+  occupiesReed,
+  type PanelPlan,
+  reed,
+} from "./panel.ts";
 
 export const pad = Object.freeze({ id: 11, x: 49.5, width: 4.6, height: 0.4 });
 export const petal = Object.freeze({ id: 12, y: 24.75, width: 4.9, height: 0.5 });
@@ -179,7 +188,7 @@ export async function bloomRun(
     const cast = winner !== null && !(plan.kit === "S" && blocked((r) => occupiesReed(r, s.reedX)));
     const next = channel.step(grip(shutterX), cast);
     const decks = remove.petal === false ? [] : [floating(petal, s.petalX, next.petalX)];
-    if (plan.kit === "S" && next.launched) decks.push(floating(reed, s.reedX, next.reedX));
+    if (hasReed(plan.kit, next.launched)) decks.push(floating(reed, s.reedX, next.reedX));
     return { next, decks, owner: cast ? winner : null };
   });
 }

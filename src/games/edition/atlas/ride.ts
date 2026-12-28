@@ -112,6 +112,7 @@ export function rideStream(start: number) {
   const changes = chairs.map(() => new Map<number, number>());
   let next = 0;
   return {
+    cutoff: window.cutoff,
     sample: window.sample,
     accept(seat: number, tick: number, code: number, now: number) {
       if (

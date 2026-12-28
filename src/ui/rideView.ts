@@ -3,12 +3,13 @@ import { chairs } from "../games/edition/atlas/estuary.ts";
 import { pad, petal, rinseX, shutterX } from "../games/edition/atlas/fen.ts";
 import { punt, raft } from "../games/edition/atlas/fork.ts";
 import { supplyStops } from "../games/edition/atlas/orders.ts";
-import { bark, lampX, reed, shadeX } from "../games/edition/atlas/panel.ts";
+import { bark, hasReed, lampX, reed, shadeX } from "../games/edition/atlas/panel.ts";
 import { encode, type Frame, type Ride } from "../games/edition/atlas/ride.ts";
 import { rackX } from "../games/edition/atlas/spill.ts";
 import { pegX, pinX } from "../games/edition/atlas/wheel.ts";
 import { gamepads } from "../games/edition/controller.ts";
 import { type FerryView, paintFerry } from "../games/edition/maker/paint.ts";
+import { rideButton } from "./input/rideButtons.ts";
 import { preferences } from "./settings/store.ts";
 import "./rideView.css";
 
@@ -34,7 +35,7 @@ const road = (fen: boolean) =>
     ? "Left · right on the middle deck · left to finish"
     : "Right · left on the middle deck · right to finish";
 
-function moving(f: Frame) {
+function moving(r: Ride, f: Frame) {
   if ("water" in f) {
     const w = f.water;
     return [
@@ -45,7 +46,7 @@ function moving(f: Frame) {
   const s = f.state;
   if ("padY" in s) return [{ ...pad, y: s.padY }];
   const deck = "panelX" in s ? { ...bark, x: s.panelX } : { ...petal, x: s.petalX };
-  return s.launched ? [deck, { ...reed, x: s.reedX }] : [deck];
+  return hasReed(r.kit, s.launched) ? [deck, { ...reed, x: s.reedX }] : [deck];
 }
 type Handle = [number, number, string, number | null];
 function handles(r: Ride, f?: Frame): Handle[] {
@@ -147,7 +148,19 @@ function controls(root: HTMLElement, signal: AbortSignal) {
   };
   const held = (action: string) =>
     [...keys].some((k) => bindings[k] === action) || [...touch.values()].includes(action);
+  const jump = rideButton(),
+    pull = rideButton();
+  let padJump = false,
+    padPull = false;
+  const edges = () => {
+    jump.change(held("jump") || padJump);
+    pull.change(held("pull") || padPull);
+  };
   const clear = () => {
+    jump.clear();
+    pull.clear();
+    padJump = false;
+    padPull = false;
     keys.clear();
     touch.clear();
   };
@@ -172,6 +185,7 @@ function controls(root: HTMLElement, signal: AbortSignal) {
         e.preventDefault();
         if (kind === "keyup") keys.delete(e.code);
         else if (!e.repeat) keys.add(e.code);
+        edges();
       },
       { signal },
     );
@@ -182,11 +196,19 @@ function controls(root: HTMLElement, signal: AbortSignal) {
         e.preventDefault();
         btn.setPointerCapture(e.pointerId);
         touch.set(e.pointerId, btn.dataset.ride ?? "");
+        edges();
       },
       { signal },
     );
     for (const event of ["pointerup", "pointercancel", "lostpointercapture"] as const)
-      btn.addEventListener(event, (e) => touch.delete(e.pointerId), { signal });
+      btn.addEventListener(
+        event,
+        (e) => {
+          touch.delete(e.pointerId);
+          edges();
+        },
+        { signal },
+      );
   }
   let armed = false;
   return () => {
@@ -200,10 +222,13 @@ function controls(root: HTMLElement, signal: AbortSignal) {
     if (!down(0) && !down(2)) armed = true;
     const left = held("left") || down(14) || (pad?.axes[0] ?? 0) < -0.35;
     const right = held("right") || down(15) || (pad?.axes[0] ?? 0) > 0.35;
+    padJump = armed && down(0);
+    padPull = armed && down(2);
+    edges();
     return encode({
       axis: Number(right) - Number(left),
-      jump: held("jump") || (armed && down(0)),
-      pull: held("pull") || (armed && down(2)),
+      jump: jump.sample(),
+      pull: pull.sample(),
     });
   };
 }
@@ -224,7 +249,7 @@ export function rideView(root: HTMLElement, seat: number, time: () => number): R
     const canvas = get<HTMLCanvasElement>("rideCanvas");
     if (!canvas.clientWidth || !canvas.clientHeight) return;
     const base = ride.stage;
-    const stage = frame ? { ...base, decks: [...base.decks, ...moving(frame)] } : base;
+    const stage = frame ? { ...base, decks: [...base.decks, ...moving(ride, frame)] } : base;
     paintFerry(canvas, {
       stage,
       local: seat,
@@ -284,7 +309,7 @@ export function rideView(root: HTMLElement, seat: number, time: () => number): R
       const canMove = r.owner === null && seat === r.maker;
       trip.innerHTML = `<div class="rideBar"><strong>${names[r.key]} · ${player(seat)}</strong><span id="rideTime">36s</span></div>
     <canvas id="rideCanvas" aria-label="Route preview"></canvas>
-    <section class="ridePrep">
+    <fieldset disabled id="supplyControls" class="ridePrep">
     <strong id="rackPosition"></strong>
     <p>${hints[r.key]} ${canMove ? "Move the supply along the deck or keep it here." : player(r.maker) + " starts the race."}</p>
     ${
@@ -298,7 +323,7 @@ export function rideView(root: HTMLElement, seat: number, time: () => number): R
     }
     <p><b>Post Road</b> · ${road(r.fen)}.</p>
     <p>Arrow keys to run · Space to jump · E to pull. First pull spends the item for everyone.</p>
-    ${r.maker === seat ? '<button id="rideGo">Go</button>' : ""}</section>`;
+    ${r.maker === seat ? '<button id="rideGo">Go</button>' : ""}</fieldset>`;
       for (const btn of root.querySelectorAll<HTMLButtonElement>("[data-position]"))
         btn.onclick = () => edit(Number(btn.dataset.position));
       if (canMove) get("backEdit").onclick = () => edit(null);
@@ -306,8 +331,13 @@ export function rideView(root: HTMLElement, seat: number, time: () => number): R
       watch();
       update();
     },
-    clock(n) {
-      get("rideTime").textContent = n + "s";
+    clock(n, active, pending) {
+      const field = get<HTMLFieldSetElement>("supplyControls");
+      if (field.disabled === active) field.disabled = !active;
+      const choices = field.querySelector<HTMLElement>(".rideOptions");
+      if (choices) choices.inert = !!pending;
+      const label = pending ? "Sending…" : active ? n + "s" : "Ready";
+      if (get("rideTime").textContent !== label) get("rideTime").textContent = label;
     },
     update,
     count(f, at) {
@@ -335,7 +365,12 @@ export function rideView(root: HTMLElement, seat: number, time: () => number): R
         clock = get("rideTime");
       clock.textContent = f.closed ? "Checking…" : Math.ceil((2400 - f.tick) / 60) + "s";
       const point = handles(ride, f).find(
-        ([x, y]) => Math.abs(me.x - x) <= 0.55 && Math.abs(me.y - y - 0.615) < 0.08,
+        // The visible frame is behind the input tick by the transit window.
+        // Cue the approach. Only feet inside the actual grip can pull.
+        ([x, y]) =>
+          me.support &&
+          Math.abs(me.x + me.vx * 0.24 - x) <= 0.55 &&
+          Math.abs(me.y - y - 0.615) < 0.08,
       );
       const owner = f.owner;
       const direction = ride.fen

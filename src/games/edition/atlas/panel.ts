@@ -72,6 +72,9 @@ export function fenLight(plan: PanelPlan, tick: number) {
   const edge = pool + (bright ? 1 : -1) * 4 * (Math.abs(sweep - 1) - 0.5);
   return { edge, lit: edge > pool };
 }
+export function hasReed(kit: Mark, launched: boolean) {
+  return kit === "S" && launched;
+}
 export function occupiesReed(r: Rider, x: number) {
   return (
     Math.abs(r.x - x) <= reed.width / 2 + 0.42 && Math.abs(r.y - reed.y) <= reed.height / 2 + 0.7
@@ -166,7 +169,7 @@ export async function panelRun(
     const cast = winner !== null && !(plan.kit === "S" && blocked((r) => occupiesReed(r, s.reedX)));
     const next = machine.step(grip(lampX), s.lamp ? grip(shadeX) : null, cast);
     const decks = isolation.panel === false ? [] : [floating(bark, s.panelX, next.panelX)];
-    if (plan.kit === "S" && next.launched) decks.push(floating(reed, s.reedX, next.reedX));
+    if (hasReed(plan.kit, next.launched)) decks.push(floating(reed, s.reedX, next.reedX));
     return { next, decks, owner: cast ? winner : null };
   });
 }

@@ -49,6 +49,23 @@ try {
     }),
   );
   const [host, ...guests] = pages;
+  // Observe a single public broadcast stream. Never retain invitation
+  // codes, rejoin credentials, private drafts or peer identifiers.
+  await host.addInitScript(() => {
+    window.districtTape = [];
+    const send = RTCDataChannel.prototype.send;
+    let first;
+    RTCDataChannel.prototype.send = function (bytes) {
+      const pkt = JSON.parse(typeof bytes === "string" ? bytes : new TextDecoder().decode(bytes));
+      if (pkt[0] === "offer" && !first) {
+        first = this;
+        window.districtTape.push(["origin", pkt[5], pkt[6]]);
+      }
+      if (this === first && pkt[0] === "data" && ["open", "reveal", "cross"].includes(pkt[1][0]))
+        window.districtTape.push(pkt[1]);
+      return send.call(this, bytes);
+    };
+  });
   await host.goto(new URL("?estuary", site).href);
   await host.locator("#pace").selectOption("Express");
   await host.locator("#host").click();
@@ -76,7 +93,9 @@ try {
       maker = seats[t];
     console.log("Orders", t + 1);
     await all(async (p, i) => {
-      await expect(p.locator("#estuary")).toHaveAttribute("data-turn", String(t + 1));
+      await expect(p.locator("#estuary")).toHaveAttribute("data-turn", String(t + 1), {
+        timeout: 9500,
+      });
       await expect(p.locator("#lock")).toBeEnabled();
       if (!orders[i].length) await p.locator("#hold").click();
       for (const to of orders[i]) await p.locator(`[data-to=${to}]`).click();
@@ -112,6 +131,10 @@ try {
     }
     const supply = await maker.locator("#rackPosition").innerText();
     console.log(offers[0], supply);
+    if (fen && t > 1) {
+      assert.match(supply, /Nectar spent by P2/);
+      assert.equal(await position.count(), 0);
+    }
     await maker.locator("#rideGo").click();
     await all((p) => expect(p.locator("#estuary")).toHaveAttribute("data-phase", "count"));
     const first = fen ? "Left" : "Right",
@@ -125,8 +148,13 @@ try {
       await down(first);
       await expect(p.locator("#estuary")).toHaveAttribute("data-phase", "run");
       if (i === t && fen && t === 1) {
-        await expect(info).toContainText("Pull · Nectar", { timeout: 12500 });
+        await p.waitForFunction(
+          () => document.getElementById("rideInfo").textContent.includes("Pull · Nectar"),
+          null,
+          { timeout: 12500 },
+        );
         await p.keyboard.press("KeyE", { delay: 170 });
+        await expect(info).toContainText("Nectar · P2", { timeout: 2500 });
       }
       await expect(info).toContainText("Post Road " + b, { timeout: 24000 });
       await up(first);
@@ -148,16 +176,24 @@ try {
     if (t < 2) await snap("result" + t);
     journey.push({ offers: offers[0], supply, kit: kits[0], result: cards[0] });
     writeFileSync(dir + "/results.json", JSON.stringify({ build, companion, journey }, null, 2));
+    writeFileSync(
+      dir + "/tape.json",
+      JSON.stringify(await host.evaluate(() => window.districtTape)),
+    );
     console.log(cards[0]);
   }
   await all(async (p) => {
-    await expect(p.locator("#estuary")).toHaveAttribute("data-turn", "7");
+    await expect(p.locator("#estuary")).toHaveAttribute("data-turn", "7", { timeout: 9500 });
     await expect(p.locator("#lock")).toBeEnabled();
     await p.waitForTimeout(100);
     await p.locator("#lock").click();
   });
   await all((p) => expect(p.locator("#arrivals tbody tr")).toHaveCount(6, { timeout: 22000 }));
   assert.deepEqual(errors, []);
+  const tape = await host.evaluate(() => window.districtTape);
+  writeFileSync(dir + "/tape.json", JSON.stringify(tape));
+  const { replayDistrict } = await import("./studio/replayDistrict.mjs");
+  await replayDistrict(tape, journey);
   console.log("Six crossings and order seven matched", build.sha);
 } catch (e) {
   await all(async (p, i) => {

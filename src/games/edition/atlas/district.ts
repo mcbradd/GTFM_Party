@@ -9,7 +9,7 @@ export type RideView = {
   votes: (n: number) => void;
   make: (r: Ride, move: (x: number | null | "go") => void) => void;
   update: () => void;
-  clock: (seconds: number) => void;
+  clock: (seconds: number, active: boolean, pending?: boolean) => void;
   count: (f: Frame, at: number) => void;
   input: () => number;
   paint: (f: Frame) => void;
@@ -57,6 +57,12 @@ export function district(ride: Ride, room: Room) {
     closing = false;
   let digest = "",
     verdict: Result | undefined;
+  // Keep every committed tick, independent of how the network batches it.
+  const rowsPlayed: number[] = [];
+  const changes: (number | null)[] = [];
+  const record = (rows: number[][]) => {
+    for (const row of rows) rowsPlayed.push(row.reduce((v, x) => v * 16 + x, 0));
+  };
   const checks = new Map<number, string>();
   function close() {
     if (stopped) return;
@@ -99,22 +105,39 @@ export function district(ride: Ride, room: Room) {
     await ride.open();
     if (!stopped) submit("loaded", phase);
   }
+  let pending = false,
+    queuedGo = false;
+  function request(x: number | null | "go") {
+    if (phase !== "make" || seat !== ride.maker || closing) return;
+    const t = makeWindow?.sample(time());
+    if (t === undefined) return;
+    if (pending) {
+      if (x === "go") queuedGo = true;
+      return;
+    }
+    pending = !host;
+    if (pending) view.clock(Math.ceil((makeAt + 36000 - time()) / 1000), true, true);
+    submit("edit", serial, t, x);
+  }
   function make(at: number) {
-    if (phase !== "opening" || !integer(at)) bad();
+    if (phase !== "opening" || !integer(at) || at > time() + 1000 || at < time() - 1500) bad();
     phase = "make";
     makeAt = at;
     deadline = at + 40000;
     makeWindow = quickWindow("make", at);
-    view.make(ride, (x) => {
-      if (phase !== "make" || seat !== ride.maker || closing) return;
-      const t = makeWindow?.sample(time());
-      if (t !== undefined) submit("edit", serial, t, x);
-    });
+    view.make(ride, request);
+    view.clock(36, time() >= at);
   }
   function apply(n: number, x: number | null) {
     if (phase !== "make" || n !== serial || !ride.edit(ride.maker, x)) bad();
+    changes.push(x);
     serial++;
+    pending = false;
     view.update();
+    if (queuedGo) {
+      queuedGo = false;
+      request("go");
+    }
   }
   async function launch(n: number) {
     if (phase !== "make" || n !== serial) return bad();
@@ -136,7 +159,15 @@ export function district(ride: Ride, room: Room) {
     void launch(serial).catch(fail);
   }
   function count(at: number) {
-    if (phase !== "launch" || !frame || !integer(at)) return bad();
+    if (
+      phase !== "launch" ||
+      !frame ||
+      !integer(at) ||
+      at < makeAt + 1500 ||
+      at > time() + 2000 ||
+      at < time() - 250
+    )
+      return bad();
     phase = "count";
     runAt = at;
     deadline = at + 53000;
@@ -174,17 +205,18 @@ export function district(ride: Ride, room: Room) {
       i === ride.maker &&
       x === serial &&
       integer(y) &&
-      p.length === 4 &&
-      makeWindow?.admit(i, y, time()) === "admit"
+      p.length === 4
     ) {
-      if (z === "go") go();
+      if (makeWindow?.admit(i, y, time()) !== "admit") send("refused", serial);
+      else if (z === "go") go();
       else if ((z === null || integer(z)) && ride.edit(i, z)) {
+        changes.push(z);
         send("moved", serial++, z);
         view.update();
-      }
+      } else send("refused", serial);
     } else if (
       kind === "input" &&
-      phase === "run" &&
+      (phase === "count" || phase === "run") &&
       p.length === 3 &&
       integer(x) &&
       integer(y) &&
@@ -216,7 +248,10 @@ export function district(ride: Ride, room: Room) {
       confirm(x, y as Receipt);
       if (votes === mask) void open().catch(fail);
     } else if (kind === "make" && p.length === 4 && integer(x)) make(x);
-    else if (kind === "moved" && p.length === 5 && integer(x) && (y === null || integer(y)))
+    else if (kind === "refused" && x === serial && p.length === 4 && phase === "make") {
+      pending = false;
+      queuedGo = false;
+    } else if (kind === "moved" && p.length === 5 && integer(x) && (y === null || integer(y)))
       apply(x, y);
     else if (kind === "go" && p.length === 4 && integer(x)) void launch(x).catch(fail);
     else if (kind === "count" && p.length === 4 && integer(x)) count(x);
@@ -229,8 +264,11 @@ export function district(ride: Ride, room: Room) {
       frame &&
       (phase === "count" || phase === "run")
     ) {
+      const limit = stream?.cutoff(x + y.length - 1);
+      if (limit === undefined || time() < runAt || limit > time() + 200) return bad();
       phase = "run";
       frame = replayRows(run, frame, x, y);
+      record(y);
       paint(frame);
     } else if (kind === "result" && p.length === 5 && typeof x === "string" && integer(y))
       settle(x, y);
@@ -242,7 +280,7 @@ export function district(ride: Ride, room: Room) {
       value !== digest ||
       !verdict?.next ||
       phase !== "check" ||
-      next < time() ||
+      next < time() + 4000 ||
       next > time() + 6000
     )
       return bad();
@@ -257,7 +295,15 @@ export function district(ride: Ride, room: Room) {
     deadline = time() + 12000;
     verdict = run?.result();
     if (!verdict?.next) return bad();
-    void fingerprint({ receipt: ride.receipt, socket: Math.round((ride.socket ?? 0) * 4), verdict })
+    void fingerprint({
+      receipt: ride.receipt,
+      makeAt,
+      runAt,
+      changes,
+      rowsPlayed,
+      socket: Math.round((ride.socket ?? 0) * 4),
+      verdict,
+    })
       .then((value) => {
         if (stopped) return;
         digest = value;
@@ -277,7 +323,11 @@ export function district(ride: Ride, room: Room) {
     }
     if (at > deadline) return bad();
     if (phase === "make") {
-      view.clock(Math.min(36, Math.max(0, Math.ceil((makeAt + 36000 - at) / 1000))));
+      view.clock(
+        Math.min(36, Math.max(0, Math.ceil((makeAt + 36000 - at) / 1000))),
+        !!makeWindow && makeWindow.sample(at) !== undefined && !closing,
+        pending,
+      );
       if (host && makeWindow?.seal(2159, at)) go();
       return;
     }
@@ -303,6 +353,7 @@ export function district(ride: Ride, room: Room) {
       rows.push(row);
     }
     if (rows.length) {
+      record(rows);
       send("rows", first, rows);
       paint(frame);
     }

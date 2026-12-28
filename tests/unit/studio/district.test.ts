@@ -47,3 +47,54 @@ test("G39 changing the socket cannot restore an exhausted class", async () => {
     run.dispose();
   }
 });
+
+import { hasReed } from "../../../src/games/edition/atlas/panel.ts";
+import { decode, encode, rideStream } from "../../../src/games/edition/atlas/ride.ts";
+import { rideButton } from "../../../src/ui/input/rideButtons.ts";
+
+test("G39 short taps survive sampling, holding does not synthesize a release", () => {
+  const button = rideButton();
+  button.change(true);
+  button.change(false);
+  assert(button.sample());
+  assert(!button.sample());
+  button.change(true);
+  for (let i = 0; i < 60; i++) {
+    button.change(true);
+    assert(button.sample());
+  }
+  button.change(false);
+  button.change(true);
+  assert(!button.sample());
+  assert(button.sample());
+  button.change(false);
+  button.change(true);
+  button.clear();
+  assert(!button.sample());
+  for (let k = 0; k < 12; k++) assert.equal(encode(decode(k)), k);
+  for (const bad of [-1, 12, 1.5, NaN, Infinity]) assert.throws(() => decode(bad));
+});
+test("G39 the reed exists only on an activated Sail crossing", () => {
+  for (const kit of ["G", "L", "S"] as const) {
+    assert(!hasReed(kit, false));
+    assert.equal(hasReed(kit, true), kit === "S");
+  }
+});
+test("G39 first input, late edge, repeated hold and the last valid tick", () => {
+  const s = rideStream(1000);
+  assert(!s.accept(1, 0, 4, 999));
+  assert(s.accept(1, 0, 4, 1001));
+  assert(!s.accept(1, 0, 1, 1002));
+  assert(s.accept(1, 1, 1, 1019));
+  assert(!s.accept(6, 0, 1, 1001));
+  assert(!s.accept(0, 2400, 1, 41000));
+  assert(!s.accept(0, 0, 4, s.cutoff(0) ?? 0));
+  assert.equal(s.take(1001), undefined);
+  assert.deepEqual(s.take(s.cutoff(0) ?? 0), [1, 4, 1, 1, 1, 1]);
+  assert.deepEqual(s.take(s.cutoff(1) ?? 0), [1, 1, 1, 1, 1, 1]);
+  assert(s.accept(0, 21, 4, 1361));
+  for (let t = 2; t < 2399; t++) assert.equal(s.take(s.cutoff(t) ?? 0)?.[0], t < 21 ? 1 : 4);
+  assert(s.accept(5, 2399, 2, (s.cutoff(2399) ?? 0) - 1));
+  assert.deepEqual(s.take(42000), [4, 1, 1, 1, 1, 2]);
+  assert.equal(s.take(42001), undefined);
+});
