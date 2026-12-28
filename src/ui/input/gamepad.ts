@@ -93,7 +93,11 @@ function move(root: HTMLElement, key: Action) {
   focus(items[(index + sign + items.length) % items.length]);
 }
 
-export function bindGamepad(room?: HTMLDialogElement, interrupt?: () => void) {
+export function bindGamepad(
+  room?: HTMLDialogElement,
+  interrupt?: () => void,
+  handle?: (key: Action) => boolean,
+) {
   const prompt = document.createElement("div");
   prompt.className = "padPrompt";
   prompt.setAttribute("role", "status");
@@ -187,7 +191,7 @@ export function bindGamepad(room?: HTMLDialogElement, interrupt?: () => void) {
     // The active camera still polls B behind the exit overlay. Use Menu
     // or the focused Stay button there, never one press for two actions.
     if (root.id === "roomExit" && !room?.open && key === "back") return;
-    if (key) move(root, key);
+    if (key && !(root.id === "estuary" && handle?.(key))) move(root, key);
   }
   requestAnimationFrame(frame);
 }

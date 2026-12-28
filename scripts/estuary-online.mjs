@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { chromium, expect } from "@playwright/test";
+import { emulatePad } from "./studio/emulatePad.mjs";
 
 const out = process.env.EVIDENCE ?? "test-results/estuary";
 mkdirSync(out, { recursive: true });
@@ -29,7 +30,7 @@ const trials = [];
 async function play(pivot) {
   const pages = await Promise.all(
     sizes.map(async ([width, height]) => {
-      const p = await browser.newPage({ viewport: { width, height } });
+      const p = await browser.newPage({ hasTouch: true, viewport: { width, height } });
       p.setDefaultTimeout(15000);
       p.on("pageerror", (e) => failures.push(e.message));
       return p;
@@ -83,7 +84,8 @@ async function play(pivot) {
         for (const end of path) {
           const next = page.locator(`button[data-to=${end}]`);
           if (timeout && i > 0 && end === path[1]) await expect(next).toContainText("1 Fare");
-          await next.click();
+          if (timeout && (i === 1 || i === 3)) await next.tap();
+          else await next.click();
         }
         if (timeout && i === 2)
           await page.locator("#action").selectOption({ label: "Gear to Millwater" });
@@ -109,7 +111,47 @@ async function play(pivot) {
           await page.screenshot({ path: `${out}/plan-${page.viewportSize().width}.png` });
       }),
     );
-    await Promise.all(seats.slice(0, 5).map((p) => button(p, "Lock").click()));
+    if (timeout) {
+      const p = seats[3];
+      const lock = p.locator("#lock");
+      await p.evaluate(emulatePad);
+      await lock.focus();
+      const edge = async (buttons) => {
+        await p.evaluate((b) => window.padState(b), buttons);
+        await p.waitForTimeout(110);
+      };
+      await edge([]);
+      await edge([0]);
+      await expect(p.locator("#status")).toContainText("Confirm again", { timeout: 1200 });
+      await edge([]);
+      await edge([0]);
+      await expect(p.locator("#status")).toContainText("1 Fare reserved");
+      // Deliberate navigation onto Lock already consumed the scheme switch.
+      const scout = seats[1];
+      await scout.evaluate(emulatePad);
+      await scout.locator("#reset").focus();
+      for (const keys of [[], [12], []]) {
+        await scout.evaluate((b) => window.padState(b), keys);
+        await scout.waitForTimeout(115);
+      }
+      await expect(scout.locator("#lock")).toBeFocused();
+      await scout.evaluate(() => window.padState([0]));
+      await expect(scout.locator("#status")).toContainText("1 Fare reserved");
+      const dispatch = seats[2];
+      const key = dispatch.locator("#lock");
+      await key.hover();
+      await dispatch.mouse.down();
+      await dispatch.locator("#action").selectOption({ label: "Leaf to Millwater" });
+      await dispatch.mouse.up();
+      await expect(dispatch.locator("#status")).toContainText("Confirm again", { timeout: 1200 });
+      await dispatch.locator("#action").selectOption({ label: "Gear to Millwater" });
+      await dispatch.waitForTimeout(100);
+    }
+    await Promise.all(
+      seats
+        .slice(0, 5)
+        .map((p, i) => (timeout && (i === 1 || i === 3) ? null : button(p, "Lock").click())),
+    );
     await expect(seats[5].locator("#seals")).toHaveText("5 locked");
     for (const page of seats) await expect(page.locator("#arrivals")).toHaveCount(0);
     if (!timeout) await button(seats[5], "Lock").click();

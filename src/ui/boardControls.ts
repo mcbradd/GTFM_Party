@@ -5,6 +5,7 @@ import { neighbors } from "../games/edition/atlas/settle.ts";
 import type { Mark } from "../games/edition/atlas/survey.ts";
 import type { QuickPeersView } from "../games/edition/online/quickPeers.ts";
 import type { PartyOptions } from "../games/edition/product.ts";
+import { orderLock } from "./input/orderLock.ts";
 import { roomCode } from "./join.ts";
 import "./boardControls.css";
 
@@ -46,6 +47,8 @@ export function boardControls(
   };
   root.innerHTML = `<article><header><h1>The Long Estuary</h1><button id="leave">Back</button></header><div id="trip"></div></article>`;
   const trip = find("trip");
+  let commit = () => {};
+  const guard = orderLock(root, () => commit());
   find("leave").onclick = act.stop;
   function roster(local: number | null) {
     const group = find("crew");
@@ -234,6 +237,9 @@ export function boardControls(
         };
         roads.append(button);
       }
+      const action = trip.querySelector<HTMLSelectElement>("#action");
+      if (action) action.oninput = action.onchange = guard.present;
+      guard.present();
       updateLock();
       trip.closest("article")?.scrollTo(0, 0);
     }
@@ -253,8 +259,7 @@ export function boardControls(
         selected = true;
         revise();
       };
-    find("lock").onclick = () =>
-      act.lock(pick(), actions.length > 1 ? actions[Number(offer())] : null);
+    commit = () => act.lock(pick(), actions.length > 1 ? actions[Number(offer())] : null);
     revise();
   }
   function clock(ms: number) {
@@ -268,6 +273,7 @@ export function boardControls(
   }
   function notice(message: string, busy: boolean) {
     pending = busy;
+    if (!pending) guard.present();
     find("status").textContent = message;
     updateLock();
   }
@@ -315,5 +321,5 @@ export function boardControls(
     const alert = trip.querySelector("p");
     if (alert) alert.textContent = message;
   }
-  return { connecting, lobby, orders, clock, notice, seals, arrival, failure };
+  return { pad: guard.pad, connecting, lobby, orders, clock, notice, seals, arrival, failure };
 }

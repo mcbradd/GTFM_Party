@@ -34,6 +34,17 @@
 #estuary * {
   box-sizing: border-box;
 }
+#estuary:has(> .padPrompt) {
+  flex-direction: column;
+}
+#estuary > .padPrompt {
+  max-width: 100%;
+  margin: 0;
+}
+#estuary:has(> .padPrompt:not([aria-hidden])) :focus {
+  outline: 3px solid #ab360a;
+  outline-offset: 2px;
+}
 #estuary article {
   background: var(--paper);
   border: 3px solid var(--ink);
