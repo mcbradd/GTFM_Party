@@ -188,74 +188,88 @@ try {
       s.dispose();
     }
   }
-  // A historical two-knot pier ascent must remain reproducible.
-  for (const shared of [true, false]) {
-    const s = river(undefined, undefined, undefined, courseBounds, 1, false, 10);
-    try {
-      s.lineUp();
-      s.startRace();
-      const x = s.terrain.mill + 350;
-      const [r, other] = s.racers;
-      for (const p of s.racers) p.body.setTranslation({ x, y: bank - 24 }, true);
-      const tick = (input = {}, n = 1) => {
-        while (n--) s.race(s.racers.map((_, i) => ({ direction: 0, ...(i === 0 ? input : {}) })));
-      };
-      tick({}, 12);
-      assert.ok(s.buildCrossing(0, "climbing rope", shared));
-      assert.equal(s.buildCrossing(3, "rope gun", shared), false);
-      const coil = s.buildsBySeat[0][0];
-      tick({}, 40);
-      const grab = { take: true, requestedItem: coil };
-      tick(grab);
-      assert.ok(r.tieGround && r.cargo?.item === coil);
-      tick({ use: true });
-      tick({}, 50);
-      assert.ok(!r.cargo && coil.binding && !coil.binding.complete);
-      assert.ok(coil.body.translation().y > r.body.translation().y && !s.ropes.length);
-      assert.equal(s.ropeAt(r.body.translation(), r), undefined);
-      tick(grab);
-      assert.ok(r.cargo?.item === coil, "The tied coil still has a free end");
-      const start = r.body.translation();
-      const up = { vertical: -1 };
-      tick({ ...up, jump: true });
-      assert.ok(!r.rising && !r.tether, "A single knot cannot start an ascent");
-      tick(up, 180);
-      assert.ok(!r.rising && !r.tether && r.rested === bank, "A loose end is not climbing gear");
-      assert.ok(s.buildCrossing(0, "equip fan", shared));
-      tick({}, 18);
-      const fan = s.buildsBySeat[0][1];
-      assert.ok(r.tools.get("fan") === fan);
-      assert.ok(
-        s.racers.slice(1).every((p) => !p.tools.has("fan") && !p.usedPickups.has(fan)),
-        "The builder wins simultaneous contact, even for a shared fan",
-      );
-      assert.equal(r.assists.size, 1, "Collecting a fan alone gives no ascent credit");
-      tick({ fly: true });
-      assert.ok(r.rising?.item === fan && !r.tools.has("fan"));
-      for (let n = 0; n < 315 && r.rising; n++) tick(up);
-      tick({}, 60);
-      assert.ok(
-        r.cargo?.item === coil && r.tieGround && r.body.translation().y < start.y - 300,
-        "Carry the free end up a real pier",
-      );
-      tick({ use: true });
-      assert.ok(!r.cargo && coil.binding?.complete);
-      assert.equal(s.buildCrossing(1, "grappling hook", shared), false);
-      assert.ok(s.ropeAt(start, r));
-      assert.deepEqual(coil.usedParts, ["first", "second"]);
-      assert.equal(s.ropeAt(start, other), undefined);
-      if (shared) {
-        s.race(s.racers.map((_, i) => ({ direction: 0, fly: i !== 0 })));
-        assert.ok(s.racers.slice(1).every((p) => !p.tether));
-        tick({}, 220);
-        assert.ok(s.racers.slice(1).every((p) => p.rested === bank));
-        assert.ok(s.racers.slice(1).every((p) => !s.ropeAt(start, p) && !p.assists.size));
+  // A loose end belongs to its first operator, even beside five equally close rivals.
+  for (const shared of [true, false])
+    for (let seat = 0; seat < 6; seat++) {
+      const s = river(undefined, undefined, undefined, courseBounds, 1, false, 10);
+      try {
+        s.lineUp();
+        s.startRace();
+        const x = s.terrain.mill + 350;
+        const r = s.racers[seat];
+        const rivals = s.racers.filter((p) => p !== r);
+        const other = rivals[0];
+        for (const p of s.racers) p.body.setTranslation({ x, y: bank - 24 }, true);
+        const tick = (input = {}, n = 1) => {
+          while (n--) s.race(s.racers.map((p) => ({ direction: 0, ...(p === r ? input : {}) })));
+        };
+        tick({}, 12);
+        assert.ok(s.buildCrossing(seat, "climbing rope", shared));
+        assert.equal(s.buildCrossing((seat + 3) % 6, "rope gun", shared), false);
+        const coil = s.buildsBySeat[seat][0];
+        tick({}, 40);
+        const grab = { take: true, requestedItem: coil };
+        tick(grab);
+        assert.ok(r.tieGround && r.cargo?.item === coil);
+        tick({ use: true });
+        tick({}, 50);
+        assert.ok(!r.cargo && coil.binding && !coil.binding.complete);
+        assert.ok(coil.body.translation().y > r.body.translation().y && !s.ropes.length);
+        assert.equal(s.ropeAt(r.body.translation(), r), undefined);
+        assert.deepEqual(coil.usedParts, ["first"]);
+        assert.ok(r.cargoOptions.includes(coil));
+        for (const rival of rivals) {
+          s.race(s.racers.map((p) => ({ direction: 0, ...(p === rival ? grab : {}) })));
+          assert.notEqual(rival.cargo?.item, coil, "A rival grabbed the other end");
+          assert.ok(!rival.cargoOptions.includes(coil) && rival.nearby !== coil);
+          tick();
+        }
+        // Simulate a selection made before the first end was claimed.
+        other.nearby = coil;
+        other.cargoOptions.push(coil);
+        s.race(s.racers.map(() => ({ direction: 0, ...grab })));
+        assert.ok(r.cargo?.item === coil, "Only the owner can collect the free end");
+        const start = r.body.translation();
+        const up = { vertical: -1 };
+        tick({ ...up, jump: true });
+        assert.ok(!r.rising && !r.tether, "A single knot cannot start an ascent");
+        tick(up, 180);
+        assert.ok(!r.rising && !r.tether && r.rested === bank, "A loose end is not climbing gear");
+        assert.ok(s.buildCrossing(seat, "equip fan", shared));
+        tick({}, 18);
+        const fan = s.buildsBySeat[seat][1];
+        assert.ok(r.tools.get("fan") === fan);
+        assert.ok(
+          rivals.every((p) => !p.tools.has("fan") && !p.usedPickups.has(fan)),
+          "The builder wins simultaneous contact, even for a shared fan",
+        );
+        assert.equal(r.assists.size, 1, "Collecting a fan alone gives no ascent credit");
+        tick({ fly: true });
+        assert.ok(r.rising?.item === fan && !r.tools.has("fan"));
+        for (let n = 0; n < 315 && r.rising; n++) tick(up);
+        tick({}, 60);
+        assert.ok(
+          r.cargo?.item === coil && r.tieGround && r.body.translation().y < start.y - 300,
+          "Carry the free end up a real pier",
+        );
+        tick({ use: true });
+        assert.ok(!r.cargo && coil.binding?.complete);
+        assert.equal(s.buildCrossing((seat + 1) % 6, "grappling hook", shared), false);
+        assert.ok(s.ropeAt(start, r));
+        assert.deepEqual(coil.usedParts, ["first", "second"]);
+        assert.equal(s.ropeAt(start, other), undefined);
+        if (shared) {
+          s.race(s.racers.map((p) => ({ direction: 0, fly: p !== r })));
+          assert.ok(rivals.every((p) => !p.tether));
+          tick({}, 220);
+          assert.ok(rivals.every((p) => p.rested === bank));
+          assert.ok(rivals.every((p) => !s.ropeAt(start, p) && !p.assists.size));
+        }
+        assert.equal(r.assists.size, 2);
+      } finally {
+        s.dispose();
       }
-      assert.equal(r.assists.size, 2);
-    } finally {
-      s.dispose();
     }
-  }
   // Walk all six seats to the real hillside or cliff. Even visible lines
   // and anchored ropes never give five rivals a free climb.
   const { groundY } = await load("landform");

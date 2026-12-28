@@ -2,6 +2,10 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • R06 • Holding the loose end
+
+I own feat/loose-end, the pickup checks in src/games/edition/river.ts and scripts/check-attachments.mjs. Windows Node 24, ports 5196 and 4196. Each of six racers can still compete for a free prop. Once a racer spends the first end of a shared line, only that racer may pick the line back up to finish it. No rival can drag the loose end, tie it, or tie the pickup contest. Keep stable cargo numbering and reject stale requests. Use the existing component ledger, attachment tests and contact solver. Exercise all owner seats and both sharing settings. Independent review in GTFM-knot-check. Revert pickup and regression changes together.
+
 ## Issue 3 • G38b4–6 • Millwater sorting fork with Leaf and Sail
 
 I own feat/fork-supply, the Atlas fork, Estuary state, field admission and Orders, focused tests in tests/unit/studio, scripts/studio/forkScreen.mjs and the verification notes. Windows Node 24, ports 5188 and 4188. Use the [Millwater supplies](docs/production2/content.md) and the existing M1BG road, stroke, vote and receipts. All six keep their own movement. A fresh command at the socket releases the selected supply once. Resolve simultaneous attempts from the maker around the ring. Keep the winning seat across visits, separately for the hammer, live willow and punt. A dry channel cannot move stock. A player can always take the Post Road. The gauge reads the actual fork even when a different route wins.
