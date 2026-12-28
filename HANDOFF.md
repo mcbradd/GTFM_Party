@@ -2,6 +2,14 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • G38 Millwater Pin Ferry, sorting fork and Gear
+
+I own feat/pin-ferry-fork, src/games/edition/atlas/fork*.ts, the Millwater opening checks in tests/unit/studio and the screening script. The Atlas reviewer has a separate checkout. Windows Node 24, ports 5188 and 4188. G30f supplied the shared ferry controls and G36–37 supplied the C3 selection and return rules. Preserve Quick and generated Race. Roll back the fork files and checks together.
+
+* G38b1. A racer can follow the moving raft after the flood log strikes. Use one physical fork reading for all six. Remove the feed, remove the load and disable the stop release separately. Verify motion, impact, release and renewed activity at 1, 4, 10 and 60 seconds.
+* G38b2. A racer can pull the stop with the shared claw hammer. Resolve six simultaneous requests in maker order from actual contact. Keep the class spent across turns. The Post Road remains open to every seat. Exercise real landings, late arrivals and repeated jumps with ordinary controls.
+* G38b3. Screen M1BG seeds for both Millwater sites on the Estuary. Record the old plan failing on the alternate phase and a changed plan succeeding. Replay actual contact traces, controller timings, a wrong intervention, exact construction and the final gauge through the Atlas boundary. Keep unqualified openings out of public results. This slice supplies one of the required plate, family and kit combinations.
+
 ## Issue 3 • G36–37 field selection and return
 
 In the Journey checkout, use the published C1 draw and C3 opening format in src/games/edition/contracts, the Estuary settlement and tests/unit/studio/estuaryField.test.ts. The six players must enter the same field with both doors ready. A bad construction can select only its qualified sibling before commitment. A later client may never switch to a different field. Test the final legal Run observation, one-use prior and replacement Workshop jobs, cargo, weather, scores and next opportunities. C3 fixtures test this boundary. They cannot qualify an actual G38 field. Keep the first trip playable without granting score until those fields pass.
