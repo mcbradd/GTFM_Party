@@ -2,6 +2,10 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • Match-wide item use
+
+The new one-use rule supersedes reusable shortcuts and repeat activations. Integration on release/studio-unification owns the item-use ledger, Classic stamps, Quick rotation and Race/Sandbox/Crossing simulation, UI and related checks. All six seats share an authoritative class lock. Preview and rejected actions are free. Resolve simultaneous use once, preserve passive geometry and one connection per endpoint. Reset only for a new match. Keep first valid finish ticks, individual controls and road access.
+
 ## Issue 3 • G30e Quick CPU launch
 
 Integration on release/studio-unification owns maker/cpu.ts and makerCpu.test.ts. On the seventh layout the visible suggested launch overlaps the early recovery range. Keep forward movement on this ordinary spring for all five jumping styles. Rotate the road runner and all other styles through six seats, count actual boosts and single jumps, and preserve paid counters, alternate recovery springs and the existing scoring and input rules.
