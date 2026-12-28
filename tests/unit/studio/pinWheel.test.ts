@@ -89,3 +89,53 @@ test("G38a2 held controls, midair pulls and an absent kit never spend a supply",
     run.dispose();
   }
 });
+
+test("G38a2 first return switches which three riders catch the deck", async () => {
+  for (const seed of [0, 1]) {
+    const plan = await forkPlan(seed);
+    const run = await wheelRun(plan, 3, null);
+    try {
+      let f = run.read();
+      const landed = chairs.map(() => false);
+      while (!f.closed) {
+        const previous = f;
+        f = run.step(
+          f.riders.map((r, i) => ({
+            axis: f.tick < (i % 2 === 0 ? 620 : 710) && r.x > 47.88 ? 0 : ferryRoute(r, false).axis,
+            jump: r.x >= 49.45 && r.x < 54 && r.y >= 24,
+            pull: Math.abs(r.x - pinX) < 0.4,
+          })),
+        );
+        for (const [i, r] of f.riders.entries()) {
+          if (r.jumped) assert(previous.riders[i].support && r.vy <= 9.000001);
+          if (r.support?.id === raft.id) landed[i] = true;
+        }
+      }
+      assert.equal(f.water.pinSeat, 3);
+      assert.deepEqual(
+        landed,
+        chairs.map((i) => i % 2 === seed),
+      );
+      assert.deepEqual(
+        f.ticks.map((t) => t !== null && t < 1685),
+        landed,
+      );
+    } finally {
+      run.dispose();
+    }
+  }
+});
+
+test("G38a2 contested peg must stick before the tool can act, and cannot be replaced", async () => {
+  for (const kit of ["G", "L"] as const) {
+    const stream = wheelChannel(await forkPlan(0, kit));
+    assert(!stream.step({ supply: 1 }).launched);
+    const first = stream.step({ supply: 2, peg: 4 });
+    assert(!first.launched && first.jammed);
+    assert(stream.step({ supply: 3 }).launched);
+    for (let i = 0; i < 120; i++) stream.step();
+    const last = stream.step({ peg: 0, supply: 1 });
+    assert.equal(last.pegSeat, 4);
+    assert(!last.jammed && last.spin > 0);
+  }
+});

@@ -7,43 +7,10 @@ import { openOrders } from "../../../src/games/edition/atlas/orders.ts";
 import { fingerprint } from "../../../src/games/edition/contracts/bytes.ts";
 import { ferryRoute } from "../../../src/games/edition/maker/opening.ts";
 
-const scope = {
-  pace: "Express",
-  room: 3,
-  epoch: 1,
-  revision: 1,
-  start: 500,
-  online: true,
-} as const;
+import { millOrders, owner, scope } from "./millOrders.ts";
+
 const kits = ["L", "S"] as const;
 type Supply = (typeof kits)[number];
-const owner = { L: "willowOwner", S: "puntOwner" } as const;
-async function open(site: string, kit: Supply, recent: 1 | 2, prior: number | null) {
-  const ends = [
-    ["EMa", "EMl"],
-    ["EMl", "EMw"],
-    ["ETw", "ETd", "ETp"],
-    ["ESb", "ESa"],
-    ["EYw"],
-    ["EBb", "EBa"],
-  ];
-  if (site === "EMw") [ends[0], ends[1]] = [ends[1], ends[0]];
-  const b = openingBoard(12, 0, 980);
-  b.sources.M = "B";
-  b.recent[`M1B${kit}`] = recent;
-  b.hammerOwner = 5;
-  b[owner[kit]] = prior;
-  b.cargo.M = { seat: 0, mark: kit };
-  b.positions = ends.map((p) => p[0]);
-  const orders = await openOrders(b, scope);
-  for (const i of [...chairs].reverse()) {
-    const plan = orders.prepare(i, ends[i]);
-    assert(plan, ends[i].join("-"));
-    assert.equal(orders.lock(i, { id: 1, tick: 0, plan }, 500).reason, "sealed");
-  }
-  assert.equal(orders.reveal(500)?.supply.winner, kit);
-  return orders;
-}
 
 test("G38b6 willow and punt require distinct installed receipts for the actual vote and site", async () => {
   const seen = new Set<string>();
@@ -65,7 +32,7 @@ test("G38b6 willow and punt require distinct installed receipts for the actual v
           scene.volumesMm.some((v) => v[0] === "punt-run"),
           kit === "S",
         );
-        const orders = await open(site, kit, p, null);
+        const orders = await millOrders("B", site, kit, p, null);
         const wrong = forkPack(site, kit === "L" ? "S" : "L");
         await assert.rejects(orders.stageField(wrong.catalogue, wrong.build), /Unrecognized/);
         const receipt = await orders.stageField(pack.catalogue, pack.build);
@@ -86,7 +53,7 @@ test("G38b6 only the active class is consumed and its prior owner survives anoth
   for (const kit of kits) {
     const pack = forkPack("EMl", kit);
     for (const spent of [false, true]) {
-      const orders = await open("EMl", kit, spent ? 1 : 2, spent ? 0 : null);
+      const orders = await millOrders("B", "EMl", kit, spent ? 1 : 2, spent ? 0 : null);
       const receipt = await orders.stageField(pack.catalogue, pack.build);
       for (const seat of chairs) assert(orders.confirmField(seat, receipt));
       const plan = await forkPlan(pack.catalogue[receipt.chosen - 1].seed, kit);
@@ -102,10 +69,10 @@ test("G38b6 only the active class is consumed and its prior owner survives anoth
       );
       assert.equal(await fingerprint(scene), receipt.digest);
       assert.equal(receipt.digest !== pack.catalogue[receipt.chosen - 1].digest, spent);
-      const replay = await open("EMl", kit, spent ? 1 : 2, spent ? 0 : null);
+      const replay = await millOrders("B", "EMl", kit, spent ? 1 : 2, spent ? 0 : null);
       assert.deepEqual(await replay.stageField(pack.catalogue, pack.build, receipt), receipt);
       if (spent) {
-        const stale = await open("EMl", kit, 1, 0);
+        const stale = await millOrders("B", "EMl", kit, 1, 0);
         await assert.rejects(
           stale.stageField(pack.catalogue, pack.build, {
             ...receipt,
