@@ -6,7 +6,7 @@ import { chairs } from "./estuary.ts";
 import { type ForkPlan, forkChannel, type Isolation } from "./fork.ts";
 
 export type ForkInput = TravelInput & { pull?: boolean };
-export const raft = { id: 8, width: 7.2, height: 0.5, y: 23.75 };
+export const raft = Object.freeze({ id: 8, width: 7.2, height: 0.5, y: 23.75 });
 function floating(before: number, after: number): Surface {
   const pose = (x: number) => ({
     x,

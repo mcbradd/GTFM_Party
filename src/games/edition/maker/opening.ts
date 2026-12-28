@@ -22,6 +22,9 @@ export const ferry = {
     { id: 7, x: 56.5, y: 18.5, width: 1, height: 5 },
   ],
 };
+// Every sealed opening names this geometry. A preview may copy the
+// stage, but changing its gates or decks cannot move a running field.
+for (const part of [ferry, ferry.from, ferry.to, ferry.decks, ...ferry.decks]) Object.freeze(part);
 // Match number is in the replay header. Resolve from the original stage
 // each time so rematching never mutates a spectator's earlier rotation.
 export function ferryForMatch(base: Awaited<ReturnType<typeof pinFerry>>, match: number) {

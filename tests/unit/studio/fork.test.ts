@@ -100,10 +100,10 @@ test("G38b2 all six can walk the diverted raft, the same takeoff misses without 
     }
   }
 });
-test("G38b3 the field, gates and raft cannot move under a confirmed opening",()=>{
- for(const geometry of [ferry,ferry.from,ferry.to,ferry.decks,...ferry.decks,raft]){
-   assert(Object.isFrozen(geometry));
- }
- assert.equal(Reflect.set(raft,"y",2),false);
- assert.equal(Reflect.set(ferry.to,"x",ferry.from.x),false);
+test("G38b3 the field, gates and raft cannot move under a confirmed opening", () => {
+  for (const geometry of [ferry, ferry.from, ferry.to, ferry.decks, ...ferry.decks, raft]) {
+    assert(Object.isFrozen(geometry));
+  }
+  assert.equal(Reflect.set(raft, "y", 2), false);
+  assert.equal(Reflect.set(ferry.to, "x", ferry.from.x), false);
 });
