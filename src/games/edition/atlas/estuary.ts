@@ -11,6 +11,7 @@ import {
 
 export { districtOrder, estuarySites, routesAt };
 export const chairs = Object.freeze([0, 1, 2, 3, 4, 5]);
+export const validOwner = (seat: number | null) => seat === null || chairs.includes(seat);
 const starts = ["EMa", "EFb", "ETw", "ESb", "EYw", "EBb"];
 export type Shipment = { seat: number; mark: Mark };
 export type Family = "A" | "B" | "C";
@@ -108,7 +109,7 @@ function valid(snapshot: Board) {
       snapshot.hammerOwner,
       snapshot.willowOwner,
       snapshot.puntOwner,
-    ].every((owner) => owner === null || chairs.includes(owner)) &&
+    ].every(validOwner) &&
     Number.isInteger(snapshot.seed) &&
     snapshot.seed >= 0 &&
     snapshot.seed <= 0xffffffff &&

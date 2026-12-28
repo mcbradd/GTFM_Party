@@ -2,7 +2,7 @@ import { quickFinish } from "../maker/finish.ts";
 import { ferry, ferryExit, ferryWorld } from "../maker/opening.ts";
 import { dt, type Surface } from "../matter/solver.ts";
 import { startTravel, type TravelInput, travel } from "../matter/travel.ts";
-import { chairs } from "./estuary.ts";
+import { chairs, validOwner } from "./estuary.ts";
 import { type ForkPlan, forkChannel, type Isolation, punt, raft } from "./fork.ts";
 
 export { raft } from "./fork.ts";
@@ -46,7 +46,7 @@ export async function millRun<S extends DeckState>(
   advance: (pull: number | null, grip: Grip) => S,
 ) {
   const finish = quickFinish(maker);
-  if (spent !== null && !chairs.includes(spent)) throw Error("Unknown prior supply owner");
+  if (!validOwner(spent)) throw Error("Unknown prior supply owner");
   const field = await ferryWorld([]);
   const motions = chairs.map((seat) => ({ seat, dx: 0, dy: 0 }));
   const riders = chairs.map(() => startTravel(ferry.from));

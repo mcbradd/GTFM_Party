@@ -1,4 +1,5 @@
 import { dt } from "../matter/solver.ts";
+import { validOwner } from "./estuary.ts";
 import { bowSpacing, type ForkPlan, punt, willowSoak } from "./fork.ts";
 import { millRun } from "./forkRun.ts";
 
@@ -18,6 +19,7 @@ export function spillChannel(
   spent = false,
   previous: number | null = null,
 ) {
+  if (!validOwner(previous)) throw Error("Invalid rack owner");
   const current = remove.flow === false ? 0 : plan.speed;
   const travel = current * dt;
   const near = plan.mooring,
@@ -96,7 +98,7 @@ export function spillChannel(
   return { read, step };
 }
 
-export function spillRun(
+export async function spillRun(
   plan: ForkPlan,
   maker: number,
   spent: number | null,

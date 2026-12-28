@@ -1,5 +1,5 @@
 import { dt } from "../matter/solver.ts";
-import type { WheelUses } from "./estuary.ts";
+import { validOwner, type WheelUses } from "./estuary.ts";
 import { bowSpacing, type ForkPlan, punt, willowSoak } from "./fork.ts";
 import { millRun } from "./forkRun.ts";
 
@@ -19,6 +19,11 @@ export function wheelChannel(
   spent = false,
   previous?: WheelUses,
 ) {
+  if (
+    previous !== undefined &&
+    (!previous || !validOwner(previous.pegOwner) || !validOwner(previous.pinOwner))
+  )
+    throw Error("Invalid wheel owner");
   const current = isolate.flow === false ? 0 : plan.speed;
   const travel = current * dt;
   const near = plan.mooring,
@@ -107,7 +112,7 @@ export function wheelChannel(
   return { read, step };
 }
 
-export function wheelRun(
+export async function wheelRun(
   plan: ForkPlan,
   maker: number,
   spent: number | null,

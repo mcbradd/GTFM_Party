@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { forkPlan, raft } from "../../../src/games/edition/atlas/fork.ts";
 import { rackX, spillChannel, spillRun } from "../../../src/games/edition/atlas/spill.ts";
+import { wheelChannel, wheelRun } from "../../../src/games/edition/atlas/wheel.ts";
 import { ferryRoute } from "../../../src/games/edition/maker/opening.ts";
 
 test("G38c1 soaked twigs seal the spill unless the rack is emptied before collection", async () => {
@@ -157,5 +158,26 @@ test("G38c4 the last grip before collection works, one step later only a fresh s
       const s = late.step({ rack: 2, supply: 4 });
       assert(s.dislodged && s.seal === 0 && s.rackSeat === null);
     }
+  }
+});
+
+test("G38c4 an impossible prior operator cannot remove a control outside Orders", async () => {
+  const p = await forkPlan(0);
+  for (const bad of [-1, 6, 0.5, "2", false, NaN] as unknown as number[]) {
+    assert.throws(() => spillChannel(p, {}, false, bad), /owner/);
+    await assert.rejects(spillRun(p, 0, null, {}, bad), /owner/);
+    for (const prior of [
+      { pegOwner: bad, pinOwner: null },
+      { pegOwner: null, pinOwner: bad },
+    ]) {
+      assert.throws(() => wheelChannel(p, {}, false, prior), /owner/);
+      await assert.rejects(wheelRun(p, 0, null, {}, prior), /owner/);
+    }
+  }
+  for (const owner of [null, 0, 1, 2, 3, 4, 5]) {
+    assert.equal(spillChannel(p, {}, false, owner).read().rackSeat, owner);
+    const w = wheelChannel(p, {}, false, { pegOwner: owner, pinOwner: owner }).read();
+    assert.equal(w.pegSeat, owner);
+    assert.equal(w.pinSeat, owner);
   }
 });
