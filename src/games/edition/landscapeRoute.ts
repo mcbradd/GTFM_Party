@@ -59,7 +59,7 @@ function objective(scene: Race, seat: number) {
   const swimming = p.x > lake.left && p.x < lake.right && p.y + 24 > lake.water;
   // Look along the polyline in either direction. A missed maker objective
   // can put a cliff or lake between the runner and the return journey.
-  const enterWater = pending?.kind === "lake" && p.x > lake.left && p.x < lake.right;
+  const enterWater = p.x > lake.left && p.x < lake.right;
   const wall =
     !enterWater &&
     ground.some((v, i) => {

@@ -115,3 +115,9 @@ export function slot(role: Tool) {
   if (role === "brake" || role === "glide") return "descent";
   return role;
 }
+
+// The press belongs to its original action even after a bell is credited
+// or a nearby target moves out of reach. Only held propulsion continues.
+export function flightInput(use: boolean, prior: { use: boolean; fly: boolean }, free: boolean) {
+  return use && free && (!prior.use || prior.fly);
+}

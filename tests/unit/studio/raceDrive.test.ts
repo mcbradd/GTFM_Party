@@ -88,3 +88,20 @@ test("J04 a cliff beside the starting bell never suppresses the jump after credi
   await drive.steer(cliff);
   assert.deepEqual(events.slice(3), ["up w", "down e"]);
 });
+
+import { flightInput } from "../../../src/games/edition/raceTools.ts";
+
+test("A 95 ms bell press cannot spend the only flight after the bell rings", () => {
+  for (let seat = 0; seat < 6; seat++) {
+    const prior = { use: false, fly: false };
+    const step = (use: boolean, free = true) => {
+      prior.fly = flightInput(use, prior, free);
+      prior.use = use;
+      return prior.fly;
+    };
+    assert.equal(step(true, false), false);
+    for (let i = 0; i < 12 + seat; i++) assert.equal(step(true), false);
+    assert.equal(step(false), false);
+    for (let i = 0; i < 120; i++) assert.equal(step(true), true);
+  }
+});

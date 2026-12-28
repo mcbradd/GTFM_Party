@@ -204,7 +204,7 @@ async function exercise(width, height, minimum, demo = false) {
     assert.match(await goal.innerText(), /Used 0\/3/);
     assert.doesNotMatch(await goal.innerText(), /Reach the red flag/i);
     await racers.click();
-    assert.match(await page.innerText("#personalBuilds"), /Unlimited builds.*○ brick/i);
+    assert.match(await page.innerText("#personalBuilds"), /Each item class once.*○ brick/i);
     await racers.click();
     await input.fill("brick");
     await input.press("Enter");

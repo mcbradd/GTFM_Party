@@ -45,6 +45,9 @@ try {
   await page.locator("time").filter({ hasText: /^↑/ }).waitFor({ timeout: 12000 });
   assert.equal(Number((await page.innerText("#inspectTerrain")).match(/\d+/)[0]), 10);
   await page.keyboard.down("ArrowRight");
+  // Clear the starting bell before measuring an unaided wall approach.
+  await page.waitForFunction(() => window.samples.at(-1)?.x > -188);
+  await page.keyboard.press("Space", { delay: 85 });
   const land = generateLandscape(10);
   const cliff = land.challenges.find((c) => c.kind === "cliff");
   const face = land.ground.find(

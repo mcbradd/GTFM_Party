@@ -26,7 +26,7 @@ import { advanceMillRoute, galleryStep, millRoute, recoverySite, releaseHint } f
 // Equipment hints
 
 import { chalkPlacement, inputDelay } from "./chalkApproach";
-import { flightTools, gripTools, highTools, hints } from "./raceTools";
+import { flightInput, flightTools, gripTools, highTools, hints } from "./raceTools";
 
 // Physics, audio and round timing
 
@@ -2101,6 +2101,7 @@ export async function play(options: PartyOptions = {}) {
     seat.card.classList.toggle("mine", i === room!.seat);
     seat.nextCargo =
       seat.nextDevice =
+      seat.fly =
       seat.use =
       seat.take =
       seat.up =
@@ -2118,6 +2119,7 @@ export async function play(options: PartyOptions = {}) {
     else covered.delete(i);
     seat.nextCargo =
       seat.nextDevice =
+      seat.fly =
       seat.use =
       seat.take =
       seat.up =
@@ -4092,10 +4094,11 @@ export async function play(options: PartyOptions = {}) {
           up = !!(mask & 4);
           down = !!(mask & 8) && !(mask & jumpButton);
           use = !!(mask & 16);
-          fly =
-            use &&
-            !racer.mode &&
-            (!racer.target || (!!racer.switched && !!racer.target.instrument));
+          fly = flightInput(
+            use,
+            s,
+            !racer.mode && (!racer.target || !!(racer.switched && racer.target.instrument)),
+          );
           take = !!(mask & 32);
           nextCargo = !!(mask & 64);
           nextDevice = !!(mask & (128 | previousDevice));
@@ -4273,7 +4276,7 @@ export async function play(options: PartyOptions = {}) {
           up = held(jump) || taps.has(jump);
           down = held(drop) || taps.has(drop);
         }
-        if (!inputs && s.control !== "CPU" && !racer.mode && !racer.target) fly = use;
+        if (!inputs && s.control !== "CPU") fly = flightInput(use, s, !racer.mode && !racer.target);
         // Reach is first known after physics tick one. Carry opening presses to
         // the first target list, then use normal rising edges for every seat.
         const actionEdge = (now: boolean, prior: boolean) =>
