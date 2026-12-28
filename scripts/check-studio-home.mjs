@@ -62,6 +62,20 @@ try {
       "Both modes must precede the code field",
     );
     await page.evaluate(() => document.fonts.ready);
+    const frame = await room.evaluate((el) => {
+      const style = getComputedStyle(el);
+      // The scrollport starts inside the border. A negative outline can draw
+      // over any text or control as it passes the top and bottom edges.
+      const border = Math.min(el.clientTop, el.offsetHeight - el.clientHeight - el.clientTop);
+      return el.scrollHeight > el.clientHeight && parseFloat(style.outlineWidth)
+        ? border + parseFloat(style.outlineOffset)
+        : 0;
+    });
+    assert.ok(frame >= 0, `Menu frame overlaps the scrollport by ${-frame}px at ${width}x${height}`);
+    const instructions = await room.locator(".raceChoices").innerText();
+    assert.match(instructions, /land before jumping again.*walls/i);
+    assert.match(instructions, /hold Use.*release.*ends/i);
+    assert.doesNotMatch(instructions, /hold Fly/i);
     for (const selector of ["#homeSettings", "#devPanel summary", ".homeQuick a", "#soloRace"]) {
       const box = await room.locator(selector).boundingBox();
       assert(

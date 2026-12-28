@@ -2,6 +2,10 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • H02 • Reading the rules on a phone
+
+I own feat/home-frame, src/ui/home.css, the two mode descriptions in src/games/edition/raceRoom.ts, README.md and scripts/check-studio-home.mjs. Windows Node 24, ports 5189 and 4189. Each of the six players must be able to read the one-jump and shared class rules while scrolling, reach both modes before scrolling at default size and find the same Use action as in Race. Keep individual settings, inputs, focus, scoring and contested ownership intact. Check both presentations and enlarged text. Revert the description, style and check together.
+
 ## Issue 3 • G38 Millwater Pin Ferry, sorting fork and Gear
 
 I own feat/pin-ferry-fork, src/games/edition/atlas/fork*.ts, the Millwater opening checks in tests/unit/studio and the screening script. The Atlas reviewer has a separate checkout. Windows Node 24, ports 5188 and 4188. G30f supplied the shared ferry controls and G36–37 supplied the C3 selection and return rules. Preserve Quick and generated Race. Roll back the fork files and checks together.
