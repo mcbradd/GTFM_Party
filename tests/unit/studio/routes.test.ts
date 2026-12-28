@@ -57,3 +57,13 @@ test("G27e2 Quick is isolated from legacy replays, library and Classic", () => {
   assert.equal(route("?quick=1#race=test").entry, "party");
   assert.equal(route("?quick=1#challenge=test").entry, "crossing");
 });
+
+test("H30 the Estuary opens directly without taking over existing invitations, saves or Quick links", () => {
+  assert.deepEqual(route("?estuary"), { entry: "estuary", allowProduct: false });
+  assert.equal(route("?estuary=ABCDEF").entry, "estuary");
+  assert.equal(route("?quick=1&estuary").entry, "quick");
+  assert.equal(route("?estuary#race=12.").entry, "party");
+  assert.equal(route("?estuary&solo").entry, "crossing");
+  assert.equal(route("?estuary&board").entry, "classic");
+  assert.equal(route("?estuary&studio").entry, "party");
+});

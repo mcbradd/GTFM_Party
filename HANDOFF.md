@@ -2,6 +2,12 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • G31–35 and H30 Estuary Orders in a room
+
+On feat/estuary-orders the integrator connects the verified travel and settlement rules to the first Board decision in src/launch.ts, edition/routes, edition/atlas, ui/boardControls, input/gamepad and their browser checks. Six real clients must inspect, revise and seal routes privately, then agree on the winning kit. Fail on a public draft, stale price, inconsistent reveal or a missing result. Keep Quick and Race independent. Use a direct Estuary trial link during development. End at the real arrival without fabricating a race or advertising a complete board. Next connect the field and return after G36–38. Independent public check, Windows Node 24, ports 5186 and 4186. Roll back with the Orders entry.
+
+Atlas QA in its own checkout used Astra High and checked 13,824 route graphs, 284,608 path quotes, 83,106 ballots and 324 synthetic turns. It found a missing traffic forecast and repetitive default trip, followed by five admission and evidence issues. The isolated model passed their rechecks at 49d466ce. This evidence excludes network and display behavior.
+
 ## Issue 3 • G32–35 Estuary orders and settlement
 
 On feat/estuary-orders the integrator owns src/games/edition/atlas and tests/unit/studio/estuary*. After G31, all six seats need a private confirmation and an identical result. Check price, automatic arrivals, a lost bid, a winning defense, a repeated request and an expired request against the frozen travel rules. Resolve all 83,106 supply votes against a second tally. Reuse the G02 binding boundary, C3 site names, authority windows and scoring. The Workshop accepts only a verified physical receiver result. Keep the public board mode unavailable until the district actually opens and returns. Independent Atlas review, Windows Node 24, ports 5186 and 4186. Roll back with the isolated Atlas slice.
