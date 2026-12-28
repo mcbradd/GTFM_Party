@@ -564,91 +564,69 @@ test("G29e rivals can use an offshore spring from real footing and leave an unre
   }
 });
 
-test("G29f a covered first spring does not conceal a late offshore landing", async () => {
-  const maker = 0;
+async function lateLanding(maker: number, delay: number, roadOnly = false) {
   const stamp = { ...spring, x: 52.5 * 1024 };
-  for (const delay of [517, 537]) {
-    const run = await ferryRun(
-      stage,
-      { maker, edits: [], revision: 0, closed: true, pending: false },
-      maker,
-    );
-    const drivers = seats.map(cpuRunner);
-    const paid: number[] = [];
-    try {
-      for (let frame = 0; frame < 2200; frame++) {
-        const s = run.read();
-        if (s.closed) break;
-        const r = s.riders[maker];
-        const moves = seats.map((i) =>
-          i === maker
-            ? {
-                input: s.remaining
-                  ? neutral
-                  : { ...ferryRoute(r, false), jump: r.y >= 24 && r.x >= 49.9 && r.x < 52.5 },
-                action: s.tick === delay ? stamp : undefined,
-              }
-            : drivers[i](i, s, i, maker),
-        );
-        for (const i of delay === 517 ? seats.toReversed() : seats) {
-          const action = moves[i].action;
-          if (action) assert.equal(run.request(i, frame + 1, action), "pending");
-        }
-        const result = await run.step(moves.map((m) => m.input));
-        for (const a of result.accepted) paid.push(a.seat);
+  const boosted = new Set<number>();
+  const run = await ferryRun(
+    stage,
+    { maker, edits: [], revision: 0, closed: true, pending: false },
+    maker,
+  );
+  const drivers = seats.map(cpuRunner);
+  const paid: number[] = [];
+  try {
+    for (let frame = 0; frame < 2200; frame++) {
+      const s = run.read();
+      if (s.closed) break;
+      for (const i of seats) if (s.riders[i].vy > 14) boosted.add(i);
+      const r = s.riders[maker];
+      const moves = seats.map((i) =>
+        i === maker
+          ? {
+              input: s.remaining
+                ? neutral
+                : { ...ferryRoute(r, false), jump: r.y >= 24 && r.x >= 49.9 && r.x < 52.5 },
+              action: s.tick === delay ? stamp : undefined,
+            }
+          : roadOnly && i === 5
+            ? { input: s.remaining ? neutral : ferryRoute(s.riders[i], false), action: undefined }
+            : drivers[i](i, s, cpuStyle(0, 1, maker, i), maker),
+      );
+      for (const i of delay === 517 ? seats.toReversed() : seats) {
+        const action = moves[i].action;
+        if (action) assert.equal(run.request(i, frame + 1, action), "pending");
       }
-      const end = run.read();
-      assert(end.finished.every(Boolean));
-      assert.deepEqual(paid, [1, 5, maker, 3, 2]);
-      assert.equal(end.seats[3].spent, 1);
-      assert.equal(end.receipt?.points[maker], 1);
-      assert.equal(end.receipt?.points[2], 5);
-    } finally {
-      run.dispose();
+      const result = await run.step(moves.map((m) => m.input));
+      for (const a of result.accepted) paid.push(a.seat);
     }
+    const end = run.read();
+    assert(end.finished.every(Boolean));
+    assert(end.receipt);
+    return { end, paid, boosted, points: end.receipt.points, ticks: end.receipt.ticks };
+  } finally {
+    run.dispose();
+  }
+}
+
+test("G29f a covered first spring does not conceal a late offshore landing", async () => {
+  for (const delay of [517, 537]) {
+    const { end, paid, points } = await lateLanding(0, delay);
+    assert.deepEqual(paid, [1, 5, 0, 3, 2]);
+    assert.equal(end.seats[3].spent, 1);
+    assert.equal(points[0], 1);
+    assert.equal(points[2], 5);
   }
 });
 
-test("G29g race for a second landing before the last legal stamp", async () => {
-  const maker = 1;
-  const stamp = { ...spring, x: 52.5 * 1024 };
-  for (const delay of [538]) {
-    const run = await ferryRun(
-      stage,
-      { maker, edits: [], revision: 0, closed: true, pending: false },
-      maker,
-    );
-    const drivers = seats.map(cpuRunner);
-    const paid: number[] = [];
-    try {
-      for (let frame = 0; frame < 2200; frame++) {
-        const s = run.read();
-        if (s.closed) break;
-        const r = s.riders[maker];
-        const moves = seats.map((i) =>
-          i === maker
-            ? {
-                input: s.remaining
-                  ? neutral
-                  : { ...ferryRoute(r, false), jump: r.y >= 24 && r.x >= 49.9 && r.x < 52.5 },
-                action: s.tick === delay ? stamp : undefined,
-              }
-            : drivers[i](i, s, cpuStyle(0, 1, maker, i), maker),
-        );
-        for (const i of seats) {
-          const action = moves[i].action;
-          if (action) assert.equal(run.request(i, frame + 1, action), "pending");
-        }
-        const result = await run.step(moves.map((m) => m.input));
-        for (const a of result.accepted) paid.push(a.seat);
-      }
-      const end = run.read();
-      assert(end.finished.every(Boolean));
-      assert(!paid.includes(maker));
-      assert(paid.includes(4));
-      assert.equal(end.receipt?.points[maker], 1);
-    } finally {
-      run.dispose();
-    }
+test("G29g a rival can build and ride the offshore spring unless another racer covers it", async () => {
+  for (const roadOnly of [false, true]) {
+    const { end, paid, boosted, points, ticks } = await lateLanding(1, 538, roadOnly);
+    assert(!paid.includes(1));
+    assert(paid.includes(4));
+    assert.equal(end.seats[4].spent, 1);
+    assert.equal(paid.includes(5), !roadOnly);
+    assert.equal(boosted.has(4), roadOnly);
+    if (roadOnly) assert.equal(ticks[4], ticks[1]);
+    else assert.equal(points[1], 1);
   }
 });

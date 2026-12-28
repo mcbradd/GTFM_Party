@@ -149,20 +149,41 @@ function drive(
   const input = ferryRoute(rider, false);
   const { lead, print } = plans[style];
   let pad = launchPad(state);
+  const covered = obstructed(state.edits, pad);
+  if (covered) {
+    // Run under the covered pad. The road style contests a second
+    // landing, while the long jumper can build and use one.
+    if (!pad || pad.x > lip || (lead && style !== 0)) return { input };
+    const edits = state.edits.filter(({ body }) => body.x > lip + 1);
+    pad = launchPad({ ...state, edits });
+    if (style === 0) {
+      const target = lip + 2.5;
+      const mark = target - 3.8;
+      const purse = state.seats[seat];
+      // Leave the approach alone while a rival is in flight nearby.
+      const busy = state.riders.some(
+        (r, i) => i !== seat && !state.finished[i] && !r.support && Math.abs(r.x - rider.x) < 2,
+      );
+      if (
+        !pad &&
+        !busy &&
+        rider.vx > 4.5 &&
+        rider.support?.id === 1 &&
+        rider.x >= mark &&
+        rider.x - rider.displacement.x < mark &&
+        !purse.pending &&
+        purse.remaining > 0 &&
+        state.tick >= purse.ready
+      )
+        return { input, action: spring(target, 25.5) };
+    }
+    if (!pad || obstructed(edits, pad)) return { input };
+  }
   if (rider.y < 24 || rider.x >= lip) {
     // Continue the existing press across open water. Releasing at the
     // deck edge cuts the arc short before the far spring.
     input.jump = !!pad && rider.held && rider.lift !== undefined && rider.x < pad.x;
     return { input };
-  }
-  const covered = obstructed(state.edits, pad);
-  if (covered) {
-    // Road runners can pass underneath a covered launch and still
-    // contest an open landing beyond the lip with their own stamp.
-    if (lead || !pad || pad.x > lip) return { input };
-    const edits = state.edits.filter(({ body }) => body.x > lip + 1);
-    pad = launchPad({ ...state, edits });
-    if (!pad || obstructed(edits, pad)) return { input };
   }
   const target = pad?.x ?? lip - 1;
   const distance = target - rider.x;
