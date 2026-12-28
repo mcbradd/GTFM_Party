@@ -8,7 +8,7 @@ test("G38b1 a moving log opens the physical sorting fork and return flow renews 
   const empty = forkChannel(plan, { flow: false });
   const unloaded = forkChannel(plan, { load: false });
   const jammed = forkChannel(plan, { twig: false });
-  const sample = [];
+  const sample: ReturnType<typeof wet.step>[] = [];
   for (let n = 1; n <= 3600; n++) {
     const a = wet.step();
     sample.push(a);
