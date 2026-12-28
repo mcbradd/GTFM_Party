@@ -42,7 +42,23 @@ const validId = (n: number) => positive(n) && n <= 0xffffffff;
 // Transport authenticates the seat, epoch and sequence before admission.
 // A private client can reproduce its plan using only the opening snapshot.
 // No peer supplies a time of receipt, a changed board or a receiver result.
-export async function openOrders(board: Board, scope: Scope, receiver?: ReceiverCheck) {
+export function openOrders(board: Board, scope: Scope, receiver?: ReceiverCheck) {
+  return createOrders(board, scope, receiver, false);
+}
+
+// A forecast can use synthetic C3 fields and recorded observations. Its
+// results are not authority packets. No room receives this adapter.
+export async function projectOrders(board: Board, scope: Scope, receiver?: ReceiverCheck) {
+  const { startFork: _play, ...projection } = await createOrders(board, scope, receiver, true);
+  return projection;
+}
+
+async function createOrders(
+  board: Board,
+  scope: Scope,
+  receiver: ReceiverCheck | undefined,
+  projection: boolean,
+) {
   const b = structuredClone(board),
     { room, revision, epoch, start, online, pace } = scope;
   const timingWindow = quickWindow("orders", start);
@@ -176,6 +192,12 @@ export async function openOrders(board: Board, scope: Scope, receiver?: Receiver
   let staging: Promise<Field> | undefined, field: Field | undefined;
   async function stageField(catalogue: Catalogue, build: Build, expected?: Receipt) {
     if (!arrival || verdict) throw Error("No sealed journey");
+    if (!projection) {
+      const site = arrival.orders[desk.maker].quote.endpoint;
+      const key = arrival.landing.plate + arrival.played + arrival.supply.winner;
+      if (!pace || key !== "M1BG" || canonical(catalogue) !== canonical(forkPack(site).catalogue))
+        throw Error("Unrecognized field catalogue");
+    }
     const exact = expected === undefined ? undefined : (snapshot(expected) as Receipt);
     // Reserve the construction before a builder can re-enter. Concurrent
     // calls share the first result. No client may replace its chosen pair.
@@ -338,11 +360,11 @@ export async function openOrders(board: Board, scope: Scope, receiver?: Receiver
     beginMake,
     startFork,
     runStep(sample: GaugeSample) {
-      if (driving) throw Error("Observation belongs to field");
+      if (!projection) throw Error("Observation belongs to field");
       return runStep(sample);
     },
     finish(ticks: readonly (number | null)[], sample?: GaugeSample) {
-      if (driving && !verdict) throw Error("Field still running");
+      if (pace && !projection && !verdict) throw Error("Field still running");
       return finish(ticks, sample);
     },
     publicState: () => ({

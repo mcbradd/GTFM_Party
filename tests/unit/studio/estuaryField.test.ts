@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import vectors from "../../../scripts/edition/cases/A2/vectors.json" with { type: "json" };
 import { openingBoard } from "../../../src/games/edition/atlas/estuary.ts";
-import { openOrders } from "../../../src/games/edition/atlas/orders.ts";
+import { projectOrders } from "../../../src/games/edition/atlas/orders.ts";
 import { fingerprint } from "../../../src/games/edition/contracts/bytes.ts";
 import { drawWord } from "../../../src/games/edition/contracts/c1.ts";
 import type { Opening } from "../../../src/games/edition/contracts/c3.ts";
@@ -38,7 +38,7 @@ async function seal(last?: 1 | 2, contest = 1, pace: "Standard" | "Express" = "S
   const idx = (seat: number) => (seat + 6 - maker) % 6;
   b.positions = b.positions.map((_, i) => paths[idx(i)][0]);
   const scope = { pace, room: 9, epoch: 1, revision: 1, start: 500, online: true };
-  const orders = await openOrders(
+  const orders = await projectOrders(
     b,
     scope,
     (_d, _s, receiver, recipe) => receiver === 1 && recipe === 99,
@@ -170,7 +170,7 @@ test("G36 one precommit sibling substitution only, no alternate on replay or a b
   }
 });
 test("G36 a stale callback cannot reveal or open a field before the last confirmed lock", async () => {
-  const d = await openOrders(openingBoard(), {
+  const d = await projectOrders(openingBoard(), {
     room: 1,
     epoch: 2,
     revision: 1,
@@ -296,7 +296,7 @@ test("G37 final tick, changes in tide and last contest never open a phantom trip
       assert(v.next);
       assert.equal(v.next.atlasDraws, 1);
       assert.equal(v.next.recent.M1BG, r.chosen);
-      const later = await openOrders(v.next, {
+      const later = await projectOrders(v.next, {
         room: 2,
         epoch: 1,
         revision: 2,

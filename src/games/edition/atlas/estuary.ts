@@ -92,6 +92,7 @@ const district = (s: string) =>
 function valid(snapshot: Board) {
   const { positions, fares, personal, previous, flags, cargo, rematch, visited } = snapshot;
   return (
+    (snapshot.hammerOwner === null || chairs.includes(snapshot.hammerOwner)) &&
     Number.isInteger(snapshot.seed) &&
     snapshot.seed >= 0 &&
     snapshot.seed <= 0xffffffff &&
