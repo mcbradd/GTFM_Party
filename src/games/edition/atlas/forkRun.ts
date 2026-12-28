@@ -71,6 +71,17 @@ export async function forkRun(
         throw Error("Invalid input");
       return { axis, jump, pull };
     });
+    // The punt enters the shared channel only at cast-off. Use the same
+    // rider clearance as the road check. A rejected pull costs nothing.
+    const dockBlocked =
+      plan.kit === "S" &&
+      owner === null &&
+      riders.some(
+        (r, i) =>
+          !done[i] &&
+          Math.abs(r.x - punt.dock) <= punt.width / 2 + 0.42 &&
+          Math.abs(r.y - punt.y) <= punt.height / 2 + 0.7,
+      );
     let winner: number | null = null;
     for (let rank = 0; rank < 6; rank++) {
       const i = (maker + rank) % 6;
@@ -78,6 +89,7 @@ export async function forkRun(
       if (
         pull &&
         !held[i] &&
+        !dockBlocked &&
         owner === null &&
         winner === null &&
         !done[i] &&
@@ -89,7 +101,7 @@ export async function forkRun(
     }
     const next = channel.step(winner !== null);
     const decks = [floating(raft, water.raftX, next.raftX)];
-    if (water.puntX !== null && next.puntX !== null)
+    if (next.launched && water.puntX !== null && next.puntX !== null)
       decks.push(floating(punt, water.puntX, next.puntX));
     try {
       field.step(motions, ({ seat }, _, surfaces) => {
