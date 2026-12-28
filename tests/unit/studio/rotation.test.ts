@@ -147,3 +147,45 @@ test("G30a six racers hit the new recovery shelf and can finish by road", async 
     game.dispose();
   }
 });
+
+test("G30b the last-edge spring cannot skip the rematch road but earlier shared springs can", async () => {
+  const stage = await pinFerry();
+  for (const x of [52.5, 47, 49, 50.5]) {
+    const game = quickRotation(stage, 2);
+    const step = (commands: FrameCommand[] = []) => game.step(game.cursor(), commands);
+    try {
+      await step([sample(0, { ...stamp, x: x * 1024 })]);
+      assert.equal(game.read().sheet.edits.length, 1);
+      await step([sample(0, "go")]);
+      while (game.cursor().phase === "count") await step();
+      const boosted = new Set<number>();
+      const road = new Set<number>();
+      for (let t = 0; t < 2400 && game.cursor().phase === "run"; t++) {
+        const state = game.read().run;
+        assert(state);
+        const commands = state.riders.map((r, seat) => {
+          if (r.vy === 570 / 40) boosted.add(seat);
+          if (r.support?.id === 2) road.add(seat);
+          const start = Math.min(49.9, x - (3.2 - 0.3 * seat));
+          return {
+            seat,
+            seq: t + 1,
+            input: {
+              ...ferryRoute(r, false),
+              jump: seat !== 5 && r.y >= 24 && r.x >= start && r.x < start + 1.25,
+            },
+          };
+        });
+        await step(t % 2 ? commands : commands.reverse());
+      }
+      assert.equal(game.cursor().phase, "result");
+      const ticks = game.read().ledger.receipts[0].ticks;
+      assert.equal(ticks[5], 1685);
+      assert(ticks.every((t) => t !== null));
+      assert.deepEqual(road, new Set(x === 52.5 ? seats : [5]));
+      assert.deepEqual(boosted, new Set(x === 52.5 ? [] : seats.slice(0, 5)));
+    } finally {
+      game.dispose();
+    }
+  }
+});

@@ -2,6 +2,10 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • G30b repeated late spring
+
+Integration on release/studio-unification owns maker/opening.ts, rotation.test.ts and README.md. The fixed late print at 52.5 won 30 of 36 rematch simulations on 7577b8b4. Place the lower shelf over its approach so the road stays open but that spring cannot carry a last-edge jump over the fender. Verify all six on the same contested field, preserve independent scores and require earlier successful shared takeoffs. Keep the first match, proof, admission, jump and scoring rules unchanged.
+
 ## Issue 3 • G30a Quick rematch routes
 
 Integration in release/studio-unification owns maker/opening.ts, rotation.ts, proof.ts, run.ts, paint.ts, ui/actions/quickPage.ts and rotation.test.ts. Even Quick matches place a high platform before the open takeoff and a lower one over the recovery route. Keep one shared layout across all six turns, replay and reconnect. All six retain the clear road and independent inputs. Use the same geometry for drawing, placement, proof and travel. Preserve prior odd matches, admission order, personal replies and first crossing scores. Check conflicting placements, observed contact, all six finishes and the public rematch.
