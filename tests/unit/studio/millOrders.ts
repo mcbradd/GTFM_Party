@@ -13,12 +13,12 @@ export const scope = {
 type Supply = "G" | "L" | "S";
 export const owner = { G: "hammerOwner", L: "willowOwner", S: "puntOwner" } as const;
 export async function millOrders(
-  family: "A" | "B",
+  family: "A" | "B" | "C",
   site: string,
   kit: Supply,
   recent: 1 | 2,
   prior: number | null,
-  previous?: { pegOwner: number | null; pinOwner: number | null },
+  previous?: { pegOwner: number | null; pinOwner: number | null; rackOwner: number | null },
 ) {
   const ends = [
     ["EMa", "EMl"],
@@ -30,13 +30,14 @@ export async function millOrders(
   ];
   if (site === "EMw") [ends[0], ends[1]] = [ends[1], ends[0]];
   const b = openingBoard(12, 0, 980);
-  if (family === "B") b.sources.M = "B";
+  if (family !== "A") b.sources.M = family;
   b.recent[`M1${family}${kit}`] = recent;
   if (family === "B" && kit !== "G") b.hammerOwner = 5;
   b[owner[kit]] = prior;
   if (previous) {
     b.pegOwner = previous.pegOwner;
     b.pinOwner = previous.pinOwner;
+    b.rackOwner = previous.rackOwner;
   }
   b.cargo.M = { seat: 0, mark: kit };
   b.positions = ends.map((p) => p[0]);
