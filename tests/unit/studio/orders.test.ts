@@ -398,3 +398,64 @@ test("G29j taking over near a prepared spring does not spend a counter stamp", a
     table.dispose();
   }
 });
+
+test("G29k a winning early takeoff can be contested before a repeat", async () => {
+  const table = quickOrders(stage, 0, [0], start);
+  let coast = 0;
+  const contested = new Set<number>();
+  try {
+    for (let seq = 1; seq <= 32000 && table.cursor().phase !== "complete"; seq++) {
+      const { phase, tick, contest } = table.cursor();
+      if (phase === "run" || (phase === "make" && contest === 0 && tick === 0)) {
+        const frame = table.frame();
+        assert(frame);
+        const run = table.read().run;
+        if (!tick) coast = 0;
+        let input = neutral;
+        if (phase === "run" && run && !run.remaining) {
+          const r = run.riders[0];
+          if (!coast && r.x >= 47 && r.y > 27) coast = 1;
+          if (coast === 1 && r.vy < 0 && r.y <= 30.25) coast = 2;
+          input = {
+            ...ferryRoute(r, false),
+            jump: r.y >= 24 && r.vx > 0 && r.x >= 41.8 && r.x < 43.45,
+          };
+          if (coast === 1) input.axis = 0;
+        }
+        const action =
+          phase === "make"
+            ? "go"
+            : run?.tick === 448
+              ? { ...stamp, x: 44.5 * 1024 }
+              : run?.tick === 493
+                ? { ...stamp, x: 48 * 1024, y: 26.5 * 1024 }
+                : undefined;
+        assert.equal(
+          table.submit(
+            frame,
+            { seat: 0, seq, tick, input, action },
+            frame.startMs + (tick * 1000) / 60,
+          ),
+          "pending",
+        );
+      }
+      const step = await table.advance(table.due());
+      assert(step);
+      if (phase === "run" && tick < 448)
+        for (const c of step.commands) {
+          const a = c.action;
+          if (c.seat !== 0 && typeof a === "object" && "x" in a && a.x === 44.5 * 1024)
+            contested.add(contest);
+        }
+    }
+    const { receipts } = table.read().ledger;
+    assert.equal(receipts.length, 6);
+    assert.equal(receipts[0].points[0], 6);
+    assert(!contested.has(0));
+    assert(contested.size > 0);
+    const totals = seats.map((i) => receipts.reduce((sum, r) => sum + r.points[i], 0));
+    assert(totals[0] < Math.max(...totals), JSON.stringify(totals));
+  } finally {
+    table.dispose();
+  }
+});

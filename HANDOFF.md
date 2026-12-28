@@ -2,6 +2,10 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • G29k recognize a winning early spring
+
+Integration on release/studio-unification owns maker/cpu.ts, maker/orders.ts and tests/unit/studio/orders.test.ts. On c45b3829 an earlier coast at 47 and release below 30.25 beat all rivals across both sampled profiles in seat one. A rival may contest a previously successful takeoff with one ordinary public print on later turns. Observe actual spring contact and settled first place. Preserve the opening, private inputs, admission, existing stamps, independent use and scoring. Start fresh on rematch.
+
 ## Issue 3 • G29j share the early takeoff
 
 Integration on release/studio-unification owns src/games/edition/maker/cpu.ts and tests/unit/studio/orders.test.ts. On 0eef577c a fixed jump and Run purchases at 448 and 493 won all twelve matches when coasting reset each turn across the six seats on profiles 0 and 2. Let rivals contest a new takeoff with a paid stamp or follow the public route with ordinary jump and coast inputs. Treat the first view after a driver change as existing terrain. Preserve the maker's placed route, the retreat, stamp ownership, simultaneous claims and independent six-seat scoring.
