@@ -4388,9 +4388,9 @@ export function river(
   // Use the same wheel clearance as the contact mask above.
   function stepOntoRoad(mount: Prop, pieces: Prop[], shared = false) {
     const v = mount.body.linvel();
-    // A rising wheel can clear the same lip as a rolling one. Letting it
-    // strike the side instead cancels both the jump and the forward motion.
-    if (!v.x || v.y > 10) return;
+    // The low bridge entrance is for rolling wheels only. At the apex
+    // vertical speed can be zero, so require a separate supporting face.
+    if (!v.x || v.y < -8 || v.y > 10) return;
     const at = mount.body.translation();
     for (const road of pieces) {
       if (road.pickupOnly || road.passage || !road.fixed) continue;
@@ -4405,6 +4405,14 @@ export function river(
         distance >= -0.5 &&
         distance <= Math.abs(v.x) * physicsStep + 0.5
       ) {
+        const chassis = mount.body.collider(0);
+        let supported = false;
+        world.contactPairsWith(chassis, (surface) => {
+          if (surface.parent() === road.body || surface.isSensor()) return;
+          const hit = chassis.contactCollider(surface, 0.6);
+          if (hit && hit.normal1.y >= walkable) supported = true;
+        });
+        if (!supported) continue;
         mount.body.setTranslation({ x: at.x, y: at.y - rise - 0.5 }, true);
         break;
       }

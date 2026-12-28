@@ -84,6 +84,8 @@ function bridgeEdge(seat, height, distance, press) {
       landed = false;
     const limit = board.riderJumpSpeed ** 2 / (2 * g.gravity) + 1;
     const tag = `P${seat + 1} ${height}px bridge ${press}`;
+    // At tick 48 the next wheel movement enters the 16 px road lip.
+    const launch = press === "edge" ? 48 : 25;
     run(200, (i, t) => {
       if (i !== seat) return {};
       if (t >= 15) {
@@ -93,18 +95,31 @@ function bridgeEdge(seat, height, distance, press) {
         peak = Math.max(peak, rise);
         if (at.x > edge && Math.abs(height - rise) < 0.7 && Math.abs(mount.body.linvel().y) < 1)
           landed = true;
-        if (height > limit) assert(rise < limit, `${tag}: exceeded ${limit} at ${t} with ${rise}`);
+        if (press === "edge") {
+          const gap = edge - at.x - board.w / 2;
+          if (t === launch) assert(gap > 0.5, tag);
+          if (t === launch + 1) assert(Math.abs(gap) <= 0.5, tag);
+        }
+        if (press !== "roll" && t === launch + 1) {
+          assert(mount.body.linvel().y < -board.riderJumpSpeed + 15, tag);
+          assert(rise > 0 && rise < 4, tag);
+        }
+        if (press !== "roll")
+          assert(rise < limit, `${tag}: exceeded ${limit} at ${t} with ${rise}`);
       }
       return {
         use: t === 3,
         direction: t < 15 ? 0 : 1,
         jump:
           press !== "roll" &&
-          (t === 25 || (t > 25 && (press === "hold" || (press === "tap" && t % 3 === 0)))),
+          (t === launch || (t > launch && (press === "hold" || (press === "tap" && t % 3 === 0)))),
       };
     });
     if (height <= limit) assert(landed, `${tag} missed reachable deck`);
-    if (press !== "roll") assert(peak > 52, `${tag} lost a normal jump`);
+    // The near face can interrupt the arc. The farther case must reach
+    // the ordinary apex. Both must receive the same initial impulse.
+    if (press !== "roll" && press !== "edge")
+      assert(peak > (distance === 60 ? 48 : 52), `${tag} lost a normal jump`);
   }, g.river());
 }
 function checkArc(s, run, dir, hold = false) {
@@ -166,6 +181,7 @@ try {
     bridgeEdge(seat, 64, 80, "tap");
     bridgeEdge(seat, 40, 80, "once");
     bridgeEdge(seat, 16, 60, "roll");
+    bridgeEdge(seat, 16, 60, "edge");
   }
   console.log("J14 six drivers retain grounded bridge access without airborne lift");
   ride(0, "skateboard", 43, true);
