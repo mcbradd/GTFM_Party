@@ -15,6 +15,7 @@ const starts = ["EMa", "EFb", "ETw", "ESb", "EYw", "EBb"];
 export type Shipment = { seat: number; mark: Mark };
 export type Family = "A" | "B" | "C";
 export type Board = {
+  hammerOwner: number | null;
   seed: number;
   atlasDraws: number;
   recent: Record<string, 1 | 2>;
@@ -50,6 +51,7 @@ export function openingBoard(length: Length = 12, rematch = 0, seed = 0): Board 
     contest: 1,
     seed,
     atlasDraws: 0,
+    hammerOwner: null,
     recent: {},
     sources: {},
     scores: chairs.map(() => 0),

@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { chairs } from "../../../src/games/edition/atlas/estuary.ts";
 import { forkChannel, forkPlan } from "../../../src/games/edition/atlas/fork.ts";
+import { type ForkInput, forkRun } from "../../../src/games/edition/atlas/forkRun.ts";
+import { ferryRoute } from "../../../src/games/edition/maker/opening.ts";
 
 test("G38b1 a moving log opens the physical sorting fork and return flow renews the crossing", async () => {
   const plan = await forkPlan(0);
@@ -27,10 +30,6 @@ test("G38b1 a moving log opens the physical sorting fork and return flow renews 
   assert(sample.slice(3000).some((a) => a.degrees >= 60));
   assert(sample.slice(3000).some((a) => a.degrees <= 45));
 });
-
-import { chairs } from "../../../src/games/edition/atlas/estuary.ts";
-import { type ForkInput, forkRun } from "../../../src/games/edition/atlas/forkRun.ts";
-import { ferryRoute } from "../../../src/games/edition/maker/opening.ts";
 
 test("G38b2 six on the road, one contact winner, spent across turns and a real release to pry", async () => {
   const plan = await forkPlan(1);

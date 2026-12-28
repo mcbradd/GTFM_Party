@@ -13,6 +13,9 @@ import {
   type Receipt,
   stage,
 } from "./field.ts";
+import { forkPlan } from "./fork.ts";
+import { forkPack } from "./forkPack.ts";
+import { type ForkInput, forkRun } from "./forkRun.ts";
 import { isPace, journeyFrame, type Pace } from "./journey.ts";
 import { neighbors, type Offer, type Order, settle } from "./settle.ts";
 import { estuarySites } from "./survey.ts";
@@ -221,6 +224,41 @@ export async function openOrders(board: Board, scope: Scope, receiver?: Receiver
     reading = advanceGauge(field, reading, snapshot(sample) as GaugeSample);
     return structuredClone(reading);
   }
+
+  // Bind the mechanism to the admitted field before accepting any Run
+  // observations. An external score or a detached gauge cannot settle it.
+  let driving = false;
+  let hammerOwner = b.hammerOwner;
+  async function startFork(now: number) {
+    if (driving || reading || !field || field.receipt.key !== "M1BG")
+      throw Error("No playable fork");
+    const { scene, receipt } = field;
+    const slot = forkPack(scene.site).catalogue[receipt.chosen - 1];
+    if (slot.digest !== receipt.digest || slot.seed !== scene.seed || !beginMake(now))
+      throw Error("Unconfirmed ferry opening");
+    driving = true;
+    const plan = await forkPlan(scene.seed);
+    const run = await forkRun(plan, desk.maker, hammerOwner);
+    return {
+      read: run.read,
+      dispose: run.dispose,
+      result: () => (verdict ? structuredClone(verdict) : undefined),
+      step(commands: readonly ForkInput[]) {
+        const frame = run.step(commands);
+        const sample = {
+          revision: receipt.revision,
+          digest: receipt.digest,
+          target: scene.gauge.target,
+          step: frame.tick - 1,
+          value: frame.water.degrees,
+        };
+        runStep(sample);
+        hammerOwner = frame.owner;
+        if (frame.closed) finish(frame.ticks, sample);
+        return frame;
+      },
+    };
+  }
   function complete(
     a: ReturnType<typeof settle>,
     ticks: readonly (number | null)[],
@@ -257,6 +295,7 @@ export async function openOrders(board: Board, scope: Scope, receiver?: Receiver
     const scores = points.map((delta, i) => b.scores[i] + delta);
     if (next) {
       next.scores = scores;
+      next.hammerOwner = hammerOwner;
       if (result) {
         const { key, chosen, draw } = result.receipt;
         next.sources = { ...b.sources, [district]: result.base };
@@ -297,8 +336,15 @@ export async function openOrders(board: Board, scope: Scope, receiver?: Receiver
     stageField,
     confirmField,
     beginMake,
-    runStep,
-    finish,
+    startFork,
+    runStep(sample: GaugeSample) {
+      if (driving) throw Error("Observation belongs to field");
+      return runStep(sample);
+    },
+    finish(ticks: readonly (number | null)[], sample?: GaugeSample) {
+      if (driving && !verdict) throw Error("Field still running");
+      return finish(ticks, sample);
+    },
     publicState: () => ({
       revision: identity,
       departure,
