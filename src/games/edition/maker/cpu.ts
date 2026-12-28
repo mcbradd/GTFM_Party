@@ -178,6 +178,7 @@ function drive(
 export function cpuRunner() {
   let phase: "approach" | "back" | "return" | "coast" | "done" = "approach";
   let until = 0;
+  let retry: "unused" | "check" | "back" | "done" = "unused";
   let scan: "waiting" | "watching" | "done" = "waiting";
   return (seat: number, state: RunView, style: number, maker: number): Move => {
     // One rival watches the gap between the first two Run printers.
@@ -198,6 +199,33 @@ export function cpuRunner() {
     }
     const normal = drive(seat, state, style, maker, style === 5 && scan === "watching");
     if (rider && rider.x >= lateMark) scan = "done";
+    // A passing jump can protect the landing zone against every first
+    // print. Take one fresh run-up instead of firing into the same crowd.
+    if (retry === "unused") {
+      if (seat !== maker && (style === 1 || style === 2) && normal.action && !state.edits.length)
+        retry = "check";
+    } else if (retry !== "done") {
+      const purse = state.seats[seat];
+      if (
+        state.closed ||
+        state.remaining ||
+        state.finished[seat] ||
+        state.edits.length ||
+        rider.support?.id !== 1 ||
+        !purse.remaining ||
+        purse.pending ||
+        state.tick < purse.ready
+      ) {
+        retry = "done";
+      } else {
+        if (retry === "check") {
+          retry = "back";
+          until = state.tick + 120;
+        }
+        if (state.tick < until && rider.x > lip - 7) return { input: { axis: -1, jump: false } };
+        retry = "done";
+      }
+    }
     if (style !== 2 || state.closed || state.remaining || state.finished[seat] || phase === "done")
       return normal;
     const r = state.riders[seat];

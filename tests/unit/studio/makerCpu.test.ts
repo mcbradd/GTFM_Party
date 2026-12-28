@@ -433,9 +433,15 @@ test("G29d jumping early cannot force all six onto the road by vetoing the first
         assert.equal(end.seats[maker].spent, 0);
         assert(refused.size > 0);
         assert(requests.every((n) => n <= 2));
-        const ticks = end.receipt!.ticks;
+        assert(end.receipt);
+        const ticks = end.receipt.ticks;
+        const makerTick = ticks[maker];
+        assert(makerTick !== null);
         assert(
-          [...paid].some((i) => refused.has(i) && end.seats[i].spent === 1 && ticks[i]! < ticks[maker]!),
+          [...paid].some((i) => {
+            const tick = ticks[i];
+            return refused.has(i) && end.seats[i].spent === 1 && tick !== null && tick < makerTick;
+          }),
           JSON.stringify({ maker, mark, ticks, requests, paid: [...paid] }),
         );
       } finally {
