@@ -3,13 +3,17 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { chairs } from "../../src/games/edition/atlas/estuary.ts";
-import { forkChannel, forkPlan } from "../../src/games/edition/atlas/fork.ts";
+import { forkChannel, forkPlan, punt } from "../../src/games/edition/atlas/fork.ts";
 import { forkOpening, forkPack } from "../../src/games/edition/atlas/forkPack.ts";
 import { forkRun, raft } from "../../src/games/edition/atlas/forkRun.ts";
 import { fingerprint } from "../../src/games/edition/contracts/bytes.ts";
 import { ferryRoute } from "../../src/games/edition/maker/opening.ts";
 
-const root = resolve(process.env.EVIDENCE || "test-results/fork");
+const kit = process.env.FORK_SUPPLY ?? "G";
+assert(["G", "L", "S"].includes(kit), "FORK_SUPPLY must be G, L or S");
+const root = resolve(
+  process.env.EVIDENCE || (kit === "G" ? "test-results/fork" : "test-results/fork-" + kit),
+);
 mkdirSync(root, { recursive: true });
 function save(name, value) {
   writeFileSync(resolve(root, `${name}.json`), `${JSON.stringify(value)}\n`);
@@ -22,9 +26,9 @@ const version = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" })
 // Consecutive public seeds, first admissible start per feeder. No
 // run-time retries. The road certificate checks the whole raft stroke.
 for (let seed = 0; seed < 20; seed++) {
-  const plan = await forkPlan(seed);
+  const plan = await forkPlan(seed, kit);
   const pair = plan.wheelFirst ? 1 : 2;
-  const scenes = await Promise.all(sites.map((site) => forkOpening(site, pair, seed)));
+  const scenes = await Promise.all(sites.map((site) => forkOpening(site, pair, seed, kit)));
   assert.notEqual(scenes[0].site, scenes[1].site);
   assert.equal(scenes[0].content, scenes[1].content);
   const channel = forkChannel(plan);
@@ -67,7 +71,7 @@ for (let seed = 0; seed < 20; seed++) {
   if (phase.has(pair)) continue;
   phase.set(pair, plan);
   for (const [index, site] of sites.entries()) {
-    const pack = forkPack(site);
+    const pack = forkPack(site, kit);
     assert.deepEqual(pack.catalogue[pair - 1], { seed, digest: starts.at(-1).digests[index] });
     assert.deepEqual(await pack.build(pair), scenes[index]);
   }
@@ -91,6 +95,7 @@ async function cross(plan, name, kinds, remove = {}, tape) {
   const run = await forkRun(plan, 4, null, remove);
   const frames = [],
     inputs = [],
+    punts = chairs.map(() => null),
     landings = chairs.map(() => null);
   try {
     let s = run.read();
@@ -103,6 +108,7 @@ async function cross(plan, name, kinds, remove = {}, tape) {
 
       const row = s.riders.map((r, i) => {
         if (r.support?.id === raft.id) landings[i] ??= s.tick;
+        if (r.support?.id === punt.id) punts[i] ??= s.tick;
         if (r.jumped) assert(r.vy <= 9.000001);
         return [Math.round(r.x * 1000), Math.round(r.y * 1000)];
       });
@@ -116,6 +122,10 @@ async function cross(plan, name, kinds, remove = {}, tape) {
       ticks: s.ticks,
       owner: s.owner,
       landings,
+      punts,
+      kit,
+      willow: s.water.willow,
+      launched: s.water.launched,
       finalDegrees: s.water.degrees,
     };
     save(`${plan.seed}-${name}`, { version, result, inputs, frames });
@@ -143,7 +153,7 @@ for (const [pair, plan] of phase) {
     chairs.map(() => "road"),
   );
   assert(road.result.ticks.every((t) => t === 1685));
-  const scene = await forkPack("EMl").build(pair);
+  const scene = await forkPack("EMl", kit).build(pair);
   assert.equal(await fingerprint(road.frames.map((row) => row[0])), scene.road.trace);
   const original = await cross(plan, "windows", both);
   assert.deepEqual(
@@ -165,7 +175,7 @@ for (const [pair, plan] of phase) {
   }
   const rescue = await cross(
     plan,
-    "pry",
+    kit === "G" ? "pry" : kit === "L" ? "wedge" : "cast",
     chairs.map(() => "pry"),
     { twig: false },
   );
@@ -178,8 +188,32 @@ for (const [pair, plan] of phase) {
     { load: false },
   );
   assert.equal(substitute.result.owner, 4);
-  assert(substitute.result.landings.every((t) => t === null));
-  summary.push([road, original, replay, removed, blocked, rescue, substitute].map((s) => s.result));
+  if (kit === "S") {
+    // Unlike the latch, a drifting punt can physically move a raft
+    // with no log. The sorting gauge must still read zero.
+    assert(substitute.result.landings.every((t) => t !== null));
+    assert(substitute.result.punts.every((t) => t !== null));
+    assert.equal(substitute.result.finalDegrees, 0);
+  } else {
+    assert(substitute.result.landings.every((t) => t === null));
+  }
+  assert.equal(rescue.result.launched, true);
+  assert.equal(rescue.result.willow, kit === "L" ? 1 : 0);
+  if (kit === "S") assert(rescue.result.punts.every((t) => t !== null));
+  const exact = await cross(plan, "intervention-replay", both, { twig: false }, rescue.inputs);
+  assert.deepEqual(exact.frames, rescue.frames);
+  assert.deepEqual(exact.result, { ...rescue.result, name: "intervention-replay" });
+  const dry = await cross(
+    plan,
+    "still",
+    chairs.map(() => "pry"),
+    { flow: false },
+  );
+  assert.equal(dry.result.owner, 4);
+  assert(dry.result.landings.every((t) => t === null));
+  summary.push(
+    [road, original, replay, removed, blocked, rescue, substitute, exact, dry].map((s) => s.result),
+  );
 }
 save("runs", { version, summary });
-console.log("M1BG", version, starts.length, "candidates, 2 retained, 2 site bindings each");
+console.log("M1B" + kit, version, starts.length, "candidates, 2 retained, 2 site bindings each");
