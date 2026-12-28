@@ -2,10 +2,12 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+595.1** · [70d8222](https://github.com/mcbradd/GTFM_Party/commit/70d8222d2a2da8cb737ca05be0893781507b0753) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52193133917) · Built 2026-12-28T00:13:00.498Z
+Verified **v0.1.2+596.1** · [d4160eb](https://github.com/mcbradd/GTFM_Party/commit/d4160ebfed84cacb10e40eb4ada1c6a769ededd9) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52195597209) · Built 2026-12-28T00:33:19.878Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-28 | [d4160eb](https://github.com/mcbradd/GTFM_Party/commit/d4160ebfed84cacb10e40eb4ada1c6a769ededd9) | Keep a falling racer in contact with the top of a one-way plank until impact resolves (&#35;3 J13) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [6f081cf](https://github.com/mcbradd/GTFM_Party/commit/6f081cfd56adae3f3cfc49c2cafeb19b21122956) | Reproduce fast descent through one-way planks in Solo and across six seats (&#35;3 J13) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [70d8222](https://github.com/mcbradd/GTFM_Party/commit/70d8222d2a2da8cb737ca05be0893781507b0753) | Challenge a newly visible Run spring once between rival approaches (&#35;3 G29c) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [fe38d74](https://github.com/mcbradd/GTFM_Party/commit/fe38d7498afedc671ee0aadf276432887b3ccff0) | Reproduce six first-place ties from one fixed jump on rival prints (&#35;3 G29c) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-27 | [e750247](https://github.com/mcbradd/GTFM_Party/commit/e7502476d08b7a49b97531d061da08f11ec1b093) | Keep the exact release detector check aligned with PR 43 (&#35;3 R06) | [@mcbradd](https://github.com/mcbradd) | +1 |
