@@ -2,7 +2,7 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+600.1** · [adee727](https://github.com/mcbradd/GTFM_Party/commit/adee7270fe67ddf0e3919b367adf95733078de5c) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52206565747) · Built 2026-12-28T02:03:40.653Z
+Verified **v0.1.2+601.1** · [39d1667](https://github.com/mcbradd/GTFM_Party/commit/39d16676f34e4f4ee6e0ddf479789e530b9284db) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52207738053) · Built 2026-12-28T02:13:06.208Z
 
 Release confirmed the public build revision. The [artifact manifest](https://github.com/mcbradd/GTFM_Party/blob/live-report/manifest.json) lists the files in that build. Gameplay and community links are untested.
 
@@ -41,11 +41,11 @@ Release confirmed the public build revision. The [artifact manifest](https://git
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-28 | [39d1667](https://github.com/mcbradd/GTFM_Party/commit/39d16676f34e4f4ee6e0ddf479789e530b9284db) | Build and ride a rival route while the offshore landing is open (&#35;3 G29g) | [@mcbradd](https://github.com/mcbradd) | +1 |
+| 2026-12-28 | [67d2a89](https://github.com/mcbradd/GTFM_Party/commit/67d2a8961383cbd44f2406a1f6f61f25bf755551) | Prove a last-frame stamp always places first at the covered launch (&#35;3 G29g) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [adee727](https://github.com/mcbradd/GTFM_Party/commit/adee7270fe67ddf0e3919b367adf95733078de5c) | Contest newly visible offshore landings behind a covered launch (&#35;3 G29f) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [c9354e4](https://github.com/mcbradd/GTFM_Party/commit/c9354e43a14587daec93ac93bd2e94e33e2fc099) | Reproduce a late offshore spring winning behind a covered launch (&#35;3 G29f) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [c9deb7d](https://github.com/mcbradd/GTFM_Party/commit/c9deb7d69fe4e90e37b5a89e4364fc80258d290d) | Require actual wheel support before rolling onto a bridge and prevent airborne lift (&#35;3 J14) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-28 | [c9e633c](https://github.com/mcbradd/GTFM_Party/commit/c9e633cb446369d783e42dc013ebf2bbe13db8eb) | Reproduce skateboard lift beyond jump height at legal deck edges (&#35;3 J14) | [@mcbradd](https://github.com/mcbradd) | +1 |
-| 2026-12-28 | [9829c64](https://github.com/mcbradd/GTFM_Party/commit/9829c641bfb76fb58186460a4ae25cbcc199e3f0) | Read reachable spring positions from the deck and contest displaced shortcuts (&#35;3 G29e) | [@mcbradd](https://github.com/mcbradd) | +1 |
 
 ## Object library
 
