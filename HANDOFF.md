@@ -2,6 +2,10 @@
 
 [Play](https://mcbradd.github.io/GTFM_Party/) · [Issue 3](https://github.com/mcbradd/GTFM_Party/issues/3) · [Schedule and test criteria](docs/studio/schedule.md) · [Shared examples](docs/studio/contracts.md)
 
+## Issue 3 • G29e displaced shortcuts
+
+Integration on release/studio-unification owns src/games/edition/maker/cpu.ts and tests/unit/studio/makerCpu.test.ts. On 9604245b a spring three arrow taps from the default aim let every maker beat all five rivals without a response. Use only the public spring and the upper deck to judge the approach. Preserve individual controls, shared contacts, admission, stamp ownership, finish ticks and score. Check paid counters, real landings, unreachable placements and mirrored submission order.
+
 ## Issue 3 • G29d early jump denying every Run print
 
 Integration on release/studio-unification owns src/games/edition/maker/cpu.ts and tests/unit/studio/makerCpu.test.ts. At d4160ebf a maker jumping at 44 or 44.5 instead of 46.45 can deny every shortcut and force six equal finishes on every turn. Keep the protective refusals. A rival whose own approach print failed may take a fresh run-up once after the pack passes. Test both marks in all six rotations with reversed request orders, actual paid launches, finish ticks and unchanged maker costs. No private draft access or changes to controls, camera, physics, accounting or admission.

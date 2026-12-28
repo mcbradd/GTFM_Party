@@ -450,3 +450,58 @@ test("G29d jumping early cannot force all six onto the road by vetoing the first
     }
   }
 });
+
+test("G29e moving a reachable spring off the default aim still permits a paid counter", async () => {
+  for (const maker of seats) {
+    const [x, y, lead] = [
+      [49.75, 25.5, 2.55],
+      [48.25, 25.5, 2.55],
+      [50.5, 25.5, 2.55],
+      [51.75, 25.5, 2.55],
+      [52.5, 25.5, 2.85],
+      [53.5, 25.5, 3.6],
+    ][maker];
+    const stamp = { ...spring, x: x * 1024, y: y * 1024 };
+    const body = ferryPrint(stage)(stamp, []);
+    if (typeof body === "string") throw Error(body);
+    const rival = (maker + 1) % 6;
+    const run = await ferryRun(
+      stage,
+      { maker, edits: [{ stamp, body }], revision: 1, closed: true, pending: false },
+      maker,
+    );
+    try {
+      const paid: number[] = [];
+      for (let frame = 0; frame < 2200; frame++) {
+        const state = run.read();
+        if (state.closed) break;
+        const response = cpuRun(rival, state, 3, maker);
+        const inputs = state.riders.map((r, i) =>
+          state.remaining
+            ? neutral
+            : i === rival
+              ? response.input
+              : {
+                  ...ferryRoute(r, false),
+                  jump: i === maker && r.y >= 24 && r.x >= x - lead && r.x < x,
+                },
+        );
+        if (response.action)
+          assert.equal(run.request(rival, frame + 1, response.action), "pending");
+        const result = await run.step(inputs);
+        assert.deepEqual(result.refused, []);
+        paid.push(...result.accepted.map((a) => a.seat));
+      }
+      const end = run.read();
+      assert(end.finished.every(Boolean));
+      assert.deepEqual(paid, [rival], JSON.stringify({ x, y, ticks: end.ticks }));
+      assert.equal(end.seats[rival].spent, 1);
+      assert.equal(end.seats[maker].spent, 0);
+      const a = end.ticks[maker],
+        b = end.ticks[rival];
+      assert(a !== null && b !== null && a >= b, JSON.stringify({ x, y, ticks: end.ticks }));
+    } finally {
+      run.dispose();
+    }
+  }
+});
