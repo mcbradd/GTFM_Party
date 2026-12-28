@@ -455,6 +455,29 @@ test("G29k a winning early takeoff can be contested before a repeat", async () =
     assert(contested.size > 0);
     const totals = seats.map((i) => receipts.reduce((sum, r) => sum + r.points[i], 0));
     assert(totals[0] < Math.max(...totals), JSON.stringify(totals));
+    assert(table.rematch(start + 1_000_000));
+    const frame = table.frame();
+    assert(frame);
+    assert.equal(
+      table.submit(
+        frame,
+        { seat: 0, seq: 1, tick: 0, input: neutral, action: "go" },
+        frame.startMs,
+      ),
+      "pending",
+    );
+    for (let n = 0; n < 1000; n++) {
+      const cursor = table.cursor();
+      if (cursor.phase === "run" && cursor.tick === 448) break;
+      const step = await table.advance(table.due());
+      assert(step);
+      for (const c of step.commands) {
+        const a = c.action;
+        if (typeof a === "object" && "x" in a) assert.notEqual(a.x, 44.5 * 1024);
+      }
+    }
+    assert.equal(table.cursor().phase, "run");
+    assert.equal(table.cursor().tick, 448);
   } finally {
     table.dispose();
   }

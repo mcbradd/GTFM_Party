@@ -1,7 +1,7 @@
 import { quickWindow } from "../online/admission.ts";
 import type { QuickCommand, QuickFrame } from "../online/quickWire.ts";
 import { isCourseProfile } from "../terrain.ts";
-import { cpuMake, cpuRunner, offshoreSpring } from "./cpu.ts";
+import { cpuMake, cpuRunner, earlyBoost, offshoreSpring } from "./cpu.ts";
 import type { pinFerry } from "./opening.ts";
 import { type Boundary, type FrameCommand, quickRotation } from "./rotation.ts";
 import { countTicks } from "./start.ts";
@@ -46,6 +46,8 @@ export function quickOrders(
   // Learn from accepted public placements and settled finishes only.
   const offshore = new Set<number>();
   let learned = false;
+  let previous: ReturnType<typeof earlyBoost>;
+  const boosts: (ReturnType<typeof earlyBoost> | null)[] = seats.map(() => undefined);
   const runners = seats.map(cpuRunner);
   const held = seats.map(still);
   const last = seats.map(() => -1);
@@ -116,6 +118,14 @@ export function quickOrders(
     const sourceSeq = new Map<number, number>();
     if (now.phase === "result") return { samples, sourceSeq };
     const state = covered.some(Boolean) ? rotation.read() : undefined;
+    if (now.phase === "run" && state?.run) {
+      // Keep a retreat and second run-up distinct from the opening jump.
+      for (const i of seats) {
+        if (boosts[i] !== undefined) continue;
+        const rider = state.run.riders[i];
+        boosts[i] = rider.vx < 0 ? null : earlyBoost(state.run, rider);
+      }
+    }
     for (const seat of seats) {
       const tick = now.tick;
       // Canonical event identity belongs to the sealed simulation tick.
@@ -130,7 +140,7 @@ export function quickOrders(
           samples.push({
             seat,
             seq,
-            ...runners[seat](seat, state.run, style, now.contest, learned),
+            ...runners[seat](seat, state.run, style, now.contest, learned, previous),
           });
         continue;
       }
@@ -211,7 +221,7 @@ export function quickOrders(
             ? { seat, seq, input, action }
             : { seat, seq, input };
         });
-        if (before.phase === "run" && !learned) {
+        if (before.phase === "run") {
           for (const sample of applied) {
             if ("action" in sample) {
               const a = sample.action;
@@ -223,8 +233,21 @@ export function quickOrders(
             const ticks = rotation.read().run?.receipt?.ticks;
             if (ticks) {
               const first = Math.min(...ticks.map((t) => t ?? Infinity));
-              learned = [...offshore].some((i) => ticks[i] === first);
+              // In a tie, choose the first takeoff along the route, independent of seat order.
+              let earliest: typeof previous;
+              for (const i of seats) {
+                const pad = boosts[i];
+                if (
+                  pad &&
+                  ticks[i] === first &&
+                  (!earliest || pad.x < earliest.x || (pad.x === earliest.x && pad.y < earliest.y))
+                )
+                  earliest = pad;
+              }
+              if (earliest) previous = earliest;
+              learned ||= [...offshore].some((i) => ticks[i] === first);
             }
+            boosts.fill(undefined);
             offshore.clear();
           }
         }
@@ -239,6 +262,8 @@ export function quickOrders(
       at = rotation.cursor();
       origin = ms;
       learned = false;
+      previous = undefined;
+      boosts.fill(undefined);
       offshore.clear();
       seats.forEach(clear);
       return true;

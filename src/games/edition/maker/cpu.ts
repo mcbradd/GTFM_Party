@@ -113,6 +113,14 @@ function earlyLanding(body: FerryPrint["body"], rider: Rider) {
   const reach = (rider.vx * 2 * (570 / 40)) / 24;
   return body.x < lip - 1.75 && body.x + reach + body.width / 2 >= lip - 1 && landingTime(body) > 0;
 }
+// Only a real spring boost on a visible early landing is evidence.
+export function earlyBoost(state: RunView, rider: Rider): Point | undefined {
+  if (rider.vy <= 14) return;
+  const pad = state.edits.find(
+    ({ body }) => rider.hits.some((h) => h.id === body.id) && earlyLanding(body, rider),
+  );
+  return pad && { x: pad.body.x, y: pad.body.y };
+}
 function launchPad(state: RunView) {
   let nearest: FerryPrint["body"] | undefined;
   for (const { body } of state.edits) {
@@ -291,7 +299,14 @@ export function cpuRunner() {
   // can change the visible IDs without changing the number of edits.
   let seen: number[] | undefined;
   let scan: "waiting" | "watching" | "done" = "waiting";
-  return (seat: number, state: RunView, style: number, maker: number, learned = false): Move => {
+  return (
+    seat: number,
+    state: RunView,
+    style: number,
+    maker: number,
+    learned = false,
+    previous?: Point,
+  ): Move => {
     // One rival watches the gap between the first two Run printers.
     // Only challenge a newly revealed spring. A prepared launch stays
     // available, as does a print after the second look.
@@ -320,6 +335,33 @@ export function cpuRunner() {
       learned,
     );
     seen = state.edits.map(({ body }) => body.id);
+    // Give the road racer the first opportunity. The second approach
+    // is a fallback if the takeoff is still open. Respect prepared pads.
+    if (
+      previous &&
+      (style === 3 || style === 4) &&
+      seat !== maker &&
+      !state.remaining &&
+      !state.closed &&
+      !state.finished[seat] &&
+      rider.support?.id === 1 &&
+      rider.vx > 4.5
+    ) {
+      const mark = previous.x - (style === 3 ? 3.75 : 3.4);
+      const bank = state.seats[seat];
+      if (
+        rider.x >= mark &&
+        rider.x - rider.displacement.x < mark &&
+        bank.remaining &&
+        !bank.pending &&
+        state.tick >= bank.ready &&
+        !state.edits.some(
+          ({ body }) =>
+            Math.abs(body.x - previous.x) < body.width && Math.abs(body.y - previous.y) <= 1,
+        )
+      )
+        return { input: normal.input, action: spring(previous.x, previous.y + 1) };
+    }
     if (rider && rider.x >= lateMark) scan = "done";
     // A passing jump can protect the landing zone against every first
     // print. Take one fresh run-up instead of firing into the same crowd.
@@ -368,7 +410,19 @@ export function cpuRunner() {
       const pad = state.edits.find(
         ({ body }) => earlyLanding(body, r) && r.x >= body.x - 2.7 && r.x < body.x - 2,
       );
-      if (!pad || r.support?.id !== 1 || r.vx <= 4.5 || r.held) return normal;
+      if (
+        !pad ||
+        r.support?.id !== 1 ||
+        r.vx <= 4.5 ||
+        r.held ||
+        state.edits.some(
+          ({ body }) =>
+            body.y > pad.body.y &&
+            body.y < pad.body.y + 2 &&
+            Math.abs(body.x - pad.body.x) < body.width,
+        )
+      )
+        return normal;
       shared = pad.body.x;
       phase = "return";
       until = state.tick + 180;
