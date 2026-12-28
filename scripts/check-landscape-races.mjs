@@ -120,6 +120,44 @@ try {
       assert.ok(Math.abs(r.body.translation().x - 2768) < 1, JSON.stringify(r.body.translation()));
     scene.dispose();
   }
+  // Approach flush joints on foot from both sides, including the
+  // start of the uphill grade that stopped every seat on seed 336010.
+  const { groundY } = await load("landform");
+  let joins = 0;
+  // The sweep includes the nearly parallel grades on 479 and 554.
+  for (const seed of [336010, 86996, ...Array.from({ length: 1200 }, (_, i) => i)]) {
+    const scene = make(seed);
+    const land = scene.terrain.landscape;
+    const points = land.ground.filter((p, i, list) => {
+      const a = list[i - 1],
+        b = list[i + 1];
+      return a && b && p.x - a.x > 70 && b.x - p.x > 70 && (a.y !== p.y || b.y !== p.y);
+    });
+    if (points.length) {
+      scene.lineUp();
+      scene.startRace();
+      for (const p of points) {
+        const inputs = scene.racers.map((r, i) => {
+          const direction = i % 2 ? 1 : -1;
+          const x = p.x - direction * (38 + i * 3);
+          for (const c of land.challenges) r.solved.add(c.kind);
+          r.body.setTranslation({ x, y: groundY(land, x) - 25 }, true);
+          r.body.setLinvel({ x: 0, y: 0 }, true);
+          return { ...idle, direction };
+        });
+        for (let t = 0; t < 47; t++) scene.race(inputs);
+        for (const [i, r] of scene.racers.entries())
+          assert.ok(
+            (r.body.translation().x - p.x) * inputs[i].direction > 12,
+            JSON.stringify({ seed, i, p, at: r.body.translation() }),
+          );
+        joins++;
+      }
+    }
+    scene.dispose();
+  }
+  assert.ok(joins > 2);
+  console.log(joins, "flush joins crossed by six walkers");
   const orders = new Set();
   const tasks = new Set();
   const objectives = new Set();

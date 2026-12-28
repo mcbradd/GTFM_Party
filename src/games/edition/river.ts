@@ -603,7 +603,21 @@ export function river(
   if (land)
     for (let i = 0; i < runs.length; i++) {
       const first = runs[i];
+      // At a valley each grade continues just under its neighbor. This
+      // buries both side walls without filling the valley or changing
+      // the exposed grade. Never extend past the next segment.
+      // Recess each continuation another 9% below its own tangent.
+      // Near-parallel grades otherwise leave the buried edge in contact.
+      const recess = 0.09;
+      const prev = runs[i - 1];
+      const overlap =
+        prev && prev.x + prev.width === first.x && prev.endY === first.y
+          ? Math.min(24, prev.width / 2)
+          : 0;
+      const left = first.x - overlap;
       const vertices = [first.x, first.y];
+      if (overlap)
+        vertices.unshift(left, first.y + overlap * (recess - (first.endY - first.y) / first.width));
       let run = first;
       for (;;) {
         vertices.push(run.x + run.width, run.endY);
@@ -618,7 +632,15 @@ export function river(
         run = next;
         i++;
       }
-      vertices.push(run.x + run.width, land.bottom, first.x, land.bottom);
+      const after = runs[i + 1];
+      const extension =
+        after && after.x === run.x + run.width && after.y === run.endY
+          ? Math.min(24, after.width / 2)
+          : 0;
+      const right = run.x + run.width + extension;
+      if (extension)
+        vertices.push(right, run.endY + extension * (recess + (run.endY - run.y) / run.width));
+      vertices.push(right, land.bottom, left, land.bottom);
       const hull = R.ColliderDesc.convexHull(new Float32Array(vertices))!;
       world.createCollider(hull.setFriction(0.74));
     }
