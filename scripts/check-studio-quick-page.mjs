@@ -142,12 +142,10 @@ try {
       await expect(button("Print")).toBeEnabled();
       while (game.read().run.riders[1].x < 45.1) {
         await step(
-          game
-            .read()
-            .run.riders.map((r, seat) => ({
-              ...command(seat, undefined),
-              input: ferryRoute(r, false),
-            })),
+          game.read().run.riders.map((r, seat) => ({
+            ...command(seat, undefined),
+            input: ferryRoute(r, false),
+          })),
         );
       }
       const replies = await step([command(1, stamp)]);
