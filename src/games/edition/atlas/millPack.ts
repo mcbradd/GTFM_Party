@@ -46,7 +46,7 @@ export async function millOpening(
   end: number,
   flume: Envelope,
   spill: Envelope,
-  stop: "peg" | "stop",
+  stop: "peg" | "stop" | "leak",
 ) {
   siteCheck(site);
   const { kit, seed } = plan;
@@ -135,13 +135,27 @@ export async function millOpening(
 
 // Keep the base terrain and receipt of the installed pair. No loose body,
 // swept hull or machine link may be presented a second time on the board.
-export function spentMill(supply: boolean, peg: boolean, pin: boolean) {
-  if (!supply && !peg && !pin) return;
+export function spentMill({
+  supply,
+  peg,
+  pin,
+  rack,
+}: {
+  supply: boolean;
+  peg: boolean;
+  pin: boolean;
+  rack: boolean;
+}) {
+  if (!supply && !peg && !pin && !rack) return;
   const removed = new Set(
     supply ? ["claw-hammer", "willow", "mooring-line", "punt", "punt-run"] : [],
   );
   if (peg) removed.add("peg");
   if (pin) removed.add("pin");
+  if (rack) {
+    removed.add("rack");
+    removed.add("twig");
+  }
   return (scene: Opening): Opening => {
     return {
       ...scene,

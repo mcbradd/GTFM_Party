@@ -36,7 +36,7 @@ export async function forkRun(
 type DeckState = { raftX: number; puntX: number | null; launched: boolean };
 type Grip = (at: number) => number | null;
 
-// Both Millwater machines use one deck solver, tick order and grip test.
+// All Millwater machines use one deck solver, tick order and grip test.
 // A machine may reject a request without consuming the supply.
 export async function millRun<S extends DeckState>(
   plan: ForkPlan,
