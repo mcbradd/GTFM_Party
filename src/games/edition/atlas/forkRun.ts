@@ -3,24 +3,26 @@ import { ferry, ferryExit, ferryWorld } from "../maker/opening.ts";
 import { dt, type Surface } from "../matter/solver.ts";
 import { startTravel, type TravelInput, travel } from "../matter/travel.ts";
 import { chairs } from "./estuary.ts";
-import { type ForkPlan, forkChannel, type Isolation } from "./fork.ts";
+import { type ForkPlan, forkChannel, type Isolation, punt, raft } from "./fork.ts";
+
+export { raft } from "./fork.ts";
 
 export type ForkInput = TravelInput & { pull?: boolean };
-export const raft = Object.freeze({ id: 8, width: 7.2, height: 0.5, y: 23.75 });
-function floating(before: number, after: number): Surface {
+function floating(deck: typeof raft | typeof punt, before: number, after: number): Surface {
   const pose = (x: number) => ({
     x,
-    y: raft.y,
+    y: deck.y,
     vx: (after - before) / dt,
     vy: 0,
     angle: 0,
     spin: 0,
   });
-  return { ...raft, sensor: false, before: pose(before), after: pose(after) };
+  const { id, width, height } = deck;
+  return { id, width, height, sensor: false, before: pose(before), after: pose(after) };
 }
 
-// One public mechanism, six independent travel controllers. The hammer is
-// claimed only on a fresh pull at its socket. The raft is ordinary terrain.
+// A fresh pull at the socket spends the voted class for all six seats.
+// Traversing a shared surface does not activate or claim it again.
 export async function forkRun(
   plan: ForkPlan,
   maker: number,
@@ -28,7 +30,7 @@ export async function forkRun(
   isolation: Isolation = {},
 ) {
   const finish = quickFinish(maker);
-  if (spent !== null && !chairs.includes(spent)) throw Error("Unknown prior hammer owner");
+  if (spent !== null && !chairs.includes(spent)) throw Error("Unknown prior supply owner");
   const channel = forkChannel(plan, isolation);
   const field = await ferryWorld([]);
   const motions = chairs.map((seat) => ({ seat, dx: 0, dy: 0 }));
@@ -78,17 +80,19 @@ export async function forkRun(
         winner === null &&
         !done[i] &&
         riders[i].support?.id === 1 &&
-        Math.abs(riders[i].x - plan.hammerX) <= 0.55
+        Math.abs(riders[i].x - plan.socketX) <= 0.55
       )
         winner = i;
       held[i] = pull;
     }
     const next = channel.step(winner !== null);
-    const deck = floating(water.raftX, next.raftX);
+    const decks = [floating(raft, water.raftX, next.raftX)];
+    if (water.puntX !== null && next.puntX !== null)
+      decks.push(floating(punt, water.puntX, next.puntX));
     try {
       field.step(motions, ({ seat }, _, surfaces) => {
         if (done[seat]) return riders[seat];
-        const racer = travel(riders[seat], inputs[seat], [...surfaces, deck]);
+        const racer = travel(riders[seat], inputs[seat], [...surfaces, ...decks]);
         riders[seat] = racer;
         done[seat] = ferryExit(racer);
         return racer;

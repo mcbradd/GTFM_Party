@@ -54,9 +54,9 @@ export async function forkOpening(site: string, pair: Pair, seed: number): Promi
       [swept, flume, spill].map((v) => ({ ...v, width: v.width + 0.03, height: v.height + 0.03 })),
       stage.decks,
     ) ||
-    plan.hammerX < 5 ||
-    plan.hammerX >= 49 ||
-    Math.abs(plan.hammerX - stage.from.x) < 1
+    plan.socketX < 5 ||
+    plan.socketX >= 49 ||
+    Math.abs(plan.socketX - stage.from.x) < 1
   )
     throw Error("Blocked opening");
   const [inlet, outlet] = gates(stage);
@@ -69,7 +69,7 @@ export async function forkOpening(site: string, pair: Pair, seed: number): Promi
     stroke: box(swept),
     speed: mm(plan.speed),
     start: mm(plan.start),
-    hammer: mm(plan.hammerX),
+    hammer: mm(plan.socketX),
     wheelFirst: plan.wheelFirst,
     trace: certificate.trace,
   });
@@ -107,7 +107,7 @@ export async function forkOpening(site: string, pair: Pair, seed: number): Promi
       ["raft", mm(initial.raftX), mm(raft.y), "moored"],
       ["beaver", 50000, 28000, "seeks-soaked-twig"],
       ["twig", 51000, 28000, "dry"],
-      ["claw-hammer", mm(plan.hammerX), 24000, plan.wheelFirst ? "upstream" : "downstream"],
+      ["claw-hammer", mm(plan.socketX), 24000, plan.wheelFirst ? "upstream" : "downstream"],
       ["stop", 51000, 30000, "engaged"],
     ],
     dependencies: [

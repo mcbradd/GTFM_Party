@@ -1,5 +1,12 @@
 import { drawWord } from "../contracts/c1.ts";
 import { dt } from "../matter/solver.ts";
+import type { Mark } from "./survey.ts";
+
+export const raft = Object.freeze({ id: 8, width: 7.2, height: 0.5, y: 23.75 });
+// The shallow bow sits 8 cm below the raft. It stays within the normal
+// downward ground snap without forming an uphill seam between the hulls.
+export const punt = Object.freeze({ id: 9, width: 5, height: 0.5, y: raft.y - 0.08, dock: 69.6 });
+export const bowSpacing = (raft.width + punt.width) / 2;
 
 // The upper feeder and spill return form a closed 11 by 2 m loop.
 // The boom's 1.5 m sector gear moves a rack along the log's travel.
@@ -18,7 +25,8 @@ const stop = 32 * rad;
 const mass = 14;
 const inertia = 12;
 
-export async function forkPlan(seed: number) {
+export async function forkPlan(seed: number, kit: Mark = "G") {
+  if (kit !== "G" && kit !== "L" && kit !== "S") throw Error("Unknown fork supply");
   const [slope, split, current] = await Promise.all(
     (["terrain", "relationships", "behavior"] as const).map((stream) => drawWord(seed, stream, 0)),
   );
@@ -29,7 +37,8 @@ export async function forkPlan(seed: number) {
     speed: (wheelFirst ? 3.96 : 2.54) + (current % 121) / 1000,
     start: (slope % 65) / 100,
     mooring: 56.1 + (slope % 8) / 20,
-    hammerX: (wheelFirst ? 13 : 42) + (split % 8) / 4,
+    kit,
+    socketX: (wheelFirst ? 13 : 42) + (split % 8) / 4,
   });
 }
 export type ForkPlan = Awaited<ReturnType<typeof forkPlan>>;
@@ -56,6 +65,9 @@ export function forkChannel(plan: ForkPlan, isolation: Isolation = {}) {
   let raftX = 61,
     far = false,
     pried = false;
+  let launched = false,
+    willow = 0;
+  let puntX: number | null = plan.kit === "S" ? punt.dock : null;
   function read(impact = false) {
     return {
       ...position(distance),
@@ -64,6 +76,9 @@ export function forkChannel(plan: ForkPlan, isolation: Isolation = {}) {
       soaked,
       beaver,
       pried,
+      willow,
+      puntX,
+      launched,
       impact,
       degrees: Math.round(angle / rad),
       raftX,
@@ -74,12 +89,17 @@ export function forkChannel(plan: ForkPlan, isolation: Isolation = {}) {
     read,
     step(pull = false) {
       // Flow turns the wheel. Its discharge soaks the twig. The beaver
-      // has to reach and collect it before the rack can pass the stop.
+      // normally collects it to free the rack unless a racer intervenes.
       wheel = (wheel + (speed * dt) / 2) % (2 * Math.PI);
       if (twig) soaked = Math.min(1, soaked + (speed * dt) / (plan.wheelFirst ? 3 : 2));
       if (soaked === 1) beaver = Math.min(1, beaver + dt * 1.2);
-      pried ||= pull;
-      const free = pried || beaver === 1;
+      launched ||= pull;
+      pried = plan.kit === "G" && launched;
+      // The live bundle swells in the spill. Once it fills the notch it
+      // pushes the pawl clear and prevents the return spring from unwinding.
+      if (plan.kit === "L" && launched) willow = Math.min(1, willow + (speed * dt) / 6);
+      const latched = pried || willow === 1;
+      const free = latched || beaver === 1;
       let impact = false;
       if (loaded) {
         // Swept approach. An inelastic hit shares the log's momentum with
@@ -99,9 +119,8 @@ export function forkChannel(plan: ForkPlan, isolation: Isolation = {}) {
       if (pushing) {
         const drag = mass * 3 * (speed - radius * spin);
         spin += (dt * drag * radius) / (inertia + mass * radius * radius);
-      } else if (!pried || !far) spin -= dt * 0.29;
-      // Pulling the pawl also leaves the return ratchet engaged after
-      // the first productive stroke. Pulling alone never drives a stroke.
+      } else if (!latched || !far) spin -= dt * 0.29;
+      // A latch retains the first productive stroke but cannot drive one.
       const limit = free ? end : stop;
       angle = Math.max(0, Math.min(limit, angle + spin * dt));
       if (angle === limit || angle === 0) spin = 0;
@@ -117,6 +136,12 @@ export function forkChannel(plan: ForkPlan, isolation: Isolation = {}) {
       const target = far ? plan.mooring : 61;
       const travel = speed * dt;
       raftX += Math.max(-travel, Math.min(travel, target - raftX));
+      // The cast-off punt drifts down a second feed. Its bow can push
+      // the raft to the mooring, but has no connection to the fork gauge.
+      if (puntX !== null && launched) {
+        puntX = Math.max(plan.mooring + bowSpacing, puntX - travel);
+        raftX = Math.min(raftX, Math.max(plan.mooring, puntX - bowSpacing));
+      }
       return read(impact);
     },
   };

@@ -42,14 +42,14 @@ test("G38b2 six on the road, one contact winner, spent across turns and a real r
         const commands = prev.riders.map(
           (r): ForkInput => ({
             ...ferryRoute(r, false),
-            pull: i < 250 || Math.abs(r.x - plan.hammerX) < 0.45,
+            pull: i < 250 || Math.abs(r.x - plan.socketX) < 0.45,
           }),
         );
         prev = run.step(commands);
         if (prev.owner !== null) break;
       }
       assert.equal(prev.owner, maker);
-      assert(prev.riders.every((r) => r.support?.id === 1 && Math.abs(r.x - plan.hammerX) < 0.75));
+      assert(prev.riders.every((r) => r.support?.id === 1 && Math.abs(r.x - plan.socketX) < 0.75));
       assert(prev.water.pried);
       const later = await forkRun(plan, (maker + 1) % 6, prev.owner, { twig: false });
       try {
@@ -58,7 +58,7 @@ test("G38b2 six on the road, one contact winner, spent across turns and a real r
           s = later.step(
             s.riders.map((r) => ({
               ...ferryRoute(r, false),
-              pull: Math.abs(r.x - plan.hammerX) < 0.45,
+              pull: Math.abs(r.x - plan.socketX) < 0.45,
             })),
           );
         assert(!s.water.pried);

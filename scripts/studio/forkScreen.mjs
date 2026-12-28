@@ -84,7 +84,7 @@ function control(plan, s, r, kind) {
   return {
     axis: wait && r.x >= 46 && s.tick < 800 ? 0 : ferryRoute(r, false).axis,
     jump: jumping && r.x >= 49.45 && r.y >= 24 && r.x < 54,
-    pull: aiming && (kind === "held" || Math.abs(r.x - plan.hammerX) < 0.45),
+    pull: aiming && (kind === "held" || Math.abs(r.x - plan.socketX) < 0.45),
   };
 }
 async function cross(plan, name, kinds, remove = {}, tape) {
