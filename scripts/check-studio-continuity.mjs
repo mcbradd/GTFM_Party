@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium, expect } from "@playwright/test";
 import { preview } from "vite";
+import { suitNames } from "../src/games/edition/raceSuits.ts";
 import { raceDrive, withinWindow } from "./studio/raceDrive.ts";
 
 const server = process.env.SITE
@@ -29,13 +30,14 @@ const standings = (p) => p.locator("section article");
 const seed = 1008;
 // The Night Exchange carries a parcel at the start, followed by cliff,
 // lake and hill. Leave balloon, boat and sail available to the substitute.
-const kits = [
+const opening = [
   ["helicopter", "paddle", "wheel"],
   ["drone", "swimsuit", "bike"],
   ["jetpack", "board", "skis"],
   ["fan", "mask", "shoe"],
   ["wing", "tube", "car"],
 ];
+let kits = opening;
 async function build(p, i, piece) {
   const input = field(p);
   await input.fill(`equip ${kits[i][piece]}`);
@@ -243,6 +245,16 @@ try {
   const records = [];
   for (let round = 1; round <= 7; round++) {
     const current = round === 7 ? 1 : round;
+    // On this locked course the substitute drafts from the start of the
+    // roster. The five remaining seats choose fresh gear from the far end.
+    kits =
+      current === 1
+        ? opening
+        : opening.map((_, i) =>
+            [suitNames.cliff, suitNames.lake, suitNames.hill].map((list) =>
+              list.at(-1 - (current - 2) * 5 - i),
+            ),
+          );
     await all(async (p, i) => {
       await clock(p).filter({ hasText: /^↑/ }).waitFor();
       await expect(p.locator("header strong")).toHaveText(`Round ${current}/6 · CPU ×1`);

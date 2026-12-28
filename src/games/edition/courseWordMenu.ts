@@ -76,12 +76,16 @@ export function courseWordMenu(
   function show() {
     clear();
     const prefix = input.value.trim().toLowerCase();
-    const names =
-      crossing && prefix.startsWith("equip")
-        ? Array.from(toolNames.keys(), (word) => "equip " + word)
-            .filter((name) => name.startsWith(prefix))
-            .slice(0, 8)
-        : raceSuggestions(input.value, target(), crossing);
+    let names: string[] = [];
+    if (crossing && prefix.startsWith("equip")) {
+      for (const word of toolNames.keys()) {
+        const name = "equip " + word;
+        if (!name.startsWith(prefix)) continue;
+        const item = crossing(name);
+        if (item && !conflict?.(item, name)) names.push(name);
+        if (names.length === 8) break;
+      }
+    } else names = raceSuggestions(input.value, target(), crossing);
     for (const name of names) {
       const index = options.length;
       const option = document.createElement("button");

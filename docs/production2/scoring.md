@@ -20,7 +20,7 @@ For example, if two racers finish at 18 seconds, both take first. The next finis
 
 ## Equipment across the match
 
-An accepted creation reserves its item classes for all six racers through round six. A rejected draft spends nothing. The next course gets fresh scenery and objectives, with all previous class owners retained even on a locked map or after a host change. Rematch starts a fresh inventory. Adjectives can describe new items on the next map. Each animal suit reserves its species too. The course protects enough unused equipment for later rounds. Automatic ground and swimming effects require movement. Hold Fly continuously for one powered ascent.
+An accepted creation reserves its item classes for all six racers through round six. A rejected draft spends nothing. The next course gets fresh scenery and objectives, with all previous class owners retained even on a locked map or after a host change. Rematch starts a fresh inventory. Adjectives can describe new items on the next map. Each animal suit reserves its species too. The course protects enough unused equipment for later rounds. Automatic ground and swimming effects require movement. Hold Fly continuously for one powered ascent. If the last available pilot burns out while no other route remains, that kit unfolds a private safety net at the cliff. Its staggered platforms require separate jumps from actual landings. They cannot supply a second powered ascent or a second obstacle credit.
 
 ## Between rounds
 

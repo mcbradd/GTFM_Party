@@ -212,6 +212,7 @@ export type Prop = Idea & {
   blast?: number;
 
   issuedFrom?: Prop;
+  landingKit?: Prop;
   // Race builds retain their creator even when they use shared physics.
   creator?: number;
   sprayedFrom?: Point;
@@ -772,6 +773,8 @@ export function river(
       launchCooldown: 0,
       launchDrift: 0,
       standing: undefined as Prop | undefined,
+      safetyDecks: [] as Point[],
+      safetyStage: 0,
       dropping: undefined as number | undefined,
       spawn: body.translation(),
     };
@@ -1192,7 +1195,14 @@ export function river(
     return best;
   }
 
-  function addRaceItem(seat: number, idea: Idea, spot: Point, shared: boolean, source?: Prop) {
+  function addRaceItem(
+    seat: number,
+    idea: Idea,
+    spot: Point,
+    shared: boolean,
+    source?: Prop,
+    landingKit?: Prop,
+  ) {
     const body = createPropBody(idea, spot, source?.body.rotation() ?? 0);
     const piece: Prop = {
       ...idea,
@@ -1201,6 +1211,7 @@ export function river(
       burning: idea.flame,
       fuel: 4,
       issuedFrom: source,
+      landingKit,
       creator: source ? undefined : seat,
     };
     if (shared) {
@@ -1215,7 +1226,7 @@ export function river(
           .setCollisionGroups((layerBit(objectLayer(piece)) << 16) | racers[seat].bit);
       crossings[seat].push(piece);
     }
-    if (!source) {
+    if (!source && !landingKit) {
       buildsBySeat[seat].push(piece);
       creations.set(piece, { seat, key: piece.useKey, used: false });
     }
@@ -1337,6 +1348,7 @@ export function river(
       if (i === seat && idea) put(idea);
       return depleted.every((kind) => {
         if (kind !== "cliff" && r.solved.has(kind)) return true;
+        if (kind === "cliff" && r.safetyDecks.length) return true;
         return [...gear.values()].some((item) => {
           const role = item.fieldTool!;
           if (kind === "cliff")
@@ -1576,7 +1588,14 @@ export function river(
         // shelf so the pilot can jump through the hull and land on top.
         const aircraft = piece.flying && transport(piece);
         const { x, y } = r.body.translation();
-        const below = y + 24 > at.y - piece.h / 2 + (aircraft ? 1 : 17);
+        // Keep a descending contact through the physics solver's first
+        // penetration. A net may only acquire contact from above.
+        const descending =
+          piece.landingKit &&
+          r.body.linvel().y >= -40 &&
+          ((piece.body.collider(0).collisionGroups() >>> 16) & layerBit(layer)) !== 0;
+        const allowance = piece.landingKit ? (descending ? 3 : 0) : aircraft ? 1 : 17;
+        const below = y + 24 > at.y - piece.h / 2 + allowance;
         // A roof projecting above the next deck must not intercept
         // a jump onto that layer. Use the same landing window as land().
         const next = terrain.ledges[r.layer];
@@ -1597,6 +1616,7 @@ export function river(
         const active =
           r.cargo?.item !== piece &&
           (!aircraft || (!crossingLayer && r.body.linvel().y >= -1)) &&
+          (!piece.landingKit || descending || r.body.linvel().y >= 0) &&
           (piece.fixed || aircraft ? !below && r.dropping !== piece.body.handle : !steppingOff);
         // The owner bit pairs private loads with each other. Fixed supports
         // stay one-way for falling cargo and allow the wheel step for vehicles.
@@ -4788,6 +4808,28 @@ export function river(
 
   // Flight is an explicit device control, never an effect of jumping or
   // touching a wall. Every pilot gets the same thrust over empty space.
+  // The final available pilot can lose the only route before even
+  // reaching the cliff. On burnout, unfold the kit's static safety net
+  // once. Every offset platform needs a real landing and a new press.
+  // It has no motor, no second use and no independent obstacle credit.
+  function safetyNet(r: Racer, seat: number, tool: Prop) {
+    if (!land || !match || r.safetyDecks.length || leavesRoute(seat)) return;
+    const cliff = land.challenges.find((c) => c.kind === "cliff")!;
+    const lip = land.ground.find(
+      (v, i) =>
+        i && v.x > cliff.left && v.x < cliff.right && land.ground[i - 1].x === v.x && v.y < cliff.y,
+    );
+    if (!lip) return;
+    const rise = cliff.y - lip.y;
+    const steps = Math.ceil(rise / 62);
+    const panel = { ...coursePiece("fixed plank")!, w: 26, h: 8, name: tool.word + " safety net" };
+    for (let i = 1; i < steps; i++) {
+      const x = lip.x - (i % 2 ? 78 : 22);
+      const y = cliff.y - (i * rise) / steps;
+      r.safetyDecks.push({ x, y });
+      addRaceItem(seat, panel, { x, y: y + panel.h / 2 }, false, undefined, tool);
+    }
+  }
   const flyingSince = new WeakMap<Prop, number>();
   function traverse(
     r: Racer,
@@ -4813,6 +4855,7 @@ export function river(
     ) {
       r.tools.delete(high);
       flyingSince.delete(tool);
+      safetyNet(r, seat, tool);
     }
     if (r.swimming) {
       const bank = Math.min(at.x - near, far - at.x) < 65;
@@ -5929,6 +5972,14 @@ export function river(
           creditUse(seat, item);
       }
       if (land) {
+        if (r.standing?.landingKit) {
+          solve(seat, r.standing.landingKit);
+          const position = r.standing.body.translation();
+          r.safetyStage =
+            r.safetyDecks.findIndex((q) => Math.abs(q.y - (position.y - r.standing!.h / 2)) < 1) +
+            1;
+        } else if (r.safetyDecks.length && r.grace && y + 24 > r.safetyDecks[0].y + 10)
+          r.safetyStage = 0;
         const launch = launches.get(r);
         if (launch) {
           if (launch.at.y - y >= 12) {

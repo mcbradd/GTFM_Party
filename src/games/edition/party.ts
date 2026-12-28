@@ -2509,7 +2509,9 @@ export async function play(options: PartyOptions = {}) {
       const blocked = idea && conflictMessage(idea, request.phrase);
       if (blocked) showConflict(blocked);
       else if (idea && scene.blocksLastRoute(room.seat, idea, request.phrase))
-        showConflict("That would block the last route to the flag. Try another tool.");
+        showConflict(
+          "That would block the last route to the flag or a later round. Try another tool.",
+        );
       else if (!sandbox && idea?.fixed && !idea.pickupOnly && idea.art !== "gust")
         showConflict(
           request.phrase +
