@@ -2,10 +2,11 @@
 
 [Play GTFM_Party](https://mcbradd.github.io/GTFM_Party/) · [Release report](https://github.com/mcbradd/GTFM_Party/blob/live-report/README.md) · [High Score](https://github.com/mcbradd/GTFM_Party/blob/live-report/HIGH_SCORE.md) · [Change log](https://github.com/mcbradd/GTFM_Party/blob/live-report/CHANGELOG.md) · [Remaining work](https://github.com/mcbradd/GTFM_Party/blob/live-report/TODO.md)
 
-Verified **v0.1.2+613.1** · [1c23cf2](https://github.com/mcbradd/GTFM_Party/commit/1c23cf295482f8a071d0c8afd6676e36780855f6) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52258493290) · Built 2026-12-28T08:39:55.009Z
+Verified **v0.1.2+614.1** · [7c1e115](https://github.com/mcbradd/GTFM_Party/commit/7c1e11527c3afedb9d65ef7cdeebb5cba871a4f1) · [Release run](https://github.com/mcbradd/GTFM_Party/actions/runs/52260272109) · Built 2026-12-28T08:51:41.688Z
 
 | UTC | Commit | Change | Author | Points |
 | --- | --- | --- | --- | ---: |
+| 2026-12-28 | [7c1e115](https://github.com/mcbradd/GTFM_Party/commit/7c1e11527c3afedb9d65ef7cdeebb5cba871a4f1) | Join convex slopes without buried collision walls on the way to the cliff (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [1c23cf2](https://github.com/mcbradd/GTFM_Party/commit/1c23cf295482f8a071d0c8afd6676e36780855f6) | Keep held bell input from spending flight and verify real wall approach (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [45a492a](https://github.com/mcbradd/GTFM_Party/commit/45a492ab928cd6d8d1cf38910e1ae4f43d2af5e2) | Spend item classes once across six racers and preserve a single-flight route (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
 | 2026-12-28 | [180b695](https://github.com/mcbradd/GTFM_Party/commit/180b6955e9f8904d263f543d1135d3f3b45b8cc7) | Require match-wide class exhaustion for simultaneous contacts and later turns (&#35;3) | [@mcbradd](https://github.com/mcbradd) | +1 |
